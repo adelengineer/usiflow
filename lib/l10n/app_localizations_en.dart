@@ -1,0 +1,816 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'UsiFlow';
+
+  @override
+  String get actionEnregistrer => 'Save';
+
+  @override
+  String get actionAnnuler => 'Cancel';
+
+  @override
+  String get actionFermer => 'Close';
+
+  @override
+  String get actionModifier => 'Edit';
+
+  @override
+  String get actionSupprimer => 'Delete';
+
+  @override
+  String get actionArchiver => 'Archive';
+
+  @override
+  String get actionReactiver => 'Reactivate';
+
+  @override
+  String get actionAjouter => '+ Add';
+
+  @override
+  String get actionContinuer => 'Continue';
+
+  @override
+  String get actionRetour => 'Back';
+
+  @override
+  String get actionReessayer => 'Retry';
+
+  @override
+  String get actionConfirmer => 'Confirm';
+
+  @override
+  String get actionAnnulerToast => 'Undo';
+
+  @override
+  String get champObligatoire => 'Required field';
+
+  @override
+  String get marqueObligatoire => '* required';
+
+  @override
+  String get optionnel => 'optional';
+
+  @override
+  String get oui => 'Yes';
+
+  @override
+  String get non => 'No';
+
+  @override
+  String get jamais => 'Never';
+
+  @override
+  String get langue => 'Language';
+
+  @override
+  String get langueFr => 'Français';
+
+  @override
+  String get langueAr => 'العربية';
+
+  @override
+  String get langueEn => 'English';
+
+  @override
+  String erreurInattendue(String detail) {
+    return 'An error occurred: $detail';
+  }
+
+  @override
+  String get chargement => 'Loading…';
+
+  @override
+  String get modeTitre => 'How will this device be used?';
+
+  @override
+  String get modeSousTitre =>
+      'You choose this once. It can be changed later in Settings → Devices.';
+
+  @override
+  String get modeServeur => 'Server (main PC)';
+
+  @override
+  String get modeServeurDesc =>
+      'Holds the database, drawings and licence. Only one Server per workshop; other devices connect to it over the local network, no internet needed.';
+
+  @override
+  String get modePosteClient => 'Client workstation (another office PC)';
+
+  @override
+  String get modePosteClientDesc =>
+      'Connects to the Server. Keeps working offline with a local copy and sends actions when the network is back.';
+
+  @override
+  String get modeTelephone => 'Workshop phone / tablet';
+
+  @override
+  String get modeTelephoneDesc =>
+      'For operators: PIN login, large buttons, works offline.';
+
+  @override
+  String get modeUnSeulServeur =>
+      'Note: only one Server per workshop. If one already exists, choose “Client workstation”.';
+
+  @override
+  String get assistantTitre => 'First Server start-up';
+
+  @override
+  String get assistantSousTitre =>
+      'Two pieces of information are enough to start. Machines, operators and clients are added later in Settings.';
+
+  @override
+  String get assistantAtelier => 'Your workshop';
+
+  @override
+  String get nomAtelier => 'Workshop name';
+
+  @override
+  String get assistantResponsable => 'Manager account (administrator)';
+
+  @override
+  String get assistantCreer => 'Create and open UsiFlow';
+
+  @override
+  String get nom => 'Name';
+
+  @override
+  String get nomComplet => 'Full name';
+
+  @override
+  String get identifiant => 'Username (PC login)';
+
+  @override
+  String get motDePasse => 'Password';
+
+  @override
+  String get motDePasseConfirmation => 'Confirm password';
+
+  @override
+  String get motDePasseConserver => 'Leave empty to keep it';
+
+  @override
+  String pin(int longueur) {
+    return 'Phone PIN ($longueur digits)';
+  }
+
+  @override
+  String get fonction => 'Job title (free text)';
+
+  @override
+  String get roles => 'Roles';
+
+  @override
+  String get fichePapierDefaut => 'Paper sheet by default';
+
+  @override
+  String get fichePapierDefautAide =>
+      'Opens the job-sheet printout on each assignment. Does not prevent printing for others.';
+
+  @override
+  String erreurMotDePasseCourt(int min) {
+    return 'At least $min characters.';
+  }
+
+  @override
+  String get erreurMotsDePasseDifferents => 'The two passwords do not match.';
+
+  @override
+  String erreurPin(int longueur) {
+    return 'The PIN must be exactly $longueur digits.';
+  }
+
+  @override
+  String get erreurIdentifiantPris => 'This username is already taken.';
+
+  @override
+  String get erreurAucunAcces =>
+      'At least one login method is needed: password (PC) or PIN (phone).';
+
+  @override
+  String get erreurMotDePasseSansIdentifiant =>
+      'A PC password needs a username.';
+
+  @override
+  String get erreurAucunRole => 'Choose at least one role.';
+
+  @override
+  String get connexionServeurTitre => 'Connect to the Server';
+
+  @override
+  String get connexionServeurSousTitre =>
+      'The Server is the main workshop PC. It must be on and on the same network (Wi-Fi or cable).';
+
+  @override
+  String get adresseServeur => 'Server IP address';
+
+  @override
+  String get adresseServeurExemple => 'e.g. 192.168.1.10';
+
+  @override
+  String get port => 'Port';
+
+  @override
+  String get nomAppareil => 'Name of this device';
+
+  @override
+  String get nomAppareilExemple => 'e.g. Phone Lathe CN 1';
+
+  @override
+  String get codeAppairage => 'Pairing code';
+
+  @override
+  String get codeAppairageAide =>
+      'Shown on the Server: Settings → Devices → Pair a device.';
+
+  @override
+  String get testerConnexion => 'Test connection';
+
+  @override
+  String serveurTrouve(String atelier) {
+    return 'Server found: $atelier';
+  }
+
+  @override
+  String get serveurInjoignable =>
+      'Server unreachable. Check the address, the Wi-Fi and that UsiFlow is open on the Server.';
+
+  @override
+  String versionIncompatible(String serveur, String local) {
+    return 'Different versions: update UsiFlow on this device (Server: $serveur, device: $local).';
+  }
+
+  @override
+  String get appairer => 'Pair and sync';
+
+  @override
+  String get codeInvalide =>
+      'Invalid or expired pairing code. Generate a new one on the Server.';
+
+  @override
+  String get appareilDesactive => 'This device was disabled by the manager.';
+
+  @override
+  String get synchronisationEnCours => 'Syncing…';
+
+  @override
+  String synchronisationReussie(int lignes) {
+    return '$lignes items received from the Server.';
+  }
+
+  @override
+  String get connexionTitre => 'Sign in';
+
+  @override
+  String get seConnecter => 'Sign in';
+
+  @override
+  String get erreurIdentifiants => 'Incorrect username or password.';
+
+  @override
+  String erreurVerrouille(int minutes) {
+    return 'Too many attempts. Try again in $minutes min or ask the manager.';
+  }
+
+  @override
+  String get erreurCompteArchive => 'This account is archived.';
+
+  @override
+  String erreurPinIncorrect(int restants) {
+    return 'Wrong PIN. $restants attempt(s) left.';
+  }
+
+  @override
+  String get quiEtesVous => 'Who are you?';
+
+  @override
+  String get dernier => 'Last';
+
+  @override
+  String get codePin => 'PIN code';
+
+  @override
+  String get effacer => 'Clear';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get aucunUtilisateurPin =>
+      'No user has a PIN yet. The manager adds it in Settings → Users.';
+
+  @override
+  String get changerUtilisateur => 'Switch user';
+
+  @override
+  String get deconnexion => 'Sign out';
+
+  @override
+  String get rechercher => 'Search: order no., part, delivery note, company…';
+
+  @override
+  String get rechercheAucun => 'No results.';
+
+  @override
+  String get rechercheAide => 'Results as you type · Enter opens the record';
+
+  @override
+  String get nouvelleCommande => '+ New order';
+
+  @override
+  String serveurActif(int appareils) {
+    return 'Server running · $appareils paired device(s)';
+  }
+
+  @override
+  String get posteConnecte => 'Connected to the Server';
+
+  @override
+  String get horsLigne => 'Offline';
+
+  @override
+  String actionsEnAttente(int n) {
+    return '$n action(s) waiting to be sent';
+  }
+
+  @override
+  String get toutEstEnvoye => 'Everything is sent';
+
+  @override
+  String get sauvegardeNonConfiguree => 'Backup: to be set up';
+
+  @override
+  String get moduleAVenirTitre => 'Module under construction';
+
+  @override
+  String get moduleAVenir =>
+      'This screen comes in the next build phase. The database is already prepared for it.';
+
+  @override
+  String get accesRefuse => 'You do not have access to this screen.';
+
+  @override
+  String get navTodo => 'To do now';
+
+  @override
+  String get sousTitreTodo => 'What needs action now';
+
+  @override
+  String get navSuivi => 'Parts tracking';
+
+  @override
+  String get sousTitreSuivi => 'All active parts, by stage';
+
+  @override
+  String get navCommandes => 'Orders';
+
+  @override
+  String get sousTitreCommandes => 'Company first, then the part';
+
+  @override
+  String get navAffectation => 'Assignment';
+
+  @override
+  String get sousTitreAffectation => 'Drag a part onto a machine';
+
+  @override
+  String get navSaisie => 'Job-sheet entry';
+
+  @override
+  String get sousTitreSaisie =>
+      'Paper sheet filled at the machine, entered here afterwards';
+
+  @override
+  String get navAchats => 'Purchasing';
+
+  @override
+  String get sousTitreAchats => 'Materials to buy, grouped by material';
+
+  @override
+  String get navControle => 'Inspection';
+
+  @override
+  String get sousTitreControle => 'Finished parts, oldest and urgent first';
+
+  @override
+  String get navTarification => 'Pricing';
+
+  @override
+  String get sousTitreTarification =>
+      'Accepted parts: calculate, then set the price';
+
+  @override
+  String get navLivraison => 'Delivery & payment';
+
+  @override
+  String get sousTitreLivraison =>
+      'Delivery notes per client, then full or partial payments';
+
+  @override
+  String get navArchive => 'Archive';
+
+  @override
+  String get sousTitreArchive => 'Delivered and paid parts';
+
+  @override
+  String get navNotifications => 'Notifications';
+
+  @override
+  String get sousTitreNotifications => 'Rejected parts to reassign, and alerts';
+
+  @override
+  String get navParametres => 'Settings';
+
+  @override
+  String get sousTitreParametres =>
+      'Everything is editable, nothing is hard-coded';
+
+  @override
+  String get tuileAAffecter => 'To assign';
+
+  @override
+  String get tuileAideAAffecter => 'Ready, no machine';
+
+  @override
+  String get tuileRejetees => 'Rejected';
+
+  @override
+  String get tuileAideRejetees => 'Back from inspection';
+
+  @override
+  String get tuileEnRetard => 'Late';
+
+  @override
+  String get tuileAideEnRetard => 'Due date passed';
+
+  @override
+  String get tuileTempsAVerifier => 'Times to check';
+
+  @override
+  String get tuileAideTempsAVerifier => 'Not entered or outside hours';
+
+  @override
+  String get tuileMatiereNonAchetee => 'Material not bought';
+
+  @override
+  String get tuileAideMatiereNonAchetee => 'Waiting for Purchasing';
+
+  @override
+  String get tuileFichesNonRendues => 'Sheets not returned';
+
+  @override
+  String get tuileAideFichesNonRendues => 'Printed, not entered yet';
+
+  @override
+  String get machines => 'Machines';
+
+  @override
+  String get aucuneMachine =>
+      'No machines yet. Add them in Settings → Machines.';
+
+  @override
+  String get machineActive => 'Active';
+
+  @override
+  String get machineEnPanne => 'Broken down';
+
+  @override
+  String bienvenue(String nom) {
+    return 'Hello $nom';
+  }
+
+  @override
+  String get etapeCommande => 'Order';
+
+  @override
+  String get etapeIngenieur => 'Preparation';
+
+  @override
+  String get etapeAchats => 'Material purchasing';
+
+  @override
+  String get etapeFabrication => 'Manufacturing';
+
+  @override
+  String get etapeControle => 'Inspection';
+
+  @override
+  String get etapeTarification => 'Pricing';
+
+  @override
+  String get etapeLivraison => 'Delivery';
+
+  @override
+  String get etapePaiement => 'Payment';
+
+  @override
+  String get etapeArchive => 'Archive';
+
+  @override
+  String get roleResponsable => 'Manager';
+
+  @override
+  String get roleIngenieur => 'Engineer / Methods';
+
+  @override
+  String get roleAchats => 'Purchasing';
+
+  @override
+  String get roleOuvrier => 'Operator';
+
+  @override
+  String get roleControle => 'Quality inspection';
+
+  @override
+  String get roleFacturation => 'Pricing / Invoicing';
+
+  @override
+  String get roleLivraison => 'Delivery';
+
+  @override
+  String get droitAdmin => 'All rights (administrator)';
+
+  @override
+  String get droitVoirPrix => 'See prices';
+
+  @override
+  String get droitVoirClients => 'See clients';
+
+  @override
+  String get droitAffecter => 'Assign';
+
+  @override
+  String get droitRetourArriere => 'Step back';
+
+  @override
+  String get droitParametres => 'Settings';
+
+  @override
+  String get motifPanne => 'Breakdown';
+
+  @override
+  String get motifManqueMatiere => 'Material shortage';
+
+  @override
+  String get motifReglage => 'Setup';
+
+  @override
+  String get motifAttenteControle => 'Waiting for inspection';
+
+  @override
+  String get motifPause => 'Break';
+
+  @override
+  String get motifCoupure => 'Power cut';
+
+  @override
+  String get motifCoteHorsTolerance => 'Dimension out of tolerance';
+
+  @override
+  String get motifEtatSurface => 'Surface finish';
+
+  @override
+  String get motifConfirmeParErreur => 'Confirmed by mistake';
+
+  @override
+  String get motifErreurSaisie => 'Entry error';
+
+  @override
+  String get motifDemandeClient => 'Client request';
+
+  @override
+  String get motifAutre => 'Other';
+
+  @override
+  String get prioriteUrgente => 'Urgent';
+
+  @override
+  String get prioriteNormale => 'Normal';
+
+  @override
+  String get prioriteBasse => 'Low';
+
+  @override
+  String get ongletUtilisateurs => 'Users';
+
+  @override
+  String get ongletRoles => 'Roles';
+
+  @override
+  String get ongletAppareils => 'Devices';
+
+  @override
+  String get ongletMachines => 'Machines';
+
+  @override
+  String get ongletEtapes => 'Stages';
+
+  @override
+  String get ongletMotifs => 'Reasons';
+
+  @override
+  String get ongletTarification => 'Pricing';
+
+  @override
+  String get ongletNumerotation => 'Numbering';
+
+  @override
+  String get ongletEntreprise => 'Company';
+
+  @override
+  String get colNom => 'Name';
+
+  @override
+  String get colFonction => 'Job title';
+
+  @override
+  String get colRoles => 'Roles';
+
+  @override
+  String get colConnexion => 'Login';
+
+  @override
+  String get colEtat => 'Status';
+
+  @override
+  String get colType => 'Type';
+
+  @override
+  String get colDerniereSynchro => 'Last sync';
+
+  @override
+  String get etatActif => 'Active';
+
+  @override
+  String get etatArchive => 'Archived';
+
+  @override
+  String get etatDesactive => 'Disabled';
+
+  @override
+  String get connexionPc => 'PC';
+
+  @override
+  String get connexionPin => 'PIN';
+
+  @override
+  String get afficherArchives => 'Show archived';
+
+  @override
+  String get nouvelUtilisateur => 'New user';
+
+  @override
+  String get modifierUtilisateur => 'Edit user';
+
+  @override
+  String get regleSuppression =>
+      'A user without history is deleted; with history they are archived (their parts and times keep their name).';
+
+  @override
+  String get dernierAdmin =>
+      'Not possible: this is the last active manager. Give the Manager role to someone else first.';
+
+  @override
+  String get pasSoiMeme => 'You cannot archive or delete your own account.';
+
+  @override
+  String utilisateurEnregistre(String nom) {
+    return 'User saved: $nom';
+  }
+
+  @override
+  String utilisateurSupprime(String nom) {
+    return 'User deleted: $nom';
+  }
+
+  @override
+  String utilisateurArchive(String nom) {
+    return 'User archived: $nom';
+  }
+
+  @override
+  String utilisateurReactive(String nom) {
+    return 'User reactivated: $nom';
+  }
+
+  @override
+  String get aucunUtilisateur => 'No users.';
+
+  @override
+  String get rolesAide =>
+      'The 7 base roles are editable templates. The job title is free text; rights come from the role.';
+
+  @override
+  String get nouveauRole => 'New role (free name)';
+
+  @override
+  String get creerRole => '+ Create role';
+
+  @override
+  String get nomRole => 'Role name';
+
+  @override
+  String get rolePersonnalise => 'custom';
+
+  @override
+  String get roleSysteme =>
+      'All rights, not editable (the manager must always be able to manage everything).';
+
+  @override
+  String get etapesVisibles => 'See stages';
+
+  @override
+  String get etapesConfirmables => 'Confirm stages';
+
+  @override
+  String get droitsGlobaux => 'Rights';
+
+  @override
+  String roleUtilisePar(int n) {
+    return 'Used by $n user(s)';
+  }
+
+  @override
+  String get roleEnregistre => 'Role saved';
+
+  @override
+  String get roleSupprime => 'Role deleted';
+
+  @override
+  String get roleArchive => 'Role archived (still linked to history)';
+
+  @override
+  String get roleUtiliseImpossible =>
+      'This role is still assigned to active users.';
+
+  @override
+  String get appairerAppareil => 'Pair a device';
+
+  @override
+  String codeAffiche(String code, int minutes) {
+    return 'Code: $code · valid $minutes min';
+  }
+
+  @override
+  String get codeAppairageExplication =>
+      'On the phone or client PC, choose its mode then enter the address and this code.';
+
+  @override
+  String get adresseCeServeur => 'This Server’s address';
+
+  @override
+  String get aucunAppareil => 'No paired device.';
+
+  @override
+  String get typeTelephone => 'Phone';
+
+  @override
+  String get typePosteClient => 'Client workstation';
+
+  @override
+  String get typePosteAdmin => 'Admin workstation';
+
+  @override
+  String get typeServeur => 'Server';
+
+  @override
+  String get desactiverAppareil => 'Disable';
+
+  @override
+  String get activerAppareil => 'Enable';
+
+  @override
+  String get appareilDesactiveOk => 'Device disabled: it can no longer sync.';
+
+  @override
+  String get modificationSurServeur =>
+      'Read-only on this workstation: changes are made on the Server. Sending from client workstations comes with the full sync module.';
+
+  @override
+  String get synchroniserMaintenant => 'Sync now';
+
+  @override
+  String get pieceSuivante => 'NEXT PART';
+
+  @override
+  String get aucunePiece => 'No parts in your queue right now.';
+
+  @override
+  String get aucunePieceAide =>
+      'The manager assigns parts from the PC. They will appear here at the next sync.';
+
+  @override
+  String get scannerFiche => 'Scan a sheet (QR)';
+
+  @override
+  String get connecteAuPc => 'Connected to the PC';
+}

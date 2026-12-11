@@ -1,0 +1,198 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:shelf/shelf.dart';
+import 'package:shelf/shelf_io.dart' as io;
+import 'package:shelf_router/shelf_router.dart';
+
+import '../core/config/app_config.dart';
+import '../core/util/horloge.dart';
+import '../data/db/database.dart';
+import '../data/repositories/appareils_repository.dart';
+import '../data/repositories/parametres_repository.dart';
+import 'appairage.dart';
+import 'protocole.dart';
+
+/// Serveur HTTP local du PC « Serveur » (réseau de l'atelier, sans internet).
+class ServeurLocal {
+  ServeurLocal({
+    required this.db,
+    required this.appareils,
+    required this.parametres,
+    required this.appairage,
+    required this.appareilServeurId,
+    required this.versionApp,
+    Horloge? horloge,
+  }) : horloge = horloge ?? const HorlogeSysteme();
+
+  final AppDatabase db;
+  final AppareilsRepository appareils;
+  final ParametresRepository parametres;
+  final GestionAppairage appairage;
+  final String appareilServeurId;
+  final String versionApp;
+  final Horloge horloge;
+
+  HttpServer? _http;
+  bool get demarre => _http != null;
+  int? get port => _http?.port;
+
+  Handler get handler {
+    final r = Router()
+      ..get(Protocole.info, _info)
+      ..post(Protocole.appairage, _appairer)
+      ..get(Protocole.tirer, _tirer);
+    return const Pipeline().addMiddleware(_erreurs()).addHandler(r.call);
+  }
+
+  Future<void> demarrer({int port = AppConfig.portServeur, InternetAddress? adresse}) async {
+    if (_http != null) return;
+    _http = await io.serve(handler, adresse ?? InternetAddress.anyIPv4, port, shared: false);
+  }
+
+  Future<void> arreter() async {
+    await _http?.close(force: true);
+    _http = null;
+  }
+
+  /// Adresses IPv4 de ce PC sur le réseau local (affichées pour configurer les appareils).
+  static Future<List<String>> adressesLocales() async {
+    final ifs = await NetworkInterface.list(type: InternetAddressType.IPv4, includeLoopback: false);
+    return [for (final i in ifs) for (final a in i.addresses) a.address];
+  }
+
+  // ------------------------------------------------------------------ routes
+  Future<Response> _info(Request req) async => _json({
+        'produit': AppConfig.nomProduit,
+        'nomAtelier': await parametres.lire<String>('nom_atelier') ?? '',
+        'versionProtocole': AppConfig.versionProtocole,
+        'versionSchema': db.schemaVersion,
+        'versionApp': versionApp,
+        'serveurId': appareilServeurId,
+        'heure': horloge.maintenant().toIso8601String(),
+      });
+
+  Future<Response> _appairer(Request req) async {
+    final Map<String, dynamic> corps;
+    try {
+      corps = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+    } catch (_) {
+      return _erreur(400, Protocole.erreurRequete);
+    }
+    final code = corps['code'] as String?;
+    final appareilId = corps['appareilId'] as String?;
+    final type = corps['type'] as String?;
+    final nom = (corps['nom'] as String?)?.trim();
+    if (code == null || appareilId == null || type == null || nom == null || nom.isEmpty) {
+      return _erreur(400, Protocole.erreurRequete);
+    }
+    if (!const {'telephone', 'poste_client'}.contains(type)) return _erreur(400, Protocole.erreurRequete);
+    if (corps['versionProtocole'] != AppConfig.versionProtocole || corps['versionSchema'] != db.schemaVersion) {
+      return _erreur(409, Protocole.erreurVersion);
+    }
+    if (!appairage.consommer(code)) return _erreur(403, Protocole.erreurCodeInvalide);
+    final jeton = await appareils.appairer(appareilId: appareilId, type: type, nom: nom, version: corps['versionApp'] as String?);
+    return _json({'jeton': jeton, 'serveurId': appareilServeurId});
+  }
+
+  Future<Response> _tirer(Request req) async {
+    final appareil = await _authentifier(req);
+    if (appareil == null) return _erreur(401, Protocole.erreurNonAutorise);
+    final depuis = int.tryParse(req.url.queryParameters['depuis'] ?? '0') ?? 0;
+    final telephone = appareil.type == 'telephone';
+    final page = await LecteurRevisions(db).page(
+      depuis: depuis,
+      tables: telephone ? tablesReferenceTelephone : tablesSynchronisees,
+      limite: AppConfig.tailleLotSynchronisation,
+      // Le téléphone ne reçoit jamais les hash de mots de passe PC.
+      masquer: telephone ? const {'utilisateur': {'mot_de_passe_hash', 'identifiant'}} : const {},
+    );
+    await appareils.noterSynchro(appareil.id, version: req.headers['x-version-app']);
+    return _json({...page.toJson(), 'heureServeur': horloge.maintenant().toIso8601String()});
+  }
+
+  Future<Appareil?> _authentifier(Request req) async {
+    final id = req.headers[Protocole.enteteAppareil];
+    final auth = req.headers[HttpHeaders.authorizationHeader];
+    if (id == null || auth == null || !auth.startsWith('Bearer ')) return null;
+    return appareils.authentifier(id, auth.substring(7));
+  }
+
+  Middleware _erreurs() => (inner) => (req) async {
+        try {
+          return await inner(req);
+        } catch (e) {
+          return _erreur(500, 'erreur_serveur');
+        }
+      };
+
+  static Response _json(Object body, {int status = 200}) => Response(status,
+      body: jsonEncode(body), headers: {HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'});
+
+  static Response _erreur(int status, String code) => _json({'erreur': code}, status: status);
+}
+
+/// Une page de synchronisation : lignes dont rev ∈ ]depuis, jusqua].
+class PageRevisions {
+  const PageRevisions({required this.jusqua, required this.complet, required this.tables});
+  final int jusqua;
+  final bool complet;
+  final Map<String, List<Map<String, Object?>>> tables;
+
+  int get nombreLignes => tables.values.fold(0, (a, l) => a + l.length);
+
+  Map<String, Object?> toJson() => {'jusqua': jusqua, 'complet': complet, 'tables': tables};
+
+  factory PageRevisions.fromJson(Map<String, dynamic> j) => PageRevisions(
+        jusqua: j['jusqua'] as int,
+        complet: j['complet'] as bool,
+        tables: {
+          for (final e in (j['tables'] as Map<String, dynamic>).entries)
+            e.key: [for (final r in e.value as List) Map<String, Object?>.from(r as Map)],
+        },
+      );
+}
+
+/// Lit les lignes modifiées par ordre de révision, table par table.
+///
+/// Chaque ligne a une rev UNIQUE (compteur global). Si une table dépasse la
+/// limite, on coupe à la plus petite « dernière rev » des tables tronquées :
+/// aucune ligne ne peut être sautée, et la page suivante reprend exactement là.
+class LecteurRevisions {
+  LecteurRevisions(this.db);
+  final AppDatabase db;
+
+  Future<PageRevisions> page({
+    required int depuis,
+    required List<String> tables,
+    required int limite,
+    Map<String, Set<String>> masquer = const {},
+  }) async {
+    return db.transaction(() async {
+      final courante = int.tryParse(await db.lireEtat('rev_courante') ?? '0') ?? 0;
+      final brut = <String, List<Map<String, Object?>>>{};
+      var coupure = courante;
+      var complet = true;
+      for (final t in tables) {
+        final rows = await db.customSelect(
+          'SELECT * FROM $t WHERE rev > ? AND rev <= ? ORDER BY rev LIMIT ?',
+          variables: [Variable.withInt(depuis), Variable.withInt(courante), Variable.withInt(limite)],
+        ).get();
+        final lignes = [for (final r in rows) Map<String, Object?>.from(r.data)..removeWhere((k, _) => masquer[t]?.contains(k) ?? false)];
+        if (rows.length == limite) {
+          complet = false;
+          final derniere = lignes.last['rev'] as int;
+          if (derniere < coupure) coupure = derniere;
+        }
+        brut[t] = lignes;
+      }
+      final tablesFinales = <String, List<Map<String, Object?>>>{};
+      for (final e in brut.entries) {
+        final l = e.value.where((r) => (r['rev'] as int) <= coupure).toList();
+        if (l.isNotEmpty) tablesFinales[e.key] = l;
+      }
+      return PageRevisions(jusqua: coupure, complet: complet, tables: tablesFinales);
+    });
+  }
+}

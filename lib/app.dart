@@ -1,0 +1,31 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/config/app_config.dart';
+import 'core/theme/app_theme.dart';
+import 'l10n/l10n.dart';
+import 'providers.dart';
+import 'router.dart';
+
+/// Racine de l'application : thème, langue (RTL automatique en arabe), navigation.
+class UsiFlowApp extends ConsumerWidget {
+  const UsiFlowApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider);
+    // Démarre le serveur local si cet appareil est le Serveur.
+    ref.watch(serveurLocalProvider);
+    // Démarre la synchronisation si cet appareil est un client appairé.
+    ref.watch(syncServiceProvider);
+    return MaterialApp.router(
+      title: AppConfig.nomProduit,
+      debugShowCheckedModeBanner: false,
+      locale: locale,
+      supportedLocales: languesSupportees,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      theme: buildAppTheme(locale),
+      routerConfig: ref.watch(routerProvider),
+    );
+  }
+}

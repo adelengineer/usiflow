@@ -1,0 +1,156 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:usiflow/app.dart';
+import 'package:usiflow/core/security/hachage.dart';
+import 'package:usiflow/data/db/database.dart';
+import 'package:usiflow/data/repositories/historique_repository.dart';
+import 'package:usiflow/data/repositories/utilisateurs_repository.dart';
+import 'package:usiflow/device/config_appareil.dart';
+import 'package:usiflow/providers.dart';
+
+import '../helpers.dart';
+
+/// Lance l'application complète sur une base en mémoire.
+Future<void> lancer(
+  WidgetTester tester,
+  AppDatabase db, {
+  required ConfigAppareil config,
+  bool adminExiste = false,
+  Size taille = const Size(1400, 900),
+}) async {
+  tester.view.physicalSize = taille;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      databaseProvider.overrideWithValue(db),
+      stockageConfigProvider.overrideWithValue(StockageConfigMemoire(config)),
+      configInitialeProvider.overrideWithValue(config),
+      adminExisteInitialProvider.overrideWithValue(adminExiste),
+      hachageProvider.overrideWithValue(const Hachage.rapide()),
+      serveurLocalProvider.overrideWith((ref) async => StatutServeur.demarre),
+      adressesLocalesProvider.overrideWith((ref) async => ['192.168.1.10']),
+    ],
+    child: const UsiFlowApp(),
+  ));
+  await tester.pumpAndSettle();
+}
+
+/// Démonte l'application et ferme la base (évite les minuteries en attente).
+Future<void> fermer(WidgetTester tester, AppDatabase db) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.runAsync(db.close);
+  await tester.pump(const Duration(seconds: 1));
+}
+
+void main() {
+  testWidgets('premier démarrage PC : mode Serveur → assistant → À faire maintenant', (tester) async {
+    final db = await tester.runAsync(() => baseDeTest(serveur: false));
+    await lancer(tester, db!, config: const ConfigAppareil(appareilId: 'pc-1'));
+
+    expect(find.text('Comment cet appareil sera-t-il utilisé ?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('mode-serveur')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('mode-continuer')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Premier démarrage du Serveur'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('assistant-atelier')), 'Atelier Blida');
+    await tester.enterText(find.byKey(const Key('assistant-nom')), 'Adel');
+    await tester.enterText(find.byKey(const Key('assistant-identifiant')), 'adel');
+    await tester.enterText(find.byKey(const Key('assistant-mdp')), 'secret123');
+    await tester.enterText(find.byKey(const Key('assistant-mdp2')), 'secret123');
+    await tester.ensureVisible(find.byKey(const Key('assistant-creer')));
+    await tester.tap(find.byKey(const Key('assistant-creer')));
+    await tester.pumpAndSettle();
+
+    // Le responsable arrive sur son écran « que dois-je faire maintenant ».
+    expect(find.text('À faire maintenant'), findsWidgets);
+    expect(find.text('Paramètres'), findsOneWidget);
+    expect(find.byKey(const Key('nav-parametres')), findsOneWidget);
+    expect(find.text('Aucune machine pour l’instant. Elles s’ajoutent dans Paramètres → Machines.'), findsOneWidget);
+    await fermer(tester, db);
+  });
+
+  testWidgets('connexion PC, langue arabe en RTL, déconnexion', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    await tester.runAsync(() => c!.creerAdmin());
+    await lancer(tester, c!.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+
+    await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
+    await tester.enterText(find.byKey(const Key('login-mdp')), 'faux');
+    await tester.tap(find.byKey(const Key('login-valider')));
+    await tester.pumpAndSettle();
+    expect(find.text('Identifiant ou mot de passe incorrect.'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
+    await tester.tap(find.byKey(const Key('login-valider')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('nav-parametres')), findsOneWidget);
+
+    // Langue de l'utilisateur → arabe : interface de droite à gauche.
+    await tester.tap(find.byIcon(Icons.translate).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('العربية').last);
+    await tester.pumpAndSettle();
+    expect(find.text('ماذا أفعل الآن'), findsWidgets);
+    expect(Directionality.of(tester.element(find.byKey(const Key('nav-parametres')))), TextDirection.rtl);
+
+    await tester.tap(find.byKey(const Key('deconnexion')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login-identifiant')), findsOneWidget);
+    await fermer(tester, c.db);
+  });
+
+  testWidgets('Paramètres : créer un ouvrier avec PIN', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    await tester.runAsync(() => c!.creerAdmin());
+    await lancer(tester, c!.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
+    await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
+    await tester.tap(find.byKey(const Key('login-valider')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('nav-parametres')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ajouter-utilisateur')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('u-nom')), 'Karim B.');
+    await tester.tap(find.byKey(const Key('u-role-ouvrier')));
+    await tester.enterText(find.byKey(const Key('u-pin')), '1111');
+    await tester.tap(find.byKey(const Key('u-enregistrer')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Karim B.'), findsOneWidget);
+    final users = await tester.runAsync(() => UtilisateursRepository(c.db, HistoriqueRepository(c.db), c.roles).lister());
+    expect(users!.map((u) => u.utilisateur.nom), contains('Karim B.'));
+    await fermer(tester, c.db);
+  });
+
+  testWidgets('téléphone : carte du nom puis PIN → Pièce suivante', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    final id = await tester.runAsync(() => c!.creerOuvrier('Sofiane H.', pin: '2468'));
+    await lancer(
+      tester,
+      c!.db,
+      config: const ConfigAppareil(appareilId: 'tel-1', mode: ModeAppareil.telephone, hoteServeur: '127.0.0.1', portServeur: 1, jeton: 'j'),
+      taille: const Size(390, 844),
+    );
+    expect(find.text('Qui êtes-vous ?'), findsOneWidget);
+    await tester.tap(find.byKey(Key('carte-$id')));
+    await tester.pumpAndSettle();
+    for (final ch in '2468'.split('')) {
+      await tester.tap(find.byKey(Key('pin-$ch')));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('PIÈCE SUIVANTE'), findsOneWidget);
+    expect(find.text('Sofiane H.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('changer-utilisateur')));
+    await tester.pumpAndSettle();
+    expect(find.text('Qui êtes-vous ?'), findsOneWidget);
+    expect(find.text('Dernier'), findsOneWidget);
+    await fermer(tester, c.db);
+  });
+}

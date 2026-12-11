@@ -1,0 +1,382 @@
+{
+  "@@locale": "fr",
+  "appName": "UsiFlow",
+  "actionEnregistrer": "Enregistrer",
+  "actionAnnuler": "Annuler",
+  "actionFermer": "Fermer",
+  "actionModifier": "Modifier",
+  "actionSupprimer": "Supprimer",
+  "actionArchiver": "Archiver",
+  "actionReactiver": "Réactiver",
+  "actionAjouter": "+ Ajouter",
+  "actionContinuer": "Continuer",
+  "actionRetour": "Retour",
+  "actionReessayer": "Réessayer",
+  "actionConfirmer": "Confirmer",
+  "actionAnnulerToast": "Annuler",
+  "champObligatoire": "Champ obligatoire",
+  "marqueObligatoire": "* obligatoire",
+  "optionnel": "optionnel",
+  "oui": "Oui",
+  "non": "Non",
+  "jamais": "Jamais",
+  "langue": "Langue",
+  "langueFr": "Français",
+  "langueAr": "العربية",
+  "langueEn": "English",
+  "erreurInattendue": "Une erreur est survenue : {detail}",
+  "@erreurInattendue": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "chargement": "Chargement…",
+  "modeTitre": "Comment cet appareil sera-t-il utilisé ?",
+  "modeSousTitre": "Ce choix se fait une seule fois. Il peut être changé plus tard depuis Paramètres → Appareils.",
+  "modeServeur": "Serveur (PC principal)",
+  "modeServeurDesc": "Garde la base de données, les plans et la licence. Un seul Serveur par atelier ; les autres appareils s’y connectent par le réseau local, sans internet.",
+  "modePosteClient": "Poste client (autre PC du bureau)",
+  "modePosteClientDesc": "Se connecte au Serveur. Continue à fonctionner hors ligne avec une copie locale et envoie les actions au retour du réseau.",
+  "modeTelephone": "Téléphone / tablette d’atelier",
+  "modeTelephoneDesc": "Pour les ouvriers : connexion par PIN, gros boutons, fonctionne hors ligne.",
+  "modeUnSeulServeur": "Attention : un seul Serveur par atelier. S’il en existe déjà un, choisissez « Poste client ».",
+  "assistantTitre": "Premier démarrage du Serveur",
+  "assistantSousTitre": "Deux informations suffisent pour commencer. Machines, ouvriers et clients s’ajoutent ensuite dans Paramètres.",
+  "assistantAtelier": "Votre atelier",
+  "nomAtelier": "Nom de l’atelier",
+  "assistantResponsable": "Compte du responsable (administrateur)",
+  "assistantCreer": "Créer et ouvrir UsiFlow",
+  "nom": "Nom",
+  "nomComplet": "Nom et prénom",
+  "identifiant": "Identifiant (connexion PC)",
+  "motDePasse": "Mot de passe",
+  "motDePasseConfirmation": "Confirmer le mot de passe",
+  "motDePasseConserver": "Laisser vide pour ne pas changer",
+  "pin": "PIN téléphone ({longueur} chiffres)",
+  "@pin": {
+    "placeholders": {
+      "longueur": {
+        "type": "int"
+      }
+    }
+  },
+  "fonction": "Fonction (texte libre)",
+  "roles": "Rôles",
+  "fichePapierDefaut": "Fiche papier par défaut",
+  "fichePapierDefautAide": "Ouvre l’impression de la fiche suiveuse à chaque affectation. N’empêche pas l’impression pour les autres.",
+  "erreurMotDePasseCourt": "Au moins {min} caractères.",
+  "@erreurMotDePasseCourt": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "erreurMotsDePasseDifferents": "Les deux mots de passe ne sont pas identiques.",
+  "erreurPin": "Le PIN doit contenir exactement {longueur} chiffres.",
+  "@erreurPin": {
+    "placeholders": {
+      "longueur": {
+        "type": "int"
+      }
+    }
+  },
+  "erreurIdentifiantPris": "Cet identifiant est déjà utilisé.",
+  "erreurAucunAcces": "Il faut au moins un moyen de connexion : mot de passe (PC) ou PIN (téléphone).",
+  "erreurMotDePasseSansIdentifiant": "Un mot de passe PC nécessite un identifiant.",
+  "erreurAucunRole": "Choisissez au moins un rôle.",
+  "connexionServeurTitre": "Connexion au Serveur",
+  "connexionServeurSousTitre": "Le Serveur est le PC principal de l’atelier. Il doit être allumé et sur le même réseau (Wi-Fi ou câble).",
+  "adresseServeur": "Adresse IP du Serveur",
+  "adresseServeurExemple": "ex. 192.168.1.10",
+  "port": "Port",
+  "nomAppareil": "Nom de cet appareil",
+  "nomAppareilExemple": "ex. Téléphone Tour CN 1",
+  "codeAppairage": "Code d’appairage",
+  "codeAppairageAide": "Affiché sur le Serveur : Paramètres → Appareils → Appairer un appareil.",
+  "testerConnexion": "Tester la connexion",
+  "serveurTrouve": "Serveur trouvé : {atelier}",
+  "@serveurTrouve": {
+    "placeholders": {
+      "atelier": {
+        "type": "String"
+      }
+    }
+  },
+  "serveurInjoignable": "Serveur injoignable. Vérifiez l’adresse, le Wi-Fi et que UsiFlow est ouvert sur le Serveur.",
+  "versionIncompatible": "Versions différentes : mettez à jour UsiFlow sur cet appareil (Serveur : {serveur}, appareil : {local}).",
+  "@versionIncompatible": {
+    "placeholders": {
+      "serveur": {
+        "type": "String"
+      },
+      "local": {
+        "type": "String"
+      }
+    }
+  },
+  "appairer": "Appairer et synchroniser",
+  "codeInvalide": "Code d’appairage invalide ou expiré. Générez-en un nouveau sur le Serveur.",
+  "appareilDesactive": "Cet appareil a été désactivé par le responsable.",
+  "synchronisationEnCours": "Synchronisation…",
+  "synchronisationReussie": "{lignes} éléments reçus du Serveur.",
+  "@synchronisationReussie": {
+    "placeholders": {
+      "lignes": {
+        "type": "int"
+      }
+    }
+  },
+  "connexionTitre": "Connexion",
+  "seConnecter": "Se connecter",
+  "erreurIdentifiants": "Identifiant ou mot de passe incorrect.",
+  "erreurVerrouille": "Trop d’essais. Réessayez dans {minutes} min ou demandez au responsable.",
+  "@erreurVerrouille": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "erreurCompteArchive": "Ce compte est archivé.",
+  "erreurPinIncorrect": "PIN incorrect. Encore {restants} essai(s).",
+  "@erreurPinIncorrect": {
+    "placeholders": {
+      "restants": {
+        "type": "int"
+      }
+    }
+  },
+  "quiEtesVous": "Qui êtes-vous ?",
+  "dernier": "Dernier",
+  "codePin": "Code PIN",
+  "effacer": "Effacer",
+  "ok": "OK",
+  "aucunUtilisateurPin": "Aucun utilisateur n’a de PIN. Le responsable l’ajoute dans Paramètres → Utilisateurs.",
+  "changerUtilisateur": "Changer d’utilisateur",
+  "deconnexion": "Se déconnecter",
+  "rechercher": "Rechercher : n° commande, pièce, BL, société…",
+  "rechercheAucun": "Aucun résultat.",
+  "rechercheAide": "Résultats pendant la frappe · Entrée ouvre la fiche",
+  "nouvelleCommande": "+ Nouvelle commande",
+  "serveurActif": "Serveur actif · {appareils} appareil(s) appairé(s)",
+  "@serveurActif": {
+    "placeholders": {
+      "appareils": {
+        "type": "int"
+      }
+    }
+  },
+  "posteConnecte": "Connecté au Serveur",
+  "horsLigne": "Hors ligne",
+  "actionsEnAttente": "{n} action(s) en attente d’envoi",
+  "@actionsEnAttente": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "toutEstEnvoye": "Tout est envoyé",
+  "sauvegardeNonConfiguree": "Sauvegarde : à configurer",
+  "moduleAVenirTitre": "Module en construction",
+  "moduleAVenir": "Cet écran arrive dans la prochaine phase de construction. La base de données est déjà prête pour lui.",
+  "accesRefuse": "Vous n’avez pas accès à cet écran.",
+  "navTodo": "À faire maintenant",
+  "sousTitreTodo": "Jeudi · ce qui demande une action",
+  "navSuivi": "Suivi des pièces",
+  "sousTitreSuivi": "Toutes les pièces actives, par étape",
+  "navCommandes": "Commandes",
+  "sousTitreCommandes": "La société d’abord, puis la pièce",
+  "navAffectation": "Affectation",
+  "sousTitreAffectation": "Glissez une pièce vers une machine",
+  "navSaisie": "Saisie fiche suiveuse",
+  "sousTitreSaisie": "Fiche papier remplie à la machine, recopiée ici ensuite",
+  "navAchats": "Achats",
+  "sousTitreAchats": "Matières à acheter, groupées par matière",
+  "navControle": "Contrôle",
+  "sousTitreControle": "Pièces terminées, les plus anciennes et urgentes en premier",
+  "navTarification": "Tarification",
+  "sousTitreTarification": "Pièces acceptées au contrôle : calculer puis fixer le prix",
+  "navLivraison": "Livraison & paiement",
+  "sousTitreLivraison": "BL par client, puis paiements complets ou partiels",
+  "navArchive": "Archive",
+  "sousTitreArchive": "Pièces livrées et payées",
+  "navNotifications": "Notifications",
+  "sousTitreNotifications": "Pièces rejetées à réaffecter, et alertes",
+  "navParametres": "Paramètres",
+  "sousTitreParametres": "Tout est modifiable, rien n’est figé dans le code",
+  "tuileAAffecter": "À affecter",
+  "tuileAideAAffecter": "Prêtes, sans machine",
+  "tuileRejetees": "Rejetées",
+  "tuileAideRejetees": "Retour du contrôle",
+  "tuileEnRetard": "En retard",
+  "tuileAideEnRetard": "Délai dépassé",
+  "tuileTempsAVerifier": "Temps à vérifier",
+  "tuileAideTempsAVerifier": "Non saisi ou hors horaires",
+  "tuileMatiereNonAchetee": "Matière non achetée",
+  "tuileAideMatiereNonAchetee": "En attente des Achats",
+  "tuileFichesNonRendues": "Fiches non rendues",
+  "tuileAideFichesNonRendues": "Imprimées, pas encore saisies",
+  "machines": "Machines",
+  "aucuneMachine": "Aucune machine pour l’instant. Elles s’ajoutent dans Paramètres → Machines.",
+  "machineActive": "Active",
+  "machineEnPanne": "En panne",
+  "bienvenue": "Bonjour {nom}",
+  "@bienvenue": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "etapeCommande": "Commande",
+  "etapeIngenieur": "Préparation",
+  "etapeAchats": "Achats matière",
+  "etapeFabrication": "Fabrication",
+  "etapeControle": "Contrôle",
+  "etapeTarification": "Tarification",
+  "etapeLivraison": "Livraison",
+  "etapePaiement": "Paiement",
+  "etapeArchive": "Archive",
+  "roleResponsable": "Responsable",
+  "roleIngenieur": "Ingénieur / Méthodes",
+  "roleAchats": "Achats",
+  "roleOuvrier": "Ouvrier",
+  "roleControle": "Contrôle qualité",
+  "roleFacturation": "Tarification / Facturation",
+  "roleLivraison": "Livraison",
+  "droitAdmin": "Tous les droits (administrateur)",
+  "droitVoirPrix": "Voir les prix",
+  "droitVoirClients": "Voir les clients",
+  "droitAffecter": "Affecter",
+  "droitRetourArriere": "Retour arrière",
+  "droitParametres": "Paramètres",
+  "motifPanne": "Panne",
+  "motifManqueMatiere": "Manque matière",
+  "motifReglage": "Réglage",
+  "motifAttenteControle": "Attente contrôle",
+  "motifPause": "Pause",
+  "motifCoupure": "Coupure électrique",
+  "motifCoteHorsTolerance": "Cote hors tolérance",
+  "motifEtatSurface": "État de surface",
+  "motifConfirmeParErreur": "Confirmé par erreur",
+  "motifErreurSaisie": "Erreur de saisie",
+  "motifDemandeClient": "Demande du client",
+  "motifAutre": "Autre",
+  "prioriteUrgente": "Urgente",
+  "prioriteNormale": "Normale",
+  "prioriteBasse": "Basse",
+  "ongletUtilisateurs": "Utilisateurs",
+  "ongletRoles": "Rôles",
+  "ongletAppareils": "Appareils",
+  "ongletMachines": "Machines",
+  "ongletEtapes": "Étapes",
+  "ongletMotifs": "Motifs",
+  "ongletTarification": "Tarification",
+  "ongletNumerotation": "Numérotation",
+  "ongletEntreprise": "Entreprise",
+  "colNom": "Nom",
+  "colFonction": "Fonction",
+  "colRoles": "Rôles",
+  "colConnexion": "Connexion",
+  "colEtat": "État",
+  "colType": "Type",
+  "colDerniereSynchro": "Dernière synchro",
+  "etatActif": "Actif",
+  "etatArchive": "Archivé",
+  "etatDesactive": "Désactivé",
+  "connexionPc": "PC",
+  "connexionPin": "PIN",
+  "afficherArchives": "Afficher les archivés",
+  "nouvelUtilisateur": "Nouvel utilisateur",
+  "modifierUtilisateur": "Modifier l’utilisateur",
+  "regleSuppression": "Un utilisateur sans historique est supprimé ; avec historique il est archivé (ses pièces et temps restent à son nom).",
+  "dernierAdmin": "Impossible : c’est le dernier responsable actif. Donnez d’abord le rôle Responsable à quelqu’un d’autre.",
+  "pasSoiMeme": "Vous ne pouvez pas archiver ou supprimer votre propre compte.",
+  "utilisateurEnregistre": "Utilisateur enregistré : {nom}",
+  "@utilisateurEnregistre": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "utilisateurSupprime": "Utilisateur supprimé : {nom}",
+  "@utilisateurSupprime": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "utilisateurArchive": "Utilisateur archivé : {nom}",
+  "@utilisateurArchive": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "utilisateurReactive": "Utilisateur réactivé : {nom}",
+  "@utilisateurReactive": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "aucunUtilisateur": "Aucun utilisateur.",
+  "rolesAide": "Les 7 rôles de base sont des modèles modifiables. La fonction affichée est libre ; les droits viennent du rôle.",
+  "nouveauRole": "Nouveau rôle (nom libre)",
+  "creerRole": "+ Créer le rôle",
+  "nomRole": "Nom du rôle",
+  "rolePersonnalise": "personnalisé",
+  "roleSysteme": "Tous les droits, non modifiables (le responsable doit toujours pouvoir tout gérer).",
+  "etapesVisibles": "Voir les étapes",
+  "etapesConfirmables": "Confirmer les étapes",
+  "droitsGlobaux": "Droits",
+  "roleUtilisePar": "Utilisé par {n} utilisateur(s)",
+  "@roleUtilisePar": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "roleEnregistre": "Rôle enregistré",
+  "roleSupprime": "Rôle supprimé",
+  "roleArchive": "Rôle archivé (encore lié à un historique)",
+  "roleUtiliseImpossible": "Ce rôle est encore attribué à des utilisateurs actifs.",
+  "appairerAppareil": "Appairer un appareil",
+  "codeAffiche": "Code : {code} · valable {minutes} min",
+  "@codeAffiche": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "codeAppairageExplication": "Sur le téléphone ou le poste client, choisissez son mode puis saisissez l’adresse et ce code.",
+  "adresseCeServeur": "Adresse de ce Serveur",
+  "aucunAppareil": "Aucun appareil appairé.",
+  "typeTelephone": "Téléphone",
+  "typePosteClient": "Poste client",
+  "typePosteAdmin": "Poste admin",
+  "typeServeur": "Serveur",
+  "desactiverAppareil": "Désactiver",
+  "activerAppareil": "Activer",
+  "appareilDesactiveOk": "Appareil désactivé : il ne pourra plus synchroniser.",
+  "modificationSurServeur": "Lecture seule sur ce poste : les modifications se font sur le Serveur. L’envoi depuis les postes clients arrive avec le module de synchronisation complète.",
+  "synchroniserMaintenant": "Synchroniser maintenant",
+  "pieceSuivante": "PIÈCE SUIVANTE",
+  "aucunePiece": "Aucune pièce dans votre file pour le moment.",
+  "aucunePieceAide": "Le responsable affecte les pièces depuis le PC. Elles apparaîtront ici à la prochaine synchronisation.",
+  "scannerFiche": "Scanner une fiche (QR)",
+  "connecteAuPc": "Connecté au PC"
+}

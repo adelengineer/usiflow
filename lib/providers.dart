@@ -1,0 +1,212 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/config/app_config.dart';
+import 'core/security/hachage.dart';
+import 'core/util/horloge.dart';
+import 'data/db/database.dart';
+import 'data/repositories/appareils_repository.dart';
+import 'data/repositories/historique_repository.dart';
+import 'data/repositories/parametres_repository.dart';
+import 'data/repositories/recherche_repository.dart';
+import 'data/repositories/roles_repository.dart';
+import 'data/repositories/sequences_repository.dart';
+import 'data/repositories/tableau_de_bord_repository.dart';
+import 'data/repositories/utilisateurs_repository.dart';
+import 'device/config_appareil.dart';
+import 'domain/services/auth_service.dart';
+import 'network/appairage.dart';
+import 'network/client_serveur.dart';
+import 'network/serveur_local.dart';
+import 'network/synchronisation.dart';
+
+// Injection des dépendances (Riverpod). Chaque service est un provider :
+// les tests remplacent la base, l'horloge, le hachage ou le stockage par des
+// versions en mémoire avec `ProviderScope(overrides: [...])`.
+
+/// Version affichée de l'application (alignée sur pubspec.yaml).
+const versionApplication = '0.1.0';
+
+// ---------------------------------------------------------------- socle
+final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
+final horlogeProvider = Provider<Horloge>((ref) => const HorlogeSysteme());
+final hachageProvider = Provider<Hachage>((ref) => const Hachage());
+final stockageConfigProvider = Provider<StockageConfigAppareil>((ref) => StockageConfigPreferences());
+final configInitialeProvider = Provider<ConfigAppareil>((ref) => throw UnimplementedError('Chargée dans main()'));
+
+/// Vrai si un responsable existe déjà (calculé au démarrage, mis à jour par l'assistant).
+final adminExisteInitialProvider = Provider<bool>((ref) => false);
+
+// ---------------------------------------------------------- repositories
+final historiqueRepoProvider = Provider((ref) => HistoriqueRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
+final rolesRepoProvider = Provider(
+    (ref) => RolesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+final utilisateursRepoProvider = Provider((ref) => UtilisateursRepository(
+      ref.watch(databaseProvider),
+      ref.watch(historiqueRepoProvider),
+      ref.watch(rolesRepoProvider),
+      hachage: ref.watch(hachageProvider),
+      horloge: ref.watch(horlogeProvider),
+    ));
+final parametresRepoProvider = Provider((ref) => ParametresRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
+final appareilsRepoProvider = Provider(
+    (ref) => AppareilsRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+final sequencesRepoProvider = Provider((ref) => SequencesRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
+final rechercheRepoProvider = Provider((ref) => RechercheRepository(ref.watch(databaseProvider)));
+final tableauDeBordRepoProvider =
+    Provider((ref) => TableauDeBordRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
+final authServiceProvider = Provider((ref) => AuthService(
+      db: ref.watch(databaseProvider),
+      utilisateurs: ref.watch(utilisateursRepoProvider),
+      roles: ref.watch(rolesRepoProvider),
+      historique: ref.watch(historiqueRepoProvider),
+      hachage: ref.watch(hachageProvider),
+      horloge: ref.watch(horlogeProvider),
+    ));
+
+// ------------------------------------------------------ appareil & session
+class ConfigAppareilNotifier extends Notifier<ConfigAppareil> {
+  @override
+  ConfigAppareil build() => ref.watch(configInitialeProvider);
+
+  Future<void> _maj(ConfigAppareil c) async {
+    await ref.read(stockageConfigProvider).enregistrer(c);
+    state = c;
+  }
+
+  Future<void> choisirMode(ModeAppareil mode) async {
+    final db = ref.read(databaseProvider);
+    if (mode == ModeAppareil.serveur) {
+      await db.activerModeServeur();
+    } else {
+      await db.definirClesEtrangeres(false);
+    }
+    await _maj(state.copyWith(mode: mode));
+  }
+
+  Future<void> enregistrerAppairage({required String hote, required int port, required String jeton, required String nom}) =>
+      _maj(state.copyWith(hoteServeur: hote, portServeur: port, jeton: jeton, nomAppareil: nom));
+
+  Future<void> definirLangue(String langue) => _maj(state.copyWith(langue: langue));
+  Future<void> memoriserUtilisateur(String id) => _maj(state.copyWith(dernierUtilisateurId: id));
+}
+
+final configAppareilProvider = NotifierProvider<ConfigAppareilNotifier, ConfigAppareil>(ConfigAppareilNotifier.new);
+
+class AdminExisteNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(adminExisteInitialProvider);
+  void confirmer() => state = true;
+}
+
+final adminExisteProvider = NotifierProvider<AdminExisteNotifier, bool>(AdminExisteNotifier.new);
+
+class SessionNotifier extends Notifier<Session?> {
+  @override
+  Session? build() => null;
+
+  void ouvrir(Session s) => state = s;
+  void fermer() => state = null;
+
+  /// Recharge l'utilisateur et ses droits (après modification de son compte).
+  Future<void> rafraichir() async {
+    final s = state;
+    if (s == null) return;
+    final d = await ref.read(utilisateursRepoProvider).detail(s.id);
+    if (d == null || !d.utilisateur.actif) {
+      state = null;
+      return;
+    }
+    state = Session(utilisateur: d.utilisateur, permissions: await ref.read(rolesRepoProvider).permissionsDe(s.id));
+  }
+
+  Future<void> changerLangue(String langue) async {
+    final s = state;
+    if (s == null) return;
+    await ref.read(utilisateursRepoProvider).changerLangue(s.id, langue);
+    await rafraichir();
+  }
+}
+
+final sessionProvider = NotifierProvider<SessionNotifier, Session?>(SessionNotifier.new);
+
+/// Langue affichée : celle de l'utilisateur connecté, sinon celle de l'appareil.
+final localeProvider = Provider<Locale>((ref) {
+  final s = ref.watch(sessionProvider);
+  final c = ref.watch(configAppareilProvider);
+  return Locale(s?.utilisateur.langue ?? c.langue ?? 'fr');
+});
+
+/// Acteur courant pour l'historique.
+final acteurProvider = Provider<Acteur>((ref) => Acteur(
+      utilisateurId: ref.watch(sessionProvider)?.id,
+      appareilId: ref.watch(configAppareilProvider).appareilId,
+    ));
+
+/// Les modifications de paramétrage se font sur le Serveur (phase 1).
+final peutModifierParametresProvider = Provider<bool>((ref) => ref.watch(configAppareilProvider).mode == ModeAppareil.serveur);
+
+// ------------------------------------------------------------------ réseau
+final appairageProvider = Provider((ref) => GestionAppairage(horloge: ref.watch(horlogeProvider)));
+
+enum StatutServeur { arrete, demarre, erreur }
+
+/// Démarre le serveur réseau local quand cet appareil est le Serveur.
+final serveurLocalProvider = FutureProvider<StatutServeur>((ref) async {
+  final config = ref.watch(configAppareilProvider);
+  if (config.mode != ModeAppareil.serveur) return StatutServeur.arrete;
+  final db = ref.watch(databaseProvider);
+  final parametres = ref.watch(parametresRepoProvider);
+  final appareils = ref.watch(appareilsRepoProvider);
+  await appareils.enregistrerServeur(
+    appareilId: config.appareilId,
+    nom: await parametres.lire<String>('nom_atelier') ?? 'Serveur',
+    version: versionApplication,
+  );
+  final serveur = ServeurLocal(
+    db: db,
+    appareils: appareils,
+    parametres: parametres,
+    appairage: ref.watch(appairageProvider),
+    appareilServeurId: config.appareilId,
+    versionApp: versionApplication,
+    horloge: ref.watch(horlogeProvider),
+  );
+  ref.onDispose(() => unawaited(serveur.arreter()));
+  try {
+    await serveur.demarrer(port: config.portServeur);
+    return StatutServeur.demarre;
+  } on SocketException {
+    return StatutServeur.erreur;
+  }
+});
+
+final adressesLocalesProvider = FutureProvider<List<String>>((ref) => ServeurLocal.adressesLocales());
+
+final appareilsAppairesProvider = StreamProvider<List<Appareil>>((ref) => ref.watch(appareilsRepoProvider).surveiller());
+
+/// Service de synchronisation des appareils clients (null sur le Serveur).
+final syncServiceProvider = Provider<ServiceSynchronisation?>((ref) {
+  final c = ref.watch(configAppareilProvider);
+  if (c.mode == null || c.mode == ModeAppareil.serveur || !c.estAppaire) return null;
+  final s = ServiceSynchronisation(
+    db: ref.watch(databaseProvider),
+    client: ClientServeur(hote: c.hoteServeur!, port: c.portServeur),
+    appareilId: c.appareilId,
+    jeton: c.jeton!,
+    versionApp: versionApplication,
+    horloge: ref.watch(horlogeProvider),
+  );
+  s.demarrer(AppConfig.intervalleSynchronisation);
+  ref.onDispose(() => unawaited(s.arreter()));
+  return s;
+});
+
+final etatSynchroProvider = StreamProvider<EtatSynchro>((ref) {
+  final s = ref.watch(syncServiceProvider);
+  if (s == null) return Stream.value(const EtatSynchro());
+  return s.etats;
+});
