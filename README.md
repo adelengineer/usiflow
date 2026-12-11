@@ -7,7 +7,7 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 > Source de vérité fonctionnelle : le cahier des charges (Claude Doc) et la maquette validée.
 > Les choix techniques et leurs raisons sont dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## État : phase 1 — fondation
+## État : phase 2 — paramètres et synchro dans les deux sens
 
 | Fait | Détail |
 |---|---|
@@ -20,9 +20,11 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 | Rôles | 7 modèles modifiables + rôles à nom libre ; cases : étapes visibles / confirmables, prix, clients, affecter, retour arrière, paramètres |
 | Connexion | PC : identifiant + mot de passe. Téléphone : carte du nom + PIN 4 chiffres. Verrouillage après 5 échecs |
 | Modes d'appareil | **Serveur** (PC principal), **Poste client** (autre PC), **Téléphone** — choisis au 1er lancement |
-| Réseau local | Serveur HTTP intégré, appairage par **code à 6 chiffres**, synchronisation incrémentale Serveur → appareils |
-| Écrans | Choix du mode, assistant de 1er démarrage, connexion au Serveur, connexions PC/PIN, cadre PC (barre latérale de la maquette, recherche Ctrl+K), « À faire maintenant », Paramètres → Utilisateurs / Rôles / Appareils, accueil téléphone |
-| Tests | 70 tests (unitaires + écrans), dont un vrai échange HTTP Serveur ↔ appareil |
+| Réseau local | Serveur HTTP intégré, appairage par **code à 6 chiffres**, synchronisation **dans les deux sens** (le travail fait hors ligne part au retour du réseau) |
+| Écrans | Choix du mode, assistant de 1er démarrage, connexion au Serveur, connexions PC/PIN, cadre PC (barre latérale de la maquette, recherche Ctrl+K), « À faire maintenant », Paramètres → Utilisateurs / Machines / Clients / Rôles / Étapes / Motifs / Appareils, accueil téléphone |
+| Machines | Ouvriers habilités par machine (et machines dans la fiche de l'ouvrier), commande numérique, taux horaire facultatif, état « en panne » |
+| Clients | Contacts, infos fiscales facultatives (NIF, RC, NIS, article), marge propre, détection des doublons, **fusion** |
+| Tests | 95 tests (unitaires + écrans), dont de vrais échanges HTTP Serveur ↔ appareil dans les deux sens |
 
 Les écrans métier (Commandes, Affectation, pointage Début/Pause/Fin, Contrôle, Livraison…) affichent
 « Module en construction » : la base est déjà prête pour eux. Ils arrivent dans les phases suivantes.

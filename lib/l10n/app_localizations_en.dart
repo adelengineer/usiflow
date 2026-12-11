@@ -478,7 +478,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No machines yet. Add them in Settings → Machines.';
 
   @override
-  String get machineActive => 'Active';
+  String get machineActive => 'In service';
 
   @override
   String get machineEnPanne => 'Broken down';
@@ -813,4 +813,304 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connecteAuPc => 'Connected to the PC';
+
+  @override
+  String get actionDesactiver => 'Disable';
+
+  @override
+  String get actionFusionner => 'Merge into…';
+
+  @override
+  String get actionRenommer => 'Rename';
+
+  @override
+  String get monter => 'Move up';
+
+  @override
+  String get descendre => 'Move down';
+
+  @override
+  String get libelle => 'Label';
+
+  @override
+  String get telephone => 'Phone';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get adresse => 'Address';
+
+  @override
+  String get erreurNombre => 'Invalid number';
+
+  @override
+  String get erreurValeurNegative => 'The value cannot be negative';
+
+  @override
+  String get ongletClients => 'Clients';
+
+  @override
+  String get modificationPartielleSurPoste =>
+      'On this workstation you can edit Machines, Clients, Steps and Reasons. Users, Roles and Devices are edited on the Server.';
+
+  @override
+  String get nouvelleMachine => 'New machine';
+
+  @override
+  String get modifierMachine => 'Edit machine';
+
+  @override
+  String get aideMachines =>
+      'Each machine has its qualified operators: only they can be assigned to it. A machine already used is archived, never erased.';
+
+  @override
+  String get nomMachine => 'Machine name';
+
+  @override
+  String get nomMachineAide => 'As operators call it (e.g. CNC lathe 1)';
+
+  @override
+  String get typeMachine => 'Type';
+
+  @override
+  String get typeMachineAide => 'Pick one or type your own';
+
+  @override
+  String get typesMachineSuggeres =>
+      'CNC lathe|Manual lathe|Machining centre|CNC milling machine|Manual milling machine|Grinder|Drill press|EDM';
+
+  @override
+  String get commandeNumerique => 'CNC control';
+
+  @override
+  String get commandeNumeriqueAide =>
+      'E.g. Fanuc 0i-TF. Empty = manual machine';
+
+  @override
+  String get tauxHoraire => 'Hourly rate';
+
+  @override
+  String get tauxHoraireAide => 'Used to compute prices. No default value.';
+
+  @override
+  String get tauxNonSaisi => 'Rate not set';
+
+  @override
+  String tauxParHeure(String taux) {
+    return '$taux DA/h';
+  }
+
+  @override
+  String get ouvriersMachine => 'Qualified operators';
+
+  @override
+  String get ouvriersMachineAide => 'Operators who can work on this machine.';
+
+  @override
+  String get aucunOuvrierMachine => 'No qualified operator';
+
+  @override
+  String get declarerPanne => 'Mark as broken down';
+
+  @override
+  String get remettreEnService => 'Back in service';
+
+  @override
+  String machineEnregistree(String nom) {
+    return 'Machine “$nom” saved';
+  }
+
+  @override
+  String machineDeclareeEnPanne(String nom) {
+    return '“$nom” marked as broken down';
+  }
+
+  @override
+  String machineRemiseEnService(String nom) {
+    return '“$nom” back in service';
+  }
+
+  @override
+  String machineSupprimee(String nom) {
+    return 'Machine “$nom” deleted (never used)';
+  }
+
+  @override
+  String machineArchivee(String nom) {
+    return 'Machine “$nom” archived (history kept)';
+  }
+
+  @override
+  String get erreurMachineNomPris => 'A machine already has this name';
+
+  @override
+  String get machinesOuvrier => 'This operator’s machines';
+
+  @override
+  String get machinesOuvrierAide =>
+      'Tick the machines this person can work on.';
+
+  @override
+  String get machinesOuvrierAucune =>
+      'No machines: add them in the Machines tab.';
+
+  @override
+  String get nouveauClient => 'New client';
+
+  @override
+  String get modifierClient => 'Edit client';
+
+  @override
+  String get aideClients =>
+      'Tax details are optional. A client with orders is archived, never erased. Duplicates (“X Ltd” and “X”): use Merge.';
+
+  @override
+  String get aucunClient => 'No clients.';
+
+  @override
+  String get rechercherClient => 'Company, phone, tax ID…';
+
+  @override
+  String get societe => 'Company';
+
+  @override
+  String get margePropre => 'Client-specific margin';
+
+  @override
+  String get margePropreAide => 'Empty = pricing method margin';
+
+  @override
+  String margeClient(String pct) {
+    return 'Margin $pct %';
+  }
+
+  @override
+  String get infosFiscales => 'Tax details';
+
+  @override
+  String get infosFiscalesAide =>
+      'Optional: only needed for official invoices.';
+
+  @override
+  String get articleImposition => 'Tax article';
+
+  @override
+  String get contacts => 'Contacts';
+
+  @override
+  String get ajouterContact => 'Add contact';
+
+  @override
+  String get aucunContact => 'No contact (optional).';
+
+  @override
+  String nombreCommandes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n orders',
+      one: '1 order',
+      zero: 'No orders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientEnregistre(String nom) {
+    return 'Client “$nom” saved';
+  }
+
+  @override
+  String clientSupprime(String nom) {
+    return 'Client “$nom” deleted (no documents)';
+  }
+
+  @override
+  String clientArchive(String nom) {
+    return 'Client “$nom” archived (documents kept)';
+  }
+
+  @override
+  String get erreurClientDoublon =>
+      'This client already exists (same name). Edit it or use Merge.';
+
+  @override
+  String get erreurFusionIdentique => 'Pick another client';
+
+  @override
+  String fusionnerTitre(String nom) {
+    return 'Merge “$nom” into…';
+  }
+
+  @override
+  String get fusionnerAide =>
+      'Its orders, contacts, parts and payments move to the chosen client. It leaves the lists but stays in the history.';
+
+  @override
+  String clientsFusionnes(String source, String cible) {
+    return '“$source” merged into “$cible”';
+  }
+
+  @override
+  String get aideEtapes =>
+      'Rename, reorder or stop using a step to fit your workshop. Order, Production and Inspection are locked. Optional step = can be skipped for a part.';
+
+  @override
+  String get etapeVerrouillee => 'Locked step: always used and required';
+
+  @override
+  String get etapeUtilisee => 'Used';
+
+  @override
+  String get etapeObligatoire => 'Required';
+
+  @override
+  String get renommerEtape => 'Rename step';
+
+  @override
+  String get renommerEtapeAide =>
+      'Leave empty to restore the original translated name.';
+
+  @override
+  String get erreurEtapeVerrouillee => 'This step is locked';
+
+  @override
+  String get erreurOrdreEtapes =>
+      'Not allowed: Order stays first, Archive last, Production before Inspection.';
+
+  @override
+  String get aideMotifs =>
+      'These lists are offered to operators (pause), inspectors (reject), step-back and cancellation. A disabled reason is no longer offered but stays in the history.';
+
+  @override
+  String get typeMotifPause => 'Pause';
+
+  @override
+  String get typeMotifRejet => 'Reject';
+
+  @override
+  String get typeMotifRetour => 'Step back';
+
+  @override
+  String get typeMotifAnnulation => 'Cancellation';
+
+  @override
+  String get nouveauMotif => 'New reason…';
+
+  @override
+  String get aucunMotif => 'No reason in this list.';
+
+  @override
+  String get motifDesactive => 'Disabled: no longer offered';
+
+  @override
+  String get renommerMotif => 'Rename reason';
+
+  @override
+  String get renommerMotifAide =>
+      'Leave empty to restore the original translated label.';
+
+  @override
+  String get erreurMotifDoublon => 'This reason already exists';
 }

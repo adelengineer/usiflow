@@ -6,6 +6,9 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import 'appareils_tab.dart';
+import 'clients_tab.dart';
+import 'etapes_motifs_tabs.dart';
+import 'machines_tab.dart';
 import 'roles_tab.dart';
 import 'utilisateurs_tab.dart';
 
@@ -17,13 +20,15 @@ class ParametresPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final modifiable = ref.watch(peutModifierParametresProvider);
+    final referentiel = ref.watch(peutModifierReferentielProvider);
     final onglets = <(String, Widget)>[
       (l.ongletUtilisateurs, const UtilisateursTab()),
+      (l.ongletMachines, const MachinesTab()),
+      (l.ongletClients, const ClientsTab()),
       (l.ongletRoles, const RolesTab()),
+      (l.ongletEtapes, const EtapesTab()),
+      (l.ongletMotifs, const MotifsTab()),
       (l.ongletAppareils, const AppareilsTab()),
-      (l.ongletMachines, const _OngletAVenir()),
-      (l.ongletEtapes, const _OngletAVenir()),
-      (l.ongletMotifs, const _OngletAVenir()),
       (l.ongletTarification, const _OngletAVenir()),
       (l.ongletNumerotation, const _OngletAVenir()),
       (l.ongletEntreprise, const _OngletAVenir()),
@@ -31,13 +36,13 @@ class ParametresPage extends ConsumerWidget {
     return DefaultTabController(
       length: onglets.length,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (!modifiable) ...[Bandeau.alerte(l.modificationSurServeur), const SizedBox(height: 10)],
+        if (!modifiable) ...[Bandeau.alerte(referentiel ? l.modificationPartielleSurPoste : l.modificationSurServeur), const SizedBox(height: 10)],
         Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.bordure))),
           child: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            tabs: [for (final o in onglets) Tab(text: o.$1)],
+            tabs: [for (final o in onglets) Tab(key: Key('onglet-${o.$1}'), text: o.$1)],
           ),
         ),
         const SizedBox(height: 14),

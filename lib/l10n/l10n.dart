@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/db/database.dart' show Etape, Motif;
+import '../data/repositories/listes_repository.dart' show TypeMotif;
 import '../domain/etapes.dart';
 import '../domain/permissions.dart';
 import 'app_localizations.dart';
@@ -81,5 +83,22 @@ extension LibellesMetier on AppLocalizations {
         'ar' => langueAr,
         'en' => langueEn,
         _ => langueFr,
+      };
+
+  /// Nom affiché d'une étape : nom choisi par l'atelier, sinon nom traduit.
+  String libelleEtape(Etape e) {
+    final perso = e.nom;
+    if (perso != null && perso.isNotEmpty) return perso;
+    final code = EtapeCode.depuisCode(e.code);
+    return code == null ? e.code : etape(code);
+  }
+
+  String libelleMotif(Motif m) => m.libelle ?? (m.code == null ? '' : motifCode(m.code!) ?? m.code!);
+
+  String typeMotif(TypeMotif t) => switch (t) {
+        TypeMotif.pause => typeMotifPause,
+        TypeMotif.rejet => typeMotifRejet,
+        TypeMotif.retour => typeMotifRetour,
+        TypeMotif.annulation => typeMotifAnnulation,
       };
 }

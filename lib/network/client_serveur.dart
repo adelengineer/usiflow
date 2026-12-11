@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../core/config/app_config.dart';
+import 'envoi.dart';
 import 'protocole.dart';
 import 'serveur_local.dart';
 
@@ -93,6 +94,25 @@ class ClientServeur {
           'x-version-app': versionApp,
         }));
     return (page: PageRevisions.fromJson(j), heureServeur: DateTime.parse(j['heureServeur'] as String));
+  }
+
+  Future<ResultatEnvoi> pousser({
+    required List<LigneEnvoyee> lignes,
+    required String appareilId,
+    required String jeton,
+    required String versionApp,
+  }) async {
+    final j = await _envoyer(() => _client.post(
+          _uri(Protocole.pousser),
+          headers: {
+            Protocole.enteteAppareil: appareilId,
+            HttpHeaders.authorizationHeader: 'Bearer $jeton',
+            HttpHeaders.contentTypeHeader: 'application/json',
+            'x-version-app': versionApp,
+          },
+          body: jsonEncode({'lignes': [for (final l in lignes) l.toJson()]}),
+        ));
+    return ResultatEnvoi.fromJson(j);
   }
 
   Future<Map<String, dynamic>> _envoyer(Future<http.Response> Function() f) async {

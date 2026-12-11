@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../data/repositories/machines_repository.dart';
 import '../../data/repositories/utilisateurs_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/erreurs.dart';
 import '../commun/widgets.dart';
+import 'machines_tab.dart';
 import 'utilisateur_dialog.dart';
 
 class _ArchivesNotifier extends Notifier<bool> {
@@ -16,6 +18,17 @@ class _ArchivesNotifier extends Notifier<bool> {
 }
 
 final _afficherArchivesProvider = NotifierProvider<_ArchivesNotifier, bool>(_ArchivesNotifier.new);
+
+/// Noms des machines de chaque ouvrier (affichés dans la liste).
+final _machinesParOuvrierProvider = Provider<Map<String, List<String>>>((ref) {
+  final m = <String, List<String>>{};
+  for (final d in ref.watch(machinesActivesProvider).value ?? const <MachineDetail>[]) {
+    for (final u in d.ouvriers) {
+      (m[u.id] ??= []).add(d.machine.nom);
+    }
+  }
+  return m;
+});
 
 final utilisateursListeProvider = StreamProvider<List<UtilisateurDetail>>((ref) {
   return ref.watch(utilisateursRepoProvider).surveiller(inclureArchives: ref.watch(_afficherArchivesProvider));
@@ -54,6 +67,7 @@ class UtilisateursTab extends ConsumerWidget {
     final archives = ref.watch(_afficherArchivesProvider);
     final liste = ref.watch(utilisateursListeProvider);
     final moi = ref.watch(sessionProvider)?.id;
+    final machinesPar = ref.watch(_machinesParOuvrierProvider);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -104,6 +118,8 @@ class UtilisateursTab extends ConsumerWidget {
                           padding: const EdgeInsets.only(top: 6),
                           child: Wrap(spacing: 6, runSpacing: 6, children: [
                             for (final r in d.roles) Etiquette(l.libelleRole(nom: r.nom, modele: r.modele)),
+                            for (final m in machinesPar[u.id] ?? const <String>[])
+                              Etiquette('⚙ $m', fond: AppColors.succesFond, couleur: AppColors.vert),
                             if (d.aMotDePasse) Etiquette('${l.connexionPc} · ${u.identifiant ?? ''}', fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
                             if (d.aPin) Etiquette(l.connexionPin, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
                             Etiquette(l.nomLangue(u.langue), fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),

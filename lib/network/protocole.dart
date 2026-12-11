@@ -7,12 +7,14 @@
 /// | GET     | /v1/info         | aucune          | nom de l'atelier, versions, heure      |
 /// | POST    | /v1/appairage    | code à 6 chiffres | enregistre l'appareil, rend un jeton |
 /// | GET     | /v1/sync/tirer   | jeton           | lignes modifiées depuis `depuis` (rev) |
+/// | POST    | /v1/sync/pousser | jeton           | écritures locales de l'appareil        |
 ///
 /// En-têtes d'authentification : `X-Appareil-Id` et `Authorization: Bearer <jeton>`.
 abstract final class Protocole {
   static const info = '/v1/info';
   static const appairage = '/v1/appairage';
   static const tirer = '/v1/sync/tirer';
+  static const pousser = '/v1/sync/pousser';
 
   static const enteteAppareil = 'x-appareil-id';
 

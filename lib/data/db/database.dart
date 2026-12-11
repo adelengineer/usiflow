@@ -94,7 +94,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,8 +106,8 @@ class AppDatabase extends _$AppDatabase {
           // Un appareil client reçoit celles du Serveur, avec les mêmes identifiants.
         },
         onUpgrade: (m, from, to) async {
-          // Exemple pour la version 2 :
-          // if (from < 2) { await m.addColumn(pieces, pieces.nouvelleColonne); }
+          // Exemple : if (from < 3) { await m.addColumn(pieces, pieces.nouvelleColonne); }
+          // v2 : déclencheurs de la file d'envoi (synchro montante) — aucune table modifiée.
           await installerDeclencheursRevision();
         },
         beforeOpen: (details) async {
@@ -122,6 +122,10 @@ class AppDatabase extends _$AppDatabase {
   /// du Serveur.
   Future<void> installerDeclencheursRevision() async {
     const estServeur = "(SELECT valeur FROM sync_etat WHERE cle = 'est_serveur') = '1'";
+    // Appareil client : toute écriture LOCALE (pas celles reçues du Serveur) est mise
+    // dans la file d'envoi. Une seule entrée par ligne : la plus récente.
+    const ecritureLocale = "IFNULL((SELECT valeur FROM sync_etat WHERE cle = 'est_serveur'), '0') <> '1' "
+        "AND IFNULL((SELECT valeur FROM sync_etat WHERE cle = 'application_distante'), '0') <> '1'";
     const prochaine = "UPDATE sync_etat SET valeur = CAST(valeur AS INTEGER) + 1 WHERE cle = 'rev_courante';";
     const courante = "(SELECT CAST(valeur AS INTEGER) FROM sync_etat WHERE cle = 'rev_courante')";
     for (final t in tablesSynchronisees) {
@@ -145,6 +149,14 @@ BEGIN
   $prochaine
   UPDATE $t SET rev = $courante WHERE id = NEW.id;
 END''');
+      final file = '''
+  DELETE FROM sync_file_attente WHERE nom_table = '$t' AND ligne_id = NEW.id;
+  INSERT INTO sync_file_attente (nom_table, ligne_id, donnees, cree_le, tentatives)
+  VALUES ('$t', NEW.id, '', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 0);''';
+      await customStatement('DROP TRIGGER IF EXISTS trg_${t}_file_ins');
+      await customStatement('DROP TRIGGER IF EXISTS trg_${t}_file_upd');
+      await customStatement('CREATE TRIGGER trg_${t}_file_ins AFTER INSERT ON $t WHEN $ecritureLocale BEGIN $file END');
+      await customStatement('CREATE TRIGGER trg_${t}_file_upd AFTER UPDATE OF $colonnes ON $t WHEN $ecritureLocale BEGIN $file END');
     }
   }
 
@@ -164,6 +176,10 @@ END''');
   /// les révisions et donne une rev unique à chaque ligne déjà présente.
   Future<void> activerModeServeur() => transaction(() async {
         if (await lireEtat('est_serveur') == '1') return;
+        // D'abord le mode Serveur : les données initiales reçoivent leur rev par les
+        // déclencheurs et ne passent pas par la file d'envoi (réservée aux appareils).
+        await ecrireEtat('est_serveur', '1');
+        await delete(syncFileAttente).go();
         if (await lireEtat('seed_fait') != '1') {
           await SeedInitial(this).executer();
           await ecrireEtat('seed_fait', '1');
@@ -178,7 +194,6 @@ END''');
           }
         }
         await ecrireEtat('rev_courante', '$rev');
-        await ecrireEtat('est_serveur', '1');
       });
 
   /// Active/désactive la vérification des clés étrangères (hors transaction).

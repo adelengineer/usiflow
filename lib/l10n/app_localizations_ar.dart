@@ -477,10 +477,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد آلات بعد. تُضاف في Paramètres ← Machines.';
 
   @override
-  String get machineActive => 'نشطة';
+  String get machineActive => 'في الخدمة';
 
   @override
-  String get machineEnPanne => 'معطلة (En panne)';
+  String get machineEnPanne => 'معطّلة';
 
   @override
   String bienvenue(String nom) {
@@ -812,4 +812,303 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connecteAuPc => 'متصل بالحاسوب';
+
+  @override
+  String get actionDesactiver => 'تعطيل';
+
+  @override
+  String get actionFusionner => 'دمج مع…';
+
+  @override
+  String get actionRenommer => 'إعادة التسمية';
+
+  @override
+  String get monter => 'للأعلى';
+
+  @override
+  String get descendre => 'للأسفل';
+
+  @override
+  String get libelle => 'التسمية';
+
+  @override
+  String get telephone => 'الهاتف';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get adresse => 'العنوان';
+
+  @override
+  String get erreurNombre => 'رقم غير صالح';
+
+  @override
+  String get erreurValeurNegative => 'لا يمكن أن تكون القيمة سالبة';
+
+  @override
+  String get ongletClients => 'الزبائن';
+
+  @override
+  String get modificationPartielleSurPoste =>
+      'من هذا الحاسوب يمكنك تعديل Machines وClients وÉtapes وMotifs. أما Utilisateurs وRôles وAppareils فتُعدَّل من الـ Serveur.';
+
+  @override
+  String get nouvelleMachine => 'آلة جديدة';
+
+  @override
+  String get modifierMachine => 'تعديل الآلة';
+
+  @override
+  String get aideMachines =>
+      'لكل آلة عمالها المؤهَّلون: هم فقط من يمكن تكليفهم عليها. الآلة التي سبق استعمالها تُؤرشَف ولا تُحذف.';
+
+  @override
+  String get nomMachine => 'اسم الآلة';
+
+  @override
+  String get nomMachineAide => 'كما يسمّيها العمال (مثال: Tour CN 1)';
+
+  @override
+  String get typeMachine => 'النوع';
+
+  @override
+  String get typeMachineAide => 'اختر أو اكتب نوعًا خاصًا بك';
+
+  @override
+  String get typesMachineSuggeres =>
+      'Tour CN|Tour conventionnel|Centre d’usinage|Fraiseuse CN|Fraiseuse conventionnelle|Rectifieuse|Perceuse|Électroérosion';
+
+  @override
+  String get commandeNumerique => 'التحكم الرقمي (CN)';
+
+  @override
+  String get commandeNumeriqueAide => 'مثال: Fanuc 0i-TF. فارغ = آلة تقليدية';
+
+  @override
+  String get tauxHoraire => 'السعر بالساعة';
+
+  @override
+  String get tauxHoraireAide => 'يُستعمل لحساب السعر. لا توجد قيمة افتراضية.';
+
+  @override
+  String get tauxNonSaisi => 'السعر غير مُدخل';
+
+  @override
+  String tauxParHeure(String taux) {
+    return '$taux دج/سا';
+  }
+
+  @override
+  String get ouvriersMachine => 'العمال المؤهَّلون';
+
+  @override
+  String get ouvriersMachineAide => 'العمال الذين يعرفون العمل على هذه الآلة.';
+
+  @override
+  String get aucunOuvrierMachine => 'لا يوجد عامل مؤهَّل';
+
+  @override
+  String get declarerPanne => 'التصريح بعطل';
+
+  @override
+  String get remettreEnService => 'إعادة للخدمة';
+
+  @override
+  String machineEnregistree(String nom) {
+    return 'تم حفظ الآلة « $nom »';
+  }
+
+  @override
+  String machineDeclareeEnPanne(String nom) {
+    return 'تم التصريح بعطل « $nom »';
+  }
+
+  @override
+  String machineRemiseEnService(String nom) {
+    return 'أُعيدت « $nom » للخدمة';
+  }
+
+  @override
+  String machineSupprimee(String nom) {
+    return 'حُذفت الآلة « $nom » (لم تُستعمل)';
+  }
+
+  @override
+  String machineArchivee(String nom) {
+    return 'أُرشفت الآلة « $nom » (سجلها محفوظ)';
+  }
+
+  @override
+  String get erreurMachineNomPris => 'توجد آلة بهذا الاسم';
+
+  @override
+  String get machinesOuvrier => 'آلات هذا العامل';
+
+  @override
+  String get machinesOuvrierAide => 'اختر الآلات التي يستطيع العمل عليها.';
+
+  @override
+  String get machinesOuvrierAucune => 'لا توجد آلات: أضفها من تبويب Machines.';
+
+  @override
+  String get nouveauClient => 'زبون جديد';
+
+  @override
+  String get modifierClient => 'تعديل الزبون';
+
+  @override
+  String get aideClients =>
+      'المعلومات الجبائية اختيارية. الزبون الذي له طلبيات يُؤرشف ولا يُحذف. في حالة التكرار (« SARL X » و« X ») استعمل الدمج.';
+
+  @override
+  String get aucunClient => 'لا يوجد زبائن.';
+
+  @override
+  String get rechercherClient => 'الشركة، الهاتف، NIF…';
+
+  @override
+  String get societe => 'الشركة';
+
+  @override
+  String get margePropre => 'هامش خاص بهذا الزبون';
+
+  @override
+  String get margePropreAide => 'فارغ = هامش طريقة التسعير';
+
+  @override
+  String margeClient(String pct) {
+    return 'هامش $pct %';
+  }
+
+  @override
+  String get infosFiscales => 'المعلومات الجبائية';
+
+  @override
+  String get infosFiscalesAide =>
+      'اختيارية: تُملأ فقط إذا كنت تصدر فواتير رسمية.';
+
+  @override
+  String get articleImposition => 'Article d’imposition';
+
+  @override
+  String get contacts => 'جهات الاتصال';
+
+  @override
+  String get ajouterContact => 'إضافة جهة اتصال';
+
+  @override
+  String get aucunContact => 'لا توجد جهة اتصال (اختياري).';
+
+  @override
+  String nombreCommandes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n طلبية',
+      few: '$n طلبيات',
+      two: 'طلبيتان',
+      one: 'طلبية واحدة',
+      zero: 'لا طلبيات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientEnregistre(String nom) {
+    return 'تم حفظ الزبون « $nom »';
+  }
+
+  @override
+  String clientSupprime(String nom) {
+    return 'حُذف الزبون « $nom » (لا وثائق)';
+  }
+
+  @override
+  String clientArchive(String nom) {
+    return 'أُرشف الزبون « $nom » (وثائقه محفوظة)';
+  }
+
+  @override
+  String get erreurClientDoublon =>
+      'هذا الزبون موجود (نفس الاسم). عدّله أو استعمل الدمج.';
+
+  @override
+  String get erreurFusionIdentique => 'اختر زبونًا آخر';
+
+  @override
+  String fusionnerTitre(String nom) {
+    return 'دمج « $nom » مع…';
+  }
+
+  @override
+  String get fusionnerAide =>
+      'تنتقل طلبياته وجهات اتصاله وقطعه ودفعاته إلى الزبون المختار. يختفي من القوائم ويبقى في السجل.';
+
+  @override
+  String clientsFusionnes(String source, String cible) {
+    return 'دُمج « $source » في « $cible »';
+  }
+
+  @override
+  String get aideEtapes =>
+      'أعد التسمية أو الترتيب أو أوقف مرحلة حسب ورشتك. Commande وFabrication وContrôle مقفلة. مرحلة غير إجبارية = يمكن تجاوزها لقطعة ما.';
+
+  @override
+  String get etapeVerrouillee => 'مرحلة مقفلة: مستعملة وإجبارية دائمًا';
+
+  @override
+  String get etapeUtilisee => 'مستعملة';
+
+  @override
+  String get etapeObligatoire => 'إجبارية';
+
+  @override
+  String get renommerEtape => 'إعادة تسمية المرحلة';
+
+  @override
+  String get renommerEtapeAide =>
+      'اتركه فارغًا للرجوع إلى الاسم الأصلي المترجم.';
+
+  @override
+  String get erreurEtapeVerrouillee => 'هذه المرحلة مقفلة';
+
+  @override
+  String get erreurOrdreEtapes =>
+      'ترتيب غير ممكن: Commande أولًا، Archive أخيرًا، وFabrication قبل Contrôle.';
+
+  @override
+  String get aideMotifs =>
+      'تُعرض هذه القوائم على العامل (التوقف)، والمراقب (الرفض)، والرجوع للخلف والإلغاء. السبب المعطّل لا يُعرض لكنه يبقى في السجل.';
+
+  @override
+  String get typeMotifPause => 'توقف';
+
+  @override
+  String get typeMotifRejet => 'رفض';
+
+  @override
+  String get typeMotifRetour => 'رجوع للخلف';
+
+  @override
+  String get typeMotifAnnulation => 'إلغاء';
+
+  @override
+  String get nouveauMotif => 'سبب جديد…';
+
+  @override
+  String get aucunMotif => 'لا يوجد سبب في هذه القائمة.';
+
+  @override
+  String get motifDesactive => 'معطّل: لم يعد يُعرض';
+
+  @override
+  String get renommerMotif => 'إعادة تسمية السبب';
+
+  @override
+  String get renommerMotifAide =>
+      'اتركه فارغًا للرجوع إلى التسمية الأصلية المترجمة.';
+
+  @override
+  String get erreurMotifDoublon => 'هذا السبب موجود';
 }

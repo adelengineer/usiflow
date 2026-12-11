@@ -9,7 +9,10 @@ import 'core/security/hachage.dart';
 import 'core/util/horloge.dart';
 import 'data/db/database.dart';
 import 'data/repositories/appareils_repository.dart';
+import 'data/repositories/clients_repository.dart';
 import 'data/repositories/historique_repository.dart';
+import 'data/repositories/listes_repository.dart';
+import 'data/repositories/machines_repository.dart';
 import 'data/repositories/parametres_repository.dart';
 import 'data/repositories/recherche_repository.dart';
 import 'data/repositories/roles_repository.dart';
@@ -55,6 +58,12 @@ final parametresRepoProvider = Provider((ref) => ParametresRepository(ref.watch(
 final appareilsRepoProvider = Provider(
     (ref) => AppareilsRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
 final sequencesRepoProvider = Provider((ref) => SequencesRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
+final machinesRepoProvider = Provider(
+    (ref) => MachinesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+final clientsRepoProvider = Provider(
+    (ref) => ClientsRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+final listesRepoProvider = Provider(
+    (ref) => ListesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
 final rechercheRepoProvider = Provider((ref) => RechercheRepository(ref.watch(databaseProvider)));
 final tableauDeBordRepoProvider =
     Provider((ref) => TableauDeBordRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
@@ -148,6 +157,11 @@ final acteurProvider = Provider<Acteur>((ref) => Acteur(
 
 /// Les modifications de paramétrage se font sur le Serveur (phase 1).
 final peutModifierParametresProvider = Provider<bool>((ref) => ref.watch(configAppareilProvider).mode == ModeAppareil.serveur);
+
+/// Machines, clients, étapes, motifs : modifiables depuis le Serveur ET les postes
+/// clients (les modifications d'un poste partent au Serveur par la synchro montante).
+/// Comptes, rôles et appareils restent réservés au Serveur (sécurité).
+final peutModifierReferentielProvider = Provider<bool>((ref) => ref.watch(configAppareilProvider).mode != ModeAppareil.telephone);
 
 // ------------------------------------------------------------------ réseau
 final appairageProvider = Provider((ref) => GestionAppairage(horloge: ref.watch(horlogeProvider)));

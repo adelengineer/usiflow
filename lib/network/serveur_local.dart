@@ -12,6 +12,7 @@ import '../data/db/database.dart';
 import '../data/repositories/appareils_repository.dart';
 import '../data/repositories/parametres_repository.dart';
 import 'appairage.dart';
+import 'envoi.dart';
 import 'protocole.dart';
 
 /// Serveur HTTP local du PC « Serveur » (réseau de l'atelier, sans internet).
@@ -42,7 +43,8 @@ class ServeurLocal {
     final r = Router()
       ..get(Protocole.info, _info)
       ..post(Protocole.appairage, _appairer)
-      ..get(Protocole.tirer, _tirer);
+      ..get(Protocole.tirer, _tirer)
+      ..post(Protocole.pousser, _pousser);
     return const Pipeline().addMiddleware(_erreurs()).addHandler(r.call);
   }
 
@@ -111,6 +113,24 @@ class ServeurLocal {
     await appareils.noterSynchro(appareil.id, version: req.headers['x-version-app']);
     return _json({...page.toJson(), 'heureServeur': horloge.maintenant().toIso8601String()});
   }
+
+  Future<Response> _pousser(Request req) async {
+    final appareil = await _authentifier(req);
+    if (appareil == null) return _erreur(401, Protocole.erreurNonAutorise);
+    final List<LigneEnvoyee> lignes;
+    try {
+      final corps = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+      lignes = [for (final l in corps['lignes'] as List) LigneEnvoyee.fromJson(Map<String, dynamic>.from(l as Map))];
+    } catch (_) {
+      return _erreur(400, Protocole.erreurRequete);
+    }
+    if (lignes.length > AppConfig.tailleLotSynchronisation) return _erreur(400, Protocole.erreurRequete);
+    final r = await _recepteur.appliquer(lignes, appareilId: appareil.id, typeAppareil: appareil.type);
+    await appareils.noterSynchro(appareil.id, version: req.headers['x-version-app']);
+    return _json(r.toJson());
+  }
+
+  late final _recepteur = RecepteurEnvois(db);
 
   Future<Appareil?> _authentifier(Request req) async {
     final id = req.headers[Protocole.enteteAppareil];

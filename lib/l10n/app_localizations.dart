@@ -952,7 +952,7 @@ abstract class AppLocalizations {
   /// No description provided for @machineActive.
   ///
   /// In fr, this message translates to:
-  /// **'Active'**
+  /// **'En service'**
   String get machineActive;
 
   /// No description provided for @machineEnPanne.
@@ -1578,6 +1578,510 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Connecté au PC'**
   String get connecteAuPc;
+
+  /// No description provided for @actionDesactiver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver'**
+  String get actionDesactiver;
+
+  /// No description provided for @actionFusionner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fusionner avec…'**
+  String get actionFusionner;
+
+  /// No description provided for @actionRenommer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renommer'**
+  String get actionRenommer;
+
+  /// No description provided for @monter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Monter'**
+  String get monter;
+
+  /// No description provided for @descendre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Descendre'**
+  String get descendre;
+
+  /// No description provided for @libelle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libellé'**
+  String get libelle;
+
+  /// No description provided for @telephone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get telephone;
+
+  /// No description provided for @email.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail'**
+  String get email;
+
+  /// No description provided for @adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get adresse;
+
+  /// No description provided for @erreurNombre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre invalide'**
+  String get erreurNombre;
+
+  /// No description provided for @erreurValeurNegative.
+  ///
+  /// In fr, this message translates to:
+  /// **'La valeur ne peut pas être négative'**
+  String get erreurValeurNegative;
+
+  /// No description provided for @ongletClients.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clients'**
+  String get ongletClients;
+
+  /// No description provided for @modificationPartielleSurPoste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur ce poste, vous pouvez modifier Machines, Clients, Étapes et Motifs. Utilisateurs, Rôles et Appareils se modifient sur le Serveur.'**
+  String get modificationPartielleSurPoste;
+
+  /// No description provided for @nouvelleMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle machine'**
+  String get nouvelleMachine;
+
+  /// No description provided for @modifierMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la machine'**
+  String get modifierMachine;
+
+  /// No description provided for @aideMachines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque machine a ses ouvriers habilités : seuls eux pourront y être affectés. Une machine déjà utilisée est archivée, jamais effacée.'**
+  String get aideMachines;
+
+  /// No description provided for @nomMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la machine'**
+  String get nomMachine;
+
+  /// No description provided for @nomMachineAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tel que les ouvriers l’appellent (ex. Tour CN 1)'**
+  String get nomMachineAide;
+
+  /// No description provided for @typeMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type'**
+  String get typeMachine;
+
+  /// No description provided for @typeMachineAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez ou tapez votre propre type'**
+  String get typeMachineAide;
+
+  /// No description provided for @typesMachineSuggeres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour CN|Tour conventionnel|Centre d’usinage|Fraiseuse CN|Fraiseuse conventionnelle|Rectifieuse|Perceuse|Électroérosion'**
+  String get typesMachineSuggeres;
+
+  /// No description provided for @commandeNumerique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande numérique'**
+  String get commandeNumerique;
+
+  /// No description provided for @commandeNumeriqueAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Fanuc 0i-TF. Vide = conventionnelle'**
+  String get commandeNumeriqueAide;
+
+  /// No description provided for @tauxHoraire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux horaire'**
+  String get tauxHoraire;
+
+  /// No description provided for @tauxHoraireAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sert au calcul du prix. Aucune valeur par défaut.'**
+  String get tauxHoraireAide;
+
+  /// No description provided for @tauxNonSaisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux non saisi'**
+  String get tauxNonSaisi;
+
+  /// No description provided for @tauxParHeure.
+  ///
+  /// In fr, this message translates to:
+  /// **'{taux} DA/h'**
+  String tauxParHeure(String taux);
+
+  /// No description provided for @ouvriersMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvriers habilités'**
+  String get ouvriersMachine;
+
+  /// No description provided for @ouvriersMachineAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les ouvriers qui savent travailler sur cette machine.'**
+  String get ouvriersMachineAide;
+
+  /// No description provided for @aucunOuvrierMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun ouvrier habilité'**
+  String get aucunOuvrierMachine;
+
+  /// No description provided for @declarerPanne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer en panne'**
+  String get declarerPanne;
+
+  /// No description provided for @remettreEnService.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre en service'**
+  String get remettreEnService;
+
+  /// No description provided for @machineEnregistree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Machine « {nom} » enregistrée'**
+  String machineEnregistree(String nom);
+
+  /// No description provided for @machineDeclareeEnPanne.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {nom} » déclarée en panne'**
+  String machineDeclareeEnPanne(String nom);
+
+  /// No description provided for @machineRemiseEnService.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {nom} » remise en service'**
+  String machineRemiseEnService(String nom);
+
+  /// No description provided for @machineSupprimee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Machine « {nom} » supprimée (jamais utilisée)'**
+  String machineSupprimee(String nom);
+
+  /// No description provided for @machineArchivee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Machine « {nom} » archivée (son historique est conservé)'**
+  String machineArchivee(String nom);
+
+  /// No description provided for @erreurMachineNomPris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une machine porte déjà ce nom'**
+  String get erreurMachineNomPris;
+
+  /// No description provided for @machinesOuvrier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Machines de cet ouvrier'**
+  String get machinesOuvrier;
+
+  /// No description provided for @machinesOuvrierAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez les machines sur lesquelles il peut travailler.'**
+  String get machinesOuvrierAide;
+
+  /// No description provided for @machinesOuvrierAucune.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune machine : ajoutez-les dans l’onglet Machines.'**
+  String get machinesOuvrierAucune;
+
+  /// No description provided for @nouveauClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau client'**
+  String get nouveauClient;
+
+  /// No description provided for @modifierClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le client'**
+  String get modifierClient;
+
+  /// No description provided for @aideClients.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations fiscales facultatives. Un client avec des commandes est archivé, jamais effacé. Doublon (« SARL X » et « X ») : utilisez Fusionner.'**
+  String get aideClients;
+
+  /// No description provided for @aucunClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun client.'**
+  String get aucunClient;
+
+  /// No description provided for @rechercherClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Société, téléphone, NIF…'**
+  String get rechercherClient;
+
+  /// No description provided for @societe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Société'**
+  String get societe;
+
+  /// No description provided for @margePropre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marge propre à ce client'**
+  String get margePropre;
+
+  /// No description provided for @margePropreAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide = marge de la méthode de tarification'**
+  String get margePropreAide;
+
+  /// No description provided for @margeClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marge {pct} %'**
+  String margeClient(String pct);
+
+  /// No description provided for @infosFiscales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations fiscales'**
+  String get infosFiscales;
+
+  /// No description provided for @infosFiscalesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatives : remplies seulement si vous faites des factures officielles.'**
+  String get infosFiscalesAide;
+
+  /// No description provided for @articleImposition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article d’imposition'**
+  String get articleImposition;
+
+  /// No description provided for @contacts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacts'**
+  String get contacts;
+
+  /// No description provided for @ajouterContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un contact'**
+  String get ajouterContact;
+
+  /// No description provided for @aucunContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun contact (facultatif).'**
+  String get aucunContact;
+
+  /// No description provided for @nombreCommandes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =0{Aucune commande} =1{1 commande} other{{n} commandes}}'**
+  String nombreCommandes(int n);
+
+  /// No description provided for @clientEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client « {nom} » enregistré'**
+  String clientEnregistre(String nom);
+
+  /// No description provided for @clientSupprime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client « {nom} » supprimé (aucun document)'**
+  String clientSupprime(String nom);
+
+  /// No description provided for @clientArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client « {nom} » archivé (ses documents sont conservés)'**
+  String clientArchive(String nom);
+
+  /// No description provided for @erreurClientDoublon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce client existe déjà (même nom). Modifiez-le ou utilisez Fusionner.'**
+  String get erreurClientDoublon;
+
+  /// No description provided for @erreurFusionIdentique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un autre client'**
+  String get erreurFusionIdentique;
+
+  /// No description provided for @fusionnerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fusionner « {nom} » avec…'**
+  String fusionnerTitre(String nom);
+
+  /// No description provided for @fusionnerAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ses commandes, contacts, pièces et paiements passent au client choisi. Il disparaît des listes mais reste dans l’historique.'**
+  String get fusionnerAide;
+
+  /// No description provided for @clientsFusionnes.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {source} » fusionné dans « {cible} »'**
+  String clientsFusionnes(String source, String cible);
+
+  /// No description provided for @aideEtapes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renommez, réordonnez ou n’utilisez pas une étape selon votre atelier. Commande, Fabrication et Contrôle sont verrouillées. Étape non obligatoire = peut être sautée pour une pièce.'**
+  String get aideEtapes;
+
+  /// No description provided for @etapeVerrouillee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape verrouillée : toujours utilisée et obligatoire'**
+  String get etapeVerrouillee;
+
+  /// No description provided for @etapeUtilisee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisée'**
+  String get etapeUtilisee;
+
+  /// No description provided for @etapeObligatoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire'**
+  String get etapeObligatoire;
+
+  /// No description provided for @renommerEtape.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renommer l’étape'**
+  String get renommerEtape;
+
+  /// No description provided for @renommerEtapeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laissez vide pour revenir au nom traduit d’origine.'**
+  String get renommerEtapeAide;
+
+  /// No description provided for @erreurEtapeVerrouillee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette étape est verrouillée'**
+  String get erreurEtapeVerrouillee;
+
+  /// No description provided for @erreurOrdreEtapes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordre impossible : Commande reste en premier, Archive en dernier, Fabrication avant Contrôle.'**
+  String get erreurOrdreEtapes;
+
+  /// No description provided for @aideMotifs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces listes sont proposées à l’ouvrier (pause), au contrôleur (rejet), au retour arrière et à l’annulation. Un motif désactivé n’est plus proposé mais reste dans l’historique.'**
+  String get aideMotifs;
+
+  /// No description provided for @typeMotifPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get typeMotifPause;
+
+  /// No description provided for @typeMotifRejet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejet'**
+  String get typeMotifRejet;
+
+  /// No description provided for @typeMotifRetour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour arrière'**
+  String get typeMotifRetour;
+
+  /// No description provided for @typeMotifAnnulation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulation'**
+  String get typeMotifAnnulation;
+
+  /// No description provided for @nouveauMotif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau motif…'**
+  String get nouveauMotif;
+
+  /// No description provided for @aucunMotif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun motif dans cette liste.'**
+  String get aucunMotif;
+
+  /// No description provided for @motifDesactive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivé : n’est plus proposé'**
+  String get motifDesactive;
+
+  /// No description provided for @renommerMotif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renommer le motif'**
+  String get renommerMotif;
+
+  /// No description provided for @renommerMotifAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laissez vide pour revenir au libellé traduit d’origine.'**
+  String get renommerMotifAide;
+
+  /// No description provided for @erreurMotifDoublon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce motif existe déjà'**
+  String get erreurMotifDoublon;
 }
 
 class _AppLocalizationsDelegate

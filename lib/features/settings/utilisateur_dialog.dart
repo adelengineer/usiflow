@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/security/hachage.dart';
+import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/utilisateurs_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/erreurs.dart';
 import '../commun/widgets.dart';
+import 'machines_tab.dart';
 
 final rolesActifsProvider = FutureProvider<List<Role>>((ref) => ref.watch(rolesRepoProvider).rolesActifs());
 
@@ -32,8 +34,20 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
   late String _langue = widget.existant?.utilisateur.langue ?? 'fr';
   late bool _fiche = widget.existant?.utilisateur.fichePapierDefaut ?? false;
   late final Set<String> _roles = {...?widget.existant?.roles.map((r) => r.id)};
+  final Set<String> _machines = {};
   bool _enCours = false;
   String? _erreur;
+
+  @override
+  void initState() {
+    super.initState();
+    final id = widget.existant?.utilisateur.id;
+    if (id != null) {
+      ref.read(machinesRepoProvider).machinesDe(id).then((m) {
+        if (mounted) setState(() => _machines.addAll(m));
+      });
+    }
+  }
 
   bool get _edition => widget.existant != null;
 
@@ -65,11 +79,12 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
     final repo = ref.read(utilisateursRepoProvider);
     final acteur = ref.read(acteurProvider);
     try {
-      if (_edition) {
-        await repo.modifier(widget.existant!.utilisateur.id, saisie, acteur: acteur);
-      } else {
-        await repo.creer(saisie, acteur: acteur);
+      final id = _edition ? widget.existant!.utilisateur.id : null;
+      if (id != null) {
+        await repo.modifier(id, saisie, acteur: acteur);
       }
+      final uid = id ?? await repo.creer(saisie, acteur: acteur);
+      await ref.read(machinesRepoProvider).definirMachinesDe(uid, _machines, acteur: acteur);
       if (mounted) Navigator.of(context).pop(_nom.text.trim());
     } on UtilisateurException catch (e) {
       setState(() => _erreur = messageErreurUtilisateur(l, e.erreur));
@@ -82,6 +97,7 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final roles = ref.watch(rolesActifsProvider).value ?? const [];
+    final machines = ref.watch(machinesActivesProvider).value ?? const [];
     final conserver = _edition ? l.motDePasseConserver : null;
     return AlertDialog(
       title: Text(_edition ? l.modifierUtilisateur : l.nouvelUtilisateur),
@@ -110,6 +126,22 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
                     label: Text(l.libelleRole(nom: r.nom, modele: r.modele)),
                     selected: _roles.contains(r.id),
                     onSelected: (v) => setState(() => v ? _roles.add(r.id) : _roles.remove(r.id)),
+                  ),
+              ]),
+              const SizedBox(height: 16),
+              Text(l.machinesOuvrier, style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(machines.isEmpty ? l.machinesOuvrierAucune : l.machinesOuvrierAide,
+                  style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final d in machines)
+                  FilterChip(
+                    key: Key('u-machine-${d.machine.id}'),
+                    avatar: const Icon(Icons.precision_manufacturing_outlined, size: 16),
+                    label: Text(d.machine.nom),
+                    selected: _machines.contains(d.machine.id),
+                    onSelected: (v) => setState(() => v ? _machines.add(d.machine.id) : _machines.remove(d.machine.id)),
                   ),
               ]),
               const SizedBox(height: 16),

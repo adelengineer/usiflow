@@ -483,7 +483,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune machine pour l’instant. Elles s’ajoutent dans Paramètres → Machines.';
 
   @override
-  String get machineActive => 'Active';
+  String get machineActive => 'En service';
 
   @override
   String get machineEnPanne => 'En panne';
@@ -820,4 +820,307 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get connecteAuPc => 'Connecté au PC';
+
+  @override
+  String get actionDesactiver => 'Désactiver';
+
+  @override
+  String get actionFusionner => 'Fusionner avec…';
+
+  @override
+  String get actionRenommer => 'Renommer';
+
+  @override
+  String get monter => 'Monter';
+
+  @override
+  String get descendre => 'Descendre';
+
+  @override
+  String get libelle => 'Libellé';
+
+  @override
+  String get telephone => 'Téléphone';
+
+  @override
+  String get email => 'E-mail';
+
+  @override
+  String get adresse => 'Adresse';
+
+  @override
+  String get erreurNombre => 'Nombre invalide';
+
+  @override
+  String get erreurValeurNegative => 'La valeur ne peut pas être négative';
+
+  @override
+  String get ongletClients => 'Clients';
+
+  @override
+  String get modificationPartielleSurPoste =>
+      'Sur ce poste, vous pouvez modifier Machines, Clients, Étapes et Motifs. Utilisateurs, Rôles et Appareils se modifient sur le Serveur.';
+
+  @override
+  String get nouvelleMachine => 'Nouvelle machine';
+
+  @override
+  String get modifierMachine => 'Modifier la machine';
+
+  @override
+  String get aideMachines =>
+      'Chaque machine a ses ouvriers habilités : seuls eux pourront y être affectés. Une machine déjà utilisée est archivée, jamais effacée.';
+
+  @override
+  String get nomMachine => 'Nom de la machine';
+
+  @override
+  String get nomMachineAide =>
+      'Tel que les ouvriers l’appellent (ex. Tour CN 1)';
+
+  @override
+  String get typeMachine => 'Type';
+
+  @override
+  String get typeMachineAide => 'Choisissez ou tapez votre propre type';
+
+  @override
+  String get typesMachineSuggeres =>
+      'Tour CN|Tour conventionnel|Centre d’usinage|Fraiseuse CN|Fraiseuse conventionnelle|Rectifieuse|Perceuse|Électroérosion';
+
+  @override
+  String get commandeNumerique => 'Commande numérique';
+
+  @override
+  String get commandeNumeriqueAide => 'Ex. Fanuc 0i-TF. Vide = conventionnelle';
+
+  @override
+  String get tauxHoraire => 'Taux horaire';
+
+  @override
+  String get tauxHoraireAide =>
+      'Sert au calcul du prix. Aucune valeur par défaut.';
+
+  @override
+  String get tauxNonSaisi => 'Taux non saisi';
+
+  @override
+  String tauxParHeure(String taux) {
+    return '$taux DA/h';
+  }
+
+  @override
+  String get ouvriersMachine => 'Ouvriers habilités';
+
+  @override
+  String get ouvriersMachineAide =>
+      'Les ouvriers qui savent travailler sur cette machine.';
+
+  @override
+  String get aucunOuvrierMachine => 'Aucun ouvrier habilité';
+
+  @override
+  String get declarerPanne => 'Déclarer en panne';
+
+  @override
+  String get remettreEnService => 'Remettre en service';
+
+  @override
+  String machineEnregistree(String nom) {
+    return 'Machine « $nom » enregistrée';
+  }
+
+  @override
+  String machineDeclareeEnPanne(String nom) {
+    return '« $nom » déclarée en panne';
+  }
+
+  @override
+  String machineRemiseEnService(String nom) {
+    return '« $nom » remise en service';
+  }
+
+  @override
+  String machineSupprimee(String nom) {
+    return 'Machine « $nom » supprimée (jamais utilisée)';
+  }
+
+  @override
+  String machineArchivee(String nom) {
+    return 'Machine « $nom » archivée (son historique est conservé)';
+  }
+
+  @override
+  String get erreurMachineNomPris => 'Une machine porte déjà ce nom';
+
+  @override
+  String get machinesOuvrier => 'Machines de cet ouvrier';
+
+  @override
+  String get machinesOuvrierAide =>
+      'Cochez les machines sur lesquelles il peut travailler.';
+
+  @override
+  String get machinesOuvrierAucune =>
+      'Aucune machine : ajoutez-les dans l’onglet Machines.';
+
+  @override
+  String get nouveauClient => 'Nouveau client';
+
+  @override
+  String get modifierClient => 'Modifier le client';
+
+  @override
+  String get aideClients =>
+      'Informations fiscales facultatives. Un client avec des commandes est archivé, jamais effacé. Doublon (« SARL X » et « X ») : utilisez Fusionner.';
+
+  @override
+  String get aucunClient => 'Aucun client.';
+
+  @override
+  String get rechercherClient => 'Société, téléphone, NIF…';
+
+  @override
+  String get societe => 'Société';
+
+  @override
+  String get margePropre => 'Marge propre à ce client';
+
+  @override
+  String get margePropreAide => 'Vide = marge de la méthode de tarification';
+
+  @override
+  String margeClient(String pct) {
+    return 'Marge $pct %';
+  }
+
+  @override
+  String get infosFiscales => 'Informations fiscales';
+
+  @override
+  String get infosFiscalesAide =>
+      'Facultatives : remplies seulement si vous faites des factures officielles.';
+
+  @override
+  String get articleImposition => 'Article d’imposition';
+
+  @override
+  String get contacts => 'Contacts';
+
+  @override
+  String get ajouterContact => 'Ajouter un contact';
+
+  @override
+  String get aucunContact => 'Aucun contact (facultatif).';
+
+  @override
+  String nombreCommandes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n commandes',
+      one: '1 commande',
+      zero: 'Aucune commande',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientEnregistre(String nom) {
+    return 'Client « $nom » enregistré';
+  }
+
+  @override
+  String clientSupprime(String nom) {
+    return 'Client « $nom » supprimé (aucun document)';
+  }
+
+  @override
+  String clientArchive(String nom) {
+    return 'Client « $nom » archivé (ses documents sont conservés)';
+  }
+
+  @override
+  String get erreurClientDoublon =>
+      'Ce client existe déjà (même nom). Modifiez-le ou utilisez Fusionner.';
+
+  @override
+  String get erreurFusionIdentique => 'Choisissez un autre client';
+
+  @override
+  String fusionnerTitre(String nom) {
+    return 'Fusionner « $nom » avec…';
+  }
+
+  @override
+  String get fusionnerAide =>
+      'Ses commandes, contacts, pièces et paiements passent au client choisi. Il disparaît des listes mais reste dans l’historique.';
+
+  @override
+  String clientsFusionnes(String source, String cible) {
+    return '« $source » fusionné dans « $cible »';
+  }
+
+  @override
+  String get aideEtapes =>
+      'Renommez, réordonnez ou n’utilisez pas une étape selon votre atelier. Commande, Fabrication et Contrôle sont verrouillées. Étape non obligatoire = peut être sautée pour une pièce.';
+
+  @override
+  String get etapeVerrouillee =>
+      'Étape verrouillée : toujours utilisée et obligatoire';
+
+  @override
+  String get etapeUtilisee => 'Utilisée';
+
+  @override
+  String get etapeObligatoire => 'Obligatoire';
+
+  @override
+  String get renommerEtape => 'Renommer l’étape';
+
+  @override
+  String get renommerEtapeAide =>
+      'Laissez vide pour revenir au nom traduit d’origine.';
+
+  @override
+  String get erreurEtapeVerrouillee => 'Cette étape est verrouillée';
+
+  @override
+  String get erreurOrdreEtapes =>
+      'Ordre impossible : Commande reste en premier, Archive en dernier, Fabrication avant Contrôle.';
+
+  @override
+  String get aideMotifs =>
+      'Ces listes sont proposées à l’ouvrier (pause), au contrôleur (rejet), au retour arrière et à l’annulation. Un motif désactivé n’est plus proposé mais reste dans l’historique.';
+
+  @override
+  String get typeMotifPause => 'Pause';
+
+  @override
+  String get typeMotifRejet => 'Rejet';
+
+  @override
+  String get typeMotifRetour => 'Retour arrière';
+
+  @override
+  String get typeMotifAnnulation => 'Annulation';
+
+  @override
+  String get nouveauMotif => 'Nouveau motif…';
+
+  @override
+  String get aucunMotif => 'Aucun motif dans cette liste.';
+
+  @override
+  String get motifDesactive => 'Désactivé : n’est plus proposé';
+
+  @override
+  String get renommerMotif => 'Renommer le motif';
+
+  @override
+  String get renommerMotifAide =>
+      'Laissez vide pour revenir au libellé traduit d’origine.';
+
+  @override
+  String get erreurMotifDoublon => 'Ce motif existe déjà';
 }

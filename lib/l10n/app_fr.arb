@@ -222,7 +222,7 @@
   "tuileAideFichesNonRendues": "Imprimées, pas encore saisies",
   "machines": "Machines",
   "aucuneMachine": "Aucune machine pour l’instant. Elles s’ajoutent dans Paramètres → Machines.",
-  "machineActive": "Active",
+  "machineActive": "En service",
   "machineEnPanne": "En panne",
   "bienvenue": "Bonjour {nom}",
   "@bienvenue": {
@@ -378,5 +378,183 @@
   "aucunePiece": "Aucune pièce dans votre file pour le moment.",
   "aucunePieceAide": "Le responsable affecte les pièces depuis le PC. Elles apparaîtront ici à la prochaine synchronisation.",
   "scannerFiche": "Scanner une fiche (QR)",
-  "connecteAuPc": "Connecté au PC"
+  "connecteAuPc": "Connecté au PC",
+  "actionDesactiver": "Désactiver",
+  "actionFusionner": "Fusionner avec…",
+  "actionRenommer": "Renommer",
+  "monter": "Monter",
+  "descendre": "Descendre",
+  "libelle": "Libellé",
+  "telephone": "Téléphone",
+  "email": "E-mail",
+  "adresse": "Adresse",
+  "erreurNombre": "Nombre invalide",
+  "erreurValeurNegative": "La valeur ne peut pas être négative",
+  "ongletClients": "Clients",
+  "modificationPartielleSurPoste": "Sur ce poste, vous pouvez modifier Machines, Clients, Étapes et Motifs. Utilisateurs, Rôles et Appareils se modifient sur le Serveur.",
+  "nouvelleMachine": "Nouvelle machine",
+  "modifierMachine": "Modifier la machine",
+  "aideMachines": "Chaque machine a ses ouvriers habilités : seuls eux pourront y être affectés. Une machine déjà utilisée est archivée, jamais effacée.",
+  "nomMachine": "Nom de la machine",
+  "nomMachineAide": "Tel que les ouvriers l’appellent (ex. Tour CN 1)",
+  "typeMachine": "Type",
+  "typeMachineAide": "Choisissez ou tapez votre propre type",
+  "typesMachineSuggeres": "Tour CN|Tour conventionnel|Centre d’usinage|Fraiseuse CN|Fraiseuse conventionnelle|Rectifieuse|Perceuse|Électroérosion",
+  "commandeNumerique": "Commande numérique",
+  "commandeNumeriqueAide": "Ex. Fanuc 0i-TF. Vide = conventionnelle",
+  "tauxHoraire": "Taux horaire",
+  "tauxHoraireAide": "Sert au calcul du prix. Aucune valeur par défaut.",
+  "tauxNonSaisi": "Taux non saisi",
+  "tauxParHeure": "{taux} DA/h",
+  "@tauxParHeure": {
+    "placeholders": {
+      "taux": {
+        "type": "String"
+      }
+    }
+  },
+  "ouvriersMachine": "Ouvriers habilités",
+  "ouvriersMachineAide": "Les ouvriers qui savent travailler sur cette machine.",
+  "aucunOuvrierMachine": "Aucun ouvrier habilité",
+  "declarerPanne": "Déclarer en panne",
+  "remettreEnService": "Remettre en service",
+  "machineEnregistree": "Machine « {nom} » enregistrée",
+  "@machineEnregistree": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "machineDeclareeEnPanne": "« {nom} » déclarée en panne",
+  "@machineDeclareeEnPanne": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "machineRemiseEnService": "« {nom} » remise en service",
+  "@machineRemiseEnService": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "machineSupprimee": "Machine « {nom} » supprimée (jamais utilisée)",
+  "@machineSupprimee": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "machineArchivee": "Machine « {nom} » archivée (son historique est conservé)",
+  "@machineArchivee": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "erreurMachineNomPris": "Une machine porte déjà ce nom",
+  "machinesOuvrier": "Machines de cet ouvrier",
+  "machinesOuvrierAide": "Cochez les machines sur lesquelles il peut travailler.",
+  "machinesOuvrierAucune": "Aucune machine : ajoutez-les dans l’onglet Machines.",
+  "nouveauClient": "Nouveau client",
+  "modifierClient": "Modifier le client",
+  "aideClients": "Informations fiscales facultatives. Un client avec des commandes est archivé, jamais effacé. Doublon (« SARL X » et « X ») : utilisez Fusionner.",
+  "aucunClient": "Aucun client.",
+  "rechercherClient": "Société, téléphone, NIF…",
+  "societe": "Société",
+  "margePropre": "Marge propre à ce client",
+  "margePropreAide": "Vide = marge de la méthode de tarification",
+  "margeClient": "Marge {pct} %",
+  "@margeClient": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "infosFiscales": "Informations fiscales",
+  "infosFiscalesAide": "Facultatives : remplies seulement si vous faites des factures officielles.",
+  "articleImposition": "Article d’imposition",
+  "contacts": "Contacts",
+  "ajouterContact": "Ajouter un contact",
+  "aucunContact": "Aucun contact (facultatif).",
+  "nombreCommandes": "{n, plural, =0{Aucune commande} =1{1 commande} other{{n} commandes}}",
+  "@nombreCommandes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "clientEnregistre": "Client « {nom} » enregistré",
+  "@clientEnregistre": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "clientSupprime": "Client « {nom} » supprimé (aucun document)",
+  "@clientSupprime": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "clientArchive": "Client « {nom} » archivé (ses documents sont conservés)",
+  "@clientArchive": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "erreurClientDoublon": "Ce client existe déjà (même nom). Modifiez-le ou utilisez Fusionner.",
+  "erreurFusionIdentique": "Choisissez un autre client",
+  "fusionnerTitre": "Fusionner « {nom} » avec…",
+  "@fusionnerTitre": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "fusionnerAide": "Ses commandes, contacts, pièces et paiements passent au client choisi. Il disparaît des listes mais reste dans l’historique.",
+  "clientsFusionnes": "« {source} » fusionné dans « {cible} »",
+  "@clientsFusionnes": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "cible": {
+        "type": "String"
+      }
+    }
+  },
+  "aideEtapes": "Renommez, réordonnez ou n’utilisez pas une étape selon votre atelier. Commande, Fabrication et Contrôle sont verrouillées. Étape non obligatoire = peut être sautée pour une pièce.",
+  "etapeVerrouillee": "Étape verrouillée : toujours utilisée et obligatoire",
+  "etapeUtilisee": "Utilisée",
+  "etapeObligatoire": "Obligatoire",
+  "renommerEtape": "Renommer l’étape",
+  "renommerEtapeAide": "Laissez vide pour revenir au nom traduit d’origine.",
+  "erreurEtapeVerrouillee": "Cette étape est verrouillée",
+  "erreurOrdreEtapes": "Ordre impossible : Commande reste en premier, Archive en dernier, Fabrication avant Contrôle.",
+  "aideMotifs": "Ces listes sont proposées à l’ouvrier (pause), au contrôleur (rejet), au retour arrière et à l’annulation. Un motif désactivé n’est plus proposé mais reste dans l’historique.",
+  "typeMotifPause": "Pause",
+  "typeMotifRejet": "Rejet",
+  "typeMotifRetour": "Retour arrière",
+  "typeMotifAnnulation": "Annulation",
+  "nouveauMotif": "Nouveau motif…",
+  "aucunMotif": "Aucun motif dans cette liste.",
+  "motifDesactive": "Désactivé : n’est plus proposé",
+  "renommerMotif": "Renommer le motif",
+  "renommerMotifAide": "Laissez vide pour revenir au libellé traduit d’origine.",
+  "erreurMotifDoublon": "Ce motif existe déjà"
 }

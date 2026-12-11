@@ -2,30 +2,55 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 
+import '../core/config/app_config.dart';
 import '../core/util/horloge.dart';
 import '../data/db/database.dart';
 import 'client_serveur.dart';
+import 'envoi.dart';
 import 'serveur_local.dart';
 
 /// Applique sur l'appareil les lignes reçues du Serveur (le Serveur fait autorité).
+///
+/// Une ligne modifiée localement et pas encore envoyée n'est PAS écrasée : elle
+/// part au prochain envoi et le Serveur tranche (voir `RecepteurEnvois`).
 class ApplicateurRevisions {
   ApplicateurRevisions(this.db);
   final AppDatabase db;
 
   Future<void> appliquer(PageRevisions page) => db.transaction(() async {
-        for (final t in tablesSynchronisees) {
-          final lignes = page.tables[t];
-          if (lignes == null) continue;
-          for (final l in lignes) {
-            final cols = l.keys.toList();
-            final marques = List.filled(cols.length, '?').join(', ');
-            await db.customStatement(
-              'INSERT OR REPLACE INTO $t (${cols.join(', ')}) VALUES ($marques)',
-              [for (final c in cols) l[c]],
-            );
-          }
-        }
+        await appliquerLignes(page.tables, respecterFile: true);
         await db.ecrireEtat('derniere_rev_recue', '${page.jusqua}');
+      });
+
+  /// Écrit des lignes venues du Serveur sans les remettre dans la file d'envoi.
+  Future<void> appliquerLignes(Map<String, List<Map<String, Object?>>> tables, {bool respecterFile = true}) =>
+      db.transaction(() async {
+        await db.ecrireEtat('application_distante', '1');
+        try {
+          for (final t in tablesSynchronisees) {
+            final lignes = tables[t];
+            if (lignes == null) continue;
+            final enAttente = !respecterFile
+                ? const <String>{}
+                : {
+                    for (final r in await db
+                        .customSelect('SELECT ligne_id FROM sync_file_attente WHERE nom_table = ?', variables: [Variable.withString(t)])
+                        .get())
+                      r.read<String>('ligne_id'),
+                  };
+            for (final l in lignes) {
+              if (enAttente.contains(l['id'])) continue;
+              final cols = l.keys.toList();
+              final marques = List.filled(cols.length, '?').join(', ');
+              await db.customStatement(
+                'INSERT OR REPLACE INTO $t (${cols.join(', ')}) VALUES ($marques)',
+                [for (final c in cols) l[c]],
+              );
+            }
+          }
+        } finally {
+          await db.ecrireEtat('application_distante', '0');
+        }
       });
 }
 
@@ -37,6 +62,7 @@ class EtatSynchro {
     this.derniereSynchro,
     this.enAttente = 0,
     this.ecartHorloge = Duration.zero,
+    this.rejets = 0,
   });
   final EtatConnexion connexion;
   final DateTime? derniereSynchro;
@@ -47,20 +73,24 @@ class EtatSynchro {
   /// Heure de l'appareil − heure du Serveur (alerte si grand, § 7 « ساعة موثوقة »).
   final Duration ecartHorloge;
 
-  EtatSynchro copyWith({EtatConnexion? connexion, DateTime? derniereSynchro, int? enAttente, Duration? ecartHorloge}) =>
+  /// Lignes refusées par le Serveur depuis l'installation (droits, contrainte).
+  final int rejets;
+
+  EtatSynchro copyWith({EtatConnexion? connexion, DateTime? derniereSynchro, int? enAttente, Duration? ecartHorloge, int? rejets}) =>
       EtatSynchro(
         connexion: connexion ?? this.connexion,
         derniereSynchro: derniereSynchro ?? this.derniereSynchro,
         enAttente: enAttente ?? this.enAttente,
         ecartHorloge: ecartHorloge ?? this.ecartHorloge,
+        rejets: rejets ?? this.rejets,
       );
 }
 
 /// Synchronisation d'un appareil client (poste client ou téléphone).
 ///
-/// Phase 1 : réception (Serveur → appareil), incrémentale par rev.
-/// L'envoi de la file d'attente locale (`sync_file_attente`) arrive avec les
-/// écrans de production.
+/// À chaque cycle : 1) ENVOI de la file locale (appareil → Serveur), par lots ;
+/// 2) RÉCEPTION des lignes modifiées depuis la dernière rev reçue.
+/// L'ordre compte : envoyer d'abord évite qu'une réception masque un travail local.
 class ServiceSynchronisation {
   ServiceSynchronisation({
     required this.db,
@@ -97,14 +127,25 @@ class ServiceSynchronisation {
     _timer = Timer.periodic(intervalle, (_) => unawaited(synchroniser()));
   }
 
-  /// Tire toutes les pages disponibles. Renvoie le nombre de lignes reçues.
+  /// Un cycle complet (envoi puis réception). Renvoie le nombre de lignes reçues.
   Future<int> synchroniser() async {
     if (_enCours) return 0;
     _enCours = true;
     var total = 0;
+    final file = FileEnvoi(db);
+    final applicateur = ApplicateurRevisions(db);
     try {
+      // 1) Envoi. Un lot entièrement traité est retiré ; on s'arrête si rien n'avance.
+      while (true) {
+        final lot = await file.lot(AppConfig.tailleLotSynchronisation);
+        if (lot.isEmpty) break;
+        final r = await client.pousser(lignes: lot, appareilId: appareilId, jeton: jeton, versionApp: versionApp);
+        await file.acquitter(r);
+        if (r.versionsServeur.isNotEmpty) await applicateur.appliquerLignes(r.versionsServeur, respecterFile: false);
+        if (r.traitees == 0) break;
+      }
+      // 2) Réception.
       var depuis = int.tryParse(await db.lireEtat('derniere_rev_recue') ?? '0') ?? 0;
-      final applicateur = ApplicateurRevisions(db);
       while (true) {
         final r = await client.tirer(depuis: depuis, appareilId: appareilId, jeton: jeton, versionApp: versionApp);
         await applicateur.appliquer(r.page);
@@ -114,14 +155,17 @@ class ServiceSynchronisation {
         await db.ecrireEtat('ecart_horloge_ms', '${ecart.inMilliseconds}');
         if (r.page.complet) break;
       }
-      final attente = await (db.selectOnly(db.syncFileAttente)..addColumns([db.syncFileAttente.seq.count()])).getSingle();
       _emettre(_dernier.copyWith(
         connexion: EtatConnexion.connecte,
         derniereSynchro: horloge.maintenant(),
-        enAttente: attente.read(db.syncFileAttente.seq.count()) ?? 0,
+        enAttente: await file.taille(),
+        rejets: int.tryParse(await db.lireEtat('rejets_envoi') ?? '0') ?? 0,
       ));
     } on ReseauException catch (e) {
-      _emettre(_dernier.copyWith(connexion: e.erreur == ErreurReseau.nonAutorise ? EtatConnexion.refuse : EtatConnexion.horsLigne));
+      _emettre(_dernier.copyWith(
+        connexion: e.erreur == ErreurReseau.nonAutorise ? EtatConnexion.refuse : EtatConnexion.horsLigne,
+        enAttente: await file.taille(),
+      ));
       if (e.erreur == ErreurReseau.nonAutorise) rethrow;
     } finally {
       _enCours = false;

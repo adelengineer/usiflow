@@ -239,3 +239,47 @@ String initiales(String nom) {
   if (parts.length == 1) return parts.first.characters.first.toUpperCase();
   return (parts.first.characters.first + parts.last.characters.first).toUpperCase();
 }
+
+/// Petite fenêtre de saisie d'un texte (renommer une étape, un motif…).
+/// Renvoie le texte saisi, ou null si annulé.
+Future<String?> demanderTexte(BuildContext context, {required String titre, String? initial, String? aide, String? libelle}) {
+  final c = TextEditingController(text: initial);
+  final l = context.l10n;
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(titre),
+      content: SizedBox(
+        width: 440,
+        child: TextField(
+          key: const Key('texte-saisie'),
+          controller: c,
+          autofocus: true,
+          decoration: InputDecoration(labelText: libelle, helperText: aide, helperMaxLines: 3),
+          onSubmitted: (v) => Navigator.of(ctx).pop(v),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(key: const Key('texte-valider'), onPressed: () => Navigator.of(ctx).pop(c.text), child: Text(l.actionEnregistrer)),
+      ],
+    ),
+  ).whenComplete(c.dispose);
+}
+
+/// En-tête d'onglet Paramètres : bouton principal + filtres, puis texte d'aide.
+class BarreOnglet extends StatelessWidget {
+  const BarreOnglet({super.key, required this.actions, this.aide});
+  final List<Widget> actions;
+  final String? aide;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
+        if (aide != null) ...[
+          const SizedBox(height: 10),
+          Text(aide!, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+        ],
+        const SizedBox(height: 10),
+      ]);
+}

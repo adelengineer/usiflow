@@ -69,6 +69,22 @@ Avantages : insensible aux horloges fausses des téléphones, une seule requête
 pagination sans perte (coupure à la plus petite dernière rev des tables tronquées — testé).
 Les colonnes purement techniques (`derniere_synchro`) ne créent pas de révision.
 
+### Paramètres de référence (phase 2)
+
+- **Machines** (`machines_repository.dart`) : nom unique (casse ignorée), type libre avec suggestions,
+  commande numérique facultative, **taux horaire facultatif en DA/h (aucune valeur par défaut)**,
+  ouvriers habilités (`utilisateur_machine`, lien marqué supprimé plutôt qu'effacé), état *en panne*.
+  Une machine déjà affectée est archivée, jamais effacée.
+- **Clients** (`clients_repository.dart`) : doublons détectés sur le nom normalisé (minuscules, espaces,
+  accents) ; infos fiscales facultatives ; contacts ; **fusion** (commandes, articles, livraisons,
+  factures, paiements, contacts passent au client gardé ; l'autre reste en base, marqué fusionné).
+- **Étapes** : renommage, utilisée / obligatoire, ordre. Règles : Commande, Fabrication, Contrôle
+  verrouillées ; Commande première, Archive dernière, Fabrication avant Contrôle.
+- **Motifs** : 4 listes (pause, rejet, retour arrière, annulation) ; ajout, renommage, ordre,
+  désactivation (un motif désactivé reste lisible dans l'historique).
+- Machines, clients, étapes et motifs se modifient aussi depuis un **poste client** (envoyés par la
+  synchro montante) ; utilisateurs, rôles et appareils seulement sur le Serveur.
+
 ### Migrations
 
 `schemaVersion` dans `database.dart`. Toute modification de table = **+1** et une étape dans
@@ -90,6 +106,26 @@ préfixes CMD/BL. **Aucun taux horaire, marge, prix, machine ou client par défa
 | `GET /v1/info` | — | nom de l'atelier, versions, heure du Serveur |
 | `POST /v1/appairage` | code à 6 chiffres | enregistre l'appareil, renvoie un jeton |
 | `GET /v1/sync/tirer?depuis=N` | jeton | lignes avec `rev` > N |
+| `POST /v1/sync/pousser` | jeton | écritures locales de l'appareil (lots de 500) |
+
+### Synchro montante (appareil → Serveur) — `network/envoi.dart`
+
+- **File d'envoi** : sur un appareil, des déclencheurs SQLite mettent chaque écriture **locale** dans
+  `sync_file_attente` (une entrée par ligne, la plus récente). Les lignes reçues du Serveur n'y
+  entrent pas (drapeau `sync_etat.application_distante` pendant leur application).
+- **Cycle** : d'abord **envoyer**, puis **recevoir**. Une ligne encore en attente d'envoi n'est jamais
+  écrasée par une réception : le travail hors ligne n'est pas perdu.
+- **Conflit** : le Serveur compare `updated_at` ; la version la plus récente gagne (à égalité, la
+  dernière arrivée). S'il garde la sienne, il la renvoie et l'appareil l'applique. Limite connue :
+  la comparaison se fait par ligne entière, pas par colonne.
+- **Ajout seulement** (`historique`, `pointage`) : une ligne déjà reçue n'est jamais réécrite.
+- **Droits par type d'appareil** (`ReglesEnvoi`) : comptes, rôles, appareils et numérotation sont
+  écrits **uniquement sur le Serveur**. Un téléphone n'envoie que ce que fait un ouvrier (pointages,
+  commentaires, historique, sa langue). Pour `utilisateur`, seules `langue` et `derniere_connexion`
+  sont acceptées d'un appareil (jamais un PIN ou un mot de passe). Noms de colonnes vérifiés contre
+  le schéma (`PRAGMA table_info`) avant toute requête.
+- **Rejet** : une ligne refusée est retirée de la file (elle ne bloque pas les suivantes) et comptée
+  (`sync_etat.rejets_envoi`).
 
 - **Appairage** : le code est affiché sur le Serveur (Paramètres → Appareils), valable 10 min,
   **usage unique**. Sans lui, être sur le Wi-Fi ne suffit pas pour lire les données de l'atelier.
@@ -124,7 +160,7 @@ premier écran après connexion est le premier écran autorisé (« que dois-je 
 ## 7. Interface
 
 - **Thème unique** `lib/core/theme/app_theme.dart` (palette de la maquette) ; **constantes**
-  `lib/core/config/app_config.dart` ; **textes** `lib/l10n/*.arb` (247 clés × 3 langues).
+  `lib/core/config/app_config.dart` ; **textes** `lib/l10n/*.arb` (≈ 330 clés × 3 langues).
 - Arabe : `MaterialApp` passe automatiquement en droite-à-gauche ; les termes techniques restent en
   français (§ 5). Clavier PIN et codes toujours de gauche à droite.
 - Langue **par utilisateur** (enregistrée sur son compte) ; avant connexion, langue de l'appareil.
@@ -136,8 +172,8 @@ premier écran après connexion est le premier écran autorisé (« que dois-je 
 
 | Sujet | Où il s'insère |
 |---|---|
-| Envoi appareil → Serveur (file `sync_file_attente`, numéros provisoires, conflits signalés) | `network/synchronisation.dart` |
-| Paramètres : machines, étapes, motifs, entreprise, numérotation, tarification ; assistant complet | `features/settings` |
+| Numéros provisoires de commande créés hors ligne, conflits affichés à l'utilisateur | `network/envoi.dart` |
+| Paramètres : entreprise, numérotation, tarification, matières ; assistant complet | `features/settings` |
 | Commandes, Préparation, Achats, Affectation, pointage, Contrôle, Livraison, Paiement, Archive | nouvelles `features/*`, tables déjà prêtes |
 | Sauvegarde quotidienne (+ copie des séquences hors base), restauration | nouveau module `core/sauvegarde` |
 | Licence (fichier signé Ed25519 vérifié hors ligne) | Serveur uniquement |
