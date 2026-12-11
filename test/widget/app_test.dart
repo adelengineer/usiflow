@@ -34,14 +34,22 @@ Future<void> lancer(
     ],
     child: const UsiFlowApp(),
   ));
-  await tester.pumpAndSettle();
+  await stabiliser(tester);
+}
+
+/// Laisse passer animations et requêtes (pas de pumpAndSettle : le curseur
+/// clignotant d'un champ actif empêcherait de « stabiliser »).
+Future<void> stabiliser(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 /// Démonte l'application et ferme la base (évite les minuteries en attente).
 Future<void> fermer(WidgetTester tester, AppDatabase db) async {
   await tester.pumpWidget(const SizedBox());
-  await tester.runAsync(db.close);
   await tester.pump(const Duration(seconds: 1));
+  await db.close();
 }
 
 void main() {
@@ -53,7 +61,7 @@ void main() {
     await tester.tap(find.byKey(const Key('mode-serveur')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('mode-continuer')));
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
 
     expect(find.text('Premier démarrage du Serveur'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('assistant-atelier')), 'Atelier Blida');
@@ -63,7 +71,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('assistant-mdp2')), 'secret123');
     await tester.ensureVisible(find.byKey(const Key('assistant-creer')));
     await tester.tap(find.byKey(const Key('assistant-creer')));
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
 
     // Le responsable arrive sur son écran « que dois-je faire maintenant ».
     expect(find.text('À faire maintenant'), findsWidgets);
@@ -81,24 +89,24 @@ void main() {
     await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
     await tester.enterText(find.byKey(const Key('login-mdp')), 'faux');
     await tester.tap(find.byKey(const Key('login-valider')));
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
     expect(find.text('Identifiant ou mot de passe incorrect.'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
     await tester.tap(find.byKey(const Key('login-valider')));
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
     expect(find.byKey(const Key('nav-parametres')), findsOneWidget);
 
     // Langue de l'utilisateur → arabe : interface de droite à gauche.
     await tester.tap(find.byIcon(Icons.translate).first);
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
     await tester.tap(find.text('العربية').last);
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
     expect(find.text('ماذا أفعل الآن'), findsWidgets);
     expect(Directionality.of(tester.element(find.byKey(const Key('nav-parametres')))), TextDirection.rtl);
 
     await tester.tap(find.byKey(const Key('deconnexion')));
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
     expect(find.byKey(const Key('login-identifiant')), findsOneWidget);
     await fermer(tester, c.db);
   });
@@ -110,17 +118,17 @@ void main() {
     await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
     await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
     await tester.tap(find.byKey(const Key('login-valider')));
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
 
     await tester.tap(find.byKey(const Key('nav-parametres')));
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
     await tester.tap(find.byKey(const Key('ajouter-utilisateur')));
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
     await tester.enterText(find.byKey(const Key('u-nom')), 'Karim B.');
     await tester.tap(find.byKey(const Key('u-role-ouvrier')));
     await tester.enterText(find.byKey(const Key('u-pin')), '1111');
     await tester.tap(find.byKey(const Key('u-enregistrer')));
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
 
     expect(find.text('Karim B.'), findsOneWidget);
     final users = await tester.runAsync(() => UtilisateursRepository(c.db, HistoriqueRepository(c.db), c.roles).lister());
@@ -139,16 +147,16 @@ void main() {
     );
     expect(find.text('Qui êtes-vous ?'), findsOneWidget);
     await tester.tap(find.byKey(Key('carte-$id')));
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
     for (final ch in '2468'.split('')) {
       await tester.tap(find.byKey(Key('pin-$ch')));
       await tester.pump();
     }
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
     expect(find.text('PIÈCE SUIVANTE'), findsOneWidget);
     expect(find.text('Sofiane H.'), findsOneWidget);
     await tester.tap(find.byKey(const Key('changer-utilisateur')));
-    await tester.pumpAndSettle();
+    await stabiliser(tester);
     expect(find.text('Qui êtes-vous ?'), findsOneWidget);
     expect(find.text('Dernier'), findsOneWidget);
     await fermer(tester, c.db);

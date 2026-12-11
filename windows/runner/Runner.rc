@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "dz.usiflow" "\0"
-            VALUE "FileDescription", "usiflow" "\0"
+            VALUE "CompanyName", "UsiFlow" "\0"
+            VALUE "FileDescription", "UsiFlow" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "usiflow" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 dz.usiflow. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 UsiFlow. All rights reserved." "\0"
             VALUE "OriginalFilename", "usiflow.exe" "\0"
-            VALUE "ProductName", "usiflow" "\0"
+            VALUE "ProductName", "UsiFlow" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Réseau local de l'atelier (HTTP vers le Serveur, sans internet). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="usiflow"
+        android:label="UsiFlow"
+        android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

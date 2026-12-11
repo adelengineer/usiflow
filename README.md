@@ -1,1 +1,120 @@
-# usiflow
+# UsiFlow
+
+Suivi d'atelier d'usinage : chaque pièce, de la **commande** à l'**archive**, avec le temps réel
+pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windows** (bureau) et
+**Android** (atelier), qui fonctionne **sans internet** sur le réseau local de l'atelier.
+
+> Source de vérité fonctionnelle : le cahier des charges (Claude Doc) et la maquette validée.
+> Les choix techniques et leurs raisons sont dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## État : phase 1 — fondation
+
+| Fait | Détail |
+|---|---|
+| Architecture | Couches `core / data / domain / device / network / features`, Riverpod, go_router |
+| Base de données | SQLite (Drift), **37 tables** couvrant tout le modèle de données du cahier des charges, migrations versionnées, index pour 1000+ pièces/mois |
+| Prête pour la synchro | UUID v7 créés sur l'appareil, révision serveur (`rev`) sur chaque ligne, marque de suppression, file d'attente locale |
+| 3 langues | Français, arabe (droite à gauche), anglais — **choix par utilisateur** ; textes dans `lib/l10n/*.arb` |
+| Charte | Couleurs et polices de la maquette (IBM Plex Sans + IBM Plex Sans Arabic, intégrées : pas besoin d'internet) |
+| Utilisateurs | Nombre illimité, plusieurs rôles par personne, archivage si historique sinon suppression, dernier responsable protégé |
+| Rôles | 7 modèles modifiables + rôles à nom libre ; cases : étapes visibles / confirmables, prix, clients, affecter, retour arrière, paramètres |
+| Connexion | PC : identifiant + mot de passe. Téléphone : carte du nom + PIN 4 chiffres. Verrouillage après 5 échecs |
+| Modes d'appareil | **Serveur** (PC principal), **Poste client** (autre PC), **Téléphone** — choisis au 1er lancement |
+| Réseau local | Serveur HTTP intégré, appairage par **code à 6 chiffres**, synchronisation incrémentale Serveur → appareils |
+| Écrans | Choix du mode, assistant de 1er démarrage, connexion au Serveur, connexions PC/PIN, cadre PC (barre latérale de la maquette, recherche Ctrl+K), « À faire maintenant », Paramètres → Utilisateurs / Rôles / Appareils, accueil téléphone |
+| Tests | 70 tests (unitaires + écrans), dont un vrai échange HTTP Serveur ↔ appareil |
+
+Les écrans métier (Commandes, Affectation, pointage Début/Pause/Fin, Contrôle, Livraison…) affichent
+« Module en construction » : la base est déjà prête pour eux. Ils arrivent dans les phases suivantes.
+
+## Essayer sans rien installer (recommandé)
+
+Chaque envoi sur GitHub construit automatiquement l'application (onglet **Actions** du dépôt →
+dernier passage **CI** → section **Artifacts**) :
+
+- **UsiFlow-windows** : dézipper, lancer `usiflow.exe`.
+- **UsiFlow-android-apk** : copier `app-release.apk` sur le téléphone et l'installer
+  (autoriser « sources inconnues »).
+
+## Lancer depuis le code
+
+### Prérequis
+
+- [Flutter](https://docs.flutter.dev/get-started/install) **3.50.3** (canal stable), qui inclut Dart 3.14.
+- Windows : Visual Studio 2022 avec la charge de travail « Développement Desktop en C++ ».
+- Android : Android Studio (SDK Android) et un téléphone en mode développeur, ou un émulateur.
+
+```bash
+git clone https://github.com/adelengineer/usiflow.git
+cd usiflow
+flutter pub get
+```
+
+### Windows (PC Serveur ou Poste client)
+
+```bash
+flutter run -d windows                 # mode développement
+flutter build windows --release        # exécutable : build\windows\x64\runner\Release\usiflow.exe
+```
+
+Au premier lancement du Serveur, Windows demande l'autorisation réseau (pare-feu) :
+cochez **Réseaux privés** pour que les téléphones puissent se connecter (port **8742**).
+
+### Android (téléphone d'atelier)
+
+```bash
+flutter devices                        # vérifier que le téléphone est détecté
+flutter run -d <id-du-téléphone>
+flutter build apk --release            # APK : build/app/outputs/flutter-apk/app-release.apk
+```
+
+## Premier démarrage
+
+1. **Sur le PC principal** : choisir **Serveur** → l'assistant demande le nom de l'atelier et crée
+   le compte du **responsable** (identifiant + mot de passe, PIN optionnel).
+2. Dans **Paramètres → Utilisateurs**, ajouter les ouvriers (nom, rôle *Ouvrier*, PIN à 4 chiffres).
+3. Dans **Paramètres → Appareils**, noter l'adresse affichée (ex. `192.168.1.10 : 8742`) et cliquer
+   **Appairer un appareil** : un code à 6 chiffres s'affiche (valable 10 minutes, usage unique).
+4. **Sur le téléphone** (même Wi-Fi) : saisir l'adresse, un nom d'appareil et le code → la liste des
+   ouvriers arrive ; chacun touche son nom et tape son PIN.
+5. Un **autre PC du bureau** se connecte de la même façon en choisissant **Poste client**.
+
+Un téléphone perdu se désactive dans **Paramètres → Appareils** : il ne peut plus synchroniser.
+
+## Tests
+
+```bash
+flutter analyze
+flutter test                 # tous les tests
+flutter test test/unit       # règles métier, base, sécurité, réseau
+flutter test test/widget     # parcours d'écrans
+```
+
+## Modifier sans chercher dans tout le code
+
+| Je veux changer… | Où |
+|---|---|
+| Un texte (bouton, titre, message) | `lib/l10n/app_fr.arb`, `app_ar.arb`, `app_en.arb`, puis `flutter gen-l10n` |
+| Une couleur, une police, une taille | `lib/core/theme/app_theme.dart` |
+| Une constante (port, PIN, verrouillage, durée « Annuler », préfixes…) | `lib/core/config/app_config.dart` |
+| Motifs, étapes, rôles, priorités | Dans l'application : **Paramètres** (aucune programmation) |
+| Une table de la base | `lib/data/db/tables/*.dart`, puis `dart run build_runner build` et une **migration** (voir `docs/ARCHITECTURE.md`) |
+
+## Structure
+
+```
+lib/
+  core/        config, thème, sécurité (hachage), utilitaires (ids, horloge, numérotation)
+  data/        base SQLite (tables, migrations, données initiales) et repositories
+  domain/      étapes, permissions, services (connexion)
+  device/      configuration locale de l'appareil (mode, Serveur, jeton)
+  network/     serveur HTTP local, client, appairage, synchronisation
+  features/    écrans (setup, auth, shell, todo, settings, phone)
+  l10n/        traductions FR / AR / EN
+test/          tests unitaires et d'écrans
+docs/          architecture et décisions
+```
+
+## Licence des polices
+
+IBM Plex Sans et IBM Plex Sans Arabic : SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
