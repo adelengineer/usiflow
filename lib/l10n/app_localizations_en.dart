@@ -2210,4 +2210,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionFichierCaoAjoute => 'CAD file attached';
+
+  @override
+  String get exportExcelTitre => 'Excel export per company';
+
+  @override
+  String get exportExcelAide =>
+      'One folder per company: its Excel file (orders, status, deliveries, payments) with linked drawings / CAD files. Updated daily, readable even without UsiFlow.';
+
+  @override
+  String get dossierExport => 'Excel data folder';
+
+  @override
+  String get exporterMaintenant => 'Export now';
+
+  @override
+  String get changerDossier => 'Change folder';
+
+  @override
+  String get exportJamais => 'Not exported yet.';
+
+  @override
+  String dernierExport(String date) {
+    return 'Last export: $date';
+  }
+
+  @override
+  String exportFait(int classeurs, int fichiers) {
+    return 'Export done: $classeurs Excel file(s), $fichiers drawing(s) / file(s) copied.';
+  }
+
+  @override
+  String exportFichiersOuverts(int n) {
+    return '$n Excel file(s) open: close Excel and export again.';
+  }
 }

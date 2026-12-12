@@ -647,5 +647,14 @@
   "ouvrirAvecLogiciel": "Open with the PC software",
   "fichiersJoints": "Drawings and files",
   "ajouterFichier": "Add (PDF, photo, CAD)",
-  "actionFichierCaoAjoute": "CAD file attached"
+  "actionFichierCaoAjoute": "CAD file attached",
+  "exportExcelTitre": "Excel export per company",
+  "exportExcelAide": "One folder per company: its Excel file (orders, status, deliveries, payments) with linked drawings / CAD files. Updated daily, readable even without UsiFlow.",
+  "dossierExport": "Excel data folder",
+  "exporterMaintenant": "Export now",
+  "changerDossier": "Change folder",
+  "exportJamais": "Not exported yet.",
+  "dernierExport": "Last export: {date}",
+  "exportFait": "Export done: {classeurs} Excel file(s), {fichiers} drawing(s) / file(s) copied.",
+  "exportFichiersOuverts": "{n} Excel file(s) open: close Excel and export again."
 }

@@ -1,4 +1,4 @@
-; Installateur Windows d'UsiFlow (Inno Setup 6).
+﻿; Installateur Windows d'UsiFlow (Inno Setup 6).
 ; Construit par la CI : iscc /DVersion=0.2.0 installer\usiflow.iss
 ; Résultat : installer\Output\UsiFlow-Setup-<version>.exe
 
@@ -49,6 +49,12 @@ fr.Pare=Autoriser les téléphones et postes de l'atelier à joindre ce PC (pare
 en.Pare=Allow workshop phones and PCs to reach this PC (firewall, ports 8742-8743)
 fr.Lancer=Lancer UsiFlow
 en.Lancer=Launch UsiFlow
+fr.DossierTitre=Dossier des données de l'atelier
+en.DossierTitre=Workshop data folder
+fr.DossierSous=Où UsiFlow range les fichiers Excel, plans et fichiers CAO de chaque société ?
+en.DossierSous=Where should UsiFlow keep the Excel, drawing and CAD files of each company?
+fr.DossierTexte=Un dossier par société, avec son fichier Excel (commandes, état, livraisons, paiements) et ses plans. Ils restent lisibles même sans UsiFlow. Conseil : un 2e disque (D:) ou un dossier synchronisé. Modifiable ensuite dans Paramètres → Sauvegarde.
+en.DossierTexte=One folder per company, with its Excel file (orders, status, deliveries, payments) and its drawings. They stay readable even without UsiFlow. Tip: a 2nd drive (D:) or a synced folder. Can be changed later in Settings → Backup.
 
 [Tasks]
 Name: "bureau"; Description: "{cm:Raccourci}"
@@ -77,3 +83,38 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=
 
 ; Les données (base de l'atelier) sont dans le dossier de l'utilisateur
 ; (%APPDATA%\...\usiflow) et ne sont PAS supprimées à la désinstallation.
+
+[UninstallDelete]
+Type: files; Name: "{app}\dossier-export.txt"
+
+[Code]
+var
+  DossierPage: TInputDirWizardPage;
+
+procedure InitializeWizard;
+begin
+  DossierPage := CreateInputDirPage(wpSelectDir, CustomMessage('DossierTitre'), CustomMessage('DossierSous'),
+    CustomMessage('DossierTexte'), False, 'UsiFlow Donnees');
+  DossierPage.Add('');
+  DossierPage.Values[0] := GetPreviousData('DossierExport', ExpandConstant('{userdocs}\UsiFlow Donnees'));
+end;
+
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  SetPreviousData(PreviousDataKey, 'DossierExport', DossierPage.Values[0]);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Lignes: TArrayOfString;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    ForceDirectories(DossierPage.Values[0]);
+    SetArrayLength(Lignes, 1);
+    Lignes[0] := DossierPage.Values[0];
+    // Lu par UsiFlow au démarrage (Paramètres → Sauvegarde peut le changer ensuite).
+    SaveStringsToUTF8File(ExpandConstant('{app}\dossier-export.txt'), Lignes, False);
+  end;
+end;
+

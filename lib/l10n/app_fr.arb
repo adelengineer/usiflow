@@ -1082,5 +1082,38 @@
   "ouvrirAvecLogiciel": "Ouvrir avec le logiciel du PC",
   "fichiersJoints": "Plans et fichiers",
   "ajouterFichier": "Ajouter (PDF, photo, CAO)",
-  "actionFichierCaoAjoute": "Fichier CAO joint"
+  "actionFichierCaoAjoute": "Fichier CAO joint",
+  "exportExcelTitre": "Export Excel par société",
+  "exportExcelAide": "Un dossier par société : son fichier Excel (commandes, état, livraisons, paiements) et ses plans / fichiers CAO liés. Mis à jour chaque jour, lisible même sans UsiFlow.",
+  "dossierExport": "Dossier des données Excel",
+  "exporterMaintenant": "Exporter maintenant",
+  "changerDossier": "Changer de dossier",
+  "exportJamais": "Pas encore exporté.",
+  "dernierExport": "Dernier export : {date}",
+  "@dernierExport": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFait": "Export terminé : {classeurs} fichier(s) Excel, {fichiers} plan(s) / fichier(s) copié(s).",
+  "@exportFait": {
+    "placeholders": {
+      "classeurs": {
+        "type": "int"
+      },
+      "fichiers": {
+        "type": "int"
+      }
+    }
+  },
+  "exportFichiersOuverts": "{n} fichier(s) Excel ouvert(s) : fermez Excel puis exportez à nouveau.",
+  "@exportFichiersOuverts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

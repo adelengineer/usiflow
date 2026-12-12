@@ -647,5 +647,14 @@
   "ouvrirAvecLogiciel": "فتح بالبرنامج المثبّت على الحاسوب",
   "fichiersJoints": "الرسومات والملفات",
   "ajouterFichier": "إضافة (PDF، صورة، CAO)",
-  "actionFichierCaoAjoute": "أُرفق ملف CAO"
+  "actionFichierCaoAjoute": "أُرفق ملف CAO",
+  "exportExcelTitre": "تصدير Excel حسب الشركة",
+  "exportExcelAide": "مجلد لكل شركة: ملف Excel الخاص بها (الطلبات، الحالة، التسليمات، الدفعات) مع رسوماتها وملفات CAO مرتبطة. يُحدَّث كل يوم ويُقرأ حتى بدون UsiFlow.",
+  "dossierExport": "مجلد بيانات Excel",
+  "exporterMaintenant": "تصدير الآن",
+  "changerDossier": "تغيير المجلد",
+  "exportJamais": "لم يتم التصدير بعد.",
+  "dernierExport": "آخر تصدير: {date}",
+  "exportFait": "اكتمل التصدير: {classeurs} ملف Excel، و{fichiers} رسم/ملف منسوخ.",
+  "exportFichiersOuverts": "{n} ملف Excel مفتوح: أغلق Excel ثم أعد التصدير."
 }

@@ -2221,4 +2221,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get actionFichierCaoAjoute => 'Fichier CAO joint';
+
+  @override
+  String get exportExcelTitre => 'Export Excel par société';
+
+  @override
+  String get exportExcelAide =>
+      'Un dossier par société : son fichier Excel (commandes, état, livraisons, paiements) et ses plans / fichiers CAO liés. Mis à jour chaque jour, lisible même sans UsiFlow.';
+
+  @override
+  String get dossierExport => 'Dossier des données Excel';
+
+  @override
+  String get exporterMaintenant => 'Exporter maintenant';
+
+  @override
+  String get changerDossier => 'Changer de dossier';
+
+  @override
+  String get exportJamais => 'Pas encore exporté.';
+
+  @override
+  String dernierExport(String date) {
+    return 'Dernier export : $date';
+  }
+
+  @override
+  String exportFait(int classeurs, int fichiers) {
+    return 'Export terminé : $classeurs fichier(s) Excel, $fichiers plan(s) / fichier(s) copié(s).';
+  }
+
+  @override
+  String exportFichiersOuverts(int n) {
+    return '$n fichier(s) Excel ouvert(s) : fermez Excel puis exportez à nouveau.';
+  }
 }

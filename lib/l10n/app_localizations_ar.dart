@@ -2197,4 +2197,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get actionFichierCaoAjoute => 'أُرفق ملف CAO';
+
+  @override
+  String get exportExcelTitre => 'تصدير Excel حسب الشركة';
+
+  @override
+  String get exportExcelAide =>
+      'مجلد لكل شركة: ملف Excel الخاص بها (الطلبات، الحالة، التسليمات، الدفعات) مع رسوماتها وملفات CAO مرتبطة. يُحدَّث كل يوم ويُقرأ حتى بدون UsiFlow.';
+
+  @override
+  String get dossierExport => 'مجلد بيانات Excel';
+
+  @override
+  String get exporterMaintenant => 'تصدير الآن';
+
+  @override
+  String get changerDossier => 'تغيير المجلد';
+
+  @override
+  String get exportJamais => 'لم يتم التصدير بعد.';
+
+  @override
+  String dernierExport(String date) {
+    return 'آخر تصدير: $date';
+  }
+
+  @override
+  String exportFait(int classeurs, int fichiers) {
+    return 'اكتمل التصدير: $classeurs ملف Excel، و$fichiers رسم/ملف منسوخ.';
+  }
+
+  @override
+  String exportFichiersOuverts(int n) {
+    return '$n ملف Excel مفتوح: أغلق Excel ثم أعد التصدير.';
+  }
 }

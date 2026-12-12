@@ -3984,6 +3984,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Fichier CAO joint'**
   String get actionFichierCaoAjoute;
+
+  /// No description provided for @exportExcelTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Export Excel par société'**
+  String get exportExcelTitre;
+
+  /// No description provided for @exportExcelAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un dossier par société : son fichier Excel (commandes, état, livraisons, paiements) et ses plans / fichiers CAO liés. Mis à jour chaque jour, lisible même sans UsiFlow.'**
+  String get exportExcelAide;
+
+  /// No description provided for @dossierExport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dossier des données Excel'**
+  String get dossierExport;
+
+  /// No description provided for @exporterMaintenant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter maintenant'**
+  String get exporterMaintenant;
+
+  /// No description provided for @changerDossier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de dossier'**
+  String get changerDossier;
+
+  /// No description provided for @exportJamais.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore exporté.'**
+  String get exportJamais;
+
+  /// No description provided for @dernierExport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier export : {date}'**
+  String dernierExport(String date);
+
+  /// No description provided for @exportFait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Export terminé : {classeurs} fichier(s) Excel, {fichiers} plan(s) / fichier(s) copié(s).'**
+  String exportFait(int classeurs, int fichiers);
+
+  /// No description provided for @exportFichiersOuverts.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} fichier(s) Excel ouvert(s) : fermez Excel puis exportez à nouveau.'**
+  String exportFichiersOuverts(int n);
 }
 
 class _AppLocalizationsDelegate

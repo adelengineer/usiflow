@@ -4,8 +4,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'core/config/app_config.dart';
+import 'core/export/export_excel_service.dart';
 import 'core/sauvegarde/sauvegarde_service.dart';
 import 'core/security/hachage.dart';
 import 'core/util/horloge.dart';
@@ -43,7 +45,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.5';
+const versionApplication = '0.3.6';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -327,6 +329,31 @@ final sauvegardeServiceProvider = FutureProvider<SauvegardeService?>((ref) async
 
 /// Sur le Serveur : sauvegarde 1 minute après le démarrage si la dernière a plus de 24 h,
 /// puis vérification chaque heure ; copie de protection des séquences à chaque numéro émis.
+/// Dossier de l'export Excel : Paramètres → Sauvegarde, sinon celui choisi à l'installation
+/// (`dossier-export.txt` à côté du programme), sinon `Documents/UsiFlow Données`.
+final dossierExportProvider = FutureProvider<Directory?>((ref) async {
+  if (ref.watch(dossierDonneesProvider) == null || ref.watch(configAppareilProvider).mode != ModeAppareil.serveur) return null;
+  final choisi = await ref.watch(parametresRepoProvider).lire<Object>('dossier_export');
+  if (choisi is String && choisi.trim().isNotEmpty) return Directory(choisi.trim());
+  try {
+    final f = File('${File(Platform.resolvedExecutable).parent.path}${Platform.pathSeparator}dossier-export.txt');
+    if (await f.exists()) {
+      final t = (await f.readAsString()).replaceAll('\uFEFF', '').trim();
+      if (t.isNotEmpty) return Directory(t);
+    }
+  } on FileSystemException {
+    // Fichier illisible : dossier par défaut.
+  }
+  final docs = await getApplicationDocumentsDirectory();
+  return Directory('${docs.path}${Platform.pathSeparator}UsiFlow Données');
+});
+
+final exportExcelProvider = FutureProvider<ExportExcelService?>((ref) async {
+  final dossier = await ref.watch(dossierExportProvider.future);
+  if (dossier == null) return null;
+  return ExportExcelService(ref.watch(databaseProvider), dossier: dossier, dossierPlans: ref.watch(dossierPlansProvider), horloge: ref.watch(horlogeProvider));
+});
+
 final planificateurSauvegardeProvider = Provider<void>((ref) {
   final service = ref.watch(sauvegardeServiceProvider).value;
   if (service == null) return;
@@ -338,6 +365,20 @@ final planificateurSauvegardeProvider = Provider<void>((ref) {
       // Dossier indisponible (clé USB retirée…) : l'écran Sauvegarde affiche l'état.
     }
     ref.invalidate(sauvegardesListeProvider);
+    // Export Excel une fois par jour, avec la sauvegarde.
+    try {
+      final export = await ref.read(exportExcelProvider.future);
+      final parametres = ref.read(parametresRepoProvider);
+      final dernier = await parametres.lire<Object>('dernier_export_excel');
+      final maintenant = ref.read(horlogeProvider).maintenant();
+      final der = dernier is String ? DateTime.tryParse(dernier) : null;
+      if (export != null && (der == null || maintenant.difference(der) >= const Duration(hours: 23))) {
+        await export.exporter();
+        await parametres.ecrire('dernier_export_excel', maintenant.toIso8601String());
+      }
+    } on Object catch (_) {
+      // Dossier indisponible : l'écran Sauvegarde affiche la date du dernier export.
+    }
   }
 
   final premier = Timer(const Duration(minutes: 1), tic);

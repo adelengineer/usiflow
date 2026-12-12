@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -661,6 +662,8 @@ class _SauvegardeTabState extends ConsumerState<SauvegardeTab> {
     final ancienne = derniere == null || DateTime.now().difference(derniere.date) > const Duration(hours: 48);
     final format = DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_Hm();
     return ListView(children: [
+      const _CarteExportExcel(),
+      const SizedBox(height: 16),
       Text(l.aideSauvegarde, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
       const SizedBox(height: 12),
       if (ancienne) Bandeau.alerte(l.sauvegardeAncienne) else Bandeau.succes(l.derniereSauvegarde(format.format(derniere.date))),
@@ -719,3 +722,97 @@ class _SauvegardeTabState extends ConsumerState<SauvegardeTab> {
     ]);
   }
 }
+
+final _dernierExportProvider = StreamProvider<String?>((ref) => ref.watch(parametresRepoProvider).surveiller<String>('dernier_export_excel'));
+
+/// Export Excel par société (dossier choisi à l'installation, modifiable ici).
+class _CarteExportExcel extends ConsumerStatefulWidget {
+  const _CarteExportExcel();
+
+  @override
+  ConsumerState<_CarteExportExcel> createState() => _CarteExportExcelState();
+}
+
+class _CarteExportExcelState extends ConsumerState<_CarteExportExcel> {
+  bool _enCours = false;
+
+  Future<void> _changer() async {
+    final l = context.l10n;
+    final actuel = (await ref.read(dossierExportProvider.future))?.path;
+    final uri = await FilePicker.pickDirectory(dialogTitle: l.dossierExport, initialDirectory: actuel);
+    if (uri == null || uri.scheme != 'file' || !mounted) return;
+    final choisi = uri.toFilePath();
+    await ref.read(parametresRepoProvider).ecrire('dossier_export', choisi, appareilId: ref.read(configAppareilProvider).appareilId);
+    ref.invalidate(dossierExportProvider);
+    if (mounted) afficherMessage(context, l.enregistre);
+  }
+
+  Future<void> _exporter() async {
+    final l = context.l10n;
+    final service = await ref.read(exportExcelProvider.future);
+    if (service == null) return;
+    setState(() => _enCours = true);
+    try {
+      final r = await service.exporter();
+      await ref.read(parametresRepoProvider).ecrire('dernier_export_excel', ref.read(horlogeProvider).maintenant().toIso8601String());
+      if (!mounted) return;
+      if (r.verrouilles.isEmpty) {
+        afficherMessage(context, l.exportFait(r.classeurs, r.fichiersCopies));
+      } else {
+        afficherMessage(context, l.exportFichiersOuverts(r.verrouilles.length), erreur: true);
+      }
+    } on Object catch (e) {
+      if (mounted) afficherMessage(context, l.erreurInattendue('$e'), erreur: true);
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final dossier = ref.watch(dossierExportProvider).value;
+    final dernier = DateTime.tryParse(ref.watch(_dernierExportProvider).value ?? '');
+    final format = DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_Hm();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(Icons.table_view_outlined, color: AppColors.vert),
+            const SizedBox(width: 8),
+            Expanded(child: Text(l.exportExcelTitre, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+          ]),
+          const SizedBox(height: 6),
+          Text(l.exportExcelAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+          const SizedBox(height: 10),
+          SelectableText(dossier?.path ?? '—', key: const Key('dossier-export'), style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(dernier == null ? l.exportJamais : l.dernierExport(format.format(dernier.toLocal())),
+              style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+          const SizedBox(height: 10),
+          Wrap(spacing: 10, runSpacing: 8, children: [
+            FilledButton.icon(
+              key: const Key('exporter-maintenant'),
+              onPressed: _enCours ? null : _exporter,
+              icon: _enCours
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Icon(Icons.file_download_outlined),
+              label: Text(l.exporterMaintenant),
+            ),
+            OutlinedButton.icon(onPressed: _changer, icon: const Icon(Icons.folder_outlined), label: Text(l.changerDossier)),
+            if (Platform.isWindows && dossier != null)
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await dossier.create(recursive: true);
+                  await Process.run('explorer.exe', [dossier.path]);
+                },
+                icon: const Icon(Icons.folder_open_outlined),
+                label: Text(l.ouvrirDossier),
+              ),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
