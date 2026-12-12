@@ -1902,4 +1902,71 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get manquePrixMatiere =>
       'Un achat n’a pas de prix : le coût matière est incomplet.';
+
+  @override
+  String get ongletSauvegarde => 'Sauvegarde';
+
+  @override
+  String get aideSauvegarde =>
+      'Le Serveur se sauvegarde tout seul une fois par jour dans ce dossier (un 2e disque est conseillé). Copiez aussi régulièrement ce dossier sur une clé USB.';
+
+  @override
+  String get sauvegardeSurServeur => 'La sauvegarde se règle sur le Serveur.';
+
+  @override
+  String get sauvegardeAncienne =>
+      'Aucune sauvegarde depuis plus de 48 h : cliquez sur « Sauvegarder maintenant » et vérifiez le dossier.';
+
+  @override
+  String derniereSauvegarde(String date) {
+    return 'Dernière sauvegarde : $date';
+  }
+
+  @override
+  String get dossierSauvegarde => 'Dossier des sauvegardes';
+
+  @override
+  String get dossierSauvegardeAide =>
+      'Ex. D:\\UsiFlow-Sauvegardes (autre disque que Windows)';
+
+  @override
+  String get sauvegardesConservees => 'Nombre gardé';
+
+  @override
+  String get sauvegarderMaintenant => 'Sauvegarder maintenant';
+
+  @override
+  String sauvegardeFaite(String nom) {
+    return 'Sauvegarde faite : $nom';
+  }
+
+  @override
+  String erreurSauvegarde(String detail) {
+    return 'Sauvegarde impossible : $detail';
+  }
+
+  @override
+  String get aucuneSauvegarde => 'Aucune sauvegarde pour le moment.';
+
+  @override
+  String get restaurer => 'Restaurer';
+
+  @override
+  String restaurerTitre(String nom) {
+    return 'Restaurer $nom ?';
+  }
+
+  @override
+  String get restaurerAvertissement =>
+      'Tout ce qui a été fait après cette sauvegarde sera perdu sur le Serveur. La base actuelle est gardée à côté (« avant-restauration »). Les numéros déjà donnés ne seront jamais réutilisés.';
+
+  @override
+  String get restaurationPrete => 'Restauration prête';
+
+  @override
+  String get restaurationPreteAide =>
+      'UsiFlow va se fermer. Relancez-le : la sauvegarde sera restaurée avant l’ouverture.';
+
+  @override
+  String get fermerUsiflow => 'Fermer UsiFlow';
 }

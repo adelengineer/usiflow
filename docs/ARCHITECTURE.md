@@ -191,6 +191,6 @@ premier écran après connexion est le premier écran autorisé (« que dois-je 
 | Conflits de synchro affichés à l'utilisateur | `network/envoi.dart` |
 | Assistant de démarrage complet | `features/settings` |
 | Facture, étiquette QR, lecture du QR sur téléphone | `features/impression` (déjà : fiche suiveuse + BL, `pdf` + `printing`) |
-| Sauvegarde quotidienne (+ copie des séquences hors base), restauration | nouveau module `core/sauvegarde` |
+| Copie des sauvegardes sur les postes clients, rappel clé USB | `core/sauvegarde` (déjà : quotidienne, protection des séquences, restauration) |
 | Licence (fichier signé Ed25519 vérifié hors ligne) | Serveur uniquement |
 | Test de charge (plusieurs années à 1000+ pièces/mois) | `test/charge` |

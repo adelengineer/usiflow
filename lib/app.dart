@@ -18,6 +18,7 @@ class UsiFlowApp extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     // Démarre le serveur local si cet appareil est le Serveur.
     ref.watch(serveurLocalProvider);
+    ref.watch(planificateurSauvegardeProvider);
     // Démarre la synchronisation si cet appareil est un client appairé.
     ref.watch(syncServiceProvider);
     return MaterialApp.router(

@@ -34,6 +34,7 @@ class ParametresPage extends ConsumerWidget {
       (l.ongletTarification, const TarificationTab()),
       (l.ongletNumerotation, const NumerotationTab()),
       (l.ongletEntreprise, const EntrepriseTab()),
+      (l.ongletSauvegarde, const SauvegardeTab()),
     ];
     return DefaultTabController(
       length: onglets.length,

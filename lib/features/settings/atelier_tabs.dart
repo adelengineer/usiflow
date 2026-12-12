@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/sauvegarde/sauvegarde_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/util/numerotation.dart';
 import '../../data/db/database.dart';
@@ -529,5 +533,189 @@ class _TarificationTabState extends ConsumerState<TarificationTab> {
         ),
       ),
     );
+  }
+}
+
+// ======================================================================= Sauvegarde
+/// Sauvegarde automatique quotidienne du Serveur, sauvegarde manuelle, restauration.
+class SauvegardeTab extends ConsumerStatefulWidget {
+  const SauvegardeTab({super.key});
+
+  @override
+  ConsumerState<SauvegardeTab> createState() => _SauvegardeTabState();
+}
+
+class _SauvegardeTabState extends ConsumerState<SauvegardeTab> {
+  final _dossier = TextEditingController();
+  final _conserver = TextEditingController();
+  bool _enCours = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(sauvegardeServiceProvider.future).then((s) {
+      if (s == null || !mounted) return;
+      setState(() {
+        _dossier.text = s.dossier.path;
+        _conserver.text = '${s.conserver}';
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _dossier.dispose();
+    _conserver.dispose();
+    super.dispose();
+  }
+
+  Future<void> _enregistrerReglages() async {
+    final l = context.l10n;
+    final repo = ref.read(parametresRepoProvider);
+    final app = ref.read(configAppareilProvider).appareilId;
+    final n = int.tryParse(_conserver.text.trim());
+    if (n == null || n < 1) {
+      afficherMessage(context, l.erreurNombre, erreur: true);
+      return;
+    }
+    await repo.ecrire('dossier_sauvegarde', _dossier.text.trim(), appareilId: app);
+    await repo.ecrire('sauvegardes_conservees', n, appareilId: app);
+    ref.invalidate(sauvegardeServiceProvider);
+    if (mounted) afficherMessage(context, l.enregistre);
+  }
+
+  Future<void> _maintenant() async {
+    final l = context.l10n;
+    final s = await ref.read(sauvegardeServiceProvider.future);
+    if (s == null) return;
+    setState(() => _enCours = true);
+    try {
+      final f = await s.sauvegarder();
+      ref.invalidate(sauvegardesListeProvider);
+      if (mounted) afficherMessage(context, l.sauvegardeFaite(f.nom));
+    } on Object catch (e) {
+      if (mounted) afficherMessage(context, l.erreurSauvegarde('$e'), erreur: true);
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
+  Future<void> _restaurer(FichierSauvegarde f) async {
+    final l = context.l10n;
+    var compris = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(l.restaurerTitre(f.nom)),
+          content: SizedBox(
+            width: 480,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Bandeau.erreur(l.restaurerAvertissement),
+              CheckboxListTile(
+                value: compris,
+                onChanged: (v) => setState(() => compris = v ?? false),
+                title: Text(l.jaiCompris),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.actionAnnuler)),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppColors.rouge),
+              onPressed: compris ? () => Navigator.of(context).pop(true) : null,
+              child: Text(l.restaurer),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final s = await ref.read(sauvegardeServiceProvider.future);
+    final donnees = ref.read(dossierDonneesProvider);
+    if (s == null || donnees == null) return;
+    await s.preparerRestauration(f, base: File('${donnees.path}${Platform.pathSeparator}${AppConfig.nomBaseDeDonnees}.sqlite'));
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: Text(l.restaurationPrete),
+        content: Text(l.restaurationPreteAide),
+        actions: [FilledButton(onPressed: () => exit(0), child: Text(l.fermerUsiflow))],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final service = ref.watch(sauvegardeServiceProvider);
+    if (service.isLoading) return const Center(child: CircularProgressIndicator());
+    if (service.value == null) {
+      return Align(alignment: AlignmentDirectional.topStart, child: Bandeau(l.sauvegardeSurServeur));
+    }
+    final liste = ref.watch(sauvegardesListeProvider).value ?? const <FichierSauvegarde>[];
+    final derniere = liste.isEmpty ? null : liste.first;
+    final ancienne = derniere == null || DateTime.now().difference(derniere.date) > const Duration(hours: 48);
+    final format = DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_Hm();
+    return ListView(children: [
+      Text(l.aideSauvegarde, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+      const SizedBox(height: 12),
+      if (ancienne) Bandeau.alerte(l.sauvegardeAncienne) else Bandeau.succes(l.derniereSauvegarde(format.format(derniere.date))),
+      const SizedBox(height: 14),
+      Row(children: [
+        Expanded(
+          child: TextField(
+            key: const Key('sauvegarde-dossier'),
+            controller: _dossier,
+            decoration: InputDecoration(labelText: l.dossierSauvegarde, helperText: l.dossierSauvegardeAide),
+          ),
+        ),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 140,
+          child: TextField(
+            controller: _conserver,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(labelText: l.sauvegardesConservees),
+          ),
+        ),
+        const SizedBox(width: 12),
+        OutlinedButton(onPressed: _enregistrerReglages, child: Text(l.actionEnregistrer)),
+      ]),
+      const SizedBox(height: 14),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: FilledButton.icon(
+          key: const Key('sauvegarder-maintenant'),
+          onPressed: _enCours ? null : _maintenant,
+          icon: _enCours
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              : const Icon(Icons.backup_outlined),
+          label: Text(l.sauvegarderMaintenant),
+        ),
+      ),
+      const SizedBox(height: 14),
+      Card(
+        child: liste.isEmpty
+            ? Padding(padding: const EdgeInsets.all(20), child: Text(l.aucuneSauvegarde))
+            : Column(children: [
+                for (final f in liste)
+                  ListTile(
+                    leading: const Icon(Icons.inventory_outlined, color: AppColors.bleuAcier),
+                    title: Text(format.format(f.date)),
+                    subtitle: Text('${f.nom} · ${(f.taille / 1024 / 1024).toStringAsFixed(1)} Mo'),
+                    trailing: TextButton.icon(
+                      style: TextButton.styleFrom(foregroundColor: AppColors.rouge),
+                      onPressed: () => _restaurer(f),
+                      icon: const Icon(Icons.restore),
+                      label: Text(l.restaurer),
+                    ),
+                  ),
+              ]),
+      ),
+    ]);
   }
 }

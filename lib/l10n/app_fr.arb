@@ -918,5 +918,51 @@
   "prixPropose": "Prix proposé par pièce",
   "manqueTaux": "Une machine utilisée n’a pas de taux horaire : son temps n’est pas compté.",
   "manqueTemps": "Temps non saisi pour cette pièce : le coût temps est incomplet.",
-  "manquePrixMatiere": "Un achat n’a pas de prix : le coût matière est incomplet."
+  "manquePrixMatiere": "Un achat n’a pas de prix : le coût matière est incomplet.",
+  "ongletSauvegarde": "Sauvegarde",
+  "aideSauvegarde": "Le Serveur se sauvegarde tout seul une fois par jour dans ce dossier (un 2e disque est conseillé). Copiez aussi régulièrement ce dossier sur une clé USB.",
+  "sauvegardeSurServeur": "La sauvegarde se règle sur le Serveur.",
+  "sauvegardeAncienne": "Aucune sauvegarde depuis plus de 48 h : cliquez sur « Sauvegarder maintenant » et vérifiez le dossier.",
+  "derniereSauvegarde": "Dernière sauvegarde : {date}",
+  "@derniereSauvegarde": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dossierSauvegarde": "Dossier des sauvegardes",
+  "dossierSauvegardeAide": "Ex. D:\\UsiFlow-Sauvegardes (autre disque que Windows)",
+  "sauvegardesConservees": "Nombre gardé",
+  "sauvegarderMaintenant": "Sauvegarder maintenant",
+  "sauvegardeFaite": "Sauvegarde faite : {nom}",
+  "@sauvegardeFaite": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "erreurSauvegarde": "Sauvegarde impossible : {detail}",
+  "@erreurSauvegarde": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "aucuneSauvegarde": "Aucune sauvegarde pour le moment.",
+  "restaurer": "Restaurer",
+  "restaurerTitre": "Restaurer {nom} ?",
+  "@restaurerTitre": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "restaurerAvertissement": "Tout ce qui a été fait après cette sauvegarde sera perdu sur le Serveur. La base actuelle est gardée à côté (« avant-restauration »). Les numéros déjà donnés ne seront jamais réutilisés.",
+  "restaurationPrete": "Restauration prête",
+  "restaurationPreteAide": "UsiFlow va se fermer. Relancez-le : la sauvegarde sera restaurée avant l’ouverture.",
+  "fermerUsiflow": "Fermer UsiFlow"
 }

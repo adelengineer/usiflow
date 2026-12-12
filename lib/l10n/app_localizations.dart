@@ -3462,6 +3462,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un achat n’a pas de prix : le coût matière est incomplet.'**
   String get manquePrixMatiere;
+
+  /// No description provided for @ongletSauvegarde.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde'**
+  String get ongletSauvegarde;
+
+  /// No description provided for @aideSauvegarde.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le Serveur se sauvegarde tout seul une fois par jour dans ce dossier (un 2e disque est conseillé). Copiez aussi régulièrement ce dossier sur une clé USB.'**
+  String get aideSauvegarde;
+
+  /// No description provided for @sauvegardeSurServeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'La sauvegarde se règle sur le Serveur.'**
+  String get sauvegardeSurServeur;
+
+  /// No description provided for @sauvegardeAncienne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune sauvegarde depuis plus de 48 h : cliquez sur « Sauvegarder maintenant » et vérifiez le dossier.'**
+  String get sauvegardeAncienne;
+
+  /// No description provided for @derniereSauvegarde.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière sauvegarde : {date}'**
+  String derniereSauvegarde(String date);
+
+  /// No description provided for @dossierSauvegarde.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dossier des sauvegardes'**
+  String get dossierSauvegarde;
+
+  /// No description provided for @dossierSauvegardeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. D:\\UsiFlow-Sauvegardes (autre disque que Windows)'**
+  String get dossierSauvegardeAide;
+
+  /// No description provided for @sauvegardesConservees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre gardé'**
+  String get sauvegardesConservees;
+
+  /// No description provided for @sauvegarderMaintenant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarder maintenant'**
+  String get sauvegarderMaintenant;
+
+  /// No description provided for @sauvegardeFaite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde faite : {nom}'**
+  String sauvegardeFaite(String nom);
+
+  /// No description provided for @erreurSauvegarde.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde impossible : {detail}'**
+  String erreurSauvegarde(String detail);
+
+  /// No description provided for @aucuneSauvegarde.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune sauvegarde pour le moment.'**
+  String get aucuneSauvegarde;
+
+  /// No description provided for @restaurer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer'**
+  String get restaurer;
+
+  /// No description provided for @restaurerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer {nom} ?'**
+  String restaurerTitre(String nom);
+
+  /// No description provided for @restaurerAvertissement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout ce qui a été fait après cette sauvegarde sera perdu sur le Serveur. La base actuelle est gardée à côté (« avant-restauration »). Les numéros déjà donnés ne seront jamais réutilisés.'**
+  String get restaurerAvertissement;
+
+  /// No description provided for @restaurationPrete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restauration prête'**
+  String get restaurationPrete;
+
+  /// No description provided for @restaurationPreteAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'UsiFlow va se fermer. Relancez-le : la sauvegarde sera restaurée avant l’ouverture.'**
+  String get restaurationPreteAide;
+
+  /// No description provided for @fermerUsiflow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer UsiFlow'**
+  String get fermerUsiflow;
 }
 
 class _AppLocalizationsDelegate

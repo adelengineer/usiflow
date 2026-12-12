@@ -13,7 +13,17 @@ class SequencesRepository {
   final AppDatabase db;
   final Horloge horloge;
 
-  Future<int> prochain(String serie, {int? annee, int plancher = 0}) => db.transaction(() async {
+  /// Appelé (sans attendre) après chaque numéro émis : le Serveur y met à jour la copie
+  /// de protection des séquences (voir `SauvegardeService`).
+  static void Function()? apresEmission;
+
+  Future<int> prochain(String serie, {int? annee, int plancher = 0}) async {
+    final n = await _prochain(serie, annee: annee, plancher: plancher);
+    apresEmission?.call();
+    return n;
+  }
+
+  Future<int> _prochain(String serie, {int? annee, int plancher = 0}) => db.transaction(() async {
         final a = annee ?? horloge.maintenant().year;
         final s = await (db.select(db.sequences)..where((x) => x.serie.equals(serie) & x.annee.equals(a))).getSingleOrNull();
         final now = horloge.maintenant();

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/config/app_config.dart';
+import 'core/sauvegarde/sauvegarde_service.dart';
 import 'core/security/hachage.dart';
 import 'core/util/horloge.dart';
 import 'data/db/database.dart';
@@ -248,4 +249,52 @@ final etatSynchroProvider = StreamProvider<EtatSynchro>((ref) {
   final s = ref.watch(syncServiceProvider);
   if (s == null) return Stream.value(const EtatSynchro());
   return s.etats;
+});
+
+// ------------------------------------------------------------------ Sauvegarde (Serveur)
+/// Dossier des données de l'application (base SQLite) ; fourni par `main()`.
+final dossierDonneesProvider = Provider<Directory?>((ref) => null);
+
+/// Dossier des sauvegardes : Paramètres → Sauvegarde, sinon `<données>/Sauvegardes`.
+final sauvegardeServiceProvider = FutureProvider<SauvegardeService?>((ref) async {
+  final donnees = ref.watch(dossierDonneesProvider);
+  if (donnees == null || ref.watch(configAppareilProvider).mode != ModeAppareil.serveur) return null;
+  final parametres = ref.watch(parametresRepoProvider);
+  final choisi = await parametres.lire<Object>('dossier_sauvegarde');
+  final conserver = await parametres.lire<Object>('sauvegardes_conservees');
+  return SauvegardeService(
+    ref.watch(databaseProvider),
+    dossier: Directory(choisi is String && choisi.trim().isNotEmpty ? choisi.trim() : '${donnees.path}${Platform.pathSeparator}Sauvegardes'),
+    conserver: conserver is num ? conserver.toInt() : AppConfig.sauvegardesConservees,
+    horloge: ref.watch(horlogeProvider),
+  );
+});
+
+/// Sur le Serveur : sauvegarde 1 minute après le démarrage si la dernière a plus de 24 h,
+/// puis vérification chaque heure ; copie de protection des séquences à chaque numéro émis.
+final planificateurSauvegardeProvider = Provider<void>((ref) {
+  final service = ref.watch(sauvegardeServiceProvider).value;
+  if (service == null) return;
+  SequencesRepository.apresEmission = () => unawaited(service.ecrireProtection().catchError((Object _) {}));
+  Future<void> tic() async {
+    try {
+      await service.sauvegarderSiNecessaire();
+    } on Object catch (_) {
+      // Dossier indisponible (clé USB retirée…) : l'écran Sauvegarde affiche l'état.
+    }
+    ref.invalidate(sauvegardesListeProvider);
+  }
+
+  final premier = Timer(const Duration(minutes: 1), tic);
+  final horaire = Timer.periodic(const Duration(hours: 1), (_) => tic());
+  ref.onDispose(() {
+    premier.cancel();
+    horaire.cancel();
+    SequencesRepository.apresEmission = null;
+  });
+});
+
+final sauvegardesListeProvider = FutureProvider<List<FichierSauvegarde>>((ref) async {
+  final s = await ref.watch(sauvegardeServiceProvider.future);
+  return s == null ? const [] : s.lister();
 });

@@ -1891,4 +1891,71 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manquePrixMatiere =>
       'A purchase has no price: material cost is incomplete.';
+
+  @override
+  String get ongletSauvegarde => 'Backup';
+
+  @override
+  String get aideSauvegarde =>
+      'The Server backs itself up once a day into this folder (a second disk is recommended). Also copy this folder to a USB stick regularly.';
+
+  @override
+  String get sauvegardeSurServeur => 'Backup is set up on the Server.';
+
+  @override
+  String get sauvegardeAncienne =>
+      'No backup for more than 48 h: click “Back up now” and check the folder.';
+
+  @override
+  String derniereSauvegarde(String date) {
+    return 'Last backup: $date';
+  }
+
+  @override
+  String get dossierSauvegarde => 'Backup folder';
+
+  @override
+  String get dossierSauvegardeAide =>
+      'E.g. D:\\UsiFlow-Backups (a disk other than Windows)';
+
+  @override
+  String get sauvegardesConservees => 'Number kept';
+
+  @override
+  String get sauvegarderMaintenant => 'Back up now';
+
+  @override
+  String sauvegardeFaite(String nom) {
+    return 'Backup done: $nom';
+  }
+
+  @override
+  String erreurSauvegarde(String detail) {
+    return 'Backup failed: $detail';
+  }
+
+  @override
+  String get aucuneSauvegarde => 'No backups yet.';
+
+  @override
+  String get restaurer => 'Restore';
+
+  @override
+  String restaurerTitre(String nom) {
+    return 'Restore $nom?';
+  }
+
+  @override
+  String get restaurerAvertissement =>
+      'Everything done after this backup will be lost on the Server. The current database is kept alongside (“avant-restauration”). Numbers already issued will never be reused.';
+
+  @override
+  String get restaurationPrete => 'Restore ready';
+
+  @override
+  String get restaurationPreteAide =>
+      'UsiFlow will close. Start it again: the backup will be restored before opening.';
+
+  @override
+  String get fermerUsiflow => 'Close UsiFlow';
 }

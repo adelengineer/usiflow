@@ -1879,4 +1879,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get manquePrixMatiere => 'عملية شراء بدون سعر: تكلفة المادة ناقصة.';
+
+  @override
+  String get ongletSauvegarde => 'النسخ الاحتياطي';
+
+  @override
+  String get aideSauvegarde =>
+      'يحفظ الـ Serveur نسخة تلقائيًا مرة في اليوم في هذا المجلد (يُنصح بقرص ثانٍ). انسخ هذا المجلد أيضًا بانتظام على مفتاح USB.';
+
+  @override
+  String get sauvegardeSurServeur => 'يُضبط النسخ الاحتياطي على الـ Serveur.';
+
+  @override
+  String get sauvegardeAncienne =>
+      'لا توجد نسخة منذ أكثر من 48 ساعة: اضغط « Sauvegarder maintenant » وتحقق من المجلد.';
+
+  @override
+  String derniereSauvegarde(String date) {
+    return 'آخر نسخة: $date';
+  }
+
+  @override
+  String get dossierSauvegarde => 'مجلد النسخ';
+
+  @override
+  String get dossierSauvegardeAide =>
+      'مثال: D:\\UsiFlow-Sauvegardes (قرص غير قرص Windows)';
+
+  @override
+  String get sauvegardesConservees => 'العدد المحفوظ';
+
+  @override
+  String get sauvegarderMaintenant => 'نسخ الآن';
+
+  @override
+  String sauvegardeFaite(String nom) {
+    return 'تم النسخ: $nom';
+  }
+
+  @override
+  String erreurSauvegarde(String detail) {
+    return 'تعذّر النسخ: $detail';
+  }
+
+  @override
+  String get aucuneSauvegarde => 'لا توجد نسخ حاليًا.';
+
+  @override
+  String get restaurer => 'استرجاع';
+
+  @override
+  String restaurerTitre(String nom) {
+    return 'استرجاع $nom؟';
+  }
+
+  @override
+  String get restaurerAvertissement =>
+      'كل ما أُنجز بعد هذه النسخة سيضيع على الـ Serveur. تُحفظ القاعدة الحالية بجانبها (« avant-restauration »). الأرقام المعطاة سابقًا لن يُعاد استعمالها أبدًا.';
+
+  @override
+  String get restaurationPrete => 'الاسترجاع جاهز';
+
+  @override
+  String get restaurationPreteAide =>
+      'سيُغلق UsiFlow. أعد تشغيله: ستُسترجع النسخة قبل الفتح.';
+
+  @override
+  String get fermerUsiflow => 'إغلاق UsiFlow';
 }

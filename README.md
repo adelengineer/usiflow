@@ -36,9 +36,10 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 | Suivi | **Kanban ou Tableau**, choix retenu par utilisateur ; fiche pièce avec historique complet et temps réel |
 | Paramètres | + Matières (nuance, forme, dernier prix DA/kg ou DA/m), Numérotation (préfixes, reprise d'un carnet existant, jamais vers le bas), Entreprise (coordonnées, NIF/NIS/RC/AI/RIB) |
 | Impression | **Fiche suiveuse** A5 avec QR (par travail, par machine ou toutes), ouverte automatiquement si l'ouvrier est en « fiche papier par défaut », suivie jusqu'à sa saisie (« fiches non rendues ») ; **bon de livraison** A4 (coordonnées de l'atelier, client, prix si autorisé). PDF en FR/AR/EN, aperçu avant impression |
-| Tests | 118 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
+| Sauvegarde | Serveur : **automatique chaque jour** (copie cohérente `VACUUM INTO`) dans un dossier choisi (2e disque conseillé), N dernières gardées, « Sauvegarder maintenant », alerte si rien depuis 48 h ; **restauration** au redémarrage (ancienne base gardée) avec **copie de protection des séquences** : aucun numéro de commande/BL n'est jamais réutilisé |
+| Tests | 120 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
 
-Pas encore fait : facture, lecture du QR par le téléphone, sauvegarde automatique, licence, test de charge.
+Pas encore fait : facture, lecture du QR par le téléphone, copie des sauvegardes sur les postes clients, licence, test de charge.
 
 ## Installer (recommandé)
 

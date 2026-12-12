@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'core/sauvegarde/sauvegarde_service.dart';
 import 'data/db/database.dart';
 import 'data/repositories/historique_repository.dart';
 import 'data/repositories/roles_repository.dart';
@@ -28,6 +29,10 @@ Future<void> main() async {
   }
 
   // Base SQLite dans le dossier de l'application (pas dans « Documents »).
+  final donnees = await getApplicationSupportDirectory();
+  final fichierBase = File('${donnees.path}${Platform.pathSeparator}${AppConfig.nomBaseDeDonnees}.sqlite');
+  // Restauration demandée dans Paramètres → Sauvegarde : faite AVANT d'ouvrir la base.
+  final dossierRestaure = await SauvegardeService.appliquerRestaurationEnAttente(fichierBase);
   final db = AppDatabase(
     driftDatabase(
       name: AppConfig.nomBaseDeDonnees,
@@ -36,6 +41,11 @@ Future<void> main() async {
     // Clés étrangères vérifiées sur le Serveur ; les clients appliquent ce que le Serveur envoie.
     clesEtrangeres: config.mode == null || config.mode == ModeAppareil.serveur,
   );
+
+  if (dossierRestaure != null) {
+    // Jamais de numéro réutilisé : les séquences remontent au niveau de la copie de protection.
+    await SauvegardeService(db, dossier: dossierRestaure).appliquerProtection();
+  }
 
   final historique = HistoriqueRepository(db);
   final adminExiste = config.mode == ModeAppareil.serveur &&
@@ -47,6 +57,7 @@ Future<void> main() async {
       stockageConfigProvider.overrideWithValue(stockage),
       configInitialeProvider.overrideWithValue(config),
       adminExisteInitialProvider.overrideWithValue(adminExiste),
+      dossierDonneesProvider.overrideWithValue(donnees),
     ],
     child: const UsiFlowApp(),
   ));
