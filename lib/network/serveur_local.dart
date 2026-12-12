@@ -59,6 +59,14 @@ class ServeurLocal {
   }
 
   /// Adresses IPv4 de ce PC sur le réseau local (affichées pour configurer les appareils).
+  /// Adresse d'un réseau privé à distance (NetBird, Tailscale : plage 100.64.0.0/10).
+  static bool estAdresseDistante(String ip) {
+    final p = ip.split('.');
+    if (p.length != 4 || p[0] != '100') return false;
+    final b = int.tryParse(p[1]) ?? 0;
+    return b >= 64 && b <= 127;
+  }
+
   static Future<List<String>> adressesLocales() async {
     final ifs = await NetworkInterface.list(type: InternetAddressType.IPv4, includeLoopback: false);
     return [for (final i in ifs) for (final a in i.addresses) a.address];

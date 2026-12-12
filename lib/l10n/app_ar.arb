@@ -582,5 +582,18 @@
   "erreurIpVide": "أدخل عنوان IP للـ Serveur (يظهر على حاسوب الـ Serveur: Paramètres → Appareils).",
   "erreurIpInvalide": "عنوان IP غير صالح: 4 أعداد من 0 إلى 255 (مثال 192.168.1.10). انسخ العنوان الظاهر على حاسوب الـ Serveur.",
   "erreurNomAppareilVide": "أعطِ اسمًا لهذا الجهاز (مثال: Téléphone tour 1).",
-  "erreurCodeSixChiffres": "رمز الربط من 6 أرقام (يظهر 10 دقائق على حاسوب الـ Serveur)."
+  "erreurCodeSixChiffres": "رمز الربط من 6 أرقام (يظهر 10 دقائق على حاسوب الـ Serveur).",
+  "adresseADistance": "عن بُعد (NetBird)",
+  "accesDistance": "الوصول عن بُعد",
+  "accesDistanceInactif": "لهاتف خارج الورشة (4G، Wi-Fi آخر): شبكة NetBird الخاصة، مجانية.",
+  "accesDistanceActif": "مُفعّل. العنوان الذي يُعطى للأجهزة البعيدة: {adresse}",
+  "commentFaire": "كيف أفعل؟",
+  "guideNetbirdIntro": "ينشئ NetBird شبكة خاصة مشفّرة بين هذا الحاسوب والهواتف البعيدة، وكأنها داخل الورشة. لا حاجة لفتح أي منفذ، ويعمل أيضًا بـ 4G.",
+  "guideNetbird1": "أنشئ حسابًا مجانيًا على app.netbird.io (بحساب Google أو بريد إلكتروني).",
+  "guideNetbird2": "على حاسوب الـ Serveur هذا: حمّل NetBird من netbird.io/download، ثبّته وسجّل الدخول بهذا الحساب. اتركه يبدأ مع Windows.",
+  "guideNetbird3": "على كل هاتف بعيد: ثبّت « NetBird » من Play Store وسجّل الدخول بنفس الحساب (أو ادعُ الشخص من app.netbird.io → Users).",
+  "guideNetbird4": "ارجع هنا: يظهر العنوان « À distance » (100.x.x.x) باللون الأخضر. على الهاتف أدخل هذا العنوان مع الرمز ذي 6 أرقام. وهو يعمل أيضًا داخل الورشة.",
+  "guideNetbird5": "يجب أن يبقى NetBird مشغّلًا على الحاسوب والهاتف. وإلا يعمل الهاتف دون اتصال ويرسل كل شيء عند العودة.",
+  "guideNetbirdNote": "الخطة المجانية لـ NetBird: 5 مستخدمين، 100 جهاز (حسب أسعار NetBird في ديسمبر 2026، تحقق منها على netbird.io/pricing). فقط أجهزة حسابك تستطيع الوصول للـ Serveur.",
+  "adresseServeurDistanceAide": "خارج الورشة: استعمل العنوان « À distance » 100.x.x.x (NetBird)."
 }

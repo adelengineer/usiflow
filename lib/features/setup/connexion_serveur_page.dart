@@ -151,7 +151,8 @@ class _ConnexionServeurPageState extends ConsumerState<ConnexionServeurPage> {
                     key: const Key('serveur-hote'),
                     controller: _hote,
                     keyboardType: TextInputType.url,
-                    decoration: InputDecoration(labelText: '${l.adresseServeur} *', hintText: l.adresseServeurExemple),
+                    decoration: InputDecoration(
+                        labelText: '${l.adresseServeur} *', hintText: l.adresseServeurExemple, helperText: l.adresseServeurDistanceAide, helperMaxLines: 3),
                   ),
                 ),
                 const SizedBox(width: 12),

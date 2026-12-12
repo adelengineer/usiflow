@@ -8,6 +8,7 @@ import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../../network/serveur_local.dart';
 import '../commun/widgets.dart';
 
 /// Paramètres → Appareils : adresse du Serveur, code d'appairage, liste des appareils.
@@ -40,6 +41,8 @@ class _AppareilsTabState extends ConsumerState<AppareilsTab> {
     final modifiable = ref.watch(peutModifierParametresProvider);
     final appareils = ref.watch(appareilsAppairesProvider).value ?? const [];
     final adresses = ref.watch(adressesLocalesProvider).value ?? const [];
+    final distantes = adresses.where(ServeurLocal.estAdresseDistante).toList();
+    final locales = adresses.where((a) => !ServeurLocal.estAdresseDistante(a)).toList();
     final code = ref.watch(appairageProvider).actuel;
     final port = ref.watch(configAppareilProvider).portServeur;
     final format = DateFormat.yMd(Localizations.localeOf(context).languageCode).add_Hm();
@@ -60,10 +63,19 @@ class _AppareilsTabState extends ConsumerState<AppareilsTab> {
               Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(l.adresseCeServeur, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
                 const SizedBox(height: 4),
-                for (final a in adresses.isEmpty ? const ['—'] : adresses)
+                for (final a in locales.isEmpty ? const ['—'] : locales)
                   SelectableText('$a : $port',
                       textDirection: TextDirection.ltr,
                       style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+                if (distantes.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(l.adresseADistance, style: const TextStyle(fontSize: 12, color: AppColors.vert, fontWeight: FontWeight.w600)),
+                  for (final a in distantes)
+                    SelectableText('$a : $port',
+                        key: const Key('adresse-distante'),
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.vert)),
+                ],
               ]),
               Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 FilledButton.icon(
@@ -93,6 +105,21 @@ class _AppareilsTabState extends ConsumerState<AppareilsTab> {
             ]),
           ),
         ),
+      if (modifiable) ...[
+        const SizedBox(height: 14),
+        Card(
+          child: ListTile(
+            key: const Key('acces-distance'),
+            leading: Icon(Icons.public, color: distantes.isEmpty ? AppColors.bleuAcier : AppColors.vert),
+            title: Text(l.accesDistance, style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(distantes.isEmpty ? l.accesDistanceInactif : l.accesDistanceActif(distantes.first)),
+            trailing: OutlinedButton(
+              onPressed: () => showDialog<void>(context: context, builder: (_) => const _GuideAccesDistance()),
+              child: Text(l.commentFaire),
+            ),
+          ),
+        ),
+      ],
       const SizedBox(height: 14),
       Card(
         child: appareils.where((a) => a.type != 'serveur').isEmpty
@@ -127,5 +154,41 @@ class _AppareilsTabState extends ConsumerState<AppareilsTab> {
               ]),
       ),
     ]);
+  }
+}
+
+/// Guide NetBird (gratuit : 5 utilisateurs, 100 appareils — tarifs NetBird, déc. 2026).
+class _GuideAccesDistance extends StatelessWidget {
+  const _GuideAccesDistance();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final etapes = [l.guideNetbird1, l.guideNetbird2, l.guideNetbird3, l.guideNetbird4, l.guideNetbird5];
+    return AlertDialog(
+      title: Text(l.accesDistance),
+      content: SizedBox(
+        width: 560,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(l.guideNetbirdIntro),
+            const SizedBox(height: 12),
+            for (var i = 0; i < etapes.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  CircleAvatar(radius: 12, backgroundColor: AppColors.bleuAcier,
+                      child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700))),
+                  const SizedBox(width: 10),
+                  Expanded(child: SelectableText(etapes[i])),
+                ]),
+              ),
+            const SizedBox(height: 6),
+            Bandeau(l.guideNetbirdNote),
+          ]),
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer))],
+    );
   }
 }

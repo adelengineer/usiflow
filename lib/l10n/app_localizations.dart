@@ -3594,6 +3594,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le code d’appairage a 6 chiffres (affiché 10 minutes sur le PC Serveur).'**
   String get erreurCodeSixChiffres;
+
+  /// No description provided for @adresseADistance.
+  ///
+  /// In fr, this message translates to:
+  /// **'À distance (NetBird)'**
+  String get adresseADistance;
+
+  /// No description provided for @accesDistance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès à distance'**
+  String get accesDistance;
+
+  /// No description provided for @accesDistanceInactif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour un téléphone hors de l’atelier (4G, autre Wi-Fi) : réseau privé NetBird, gratuit.'**
+  String get accesDistanceInactif;
+
+  /// No description provided for @accesDistanceActif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actif. Adresse à donner aux appareils éloignés : {adresse}'**
+  String accesDistanceActif(String adresse);
+
+  /// No description provided for @commentFaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment faire ?'**
+  String get commentFaire;
+
+  /// No description provided for @guideNetbirdIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'NetBird crée un réseau privé chiffré entre ce PC et les téléphones éloignés, comme s’ils étaient dans l’atelier. Aucun port à ouvrir, fonctionne aussi en 4G.'**
+  String get guideNetbirdIntro;
+
+  /// No description provided for @guideNetbird1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez un compte gratuit sur app.netbird.io (avec Google ou un e-mail).'**
+  String get guideNetbird1;
+
+  /// No description provided for @guideNetbird2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur CE PC Serveur : téléchargez NetBird depuis netbird.io/download, installez-le et connectez-vous avec ce compte. Laissez-le démarrer avec Windows.'**
+  String get guideNetbird2;
+
+  /// No description provided for @guideNetbird3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur chaque téléphone éloigné : installez « NetBird » depuis le Play Store et connectez-vous au même compte (ou invitez la personne depuis app.netbird.io → Users).'**
+  String get guideNetbird3;
+
+  /// No description provided for @guideNetbird4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenez ici : l’adresse « À distance » (100.x.x.x) apparaît en vert. Sur le téléphone, saisissez CETTE adresse avec le code à 6 chiffres. Elle marche aussi dans l’atelier.'**
+  String get guideNetbird4;
+
+  /// No description provided for @guideNetbird5.
+  ///
+  /// In fr, this message translates to:
+  /// **'NetBird doit rester allumé sur le PC et sur le téléphone. Sinon, le téléphone travaille hors ligne et envoie tout au retour.'**
+  String get guideNetbird5;
+
+  /// No description provided for @guideNetbirdNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Formule gratuite NetBird : 5 utilisateurs, 100 appareils (tarifs publiés par NetBird en décembre 2026, à vérifier sur netbird.io/pricing). Seuls les appareils de votre compte peuvent joindre le Serveur.'**
+  String get guideNetbirdNote;
+
+  /// No description provided for @adresseServeurDistanceAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors de l’atelier : utilisez l’adresse « À distance » 100.x.x.x (NetBird).'**
+  String get adresseServeurDistanceAide;
 }
 
 class _AppLocalizationsDelegate

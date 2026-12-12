@@ -1962,4 +1962,54 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get erreurCodeSixChiffres =>
       'رمز الربط من 6 أرقام (يظهر 10 دقائق على حاسوب الـ Serveur).';
+
+  @override
+  String get adresseADistance => 'عن بُعد (NetBird)';
+
+  @override
+  String get accesDistance => 'الوصول عن بُعد';
+
+  @override
+  String get accesDistanceInactif =>
+      'لهاتف خارج الورشة (4G، Wi-Fi آخر): شبكة NetBird الخاصة، مجانية.';
+
+  @override
+  String accesDistanceActif(String adresse) {
+    return 'مُفعّل. العنوان الذي يُعطى للأجهزة البعيدة: $adresse';
+  }
+
+  @override
+  String get commentFaire => 'كيف أفعل؟';
+
+  @override
+  String get guideNetbirdIntro =>
+      'ينشئ NetBird شبكة خاصة مشفّرة بين هذا الحاسوب والهواتف البعيدة، وكأنها داخل الورشة. لا حاجة لفتح أي منفذ، ويعمل أيضًا بـ 4G.';
+
+  @override
+  String get guideNetbird1 =>
+      'أنشئ حسابًا مجانيًا على app.netbird.io (بحساب Google أو بريد إلكتروني).';
+
+  @override
+  String get guideNetbird2 =>
+      'على حاسوب الـ Serveur هذا: حمّل NetBird من netbird.io/download، ثبّته وسجّل الدخول بهذا الحساب. اتركه يبدأ مع Windows.';
+
+  @override
+  String get guideNetbird3 =>
+      'على كل هاتف بعيد: ثبّت « NetBird » من Play Store وسجّل الدخول بنفس الحساب (أو ادعُ الشخص من app.netbird.io → Users).';
+
+  @override
+  String get guideNetbird4 =>
+      'ارجع هنا: يظهر العنوان « À distance » (100.x.x.x) باللون الأخضر. على الهاتف أدخل هذا العنوان مع الرمز ذي 6 أرقام. وهو يعمل أيضًا داخل الورشة.';
+
+  @override
+  String get guideNetbird5 =>
+      'يجب أن يبقى NetBird مشغّلًا على الحاسوب والهاتف. وإلا يعمل الهاتف دون اتصال ويرسل كل شيء عند العودة.';
+
+  @override
+  String get guideNetbirdNote =>
+      'الخطة المجانية لـ NetBird: 5 مستخدمين، 100 جهاز (حسب أسعار NetBird في ديسمبر 2026، تحقق منها على netbird.io/pricing). فقط أجهزة حسابك تستطيع الوصول للـ Serveur.';
+
+  @override
+  String get adresseServeurDistanceAide =>
+      'خارج الورشة: استعمل العنوان « À distance » 100.x.x.x (NetBird).';
 }

@@ -1974,4 +1974,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get erreurCodeSixChiffres =>
       'The pairing code has 6 digits (shown for 10 minutes on the Server PC).';
+
+  @override
+  String get adresseADistance => 'Remote (NetBird)';
+
+  @override
+  String get accesDistance => 'Remote access';
+
+  @override
+  String get accesDistanceInactif =>
+      'For a phone outside the workshop (4G, other Wi-Fi): free NetBird private network.';
+
+  @override
+  String accesDistanceActif(String adresse) {
+    return 'Active. Address for remote devices: $adresse';
+  }
+
+  @override
+  String get commentFaire => 'How?';
+
+  @override
+  String get guideNetbirdIntro =>
+      'NetBird creates an encrypted private network between this PC and remote phones, as if they were in the workshop. No port to open, works on 4G too.';
+
+  @override
+  String get guideNetbird1 =>
+      'Create a free account at app.netbird.io (with Google or an email).';
+
+  @override
+  String get guideNetbird2 =>
+      'On THIS Server PC: download NetBird from netbird.io/download, install it and sign in with that account. Let it start with Windows.';
+
+  @override
+  String get guideNetbird3 =>
+      'On each remote phone: install “NetBird” from the Play Store and sign in with the same account (or invite the person from app.netbird.io → Users).';
+
+  @override
+  String get guideNetbird4 =>
+      'Come back here: the “Remote” address (100.x.x.x) appears in green. On the phone, enter THIS address with the 6-digit code. It also works inside the workshop.';
+
+  @override
+  String get guideNetbird5 =>
+      'NetBird must stay on, on both the PC and the phone. Otherwise the phone works offline and sends everything when back.';
+
+  @override
+  String get guideNetbirdNote =>
+      'NetBird free plan: 5 users, 100 devices (NetBird’s published pricing, December 2026; check netbird.io/pricing). Only devices in your account can reach the Server.';
+
+  @override
+  String get adresseServeurDistanceAide =>
+      'Outside the workshop: use the “Remote” address 100.x.x.x (NetBird).';
 }

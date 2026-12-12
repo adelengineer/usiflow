@@ -1985,4 +1985,54 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get erreurCodeSixChiffres =>
       'Le code d’appairage a 6 chiffres (affiché 10 minutes sur le PC Serveur).';
+
+  @override
+  String get adresseADistance => 'À distance (NetBird)';
+
+  @override
+  String get accesDistance => 'Accès à distance';
+
+  @override
+  String get accesDistanceInactif =>
+      'Pour un téléphone hors de l’atelier (4G, autre Wi-Fi) : réseau privé NetBird, gratuit.';
+
+  @override
+  String accesDistanceActif(String adresse) {
+    return 'Actif. Adresse à donner aux appareils éloignés : $adresse';
+  }
+
+  @override
+  String get commentFaire => 'Comment faire ?';
+
+  @override
+  String get guideNetbirdIntro =>
+      'NetBird crée un réseau privé chiffré entre ce PC et les téléphones éloignés, comme s’ils étaient dans l’atelier. Aucun port à ouvrir, fonctionne aussi en 4G.';
+
+  @override
+  String get guideNetbird1 =>
+      'Créez un compte gratuit sur app.netbird.io (avec Google ou un e-mail).';
+
+  @override
+  String get guideNetbird2 =>
+      'Sur CE PC Serveur : téléchargez NetBird depuis netbird.io/download, installez-le et connectez-vous avec ce compte. Laissez-le démarrer avec Windows.';
+
+  @override
+  String get guideNetbird3 =>
+      'Sur chaque téléphone éloigné : installez « NetBird » depuis le Play Store et connectez-vous au même compte (ou invitez la personne depuis app.netbird.io → Users).';
+
+  @override
+  String get guideNetbird4 =>
+      'Revenez ici : l’adresse « À distance » (100.x.x.x) apparaît en vert. Sur le téléphone, saisissez CETTE adresse avec le code à 6 chiffres. Elle marche aussi dans l’atelier.';
+
+  @override
+  String get guideNetbird5 =>
+      'NetBird doit rester allumé sur le PC et sur le téléphone. Sinon, le téléphone travaille hors ligne et envoie tout au retour.';
+
+  @override
+  String get guideNetbirdNote =>
+      'Formule gratuite NetBird : 5 utilisateurs, 100 appareils (tarifs publiés par NetBird en décembre 2026, à vérifier sur netbird.io/pricing). Seuls les appareils de votre compte peuvent joindre le Serveur.';
+
+  @override
+  String get adresseServeurDistanceAide =>
+      'Hors de l’atelier : utilisez l’adresse « À distance » 100.x.x.x (NetBird).';
 }
