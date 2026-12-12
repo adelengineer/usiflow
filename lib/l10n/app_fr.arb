@@ -185,7 +185,7 @@
   "moduleAVenir": "Cet écran arrive dans la prochaine phase de construction. La base de données est déjà prête pour lui.",
   "accesRefuse": "Vous n’avez pas accès à cet écran.",
   "navTodo": "À faire maintenant",
-  "sousTitreTodo": "Jeudi · ce qui demande une action",
+  "sousTitreTodo": "Ce qui demande une action maintenant",
   "navSuivi": "Suivi des pièces",
   "sousTitreSuivi": "Toutes les pièces actives, par étape",
   "navCommandes": "Commandes",
@@ -557,5 +557,301 @@
   "renommerMotif": "Renommer le motif",
   "renommerMotifAide": "Laissez vide pour revenir au libellé traduit d’origine.",
   "erreurMotifDoublon": "Ce motif existe déjà",
-  "badgeMetier": "Votre métier dans UsiFlow (selon vos rôles)"
+  "badgeMetier": "Votre métier dans UsiFlow (selon vos rôles)",
+  "navPreparation": "Préparation",
+  "sousTitrePreparation": "Gamme, brut et matière de chaque pièce",
+  "erreurEtapeIntrouvable": "Étape introuvable",
+  "erreurDejaDerniere": "La pièce est déjà à la dernière étape",
+  "erreurDejaPremiere": "La pièce est déjà à la première étape",
+  "erreurMotifObligatoire": "Le motif est obligatoire",
+  "erreurQuantite": "Quantité invalide",
+  "erreurAchatObligatoire": "Saisissez d’abord la quantité de matière achetée",
+  "erreurFabricationNonTerminee": "Toutes les opérations ne sont pas terminées (sur PC : « Passer sans temps »)",
+  "erreurPrixObligatoire": "Fixez d’abord le prix",
+  "erreurMachineEnPanne": "Cette machine est en panne",
+  "erreurOuvrierNonHabilite": "Cet ouvrier n’est pas habilité sur cette machine",
+  "erreurAffectationTerminee": "Ce travail est déjà terminé ou retiré",
+  "erreurPasEnCours": "Ce travail n’est pas en cours",
+  "erreurDejaEnCours": "Ce travail est déjà en cours",
+  "erreurLivraisonServeurSeul": "Le bon de livraison se crée sur le Serveur (numérotation unique)",
+  "erreurRienALivrer": "Aucune quantité à livrer",
+  "erreurHeures": "L’heure de fin doit être après l’heure de début",
+  "erreurCommandeSansClient": "Choisissez le client",
+  "erreurCommandeSansLigne": "Ajoutez au moins une pièce",
+  "erreurDelai": "Le délai ne peut pas être avant la date de commande",
+  "erreurDelaiManquant": "Choisissez le délai de livraison",
+  "erreurMatiereNomPris": "Une matière porte déjà ce nom",
+  "erreurNumeroDescendant": "Le numéro doit être plus grand que le dernier utilisé (on ne réutilise jamais un numéro)",
+  "motifObligatoireAide": "Choisissez un motif ou écrivez-le : il reste dans l’historique.",
+  "precision": "Précision (facultatif)",
+  "retourArriere": "Retour arrière",
+  "retourFait": "Pièce renvoyée à l’étape précédente",
+  "matiereClientCourt": "Matière client",
+  "tempsNonSaisi": "Temps non saisi",
+  "quantite": "Quantité",
+  "quantiteFaite": "Quantité faite",
+  "quantiteAcceptee": "Acceptée",
+  "quantiteLivree": "Livrée",
+  "delai": "Délai",
+  "reference": "Référence",
+  "brut": "Brut",
+  "brutAide": "Ex. Rond Ø40 × 120, 42CrMo4",
+  "tempsReel": "Temps réel",
+  "minutes": "{m} min",
+  "@minutes": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "historique": "Historique",
+  "systeme": "Système",
+  "numero": "N°",
+  "colonneEtape": "Étape",
+  "designation": "Désignation",
+  "prioriteLibelle": "Priorité",
+  "rechercherPiece": "N°, pièce, client, référence…",
+  "pieceAvancee": "{numero} → étape suivante",
+  "@pieceAvancee": {
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "etapeSuivante": "Étape suivante",
+  "aucunePieceEtape": "Aucune pièce à cette étape.",
+  "aucunePieceActive": "Aucune pièce en cours. Créez une commande pour commencer.",
+  "valider": "Valider",
+  "enregistre": "Enregistré",
+  "aucune": "Aucune",
+  "indifferent": "Indifférent",
+  "actionPreparation": "Gamme préparée",
+  "actionAffectation": "Affectée à une machine",
+  "actionAffectationRetouche": "Affectée pour retouche",
+  "actionFinPointage": "Travail terminé (pointage)",
+  "actionControleConforme": "Contrôle conforme",
+  "actionControleRejet": "Contrôle : rejet",
+  "actionLivraison": "Livrée (BL)",
+  "rechercherCommande": "N°, client…",
+  "aucuneCommande": "Aucune commande. Cliquez sur « Nouvelle commande ».",
+  "numeroProvisoire": "N° provisoire",
+  "nombrePieces": "{n, plural, =0{aucune pièce} =1{1 pièce} other{{n} pièces}}",
+  "@nombrePieces": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "commandeTerminee": "Terminée",
+  "commandeValidee": "Commande {numero} validée",
+  "@commandeValidee": {
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "validerCommande": "{n, plural, =1{Valider 1 pièce} other{Valider {n} pièces}}",
+  "@validerCommande": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "commandeCreee": "Commande créée",
+  "contact": "Contact",
+  "matiereClient": "Matière fournie par le client",
+  "matiereClientAide": "L’étape Achats sera sautée",
+  "etapeSociete": "1. Société",
+  "etapePieces": "2. Pièces",
+  "ajouterPiece": "Ajouter une pièce",
+  "creerCommande": "Créer la commande",
+  "suggestionsClient": "Les pièces déjà faites pour ce client sont proposées",
+  "aidePreparation": "Décrivez les opérations dans l’ordre (ex. Tournage, Fraisage) et le brut. Le répartiteur choisira la machine de chaque opération.",
+  "gamme": "Gamme",
+  "gammeEnregistree": "Gamme enregistrée",
+  "matiere": "Matière",
+  "operations": "Opérations",
+  "operationsAide": "Une ligne par opération. Vide = une seule opération « Usinage ».",
+  "operationExemple": "Ex. Tournage ébauche + finition",
+  "ajouterOperation": "Ajouter une opération",
+  "operationTerminee": "Terminée",
+  "operationEnCours": "En cours",
+  "operationParDefaut": "Usinage",
+  "aideAchats": "Saisissez la quantité réellement achetée : elle sert au coût réel.",
+  "aucunAchat": "Aucune matière à acheter.",
+  "matiereAchetee": "Matière achetée",
+  "quantiteAchetee": "Quantité achetée",
+  "uniteKg": "kg",
+  "uniteM": "m",
+  "unitePiece": "pièce",
+  "fournisseur": "Fournisseur",
+  "prixAchatTotal": "Prix total payé",
+  "prixAchatAide": "Facultatif",
+  "aideControle": "Contrôle à 100 % ou par échantillon. Une quantité rejetée renvoie la pièce en Fabrication pour retouche (motif obligatoire).",
+  "aucunControle": "Aucune pièce à contrôler.",
+  "controler": "Contrôler",
+  "controle100": "100 %",
+  "controleEchantillon": "Échantillon",
+  "quantiteControlee": "Quantité contrôlée",
+  "quantiteRejetee": "Quantité rejetée",
+  "motifRejet": "Motif du rejet",
+  "rejetRetourFabrication": "La pièce retournera en Fabrication et apparaîtra dans Notifications pour être réaffectée.",
+  "rejeter": "Rejeter",
+  "controleConforme": "Contrôle enregistré : conforme",
+  "controleRejete": "Rejet enregistré : la pièce retourne en Fabrication",
+  "faiteAcceptee": "Faites : {faite} · Acceptées : {acceptee}",
+  "@faiteAcceptee": {
+    "placeholders": {
+      "faite": {
+        "type": "int"
+      },
+      "acceptee": {
+        "type": "int"
+      }
+    }
+  },
+  "aideTarification": "Le prix unitaire est décidé par vous. Le temps réel pointé est affiché pour vous aider.",
+  "fixerPrix": "Fixer le prix",
+  "prixUnitaire": "Prix unitaire",
+  "prixUnitaireDa": "Prix par pièce (DA)",
+  "prixUnitaireAide": "Hors taxes",
+  "prixNonSaisi": "Prix non saisi",
+  "aucuneArchive": "Aucune pièce archivée.",
+  "aAffecterTitre": "À affecter ({n})",
+  "@aAffecterTitre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "piecesRejetees": "Pièces rejetées à réaffecter ({n})",
+  "@piecesRejetees": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rienAAffecter": "Tout est affecté.",
+  "aucuneRejetee": "Aucune pièce rejetée.",
+  "rejetee": "Rejetée",
+  "affecter": "Affecter",
+  "affectationFaite": "Pièce mise dans la file de la machine",
+  "machine": "Machine",
+  "ouvrier": "Ouvrier",
+  "enPremier": "⚡ En premier",
+  "enPremierAide": "Passe devant la file (urgence)",
+  "fileVide": "File vide",
+  "enCours": "En cours",
+  "enPause": "En pause",
+  "enFile": "En file",
+  "retouche": "Retouche",
+  "retirerDeLaFile": "Retirer de la file",
+  "aideSaisie": "Recopiez ici les fiches suiveuses papier (Début, Fin, Quantité écrits par l’ouvrier). Le temps est compté pour l’ouvrier de la fiche.",
+  "fichesASaisir": "Travaux en file ({n})",
+  "@fichesASaisir": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "aucuneFiche": "Aucun travail en file.",
+  "saisirFiche": "Saisir la fiche",
+  "pointeSurTelephone": "Pointé sur téléphone",
+  "ficheSaisie": "Fiche saisie",
+  "debut": "Début",
+  "fin": "Fin",
+  "passerSansTemps": "Passer sans temps",
+  "passerSansTempsAide": "Pour une pièce terminée dont le temps n’a pas été pointé : elle passe au Contrôle, marquée « temps non saisi ».",
+  "sansTempsAvertissement": "Le temps réel de cette pièce sera inconnu : les rapports de temps et le coût réel seront faux pour elle. Cette action est enregistrée dans l’historique.",
+  "jaiCompris": "J’ai compris",
+  "ongletALivrer": "À livrer",
+  "ongletBons": "Bons de livraison",
+  "ongletAEncaisser": "À encaisser",
+  "rienALivrer": "Rien à livrer pour le moment.",
+  "blSurServeur": "Les bons de livraison se créent sur le Serveur (numérotation unique). Ici, vous pouvez les consulter.",
+  "disponibleSur": "{dispo} prêtes / {total}",
+  "@disponibleSur": {
+    "placeholders": {
+      "dispo": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aLivrer": "À livrer",
+  "recuPar": "Reçu par",
+  "creerBl": "Créer le BL",
+  "blCree": "Bon de livraison {numero} créé",
+  "@blCree": {
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "aucunBl": "Aucun bon de livraison.",
+  "rienAEncaisser": "Rien à encaisser.",
+  "marquerPayee": "Payée",
+  "marqueePayee": "{numero} payée → archivée",
+  "@marqueePayee": {
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "ensuite": "ENSUITE ({n})",
+  "@ensuite": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pasCommence": "Pas commencé",
+  "debutBouton": "DÉBUT",
+  "repriseBouton": "REPRISE",
+  "pauseBouton": "PAUSE",
+  "finBouton": "FIN",
+  "pourquoiPause": "Pourquoi la pause ?",
+  "combienFaites": "Combien de pièces bonnes ?",
+  "travailTermine": "Travail terminé",
+  "vueKanban": "Kanban",
+  "vueTableau": "Tableau",
+  "ongletMatieres": "Matières",
+  "aideEntreprise": "Ces informations apparaîtront sur les bons de livraison et factures. Tout est facultatif.",
+  "aideNumerotation": "Les numéros sont donnés par le Serveur seulement. Si vous aviez déjà une numérotation (carnet, ancien logiciel), indiquez le dernier numéro utilisé cette année : on continue après. On ne peut jamais redescendre.",
+  "serieCommandes": "Commandes",
+  "serieBl": "Bons de livraison",
+  "serieFactures": "Factures",
+  "prochainNumero": "Prochain : {numero}",
+  "@prochainNumero": {
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "prefixe": "Préfixe",
+  "reprendreNumerotation": "Reprendre une numérotation",
+  "dernierNumeroUtilise": "Dernier numéro utilisé cette année",
+  "dernierNumeroAide": "Ex. 154 → la prochaine sera 155",
+  "aideMatieres": "Vos nuances et leur dernier prix connu (DA par kg ou par mètre). Aucun prix par défaut. Une matière désactivée reste dans l’historique.",
+  "nouvelleMatiere": "Nouvelle matière",
+  "modifierMatiere": "Modifier la matière",
+  "aucuneMatiere": "Aucune matière.",
+  "nomMatiere": "Nuance",
+  "nomMatiereAide": "Ex. 42CrMo4, C45, Inox 304L, AlMg3",
+  "forme": "Forme",
+  "formeAide": "Ex. rond, plat, tube, hexagone"
 }

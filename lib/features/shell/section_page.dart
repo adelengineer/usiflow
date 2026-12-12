@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
+import '../production/atelier_pages.dart';
+import '../production/commandes_page.dart';
+import '../production/etapes_pages.dart';
+import '../production/livraison_page.dart';
+import '../production/suivi_page.dart';
 import '../settings/parametres_page.dart';
 import '../todo/a_faire_page.dart';
 import 'sections.dart';
@@ -25,8 +29,18 @@ class SectionPage extends ConsumerWidget {
     } else {
       contenu = switch (section) {
         Section.todo => const AFairePage(),
+        Section.suivi => const SuiviPage(),
+        Section.commandes => const CommandesPage(),
+        Section.preparation => const PreparationPage(),
+        Section.affectation => const AffectationPage(),
+        Section.saisie => const SaisiePage(),
+        Section.achats => const AchatsPage(),
+        Section.controle => const ControlePage(),
+        Section.tarification => const TarificationPage(),
+        Section.livraison => const LivraisonPage(),
+        Section.archive => const ArchivePage(),
+        Section.notifications => const NotificationsPage(),
         Section.parametres => const ParametresPage(),
-        _ => const _EnConstruction(),
       };
     }
     return Padding(
@@ -36,33 +50,6 @@ class SectionPage extends ConsumerWidget {
         const SizedBox(height: 16),
         Expanded(child: contenu),
       ]),
-    );
-  }
-}
-
-class _EnConstruction extends StatelessWidget {
-  const _EnConstruction();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(28),
-            child: Column(children: [
-              const Icon(Icons.construction_outlined, size: 48, color: AppColors.ambre),
-              const SizedBox(height: 12),
-              Text(l.moduleAVenirTitre, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-              const SizedBox(height: 8),
-              Text(l.moduleAVenir, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.texteSecondaire)),
-            ]),
-          ),
-        ),
-      ),
     );
   }
 }

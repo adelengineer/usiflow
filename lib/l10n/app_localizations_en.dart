@@ -993,7 +993,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Optional: only needed for official invoices.';
 
   @override
-  String get articleImposition => 'Tax article';
+  String get articleImposition => 'Tax article (AI)';
 
   @override
   String get contacts => 'Contacts';
@@ -1116,4 +1116,645 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badgeMetier => 'Your job in UsiFlow (from your roles)';
+
+  @override
+  String get navPreparation => 'Preparation';
+
+  @override
+  String get sousTitrePreparation =>
+      'Routing, blank and material for each part';
+
+  @override
+  String get erreurEtapeIntrouvable => 'Step not found';
+
+  @override
+  String get erreurDejaDerniere => 'The part is already at the last step';
+
+  @override
+  String get erreurDejaPremiere => 'The part is already at the first step';
+
+  @override
+  String get erreurMotifObligatoire => 'A reason is required';
+
+  @override
+  String get erreurQuantite => 'Invalid quantity';
+
+  @override
+  String get erreurAchatObligatoire =>
+      'Enter the purchased material quantity first';
+
+  @override
+  String get erreurFabricationNonTerminee =>
+      'Not all operations are finished (on PC: “Skip without time”)';
+
+  @override
+  String get erreurPrixObligatoire => 'Set the price first';
+
+  @override
+  String get erreurMachineEnPanne => 'This machine is broken down';
+
+  @override
+  String get erreurOuvrierNonHabilite =>
+      'This operator is not qualified on this machine';
+
+  @override
+  String get erreurAffectationTerminee =>
+      'This job is already finished or removed';
+
+  @override
+  String get erreurPasEnCours => 'This job is not in progress';
+
+  @override
+  String get erreurDejaEnCours => 'This job is already in progress';
+
+  @override
+  String get erreurLivraisonServeurSeul =>
+      'Delivery notes are created on the Server (single numbering)';
+
+  @override
+  String get erreurRienALivrer => 'No quantity to deliver';
+
+  @override
+  String get erreurHeures => 'End time must be after start time';
+
+  @override
+  String get erreurCommandeSansClient => 'Choose the client';
+
+  @override
+  String get erreurCommandeSansLigne => 'Add at least one part';
+
+  @override
+  String get erreurDelai => 'The due date cannot be before the order date';
+
+  @override
+  String get erreurDelaiManquant => 'Choose the due date';
+
+  @override
+  String get erreurMatiereNomPris => 'A material already has this name';
+
+  @override
+  String get erreurNumeroDescendant =>
+      'The number must be greater than the last one used (numbers are never reused)';
+
+  @override
+  String get motifObligatoireAide =>
+      'Pick a reason or type it: it stays in the history.';
+
+  @override
+  String get precision => 'Details (optional)';
+
+  @override
+  String get retourArriere => 'Step back';
+
+  @override
+  String get retourFait => 'Part sent back to the previous step';
+
+  @override
+  String get matiereClientCourt => 'Client material';
+
+  @override
+  String get tempsNonSaisi => 'Time not entered';
+
+  @override
+  String get quantite => 'Quantity';
+
+  @override
+  String get quantiteFaite => 'Quantity made';
+
+  @override
+  String get quantiteAcceptee => 'Accepted';
+
+  @override
+  String get quantiteLivree => 'Delivered';
+
+  @override
+  String get delai => 'Due date';
+
+  @override
+  String get reference => 'Reference';
+
+  @override
+  String get brut => 'Blank';
+
+  @override
+  String get brutAide => 'E.g. Round Ø40 × 120, 42CrMo4';
+
+  @override
+  String get tempsReel => 'Actual time';
+
+  @override
+  String minutes(String m) {
+    return '$m min';
+  }
+
+  @override
+  String get historique => 'History';
+
+  @override
+  String get systeme => 'System';
+
+  @override
+  String get numero => 'No.';
+
+  @override
+  String get colonneEtape => 'Step';
+
+  @override
+  String get designation => 'Description';
+
+  @override
+  String get prioriteLibelle => 'Priority';
+
+  @override
+  String get rechercherPiece => 'No., part, client, reference…';
+
+  @override
+  String pieceAvancee(String numero) {
+    return '$numero → next step';
+  }
+
+  @override
+  String get etapeSuivante => 'Next step';
+
+  @override
+  String get aucunePieceEtape => 'No parts at this step.';
+
+  @override
+  String get aucunePieceActive =>
+      'No parts in progress. Create an order to start.';
+
+  @override
+  String get valider => 'Confirm';
+
+  @override
+  String get enregistre => 'Saved';
+
+  @override
+  String get aucune => 'None';
+
+  @override
+  String get indifferent => 'Any';
+
+  @override
+  String get actionPreparation => 'Routing prepared';
+
+  @override
+  String get actionAffectation => 'Assigned to a machine';
+
+  @override
+  String get actionAffectationRetouche => 'Assigned for rework';
+
+  @override
+  String get actionFinPointage => 'Job finished (clocking)';
+
+  @override
+  String get actionControleConforme => 'Inspection passed';
+
+  @override
+  String get actionControleRejet => 'Inspection: rejected';
+
+  @override
+  String get actionLivraison => 'Delivered (delivery note)';
+
+  @override
+  String get rechercherCommande => 'No., client…';
+
+  @override
+  String get aucuneCommande => 'No orders. Click “New order”.';
+
+  @override
+  String get numeroProvisoire => 'Provisional no.';
+
+  @override
+  String nombrePieces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n parts',
+      one: '1 part',
+      zero: 'no parts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandeTerminee => 'Completed';
+
+  @override
+  String commandeValidee(String numero) {
+    return 'Order $numero confirmed';
+  }
+
+  @override
+  String validerCommande(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Confirm $n parts',
+      one: 'Confirm 1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandeCreee => 'Order created';
+
+  @override
+  String get contact => 'Contact';
+
+  @override
+  String get matiereClient => 'Material supplied by client';
+
+  @override
+  String get matiereClientAide => 'The Purchasing step will be skipped';
+
+  @override
+  String get etapeSociete => '1. Company';
+
+  @override
+  String get etapePieces => '2. Parts';
+
+  @override
+  String get ajouterPiece => 'Add a part';
+
+  @override
+  String get creerCommande => 'Create order';
+
+  @override
+  String get suggestionsClient =>
+      'Parts already made for this client are suggested';
+
+  @override
+  String get aidePreparation =>
+      'Describe the operations in order (e.g. Turning, Milling) and the blank. The dispatcher will choose each operation’s machine.';
+
+  @override
+  String get gamme => 'Routing';
+
+  @override
+  String get gammeEnregistree => 'Routing saved';
+
+  @override
+  String get matiere => 'Material';
+
+  @override
+  String get operations => 'Operations';
+
+  @override
+  String get operationsAide =>
+      'One line per operation. Empty = a single “Machining” operation.';
+
+  @override
+  String get operationExemple => 'E.g. Rough + finish turning';
+
+  @override
+  String get ajouterOperation => 'Add an operation';
+
+  @override
+  String get operationTerminee => 'Finished';
+
+  @override
+  String get operationEnCours => 'In progress';
+
+  @override
+  String get operationParDefaut => 'Machining';
+
+  @override
+  String get aideAchats =>
+      'Enter the quantity actually bought: it is used for the real cost.';
+
+  @override
+  String get aucunAchat => 'No material to buy.';
+
+  @override
+  String get matiereAchetee => 'Material bought';
+
+  @override
+  String get quantiteAchetee => 'Quantity bought';
+
+  @override
+  String get uniteKg => 'kg';
+
+  @override
+  String get uniteM => 'm';
+
+  @override
+  String get unitePiece => 'pc';
+
+  @override
+  String get fournisseur => 'Supplier';
+
+  @override
+  String get prixAchatTotal => 'Total price paid';
+
+  @override
+  String get prixAchatAide => 'Optional';
+
+  @override
+  String get aideControle =>
+      '100 % or sample inspection. A rejected quantity sends the part back to Production for rework (reason required).';
+
+  @override
+  String get aucunControle => 'No parts to inspect.';
+
+  @override
+  String get controler => 'Inspect';
+
+  @override
+  String get controle100 => '100 %';
+
+  @override
+  String get controleEchantillon => 'Sample';
+
+  @override
+  String get quantiteControlee => 'Quantity inspected';
+
+  @override
+  String get quantiteRejetee => 'Quantity rejected';
+
+  @override
+  String get motifRejet => 'Reject reason';
+
+  @override
+  String get rejetRetourFabrication =>
+      'The part will go back to Production and appear in Notifications for reassignment.';
+
+  @override
+  String get rejeter => 'Reject';
+
+  @override
+  String get controleConforme => 'Inspection saved: passed';
+
+  @override
+  String get controleRejete =>
+      'Rejection saved: the part goes back to Production';
+
+  @override
+  String faiteAcceptee(int faite, int acceptee) {
+    return 'Made: $faite · Accepted: $acceptee';
+  }
+
+  @override
+  String get aideTarification =>
+      'You decide the unit price. The actual clocked time is shown to help you.';
+
+  @override
+  String get fixerPrix => 'Set price';
+
+  @override
+  String get prixUnitaire => 'Unit price';
+
+  @override
+  String get prixUnitaireDa => 'Price per part (DA)';
+
+  @override
+  String get prixUnitaireAide => 'Excluding tax';
+
+  @override
+  String get prixNonSaisi => 'Price not set';
+
+  @override
+  String get aucuneArchive => 'No archived parts.';
+
+  @override
+  String aAffecterTitre(int n) {
+    return 'To assign ($n)';
+  }
+
+  @override
+  String piecesRejetees(int n) {
+    return 'Rejected parts to reassign ($n)';
+  }
+
+  @override
+  String get rienAAffecter => 'Everything is assigned.';
+
+  @override
+  String get aucuneRejetee => 'No rejected parts.';
+
+  @override
+  String get rejetee => 'Rejected';
+
+  @override
+  String get affecter => 'Assign';
+
+  @override
+  String get affectationFaite => 'Part added to the machine queue';
+
+  @override
+  String get machine => 'Machine';
+
+  @override
+  String get ouvrier => 'Operator';
+
+  @override
+  String get enPremier => '⚡ First';
+
+  @override
+  String get enPremierAide => 'Jumps the queue (urgent)';
+
+  @override
+  String get fileVide => 'Empty queue';
+
+  @override
+  String get enCours => 'In progress';
+
+  @override
+  String get enPause => 'Paused';
+
+  @override
+  String get enFile => 'Queued';
+
+  @override
+  String get retouche => 'Rework';
+
+  @override
+  String get retirerDeLaFile => 'Remove from queue';
+
+  @override
+  String get aideSaisie =>
+      'Copy paper job cards here (Start, End, Quantity written by the operator). Time is credited to the card’s operator.';
+
+  @override
+  String fichesASaisir(int n) {
+    return 'Queued jobs ($n)';
+  }
+
+  @override
+  String get aucuneFiche => 'No queued jobs.';
+
+  @override
+  String get saisirFiche => 'Enter card';
+
+  @override
+  String get pointeSurTelephone => 'Clocked on phone';
+
+  @override
+  String get ficheSaisie => 'Card entered';
+
+  @override
+  String get debut => 'Start';
+
+  @override
+  String get fin => 'End';
+
+  @override
+  String get passerSansTemps => 'Skip without time';
+
+  @override
+  String get passerSansTempsAide =>
+      'For a finished part whose time was not clocked: it goes to Inspection, flagged “time not entered”.';
+
+  @override
+  String get sansTempsAvertissement =>
+      'This part’s actual time will be unknown: time reports and real cost will be wrong for it. This action is logged in the history.';
+
+  @override
+  String get jaiCompris => 'I understand';
+
+  @override
+  String get ongletALivrer => 'To deliver';
+
+  @override
+  String get ongletBons => 'Delivery notes';
+
+  @override
+  String get ongletAEncaisser => 'To collect';
+
+  @override
+  String get rienALivrer => 'Nothing to deliver for now.';
+
+  @override
+  String get blSurServeur =>
+      'Delivery notes are created on the Server (single numbering). Here you can view them.';
+
+  @override
+  String disponibleSur(int dispo, int total) {
+    return '$dispo ready / $total';
+  }
+
+  @override
+  String get aLivrer => 'To deliver';
+
+  @override
+  String get recuPar => 'Received by';
+
+  @override
+  String get creerBl => 'Create delivery note';
+
+  @override
+  String blCree(String numero) {
+    return 'Delivery note $numero created';
+  }
+
+  @override
+  String get aucunBl => 'No delivery notes.';
+
+  @override
+  String get rienAEncaisser => 'Nothing to collect.';
+
+  @override
+  String get marquerPayee => 'Paid';
+
+  @override
+  String marqueePayee(String numero) {
+    return '$numero paid → archived';
+  }
+
+  @override
+  String ensuite(int n) {
+    return 'NEXT ($n)';
+  }
+
+  @override
+  String get pasCommence => 'Not started';
+
+  @override
+  String get debutBouton => 'START';
+
+  @override
+  String get repriseBouton => 'RESUME';
+
+  @override
+  String get pauseBouton => 'PAUSE';
+
+  @override
+  String get finBouton => 'END';
+
+  @override
+  String get pourquoiPause => 'Why the pause?';
+
+  @override
+  String get combienFaites => 'How many good parts?';
+
+  @override
+  String get travailTermine => 'Job finished';
+
+  @override
+  String get vueKanban => 'Kanban';
+
+  @override
+  String get vueTableau => 'Table';
+
+  @override
+  String get ongletMatieres => 'Materials';
+
+  @override
+  String get aideEntreprise =>
+      'This information will appear on delivery notes and invoices. Everything is optional.';
+
+  @override
+  String get aideNumerotation =>
+      'Numbers are given by the Server only. If you already had numbering (book, old software), enter the last number used this year: numbering continues after it. It can never go down.';
+
+  @override
+  String get serieCommandes => 'Orders';
+
+  @override
+  String get serieBl => 'Delivery notes';
+
+  @override
+  String get serieFactures => 'Invoices';
+
+  @override
+  String prochainNumero(String numero) {
+    return 'Next: $numero';
+  }
+
+  @override
+  String get prefixe => 'Prefix';
+
+  @override
+  String get reprendreNumerotation => 'Continue existing numbering';
+
+  @override
+  String get dernierNumeroUtilise => 'Last number used this year';
+
+  @override
+  String get dernierNumeroAide => 'E.g. 154 → the next will be 155';
+
+  @override
+  String get aideMatieres =>
+      'Your material grades and their last known price (DA per kg or metre). No default price. A disabled material stays in the history.';
+
+  @override
+  String get nouvelleMatiere => 'New material';
+
+  @override
+  String get modifierMatiere => 'Edit material';
+
+  @override
+  String get aucuneMatiere => 'No materials.';
+
+  @override
+  String get nomMatiere => 'Grade';
+
+  @override
+  String get nomMatiereAide => 'E.g. 42CrMo4, C45, 304L stainless, AlMg3';
+
+  @override
+  String get forme => 'Shape';
+
+  @override
+  String get formeAide => 'E.g. round, flat, tube, hexagon';
 }

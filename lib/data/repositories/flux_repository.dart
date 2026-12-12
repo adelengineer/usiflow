@@ -21,6 +21,7 @@ enum ErreurFlux {
   dejaEnCours,
   livraisonServeurSeul,
   rienALivrer,
+  heuresInvalides,
 }
 
 class FluxException implements Exception {

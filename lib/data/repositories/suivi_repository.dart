@@ -67,4 +67,28 @@ WHERE h.piece_id = ?1 ORDER BY h.horodatage DESC''',
       ).watch().map((rows) => [for (final r in rows) EvenementPiece(db.historiques.map(r.data), r.readNullable<String>('auteur'))]);
 
   bool enRetard(PieceSuivi p) => p.delai.isBefore(horloge.maintenant()) && p.piece.statut == 'active';
+
+  // ------------------------------------------------------------ Préférences (vue Kanban/Tableau…)
+  Future<String?> preference(String utilisateurId, String cle) async {
+    final r = await (db.select(db.preferencesUtilisateur)
+          ..where((x) => x.utilisateurId.equals(utilisateurId) & x.cle.equals(cle) & x.supprime.equals(false)))
+        .getSingleOrNull();
+    return r?.valeur;
+  }
+
+  Future<void> definirPreference(String utilisateurId, String cle, String valeur, {String? appareilId}) async {
+    final now = horloge.maintenant();
+    final n = await (db.update(db.preferencesUtilisateur)..where((x) => x.utilisateurId.equals(utilisateurId) & x.cle.equals(cle)))
+        .write(PreferencesUtilisateurCompanion(valeur: Value(valeur), supprime: const Value(false), updatedAt: Value(now), appareilOrigine: Value(appareilId)));
+    if (n == 0) {
+      await db.into(db.preferencesUtilisateur).insert(PreferencesUtilisateurCompanion.insert(
+            utilisateurId: utilisateurId,
+            cle: cle,
+            valeur: valeur,
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            appareilOrigine: Value(appareilId),
+          ));
+    }
+  }
 }

@@ -730,7 +730,7 @@ abstract class AppLocalizations {
   /// No description provided for @sousTitreTodo.
   ///
   /// In fr, this message translates to:
-  /// **'Jeudi · ce qui demande une action'**
+  /// **'Ce qui demande une action maintenant'**
   String get sousTitreTodo;
 
   /// No description provided for @navSuivi.
@@ -2088,6 +2088,1158 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre métier dans UsiFlow (selon vos rôles)'**
   String get badgeMetier;
+
+  /// No description provided for @navPreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparation'**
+  String get navPreparation;
+
+  /// No description provided for @sousTitrePreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gamme, brut et matière de chaque pièce'**
+  String get sousTitrePreparation;
+
+  /// No description provided for @erreurEtapeIntrouvable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape introuvable'**
+  String get erreurEtapeIntrouvable;
+
+  /// No description provided for @erreurDejaDerniere.
+  ///
+  /// In fr, this message translates to:
+  /// **'La pièce est déjà à la dernière étape'**
+  String get erreurDejaDerniere;
+
+  /// No description provided for @erreurDejaPremiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'La pièce est déjà à la première étape'**
+  String get erreurDejaPremiere;
+
+  /// No description provided for @erreurMotifObligatoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le motif est obligatoire'**
+  String get erreurMotifObligatoire;
+
+  /// No description provided for @erreurQuantite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité invalide'**
+  String get erreurQuantite;
+
+  /// No description provided for @erreurAchatObligatoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez d’abord la quantité de matière achetée'**
+  String get erreurAchatObligatoire;
+
+  /// No description provided for @erreurFabricationNonTerminee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les opérations ne sont pas terminées (sur PC : « Passer sans temps »)'**
+  String get erreurFabricationNonTerminee;
+
+  /// No description provided for @erreurPrixObligatoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fixez d’abord le prix'**
+  String get erreurPrixObligatoire;
+
+  /// No description provided for @erreurMachineEnPanne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette machine est en panne'**
+  String get erreurMachineEnPanne;
+
+  /// No description provided for @erreurOuvrierNonHabilite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet ouvrier n’est pas habilité sur cette machine'**
+  String get erreurOuvrierNonHabilite;
+
+  /// No description provided for @erreurAffectationTerminee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce travail est déjà terminé ou retiré'**
+  String get erreurAffectationTerminee;
+
+  /// No description provided for @erreurPasEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce travail n’est pas en cours'**
+  String get erreurPasEnCours;
+
+  /// No description provided for @erreurDejaEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce travail est déjà en cours'**
+  String get erreurDejaEnCours;
+
+  /// No description provided for @erreurLivraisonServeurSeul.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bon de livraison se crée sur le Serveur (numérotation unique)'**
+  String get erreurLivraisonServeurSeul;
+
+  /// No description provided for @erreurRienALivrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune quantité à livrer'**
+  String get erreurRienALivrer;
+
+  /// No description provided for @erreurHeures.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’heure de fin doit être après l’heure de début'**
+  String get erreurHeures;
+
+  /// No description provided for @erreurCommandeSansClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le client'**
+  String get erreurCommandeSansClient;
+
+  /// No description provided for @erreurCommandeSansLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez au moins une pièce'**
+  String get erreurCommandeSansLigne;
+
+  /// No description provided for @erreurDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le délai ne peut pas être avant la date de commande'**
+  String get erreurDelai;
+
+  /// No description provided for @erreurDelaiManquant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le délai de livraison'**
+  String get erreurDelaiManquant;
+
+  /// No description provided for @erreurMatiereNomPris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une matière porte déjà ce nom'**
+  String get erreurMatiereNomPris;
+
+  /// No description provided for @erreurNumeroDescendant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le numéro doit être plus grand que le dernier utilisé (on ne réutilise jamais un numéro)'**
+  String get erreurNumeroDescendant;
+
+  /// No description provided for @motifObligatoireAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un motif ou écrivez-le : il reste dans l’historique.'**
+  String get motifObligatoireAide;
+
+  /// No description provided for @precision.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précision (facultatif)'**
+  String get precision;
+
+  /// No description provided for @retourArriere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour arrière'**
+  String get retourArriere;
+
+  /// No description provided for @retourFait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce renvoyée à l’étape précédente'**
+  String get retourFait;
+
+  /// No description provided for @matiereClientCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière client'**
+  String get matiereClientCourt;
+
+  /// No description provided for @tempsNonSaisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps non saisi'**
+  String get tempsNonSaisi;
+
+  /// No description provided for @quantite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité'**
+  String get quantite;
+
+  /// No description provided for @quantiteFaite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité faite'**
+  String get quantiteFaite;
+
+  /// No description provided for @quantiteAcceptee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptée'**
+  String get quantiteAcceptee;
+
+  /// No description provided for @quantiteLivree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée'**
+  String get quantiteLivree;
+
+  /// No description provided for @delai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai'**
+  String get delai;
+
+  /// No description provided for @reference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence'**
+  String get reference;
+
+  /// No description provided for @brut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brut'**
+  String get brut;
+
+  /// No description provided for @brutAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Rond Ø40 × 120, 42CrMo4'**
+  String get brutAide;
+
+  /// No description provided for @tempsReel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps réel'**
+  String get tempsReel;
+
+  /// No description provided for @minutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{m} min'**
+  String minutes(String m);
+
+  /// No description provided for @historique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get historique;
+
+  /// No description provided for @systeme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Système'**
+  String get systeme;
+
+  /// No description provided for @numero.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°'**
+  String get numero;
+
+  /// No description provided for @colonneEtape.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape'**
+  String get colonneEtape;
+
+  /// No description provided for @designation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désignation'**
+  String get designation;
+
+  /// No description provided for @prioriteLibelle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Priorité'**
+  String get prioriteLibelle;
+
+  /// No description provided for @rechercherPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°, pièce, client, référence…'**
+  String get rechercherPiece;
+
+  /// No description provided for @pieceAvancee.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} → étape suivante'**
+  String pieceAvancee(String numero);
+
+  /// No description provided for @etapeSuivante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape suivante'**
+  String get etapeSuivante;
+
+  /// No description provided for @aucunePieceEtape.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pièce à cette étape.'**
+  String get aucunePieceEtape;
+
+  /// No description provided for @aucunePieceActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pièce en cours. Créez une commande pour commencer.'**
+  String get aucunePieceActive;
+
+  /// No description provided for @valider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get valider;
+
+  /// No description provided for @enregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré'**
+  String get enregistre;
+
+  /// No description provided for @aucune.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune'**
+  String get aucune;
+
+  /// No description provided for @indifferent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indifférent'**
+  String get indifferent;
+
+  /// No description provided for @actionPreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gamme préparée'**
+  String get actionPreparation;
+
+  /// No description provided for @actionAffectation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affectée à une machine'**
+  String get actionAffectation;
+
+  /// No description provided for @actionAffectationRetouche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affectée pour retouche'**
+  String get actionAffectationRetouche;
+
+  /// No description provided for @actionFinPointage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail terminé (pointage)'**
+  String get actionFinPointage;
+
+  /// No description provided for @actionControleConforme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle conforme'**
+  String get actionControleConforme;
+
+  /// No description provided for @actionControleRejet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle : rejet'**
+  String get actionControleRejet;
+
+  /// No description provided for @actionLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée (BL)'**
+  String get actionLivraison;
+
+  /// No description provided for @rechercherCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°, client…'**
+  String get rechercherCommande;
+
+  /// No description provided for @aucuneCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune commande. Cliquez sur « Nouvelle commande ».'**
+  String get aucuneCommande;
+
+  /// No description provided for @numeroProvisoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° provisoire'**
+  String get numeroProvisoire;
+
+  /// No description provided for @nombrePieces.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =0{aucune pièce} =1{1 pièce} other{{n} pièces}}'**
+  String nombrePieces(int n);
+
+  /// No description provided for @commandeTerminee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get commandeTerminee;
+
+  /// No description provided for @commandeValidee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande {numero} validée'**
+  String commandeValidee(String numero);
+
+  /// No description provided for @validerCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{Valider 1 pièce} other{Valider {n} pièces}}'**
+  String validerCommande(int n);
+
+  /// No description provided for @commandeCreee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande créée'**
+  String get commandeCreee;
+
+  /// No description provided for @contact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contact'**
+  String get contact;
+
+  /// No description provided for @matiereClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière fournie par le client'**
+  String get matiereClient;
+
+  /// No description provided for @matiereClientAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’étape Achats sera sautée'**
+  String get matiereClientAide;
+
+  /// No description provided for @etapeSociete.
+  ///
+  /// In fr, this message translates to:
+  /// **'1. Société'**
+  String get etapeSociete;
+
+  /// No description provided for @etapePieces.
+  ///
+  /// In fr, this message translates to:
+  /// **'2. Pièces'**
+  String get etapePieces;
+
+  /// No description provided for @ajouterPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une pièce'**
+  String get ajouterPiece;
+
+  /// No description provided for @creerCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer la commande'**
+  String get creerCommande;
+
+  /// No description provided for @suggestionsClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les pièces déjà faites pour ce client sont proposées'**
+  String get suggestionsClient;
+
+  /// No description provided for @aidePreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez les opérations dans l’ordre (ex. Tournage, Fraisage) et le brut. Le répartiteur choisira la machine de chaque opération.'**
+  String get aidePreparation;
+
+  /// No description provided for @gamme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gamme'**
+  String get gamme;
+
+  /// No description provided for @gammeEnregistree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gamme enregistrée'**
+  String get gammeEnregistree;
+
+  /// No description provided for @matiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière'**
+  String get matiere;
+
+  /// No description provided for @operations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opérations'**
+  String get operations;
+
+  /// No description provided for @operationsAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une ligne par opération. Vide = une seule opération « Usinage ».'**
+  String get operationsAide;
+
+  /// No description provided for @operationExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Tournage ébauche + finition'**
+  String get operationExemple;
+
+  /// No description provided for @ajouterOperation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une opération'**
+  String get ajouterOperation;
+
+  /// No description provided for @operationTerminee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get operationTerminee;
+
+  /// No description provided for @operationEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get operationEnCours;
+
+  /// No description provided for @operationParDefaut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Usinage'**
+  String get operationParDefaut;
+
+  /// No description provided for @aideAchats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez la quantité réellement achetée : elle sert au coût réel.'**
+  String get aideAchats;
+
+  /// No description provided for @aucunAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune matière à acheter.'**
+  String get aucunAchat;
+
+  /// No description provided for @matiereAchetee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière achetée'**
+  String get matiereAchetee;
+
+  /// No description provided for @quantiteAchetee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité achetée'**
+  String get quantiteAchetee;
+
+  /// No description provided for @uniteKg.
+  ///
+  /// In fr, this message translates to:
+  /// **'kg'**
+  String get uniteKg;
+
+  /// No description provided for @uniteM.
+  ///
+  /// In fr, this message translates to:
+  /// **'m'**
+  String get uniteM;
+
+  /// No description provided for @unitePiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'pièce'**
+  String get unitePiece;
+
+  /// No description provided for @fournisseur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur'**
+  String get fournisseur;
+
+  /// No description provided for @prixAchatTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix total payé'**
+  String get prixAchatTotal;
+
+  /// No description provided for @prixAchatAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif'**
+  String get prixAchatAide;
+
+  /// No description provided for @aideControle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle à 100 % ou par échantillon. Une quantité rejetée renvoie la pièce en Fabrication pour retouche (motif obligatoire).'**
+  String get aideControle;
+
+  /// No description provided for @aucunControle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pièce à contrôler.'**
+  String get aucunControle;
+
+  /// No description provided for @controler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôler'**
+  String get controler;
+
+  /// No description provided for @controle100.
+  ///
+  /// In fr, this message translates to:
+  /// **'100 %'**
+  String get controle100;
+
+  /// No description provided for @controleEchantillon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échantillon'**
+  String get controleEchantillon;
+
+  /// No description provided for @quantiteControlee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité contrôlée'**
+  String get quantiteControlee;
+
+  /// No description provided for @quantiteRejetee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité rejetée'**
+  String get quantiteRejetee;
+
+  /// No description provided for @motifRejet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif du rejet'**
+  String get motifRejet;
+
+  /// No description provided for @rejetRetourFabrication.
+  ///
+  /// In fr, this message translates to:
+  /// **'La pièce retournera en Fabrication et apparaîtra dans Notifications pour être réaffectée.'**
+  String get rejetRetourFabrication;
+
+  /// No description provided for @rejeter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejeter'**
+  String get rejeter;
+
+  /// No description provided for @controleConforme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle enregistré : conforme'**
+  String get controleConforme;
+
+  /// No description provided for @controleRejete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejet enregistré : la pièce retourne en Fabrication'**
+  String get controleRejete;
+
+  /// No description provided for @faiteAcceptee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites : {faite} · Acceptées : {acceptee}'**
+  String faiteAcceptee(int faite, int acceptee);
+
+  /// No description provided for @aideTarification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix unitaire est décidé par vous. Le temps réel pointé est affiché pour vous aider.'**
+  String get aideTarification;
+
+  /// No description provided for @fixerPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fixer le prix'**
+  String get fixerPrix;
+
+  /// No description provided for @prixUnitaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix unitaire'**
+  String get prixUnitaire;
+
+  /// No description provided for @prixUnitaireDa.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix par pièce (DA)'**
+  String get prixUnitaireDa;
+
+  /// No description provided for @prixUnitaireAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors taxes'**
+  String get prixUnitaireAide;
+
+  /// No description provided for @prixNonSaisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix non saisi'**
+  String get prixNonSaisi;
+
+  /// No description provided for @aucuneArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pièce archivée.'**
+  String get aucuneArchive;
+
+  /// No description provided for @aAffecterTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'À affecter ({n})'**
+  String aAffecterTitre(int n);
+
+  /// No description provided for @piecesRejetees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces rejetées à réaffecter ({n})'**
+  String piecesRejetees(int n);
+
+  /// No description provided for @rienAAffecter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est affecté.'**
+  String get rienAAffecter;
+
+  /// No description provided for @aucuneRejetee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pièce rejetée.'**
+  String get aucuneRejetee;
+
+  /// No description provided for @rejetee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejetée'**
+  String get rejetee;
+
+  /// No description provided for @affecter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affecter'**
+  String get affecter;
+
+  /// No description provided for @affectationFaite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce mise dans la file de la machine'**
+  String get affectationFaite;
+
+  /// No description provided for @machine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Machine'**
+  String get machine;
+
+  /// No description provided for @ouvrier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrier'**
+  String get ouvrier;
+
+  /// No description provided for @enPremier.
+  ///
+  /// In fr, this message translates to:
+  /// **'⚡ En premier'**
+  String get enPremier;
+
+  /// No description provided for @enPremierAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passe devant la file (urgence)'**
+  String get enPremierAide;
+
+  /// No description provided for @fileVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'File vide'**
+  String get fileVide;
+
+  /// No description provided for @enCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get enCours;
+
+  /// No description provided for @enPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'En pause'**
+  String get enPause;
+
+  /// No description provided for @enFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'En file'**
+  String get enFile;
+
+  /// No description provided for @retouche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retouche'**
+  String get retouche;
+
+  /// No description provided for @retirerDeLaFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de la file'**
+  String get retirerDeLaFile;
+
+  /// No description provided for @aideSaisie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recopiez ici les fiches suiveuses papier (Début, Fin, Quantité écrits par l’ouvrier). Le temps est compté pour l’ouvrier de la fiche.'**
+  String get aideSaisie;
+
+  /// No description provided for @fichesASaisir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travaux en file ({n})'**
+  String fichesASaisir(int n);
+
+  /// No description provided for @aucuneFiche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun travail en file.'**
+  String get aucuneFiche;
+
+  /// No description provided for @saisirFiche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisir la fiche'**
+  String get saisirFiche;
+
+  /// No description provided for @pointeSurTelephone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pointé sur téléphone'**
+  String get pointeSurTelephone;
+
+  /// No description provided for @ficheSaisie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche saisie'**
+  String get ficheSaisie;
+
+  /// No description provided for @debut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get debut;
+
+  /// No description provided for @fin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get fin;
+
+  /// No description provided for @passerSansTemps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer sans temps'**
+  String get passerSansTemps;
+
+  /// No description provided for @passerSansTempsAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour une pièce terminée dont le temps n’a pas été pointé : elle passe au Contrôle, marquée « temps non saisi ».'**
+  String get passerSansTempsAide;
+
+  /// No description provided for @sansTempsAvertissement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le temps réel de cette pièce sera inconnu : les rapports de temps et le coût réel seront faux pour elle. Cette action est enregistrée dans l’historique.'**
+  String get sansTempsAvertissement;
+
+  /// No description provided for @jaiCompris.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai compris'**
+  String get jaiCompris;
+
+  /// No description provided for @ongletALivrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'À livrer'**
+  String get ongletALivrer;
+
+  /// No description provided for @ongletBons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bons de livraison'**
+  String get ongletBons;
+
+  /// No description provided for @ongletAEncaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'À encaisser'**
+  String get ongletAEncaisser;
+
+  /// No description provided for @rienALivrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à livrer pour le moment.'**
+  String get rienALivrer;
+
+  /// No description provided for @blSurServeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les bons de livraison se créent sur le Serveur (numérotation unique). Ici, vous pouvez les consulter.'**
+  String get blSurServeur;
+
+  /// No description provided for @disponibleSur.
+  ///
+  /// In fr, this message translates to:
+  /// **'{dispo} prêtes / {total}'**
+  String disponibleSur(int dispo, int total);
+
+  /// No description provided for @aLivrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'À livrer'**
+  String get aLivrer;
+
+  /// No description provided for @recuPar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu par'**
+  String get recuPar;
+
+  /// No description provided for @creerBl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer le BL'**
+  String get creerBl;
+
+  /// No description provided for @blCree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de livraison {numero} créé'**
+  String blCree(String numero);
+
+  /// No description provided for @aucunBl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun bon de livraison.'**
+  String get aucunBl;
+
+  /// No description provided for @rienAEncaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à encaisser.'**
+  String get rienAEncaisser;
+
+  /// No description provided for @marquerPayee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payée'**
+  String get marquerPayee;
+
+  /// No description provided for @marqueePayee.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} payée → archivée'**
+  String marqueePayee(String numero);
+
+  /// No description provided for @ensuite.
+  ///
+  /// In fr, this message translates to:
+  /// **'ENSUITE ({n})'**
+  String ensuite(int n);
+
+  /// No description provided for @pasCommence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas commencé'**
+  String get pasCommence;
+
+  /// No description provided for @debutBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'DÉBUT'**
+  String get debutBouton;
+
+  /// No description provided for @repriseBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'REPRISE'**
+  String get repriseBouton;
+
+  /// No description provided for @pauseBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'PAUSE'**
+  String get pauseBouton;
+
+  /// No description provided for @finBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'FIN'**
+  String get finBouton;
+
+  /// No description provided for @pourquoiPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi la pause ?'**
+  String get pourquoiPause;
+
+  /// No description provided for @combienFaites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de pièces bonnes ?'**
+  String get combienFaites;
+
+  /// No description provided for @travailTermine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail terminé'**
+  String get travailTermine;
+
+  /// No description provided for @vueKanban.
+  ///
+  /// In fr, this message translates to:
+  /// **'Kanban'**
+  String get vueKanban;
+
+  /// No description provided for @vueTableau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tableau'**
+  String get vueTableau;
+
+  /// No description provided for @ongletMatieres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matières'**
+  String get ongletMatieres;
+
+  /// No description provided for @aideEntreprise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces informations apparaîtront sur les bons de livraison et factures. Tout est facultatif.'**
+  String get aideEntreprise;
+
+  /// No description provided for @aideNumerotation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les numéros sont donnés par le Serveur seulement. Si vous aviez déjà une numérotation (carnet, ancien logiciel), indiquez le dernier numéro utilisé cette année : on continue après. On ne peut jamais redescendre.'**
+  String get aideNumerotation;
+
+  /// No description provided for @serieCommandes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes'**
+  String get serieCommandes;
+
+  /// No description provided for @serieBl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bons de livraison'**
+  String get serieBl;
+
+  /// No description provided for @serieFactures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Factures'**
+  String get serieFactures;
+
+  /// No description provided for @prochainNumero.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain : {numero}'**
+  String prochainNumero(String numero);
+
+  /// No description provided for @prefixe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préfixe'**
+  String get prefixe;
+
+  /// No description provided for @reprendreNumerotation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre une numérotation'**
+  String get reprendreNumerotation;
+
+  /// No description provided for @dernierNumeroUtilise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier numéro utilisé cette année'**
+  String get dernierNumeroUtilise;
+
+  /// No description provided for @dernierNumeroAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. 154 → la prochaine sera 155'**
+  String get dernierNumeroAide;
+
+  /// No description provided for @aideMatieres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos nuances et leur dernier prix connu (DA par kg ou par mètre). Aucun prix par défaut. Une matière désactivée reste dans l’historique.'**
+  String get aideMatieres;
+
+  /// No description provided for @nouvelleMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle matière'**
+  String get nouvelleMatiere;
+
+  /// No description provided for @modifierMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la matière'**
+  String get modifierMatiere;
+
+  /// No description provided for @aucuneMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune matière.'**
+  String get aucuneMatiere;
+
+  /// No description provided for @nomMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nuance'**
+  String get nomMatiere;
+
+  /// No description provided for @nomMatiereAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. 42CrMo4, C45, Inox 304L, AlMg3'**
+  String get nomMatiereAide;
+
+  /// No description provided for @forme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forme'**
+  String get forme;
+
+  /// No description provided for @formeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. rond, plat, tube, hexagone'**
+  String get formeAide;
 }
 
 class _AppLocalizationsDelegate

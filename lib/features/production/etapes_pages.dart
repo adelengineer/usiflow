@@ -1,0 +1,638 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../data/db/database.dart';
+import '../../data/repositories/listes_repository.dart';
+import '../../data/repositories/suivi_repository.dart';
+import '../../domain/etapes.dart';
+import '../../domain/permissions.dart';
+import '../../l10n/l10n.dart';
+import '../../providers.dart';
+import '../commun/widgets.dart';
+import '../settings/machines_tab.dart';
+import 'commandes_page.dart';
+import 'commun_production.dart';
+
+/// Pièces actuellement à une étape (les plus urgentes d'abord).
+final piecesEtapeProvider = StreamProvider.family<List<PieceSuivi>, String>(
+    (ref, etape) => ref.watch(suiviRepoProvider).surveiller(etape: etape, inclureArchives: etape == EtapeCode.archive.name));
+
+final matieresActivesProvider = StreamProvider<List<Matiere>>((ref) => ref.watch(matieresRepoProvider).surveiller());
+
+/// Le retour arrière est permis à qui confirme l'étape, ou a le droit « Retour arrière ».
+bool peutReculer(WidgetRef ref, String etape) {
+  final p = ref.watch(sessionProvider)?.permissions;
+  if (p == null) return false;
+  final e = EtapeCode.depuisCode(etape);
+  return p.a(Droit.retourArriere) || (e != null && p.confirme(e));
+}
+
+/// Squelette commun des écrans d'étape : liste filtrable + actions par pièce.
+class PageEtape extends ConsumerStatefulWidget {
+  const PageEtape({super.key, required this.etape, required this.vide, required this.actions, this.aide, this.infos});
+  final EtapeCode etape;
+  final String vide;
+  final String? aide;
+  final List<Widget> Function(BuildContext context, WidgetRef ref, PieceSuivi p) actions;
+  final Widget? Function(BuildContext context, WidgetRef ref, PieceSuivi p)? infos;
+
+  @override
+  ConsumerState<PageEtape> createState() => _PageEtapeState();
+}
+
+class _PageEtapeState extends ConsumerState<PageEtape> {
+  String _filtre = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final liste = ref.watch(piecesEtapeProvider(widget.etape.name));
+    final recul = widget.etape != EtapeCode.archive && peutReculer(ref, widget.etape.name);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BarreOnglet(
+        aide: widget.aide,
+        actions: [
+          SizedBox(
+            width: 300,
+            child: TextField(
+              decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.rechercherPiece, isDense: true),
+              onChanged: (v) => setState(() => _filtre = v.trim().toLowerCase()),
+            ),
+          ),
+        ],
+      ),
+      Expanded(
+        child: liste.when(
+          skipLoadingOnReload: true,
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
+          data: (tout) {
+            final pieces = _filtre.isEmpty
+                ? tout
+                : tout
+                    .where((p) => '${p.numero} ${p.piece.designation} ${p.societe} ${p.piece.reference ?? ''}'.toLowerCase().contains(_filtre))
+                    .toList();
+            if (pieces.isEmpty) return ListeVide(widget.vide);
+            return Card(
+              child: ListView.separated(
+                itemCount: pieces.length,
+                separatorBuilder: (_, _) => const Divider(),
+                itemBuilder: (context, i) {
+                  final p = pieces[i];
+                  return LignePiece(
+                    p: p,
+                    sousTitre: widget.infos?.call(context, ref, p),
+                    actions: [
+                      ...widget.actions(context, ref, p),
+                      if (recul) BoutonRetour(pieceId: p.piece.id),
+                    ],
+                  );
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    ]);
+  }
+}
+
+Widget _boutonAvancer(BuildContext context, WidgetRef ref, PieceSuivi p, {String? libelle}) {
+  final l = context.l10n;
+  return FilledButton.tonalIcon(
+    key: Key('avancer-${p.piece.id}'),
+    onPressed: () => executer(context, () => ref.read(fluxRepoProvider).avancer(p.piece.id, acteur: ref.read(acteurProvider)),
+        succes: l.pieceAvancee(p.numero)),
+    icon: const Icon(Icons.arrow_forward),
+    label: Text(libelle ?? l.etapeSuivante),
+  );
+}
+
+// ======================================================================= Préparation
+class PreparationPage extends ConsumerWidget {
+  const PreparationPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final ok = peutConfirmer(ref, EtapeCode.ingenieur);
+    return PageEtape(
+      etape: EtapeCode.ingenieur,
+      vide: l.aucunePieceEtape,
+      aide: l.aidePreparation,
+      infos: (_, _, p) => p.piece.brut == null ? null : Text('${l.brut} : ${p.piece.brut}', style: const TextStyle(fontSize: 12)),
+      actions: (context, ref, p) => [
+        if (ok)
+          OutlinedButton.icon(
+            key: Key('preparer-${p.piece.id}'),
+            onPressed: () => showDialog<void>(context: context, builder: (_) => GammeDialog(p: p)),
+            icon: const Icon(Icons.architecture, size: 18),
+            label: Text(l.gamme),
+          ),
+        const SizedBox(width: 8),
+        if (ok) _boutonAvancer(context, ref, p),
+      ],
+    );
+  }
+}
+
+class _LigneOp {
+  _LigneOp([String d = '', this.type]) : description = TextEditingController(text: d);
+  final TextEditingController description;
+  String? type;
+}
+
+/// Gamme : opérations dans l'ordre + type de machine conseillé, brut et matière.
+class GammeDialog extends ConsumerStatefulWidget {
+  const GammeDialog({super.key, required this.p});
+  final PieceSuivi p;
+
+  @override
+  ConsumerState<GammeDialog> createState() => _GammeDialogState();
+}
+
+class _GammeDialogState extends ConsumerState<GammeDialog> {
+  late final _brut = TextEditingController(text: widget.p.piece.brut ?? '');
+  late String? _matiere = widget.p.piece.matiereId;
+  final _ops = <_LigneOp>[];
+  final _verrouillees = <Operation>[];
+  bool _charge = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(fluxRepoProvider).operations(widget.p.piece.id).then((ops) {
+      if (!mounted) return;
+      setState(() {
+        _verrouillees.addAll(ops.where((o) => o.statut != 'a_faire'));
+        _ops.addAll([for (final o in ops.where((o) => o.statut == 'a_faire')) _LigneOp(o.description, o.typeMachine)]);
+        if (_ops.isEmpty && _verrouillees.isEmpty) _ops.add(_LigneOp());
+        _charge = true;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _brut.dispose();
+    for (final o in _ops) {
+      o.description.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final types = {
+      for (final m in ref.watch(machinesActivesProvider).value ?? const []) m.machine.type,
+    }.toList()
+      ..sort();
+    final matieres = ref.watch(matieresActivesProvider).value ?? const <Matiere>[];
+    return AlertDialog(
+      title: Text('${l.gamme} · ${widget.p.numero} ${widget.p.piece.designation}'),
+      content: SizedBox(
+        width: 640,
+        child: !_charge
+            ? const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()))
+            : SingleChildScrollView(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                  Row(children: [
+                    Expanded(
+                      child: TextField(
+                        key: const Key('gamme-brut'),
+                        controller: _brut,
+                        decoration: InputDecoration(labelText: l.brut, helperText: l.brutAide),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: DropdownButtonFormField<String?>(
+                        initialValue: matieres.any((m) => m.id == _matiere) ? _matiere : null,
+                        decoration: InputDecoration(labelText: l.matiere),
+                        items: [
+                          DropdownMenuItem(value: null, child: Text(l.aucune)),
+                          for (final m in matieres) DropdownMenuItem(value: m.id, child: Text(m.nom)),
+                        ],
+                        onChanged: (v) => setState(() => _matiere = v),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 16),
+                  Text(l.operations, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+                  Text(l.operationsAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                  const SizedBox(height: 8),
+                  for (final o in _verrouillees)
+                    ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.lock_outline, size: 18),
+                      title: Text(o.description),
+                      subtitle: Text(o.statut == 'terminee' ? l.operationTerminee : l.operationEnCours),
+                    ),
+                  for (var i = 0; i < _ops.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(children: [
+                        SizedBox(width: 28, child: Text('${_verrouillees.length + i + 1}.', style: const TextStyle(fontWeight: FontWeight.w700))),
+                        Expanded(
+                          flex: 3,
+                          child: TextField(
+                            key: Key('gamme-op-$i'),
+                            controller: _ops[i].description,
+                            decoration: InputDecoration(hintText: l.operationExemple, isDense: true),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          flex: 2,
+                          child: DropdownButtonFormField<String?>(
+                            initialValue: types.contains(_ops[i].type) ? _ops[i].type : null,
+                            isDense: true,
+                            decoration: InputDecoration(hintText: l.typeMachine, isDense: true),
+                            items: [
+                              DropdownMenuItem(value: null, child: Text(l.indifferent)),
+                              for (final t in types) DropdownMenuItem(value: t, child: Text(t)),
+                            ],
+                            onChanged: (v) => setState(() => _ops[i].type = v),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: l.actionSupprimer,
+                          onPressed: () => setState(() => _ops.removeAt(i).description.dispose()),
+                          icon: const Icon(Icons.close, size: 18),
+                        ),
+                      ]),
+                    ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      key: const Key('gamme-ajouter'),
+                      onPressed: () => setState(() => _ops.add(_LigneOp())),
+                      icon: const Icon(Icons.add),
+                      label: Text(l.ajouterOperation),
+                    ),
+                  ),
+                ]),
+              ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('gamme-enregistrer'),
+          onPressed: !_charge
+              ? null
+              : () async {
+                  final ok = await executer(
+                    context,
+                    () => ref.read(fluxRepoProvider).definirPreparation(
+                          widget.p.piece.id,
+                          operations: [for (final o in _ops) (description: o.description.text, typeMachine: o.type)],
+                          brut: _brut.text,
+                          matiereId: _matiere,
+                          acteur: ref.read(acteurProvider),
+                        ),
+                    succes: l.gammeEnregistree,
+                  );
+                  if (ok && context.mounted) Navigator.of(context).pop();
+                },
+          child: Text(l.actionEnregistrer),
+        ),
+      ],
+    );
+  }
+}
+
+// ======================================================================= Achats
+class AchatsPage extends ConsumerWidget {
+  const AchatsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final ok = peutConfirmer(ref, EtapeCode.achats);
+    return PageEtape(
+      etape: EtapeCode.achats,
+      vide: l.aucunAchat,
+      aide: l.aideAchats,
+      infos: (_, _, p) => p.piece.brut == null ? null : Text('${l.brut} : ${p.piece.brut}', style: const TextStyle(fontSize: 12)),
+      actions: (context, ref, p) => [
+        if (ok)
+          FilledButton.tonalIcon(
+            key: Key('acheter-${p.piece.id}'),
+            onPressed: () => showDialog<void>(context: context, builder: (_) => AchatDialog(p: p)),
+            icon: const Icon(Icons.shopping_cart_checkout),
+            label: Text(l.matiereAchetee),
+          ),
+      ],
+    );
+  }
+}
+
+class AchatDialog extends ConsumerStatefulWidget {
+  const AchatDialog({super.key, required this.p});
+  final PieceSuivi p;
+
+  @override
+  ConsumerState<AchatDialog> createState() => _AchatDialogState();
+}
+
+class _AchatDialogState extends ConsumerState<AchatDialog> {
+  final _form = GlobalKey<FormState>();
+  final _qte = TextEditingController();
+  final _fournisseur = TextEditingController();
+  final _prix = TextEditingController();
+  String _unite = 'kg';
+
+  @override
+  void dispose() {
+    for (final c in [_qte, _fournisseur, _prix]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final nombres = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
+    double? lire(String s) => double.tryParse(s.replaceAll(',', '.'));
+    return AlertDialog(
+      title: Text('${l.matiereAchetee} · ${widget.p.numero}'),
+      content: SizedBox(
+        width: 460,
+        child: Form(
+          key: _form,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (widget.p.piece.brut != null) Text('${l.brut} : ${widget.p.piece.brut}', style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(
+                child: TextFormField(
+                  key: const Key('achat-quantite'),
+                  controller: _qte,
+                  autofocus: true,
+                  inputFormatters: nombres,
+                  decoration: InputDecoration(labelText: '${l.quantiteAchetee} *'),
+                  validator: (v) => (lire(v ?? '') ?? 0) > 0 ? null : l.erreurQuantite,
+                ),
+              ),
+              const SizedBox(width: 12),
+              SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(value: 'kg', label: Text(l.uniteKg)),
+                  ButtonSegment(value: 'm', label: Text(l.uniteM)),
+                  ButtonSegment(value: 'piece', label: Text(l.unitePiece)),
+                ],
+                selected: {_unite},
+                onSelectionChanged: (s) => setState(() => _unite = s.first),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            TextFormField(controller: _fournisseur, decoration: InputDecoration(labelText: l.fournisseur)),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _prix,
+              inputFormatters: nombres,
+              decoration: InputDecoration(labelText: l.prixAchatTotal, suffixText: 'DA', helperText: l.prixAchatAide),
+              validator: (v) => (v ?? '').trim().isEmpty || lire(v!) != null ? null : l.erreurNombre,
+            ),
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('achat-valider'),
+          onPressed: () async {
+            if (!_form.currentState!.validate()) return;
+            final ok = await executer(
+              context,
+              () => ref.read(fluxRepoProvider).confirmerAchat(
+                    widget.p.piece.id,
+                    quantite: lire(_qte.text)!,
+                    unite: _unite,
+                    fournisseur: _fournisseur.text,
+                    prix: lire(_prix.text),
+                    acteur: ref.read(acteurProvider),
+                  ),
+              succes: l.pieceAvancee(widget.p.numero),
+            );
+            if (ok && context.mounted) Navigator.of(context).pop();
+          },
+          child: Text(l.actionConfirmer),
+        ),
+      ],
+    );
+  }
+}
+
+// ======================================================================= Contrôle
+class ControlePage extends ConsumerWidget {
+  const ControlePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final ok = peutConfirmer(ref, EtapeCode.controle);
+    return PageEtape(
+      etape: EtapeCode.controle,
+      vide: l.aucunControle,
+      aide: l.aideControle,
+      infos: (_, _, p) => Text(l.faiteAcceptee(p.piece.quantiteFaite, p.piece.quantiteAcceptee), style: const TextStyle(fontSize: 12)),
+      actions: (context, ref, p) => [
+        if (ok)
+          FilledButton.tonalIcon(
+            key: Key('controler-${p.piece.id}'),
+            onPressed: () => showDialog<void>(context: context, builder: (_) => ControleDialog(p: p)),
+            icon: const Icon(Icons.fact_check_outlined),
+            label: Text(l.controler),
+          ),
+      ],
+    );
+  }
+}
+
+class ControleDialog extends ConsumerStatefulWidget {
+  const ControleDialog({super.key, required this.p});
+  final PieceSuivi p;
+
+  @override
+  ConsumerState<ControleDialog> createState() => _ControleDialogState();
+}
+
+class _ControleDialogState extends ConsumerState<ControleDialog> {
+  late final _controlee = TextEditingController(text: '${_restant()}');
+  final _rejetee = TextEditingController(text: '0');
+  final _texte = TextEditingController();
+  String _mode = '100';
+  String? _motif;
+
+  int _restant() {
+    final p = widget.p.piece;
+    final r = p.quantite - p.quantiteAcceptee;
+    return r > 0 ? r : p.quantite;
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_controlee, _rejetee, _texte]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final rejet = int.tryParse(_rejetee.text) ?? 0;
+    final motifs = ref.watch(motifsActifsProvider(TypeMotif.rejet)).value ?? const <Motif>[];
+    final chiffres = [FilteringTextInputFormatter.digitsOnly];
+    return AlertDialog(
+      title: Text('${l.controler} · ${widget.p.numero} ${widget.p.piece.designation}'),
+      content: SizedBox(
+        width: 520,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(l.faiteAcceptee(widget.p.piece.quantiteFaite, widget.p.piece.quantiteAcceptee),
+                style: const TextStyle(color: AppColors.texteSecondaire)),
+            const SizedBox(height: 12),
+            SegmentedButton<String>(
+              segments: [
+                ButtonSegment(value: '100', label: Text(l.controle100)),
+                ButtonSegment(value: 'echantillon', label: Text(l.controleEchantillon)),
+              ],
+              selected: {_mode},
+              onSelectionChanged: (s) => setState(() => _mode = s.first),
+            ),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                child: TextField(
+                  key: const Key('controle-quantite'),
+                  controller: _controlee,
+                  inputFormatters: chiffres,
+                  decoration: InputDecoration(labelText: l.quantiteControlee),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  key: const Key('controle-rejet'),
+                  controller: _rejetee,
+                  inputFormatters: chiffres,
+                  decoration: InputDecoration(labelText: l.quantiteRejetee),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            ]),
+            if (rejet > 0) ...[
+              const SizedBox(height: 14),
+              Text(l.motifRejet, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.rouge)),
+              const SizedBox(height: 6),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final m in motifs)
+                  ChoiceChip(
+                    key: Key('rejet-${m.id}'),
+                    label: Text(l.libelleMotif(m)),
+                    selected: _motif == m.id,
+                    onSelected: (v) => setState(() => _motif = v ? m.id : null),
+                  ),
+              ]),
+              const SizedBox(height: 8),
+              TextField(controller: _texte, decoration: InputDecoration(labelText: l.precision, isDense: true), onChanged: (_) => setState(() {})),
+              const SizedBox(height: 8),
+              Bandeau.alerte(l.rejetRetourFabrication),
+            ],
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('controle-valider'),
+          style: rejet > 0 ? FilledButton.styleFrom(backgroundColor: AppColors.rouge) : null,
+          onPressed: () async {
+            final ok = await executer(
+              context,
+              () => ref.read(fluxRepoProvider).enregistrerControle(
+                    widget.p.piece.id,
+                    quantiteControlee: int.tryParse(_controlee.text) ?? 0,
+                    quantiteRejetee: rejet,
+                    motifId: rejet > 0 ? _motif : null,
+                    motifTexte: rejet > 0 ? _texte.text : null,
+                    mode: _mode,
+                    acteur: ref.read(acteurProvider),
+                  ),
+              succes: rejet > 0 ? l.controleRejete : l.controleConforme,
+            );
+            if (ok && context.mounted) Navigator.of(context).pop();
+          },
+          child: Text(rejet > 0 ? l.rejeter : l.valider),
+        ),
+      ],
+    );
+  }
+}
+
+// ======================================================================= Tarification
+final tempsPieceProvider = FutureProvider.family<double, String>((ref, id) => ref.watch(fluxRepoProvider).tempsReelMinutes(id));
+
+class TarificationPage extends ConsumerWidget {
+  const TarificationPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final ok = peutConfirmer(ref, EtapeCode.tarification) && aLeDroit(ref, Droit.voirPrix);
+    return PageEtape(
+      etape: EtapeCode.tarification,
+      vide: l.aucunePieceEtape,
+      aide: l.aideTarification,
+      infos: (context, ref, p) {
+        final t = ref.watch(tempsPieceProvider(p.piece.id)).value;
+        return t == null ? null : Text('${l.tempsReel} : ${l.minutes(t.toStringAsFixed(0))}', style: const TextStyle(fontSize: 12));
+      },
+      actions: (context, ref, p) => [
+        if (ok)
+          FilledButton.tonalIcon(
+            key: Key('prix-${p.piece.id}'),
+            onPressed: () async {
+              final v = await demanderTexte(context, titre: '${l.prixUnitaire} · ${p.numero}', libelle: l.prixUnitaireDa, aide: l.prixUnitaireAide);
+              final prix = double.tryParse((v ?? '').replaceAll(',', '.').replaceAll(' ', ''));
+              if (v == null || !context.mounted) return;
+              if (prix == null) {
+                afficherMessage(context, l.erreurNombre, erreur: true);
+                return;
+              }
+              await executer(context, () => ref.read(fluxRepoProvider).fixerPrix(p.piece.id, prixUnitaire: prix, acteur: ref.read(acteurProvider)),
+                  succes: l.pieceAvancee(p.numero));
+            },
+            icon: const Icon(Icons.sell_outlined),
+            label: Text(l.fixerPrix),
+          ),
+      ],
+    );
+  }
+}
+
+// ======================================================================= Archive
+class ArchivePage extends ConsumerWidget {
+  const ArchivePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final prix = aLeDroit(ref, Droit.voirPrix);
+    return PageEtape(
+      etape: EtapeCode.archive,
+      vide: l.aucuneArchive,
+      infos: (context, _, p) => !prix || p.piece.prixFinal == null
+          ? null
+          : Text('${montantDa(context, p.piece.prixFinal!)} / ${l.unitePiece}', style: const TextStyle(fontSize: 12)),
+      actions: (_, _, _) => const [],
+    );
+  }
+}

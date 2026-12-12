@@ -1,0 +1,410 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/config/app_config.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/util/numerotation.dart';
+import '../../data/db/database.dart';
+import '../../data/repositories/matieres_repository.dart';
+import '../../l10n/l10n.dart';
+import '../../providers.dart';
+import '../commun/widgets.dart';
+
+// ======================================================================= Entreprise
+/// Coordonnées de l'atelier (en-tête des BL et factures). Tout est facultatif.
+class EntrepriseTab extends ConsumerStatefulWidget {
+  const EntrepriseTab({super.key});
+
+  /// Clés `parametre` utilisées (valeur JSON texte).
+  static const cles = ['nom_atelier', 'adresse_atelier', 'telephone_atelier', 'email_atelier', 'nif', 'nis', 'rc', 'article_imposition', 'rib'];
+
+  @override
+  ConsumerState<EntrepriseTab> createState() => _EntrepriseTabState();
+}
+
+class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
+  final _c = {for (final k in EntrepriseTab.cles) k: TextEditingController()};
+  bool _charge = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _charger();
+  }
+
+  Future<void> _charger() async {
+    final repo = ref.read(parametresRepoProvider);
+    for (final k in EntrepriseTab.cles) {
+      final v = await repo.lire<Object>(k);
+      _c[k]!.text = v is String ? v : '';
+    }
+    if (mounted) setState(() => _charge = true);
+  }
+
+  @override
+  void dispose() {
+    for (final c in _c.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final modifiable = ref.watch(peutModifierParametresProvider);
+    if (!_charge) return const Center(child: CircularProgressIndicator());
+    final libelles = {
+      'nom_atelier': l.nomAtelier,
+      'adresse_atelier': l.adresse,
+      'telephone_atelier': l.telephone,
+      'email_atelier': l.email,
+      'nif': 'NIF',
+      'nis': 'NIS',
+      'rc': 'RC',
+      'article_imposition': l.articleImposition,
+      'rib': 'RIB',
+    };
+    Widget champ(String k) => TextField(
+          key: Key('entreprise-$k'),
+          controller: _c[k],
+          enabled: modifiable,
+          decoration: InputDecoration(labelText: libelles[k]),
+        );
+    return SingleChildScrollView(
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(l.aideEntreprise, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 14),
+            champ('nom_atelier'),
+            const SizedBox(height: 12),
+            champ('adresse_atelier'),
+            const SizedBox(height: 12),
+            Row(children: [Expanded(child: champ('telephone_atelier')), const SizedBox(width: 12), Expanded(child: champ('email_atelier'))]),
+            const SizedBox(height: 18),
+            Text(l.infosFiscales, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+            const SizedBox(height: 8),
+            Row(children: [Expanded(child: champ('nif')), const SizedBox(width: 12), Expanded(child: champ('nis'))]),
+            const SizedBox(height: 12),
+            Row(children: [Expanded(child: champ('rc')), const SizedBox(width: 12), Expanded(child: champ('article_imposition'))]),
+            const SizedBox(height: 12),
+            champ('rib'),
+            const SizedBox(height: 18),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilledButton.icon(
+                key: const Key('entreprise-enregistrer'),
+                onPressed: !modifiable
+                    ? null
+                    : () async {
+                        final repo = ref.read(parametresRepoProvider);
+                        final app = ref.read(configAppareilProvider).appareilId;
+                        for (final k in EntrepriseTab.cles) {
+                          await repo.ecrire(k, _c[k]!.text.trim(), appareilId: app);
+                        }
+                        if (context.mounted) afficherMessage(context, l.enregistre);
+                      },
+                icon: const Icon(Icons.save_outlined),
+                label: Text(l.actionEnregistrer),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+// ======================================================================= Numérotation
+/// Préfixes et reprise d'une numérotation existante (on ne peut que monter).
+class NumerotationTab extends ConsumerStatefulWidget {
+  const NumerotationTab({super.key});
+
+  @override
+  ConsumerState<NumerotationTab> createState() => _NumerotationTabState();
+}
+
+class _NumerotationTabState extends ConsumerState<NumerotationTab> {
+  static const _series = [
+    ('CMD', 'prefixe_commande', AppConfig.prefixeCommande),
+    ('BL', 'prefixe_bl', AppConfig.prefixeBonLivraison),
+    ('FAC', 'prefixe_facture', AppConfig.prefixeFacture),
+  ];
+  final _prefixes = {for (final s in _series) s.$1: TextEditingController()};
+  final _derniers = <String, int>{};
+  bool _charge = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _charger();
+  }
+
+  int get _annee => ref.read(horlogeProvider).maintenant().year;
+
+  Future<void> _charger() async {
+    final repo = ref.read(parametresRepoProvider);
+    final seq = ref.read(sequencesRepoProvider);
+    for (final (serie, cle, defaut) in _series) {
+      final v = await repo.lire<Object>(cle);
+      _prefixes[serie]!.text = v is String && v.isNotEmpty ? v : defaut;
+      _derniers[serie] = await seq.dernier(serie, annee: _annee);
+    }
+    if (mounted) setState(() => _charge = true);
+  }
+
+  @override
+  void dispose() {
+    for (final c in _prefixes.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final serveur = ref.watch(estServeurProvider);
+    if (!_charge) return const Center(child: CircularProgressIndicator());
+    final libelles = {'CMD': l.serieCommandes, 'BL': l.serieBl, 'FAC': l.serieFactures};
+    return SingleChildScrollView(
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(l.aideNumerotation, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 14),
+            for (final (serie, cle, _) in _series)
+              Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(children: [
+                    Expanded(
+                      flex: 2,
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(libelles[serie]!, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+                        const SizedBox(height: 4),
+                        Text(
+                          l.prochainNumero(Numerotation.serie(_prefixes[serie]!.text.trim().isEmpty ? serie : _prefixes[serie]!.text.trim(),
+                              _annee, (_derniers[serie] ?? 0) + 1)),
+                          style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
+                        ),
+                      ]),
+                    ),
+                    SizedBox(
+                      width: 120,
+                      child: TextField(
+                        key: Key('prefixe-$serie'),
+                        controller: _prefixes[serie],
+                        enabled: serveur,
+                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')), LengthLimitingTextInputFormatter(6)],
+                        decoration: InputDecoration(labelText: l.prefixe, isDense: true),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      tooltip: l.actionEnregistrer,
+                      onPressed: !serveur
+                          ? null
+                          : () async {
+                              await ref.read(parametresRepoProvider).ecrire(cle, _prefixes[serie]!.text.trim().toUpperCase(),
+                                  appareilId: ref.read(configAppareilProvider).appareilId);
+                              if (context.mounted) afficherMessage(context, l.enregistre);
+                            },
+                      icon: const Icon(Icons.save_outlined),
+                    ),
+                    const SizedBox(width: 8),
+                    OutlinedButton(
+                      key: Key('reprendre-$serie'),
+                      onPressed: !serveur
+                          ? null
+                          : () async {
+                              final v = await demanderTexte(context,
+                                  titre: libelles[serie]!, libelle: l.dernierNumeroUtilise, aide: l.dernierNumeroAide);
+                              final n = int.tryParse(v ?? '');
+                              if (n == null || !context.mounted) return;
+                              final ok = await ref.read(sequencesRepoProvider).definirDernier(serie, annee: _annee, valeur: n);
+                              if (!context.mounted) return;
+                              if (!ok) {
+                                afficherMessage(context, l.erreurNumeroDescendant, erreur: true);
+                                return;
+                              }
+                              setState(() => _derniers[serie] = n);
+                              afficherMessage(context, l.enregistre);
+                            },
+                      child: Text(l.reprendreNumerotation),
+                    ),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+// ======================================================================= Matières
+final _matieresToutesProvider = StreamProvider<List<Matiere>>((ref) => ref.watch(matieresRepoProvider).surveiller(inclureInactives: true));
+
+class MatieresTab extends ConsumerWidget {
+  const MatieresTab({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final modifiable = ref.watch(peutModifierReferentielProvider);
+    final matieres = ref.watch(_matieresToutesProvider).value ?? const <Matiere>[];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BarreOnglet(aide: l.aideMatieres, actions: [
+        FilledButton.icon(
+          key: const Key('nouvelle-matiere'),
+          onPressed: modifiable ? () => showDialog<void>(context: context, builder: (_) => const MatiereDialog()) : null,
+          icon: const Icon(Icons.add),
+          label: Text(l.nouvelleMatiere),
+        ),
+      ]),
+      Expanded(
+        child: matieres.isEmpty
+            ? Center(child: Text(l.aucuneMatiere, style: const TextStyle(color: AppColors.texteSecondaire)))
+            : Card(
+                child: ListView.separated(
+                  itemCount: matieres.length,
+                  separatorBuilder: (_, _) => const Divider(),
+                  itemBuilder: (context, i) {
+                    final m = matieres[i];
+                    return ListTile(
+                      key: Key('matiere-${m.id}'),
+                      enabled: m.actif,
+                      leading: const Icon(Icons.category_outlined, color: AppColors.bleuAcier),
+                      title: Text(m.nom, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text([
+                        if (m.forme != null) m.forme!,
+                        m.prixUnitaire == null ? l.prixNonSaisi : '${m.prixUnitaire!.toStringAsFixed(2)} DA/${m.unite}',
+                        if (!m.actif) l.motifDesactive,
+                      ].join(' · ')),
+                      trailing: !modifiable
+                          ? null
+                          : Row(mainAxisSize: MainAxisSize.min, children: [
+                              IconButton(
+                                tooltip: l.actionModifier,
+                                onPressed: () => showDialog<void>(context: context, builder: (_) => MatiereDialog(matiere: m)),
+                                icon: const Icon(Icons.edit_outlined),
+                              ),
+                              IconButton(
+                                tooltip: m.actif ? l.actionDesactiver : l.actionReactiver,
+                                onPressed: () =>
+                                    ref.read(matieresRepoProvider).definirActive(m.id, !m.actif, acteur: ref.read(acteurProvider)),
+                                icon: Icon(m.actif ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                              ),
+                            ]),
+                    );
+                  },
+                ),
+              ),
+      ),
+    ]);
+  }
+}
+
+class MatiereDialog extends ConsumerStatefulWidget {
+  const MatiereDialog({super.key, this.matiere});
+  final Matiere? matiere;
+
+  @override
+  ConsumerState<MatiereDialog> createState() => _MatiereDialogState();
+}
+
+class _MatiereDialogState extends ConsumerState<MatiereDialog> {
+  late final _nom = TextEditingController(text: widget.matiere?.nom ?? '');
+  late final _forme = TextEditingController(text: widget.matiere?.forme ?? '');
+  late final _prix = TextEditingController(text: widget.matiere?.prixUnitaire?.toString() ?? '');
+  late String _unite = widget.matiere?.unite ?? 'kg';
+  String? _erreur;
+
+  @override
+  void dispose() {
+    for (final c in [_nom, _forme, _prix]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(widget.matiere == null ? l.nouvelleMatiere : l.modifierMatiere),
+      content: SizedBox(
+        width: 460,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          TextField(
+            key: const Key('matiere-nom'),
+            controller: _nom,
+            autofocus: true,
+            decoration: InputDecoration(labelText: '${l.nomMatiere} *', helperText: l.nomMatiereAide),
+          ),
+          const SizedBox(height: 12),
+          TextField(controller: _forme, decoration: InputDecoration(labelText: l.forme, helperText: l.formeAide)),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(
+              child: TextField(
+                key: const Key('matiere-prix'),
+                controller: _prix,
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                decoration: InputDecoration(labelText: l.prixUnitaire, suffixText: 'DA', helperText: l.tauxHoraireAide),
+              ),
+            ),
+            const SizedBox(width: 12),
+            SegmentedButton<String>(
+              segments: [ButtonSegment(value: 'kg', label: Text(l.uniteKg)), ButtonSegment(value: 'm', label: Text(l.uniteM))],
+              selected: {_unite},
+              onSelectionChanged: (s) => setState(() => _unite = s.first),
+            ),
+          ]),
+          if (_erreur != null) ...[const SizedBox(height: 10), Bandeau.erreur(_erreur!)],
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('matiere-enregistrer'),
+          onPressed: () async {
+            final t = _prix.text.trim().replaceAll(',', '.');
+            final prix = t.isEmpty ? null : double.tryParse(t);
+            if (t.isNotEmpty && prix == null) {
+              setState(() => _erreur = l.erreurNombre);
+              return;
+            }
+            try {
+              await ref.read(matieresRepoProvider).enregistrer(
+                    id: widget.matiere?.id,
+                    nom: _nom.text,
+                    forme: _forme.text,
+                    prixUnitaire: prix,
+                    unite: _unite,
+                    acteur: ref.read(acteurProvider),
+                  );
+              if (context.mounted) Navigator.of(context).pop();
+            } on MatiereException catch (e) {
+              setState(() => _erreur = switch (e.erreur) {
+                    ErreurMatiere.nomVide => l.champObligatoire,
+                    ErreurMatiere.nomPris => l.erreurMatiereNomPris,
+                    ErreurMatiere.prixInvalide => l.erreurValeurNegative,
+                  });
+            }
+          },
+          child: Text(l.actionEnregistrer),
+        ),
+      ],
+    );
+  }
+}

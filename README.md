@@ -7,7 +7,7 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 > Source de vérité fonctionnelle : le cahier des charges (Claude Doc) et la maquette validée.
 > Les choix techniques et leurs raisons sont dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## État : phase 2 — paramètres, synchro dans les deux sens, installateur Windows
+## État : phase 3 — tout le flux atelier, de la commande à l'archive
 
 | Fait | Détail |
 |---|---|
@@ -24,10 +24,21 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 | Écrans | Choix du mode, assistant de 1er démarrage, connexion au Serveur, connexions PC/PIN, cadre PC (barre latérale de la maquette, recherche Ctrl+K), « À faire maintenant », Paramètres → Utilisateurs / Machines / Clients / Rôles / Étapes / Motifs / Appareils, accueil téléphone |
 | Machines | Ouvriers habilités par machine (et machines dans la fiche de l'ouvrier), commande numérique, taux horaire facultatif, état « en panne » |
 | Clients | Contacts, infos fiscales facultatives (NIF, RC, NIS, article), marge propre, détection des doublons, **fusion** |
-| Tests | 95 tests (unitaires + écrans), dont de vrais échanges HTTP Serveur ↔ appareil dans les deux sens |
+| Commandes | Société puis pièces, délai, priorité, matière client (Achats sautée), pièces déjà faites pour ce client proposées. Numéro **CMD-AAAA-NNNNN** donné par le Serveur ; hors ligne, numéro provisoire remplacé au retour du réseau |
+| Flux de la pièce | Étapes dans l'ordre choisi dans Paramètres (étapes masquées sautées). Conditions de sortie : Achats = quantité achetée, Fabrication = toutes les opérations finies (ou « Passer sans temps » sur PC), Tarification = prix. **Retour arrière** à chaque étape, motif obligatoire, rien n'est effacé |
+| Préparation | Gamme (opérations + type de machine), brut, matière |
+| Affectation | Pièces à affecter (rejetées signalées) ; file de chaque machine : ⚡ en premier, monter/descendre, retirer ; seuls les ouvriers habilités, machine en panne refusée |
+| Téléphone ouvrier | Pièce suivante en grande carte, boutons **DÉBUT / PAUSE (motif) / REPRISE / FIN (quantité)** utilisables avec des gants, liste « Ensuite » |
+| Fiche papier | Saisie sur PC de Début/Fin/Quantité écrits par l'ouvrier (temps compté pour lui) ; « Passer sans temps » avec avertissement + « J'ai compris » |
+| Contrôle | 100 % ou échantillon, quantité rejetée → motif obligatoire → retour en Fabrication pour retouche, visible dans Notifications |
+| Tarification | Prix par pièce décidé par l'atelier, temps réel pointé affiché (la méthode de calcul configurable viendra dans Paramètres → Tarification) |
+| Livraison & paiement | BL par client, **livraison partielle**, numéro **BL-AAAA-NNNNN** donné par le Serveur seulement ; liste des BL ; « Payée » → Archive |
+| Suivi | **Kanban ou Tableau**, choix retenu par utilisateur ; fiche pièce avec historique complet et temps réel |
+| Paramètres | + Matières (nuance, forme, dernier prix DA/kg ou DA/m), Numérotation (préfixes, reprise d'un carnet existant, jamais vers le bas), Entreprise (coordonnées, NIF/NIS/RC/AI/RIB) |
+| Tests | 112 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
 
-Les écrans métier (Commandes, Affectation, pointage Début/Pause/Fin, Contrôle, Livraison…) affichent
-« Module en construction » : la base est déjà prête pour eux. Ils arrivent dans les phases suivantes.
+Pas encore fait : impression (BL, facture, fiche suiveuse avec QR), méthode de tarification
+configurable, sauvegarde automatique, licence, test de charge.
 
 ## Installer (recommandé)
 

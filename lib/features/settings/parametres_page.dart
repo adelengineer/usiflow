@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import 'appareils_tab.dart';
+import 'atelier_tabs.dart';
 import 'clients_tab.dart';
 import 'etapes_motifs_tabs.dart';
 import 'machines_tab.dart';
@@ -28,10 +29,11 @@ class ParametresPage extends ConsumerWidget {
       (l.ongletRoles, const RolesTab()),
       (l.ongletEtapes, const EtapesTab()),
       (l.ongletMotifs, const MotifsTab()),
+      (l.ongletMatieres, const MatieresTab()),
       (l.ongletAppareils, const AppareilsTab()),
       (l.ongletTarification, const _OngletAVenir()),
-      (l.ongletNumerotation, const _OngletAVenir()),
-      (l.ongletEntreprise, const _OngletAVenir()),
+      (l.ongletNumerotation, const NumerotationTab()),
+      (l.ongletEntreprise, const EntrepriseTab()),
     ];
     return DefaultTabController(
       length: onglets.length,

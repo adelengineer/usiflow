@@ -30,6 +30,7 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
       ErreurFlux.dejaEnCours => l.erreurDejaEnCours,
       ErreurFlux.livraisonServeurSeul => l.erreurLivraisonServeurSeul,
       ErreurFlux.rienALivrer => l.erreurRienALivrer,
+      ErreurFlux.heuresInvalides => l.erreurHeures,
     };
 
 String messageErreurCommande(AppLocalizations l, ErreurCommande e) => switch (e) {

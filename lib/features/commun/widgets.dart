@@ -329,29 +329,51 @@ String initiales(String nom) {
 
 /// Petite fenêtre de saisie d'un texte (renommer une étape, un motif…).
 /// Renvoie le texte saisi, ou null si annulé.
-Future<String?> demanderTexte(BuildContext context, {required String titre, String? initial, String? aide, String? libelle}) {
-  final c = TextEditingController(text: initial);
-  final l = context.l10n;
-  return showDialog<String>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(titre),
+Future<String?> demanderTexte(BuildContext context, {required String titre, String? initial, String? aide, String? libelle}) =>
+    showDialog<String>(context: context, builder: (_) => _DialogTexte(titre: titre, initial: initial, aide: aide, libelle: libelle));
+
+/// Le contrôleur vit avec la fenêtre (pas de « disposed » pendant l'animation de fermeture).
+class _DialogTexte extends StatefulWidget {
+  const _DialogTexte({required this.titre, this.initial, this.aide, this.libelle});
+  final String titre;
+  final String? initial;
+  final String? aide;
+  final String? libelle;
+
+  @override
+  State<_DialogTexte> createState() => _DialogTexteState();
+}
+
+class _DialogTexteState extends State<_DialogTexte> {
+  late final _c = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(widget.titre),
       content: SizedBox(
         width: 440,
         child: TextField(
           key: const Key('texte-saisie'),
-          controller: c,
+          controller: _c,
           autofocus: true,
-          decoration: InputDecoration(labelText: libelle, helperText: aide, helperMaxLines: 3),
-          onSubmitted: (v) => Navigator.of(ctx).pop(v),
+          decoration: InputDecoration(labelText: widget.libelle, helperText: widget.aide, helperMaxLines: 3),
+          onSubmitted: (v) => Navigator.of(context).pop(v),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l.actionAnnuler)),
-        FilledButton(key: const Key('texte-valider'), onPressed: () => Navigator.of(ctx).pop(c.text), child: Text(l.actionEnregistrer)),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(key: const Key('texte-valider'), onPressed: () => Navigator.of(context).pop(_c.text), child: Text(l.actionEnregistrer)),
       ],
-    ),
-  ).whenComplete(c.dispose);
+    );
+  }
 }
 
 /// En-tête d'onglet Paramètres : bouton principal + filtres, puis texte d'aide.

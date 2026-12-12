@@ -7,6 +7,8 @@ import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/listes_repository.dart';
 import 'package:usiflow/data/repositories/livraisons_repository.dart';
 import 'package:usiflow/data/repositories/machines_repository.dart';
+import 'package:usiflow/data/repositories/matieres_repository.dart';
+import 'package:usiflow/data/repositories/sequences_repository.dart';
 import 'package:usiflow/data/repositories/suivi_repository.dart';
 
 import '../helpers.dart';
@@ -261,5 +263,40 @@ void main() {
       ]),
       35,
     );
+  });
+
+  test('fiche papier : temps compté pour l’ouvrier de la fiche, heures vérifiées', () async {
+    final p = await nouvelleCommande(quantite: 4);
+    await flux.avancer(p, acteur: resp);
+    await flux.avancer(p, acteur: resp);
+    await flux.confirmerAchat(p, quantite: 2, acteur: resp);
+    final a = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
+    final d = DateTime.utc(2026, 12, 10, 8);
+    await expectLater(atelier.saisirFiche(a, debut: d, fin: d, quantite: 4, acteur: resp),
+        throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.heuresInvalides)));
+    await atelier.saisirFiche(a, debut: d, fin: d.add(const Duration(minutes: 95)), quantite: 4, acteur: resp);
+    expect(await etape(p), 'controle');
+    expect(await flux.tempsReelMinutes(p), 95);
+    final pts = await c.db.select(c.db.pointages).get();
+    expect(pts.map((x) => x.ouvrierId).toSet(), {karim}, reason: 'saisi par le responsable, mais temps de Karim');
+  });
+
+  test('numérotation : reprise d’un carnet existant, jamais vers le bas', () async {
+    final seq = SequencesRepository(c.db, horloge: c.horloge);
+    expect(await seq.definirDernier('CMD', annee: 2026, valeur: 154), isTrue);
+    expect(await seq.definirDernier('CMD', annee: 2026, valeur: 100), isFalse);
+    final p = await nouvelleCommande();
+    expect((await flux.piece(p)).numero, 'CMD-2026-00155-01');
+  });
+
+  test('matières : nom obligatoire et unique, désactivation sans suppression', () async {
+    final m = MatieresRepository(c.db, c.historique, horloge: c.horloge);
+    final id = await m.enregistrer(nom: '42CrMo4', forme: 'rond', prixUnitaire: 420, acteur: resp);
+    await expectLater(m.enregistrer(nom: ' 42crmo4 ', acteur: resp),
+        throwsA(isA<MatiereException>().having((e) => e.erreur, 'e', ErreurMatiere.nomPris)));
+    await expectLater(m.enregistrer(nom: '  ', acteur: resp), throwsA(isA<MatiereException>()));
+    await m.definirActive(id, false, acteur: resp);
+    expect(await m.surveiller().first, isEmpty);
+    expect((await m.surveiller(inclureInactives: true).first).single.prixUnitaire, 420);
   });
 }

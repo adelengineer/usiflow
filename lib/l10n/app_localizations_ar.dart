@@ -989,7 +989,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختيارية: تُملأ فقط إذا كنت تصدر فواتير رسمية.';
 
   @override
-  String get articleImposition => 'Article d’imposition';
+  String get articleImposition => 'المادة الجبائية (AI)';
 
   @override
   String get contacts => 'جهات الاتصال';
@@ -1114,4 +1114,638 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get badgeMetier => 'عملك في UsiFlow (حسب أدوارك)';
+
+  @override
+  String get navPreparation => 'التحضير';
+
+  @override
+  String get sousTitrePreparation => 'مسار التصنيع، الخام والمادة لكل قطعة';
+
+  @override
+  String get erreurEtapeIntrouvable => 'المرحلة غير موجودة';
+
+  @override
+  String get erreurDejaDerniere => 'القطعة في المرحلة الأخيرة';
+
+  @override
+  String get erreurDejaPremiere => 'القطعة في المرحلة الأولى';
+
+  @override
+  String get erreurMotifObligatoire => 'السبب إجباري';
+
+  @override
+  String get erreurQuantite => 'كمية غير صالحة';
+
+  @override
+  String get erreurAchatObligatoire => 'أدخل أولًا كمية المادة المشتراة';
+
+  @override
+  String get erreurFabricationNonTerminee =>
+      'لم تنته كل العمليات (من الحاسوب: « Passer sans temps »)';
+
+  @override
+  String get erreurPrixObligatoire => 'حدد السعر أولًا';
+
+  @override
+  String get erreurMachineEnPanne => 'هذه الآلة معطّلة';
+
+  @override
+  String get erreurOuvrierNonHabilite => 'هذا العامل غير مؤهَّل على هذه الآلة';
+
+  @override
+  String get erreurAffectationTerminee => 'هذا العمل منتهٍ أو مسحوب';
+
+  @override
+  String get erreurPasEnCours => 'هذا العمل ليس قيد التنفيذ';
+
+  @override
+  String get erreurDejaEnCours => 'هذا العمل قيد التنفيذ مسبقًا';
+
+  @override
+  String get erreurLivraisonServeurSeul =>
+      'وصل التسليم يُنشأ على الـ Serveur (ترقيم موحّد)';
+
+  @override
+  String get erreurRienALivrer => 'لا توجد كمية للتسليم';
+
+  @override
+  String get erreurHeures => 'يجب أن تكون ساعة النهاية بعد ساعة البداية';
+
+  @override
+  String get erreurCommandeSansClient => 'اختر الزبون';
+
+  @override
+  String get erreurCommandeSansLigne => 'أضف قطعة واحدة على الأقل';
+
+  @override
+  String get erreurDelai => 'لا يمكن أن يكون الأجل قبل تاريخ الطلبية';
+
+  @override
+  String get erreurDelaiManquant => 'اختر أجل التسليم';
+
+  @override
+  String get erreurMatiereNomPris => 'توجد مادة بهذا الاسم';
+
+  @override
+  String get erreurNumeroDescendant =>
+      'يجب أن يكون الرقم أكبر من آخر رقم مستعمل (لا يُعاد استعمال أي رقم)';
+
+  @override
+  String get motifObligatoireAide => 'اختر سببًا أو اكتبه: يبقى في السجل.';
+
+  @override
+  String get precision => 'توضيح (اختياري)';
+
+  @override
+  String get retourArriere => 'رجوع للخلف';
+
+  @override
+  String get retourFait => 'أُعيدت القطعة إلى المرحلة السابقة';
+
+  @override
+  String get matiereClientCourt => 'مادة الزبون';
+
+  @override
+  String get tempsNonSaisi => 'الوقت غير مُدخل';
+
+  @override
+  String get quantite => 'الكمية';
+
+  @override
+  String get quantiteFaite => 'الكمية المنجزة';
+
+  @override
+  String get quantiteAcceptee => 'المقبولة';
+
+  @override
+  String get quantiteLivree => 'المسلَّمة';
+
+  @override
+  String get delai => 'الأجل';
+
+  @override
+  String get reference => 'المرجع';
+
+  @override
+  String get brut => 'الخام';
+
+  @override
+  String get brutAide => 'مثال: Rond Ø40 × 120، 42CrMo4';
+
+  @override
+  String get tempsReel => 'الوقت الفعلي';
+
+  @override
+  String minutes(String m) {
+    return '$m دقيقة';
+  }
+
+  @override
+  String get historique => 'السجل';
+
+  @override
+  String get systeme => 'النظام';
+
+  @override
+  String get numero => 'الرقم';
+
+  @override
+  String get colonneEtape => 'المرحلة';
+
+  @override
+  String get designation => 'التسمية';
+
+  @override
+  String get prioriteLibelle => 'الأولوية';
+
+  @override
+  String get rechercherPiece => 'الرقم، القطعة، الزبون، المرجع…';
+
+  @override
+  String pieceAvancee(String numero) {
+    return '$numero → المرحلة التالية';
+  }
+
+  @override
+  String get etapeSuivante => 'المرحلة التالية';
+
+  @override
+  String get aucunePieceEtape => 'لا توجد قطع في هذه المرحلة.';
+
+  @override
+  String get aucunePieceActive => 'لا توجد قطع جارية. أنشئ طلبية للبدء.';
+
+  @override
+  String get valider => 'تأكيد';
+
+  @override
+  String get enregistre => 'تم الحفظ';
+
+  @override
+  String get aucune => 'لا شيء';
+
+  @override
+  String get indifferent => 'أي نوع';
+
+  @override
+  String get actionPreparation => 'تم تحضير المسار';
+
+  @override
+  String get actionAffectation => 'كُلّفت على آلة';
+
+  @override
+  String get actionAffectationRetouche => 'كُلّفت للإصلاح';
+
+  @override
+  String get actionFinPointage => 'انتهى العمل (تسجيل)';
+
+  @override
+  String get actionControleConforme => 'المراقبة مطابقة';
+
+  @override
+  String get actionControleRejet => 'المراقبة: رفض';
+
+  @override
+  String get actionLivraison => 'سُلّمت (BL)';
+
+  @override
+  String get rechercherCommande => 'الرقم، الزبون…';
+
+  @override
+  String get aucuneCommande => 'لا توجد طلبيات. اضغط « Nouvelle commande ».';
+
+  @override
+  String get numeroProvisoire => 'رقم مؤقت';
+
+  @override
+  String nombrePieces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n قطعة',
+      few: '$n قطع',
+      two: 'قطعتان',
+      one: 'قطعة واحدة',
+      zero: 'لا قطع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandeTerminee => 'منتهية';
+
+  @override
+  String commandeValidee(String numero) {
+    return 'تم تأكيد الطلبية $numero';
+  }
+
+  @override
+  String validerCommande(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'تأكيد $n قطع',
+      one: 'تأكيد قطعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandeCreee => 'تم إنشاء الطلبية';
+
+  @override
+  String get contact => 'جهة الاتصال';
+
+  @override
+  String get matiereClient => 'المادة يوفرها الزبون';
+
+  @override
+  String get matiereClientAide => 'ستُتجاوز مرحلة Achats';
+
+  @override
+  String get etapeSociete => '1. الشركة';
+
+  @override
+  String get etapePieces => '2. القطع';
+
+  @override
+  String get ajouterPiece => 'إضافة قطعة';
+
+  @override
+  String get creerCommande => 'إنشاء الطلبية';
+
+  @override
+  String get suggestionsClient => 'تُقترح القطع التي صُنعت سابقًا لهذا الزبون';
+
+  @override
+  String get aidePreparation =>
+      'صف العمليات بالترتيب (مثال: Tournage، Fraisage) والخام. سيختار الموزّع آلة كل عملية.';
+
+  @override
+  String get gamme => 'المسار';
+
+  @override
+  String get gammeEnregistree => 'تم حفظ المسار';
+
+  @override
+  String get matiere => 'المادة';
+
+  @override
+  String get operations => 'العمليات';
+
+  @override
+  String get operationsAide => 'سطر لكل عملية. فارغ = عملية واحدة « Usinage ».';
+
+  @override
+  String get operationExemple => 'مثال: Tournage ébauche + finition';
+
+  @override
+  String get ajouterOperation => 'إضافة عملية';
+
+  @override
+  String get operationTerminee => 'منتهية';
+
+  @override
+  String get operationEnCours => 'قيد التنفيذ';
+
+  @override
+  String get operationParDefaut => 'Usinage';
+
+  @override
+  String get aideAchats =>
+      'أدخل الكمية المشتراة فعلًا: تُستعمل في حساب التكلفة الحقيقية.';
+
+  @override
+  String get aucunAchat => 'لا توجد مادة للشراء.';
+
+  @override
+  String get matiereAchetee => 'تم شراء المادة';
+
+  @override
+  String get quantiteAchetee => 'الكمية المشتراة';
+
+  @override
+  String get uniteKg => 'كغ';
+
+  @override
+  String get uniteM => 'م';
+
+  @override
+  String get unitePiece => 'قطعة';
+
+  @override
+  String get fournisseur => 'المورّد';
+
+  @override
+  String get prixAchatTotal => 'السعر الإجمالي المدفوع';
+
+  @override
+  String get prixAchatAide => 'اختياري';
+
+  @override
+  String get aideControle =>
+      'مراقبة 100 % أو بالعيّنة. الكمية المرفوضة تُعيد القطعة إلى Fabrication للإصلاح (السبب إجباري).';
+
+  @override
+  String get aucunControle => 'لا توجد قطع للمراقبة.';
+
+  @override
+  String get controler => 'مراقبة';
+
+  @override
+  String get controle100 => '100 %';
+
+  @override
+  String get controleEchantillon => 'عيّنة';
+
+  @override
+  String get quantiteControlee => 'الكمية المراقَبة';
+
+  @override
+  String get quantiteRejetee => 'الكمية المرفوضة';
+
+  @override
+  String get motifRejet => 'سبب الرفض';
+
+  @override
+  String get rejetRetourFabrication =>
+      'ستعود القطعة إلى Fabrication وتظهر في Notifications لإعادة تكليفها.';
+
+  @override
+  String get rejeter => 'رفض';
+
+  @override
+  String get controleConforme => 'سُجّلت المراقبة: مطابقة';
+
+  @override
+  String get controleRejete => 'سُجّل الرفض: القطعة تعود إلى Fabrication';
+
+  @override
+  String faiteAcceptee(int faite, int acceptee) {
+    return 'المنجزة: $faite · المقبولة: $acceptee';
+  }
+
+  @override
+  String get aideTarification =>
+      'أنت من يحدد سعر الوحدة. الوقت الفعلي المسجَّل معروض لمساعدتك.';
+
+  @override
+  String get fixerPrix => 'تحديد السعر';
+
+  @override
+  String get prixUnitaire => 'سعر الوحدة';
+
+  @override
+  String get prixUnitaireDa => 'السعر للقطعة (دج)';
+
+  @override
+  String get prixUnitaireAide => 'خارج الرسوم';
+
+  @override
+  String get prixNonSaisi => 'السعر غير مُدخل';
+
+  @override
+  String get aucuneArchive => 'لا توجد قطع مؤرشفة.';
+
+  @override
+  String aAffecterTitre(int n) {
+    return 'للتكليف ($n)';
+  }
+
+  @override
+  String piecesRejetees(int n) {
+    return 'قطع مرفوضة لإعادة التكليف ($n)';
+  }
+
+  @override
+  String get rienAAffecter => 'كل شيء مُكلَّف.';
+
+  @override
+  String get aucuneRejetee => 'لا توجد قطع مرفوضة.';
+
+  @override
+  String get rejetee => 'مرفوضة';
+
+  @override
+  String get affecter => 'تكليف';
+
+  @override
+  String get affectationFaite => 'وُضعت القطعة في طابور الآلة';
+
+  @override
+  String get machine => 'الآلة';
+
+  @override
+  String get ouvrier => 'العامل';
+
+  @override
+  String get enPremier => '⚡ في المقدمة';
+
+  @override
+  String get enPremierAide => 'تتقدم على الطابور (استعجال)';
+
+  @override
+  String get fileVide => 'الطابور فارغ';
+
+  @override
+  String get enCours => 'قيد التنفيذ';
+
+  @override
+  String get enPause => 'متوقف';
+
+  @override
+  String get enFile => 'في الانتظار';
+
+  @override
+  String get retouche => 'إصلاح';
+
+  @override
+  String get retirerDeLaFile => 'سحب من الطابور';
+
+  @override
+  String get aideSaisie =>
+      'انسخ هنا البطاقات الورقية (البداية، النهاية، الكمية التي كتبها العامل). يُحسب الوقت للعامل صاحب البطاقة.';
+
+  @override
+  String fichesASaisir(int n) {
+    return 'أعمال في الطابور ($n)';
+  }
+
+  @override
+  String get aucuneFiche => 'لا توجد أعمال في الطابور.';
+
+  @override
+  String get saisirFiche => 'إدخال البطاقة';
+
+  @override
+  String get pointeSurTelephone => 'مسجَّل على الهاتف';
+
+  @override
+  String get ficheSaisie => 'تم إدخال البطاقة';
+
+  @override
+  String get debut => 'البداية';
+
+  @override
+  String get fin => 'النهاية';
+
+  @override
+  String get passerSansTemps => 'تمرير بدون وقت';
+
+  @override
+  String get passerSansTempsAide =>
+      'لقطعة منتهية لم يُسجَّل وقتها: تمر إلى Contrôle مع علامة « temps non saisi ».';
+
+  @override
+  String get sansTempsAvertissement =>
+      'سيكون الوقت الفعلي لهذه القطعة مجهولًا: تقارير الوقت والتكلفة الحقيقية ستكون خاطئة بالنسبة لها. يُسجَّل هذا الإجراء في السجل.';
+
+  @override
+  String get jaiCompris => 'فهمت';
+
+  @override
+  String get ongletALivrer => 'للتسليم';
+
+  @override
+  String get ongletBons => 'وصولات التسليم';
+
+  @override
+  String get ongletAEncaisser => 'للتحصيل';
+
+  @override
+  String get rienALivrer => 'لا شيء للتسليم حاليًا.';
+
+  @override
+  String get blSurServeur =>
+      'وصولات التسليم تُنشأ على الـ Serveur (ترقيم موحّد). هنا يمكنك الاطلاع عليها.';
+
+  @override
+  String disponibleSur(int dispo, int total) {
+    return '$dispo جاهزة / $total';
+  }
+
+  @override
+  String get aLivrer => 'للتسليم';
+
+  @override
+  String get recuPar => 'استلمه';
+
+  @override
+  String get creerBl => 'إنشاء BL';
+
+  @override
+  String blCree(String numero) {
+    return 'تم إنشاء وصل التسليم $numero';
+  }
+
+  @override
+  String get aucunBl => 'لا توجد وصولات تسليم.';
+
+  @override
+  String get rienAEncaisser => 'لا شيء للتحصيل.';
+
+  @override
+  String get marquerPayee => 'مدفوعة';
+
+  @override
+  String marqueePayee(String numero) {
+    return '$numero مدفوعة → مؤرشفة';
+  }
+
+  @override
+  String ensuite(int n) {
+    return 'بعد ذلك ($n)';
+  }
+
+  @override
+  String get pasCommence => 'لم يبدأ';
+
+  @override
+  String get debutBouton => 'بداية';
+
+  @override
+  String get repriseBouton => 'استئناف';
+
+  @override
+  String get pauseBouton => 'توقف';
+
+  @override
+  String get finBouton => 'نهاية';
+
+  @override
+  String get pourquoiPause => 'لماذا التوقف؟';
+
+  @override
+  String get combienFaites => 'كم قطعة جيدة؟';
+
+  @override
+  String get travailTermine => 'انتهى العمل';
+
+  @override
+  String get vueKanban => 'Kanban';
+
+  @override
+  String get vueTableau => 'جدول';
+
+  @override
+  String get ongletMatieres => 'المواد';
+
+  @override
+  String get aideEntreprise =>
+      'تظهر هذه المعلومات على وصولات التسليم والفواتير. كلها اختيارية.';
+
+  @override
+  String get aideNumerotation =>
+      'الأرقام يعطيها الـ Serveur فقط. إذا كان لديك ترقيم سابق (دفتر، برنامج قديم) أدخل آخر رقم مستعمل هذه السنة: نواصل بعده. لا يمكن النزول أبدًا.';
+
+  @override
+  String get serieCommandes => 'الطلبيات';
+
+  @override
+  String get serieBl => 'وصولات التسليم';
+
+  @override
+  String get serieFactures => 'الفواتير';
+
+  @override
+  String prochainNumero(String numero) {
+    return 'التالي: $numero';
+  }
+
+  @override
+  String get prefixe => 'البادئة';
+
+  @override
+  String get reprendreNumerotation => 'مواصلة ترقيم سابق';
+
+  @override
+  String get dernierNumeroUtilise => 'آخر رقم مستعمل هذه السنة';
+
+  @override
+  String get dernierNumeroAide => 'مثال: 154 → التالية 155';
+
+  @override
+  String get aideMatieres =>
+      'نوعيات المواد وآخر سعر معروف لها (دج لكل كغ أو متر). لا يوجد سعر افتراضي. المادة المعطّلة تبقى في السجل.';
+
+  @override
+  String get nouvelleMatiere => 'مادة جديدة';
+
+  @override
+  String get modifierMatiere => 'تعديل المادة';
+
+  @override
+  String get aucuneMatiere => 'لا توجد مواد.';
+
+  @override
+  String get nomMatiere => 'النوعية';
+
+  @override
+  String get nomMatiereAide => 'مثال: 42CrMo4، C45، Inox 304L، AlMg3';
+
+  @override
+  String get forme => 'الشكل';
+
+  @override
+  String get formeAide => 'مثال: rond، plat، tube، hexagone';
 }

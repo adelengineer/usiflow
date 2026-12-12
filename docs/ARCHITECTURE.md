@@ -168,13 +168,27 @@ premier écran après connexion est le premier écran autorisé (« que dois-je 
 - PC : raccourcis **Ctrl+K** (recherche) et **Ctrl+N** (nouvelle commande).
 - Package `material_ui` : depuis Flutter 3.4x, Material est un package séparé du SDK.
 
-## 8. Ce qui n'est pas encore fait (phases suivantes)
+## 8. Flux de production (phase 3)
+
+- `FluxRepository` est le **seul** endroit qui fait changer une pièce d'étape (`avancer`, `reculer`)
+  et qui vérifie les conditions de sortie ; chaque déplacement écrit une ligne d'`historique`
+  (étape avant/après, motif, détails JSON).
+- `AtelierRepository` : affectations (file par machine, `rang_file`) et pointages
+  (`debut`/`pause`/`reprise`/`fin`). Temps réel = Σ des intervalles Début/Reprise → Pause/Fin,
+  en minutes (`FluxRepository.calculerMinutes`, testé).
+- `CommandesRepository` + `NumerotationServeur` : numéros définitifs uniquement sur le Serveur ;
+  après chaque envoi d'un appareil contenant des commandes, le Serveur complète les numéros.
+- `LivraisonsRepository` : BL Serveur seulement (numérotation unique), livraison partielle.
+- Téléphones : reçoivent commandes, pièces, opérations, affectations et pointages (prix masqués) ;
+  ils ne peuvent envoyer que le statut des affectations/opérations et l'avancement de la pièce.
+
+## 9. Ce qui n'est pas encore fait (phases suivantes)
 
 | Sujet | Où il s'insère |
 |---|---|
-| Numéros provisoires de commande créés hors ligne, conflits affichés à l'utilisateur | `network/envoi.dart` |
-| Paramètres : entreprise, numérotation, tarification, matières ; assistant complet | `features/settings` |
-| Commandes, Préparation, Achats, Affectation, pointage, Contrôle, Livraison, Paiement, Archive | nouvelles `features/*`, tables déjà prêtes |
+| Conflits de synchro affichés à l'utilisateur | `network/envoi.dart` |
+| Méthode de tarification configurable ; assistant de démarrage complet | `features/settings` |
+| Impression : BL, facture, fiche suiveuse (QR), étiquette | nouveau module `features/impression` |
 | Sauvegarde quotidienne (+ copie des séquences hors base), restauration | nouveau module `core/sauvegarde` |
 | Licence (fichier signé Ed25519 vérifié hors ligne) | Serveur uniquement |
 | Test de charge (plusieurs années à 1000+ pièces/mois) | `test/charge` |

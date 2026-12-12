@@ -1,14 +1,18 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../data/repositories/atelier_repository.dart';
+import '../../data/repositories/listes_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/bandeau_reseau.dart';
 import '../commun/widgets.dart';
+import '../production/commun_production.dart';
 
 /// Accueil du téléphone : « Pièce suivante » en grande carte (§ 5).
-/// Les boutons DÉBUT / PAUSE / FIN arrivent avec le module Production.
+/// Gros boutons DÉBUT / PAUSE / REPRISE / FIN, utilisables avec des gants.
 class AccueilTelephonePage extends ConsumerWidget {
   const AccueilTelephonePage({super.key});
 
@@ -36,33 +40,7 @@ class AccueilTelephonePage extends ConsumerWidget {
               SelecteurLangue(actuelle: session.utilisateur.langue, onChoisir: (c) => ref.read(sessionProvider.notifier).changerLangue(c)),
             ]),
           ),
-          Expanded(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-              Text(l.pieceSuivante, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1)),
-              const SizedBox(height: 8),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(children: [
-                    const Icon(Icons.inbox_outlined, size: 56, color: AppColors.bordureChamp),
-                    const SizedBox(height: 12),
-                    Text(l.aucunePiece, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
-                    Text(l.aucunePieceAide, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.texteSecondaire)),
-                  ]),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                height: 64,
-                child: OutlinedButton.icon(
-                  onPressed: null,
-                  icon: const Icon(Icons.qr_code_scanner, size: 28),
-                  label: Text(l.scannerFiche, style: const TextStyle(fontSize: 18)),
-                ),
-              ),
-            ]),
-          ),
+          const Expanded(child: _MonTravail()),
           Padding(
             padding: const EdgeInsets.all(16),
             child: SizedBox(
@@ -79,6 +57,214 @@ class AccueilTelephonePage extends ConsumerWidget {
           ),
         ]),
       ),
+    );
+  }
+}
+
+final mesTravauxProvider = StreamProvider.family<List<TravailEnFile>, String>(
+    (ref, ouvrierId) => ref.watch(atelierRepoProvider).surveillerTravauxOuvrier(ouvrierId));
+
+class _MonTravail extends ConsumerWidget {
+  const _MonTravail();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final id = ref.watch(sessionProvider)!.id;
+    final travaux = ref.watch(mesTravauxProvider(id)).value ?? const <TravailEnFile>[];
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Text(l.pieceSuivante, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1)),
+      const SizedBox(height: 8),
+      if (travaux.isEmpty)
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(children: [
+              const Icon(Icons.inbox_outlined, size: 56, color: AppColors.bordureChamp),
+              const SizedBox(height: 12),
+              Text(l.aucunePiece, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              Text(l.aucunePieceAide, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.texteSecondaire)),
+            ]),
+          ),
+        )
+      else
+        _CarteTravail(t: travaux.first),
+      if (travaux.length > 1) ...[
+        const SizedBox(height: 20),
+        Text(l.ensuite(travaux.length - 1),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1)),
+        const SizedBox(height: 8),
+        for (final t in travaux.skip(1))
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              title: Text('${t.numero} · ${t.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text('${t.operation} · ${t.machineNom}'),
+              trailing: t.enPause ? Etiquette(l.enPause, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte) : null,
+            ),
+          ),
+      ],
+    ]);
+  }
+}
+
+class _CarteTravail extends ConsumerWidget {
+  const _CarteTravail({required this.t});
+  final TravailEnFile t;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final repo = ref.read(atelierRepoProvider);
+    final acteur = ref.read(acteurProvider);
+    Widget gros(String texte, IconData icone, Color couleur, Key key, VoidCallback onPressed) => SizedBox(
+          height: AppSizes.hauteurBoutonAtelier,
+          child: FilledButton.icon(
+            key: key,
+            style: FilledButton.styleFrom(backgroundColor: couleur, textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            onPressed: onPressed,
+            icon: Icon(icone, size: 32),
+            label: Text(texte),
+          ),
+        );
+    final (etat, couleurEtat) = t.enCours
+        ? (l.enCours, AppColors.vert)
+        : t.enPause
+            ? (l.enPause, AppColors.orange)
+            : (l.pasCommence, AppColors.texteSecondaire);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: Text(t.numero, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.bleuNuit))),
+            if (t.priorite != 'normale') EtiquettePriorite(t.priorite),
+          ]),
+          const SizedBox(height: 6),
+          Text(t.designation, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          Text('${t.operation} · ${t.machineNom}', style: const TextStyle(fontSize: 16)),
+          Text('${l.quantite} : ${t.affectation.quantite}'
+              '${t.brut == null ? '' : ' · ${l.brut} : ${t.brut}'}', style: const TextStyle(fontSize: 16)),
+          if (t.affectation.retouche) ...[
+            const SizedBox(height: 6),
+            Etiquette(l.retouche, fond: AppColors.erreurFond, couleur: AppColors.rouge),
+          ],
+          const SizedBox(height: 8),
+          Row(children: [
+            Icon(Icons.circle, size: 12, color: couleurEtat),
+            const SizedBox(width: 6),
+            Expanded(child: Text(etat, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, color: couleurEtat))),
+            TexteDelai(t.delai),
+          ]),
+          const SizedBox(height: 16),
+          if (!t.enCours && !t.enPause)
+            gros(l.debutBouton, Icons.play_arrow_rounded, AppColors.vert, const Key('bouton-debut'),
+                () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur))),
+          if (t.enPause)
+            gros(l.repriseBouton, Icons.play_arrow_rounded, AppColors.vert, const Key('bouton-reprise'),
+                () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur))),
+          if (t.enCours)
+            gros(l.pauseBouton, Icons.pause_rounded, AppColors.orange, const Key('bouton-pause'), () async {
+              final motif = await _choisirMotifPause(context, ref);
+              if (motif == null || !context.mounted) return;
+              await executer(context, () => repo.pause(t.affectation.id, motifId: motif, acteur: acteur));
+            }),
+          if (t.enCours || t.enPause) ...[
+            const SizedBox(height: 12),
+            gros(l.finBouton, Icons.stop_rounded, AppColors.bleuNuit, const Key('bouton-fin'), () async {
+              final q = await _demanderQuantite(context, t.affectation.quantite);
+              if (q == null || !context.mounted) return;
+              await executer(context, () => repo.fin(t.affectation.id, quantite: q, acteur: acteur), succes: l.travailTermine);
+            }),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+Future<String?> _choisirMotifPause(BuildContext context, WidgetRef ref) => showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => Consumer(builder: (context, ref, _) {
+        final l = context.l10n;
+        final motifs = ref.watch(motifsActifsProvider(TypeMotif.pause)).value ?? const [];
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(l.pourquoiPause, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              for (final m in motifs)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: SizedBox(
+                    height: 56,
+                    child: OutlinedButton(
+                      key: Key('pause-${m.id}'),
+                      onPressed: () => Navigator.of(context).pop(m.id),
+                      child: Text(l.libelleMotif(m), style: const TextStyle(fontSize: 18)),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        );
+      }),
+    );
+
+Future<int?> _demanderQuantite(BuildContext context, int defaut) =>
+    showDialog<int>(context: context, builder: (_) => _DialogQuantite(defaut: defaut));
+
+/// Quantité faite : gros boutons − / + (gants), champ numérique au centre.
+class _DialogQuantite extends StatefulWidget {
+  const _DialogQuantite({required this.defaut});
+  final int defaut;
+
+  @override
+  State<_DialogQuantite> createState() => _DialogQuantiteState();
+}
+
+class _DialogQuantiteState extends State<_DialogQuantite> {
+  late final _c = TextEditingController(text: '${widget.defaut}');
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _changer(int d) => setState(() => _c.text = '${((int.tryParse(_c.text) ?? 0) + d).clamp(0, 999999)}');
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(l.combienFaites),
+      content: Row(mainAxisSize: MainAxisSize.min, children: [
+        IconButton.filledTonal(iconSize: 32, onPressed: () => _changer(-1), icon: const Icon(Icons.remove)),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 100,
+          child: TextField(
+            key: const Key('fin-quantite'),
+            controller: _c,
+            textAlign: TextAlign.center,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+          ),
+        ),
+        const SizedBox(width: 12),
+        IconButton.filledTonal(iconSize: 32, onPressed: () => _changer(1), icon: const Icon(Icons.add)),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(key: const Key('fin-valider'), onPressed: () => Navigator.of(context).pop(int.tryParse(_c.text) ?? 0), child: Text(l.actionConfirmer)),
+      ],
     );
   }
 }

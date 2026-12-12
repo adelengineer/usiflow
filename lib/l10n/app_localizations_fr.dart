@@ -365,7 +365,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navTodo => 'À faire maintenant';
 
   @override
-  String get sousTitreTodo => 'Jeudi · ce qui demande une action';
+  String get sousTitreTodo => 'Ce qui demande une action maintenant';
 
   @override
   String get navSuivi => 'Suivi des pièces';
@@ -1126,4 +1126,646 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get badgeMetier => 'Votre métier dans UsiFlow (selon vos rôles)';
+
+  @override
+  String get navPreparation => 'Préparation';
+
+  @override
+  String get sousTitrePreparation => 'Gamme, brut et matière de chaque pièce';
+
+  @override
+  String get erreurEtapeIntrouvable => 'Étape introuvable';
+
+  @override
+  String get erreurDejaDerniere => 'La pièce est déjà à la dernière étape';
+
+  @override
+  String get erreurDejaPremiere => 'La pièce est déjà à la première étape';
+
+  @override
+  String get erreurMotifObligatoire => 'Le motif est obligatoire';
+
+  @override
+  String get erreurQuantite => 'Quantité invalide';
+
+  @override
+  String get erreurAchatObligatoire =>
+      'Saisissez d’abord la quantité de matière achetée';
+
+  @override
+  String get erreurFabricationNonTerminee =>
+      'Toutes les opérations ne sont pas terminées (sur PC : « Passer sans temps »)';
+
+  @override
+  String get erreurPrixObligatoire => 'Fixez d’abord le prix';
+
+  @override
+  String get erreurMachineEnPanne => 'Cette machine est en panne';
+
+  @override
+  String get erreurOuvrierNonHabilite =>
+      'Cet ouvrier n’est pas habilité sur cette machine';
+
+  @override
+  String get erreurAffectationTerminee =>
+      'Ce travail est déjà terminé ou retiré';
+
+  @override
+  String get erreurPasEnCours => 'Ce travail n’est pas en cours';
+
+  @override
+  String get erreurDejaEnCours => 'Ce travail est déjà en cours';
+
+  @override
+  String get erreurLivraisonServeurSeul =>
+      'Le bon de livraison se crée sur le Serveur (numérotation unique)';
+
+  @override
+  String get erreurRienALivrer => 'Aucune quantité à livrer';
+
+  @override
+  String get erreurHeures => 'L’heure de fin doit être après l’heure de début';
+
+  @override
+  String get erreurCommandeSansClient => 'Choisissez le client';
+
+  @override
+  String get erreurCommandeSansLigne => 'Ajoutez au moins une pièce';
+
+  @override
+  String get erreurDelai =>
+      'Le délai ne peut pas être avant la date de commande';
+
+  @override
+  String get erreurDelaiManquant => 'Choisissez le délai de livraison';
+
+  @override
+  String get erreurMatiereNomPris => 'Une matière porte déjà ce nom';
+
+  @override
+  String get erreurNumeroDescendant =>
+      'Le numéro doit être plus grand que le dernier utilisé (on ne réutilise jamais un numéro)';
+
+  @override
+  String get motifObligatoireAide =>
+      'Choisissez un motif ou écrivez-le : il reste dans l’historique.';
+
+  @override
+  String get precision => 'Précision (facultatif)';
+
+  @override
+  String get retourArriere => 'Retour arrière';
+
+  @override
+  String get retourFait => 'Pièce renvoyée à l’étape précédente';
+
+  @override
+  String get matiereClientCourt => 'Matière client';
+
+  @override
+  String get tempsNonSaisi => 'Temps non saisi';
+
+  @override
+  String get quantite => 'Quantité';
+
+  @override
+  String get quantiteFaite => 'Quantité faite';
+
+  @override
+  String get quantiteAcceptee => 'Acceptée';
+
+  @override
+  String get quantiteLivree => 'Livrée';
+
+  @override
+  String get delai => 'Délai';
+
+  @override
+  String get reference => 'Référence';
+
+  @override
+  String get brut => 'Brut';
+
+  @override
+  String get brutAide => 'Ex. Rond Ø40 × 120, 42CrMo4';
+
+  @override
+  String get tempsReel => 'Temps réel';
+
+  @override
+  String minutes(String m) {
+    return '$m min';
+  }
+
+  @override
+  String get historique => 'Historique';
+
+  @override
+  String get systeme => 'Système';
+
+  @override
+  String get numero => 'N°';
+
+  @override
+  String get colonneEtape => 'Étape';
+
+  @override
+  String get designation => 'Désignation';
+
+  @override
+  String get prioriteLibelle => 'Priorité';
+
+  @override
+  String get rechercherPiece => 'N°, pièce, client, référence…';
+
+  @override
+  String pieceAvancee(String numero) {
+    return '$numero → étape suivante';
+  }
+
+  @override
+  String get etapeSuivante => 'Étape suivante';
+
+  @override
+  String get aucunePieceEtape => 'Aucune pièce à cette étape.';
+
+  @override
+  String get aucunePieceActive =>
+      'Aucune pièce en cours. Créez une commande pour commencer.';
+
+  @override
+  String get valider => 'Valider';
+
+  @override
+  String get enregistre => 'Enregistré';
+
+  @override
+  String get aucune => 'Aucune';
+
+  @override
+  String get indifferent => 'Indifférent';
+
+  @override
+  String get actionPreparation => 'Gamme préparée';
+
+  @override
+  String get actionAffectation => 'Affectée à une machine';
+
+  @override
+  String get actionAffectationRetouche => 'Affectée pour retouche';
+
+  @override
+  String get actionFinPointage => 'Travail terminé (pointage)';
+
+  @override
+  String get actionControleConforme => 'Contrôle conforme';
+
+  @override
+  String get actionControleRejet => 'Contrôle : rejet';
+
+  @override
+  String get actionLivraison => 'Livrée (BL)';
+
+  @override
+  String get rechercherCommande => 'N°, client…';
+
+  @override
+  String get aucuneCommande =>
+      'Aucune commande. Cliquez sur « Nouvelle commande ».';
+
+  @override
+  String get numeroProvisoire => 'N° provisoire';
+
+  @override
+  String nombrePieces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pièces',
+      one: '1 pièce',
+      zero: 'aucune pièce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandeTerminee => 'Terminée';
+
+  @override
+  String commandeValidee(String numero) {
+    return 'Commande $numero validée';
+  }
+
+  @override
+  String validerCommande(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Valider $n pièces',
+      one: 'Valider 1 pièce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandeCreee => 'Commande créée';
+
+  @override
+  String get contact => 'Contact';
+
+  @override
+  String get matiereClient => 'Matière fournie par le client';
+
+  @override
+  String get matiereClientAide => 'L’étape Achats sera sautée';
+
+  @override
+  String get etapeSociete => '1. Société';
+
+  @override
+  String get etapePieces => '2. Pièces';
+
+  @override
+  String get ajouterPiece => 'Ajouter une pièce';
+
+  @override
+  String get creerCommande => 'Créer la commande';
+
+  @override
+  String get suggestionsClient =>
+      'Les pièces déjà faites pour ce client sont proposées';
+
+  @override
+  String get aidePreparation =>
+      'Décrivez les opérations dans l’ordre (ex. Tournage, Fraisage) et le brut. Le répartiteur choisira la machine de chaque opération.';
+
+  @override
+  String get gamme => 'Gamme';
+
+  @override
+  String get gammeEnregistree => 'Gamme enregistrée';
+
+  @override
+  String get matiere => 'Matière';
+
+  @override
+  String get operations => 'Opérations';
+
+  @override
+  String get operationsAide =>
+      'Une ligne par opération. Vide = une seule opération « Usinage ».';
+
+  @override
+  String get operationExemple => 'Ex. Tournage ébauche + finition';
+
+  @override
+  String get ajouterOperation => 'Ajouter une opération';
+
+  @override
+  String get operationTerminee => 'Terminée';
+
+  @override
+  String get operationEnCours => 'En cours';
+
+  @override
+  String get operationParDefaut => 'Usinage';
+
+  @override
+  String get aideAchats =>
+      'Saisissez la quantité réellement achetée : elle sert au coût réel.';
+
+  @override
+  String get aucunAchat => 'Aucune matière à acheter.';
+
+  @override
+  String get matiereAchetee => 'Matière achetée';
+
+  @override
+  String get quantiteAchetee => 'Quantité achetée';
+
+  @override
+  String get uniteKg => 'kg';
+
+  @override
+  String get uniteM => 'm';
+
+  @override
+  String get unitePiece => 'pièce';
+
+  @override
+  String get fournisseur => 'Fournisseur';
+
+  @override
+  String get prixAchatTotal => 'Prix total payé';
+
+  @override
+  String get prixAchatAide => 'Facultatif';
+
+  @override
+  String get aideControle =>
+      'Contrôle à 100 % ou par échantillon. Une quantité rejetée renvoie la pièce en Fabrication pour retouche (motif obligatoire).';
+
+  @override
+  String get aucunControle => 'Aucune pièce à contrôler.';
+
+  @override
+  String get controler => 'Contrôler';
+
+  @override
+  String get controle100 => '100 %';
+
+  @override
+  String get controleEchantillon => 'Échantillon';
+
+  @override
+  String get quantiteControlee => 'Quantité contrôlée';
+
+  @override
+  String get quantiteRejetee => 'Quantité rejetée';
+
+  @override
+  String get motifRejet => 'Motif du rejet';
+
+  @override
+  String get rejetRetourFabrication =>
+      'La pièce retournera en Fabrication et apparaîtra dans Notifications pour être réaffectée.';
+
+  @override
+  String get rejeter => 'Rejeter';
+
+  @override
+  String get controleConforme => 'Contrôle enregistré : conforme';
+
+  @override
+  String get controleRejete =>
+      'Rejet enregistré : la pièce retourne en Fabrication';
+
+  @override
+  String faiteAcceptee(int faite, int acceptee) {
+    return 'Faites : $faite · Acceptées : $acceptee';
+  }
+
+  @override
+  String get aideTarification =>
+      'Le prix unitaire est décidé par vous. Le temps réel pointé est affiché pour vous aider.';
+
+  @override
+  String get fixerPrix => 'Fixer le prix';
+
+  @override
+  String get prixUnitaire => 'Prix unitaire';
+
+  @override
+  String get prixUnitaireDa => 'Prix par pièce (DA)';
+
+  @override
+  String get prixUnitaireAide => 'Hors taxes';
+
+  @override
+  String get prixNonSaisi => 'Prix non saisi';
+
+  @override
+  String get aucuneArchive => 'Aucune pièce archivée.';
+
+  @override
+  String aAffecterTitre(int n) {
+    return 'À affecter ($n)';
+  }
+
+  @override
+  String piecesRejetees(int n) {
+    return 'Pièces rejetées à réaffecter ($n)';
+  }
+
+  @override
+  String get rienAAffecter => 'Tout est affecté.';
+
+  @override
+  String get aucuneRejetee => 'Aucune pièce rejetée.';
+
+  @override
+  String get rejetee => 'Rejetée';
+
+  @override
+  String get affecter => 'Affecter';
+
+  @override
+  String get affectationFaite => 'Pièce mise dans la file de la machine';
+
+  @override
+  String get machine => 'Machine';
+
+  @override
+  String get ouvrier => 'Ouvrier';
+
+  @override
+  String get enPremier => '⚡ En premier';
+
+  @override
+  String get enPremierAide => 'Passe devant la file (urgence)';
+
+  @override
+  String get fileVide => 'File vide';
+
+  @override
+  String get enCours => 'En cours';
+
+  @override
+  String get enPause => 'En pause';
+
+  @override
+  String get enFile => 'En file';
+
+  @override
+  String get retouche => 'Retouche';
+
+  @override
+  String get retirerDeLaFile => 'Retirer de la file';
+
+  @override
+  String get aideSaisie =>
+      'Recopiez ici les fiches suiveuses papier (Début, Fin, Quantité écrits par l’ouvrier). Le temps est compté pour l’ouvrier de la fiche.';
+
+  @override
+  String fichesASaisir(int n) {
+    return 'Travaux en file ($n)';
+  }
+
+  @override
+  String get aucuneFiche => 'Aucun travail en file.';
+
+  @override
+  String get saisirFiche => 'Saisir la fiche';
+
+  @override
+  String get pointeSurTelephone => 'Pointé sur téléphone';
+
+  @override
+  String get ficheSaisie => 'Fiche saisie';
+
+  @override
+  String get debut => 'Début';
+
+  @override
+  String get fin => 'Fin';
+
+  @override
+  String get passerSansTemps => 'Passer sans temps';
+
+  @override
+  String get passerSansTempsAide =>
+      'Pour une pièce terminée dont le temps n’a pas été pointé : elle passe au Contrôle, marquée « temps non saisi ».';
+
+  @override
+  String get sansTempsAvertissement =>
+      'Le temps réel de cette pièce sera inconnu : les rapports de temps et le coût réel seront faux pour elle. Cette action est enregistrée dans l’historique.';
+
+  @override
+  String get jaiCompris => 'J’ai compris';
+
+  @override
+  String get ongletALivrer => 'À livrer';
+
+  @override
+  String get ongletBons => 'Bons de livraison';
+
+  @override
+  String get ongletAEncaisser => 'À encaisser';
+
+  @override
+  String get rienALivrer => 'Rien à livrer pour le moment.';
+
+  @override
+  String get blSurServeur =>
+      'Les bons de livraison se créent sur le Serveur (numérotation unique). Ici, vous pouvez les consulter.';
+
+  @override
+  String disponibleSur(int dispo, int total) {
+    return '$dispo prêtes / $total';
+  }
+
+  @override
+  String get aLivrer => 'À livrer';
+
+  @override
+  String get recuPar => 'Reçu par';
+
+  @override
+  String get creerBl => 'Créer le BL';
+
+  @override
+  String blCree(String numero) {
+    return 'Bon de livraison $numero créé';
+  }
+
+  @override
+  String get aucunBl => 'Aucun bon de livraison.';
+
+  @override
+  String get rienAEncaisser => 'Rien à encaisser.';
+
+  @override
+  String get marquerPayee => 'Payée';
+
+  @override
+  String marqueePayee(String numero) {
+    return '$numero payée → archivée';
+  }
+
+  @override
+  String ensuite(int n) {
+    return 'ENSUITE ($n)';
+  }
+
+  @override
+  String get pasCommence => 'Pas commencé';
+
+  @override
+  String get debutBouton => 'DÉBUT';
+
+  @override
+  String get repriseBouton => 'REPRISE';
+
+  @override
+  String get pauseBouton => 'PAUSE';
+
+  @override
+  String get finBouton => 'FIN';
+
+  @override
+  String get pourquoiPause => 'Pourquoi la pause ?';
+
+  @override
+  String get combienFaites => 'Combien de pièces bonnes ?';
+
+  @override
+  String get travailTermine => 'Travail terminé';
+
+  @override
+  String get vueKanban => 'Kanban';
+
+  @override
+  String get vueTableau => 'Tableau';
+
+  @override
+  String get ongletMatieres => 'Matières';
+
+  @override
+  String get aideEntreprise =>
+      'Ces informations apparaîtront sur les bons de livraison et factures. Tout est facultatif.';
+
+  @override
+  String get aideNumerotation =>
+      'Les numéros sont donnés par le Serveur seulement. Si vous aviez déjà une numérotation (carnet, ancien logiciel), indiquez le dernier numéro utilisé cette année : on continue après. On ne peut jamais redescendre.';
+
+  @override
+  String get serieCommandes => 'Commandes';
+
+  @override
+  String get serieBl => 'Bons de livraison';
+
+  @override
+  String get serieFactures => 'Factures';
+
+  @override
+  String prochainNumero(String numero) {
+    return 'Prochain : $numero';
+  }
+
+  @override
+  String get prefixe => 'Préfixe';
+
+  @override
+  String get reprendreNumerotation => 'Reprendre une numérotation';
+
+  @override
+  String get dernierNumeroUtilise => 'Dernier numéro utilisé cette année';
+
+  @override
+  String get dernierNumeroAide => 'Ex. 154 → la prochaine sera 155';
+
+  @override
+  String get aideMatieres =>
+      'Vos nuances et leur dernier prix connu (DA par kg ou par mètre). Aucun prix par défaut. Une matière désactivée reste dans l’historique.';
+
+  @override
+  String get nouvelleMatiere => 'Nouvelle matière';
+
+  @override
+  String get modifierMatiere => 'Modifier la matière';
+
+  @override
+  String get aucuneMatiere => 'Aucune matière.';
+
+  @override
+  String get nomMatiere => 'Nuance';
+
+  @override
+  String get nomMatiereAide => 'Ex. 42CrMo4, C45, Inox 304L, AlMg3';
+
+  @override
+  String get forme => 'Forme';
+
+  @override
+  String get formeAide => 'Ex. rond, plat, tube, hexagone';
 }

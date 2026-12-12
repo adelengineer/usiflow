@@ -28,4 +28,25 @@ class SequencesRepository {
             .write(SequencesCompanion(dernierNumero: Value(n), updatedAt: Value(now)));
         return n;
       });
+
+  /// Dernier numéro émis pour une série et une année (0 si aucun).
+  Future<int> dernier(String serie, {required int annee}) async {
+    final s = await (db.select(db.sequences)..where((x) => x.serie.equals(serie) & x.annee.equals(annee))).getSingleOrNull();
+    return s?.dernierNumero ?? 0;
+  }
+
+  /// Reprise d'une numérotation existante (carnet papier, ancien logiciel) :
+  /// on ne peut que MONTER, jamais redescendre (un numéro n'est jamais réutilisé).
+  Future<bool> definirDernier(String serie, {required int annee, required int valeur}) => db.transaction(() async {
+        final actuel = await dernier(serie, annee: annee);
+        if (valeur <= actuel) return false;
+        final now = horloge.maintenant();
+        final n = await (db.update(db.sequences)..where((x) => x.serie.equals(serie) & x.annee.equals(annee)))
+            .write(SequencesCompanion(dernierNumero: Value(valeur), updatedAt: Value(now)));
+        if (n == 0) {
+          await db.into(db.sequences).insert(SequencesCompanion.insert(
+              serie: serie, annee: annee, dernierNumero: Value(valeur), createdAt: Value(now), updatedAt: Value(now)));
+        }
+        return true;
+      });
 }

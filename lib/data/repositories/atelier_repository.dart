@@ -280,14 +280,16 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
       });
 
   // ---------------------------------------------------------------- Pointage
-  Future<void> _pointer(Affectation a, String type, Acteur acteur, {String? motifPauseId, int? quantite}) async {
+  Future<void> _pointer(Affectation a, String type, Acteur acteur,
+      {String? motifPauseId, int? quantite, DateTime? horodatage, bool saisie = false}) async {
     final now = horloge.maintenant();
     await db.into(db.pointages).insert(PointagesCompanion.insert(
           affectationId: a.id,
-          ouvrierId: acteur.utilisateurId ?? a.ouvrierId ?? '',
+          // Saisie d'une fiche papier : le temps appartient à l'ouvrier, pas à celui qui tape.
+          ouvrierId: saisie ? (a.ouvrierId ?? acteur.utilisateurId ?? '') : (acteur.utilisateurId ?? a.ouvrierId ?? ''),
           type: type,
           motifPauseId: Value(motifPauseId),
-          horodatage: now,
+          horodatage: horodatage ?? now,
           quantiteFaite: Value(quantite),
           createdAt: Value(now),
           updatedAt: Value(now),
@@ -306,13 +308,14 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
   }
 
   /// DÉBUT : l'ouvrier commence (la pièce passe « en cours » sur sa machine).
-  Future<void> debut(String affectationId, {required Acteur acteur}) => db.transaction(() async {
+  Future<void> debut(String affectationId, {required Acteur acteur, DateTime? horodatage, bool saisie = false}) =>
+      db.transaction(() async {
         final a = await _affectation(affectationId);
         if (a.statut == 'terminee' || a.statut == 'retiree') throw const FluxException(ErreurFlux.affectationTerminee);
         final d = await _dernier(affectationId);
         if (d == 'debut' || d == 'reprise') throw const FluxException(ErreurFlux.dejaEnCours);
         final now = horloge.maintenant();
-        await _pointer(a, d == 'pause' ? 'reprise' : 'debut', acteur);
+        await _pointer(a, d == 'pause' ? 'reprise' : 'debut', acteur, horodatage: horodatage, saisie: saisie);
         await (db.update(db.affectations)..where((x) => x.id.equals(a.id)))
             .write(AffectationsCompanion(statut: const Value('en_cours'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
         await (db.update(db.operations)..where((o) => o.id.equals(a.operationId) & o.statut.equals('a_faire')))
@@ -329,13 +332,14 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
 
   /// FIN avec la quantité faite. Quand toutes les opérations sont terminées,
   /// la pièce passe au Contrôle.
-  Future<void> fin(String affectationId, {required int quantite, required Acteur acteur}) => db.transaction(() async {
+  Future<void> fin(String affectationId, {required int quantite, required Acteur acteur, DateTime? horodatage, bool saisie = false}) =>
+      db.transaction(() async {
         if (quantite < 0) throw const FluxException(ErreurFlux.quantiteInvalide);
         final a = await _affectation(affectationId);
         final d = await _dernier(affectationId);
         if (d == null || d == 'fin') throw const FluxException(ErreurFlux.pasEnCours);
         final now = horloge.maintenant();
-        await _pointer(a, 'fin', acteur, quantite: quantite);
+        await _pointer(a, 'fin', acteur, quantite: quantite, horodatage: horodatage, saisie: saisie);
         await (db.update(db.affectations)..where((x) => x.id.equals(a.id)))
             .write(AffectationsCompanion(statut: const Value('terminee'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
         final op = await (db.select(db.operations)..where((o) => o.id.equals(a.operationId))).getSingle();
@@ -373,5 +377,14 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
         if (toutesFinies && p.etapeActuelle == EtapeCode.fabrication.name) {
           await flux.avancer(p.id, acteur: acteur);
         }
+      });
+
+  /// Saisie d'une fiche suiveuse papier (PC) : Début et Fin écrits par l'ouvrier.
+  Future<void> saisirFiche(String affectationId,
+          {required DateTime debut, required DateTime fin, required int quantite, required Acteur acteur}) =>
+      db.transaction(() async {
+        if (!fin.isAfter(debut)) throw const FluxException(ErreurFlux.heuresInvalides);
+        await this.debut(affectationId, acteur: acteur, horodatage: debut, saisie: true);
+        await this.fin(affectationId, quantite: quantite, acteur: acteur, horodatage: fin, saisie: true);
       });
 }
