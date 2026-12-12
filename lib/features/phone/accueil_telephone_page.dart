@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
@@ -178,7 +179,31 @@ class _MonTravail extends ConsumerWidget {
     final l = context.l10n;
     final id = ref.watch(sessionProvider)!.id;
     final travaux = ref.watch(mesTravauxProvider(id)).value ?? const <TravailEnFile>[];
+    final maintenant = ref.watch(horlogeProvider).maintenant();
+    final enRetard = travaux.where((t) => t.delai.isBefore(maintenant)).length;
+    final bientot =
+        travaux.where((t) => !t.delai.isBefore(maintenant) && t.delai.isBefore(maintenant.add(const Duration(days: AppConfig.alerteDelaiJours)))).length;
     return ListView(padding: const EdgeInsets.all(16), children: [
+      if (enRetard + bientot > 0)
+        Container(
+          key: const Key('alerte-retard-telephone'),
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: enRetard > 0 ? AppColors.erreurFond : AppColors.alerteFond,
+            borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
+          ),
+          child: Row(children: [
+            Icon(Icons.warning_amber_rounded, color: enRetard > 0 ? AppColors.rouge : AppColors.orange, size: 28),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                [if (enRetard > 0) l.enRetardCompte(enRetard), if (bientot > 0) l.bientotCompte(bientot)].join(' · '),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: enRetard > 0 ? AppColors.rouge : AppColors.alerteTexte),
+              ),
+            ),
+          ]),
+        ),
       Text(l.pieceSuivante, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1)),
       const SizedBox(height: 8),
       if (travaux.isEmpty)

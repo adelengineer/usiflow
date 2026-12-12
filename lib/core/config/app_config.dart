@@ -68,6 +68,9 @@ abstract final class AppConfig {
   /// Nombre de sauvegardes quotidiennes conservées par défaut (modifiable dans Paramètres).
   static const int sauvegardesConservees = 14;
 
+  /// Alerte « bientôt en retard » : jours avant le délai (modifiable dans Paramètres → Entreprise).
+  static const int alerteDelaiJours = 2;
+
   /// Préfixes de numérotation par défaut (modifiables dans Paramètres).
   static const String prefixeCommande = 'CMD';
   static const String prefixeBonLivraison = 'BL';

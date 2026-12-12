@@ -4188,6 +4188,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre journée n\'est pas commencée.'**
   String get erreurJourneePasCommencee;
+
+  /// No description provided for @alertesDelaiTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alertes de délai'**
+  String get alertesDelaiTitre;
+
+  /// No description provided for @enRetardCompte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} en retard'**
+  String enRetardCompte(int n);
+
+  /// No description provided for @bientotCompte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} bientôt'**
+  String bientotCompte(int n);
+
+  /// No description provided for @bientotTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai dans moins de {n} jour(s)'**
+  String bientotTitre(int n);
+
+  /// No description provided for @nouvellePieceEnRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce en retard : {piece}'**
+  String nouvellePieceEnRetard(String piece);
+
+  /// No description provided for @joursAlerteDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir avant le délai (jours)'**
+  String get joursAlerteDelai;
+
+  /// No description provided for @joursAlerteDelaiAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'0 = seulement quand le délai est dépassé'**
+  String get joursAlerteDelaiAide;
 }
 
 class _AppLocalizationsDelegate

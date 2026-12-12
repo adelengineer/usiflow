@@ -2338,4 +2338,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get erreurJourneePasCommencee => 'Votre journée n\'est pas commencée.';
+
+  @override
+  String get alertesDelaiTitre => 'Alertes de délai';
+
+  @override
+  String enRetardCompte(int n) {
+    return '$n en retard';
+  }
+
+  @override
+  String bientotCompte(int n) {
+    return '$n bientôt';
+  }
+
+  @override
+  String bientotTitre(int n) {
+    return 'Délai dans moins de $n jour(s)';
+  }
+
+  @override
+  String nouvellePieceEnRetard(String piece) {
+    return 'Pièce en retard : $piece';
+  }
+
+  @override
+  String get joursAlerteDelai => 'Prévenir avant le délai (jours)';
+
+  @override
+  String get joursAlerteDelaiAide => '0 = seulement quand le délai est dépassé';
 }

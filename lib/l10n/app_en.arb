@@ -681,5 +681,12 @@
   "aDemain": "See you tomorrow!",
   "erreurJourneeTravailEnCours": "A job is running: press PAUSE or FIN first.",
   "erreurJourneeDejaCommencee": "Your day has already started.",
-  "erreurJourneePasCommencee": "Your day has not started."
+  "erreurJourneePasCommencee": "Your day has not started.",
+  "alertesDelaiTitre": "Due-date alerts",
+  "enRetardCompte": "{n} late",
+  "bientotCompte": "{n} due soon",
+  "bientotTitre": "Due within {n} day(s)",
+  "nouvellePieceEnRetard": "Late part: {piece}",
+  "joursAlerteDelai": "Warn before due date (days)",
+  "joursAlerteDelaiAide": "0 = only when the due date is passed"
 }

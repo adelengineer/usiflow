@@ -66,6 +66,32 @@ WHERE h.piece_id = ?1 ORDER BY h.horodatage DESC''',
         readsFrom: {db.historiques, db.utilisateurs},
       ).watch().map((rows) => [for (final r in rows) EvenementPiece(db.historiques.map(r.data), r.readNullable<String>('auteur'))]);
 
+  /// Alertes de délai : pièces pas encore livrées dont le délai est dépassé ou
+  /// tombe dans les [joursAvant] prochains jours, la plus en retard d'abord.
+  Stream<List<PieceSuivi>> surveillerAlertesDelai({required int joursAvant, int limite = 300}) {
+    final seuil = horloge.maintenant().add(Duration(days: joursAvant)).toIso8601String();
+    return db.customSelect(
+      '''
+SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, c.delai AS delai, c.matiere_client AS mc
+FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
+WHERE p.supprime = 0 AND p.statut = 'active' AND c.delai < ?1
+  AND p.etape_actuelle NOT IN ('livraison','paiement','archive')
+ORDER BY c.delai, p.numero
+LIMIT ?2''',
+      variables: [Variable.withString(seuil), Variable.withInt(limite)],
+      readsFrom: {db.pieces, db.commandes, db.clients},
+    ).watch().map((rows) => [
+          for (final r in rows)
+            PieceSuivi(
+              piece: db.pieces.map(r.data),
+              societe: r.read<String>('societe'),
+              commandeNumero: r.read<String>('cmd'),
+              delai: DateTime.parse(r.read<String>('delai')),
+              matiereClient: r.read<bool>('mc'),
+            ),
+        ]);
+  }
+
   bool enRetard(PieceSuivi p) => p.delai.isBefore(horloge.maintenant()) && p.piece.statut == 'active';
 
   // ------------------------------------------------------------ Préférences (vue Kanban/Tableau…)

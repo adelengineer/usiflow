@@ -2327,4 +2327,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get erreurJourneePasCommencee => 'Your day has not started.';
+
+  @override
+  String get alertesDelaiTitre => 'Due-date alerts';
+
+  @override
+  String enRetardCompte(int n) {
+    return '$n late';
+  }
+
+  @override
+  String bientotCompte(int n) {
+    return '$n due soon';
+  }
+
+  @override
+  String bientotTitre(int n) {
+    return 'Due within $n day(s)';
+  }
+
+  @override
+  String nouvellePieceEnRetard(String piece) {
+    return 'Late part: $piece';
+  }
+
+  @override
+  String get joursAlerteDelai => 'Warn before due date (days)';
+
+  @override
+  String get joursAlerteDelaiAide => '0 = only when the due date is passed';
 }

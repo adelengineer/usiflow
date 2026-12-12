@@ -1161,5 +1161,40 @@
   "aDemain": "À demain !",
   "erreurJourneeTravailEnCours": "Un travail est en cours : appuyez d'abord sur PAUSE ou FIN.",
   "erreurJourneeDejaCommencee": "Votre journée est déjà commencée.",
-  "erreurJourneePasCommencee": "Votre journée n'est pas commencée."
+  "erreurJourneePasCommencee": "Votre journée n'est pas commencée.",
+  "alertesDelaiTitre": "Alertes de délai",
+  "enRetardCompte": "{n} en retard",
+  "@enRetardCompte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bientotCompte": "{n} bientôt",
+  "@bientotCompte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bientotTitre": "Délai dans moins de {n} jour(s)",
+  "@bientotTitre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nouvellePieceEnRetard": "Pièce en retard : {piece}",
+  "@nouvellePieceEnRetard": {
+    "placeholders": {
+      "piece": {
+        "type": "String"
+      }
+    }
+  },
+  "joursAlerteDelai": "Prévenir avant le délai (jours)",
+  "joursAlerteDelaiAide": "0 = seulement quand le délai est dépassé"
 }

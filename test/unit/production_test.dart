@@ -413,4 +413,20 @@ void main() {
     // Jour sans arrêt
     expect((await j.arretsDuJour(jour.subtract(const Duration(days: 1)))).arrets, isEmpty);
   });
+
+
+  test('alertes de délai : rien, puis « bientôt », puis en retard ; archivée → plus d’alerte', () async {
+    final suivi = SuiviRepository(c.db, horloge: c.horloge);
+    final p = await nouvelleCommande(); // délai 20/12
+    expect(await suivi.surveillerAlertesDelai(joursAvant: 2).first, isEmpty);
+    c.horloge.valeur = DateTime.utc(2026, 12, 19, 8);
+    final bientot = await suivi.surveillerAlertesDelai(joursAvant: 2).first;
+    expect(bientot.single.piece.id, p);
+    expect(bientot.single.delai.isAfter(c.horloge.maintenant()), isTrue);
+    expect(await suivi.surveillerAlertesDelai(joursAvant: 0).first, isEmpty);
+    c.horloge.valeur = DateTime.utc(2026, 12, 21, 8);
+    expect((await suivi.surveillerAlertesDelai(joursAvant: 0).first).single.piece.id, p);
+    await (c.db.update(c.db.pieces)..where((x) => x.id.equals(p))).write(const PiecesCompanion(etapeActuelle: Value('livraison')));
+    expect(await suivi.surveillerAlertesDelai(joursAvant: 2).first, isEmpty);
+  });
 }

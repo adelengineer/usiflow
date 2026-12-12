@@ -681,5 +681,12 @@
   "aDemain": "إلى الغد!",
   "erreurJourneeTravailEnCours": "هناك عمل جارٍ: اضغط أولاً PAUSE أو FIN.",
   "erreurJourneeDejaCommencee": "دوامك بدأ بالفعل.",
-  "erreurJourneePasCommencee": "دوامك لم يبدأ بعد."
+  "erreurJourneePasCommencee": "دوامك لم يبدأ بعد.",
+  "alertesDelaiTitre": "تنبيهات الآجال",
+  "enRetardCompte": "{n} متأخرة",
+  "bientotCompte": "{n} قريباً",
+  "bientotTitre": "الأجل بعد أقل من {n} يوم",
+  "nouvellePieceEnRetard": "قطعة متأخرة: {piece}",
+  "joursAlerteDelai": "التنبيه قبل الأجل (أيام)",
+  "joursAlerteDelaiAide": "0 = فقط عند تجاوز الأجل"
 }

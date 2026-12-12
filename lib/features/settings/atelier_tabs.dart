@@ -16,6 +16,7 @@ import '../../data/repositories/tarification_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
+import '../production/alertes_delai.dart';
 
 // ======================================================================= Entreprise
 /// Coordonnées de l'atelier (en-tête des BL et factures). Tout est facultatif.
@@ -31,6 +32,7 @@ class EntrepriseTab extends ConsumerStatefulWidget {
 
 class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
   final _c = {for (final k in EntrepriseTab.cles) k: TextEditingController()};
+  final _joursAlerte = TextEditingController();
   bool _charge = false;
 
   @override
@@ -45,6 +47,8 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
       final v = await repo.lire<Object>(k);
       _c[k]!.text = v is String ? v : '';
     }
+    final j = await repo.lire<Object>(cleAlerteDelaiJours);
+    _joursAlerte.text = '${j is num ? j.toInt() : AppConfig.alerteDelaiJours}';
     if (mounted) setState(() => _charge = true);
   }
 
@@ -53,6 +57,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
     for (final c in _c.values) {
       c.dispose();
     }
+    _joursAlerte.dispose();
     super.dispose();
   }
 
@@ -100,6 +105,20 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
             const SizedBox(height: 12),
             champ('rib'),
             const SizedBox(height: 18),
+            Text(l.alertesDelaiTitre, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: 320,
+              child: TextField(
+                key: const Key('entreprise-jours-alerte'),
+                controller: _joursAlerte,
+                enabled: modifiable,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(labelText: l.joursAlerteDelai, helperText: l.joursAlerteDelaiAide),
+              ),
+            ),
+            const SizedBox(height: 18),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: FilledButton.icon(
@@ -112,6 +131,8 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                         for (final k in EntrepriseTab.cles) {
                           await repo.ecrire(k, _c[k]!.text.trim(), appareilId: app);
                         }
+                        await repo.ecrire(cleAlerteDelaiJours, (int.tryParse(_joursAlerte.text) ?? AppConfig.alerteDelaiJours).clamp(0, 60),
+                            appareilId: app);
                         if (context.mounted) afficherMessage(context, l.enregistre);
                       },
                 icon: const Icon(Icons.save_outlined),

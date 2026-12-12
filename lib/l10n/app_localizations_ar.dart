@@ -2313,4 +2313,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get erreurJourneePasCommencee => 'دوامك لم يبدأ بعد.';
+
+  @override
+  String get alertesDelaiTitre => 'تنبيهات الآجال';
+
+  @override
+  String enRetardCompte(int n) {
+    return '$n متأخرة';
+  }
+
+  @override
+  String bientotCompte(int n) {
+    return '$n قريباً';
+  }
+
+  @override
+  String bientotTitre(int n) {
+    return 'الأجل بعد أقل من $n يوم';
+  }
+
+  @override
+  String nouvellePieceEnRetard(String piece) {
+    return 'قطعة متأخرة: $piece';
+  }
+
+  @override
+  String get joursAlerteDelai => 'التنبيه قبل الأجل (أيام)';
+
+  @override
+  String get joursAlerteDelaiAide => '0 = فقط عند تجاوز الأجل';
 }
