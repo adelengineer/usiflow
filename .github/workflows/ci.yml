@@ -69,6 +69,8 @@ jobs:
     name: Windows
     needs: tests
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       # L'image windows-latest n'a plus `unzip` : on installe Flutter par git.
@@ -94,3 +96,13 @@ jobs:
         with:
           name: UsiFlow-Setup-Windows
           path: installer/Output/*.exe
+      # Installateur Windows aussi dans la pré-version « apk-test » (même page que les APK).
+      - name: Publier l'installateur de test
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp installer/Output/*.exe UsiFlow-Setup-test.exe
+          gh release view apk-test >/dev/null 2>&1 || gh release create apk-test --prerelease --title "APK de test" --notes "Dernier APK construit par la CI (signature de test)." --target "$GITHUB_SHA" || true
+          gh release upload apk-test UsiFlow-Setup-test.exe --clobber
