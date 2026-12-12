@@ -2379,4 +2379,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get glisserIci => 'Déposer ici pour affecter';
+
+  @override
+  String get prevenirClient => 'Prévenir le client (WhatsApp)';
+
+  @override
+  String get modeleWhatsApp => 'Message WhatsApp type';
+
+  @override
+  String get aucunTelephoneClient =>
+      'Aucun numéro enregistré pour ce client : tapez-le (ajoutez-le aussi dans Paramètres → Clients).';
+
+  @override
+  String get numeroInvalide => 'Numéro invalide';
+
+  @override
+  String get message => 'Message';
+
+  @override
+  String get whatsAppAide =>
+      'WhatsApp s\'ouvre avec le message prêt : vérifiez puis appuyez sur Envoyer.';
+
+  @override
+  String get ouvrirWhatsApp => 'Ouvrir WhatsApp';
+
+  @override
+  String get whatsAppIndisponible =>
+      'Impossible d\'ouvrir WhatsApp ni le navigateur sur cet appareil.';
+
+  @override
+  String get modeleWhatsAppDefaut =>
+      'Bonjour [client],\nVos pièces sont prêtes :\n[pieces]\nVous pouvez passer les récupérer.\n[atelier]';
+
+  @override
+  String get modeleWhatsAppAide =>
+      'Vide = message par défaut. Champs remplacés : [client], [pieces], [atelier].';
 }

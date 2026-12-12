@@ -2354,4 +2354,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get glisserIci => 'أفلت هنا للتعيين';
+
+  @override
+  String get prevenirClient => 'إعلام الزبون (WhatsApp)';
+
+  @override
+  String get modeleWhatsApp => 'نص رسالة WhatsApp';
+
+  @override
+  String get aucunTelephoneClient =>
+      'لا يوجد رقم مسجّل لهذا الزبون: اكتبه (وأضفه في الإعدادات ← الزبائن).';
+
+  @override
+  String get numeroInvalide => 'رقم غير صالح';
+
+  @override
+  String get message => 'الرسالة';
+
+  @override
+  String get whatsAppAide =>
+      'يُفتح WhatsApp والرسالة جاهزة: راجعها ثم اضغط إرسال.';
+
+  @override
+  String get ouvrirWhatsApp => 'فتح WhatsApp';
+
+  @override
+  String get whatsAppIndisponible =>
+      'تعذّر فتح WhatsApp أو المتصفح على هذا الجهاز.';
+
+  @override
+  String get modeleWhatsAppDefaut =>
+      'السلام عليكم [client]،\nقطعكم جاهزة:\n[pieces]\nيمكنكم المرور لاستلامها.\n[atelier]';
+
+  @override
+  String get modeleWhatsAppAide =>
+      'فارغ = الرسالة الافتراضية. الحقول المعوَّضة: [client]، [pieces]، [atelier].';
 }

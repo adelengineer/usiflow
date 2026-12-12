@@ -110,6 +110,20 @@ ORDER BY c.actif DESC, c.societe_normalisee''',
     });
   }
 
+  /// Numéros connus d'un client (société puis contacts) : (nom, téléphone).
+  Future<List<({String nom, String telephone})>> telephones(String clientId) async {
+    final c = await (db.select(db.clients)..where((x) => x.id.equals(clientId))).getSingleOrNull();
+    final contacts = await (db.select(db.clientContacts)
+          ..where((t) => t.clientId.equals(clientId) & t.supprime.equals(false) & t.actif.equals(true))
+          ..orderBy([(t) => OrderingTerm.asc(t.nom)]))
+        .get();
+    return [
+      if (c != null && (c.telephone ?? '').trim().isNotEmpty) (nom: c.societe, telephone: c.telephone!.trim()),
+      for (final k in contacts)
+        if ((k.telephone ?? '').trim().isNotEmpty) (nom: k.nom, telephone: k.telephone!.trim()),
+    ];
+  }
+
   Future<List<ClientDetail>> lister({String filtre = '', bool inclureArchives = false}) =>
       surveiller(filtre: filtre, inclureArchives: inclureArchives).first;
 

@@ -692,5 +692,15 @@
   "enMarche": "قيد التشغيل",
   "machineLibre": "متوقفة (فارغة)",
   "travailCommence": "بدأ العمل!",
-  "glisserIci": "أفلت هنا للتعيين"
+  "glisserIci": "أفلت هنا للتعيين",
+  "prevenirClient": "إعلام الزبون (WhatsApp)",
+  "modeleWhatsApp": "نص رسالة WhatsApp",
+  "aucunTelephoneClient": "لا يوجد رقم مسجّل لهذا الزبون: اكتبه (وأضفه في الإعدادات ← الزبائن).",
+  "numeroInvalide": "رقم غير صالح",
+  "message": "الرسالة",
+  "whatsAppAide": "يُفتح WhatsApp والرسالة جاهزة: راجعها ثم اضغط إرسال.",
+  "ouvrirWhatsApp": "فتح WhatsApp",
+  "whatsAppIndisponible": "تعذّر فتح WhatsApp أو المتصفح على هذا الجهاز.",
+  "modeleWhatsAppDefaut": "السلام عليكم [client]،\nقطعكم جاهزة:\n[pieces]\nيمكنكم المرور لاستلامها.\n[atelier]",
+  "modeleWhatsAppAide": "فارغ = الرسالة الافتراضية. الحقول المعوَّضة: [client]، [pieces]، [atelier]."
 }

@@ -4254,6 +4254,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Déposer ici pour affecter'**
   String get glisserIci;
+
+  /// No description provided for @prevenirClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir le client (WhatsApp)'**
+  String get prevenirClient;
+
+  /// No description provided for @modeleWhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message WhatsApp type'**
+  String get modeleWhatsApp;
+
+  /// No description provided for @aucunTelephoneClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun numéro enregistré pour ce client : tapez-le (ajoutez-le aussi dans Paramètres → Clients).'**
+  String get aucunTelephoneClient;
+
+  /// No description provided for @numeroInvalide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro invalide'**
+  String get numeroInvalide;
+
+  /// No description provided for @message.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message'**
+  String get message;
+
+  /// No description provided for @whatsAppAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp s\'ouvre avec le message prêt : vérifiez puis appuyez sur Envoyer.'**
+  String get whatsAppAide;
+
+  /// No description provided for @ouvrirWhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir WhatsApp'**
+  String get ouvrirWhatsApp;
+
+  /// No description provided for @whatsAppIndisponible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir WhatsApp ni le navigateur sur cet appareil.'**
+  String get whatsAppIndisponible;
+
+  /// No description provided for @modeleWhatsAppDefaut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour [client],\nVos pièces sont prêtes :\n[pieces]\nVous pouvez passer les récupérer.\n[atelier]'**
+  String get modeleWhatsAppDefaut;
+
+  /// No description provided for @modeleWhatsAppAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide = message par défaut. Champs remplacés : [client], [pieces], [atelier].'**
+  String get modeleWhatsAppAide;
 }
 
 class _AppLocalizationsDelegate

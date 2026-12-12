@@ -17,6 +17,7 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../production/alertes_delai.dart';
+import '../production/whatsapp_dialog.dart';
 
 // ======================================================================= Entreprise
 /// Coordonnées de l'atelier (en-tête des BL et factures). Tout est facultatif.
@@ -33,6 +34,7 @@ class EntrepriseTab extends ConsumerStatefulWidget {
 class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
   final _c = {for (final k in EntrepriseTab.cles) k: TextEditingController()};
   final _joursAlerte = TextEditingController();
+  final _modeleWhatsApp = TextEditingController();
   bool _charge = false;
 
   @override
@@ -49,6 +51,8 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
     }
     final j = await repo.lire<Object>(cleAlerteDelaiJours);
     _joursAlerte.text = '${j is num ? j.toInt() : AppConfig.alerteDelaiJours}';
+    final w = await repo.lire<Object>(cleModeleWhatsApp);
+    _modeleWhatsApp.text = w is String ? w : '';
     if (mounted) setState(() => _charge = true);
   }
 
@@ -58,6 +62,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
       c.dispose();
     }
     _joursAlerte.dispose();
+    _modeleWhatsApp.dispose();
     super.dispose();
   }
 
@@ -105,6 +110,23 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
             const SizedBox(height: 12),
             champ('rib'),
             const SizedBox(height: 18),
+            Text(l.prevenirClient, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('entreprise-modele-whatsapp'),
+              controller: _modeleWhatsApp,
+              enabled: modifiable,
+              minLines: 4,
+              maxLines: 8,
+              decoration: InputDecoration(
+                labelText: l.modeleWhatsApp,
+                hintText: l.modeleWhatsAppDefaut,
+                helperText: l.modeleWhatsAppAide,
+                helperMaxLines: 2,
+                alignLabelWithHint: true,
+              ),
+            ),
+            const SizedBox(height: 18),
             Text(l.alertesDelaiTitre, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
             const SizedBox(height: 8),
             SizedBox(
@@ -131,6 +153,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                         for (final k in EntrepriseTab.cles) {
                           await repo.ecrire(k, _c[k]!.text.trim(), appareilId: app);
                         }
+                        await repo.ecrire(cleModeleWhatsApp, _modeleWhatsApp.text.trim(), appareilId: app);
                         await repo.ecrire(cleAlerteDelaiJours, (int.tryParse(_joursAlerte.text) ?? AppConfig.alerteDelaiJours).clamp(0, 60),
                             appareilId: app);
                         if (context.mounted) afficherMessage(context, l.enregistre);

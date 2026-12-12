@@ -1200,5 +1200,15 @@
   "enMarche": "En marche",
   "machineLibre": "Libre",
   "travailCommence": "C'est parti !",
-  "glisserIci": "Déposer ici pour affecter"
+  "glisserIci": "Déposer ici pour affecter",
+  "prevenirClient": "Prévenir le client (WhatsApp)",
+  "modeleWhatsApp": "Message WhatsApp type",
+  "aucunTelephoneClient": "Aucun numéro enregistré pour ce client : tapez-le (ajoutez-le aussi dans Paramètres → Clients).",
+  "numeroInvalide": "Numéro invalide",
+  "message": "Message",
+  "whatsAppAide": "WhatsApp s'ouvre avec le message prêt : vérifiez puis appuyez sur Envoyer.",
+  "ouvrirWhatsApp": "Ouvrir WhatsApp",
+  "whatsAppIndisponible": "Impossible d'ouvrir WhatsApp ni le navigateur sur cet appareil.",
+  "modeleWhatsAppDefaut": "Bonjour [client],\nVos pièces sont prêtes :\n[pieces]\nVous pouvez passer les récupérer.\n[atelier]",
+  "modeleWhatsAppAide": "Vide = message par défaut. Champs remplacés : [client], [pieces], [atelier]."
 }

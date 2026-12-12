@@ -13,6 +13,7 @@ import '../impression/impression.dart';
 import 'commandes_page.dart';
 import 'commun_production.dart';
 import 'etapes_pages.dart';
+import 'whatsapp_dialog.dart';
 
 final aLivrerProvider = StreamProvider<List<PieceALivrer>>((ref) => ref.watch(livraisonsRepoProvider).surveillerALivrer());
 final bonsProvider = StreamProvider<List<BonLivraison>>((ref) => ref.watch(livraisonsRepoProvider).surveillerBons());
@@ -116,7 +117,14 @@ class _BlClientState extends ConsumerState<_BlClient> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(widget.pieces.first.societe, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+          Row(children: [
+            Expanded(
+              child: Text(widget.pieces.first.societe,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+            ),
+            // Pièces prêtes : un clic pour prévenir le client sur WhatsApp.
+            BoutonWhatsApp(clientId: widget.clientId, societe: widget.pieces.first.societe, pieces: widget.pieces),
+          ]),
           const SizedBox(height: 8),
           for (final p in widget.pieces)
             Padding(

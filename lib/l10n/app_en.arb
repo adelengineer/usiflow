@@ -692,5 +692,15 @@
   "enMarche": "Running",
   "machineLibre": "Idle",
   "travailCommence": "Started!",
-  "glisserIci": "Drop here to assign"
+  "glisserIci": "Drop here to assign",
+  "prevenirClient": "Notify client (WhatsApp)",
+  "modeleWhatsApp": "WhatsApp message template",
+  "aucunTelephoneClient": "No number saved for this client: type it (also add it in Settings → Clients).",
+  "numeroInvalide": "Invalid number",
+  "message": "Message",
+  "whatsAppAide": "WhatsApp opens with the message ready: check it, then press Send.",
+  "ouvrirWhatsApp": "Open WhatsApp",
+  "whatsAppIndisponible": "Could not open WhatsApp or the browser on this device.",
+  "modeleWhatsAppDefaut": "Hello [client],\nYour parts are ready:\n[pieces]\nYou can come and collect them.\n[atelier]",
+  "modeleWhatsAppAide": "Empty = default message. Replaced fields: [client], [pieces], [atelier]."
 }
