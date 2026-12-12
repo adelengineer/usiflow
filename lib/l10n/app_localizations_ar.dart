@@ -2342,4 +2342,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get joursAlerteDelaiAide => '0 = فقط عند تجاوز الأجل';
+
+  @override
+  String get enMarche => 'قيد التشغيل';
+
+  @override
+  String get machineLibre => 'متوقفة (فارغة)';
+
+  @override
+  String get travailCommence => 'بدأ العمل!';
+
+  @override
+  String get glisserIci => 'أفلت هنا للتعيين';
 }

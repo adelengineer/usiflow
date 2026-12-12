@@ -688,5 +688,9 @@
   "bientotTitre": "Due within {n} day(s)",
   "nouvellePieceEnRetard": "Late part: {piece}",
   "joursAlerteDelai": "Warn before due date (days)",
-  "joursAlerteDelaiAide": "0 = only when the due date is passed"
+  "joursAlerteDelaiAide": "0 = only when the due date is passed",
+  "enMarche": "Running",
+  "machineLibre": "Idle",
+  "travailCommence": "Started!",
+  "glisserIci": "Drop here to assign"
 }

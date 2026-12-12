@@ -33,7 +33,46 @@ abstract final class AppColors {
   static const Color neutreFond = Color(0xFFEEF1F4);
   static const Color neutreTexte = Color(0xFF4A5866);
   static const Color enLigne = Color(0xFF4ADE80); // point « serveur actif » sur fond bleu nuit
+
+  // Palette validée par Adel (2026-12-12) : une couleur par ÉTAPE…
+  static const Color etapeCommande = Color(0xFF1F5F8B);
+  static const Color etapePreparation = Color(0xFF7E3AF2);
+  static const Color etapeAchats = Color(0xFFC2410C);
+  static const Color etapeFabrication = Color(0xFF0F766E);
+  static const Color etapeControle = Color(0xFFBE185D);
+  static const Color etapeTarification = Color(0xFF854D0E);
+  static const Color etapeLivraison = Color(0xFF4338CA);
+  static const Color etapePaiement = Color(0xFF15803D);
+  static const Color etapeArchive = Color(0xFF64748B);
+
+  // … et une couleur par STATUT (texte sur fond clair).
+  static const Color statutEnCours = Color(0xFF15803D);
+  static const Color statutEnCoursFond = Color(0xFFDCFCE7);
+  static const Color statutPause = Color(0xFFB45309);
+  static const Color statutPauseFond = Color(0xFFFEF3C7);
+  static const Color statutPasCommence = Color(0xFF475467);
+  static const Color statutPasCommenceFond = Color(0xFFE4E7EC);
+  static const Color statutRetard = Color(0xFFB91C1C);
+  static const Color statutRetardFond = Color(0xFFFEE2E2);
+  static const Color statutRejete = Color(0xFF7F1D1D);
+  static const Color statutRejeteFond = Color(0xFFFECACA);
+  static const Color statutTermine = Color(0xFF0F2A44);
+  static const Color statutTermineFond = Color(0xFFDBEAFE);
 }
+
+/// Couleur d'une étape d'après son code (`commande`, `ingenieur`…) ; étape inconnue = bleu acier.
+Color couleurEtape(String code) => switch (code) {
+  'commande' => AppColors.etapeCommande,
+  'ingenieur' => AppColors.etapePreparation,
+  'achats' => AppColors.etapeAchats,
+  'fabrication' => AppColors.etapeFabrication,
+  'controle' => AppColors.etapeControle,
+  'tarification' => AppColors.etapeTarification,
+  'livraison' => AppColors.etapeLivraison,
+  'paiement' => AppColors.etapePaiement,
+  'archive' => AppColors.etapeArchive,
+  _ => AppColors.bleuAcier,
+};
 
 abstract final class AppFonts {
   static const String latin = 'IBMPlexSans';
@@ -60,10 +99,7 @@ abstract final class AppSizes {
 ThemeData buildAppTheme(Locale locale) {
   final font = AppFonts.principale(locale);
   final fallback = AppFonts.repli(locale);
-  final scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.bleuAcier,
-    brightness: Brightness.light,
-  ).copyWith(
+  final scheme = ColorScheme.fromSeed(seedColor: AppColors.bleuAcier, brightness: Brightness.light).copyWith(
     primary: AppColors.bleuAcier,
     onPrimary: Colors.white,
     secondary: AppColors.ambre,
@@ -89,18 +125,13 @@ ThemeData buildAppTheme(Locale locale) {
   const btnText = TextStyle(fontWeight: FontWeight.w700, fontSize: 14);
 
   OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppSizes.rayon),
-        borderSide: BorderSide(color: c, width: w),
-      );
+    borderRadius: BorderRadius.circular(AppSizes.rayon),
+    borderSide: BorderSide(color: c, width: w),
+  );
 
   return base.copyWith(
     textTheme: base.textTheme.apply(bodyColor: AppColors.texte, displayColor: AppColors.bleuNuit),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.bleuNuit,
-      foregroundColor: Colors.white,
-      elevation: 0,
-      centerTitle: false,
-    ),
+    appBarTheme: const AppBarTheme(backgroundColor: AppColors.bleuNuit, foregroundColor: Colors.white, elevation: 0, centerTitle: false),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.bleuAcier,
@@ -122,12 +153,7 @@ ThemeData buildAppTheme(Locale locale) {
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: AppColors.bleuAcier,
-        minimumSize: minSize,
-        shape: shape,
-        textStyle: btnText,
-      ),
+      style: TextButton.styleFrom(foregroundColor: AppColors.bleuAcier, minimumSize: minSize, shape: shape, textStyle: btnText),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

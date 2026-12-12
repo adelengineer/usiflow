@@ -2356,4 +2356,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joursAlerteDelaiAide => '0 = only when the due date is passed';
+
+  @override
+  String get enMarche => 'Running';
+
+  @override
+  String get machineLibre => 'Idle';
+
+  @override
+  String get travailCommence => 'Started!';
+
+  @override
+  String get glisserIci => 'Drop here to assign';
 }

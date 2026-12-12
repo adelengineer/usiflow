@@ -688,5 +688,9 @@
   "bientotTitre": "الأجل بعد أقل من {n} يوم",
   "nouvellePieceEnRetard": "قطعة متأخرة: {piece}",
   "joursAlerteDelai": "التنبيه قبل الأجل (أيام)",
-  "joursAlerteDelaiAide": "0 = فقط عند تجاوز الأجل"
+  "joursAlerteDelaiAide": "0 = فقط عند تجاوز الأجل",
+  "enMarche": "قيد التشغيل",
+  "machineLibre": "متوقفة (فارغة)",
+  "travailCommence": "بدأ العمل!",
+  "glisserIci": "أفلت هنا للتعيين"
 }

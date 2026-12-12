@@ -27,6 +27,19 @@ enum Section {
 
   String get route => '/app/$chemin';
 
+  /// Étape représentée par l'écran (pour sa couleur), null pour les écrans transverses.
+  String? get etape => switch (this) {
+    commandes => 'commande',
+    preparation => 'ingenieur',
+    achats => 'achats',
+    affectation || saisie || journee => 'fabrication',
+    controle => 'controle',
+    tarification => 'tarification',
+    livraison => 'livraison',
+    archive => 'archive',
+    _ => null,
+  };
+
   static Section? depuisChemin(String c) {
     for (final s in values) {
       if (s.chemin == c) return s;
@@ -36,55 +49,55 @@ enum Section {
 
   /// Qui voit quel écran (dérivé des permissions du rôle).
   bool autorisee(Permissions p) => switch (this) {
-        todo => p.a(Droit.affecter) || p.estAdmin,
-        suivi => EtapeCode.values.any(p.voit),
-        commandes => p.voit(EtapeCode.commande),
-        preparation => p.voit(EtapeCode.ingenieur),
-        affectation => p.a(Droit.affecter),
-        saisie => p.a(Droit.affecter),
-        journee => p.a(Droit.affecter),
-        achats => p.voit(EtapeCode.achats),
-        controle => p.voit(EtapeCode.controle),
-        tarification => p.voit(EtapeCode.tarification) && p.a(Droit.voirPrix),
-        livraison => p.voit(EtapeCode.livraison) || p.voit(EtapeCode.paiement),
-        archive => p.voit(EtapeCode.archive),
-        notifications => p.a(Droit.affecter),
-        parametres => p.a(Droit.parametres),
-      };
+    todo => p.a(Droit.affecter) || p.estAdmin,
+    suivi => EtapeCode.values.any(p.voit),
+    commandes => p.voit(EtapeCode.commande),
+    preparation => p.voit(EtapeCode.ingenieur),
+    affectation => p.a(Droit.affecter),
+    saisie => p.a(Droit.affecter),
+    journee => p.a(Droit.affecter),
+    achats => p.voit(EtapeCode.achats),
+    controle => p.voit(EtapeCode.controle),
+    tarification => p.voit(EtapeCode.tarification) && p.a(Droit.voirPrix),
+    livraison => p.voit(EtapeCode.livraison) || p.voit(EtapeCode.paiement),
+    archive => p.voit(EtapeCode.archive),
+    notifications => p.a(Droit.affecter),
+    parametres => p.a(Droit.parametres),
+  };
 
   String titre(AppLocalizations l) => switch (this) {
-        todo => l.navTodo,
-        suivi => l.navSuivi,
-        commandes => l.navCommandes,
-        preparation => l.navPreparation,
-        affectation => l.navAffectation,
-        saisie => l.navSaisie,
-        journee => l.navJournee,
-        achats => l.navAchats,
-        controle => l.navControle,
-        tarification => l.navTarification,
-        livraison => l.navLivraison,
-        archive => l.navArchive,
-        notifications => l.navNotifications,
-        parametres => l.navParametres,
-      };
+    todo => l.navTodo,
+    suivi => l.navSuivi,
+    commandes => l.navCommandes,
+    preparation => l.navPreparation,
+    affectation => l.navAffectation,
+    saisie => l.navSaisie,
+    journee => l.navJournee,
+    achats => l.navAchats,
+    controle => l.navControle,
+    tarification => l.navTarification,
+    livraison => l.navLivraison,
+    archive => l.navArchive,
+    notifications => l.navNotifications,
+    parametres => l.navParametres,
+  };
 
   String sousTitre(AppLocalizations l) => switch (this) {
-        todo => l.sousTitreTodo,
-        suivi => l.sousTitreSuivi,
-        commandes => l.sousTitreCommandes,
-        preparation => l.sousTitrePreparation,
-        affectation => l.sousTitreAffectation,
-        saisie => l.sousTitreSaisie,
-        journee => l.sousTitreJournee,
-        achats => l.sousTitreAchats,
-        controle => l.sousTitreControle,
-        tarification => l.sousTitreTarification,
-        livraison => l.sousTitreLivraison,
-        archive => l.sousTitreArchive,
-        notifications => l.sousTitreNotifications,
-        parametres => l.sousTitreParametres,
-      };
+    todo => l.sousTitreTodo,
+    suivi => l.sousTitreSuivi,
+    commandes => l.sousTitreCommandes,
+    preparation => l.sousTitrePreparation,
+    affectation => l.sousTitreAffectation,
+    saisie => l.sousTitreSaisie,
+    journee => l.sousTitreJournee,
+    achats => l.sousTitreAchats,
+    controle => l.sousTitreControle,
+    tarification => l.sousTitreTarification,
+    livraison => l.sousTitreLivraison,
+    archive => l.sousTitreArchive,
+    notifications => l.sousTitreNotifications,
+    parametres => l.sousTitreParametres,
+  };
 
   /// Premier écran après connexion = « que dois-je faire maintenant » pour CE rôle (§ 5).
   static Section accueil(Permissions p) {

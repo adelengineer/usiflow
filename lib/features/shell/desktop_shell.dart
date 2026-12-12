@@ -17,13 +17,18 @@ import 'sections.dart';
 
 /// Badges de la barre latérale (compteurs à traiter).
 final _badgesProvider = StreamProvider<Map<Section, int>>((ref) {
-  return ref.watch(tableauDeBordRepoProvider).surveillerCompteurs().map((c) => {
-        Section.todo: c.aAffecter + c.rejetees + c.enRetard + c.tempsAVerifier + c.matiereNonAchetee + c.fichesNonRendues,
-        Section.affectation: c.aAffecter,
-        Section.achats: c.matiereNonAchetee,
-        Section.saisie: c.fichesNonRendues,
-        Section.notifications: c.rejetees,
-      });
+  return ref
+      .watch(tableauDeBordRepoProvider)
+      .surveillerCompteurs()
+      .map(
+        (c) => {
+          Section.todo: c.aAffecter + c.rejetees + c.enRetard + c.tempsAVerifier + c.matiereNonAchetee + c.fichesNonRendues,
+          Section.affectation: c.aAffecter,
+          Section.achats: c.matiereNonAchetee,
+          Section.saisie: c.fichesNonRendues,
+          Section.notifications: c.rejetees,
+        },
+      );
 });
 
 class _FocusRecherche extends Intent {
@@ -69,46 +74,51 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
       child: Actions(
         actions: {
           _FocusRecherche: CallbackAction<_FocusRecherche>(onInvoke: (_) => _focusRecherche.requestFocus()),
-          _NouvelleCommande: CallbackAction<_NouvelleCommande>(onInvoke: (_) {
-            if (Section.commandes.autorisee(session.permissions)) context.go(Section.commandes.route);
-            return null;
-          }),
+          _NouvelleCommande: CallbackAction<_NouvelleCommande>(
+            onInvoke: (_) {
+              if (Section.commandes.autorisee(session.permissions)) context.go(Section.commandes.route);
+              return null;
+            },
+          ),
         },
         child: Focus(
           autofocus: true,
           child: Scaffold(
             drawer: compact ? Drawer(width: AppSizes.largeurBarreLaterale, child: barre) : null,
-            body: Row(children: [
-              if (!compact) SizedBox(width: AppSizes.largeurBarreLaterale, child: barre),
-              Expanded(
-                child: Column(children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                    child: Row(children: [
-                      if (compact)
-                        Builder(
-                          builder: (c) => IconButton(onPressed: () => Scaffold.of(c).openDrawer(), icon: const Icon(Icons.menu)),
+            body: Row(
+              children: [
+                if (!compact) SizedBox(width: AppSizes.largeurBarreLaterale, child: barre),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                        child: Row(
+                          children: [
+                            if (compact)
+                              Builder(
+                                builder: (c) => IconButton(onPressed: () => Scaffold.of(c).openDrawer(), icon: const Icon(Icons.menu)),
+                              ),
+                            Expanded(child: _ChampRecherche(focusNode: _focusRecherche)),
+                            const SizedBox(width: 10),
+                            const BoutonAlertesDelai(),
+                            if (Section.commandes.autorisee(session.permissions)) ...[
+                              FilledButton(onPressed: () => context.go(Section.commandes.route), child: Text(l.nouvelleCommande)),
+                              const SizedBox(width: 10),
+                            ],
+                            SelecteurLangue(
+                              actuelle: session.utilisateur.langue,
+                              onChoisir: (c) => ref.read(sessionProvider.notifier).changerLangue(c),
+                            ),
+                          ],
                         ),
-                      Expanded(child: _ChampRecherche(focusNode: _focusRecherche)),
-                      const SizedBox(width: 10),
-                      const BoutonAlertesDelai(),
-                      if (Section.commandes.autorisee(session.permissions)) ...[
-                        FilledButton(
-                          onPressed: () => context.go(Section.commandes.route),
-                          child: Text(l.nouvelleCommande),
-                        ),
-                        const SizedBox(width: 10),
-                      ],
-                      SelecteurLangue(
-                        actuelle: session.utilisateur.langue,
-                        onChoisir: (c) => ref.read(sessionProvider.notifier).changerLangue(c),
                       ),
-                    ]),
+                      Expanded(child: widget.child),
+                    ],
                   ),
-                  Expanded(child: widget.child),
-                ]),
-              ),
-            ]),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -129,47 +139,53 @@ class _BarreLaterale extends ConsumerWidget {
     return Container(
       color: AppColors.bleuNuit,
       padding: const EdgeInsets.fromLTRB(12, 18, 12, 14),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(8, 2, 8, 16),
-          child: Row(children: [
-            Tooltip(
-              message: l.badgeMetier,
-              child: LogoUsiFlow(taille: 32, badge: iconeMetier(session.permissions)),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text(AppConfig.nomProduit, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
-                Text(
-                  session.utilisateur.nom,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.navTexte, fontSize: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 2, 8, 16),
+            child: Row(
+              children: [
+                Tooltip(
+                  message: l.badgeMetier,
+                  child: LogoUsiFlow(taille: 32, badge: iconeMetier(session.permissions)),
                 ),
-              ]),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        AppConfig.nomProduit,
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
+                      ),
+                      Text(
+                        session.utilisateur.nom,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AppColors.navTexte, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ]),
-        ),
-        Expanded(
-          child: ListView(children: [
-            for (final s in sections)
-              _ElementNav(
-                section: s,
-                actif: chemin == s.route,
-                badge: badges[s] ?? 0,
-              ),
-          ]),
-        ),
-        const _EtatReseau(),
-        const SizedBox(height: 6),
-        TextButton.icon(
-          key: const Key('deconnexion'),
-          style: TextButton.styleFrom(foregroundColor: AppColors.navTexte, alignment: AlignmentDirectional.centerStart),
-          onPressed: () => ref.read(sessionProvider.notifier).fermer(),
-          icon: const Icon(Icons.logout, size: 18),
-          label: Text(l.deconnexion),
-        ),
-      ]),
+          ),
+          Expanded(
+            child: ListView(
+              children: [for (final s in sections) _ElementNav(section: s, actif: chemin == s.route, badge: badges[s] ?? 0)],
+            ),
+          ),
+          const _EtatReseau(),
+          const SizedBox(height: 6),
+          TextButton.icon(
+            key: const Key('deconnexion'),
+            style: TextButton.styleFrom(foregroundColor: AppColors.navTexte, alignment: AlignmentDirectional.centerStart),
+            onPressed: () => ref.read(sessionProvider.notifier).fermer(),
+            icon: const Icon(Icons.logout, size: 18),
+            label: Text(l.deconnexion),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -182,38 +198,48 @@ class _ElementNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 3),
-        child: Material(
-          color: actif ? AppColors.navActif : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppSizes.rayon),
-          child: InkWell(
-            key: Key('nav-${section.chemin}'),
-            borderRadius: BorderRadius.circular(AppSizes.rayon),
-            onTap: () {
-              Scaffold.maybeOf(context)?.closeDrawer();
-              context.go(section.route);
-            },
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 42),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(children: [
-                Icon(section.icone, size: 19, color: actif ? Colors.white : AppColors.navTexte),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    section.titre(context.l10n),
-                    style: TextStyle(
-                      color: actif ? Colors.white : AppColors.navTexte,
-                      fontWeight: actif ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
+    padding: const EdgeInsets.only(bottom: 3),
+    child: Material(
+      color: actif ? AppColors.navActif : Colors.transparent,
+      borderRadius: BorderRadius.circular(AppSizes.rayon),
+      child: InkWell(
+        key: Key('nav-${section.chemin}'),
+        borderRadius: BorderRadius.circular(AppSizes.rayon),
+        onTap: () {
+          Scaffold.maybeOf(context)?.closeDrawer();
+          context.go(section.route);
+        },
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 42),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              // Repère de couleur de l'étape (palette validée) : on retrouve la même couleur partout.
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 3,
+                height: actif ? 22 : 14,
+                margin: const EdgeInsetsDirectional.only(end: 9),
+                decoration: BoxDecoration(
+                  color: section.etape == null ? Colors.transparent : couleurEtape(section.etape!).withValues(alpha: actif ? 1 : 0.8),
+                  borderRadius: BorderRadius.circular(2),
                 ),
-                if (badge > 0) Pastille(badge, couleur: section == Section.notifications ? AppColors.rejete : AppColors.badge),
-              ]),
-            ),
+              ),
+              Icon(section.icone, size: 19, color: actif ? Colors.white : AppColors.navTexte),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  section.titre(context.l10n),
+                  style: TextStyle(color: actif ? Colors.white : AppColors.navTexte, fontWeight: actif ? FontWeight.w700 : FontWeight.w500),
+                ),
+              ),
+              if (badge > 0) Pastille(badge, couleur: section == Section.notifications ? AppColors.rejete : AppColors.badge),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Pied de barre latérale : état du Serveur ou de la connexion, sauvegarde.
@@ -226,29 +252,40 @@ class _EtatReseau extends ConsumerWidget {
     final mode = ref.watch(configAppareilProvider).mode;
     final (Color point, String texte) = switch (mode) {
       ModeAppareil.serveur => switch (ref.watch(serveurLocalProvider).value) {
-          StatutServeur.demarre => (
-              AppColors.enLigne,
-              l.serveurActif(ref.watch(appareilsAppairesProvider).value?.where((a) => a.actif && a.type != 'serveur').length ?? 0)
-            ),
-          StatutServeur.erreur => (AppColors.rouge, l.serveurInjoignable),
-          _ => (AppColors.navTexte, l.chargement),
-        },
+        StatutServeur.demarre => (
+          AppColors.enLigne,
+          l.serveurActif(ref.watch(appareilsAppairesProvider).value?.where((a) => a.actif && a.type != 'serveur').length ?? 0),
+        ),
+        StatutServeur.erreur => (AppColors.rouge, l.serveurInjoignable),
+        _ => (AppColors.navTexte, l.chargement),
+      },
       _ => switch (ref.watch(etatSynchroProvider).value?.connexion) {
-          EtatConnexion.connecte => (AppColors.enLigne, l.posteConnecte),
-          _ => (AppColors.ambre, l.horsLigne),
-        },
+        EtatConnexion.connecte => (AppColors.enLigne, l.posteConnecte),
+        _ => (AppColors.ambre, l.horsLigne),
+      },
     };
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(width: 8, height: 8, decoration: BoxDecoration(color: point, shape: BoxShape.circle)),
-          const SizedBox(width: 6),
-          Expanded(child: Text(texte, style: const TextStyle(color: AppColors.navTexte, fontSize: 12))),
-        ]),
-        const SizedBox(height: 6),
-        Text(l.sauvegardeNonConfiguree, style: const TextStyle(color: AppColors.navTexte, fontSize: 12)),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: point, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(texte, style: const TextStyle(color: AppColors.navTexte, fontSize: 12)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(l.sauvegardeNonConfiguree, style: const TextStyle(color: AppColors.navTexte, fontSize: 12)),
+        ],
+      ),
     );
   }
 }
@@ -296,8 +333,15 @@ class _ChampRechercheState extends ConsumerState<_ChampRecherche> {
                 padding: const EdgeInsets.all(10),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(border: Border.all(color: AppColors.bordure), borderRadius: BorderRadius.circular(4)),
-                  child: const Text('Ctrl+K', textDirection: TextDirection.ltr, style: TextStyle(fontSize: 11, color: AppColors.texteSecondaire)),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.bordure),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: const Text(
+                    'Ctrl+K',
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(fontSize: 11, color: AppColors.texteSecondaire),
+                  ),
                 ),
               ),
             ),
@@ -309,23 +353,34 @@ class _ChampRechercheState extends ConsumerState<_ChampRecherche> {
               borderRadius: BorderRadius.circular(10),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560, maxHeight: 420),
-                child: ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: [
-                  for (final r in options)
-                    ListTile(
-                      onTap: () => onSelected(r),
-                      title: Text.rich(TextSpan(children: [
-                        if (r.numero != null)
-                          TextSpan(text: '${r.numero} · ', style: const TextStyle(fontWeight: FontWeight.w700)),
-                        TextSpan(text: r.designation),
-                      ])),
-                      subtitle: r.societe == null ? null : Text(r.societe!),
-                      trailing: Etiquette(EtapeCode.depuisCode(r.etape) == null ? r.etape : l.etape(EtapeCode.depuisCode(r.etape)!)),
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  children: [
+                    for (final r in options)
+                      ListTile(
+                        onTap: () => onSelected(r),
+                        title: Text.rich(
+                          TextSpan(
+                            children: [
+                              if (r.numero != null)
+                                TextSpan(
+                                  text: '${r.numero} · ',
+                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                              TextSpan(text: r.designation),
+                            ],
+                          ),
+                        ),
+                        subtitle: r.societe == null ? null : Text(r.societe!),
+                        trailing: Etiquette(EtapeCode.depuisCode(r.etape) == null ? r.etape : l.etape(EtapeCode.depuisCode(r.etape)!)),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Text(l.rechercheAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
                     ),
-                  Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Text(l.rechercheAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-                  ),
-                ]),
+                  ],
+                ),
               ),
             ),
           ),

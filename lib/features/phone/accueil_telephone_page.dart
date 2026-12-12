@@ -29,47 +29,61 @@ class AccueilTelephonePage extends ConsumerWidget {
     if (session == null) return const SizedBox.shrink();
     return Scaffold(
       body: SafeArea(
-        child: Column(children: [
-          const BandeauReseau(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
-            child: Row(children: [
-              CircleAvatar(
-                backgroundColor: AppColors.bleuAcier,
-                child: Text(initiales(session.utilisateur.nom), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(session.utilisateur.nom,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit), overflow: TextOverflow.ellipsis),
-              ),
-              SelecteurLangue(actuelle: session.utilisateur.langue, onChoisir: (c) => ref.read(sessionProvider.notifier).changerLangue(c)),
-            ]),
-          ),
-          const _CarteJournee(),
-          const Expanded(child: _MonTravail()),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: FilledButton.icon(
-                key: const Key('changer-utilisateur'),
-                style: FilledButton.styleFrom(backgroundColor: AppColors.bleuNuit),
-                onPressed: () => ref.read(sessionProvider.notifier).fermer(),
-                icon: const Icon(Icons.switch_account_outlined),
-                label: Text(l.changerUtilisateur, style: const TextStyle(fontSize: 18)),
+        child: Column(
+          children: [
+            const BandeauReseau(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: AppColors.bleuAcier,
+                    child: Text(
+                      initiales(session.utilisateur.nom),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      session.utilisateur.nom,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  SelecteurLangue(
+                    actuelle: session.utilisateur.langue,
+                    onChoisir: (c) => ref.read(sessionProvider.notifier).changerLangue(c),
+                  ),
+                ],
               ),
             ),
-          ),
-        ]),
+            const _CarteJournee(),
+            const Expanded(child: _MonTravail()),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: FilledButton.icon(
+                  key: const Key('changer-utilisateur'),
+                  style: FilledButton.styleFrom(backgroundColor: AppColors.bleuNuit),
+                  onPressed: () => ref.read(sessionProvider.notifier).fermer(),
+                  icon: const Icon(Icons.switch_account_outlined),
+                  label: Text(l.changerUtilisateur, style: const TextStyle(fontSize: 18)),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-final maJourneeProvider =
-    StreamProvider.family<Presence?, String>((ref, ouvrierId) => ref.watch(journeeRepoProvider).surveillerJourneeOuverte(ouvrierId));
+final maJourneeProvider = StreamProvider.family<Presence?, String>(
+  (ref, ouvrierId) => ref.watch(journeeRepoProvider).surveillerJourneeOuverte(ouvrierId),
+);
 
 /// « Début de journée » / « Fin de journée » (présence visible par le responsable).
 class _CarteJournee extends ConsumerStatefulWidget {
@@ -116,7 +130,10 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
                 height: 64,
                 child: FilledButton.icon(
                   key: const Key('debut-journee'),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.vert, textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.vert,
+                    textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  ),
                   onPressed: () async {
                     HapticFeedback.mediumImpact();
                     await executer(context, () => repo.commencerJournee(id, acteur: acteur), succes: l.bonneJournee);
@@ -129,37 +146,43 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
                 key: const ValueKey('en-journee'),
                 padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
                 decoration: BoxDecoration(color: AppColors.succesFond, borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
-                child: Row(children: [
-                  const Icon(Icons.badge_outlined, color: AppColors.vert),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      '${l.presentDepuis(h.format(p.debut.toLocal()))} · ${_duree(DateTime.now().toUtc().difference(p.debut))}',
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.vert),
+                child: Row(
+                  children: [
+                    const Icon(Icons.badge_outlined, color: AppColors.vert),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '${l.presentDepuis(h.format(p.debut.toLocal()))} · ${_duree(DateTime.now().toUtc().difference(p.debut))}',
+                        style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.vert),
+                      ),
                     ),
-                  ),
-                  OutlinedButton.icon(
-                    key: const Key('fin-journee'),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                    onPressed: () async {
-                      final ok = await showDialog<bool>(
-                        context: context,
-                        builder: (c) => AlertDialog(
-                          title: Text(l.finJourneeQuestion),
-                          actions: [
-                            TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
-                            FilledButton(key: const Key('fin-journee-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.finJournee)),
-                          ],
-                        ),
-                      );
-                      if (ok != true || !context.mounted) return;
-                      HapticFeedback.mediumImpact();
-                      await executer(context, () => repo.terminerJournee(id, acteur: acteur), succes: l.aDemain);
-                    },
-                    icon: const Icon(Icons.nightlight_outlined),
-                    label: Text(l.finJournee),
-                  ),
-                ]),
+                    OutlinedButton.icon(
+                      key: const Key('fin-journee'),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                      onPressed: () async {
+                        final ok = await showDialog<bool>(
+                          context: context,
+                          builder: (c) => AlertDialog(
+                            title: Text(l.finJourneeQuestion),
+                            actions: [
+                              TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
+                              FilledButton(
+                                key: const Key('fin-journee-ok'),
+                                onPressed: () => Navigator.of(c).pop(true),
+                                child: Text(l.finJournee),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (ok != true || !context.mounted) return;
+                        HapticFeedback.mediumImpact();
+                        await executer(context, () => repo.terminerJournee(id, acteur: acteur), succes: l.aDemain);
+                      },
+                      icon: const Icon(Icons.nightlight_outlined),
+                      label: Text(l.finJournee),
+                    ),
+                  ],
+                ),
               ),
       ),
     );
@@ -169,7 +192,8 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
 }
 
 final mesTravauxProvider = StreamProvider.family<List<TravailEnFile>, String>(
-    (ref, ouvrierId) => ref.watch(atelierRepoProvider).surveillerTravauxOuvrier(ouvrierId));
+  (ref, ouvrierId) => ref.watch(atelierRepoProvider).surveillerTravauxOuvrier(ouvrierId),
+);
 
 class _MonTravail extends ConsumerWidget {
   const _MonTravail();
@@ -181,62 +205,87 @@ class _MonTravail extends ConsumerWidget {
     final travaux = ref.watch(mesTravauxProvider(id)).value ?? const <TravailEnFile>[];
     final maintenant = ref.watch(horlogeProvider).maintenant();
     final enRetard = travaux.where((t) => t.delai.isBefore(maintenant)).length;
-    final bientot =
-        travaux.where((t) => !t.delai.isBefore(maintenant) && t.delai.isBefore(maintenant.add(const Duration(days: AppConfig.alerteDelaiJours)))).length;
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      if (enRetard + bientot > 0)
-        Container(
-          key: const Key('alerte-retard-telephone'),
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: enRetard > 0 ? AppColors.erreurFond : AppColors.alerteFond,
-            borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
+    final bientot = travaux
+        .where((t) => !t.delai.isBefore(maintenant) && t.delai.isBefore(maintenant.add(const Duration(days: AppConfig.alerteDelaiJours))))
+        .length;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (enRetard + bientot > 0)
+          Container(
+            key: const Key('alerte-retard-telephone'),
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: enRetard > 0 ? AppColors.erreurFond : AppColors.alerteFond,
+              borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: enRetard > 0 ? AppColors.rouge : AppColors.orange, size: 28),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    [if (enRetard > 0) l.enRetardCompte(enRetard), if (bientot > 0) l.bientotCompte(bientot)].join(' · '),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: enRetard > 0 ? AppColors.rouge : AppColors.alerteTexte,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-          child: Row(children: [
-            Icon(Icons.warning_amber_rounded, color: enRetard > 0 ? AppColors.rouge : AppColors.orange, size: 28),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                [if (enRetard > 0) l.enRetardCompte(enRetard), if (bientot > 0) l.bientotCompte(bientot)].join(' · '),
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: enRetard > 0 ? AppColors.rouge : AppColors.alerteTexte),
+        Text(
+          l.pieceSuivante,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1),
+        ),
+        const SizedBox(height: 8),
+        if (travaux.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  const Icon(Icons.inbox_outlined, size: 56, color: AppColors.bordureChamp),
+                  const SizedBox(height: 12),
+                  Text(
+                    l.aucunePiece,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l.aucunePieceAide,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.texteSecondaire),
+                  ),
+                ],
               ),
             ),
-          ]),
-        ),
-      Text(l.pieceSuivante, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1)),
-      const SizedBox(height: 8),
-      if (travaux.isEmpty)
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(children: [
-              const Icon(Icons.inbox_outlined, size: 56, color: AppColors.bordureChamp),
-              const SizedBox(height: 12),
-              Text(l.aucunePiece, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
-              Text(l.aucunePieceAide, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.texteSecondaire)),
-            ]),
+          )
+        else
+          _CarteTravail(t: travaux.first),
+        if (travaux.length > 1) ...[
+          const SizedBox(height: 20),
+          Text(
+            l.ensuite(travaux.length - 1),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1),
           ),
-        )
-      else
-        _CarteTravail(t: travaux.first),
-      if (travaux.length > 1) ...[
-        const SizedBox(height: 20),
-        Text(l.ensuite(travaux.length - 1),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1)),
-        const SizedBox(height: 8),
-        for (final t in travaux.skip(1))
-          Card(
-            margin: const EdgeInsets.only(bottom: 8),
-            child: ListTile(
-              title: Text('${t.numero} · ${t.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('${t.operation} · ${t.machineNom}'),
-              trailing: t.enPause ? Etiquette(l.enPause, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte) : null,
+          const SizedBox(height: 8),
+          for (final t in travaux.skip(1))
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                title: Text('${t.numero} · ${t.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text('${t.operation} · ${t.machineNom}'),
+                trailing: t.enPause ? Etiquette(l.enPause, fond: AppColors.statutPauseFond, couleur: AppColors.statutPause) : null,
+              ),
             ),
-          ),
+        ],
       ],
-    ]);
+    );
   }
 }
 
@@ -250,85 +299,139 @@ class _CarteTravail extends ConsumerWidget {
     final repo = ref.read(atelierRepoProvider);
     final acteur = ref.read(acteurProvider);
     Widget gros(String texte, IconData icone, Color couleur, Key key, VoidCallback onPressed) => SizedBox(
-          height: AppSizes.hauteurBoutonAtelier,
-          child: FilledButton.icon(
-            key: key,
-            style: FilledButton.styleFrom(backgroundColor: couleur, textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-            onPressed: onPressed,
-            icon: Icon(icone, size: 32),
-            label: Text(texte),
+      height: AppSizes.hauteurBoutonAtelier,
+      child: BoutonPresse(
+        child: FilledButton.icon(
+          key: key,
+          style: FilledButton.styleFrom(
+            backgroundColor: couleur,
+            textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
           ),
-        );
+          onPressed: () {
+            // Retour physique (gants, bruit de l'atelier) : vibration forte + son.
+            HapticFeedback.heavyImpact();
+            SystemSound.play(SystemSoundType.click);
+            onPressed();
+          },
+          icon: Icon(icone, size: 32),
+          label: Text(texte),
+        ),
+      ),
+    );
     final (etat, couleurEtat) = t.enCours
         ? (l.enCours, AppColors.vert)
         : t.enPause
-            ? (l.enPause, AppColors.orange)
-            : (l.pasCommence, AppColors.texteSecondaire);
+        ? (l.enPause, AppColors.orange)
+        : (l.pasCommence, AppColors.texteSecondaire);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(18),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Expanded(child: Text(t.numero, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.bleuNuit))),
-            if (t.priorite != 'normale') EtiquettePriorite(t.priorite),
-          ]),
-          const SizedBox(height: 6),
-          Text(t.designation, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 6),
-          Text('${t.operation} · ${t.machineNom}', style: const TextStyle(fontSize: 16)),
-          Text('${l.quantite} : ${t.affectation.quantite}'
-              '${t.brut == null ? '' : ' · ${l.brut} : ${t.brut}'}', style: const TextStyle(fontSize: 16)),
-          if (t.affectation.retouche) ...[
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    t.numero,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.bleuNuit),
+                  ),
+                ),
+                if (t.priorite != 'normale') EtiquettePriorite(t.priorite),
+              ],
+            ),
             const SizedBox(height: 6),
-            Etiquette(l.retouche, fond: AppColors.erreurFond, couleur: AppColors.rouge),
-          ],
-          const SizedBox(height: 8),
-          Row(children: [
-            Icon(Icons.circle, size: 12, color: couleurEtat),
-            const SizedBox(width: 6),
-            Expanded(child: Text(etat, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, color: couleurEtat))),
-            TexteDelai(t.delai),
-          ]),
-          const SizedBox(height: 12),
-          BoutonPlan(pieceId: t.pieceId, grand: true),
-          const SizedBox(height: 12),
-          if (!t.enCours && !t.enPause)
-            gros(l.debutBouton, Icons.play_arrow_rounded, AppColors.vert, const Key('bouton-debut'),
-                () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur))),
-          if (t.enPause)
-            gros(l.repriseBouton, Icons.play_arrow_rounded, AppColors.vert, const Key('bouton-reprise'),
-                () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur))),
-          if (t.enCours)
-            gros(l.pauseBouton, Icons.pause_rounded, AppColors.orange, const Key('bouton-pause'), () async {
-              final motif = await _choisirMotifPause(context, ref);
-              if (motif == null || !context.mounted) return;
-              await executer(context, () => repo.pause(t.affectation.id, motifId: motif, acteur: acteur));
-            }),
-          if (t.enCours || t.enPause) ...[
+            Text(t.designation, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text('${t.operation} · ${t.machineNom}', style: const TextStyle(fontSize: 16)),
+            Text(
+              '${l.quantite} : ${t.affectation.quantite}'
+              '${t.brut == null ? '' : ' · ${l.brut} : ${t.brut}'}',
+              style: const TextStyle(fontSize: 16),
+            ),
+            if (t.affectation.retouche) ...[
+              const SizedBox(height: 6),
+              Etiquette(l.retouche, fond: AppColors.erreurFond, couleur: AppColors.rouge),
+            ],
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.circle, size: 12, color: couleurEtat),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    etat,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.w700, color: couleurEtat),
+                  ),
+                ),
+                TexteDelai(t.delai),
+              ],
+            ),
             const SizedBox(height: 12),
-            gros(l.finBouton, Icons.stop_rounded, AppColors.bleuNuit, const Key('bouton-fin'), () async {
-              final q = await _demanderQuantite(context, t.affectation.quantite);
-              if (q == null || !context.mounted) return;
-              await executer(context, () => repo.fin(t.affectation.id, quantite: q, acteur: acteur), succes: l.travailTermine);
-            }),
+            BoutonPlan(pieceId: t.pieceId, grand: true),
+            const SizedBox(height: 12),
+            if (!t.enCours && !t.enPause)
+              gros(
+                l.debutBouton,
+                Icons.play_arrow_rounded,
+                AppColors.vert,
+                const Key('bouton-debut'),
+                () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur), succes: l.travailCommence),
+              ),
+            if (t.enPause)
+              gros(
+                l.repriseBouton,
+                Icons.play_arrow_rounded,
+                AppColors.vert,
+                const Key('bouton-reprise'),
+                () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur)),
+              ),
+            if (t.enCours)
+              gros(l.pauseBouton, Icons.pause_rounded, AppColors.orange, const Key('bouton-pause'), () async {
+                final motif = await _choisirMotifPause(context, ref);
+                if (motif == null || !context.mounted) return;
+                await executer(context, () => repo.pause(t.affectation.id, motifId: motif, acteur: acteur));
+              }),
+            if (t.enCours || t.enPause) ...[
+              const SizedBox(height: 12),
+              gros(l.finBouton, Icons.stop_rounded, AppColors.bleuNuit, const Key('bouton-fin'), () async {
+                final q = await _demanderQuantite(context, t.affectation.quantite);
+                if (q == null || !context.mounted) return;
+                final ok = await executer(
+                  context,
+                  () => repo.fin(t.affectation.id, quantite: q, acteur: acteur),
+                  succes: l.travailTermine,
+                );
+                if (ok) {
+                  // Deuxième vibration : la pièce est bien partie au contrôle.
+                  await Future<void>.delayed(const Duration(milliseconds: 180));
+                  HapticFeedback.heavyImpact();
+                }
+              }),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
 }
 
 Future<String?> _choisirMotifPause(BuildContext context, WidgetRef ref) => showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => Consumer(builder: (context, ref, _) {
-        final l = context.l10n;
-        final motifs = ref.watch(motifsActifsProvider(TypeMotif.pause)).value ?? const [];
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  builder: (context) => Consumer(
+    builder: (context, ref, _) {
+      final l = context.l10n;
+      final motifs = ref.watch(motifsActifsProvider(TypeMotif.pause)).value ?? const [];
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Text(l.pourquoiPause, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               for (final m in motifs)
@@ -343,14 +446,18 @@ Future<String?> _choisirMotifPause(BuildContext context, WidgetRef ref) => showM
                     ),
                   ),
                 ),
-            ]),
+            ],
           ),
-        );
-      }),
-    );
+        ),
+      );
+    },
+  ),
+);
 
-Future<int?> _demanderQuantite(BuildContext context, int defaut) =>
-    showDialog<int>(context: context, builder: (_) => _DialogQuantite(defaut: defaut));
+Future<int?> _demanderQuantite(BuildContext context, int defaut) => showDialog<int>(
+  context: context,
+  builder: (_) => _DialogQuantite(defaut: defaut),
+);
 
 /// Quantité faite : gros boutons − / + (gants), champ numérique au centre.
 class _DialogQuantite extends StatefulWidget {
@@ -377,27 +484,53 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
     final l = context.l10n;
     return AlertDialog(
       title: Text(l.combienFaites),
-      content: Row(mainAxisSize: MainAxisSize.min, children: [
-        IconButton.filledTonal(iconSize: 32, onPressed: () => _changer(-1), icon: const Icon(Icons.remove)),
-        const SizedBox(width: 12),
-        SizedBox(
-          width: 100,
-          child: TextField(
-            key: const Key('fin-quantite'),
-            controller: _c,
-            textAlign: TextAlign.center,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+      content: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton.filledTonal(iconSize: 32, onPressed: () => _changer(-1), icon: const Icon(Icons.remove)),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 100,
+            child: TextField(
+              key: const Key('fin-quantite'),
+              controller: _c,
+              textAlign: TextAlign.center,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        IconButton.filledTonal(iconSize: 32, onPressed: () => _changer(1), icon: const Icon(Icons.add)),
-      ]),
+          const SizedBox(width: 12),
+          IconButton.filledTonal(iconSize: 32, onPressed: () => _changer(1), icon: const Icon(Icons.add)),
+        ],
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
-        FilledButton(key: const Key('fin-valider'), onPressed: () => Navigator.of(context).pop(int.tryParse(_c.text) ?? 0), child: Text(l.actionConfirmer)),
+        FilledButton(
+          key: const Key('fin-valider'),
+          onPressed: () => Navigator.of(context).pop(int.tryParse(_c.text) ?? 0),
+          child: Text(l.actionConfirmer),
+        ),
       ],
     );
   }
+}
+
+/// Le bouton s'enfonce légèrement sous le doigt (retour visuel immédiat).
+class BoutonPresse extends StatefulWidget {
+  const BoutonPresse({super.key, required this.child});
+  final Widget child;
+  @override
+  State<BoutonPresse> createState() => _BoutonPresseState();
+}
+
+class _BoutonPresseState extends State<BoutonPresse> {
+  bool _appuye = false;
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => setState(() => _appuye = true),
+    onPointerUp: (_) => setState(() => _appuye = false),
+    onPointerCancel: (_) => setState(() => _appuye = false),
+    child: AnimatedScale(scale: _appuye ? 0.96 : 1, duration: const Duration(milliseconds: 90), child: widget.child),
+  );
 }

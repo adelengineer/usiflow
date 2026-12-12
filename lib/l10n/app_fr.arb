@@ -1196,5 +1196,9 @@
     }
   },
   "joursAlerteDelai": "Prévenir avant le délai (jours)",
-  "joursAlerteDelaiAide": "0 = seulement quand le délai est dépassé"
+  "joursAlerteDelaiAide": "0 = seulement quand le délai est dépassé",
+  "enMarche": "En marche",
+  "machineLibre": "Libre",
+  "travailCommence": "C'est parti !",
+  "glisserIci": "Déposer ici pour affecter"
 }

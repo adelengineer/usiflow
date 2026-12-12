@@ -2367,4 +2367,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get joursAlerteDelaiAide => '0 = seulement quand le délai est dépassé';
+
+  @override
+  String get enMarche => 'En marche';
+
+  @override
+  String get machineLibre => 'Libre';
+
+  @override
+  String get travailCommence => 'C\'est parti !';
+
+  @override
+  String get glisserIci => 'Déposer ici pour affecter';
 }

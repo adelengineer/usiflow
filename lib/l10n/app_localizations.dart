@@ -4230,6 +4230,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'0 = seulement quand le délai est dépassé'**
   String get joursAlerteDelaiAide;
+
+  /// No description provided for @enMarche.
+  ///
+  /// In fr, this message translates to:
+  /// **'En marche'**
+  String get enMarche;
+
+  /// No description provided for @machineLibre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libre'**
+  String get machineLibre;
+
+  /// No description provided for @travailCommence.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est parti !'**
+  String get travailCommence;
+
+  /// No description provided for @glisserIci.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déposer ici pour affecter'**
+  String get glisserIci;
 }
 
 class _AppLocalizationsDelegate

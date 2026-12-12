@@ -83,7 +83,23 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/app/:section',
             pageBuilder: (context, state) {
               final s = Section.depuisChemin(state.pathParameters['section']!) ?? Section.todo;
-              return NoTransitionPage(key: ValueKey(s), child: SectionPage(section: s));
+              // Passage doux d'un écran à l'autre (fondu + léger glissement).
+              return CustomTransitionPage(
+                key: ValueKey(s),
+                transitionDuration: const Duration(milliseconds: 200),
+                reverseTransitionDuration: const Duration(milliseconds: 120),
+                child: SectionPage(section: s),
+                transitionsBuilder: (_, animation, _, child) => FadeTransition(
+                  opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+                  child: SlideTransition(
+                    position: Tween(
+                      begin: const Offset(0, 0.015),
+                      end: Offset.zero,
+                    ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+                    child: child,
+                  ),
+                ),
+              );
             },
           ),
         ],
