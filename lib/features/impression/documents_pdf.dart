@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
+import '../../data/repositories/devis_repository.dart';
 import '../../data/repositories/livraisons_repository.dart';
 import '../../data/repositories/parametres_repository.dart';
 import '../../l10n/app_localizations.dart';
@@ -207,6 +208,85 @@ class DocumentsPdf {
         pw.Row(children: [
           pw.Expanded(child: pw.Text(l.signatureAtelier, style: const pw.TextStyle(fontSize: 9))),
           pw.Expanded(child: pw.Text(l.signatureClient, style: const pw.TextStyle(fontSize: 9))),
+        ]),
+      ],
+    ));
+    return doc.save();
+  }
+
+  // ------------------------------------------------------------------ Devis
+  /// Devis A4 : lignes, prix unitaire HT, total HT, validité. Les temps et coûts
+  /// internes (base du calcul) ne sont JAMAIS imprimés.
+  Future<Uint8List> devis(DevisDetail d, {required Client client}) {
+    final numero = d.devis.numero ?? l.devisProvisoire;
+    final doc = pw.Document(theme: polices.theme(arabePrincipal: l.localeName == 'ar'), title: numero, creator: 'UsiFlow');
+    final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
+    final fiscal = [
+      for (final k in ['nif', 'nis', 'rc', 'article_imposition'])
+        if (atelier.valeurs[k] != null) '${k == 'article_imposition' ? 'AI' : k.toUpperCase()} : ${atelier.valeurs[k]}',
+    ];
+    doc.addPage(pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(32),
+      textDirection: _sens,
+      build: (_) => [
+        _entete(l.devisTitre, numero),
+        if (fiscal.isNotEmpty) pw.Text(fiscal.join('   '), style: const pw.TextStyle(fontSize: 8, color: _gris)),
+        pw.SizedBox(height: 18),
+        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Expanded(
+            child: pw.Container(
+              padding: const pw.EdgeInsets.all(10),
+              decoration: pw.BoxDecoration(border: pw.Border.all(color: _bordure)),
+              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                pw.Text(l.client, style: const pw.TextStyle(fontSize: 8, color: _gris)),
+                pw.Text(client.societe, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+                if (client.adresse != null) pw.Text(client.adresse!, style: const pw.TextStyle(fontSize: 9)),
+              ]),
+            ),
+          ),
+          pw.SizedBox(width: 16),
+          pw.SizedBox(
+            width: 200,
+            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              _info(l.date, _date(d.devis.date)),
+              _info(l.devisValidite, l.devisValiditeJours(d.devis.validiteJours)),
+            ]),
+          ),
+        ]),
+        pw.SizedBox(height: 18),
+        pw.TableHelper.fromTextArray(
+          headers: _ordre([l.designation, l.reference, l.quantite, l.prixUnitaire, l.montant]),
+          data: [
+            for (final x in d.lignes)
+              _ordre([
+                x.designation,
+                x.reference ?? '',
+                '${x.quantite}',
+                montant.format(x.prixUnitaire),
+                montant.format(x.prixUnitaire * x.quantite),
+              ]),
+          ],
+          headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+          headerDecoration: const pw.BoxDecoration(color: _bleuNuit),
+          cellStyle: const pw.TextStyle(fontSize: 9),
+          border: pw.TableBorder.all(color: _bordure, width: 0.6),
+        ),
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 8),
+          child: pw.Align(
+            alignment: pw.Alignment.centerRight,
+            child: pw.Text('${l.totalHt} : ${montant.format(d.totalHt)} DA', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+          ),
+        ),
+        if (d.devis.note != null) ...[
+          pw.SizedBox(height: 14),
+          pw.Text(d.devis.note!, style: const pw.TextStyle(fontSize: 9)),
+        ],
+        pw.SizedBox(height: 40),
+        pw.Row(children: [
+          pw.Expanded(child: pw.Text(l.signatureAtelier, style: const pw.TextStyle(fontSize: 9))),
+          pw.Expanded(child: pw.Text(l.devisBonPourAccord, style: const pw.TextStyle(fontSize: 9))),
         ]),
       ],
     ));

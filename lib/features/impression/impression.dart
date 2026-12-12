@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../../data/repositories/atelier_repository.dart';
+import '../../data/repositories/devis_repository.dart';
 import '../../data/repositories/listes_repository.dart';
 import '../../data/repositories/livraisons_repository.dart';
 import '../../domain/permissions.dart';
@@ -58,6 +59,19 @@ Future<void> imprimerBl(BuildContext context, WidgetRef ref, BonLivraison b) asy
     final prix = ref.read(sessionProvider)?.permissions.a(Droit.voirPrix) ?? false;
     final octets = await docs.bonLivraison(b, client: client, avecPrix: prix);
     await Printing.layoutPdf(onLayout: (_) async => octets, name: b.livraison.numeroBl);
+  } catch (e) {
+    if (context.mounted) afficherMessage(context, l.erreurImpression('$e'), erreur: true);
+  }
+}
+
+Future<void> imprimerDevis(BuildContext context, WidgetRef ref, DevisDetail d) async {
+  final l = context.l10n;
+  try {
+    final docs = await _documents(context, ref);
+    final db = ref.read(databaseProvider);
+    final client = await (db.select(db.clients)..where((c) => c.id.equals(d.devis.clientId))).getSingle();
+    final octets = await docs.devis(d, client: client);
+    await Printing.layoutPdf(onLayout: (_) async => octets, name: d.devis.numero ?? 'devis');
   } catch (e) {
     if (context.mounted) afficherMessage(context, l.erreurImpression('$e'), erreur: true);
   }

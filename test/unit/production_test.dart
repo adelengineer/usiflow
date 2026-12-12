@@ -4,6 +4,7 @@ import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
+import 'package:usiflow/data/repositories/devis_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/journee_repository.dart';
@@ -465,5 +466,48 @@ void main() {
     expect(t.performance, closeTo(60 / 75, 1e-9));
     expect(t.qualite, closeTo(0.9, 1e-9));
     expect(t.trs, closeTo(75 / 95 * 60 / 75 * 0.9, 1e-9));
+  });
+
+
+  test('devis depuis les temps réels : base, prix, numéro DEV, conversion en commande', () async {
+    // Taux horaire du tour : 1 200 DA/h ; marge client 25 %.
+    await (c.db.update(c.db.machines)..where((m) => m.id.equals(tour))).write(const MachinesCompanion(tauxHoraire: Value(1200)));
+    await (c.db.update(c.db.clients)..where((x) => x.id.equals(clientId))).write(const ClientsCompanion(margePct: Value(25)));
+    final p = await nouvelleCommande(quantite: 10); // « Axe Ø40 »
+    await flux.avancer(p, acteur: resp);
+    await flux.definirPreparation(p, operations: const [(description: 'Tournage', typeMachine: 'Tour CN')], acteur: resp);
+    await flux.avancer(p, acteur: resp);
+    await flux.confirmerAchat(p, quantite: 5, prix: 3000, acteur: resp);
+    final af = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
+    await atelier.debut(af, acteur: ouvrier);
+    c.horloge.avancer(const Duration(minutes: 50));
+    await atelier.fin(af, quantite: 10, acteur: ouvrier);
+
+    final devis = DevisRepository(c.db, c.historique, horloge: c.horloge);
+    final s = await devis.suggerer('  axe ø40 ', clientId: clientId);
+    expect(s.references, hasLength(1));
+    expect(s.minutesParPiece, 5); // 50 min / 10
+    expect(s.coutTempsParPiece, 100); // 50 / 60 × 1200 / 10
+    expect(s.matiereParPiece, 300); // 3000 / 10
+    expect(s.margePct, 25);
+    expect(s.prixUnitaire, closeTo((100 + 300) * 1.25, 1e-9));
+    expect((await devis.suggerer('Inconnue', clientId: clientId)).prixUnitaire, isNull);
+
+    final id = await devis.creer(
+      clientId: clientId,
+      lignes: [SaisieLigneDevis(designation: 'Axe Ø40', quantite: 20, prixUnitaire: s.prixUnitaire!)],
+      surServeur: true,
+      acteur: resp,
+    );
+    final d = await devis.detail(id);
+    expect(d.devis.numero, 'DEV-2026-00001');
+    expect(d.totalHt, closeTo(500 * 20, 1e-9));
+    await expectLater(devis.creer(clientId: clientId, lignes: const [], surServeur: true, acteur: resp), throwsA(isA<DevisException>()));
+
+    final cmd = await devis.convertirEnCommande(id, delai: DateTime.utc(2026, 12, 30), surServeur: true, acteur: resp);
+    expect((await commandes.pieces(cmd)).single.quantite, 20);
+    expect((await devis.detail(id)).devis.statut, 'accepte');
+    await expectLater(devis.convertirEnCommande(id, delai: DateTime.utc(2026, 12, 30), surServeur: true, acteur: resp),
+        throwsA(isA<DevisException>()));
   });
 }

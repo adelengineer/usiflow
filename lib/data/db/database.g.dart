@@ -27727,6 +27727,1705 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
   }
 }
 
+class $DevisEntetesTable extends DevisEntetes
+    with TableInfo<$DevisEntetesTable, DevisEntete> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DevisEntetesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: nouvelId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
+    'appareilOrigine',
+  );
+  @override
+  late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
+    'appareil_origine',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta(
+    'supprime',
+  );
+  @override
+  late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
+    'supprime',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("supprime" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _numeroMeta = const VerificationMeta('numero');
+  @override
+  late final GeneratedColumn<String> numero = GeneratedColumn<String>(
+    'numero',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES client (id)',
+    ),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _validiteJoursMeta = const VerificationMeta(
+    'validiteJours',
+  );
+  @override
+  late final GeneratedColumn<int> validiteJours = GeneratedColumn<int>(
+    'validite_jours',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(30),
+  );
+  static const VerificationMeta _statutMeta = const VerificationMeta('statut');
+  @override
+  late final GeneratedColumn<String> statut = GeneratedColumn<String>(
+    'statut',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('brouillon'),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _commandeIdMeta = const VerificationMeta(
+    'commandeId',
+  );
+  @override
+  late final GeneratedColumn<String> commandeId = GeneratedColumn<String>(
+    'commande_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES commande (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    numero,
+    clientId,
+    date,
+    validiteJours,
+    statut,
+    note,
+    commandeId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'devis';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DevisEntete> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('appareil_origine')) {
+      context.handle(
+        _appareilOrigineMeta,
+        appareilOrigine.isAcceptableOrUnknown(
+          data['appareil_origine']!,
+          _appareilOrigineMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supprime')) {
+      context.handle(
+        _supprimeMeta,
+        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
+      );
+    }
+    if (data.containsKey('numero')) {
+      context.handle(
+        _numeroMeta,
+        numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta),
+      );
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clientIdMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('validite_jours')) {
+      context.handle(
+        _validiteJoursMeta,
+        validiteJours.isAcceptableOrUnknown(
+          data['validite_jours']!,
+          _validiteJoursMeta,
+        ),
+      );
+    }
+    if (data.containsKey('statut')) {
+      context.handle(
+        _statutMeta,
+        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('commande_id')) {
+      context.handle(
+        _commandeIdMeta,
+        commandeId.isAcceptableOrUnknown(data['commande_id']!, _commandeIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DevisEntete map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DevisEntete(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      appareilOrigine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}appareil_origine'],
+      ),
+      supprime: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}supprime'],
+      )!,
+      numero: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}numero'],
+      ),
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+      validiteJours: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}validite_jours'],
+      )!,
+      statut: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}statut'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      commandeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}commande_id'],
+      ),
+    );
+  }
+
+  @override
+  $DevisEntetesTable createAlias(String alias) {
+    return $DevisEntetesTable(attachedDatabase, alias);
+  }
+}
+
+class DevisEntete extends DataClass implements Insertable<DevisEntete> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int rev;
+  final String? appareilOrigine;
+  final bool supprime;
+
+  /// Null tant que le devis a été fait hors ligne (numéro donné par le Serveur).
+  final String? numero;
+  final String clientId;
+  final DateTime date;
+  final int validiteJours;
+
+  /// `brouillon`, `envoye`, `accepte`, `refuse`.
+  final String statut;
+  final String? note;
+
+  /// Commande créée depuis ce devis accepté.
+  final String? commandeId;
+  const DevisEntete({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.rev,
+    this.appareilOrigine,
+    required this.supprime,
+    this.numero,
+    required this.clientId,
+    required this.date,
+    required this.validiteJours,
+    required this.statut,
+    this.note,
+    this.commandeId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['rev'] = Variable<int>(rev);
+    if (!nullToAbsent || appareilOrigine != null) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine);
+    }
+    map['supprime'] = Variable<bool>(supprime);
+    if (!nullToAbsent || numero != null) {
+      map['numero'] = Variable<String>(numero);
+    }
+    map['client_id'] = Variable<String>(clientId);
+    map['date'] = Variable<DateTime>(date);
+    map['validite_jours'] = Variable<int>(validiteJours);
+    map['statut'] = Variable<String>(statut);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || commandeId != null) {
+      map['commande_id'] = Variable<String>(commandeId);
+    }
+    return map;
+  }
+
+  DevisEntetesCompanion toCompanion(bool nullToAbsent) {
+    return DevisEntetesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      rev: Value(rev),
+      appareilOrigine: appareilOrigine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appareilOrigine),
+      supprime: Value(supprime),
+      numero: numero == null && nullToAbsent
+          ? const Value.absent()
+          : Value(numero),
+      clientId: Value(clientId),
+      date: Value(date),
+      validiteJours: Value(validiteJours),
+      statut: Value(statut),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      commandeId: commandeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(commandeId),
+    );
+  }
+
+  factory DevisEntete.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DevisEntete(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      appareilOrigine: serializer.fromJson<String?>(json['appareilOrigine']),
+      supprime: serializer.fromJson<bool>(json['supprime']),
+      numero: serializer.fromJson<String?>(json['numero']),
+      clientId: serializer.fromJson<String>(json['clientId']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      validiteJours: serializer.fromJson<int>(json['validiteJours']),
+      statut: serializer.fromJson<String>(json['statut']),
+      note: serializer.fromJson<String?>(json['note']),
+      commandeId: serializer.fromJson<String?>(json['commandeId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'rev': serializer.toJson<int>(rev),
+      'appareilOrigine': serializer.toJson<String?>(appareilOrigine),
+      'supprime': serializer.toJson<bool>(supprime),
+      'numero': serializer.toJson<String?>(numero),
+      'clientId': serializer.toJson<String>(clientId),
+      'date': serializer.toJson<DateTime>(date),
+      'validiteJours': serializer.toJson<int>(validiteJours),
+      'statut': serializer.toJson<String>(statut),
+      'note': serializer.toJson<String?>(note),
+      'commandeId': serializer.toJson<String?>(commandeId),
+    };
+  }
+
+  DevisEntete copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? rev,
+    Value<String?> appareilOrigine = const Value.absent(),
+    bool? supprime,
+    Value<String?> numero = const Value.absent(),
+    String? clientId,
+    DateTime? date,
+    int? validiteJours,
+    String? statut,
+    Value<String?> note = const Value.absent(),
+    Value<String?> commandeId = const Value.absent(),
+  }) => DevisEntete(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    rev: rev ?? this.rev,
+    appareilOrigine: appareilOrigine.present
+        ? appareilOrigine.value
+        : this.appareilOrigine,
+    supprime: supprime ?? this.supprime,
+    numero: numero.present ? numero.value : this.numero,
+    clientId: clientId ?? this.clientId,
+    date: date ?? this.date,
+    validiteJours: validiteJours ?? this.validiteJours,
+    statut: statut ?? this.statut,
+    note: note.present ? note.value : this.note,
+    commandeId: commandeId.present ? commandeId.value : this.commandeId,
+  );
+  DevisEntete copyWithCompanion(DevisEntetesCompanion data) {
+    return DevisEntete(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      appareilOrigine: data.appareilOrigine.present
+          ? data.appareilOrigine.value
+          : this.appareilOrigine,
+      supprime: data.supprime.present ? data.supprime.value : this.supprime,
+      numero: data.numero.present ? data.numero.value : this.numero,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      date: data.date.present ? data.date.value : this.date,
+      validiteJours: data.validiteJours.present
+          ? data.validiteJours.value
+          : this.validiteJours,
+      statut: data.statut.present ? data.statut.value : this.statut,
+      note: data.note.present ? data.note.value : this.note,
+      commandeId: data.commandeId.present
+          ? data.commandeId.value
+          : this.commandeId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DevisEntete(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('numero: $numero, ')
+          ..write('clientId: $clientId, ')
+          ..write('date: $date, ')
+          ..write('validiteJours: $validiteJours, ')
+          ..write('statut: $statut, ')
+          ..write('note: $note, ')
+          ..write('commandeId: $commandeId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    numero,
+    clientId,
+    date,
+    validiteJours,
+    statut,
+    note,
+    commandeId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DevisEntete &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.rev == this.rev &&
+          other.appareilOrigine == this.appareilOrigine &&
+          other.supprime == this.supprime &&
+          other.numero == this.numero &&
+          other.clientId == this.clientId &&
+          other.date == this.date &&
+          other.validiteJours == this.validiteJours &&
+          other.statut == this.statut &&
+          other.note == this.note &&
+          other.commandeId == this.commandeId);
+}
+
+class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rev;
+  final Value<String?> appareilOrigine;
+  final Value<bool> supprime;
+  final Value<String?> numero;
+  final Value<String> clientId;
+  final Value<DateTime> date;
+  final Value<int> validiteJours;
+  final Value<String> statut;
+  final Value<String?> note;
+  final Value<String?> commandeId;
+  final Value<int> rowid;
+  const DevisEntetesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    this.numero = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.validiteJours = const Value.absent(),
+    this.statut = const Value.absent(),
+    this.note = const Value.absent(),
+    this.commandeId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DevisEntetesCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    this.numero = const Value.absent(),
+    required String clientId,
+    required DateTime date,
+    this.validiteJours = const Value.absent(),
+    this.statut = const Value.absent(),
+    this.note = const Value.absent(),
+    this.commandeId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : clientId = Value(clientId),
+       date = Value(date);
+  static Insertable<DevisEntete> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rev,
+    Expression<String>? appareilOrigine,
+    Expression<bool>? supprime,
+    Expression<String>? numero,
+    Expression<String>? clientId,
+    Expression<DateTime>? date,
+    Expression<int>? validiteJours,
+    Expression<String>? statut,
+    Expression<String>? note,
+    Expression<String>? commandeId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rev != null) 'rev': rev,
+      if (appareilOrigine != null) 'appareil_origine': appareilOrigine,
+      if (supprime != null) 'supprime': supprime,
+      if (numero != null) 'numero': numero,
+      if (clientId != null) 'client_id': clientId,
+      if (date != null) 'date': date,
+      if (validiteJours != null) 'validite_jours': validiteJours,
+      if (statut != null) 'statut': statut,
+      if (note != null) 'note': note,
+      if (commandeId != null) 'commande_id': commandeId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DevisEntetesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rev,
+    Value<String?>? appareilOrigine,
+    Value<bool>? supprime,
+    Value<String?>? numero,
+    Value<String>? clientId,
+    Value<DateTime>? date,
+    Value<int>? validiteJours,
+    Value<String>? statut,
+    Value<String?>? note,
+    Value<String?>? commandeId,
+    Value<int>? rowid,
+  }) {
+    return DevisEntetesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rev: rev ?? this.rev,
+      appareilOrigine: appareilOrigine ?? this.appareilOrigine,
+      supprime: supprime ?? this.supprime,
+      numero: numero ?? this.numero,
+      clientId: clientId ?? this.clientId,
+      date: date ?? this.date,
+      validiteJours: validiteJours ?? this.validiteJours,
+      statut: statut ?? this.statut,
+      note: note ?? this.note,
+      commandeId: commandeId ?? this.commandeId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (appareilOrigine.present) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine.value);
+    }
+    if (supprime.present) {
+      map['supprime'] = Variable<bool>(supprime.value);
+    }
+    if (numero.present) {
+      map['numero'] = Variable<String>(numero.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (validiteJours.present) {
+      map['validite_jours'] = Variable<int>(validiteJours.value);
+    }
+    if (statut.present) {
+      map['statut'] = Variable<String>(statut.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (commandeId.present) {
+      map['commande_id'] = Variable<String>(commandeId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DevisEntetesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('numero: $numero, ')
+          ..write('clientId: $clientId, ')
+          ..write('date: $date, ')
+          ..write('validiteJours: $validiteJours, ')
+          ..write('statut: $statut, ')
+          ..write('note: $note, ')
+          ..write('commandeId: $commandeId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DevisLignesTable extends DevisLignes
+    with TableInfo<$DevisLignesTable, DevisLigne> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DevisLignesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: nouvelId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
+    'appareilOrigine',
+  );
+  @override
+  late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
+    'appareil_origine',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta(
+    'supprime',
+  );
+  @override
+  late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
+    'supprime',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("supprime" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _devisIdMeta = const VerificationMeta(
+    'devisId',
+  );
+  @override
+  late final GeneratedColumn<String> devisId = GeneratedColumn<String>(
+    'devis_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES devis (id)',
+    ),
+  );
+  static const VerificationMeta _ordreMeta = const VerificationMeta('ordre');
+  @override
+  late final GeneratedColumn<int> ordre = GeneratedColumn<int>(
+    'ordre',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _designationMeta = const VerificationMeta(
+    'designation',
+  );
+  @override
+  late final GeneratedColumn<String> designation = GeneratedColumn<String>(
+    'designation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta(
+    'reference',
+  );
+  @override
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta(
+    'quantite',
+  );
+  @override
+  late final GeneratedColumn<int> quantite = GeneratedColumn<int>(
+    'quantite',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _minutesParPieceMeta = const VerificationMeta(
+    'minutesParPiece',
+  );
+  @override
+  late final GeneratedColumn<double> minutesParPiece = GeneratedColumn<double>(
+    'minutes_par_piece',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _coutTempsParPieceMeta = const VerificationMeta(
+    'coutTempsParPiece',
+  );
+  @override
+  late final GeneratedColumn<double> coutTempsParPiece =
+      GeneratedColumn<double>(
+        'cout_temps_par_piece',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _matiereParPieceMeta = const VerificationMeta(
+    'matiereParPiece',
+  );
+  @override
+  late final GeneratedColumn<double> matiereParPiece = GeneratedColumn<double>(
+    'matiere_par_piece',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _margePctMeta = const VerificationMeta(
+    'margePct',
+  );
+  @override
+  late final GeneratedColumn<double> margePct = GeneratedColumn<double>(
+    'marge_pct',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _prixUnitaireMeta = const VerificationMeta(
+    'prixUnitaire',
+  );
+  @override
+  late final GeneratedColumn<double> prixUnitaire = GeneratedColumn<double>(
+    'prix_unitaire',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    devisId,
+    ordre,
+    designation,
+    reference,
+    quantite,
+    minutesParPiece,
+    coutTempsParPiece,
+    matiereParPiece,
+    margePct,
+    prixUnitaire,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'devis_ligne';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DevisLigne> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('appareil_origine')) {
+      context.handle(
+        _appareilOrigineMeta,
+        appareilOrigine.isAcceptableOrUnknown(
+          data['appareil_origine']!,
+          _appareilOrigineMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supprime')) {
+      context.handle(
+        _supprimeMeta,
+        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
+      );
+    }
+    if (data.containsKey('devis_id')) {
+      context.handle(
+        _devisIdMeta,
+        devisId.isAcceptableOrUnknown(data['devis_id']!, _devisIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_devisIdMeta);
+    }
+    if (data.containsKey('ordre')) {
+      context.handle(
+        _ordreMeta,
+        ordre.isAcceptableOrUnknown(data['ordre']!, _ordreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ordreMeta);
+    }
+    if (data.containsKey('designation')) {
+      context.handle(
+        _designationMeta,
+        designation.isAcceptableOrUnknown(
+          data['designation']!,
+          _designationMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_designationMeta);
+    }
+    if (data.containsKey('reference')) {
+      context.handle(
+        _referenceMeta,
+        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
+      );
+    }
+    if (data.containsKey('quantite')) {
+      context.handle(
+        _quantiteMeta,
+        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quantiteMeta);
+    }
+    if (data.containsKey('minutes_par_piece')) {
+      context.handle(
+        _minutesParPieceMeta,
+        minutesParPiece.isAcceptableOrUnknown(
+          data['minutes_par_piece']!,
+          _minutesParPieceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cout_temps_par_piece')) {
+      context.handle(
+        _coutTempsParPieceMeta,
+        coutTempsParPiece.isAcceptableOrUnknown(
+          data['cout_temps_par_piece']!,
+          _coutTempsParPieceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('matiere_par_piece')) {
+      context.handle(
+        _matiereParPieceMeta,
+        matiereParPiece.isAcceptableOrUnknown(
+          data['matiere_par_piece']!,
+          _matiereParPieceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('marge_pct')) {
+      context.handle(
+        _margePctMeta,
+        margePct.isAcceptableOrUnknown(data['marge_pct']!, _margePctMeta),
+      );
+    }
+    if (data.containsKey('prix_unitaire')) {
+      context.handle(
+        _prixUnitaireMeta,
+        prixUnitaire.isAcceptableOrUnknown(
+          data['prix_unitaire']!,
+          _prixUnitaireMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_prixUnitaireMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DevisLigne map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DevisLigne(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      appareilOrigine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}appareil_origine'],
+      ),
+      supprime: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}supprime'],
+      )!,
+      devisId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}devis_id'],
+      )!,
+      ordre: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ordre'],
+      )!,
+      designation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}designation'],
+      )!,
+      reference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference'],
+      ),
+      quantite: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantite'],
+      )!,
+      minutesParPiece: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}minutes_par_piece'],
+      ),
+      coutTempsParPiece: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cout_temps_par_piece'],
+      ),
+      matiereParPiece: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}matiere_par_piece'],
+      ),
+      margePct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}marge_pct'],
+      ),
+      prixUnitaire: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}prix_unitaire'],
+      )!,
+    );
+  }
+
+  @override
+  $DevisLignesTable createAlias(String alias) {
+    return $DevisLignesTable(attachedDatabase, alias);
+  }
+}
+
+class DevisLigne extends DataClass implements Insertable<DevisLigne> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int rev;
+  final String? appareilOrigine;
+  final bool supprime;
+  final String devisId;
+  final int ordre;
+  final String designation;
+  final String? reference;
+  final int quantite;
+
+  /// Base du calcul (par pièce) : minutes, coût du temps (DA), matière (DA), marge (%).
+  final double? minutesParPiece;
+  final double? coutTempsParPiece;
+  final double? matiereParPiece;
+  final double? margePct;
+
+  /// Prix unitaire HT retenu (DA), modifiable.
+  final double prixUnitaire;
+  const DevisLigne({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.rev,
+    this.appareilOrigine,
+    required this.supprime,
+    required this.devisId,
+    required this.ordre,
+    required this.designation,
+    this.reference,
+    required this.quantite,
+    this.minutesParPiece,
+    this.coutTempsParPiece,
+    this.matiereParPiece,
+    this.margePct,
+    required this.prixUnitaire,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['rev'] = Variable<int>(rev);
+    if (!nullToAbsent || appareilOrigine != null) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine);
+    }
+    map['supprime'] = Variable<bool>(supprime);
+    map['devis_id'] = Variable<String>(devisId);
+    map['ordre'] = Variable<int>(ordre);
+    map['designation'] = Variable<String>(designation);
+    if (!nullToAbsent || reference != null) {
+      map['reference'] = Variable<String>(reference);
+    }
+    map['quantite'] = Variable<int>(quantite);
+    if (!nullToAbsent || minutesParPiece != null) {
+      map['minutes_par_piece'] = Variable<double>(minutesParPiece);
+    }
+    if (!nullToAbsent || coutTempsParPiece != null) {
+      map['cout_temps_par_piece'] = Variable<double>(coutTempsParPiece);
+    }
+    if (!nullToAbsent || matiereParPiece != null) {
+      map['matiere_par_piece'] = Variable<double>(matiereParPiece);
+    }
+    if (!nullToAbsent || margePct != null) {
+      map['marge_pct'] = Variable<double>(margePct);
+    }
+    map['prix_unitaire'] = Variable<double>(prixUnitaire);
+    return map;
+  }
+
+  DevisLignesCompanion toCompanion(bool nullToAbsent) {
+    return DevisLignesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      rev: Value(rev),
+      appareilOrigine: appareilOrigine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appareilOrigine),
+      supprime: Value(supprime),
+      devisId: Value(devisId),
+      ordre: Value(ordre),
+      designation: Value(designation),
+      reference: reference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reference),
+      quantite: Value(quantite),
+      minutesParPiece: minutesParPiece == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minutesParPiece),
+      coutTempsParPiece: coutTempsParPiece == null && nullToAbsent
+          ? const Value.absent()
+          : Value(coutTempsParPiece),
+      matiereParPiece: matiereParPiece == null && nullToAbsent
+          ? const Value.absent()
+          : Value(matiereParPiece),
+      margePct: margePct == null && nullToAbsent
+          ? const Value.absent()
+          : Value(margePct),
+      prixUnitaire: Value(prixUnitaire),
+    );
+  }
+
+  factory DevisLigne.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DevisLigne(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      appareilOrigine: serializer.fromJson<String?>(json['appareilOrigine']),
+      supprime: serializer.fromJson<bool>(json['supprime']),
+      devisId: serializer.fromJson<String>(json['devisId']),
+      ordre: serializer.fromJson<int>(json['ordre']),
+      designation: serializer.fromJson<String>(json['designation']),
+      reference: serializer.fromJson<String?>(json['reference']),
+      quantite: serializer.fromJson<int>(json['quantite']),
+      minutesParPiece: serializer.fromJson<double?>(json['minutesParPiece']),
+      coutTempsParPiece: serializer.fromJson<double?>(
+        json['coutTempsParPiece'],
+      ),
+      matiereParPiece: serializer.fromJson<double?>(json['matiereParPiece']),
+      margePct: serializer.fromJson<double?>(json['margePct']),
+      prixUnitaire: serializer.fromJson<double>(json['prixUnitaire']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'rev': serializer.toJson<int>(rev),
+      'appareilOrigine': serializer.toJson<String?>(appareilOrigine),
+      'supprime': serializer.toJson<bool>(supprime),
+      'devisId': serializer.toJson<String>(devisId),
+      'ordre': serializer.toJson<int>(ordre),
+      'designation': serializer.toJson<String>(designation),
+      'reference': serializer.toJson<String?>(reference),
+      'quantite': serializer.toJson<int>(quantite),
+      'minutesParPiece': serializer.toJson<double?>(minutesParPiece),
+      'coutTempsParPiece': serializer.toJson<double?>(coutTempsParPiece),
+      'matiereParPiece': serializer.toJson<double?>(matiereParPiece),
+      'margePct': serializer.toJson<double?>(margePct),
+      'prixUnitaire': serializer.toJson<double>(prixUnitaire),
+    };
+  }
+
+  DevisLigne copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? rev,
+    Value<String?> appareilOrigine = const Value.absent(),
+    bool? supprime,
+    String? devisId,
+    int? ordre,
+    String? designation,
+    Value<String?> reference = const Value.absent(),
+    int? quantite,
+    Value<double?> minutesParPiece = const Value.absent(),
+    Value<double?> coutTempsParPiece = const Value.absent(),
+    Value<double?> matiereParPiece = const Value.absent(),
+    Value<double?> margePct = const Value.absent(),
+    double? prixUnitaire,
+  }) => DevisLigne(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    rev: rev ?? this.rev,
+    appareilOrigine: appareilOrigine.present
+        ? appareilOrigine.value
+        : this.appareilOrigine,
+    supprime: supprime ?? this.supprime,
+    devisId: devisId ?? this.devisId,
+    ordre: ordre ?? this.ordre,
+    designation: designation ?? this.designation,
+    reference: reference.present ? reference.value : this.reference,
+    quantite: quantite ?? this.quantite,
+    minutesParPiece: minutesParPiece.present
+        ? minutesParPiece.value
+        : this.minutesParPiece,
+    coutTempsParPiece: coutTempsParPiece.present
+        ? coutTempsParPiece.value
+        : this.coutTempsParPiece,
+    matiereParPiece: matiereParPiece.present
+        ? matiereParPiece.value
+        : this.matiereParPiece,
+    margePct: margePct.present ? margePct.value : this.margePct,
+    prixUnitaire: prixUnitaire ?? this.prixUnitaire,
+  );
+  DevisLigne copyWithCompanion(DevisLignesCompanion data) {
+    return DevisLigne(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      appareilOrigine: data.appareilOrigine.present
+          ? data.appareilOrigine.value
+          : this.appareilOrigine,
+      supprime: data.supprime.present ? data.supprime.value : this.supprime,
+      devisId: data.devisId.present ? data.devisId.value : this.devisId,
+      ordre: data.ordre.present ? data.ordre.value : this.ordre,
+      designation: data.designation.present
+          ? data.designation.value
+          : this.designation,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      quantite: data.quantite.present ? data.quantite.value : this.quantite,
+      minutesParPiece: data.minutesParPiece.present
+          ? data.minutesParPiece.value
+          : this.minutesParPiece,
+      coutTempsParPiece: data.coutTempsParPiece.present
+          ? data.coutTempsParPiece.value
+          : this.coutTempsParPiece,
+      matiereParPiece: data.matiereParPiece.present
+          ? data.matiereParPiece.value
+          : this.matiereParPiece,
+      margePct: data.margePct.present ? data.margePct.value : this.margePct,
+      prixUnitaire: data.prixUnitaire.present
+          ? data.prixUnitaire.value
+          : this.prixUnitaire,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DevisLigne(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('devisId: $devisId, ')
+          ..write('ordre: $ordre, ')
+          ..write('designation: $designation, ')
+          ..write('reference: $reference, ')
+          ..write('quantite: $quantite, ')
+          ..write('minutesParPiece: $minutesParPiece, ')
+          ..write('coutTempsParPiece: $coutTempsParPiece, ')
+          ..write('matiereParPiece: $matiereParPiece, ')
+          ..write('margePct: $margePct, ')
+          ..write('prixUnitaire: $prixUnitaire')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    devisId,
+    ordre,
+    designation,
+    reference,
+    quantite,
+    minutesParPiece,
+    coutTempsParPiece,
+    matiereParPiece,
+    margePct,
+    prixUnitaire,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DevisLigne &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.rev == this.rev &&
+          other.appareilOrigine == this.appareilOrigine &&
+          other.supprime == this.supprime &&
+          other.devisId == this.devisId &&
+          other.ordre == this.ordre &&
+          other.designation == this.designation &&
+          other.reference == this.reference &&
+          other.quantite == this.quantite &&
+          other.minutesParPiece == this.minutesParPiece &&
+          other.coutTempsParPiece == this.coutTempsParPiece &&
+          other.matiereParPiece == this.matiereParPiece &&
+          other.margePct == this.margePct &&
+          other.prixUnitaire == this.prixUnitaire);
+}
+
+class DevisLignesCompanion extends UpdateCompanion<DevisLigne> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rev;
+  final Value<String?> appareilOrigine;
+  final Value<bool> supprime;
+  final Value<String> devisId;
+  final Value<int> ordre;
+  final Value<String> designation;
+  final Value<String?> reference;
+  final Value<int> quantite;
+  final Value<double?> minutesParPiece;
+  final Value<double?> coutTempsParPiece;
+  final Value<double?> matiereParPiece;
+  final Value<double?> margePct;
+  final Value<double> prixUnitaire;
+  final Value<int> rowid;
+  const DevisLignesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    this.devisId = const Value.absent(),
+    this.ordre = const Value.absent(),
+    this.designation = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.quantite = const Value.absent(),
+    this.minutesParPiece = const Value.absent(),
+    this.coutTempsParPiece = const Value.absent(),
+    this.matiereParPiece = const Value.absent(),
+    this.margePct = const Value.absent(),
+    this.prixUnitaire = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DevisLignesCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    required String devisId,
+    required int ordre,
+    required String designation,
+    this.reference = const Value.absent(),
+    required int quantite,
+    this.minutesParPiece = const Value.absent(),
+    this.coutTempsParPiece = const Value.absent(),
+    this.matiereParPiece = const Value.absent(),
+    this.margePct = const Value.absent(),
+    required double prixUnitaire,
+    this.rowid = const Value.absent(),
+  }) : devisId = Value(devisId),
+       ordre = Value(ordre),
+       designation = Value(designation),
+       quantite = Value(quantite),
+       prixUnitaire = Value(prixUnitaire);
+  static Insertable<DevisLigne> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rev,
+    Expression<String>? appareilOrigine,
+    Expression<bool>? supprime,
+    Expression<String>? devisId,
+    Expression<int>? ordre,
+    Expression<String>? designation,
+    Expression<String>? reference,
+    Expression<int>? quantite,
+    Expression<double>? minutesParPiece,
+    Expression<double>? coutTempsParPiece,
+    Expression<double>? matiereParPiece,
+    Expression<double>? margePct,
+    Expression<double>? prixUnitaire,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rev != null) 'rev': rev,
+      if (appareilOrigine != null) 'appareil_origine': appareilOrigine,
+      if (supprime != null) 'supprime': supprime,
+      if (devisId != null) 'devis_id': devisId,
+      if (ordre != null) 'ordre': ordre,
+      if (designation != null) 'designation': designation,
+      if (reference != null) 'reference': reference,
+      if (quantite != null) 'quantite': quantite,
+      if (minutesParPiece != null) 'minutes_par_piece': minutesParPiece,
+      if (coutTempsParPiece != null) 'cout_temps_par_piece': coutTempsParPiece,
+      if (matiereParPiece != null) 'matiere_par_piece': matiereParPiece,
+      if (margePct != null) 'marge_pct': margePct,
+      if (prixUnitaire != null) 'prix_unitaire': prixUnitaire,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DevisLignesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rev,
+    Value<String?>? appareilOrigine,
+    Value<bool>? supprime,
+    Value<String>? devisId,
+    Value<int>? ordre,
+    Value<String>? designation,
+    Value<String?>? reference,
+    Value<int>? quantite,
+    Value<double?>? minutesParPiece,
+    Value<double?>? coutTempsParPiece,
+    Value<double?>? matiereParPiece,
+    Value<double?>? margePct,
+    Value<double>? prixUnitaire,
+    Value<int>? rowid,
+  }) {
+    return DevisLignesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rev: rev ?? this.rev,
+      appareilOrigine: appareilOrigine ?? this.appareilOrigine,
+      supprime: supprime ?? this.supprime,
+      devisId: devisId ?? this.devisId,
+      ordre: ordre ?? this.ordre,
+      designation: designation ?? this.designation,
+      reference: reference ?? this.reference,
+      quantite: quantite ?? this.quantite,
+      minutesParPiece: minutesParPiece ?? this.minutesParPiece,
+      coutTempsParPiece: coutTempsParPiece ?? this.coutTempsParPiece,
+      matiereParPiece: matiereParPiece ?? this.matiereParPiece,
+      margePct: margePct ?? this.margePct,
+      prixUnitaire: prixUnitaire ?? this.prixUnitaire,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (appareilOrigine.present) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine.value);
+    }
+    if (supprime.present) {
+      map['supprime'] = Variable<bool>(supprime.value);
+    }
+    if (devisId.present) {
+      map['devis_id'] = Variable<String>(devisId.value);
+    }
+    if (ordre.present) {
+      map['ordre'] = Variable<int>(ordre.value);
+    }
+    if (designation.present) {
+      map['designation'] = Variable<String>(designation.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (quantite.present) {
+      map['quantite'] = Variable<int>(quantite.value);
+    }
+    if (minutesParPiece.present) {
+      map['minutes_par_piece'] = Variable<double>(minutesParPiece.value);
+    }
+    if (coutTempsParPiece.present) {
+      map['cout_temps_par_piece'] = Variable<double>(coutTempsParPiece.value);
+    }
+    if (matiereParPiece.present) {
+      map['matiere_par_piece'] = Variable<double>(matiereParPiece.value);
+    }
+    if (margePct.present) {
+      map['marge_pct'] = Variable<double>(margePct.value);
+    }
+    if (prixUnitaire.present) {
+      map['prix_unitaire'] = Variable<double>(prixUnitaire.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DevisLignesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('devisId: $devisId, ')
+          ..write('ordre: $ordre, ')
+          ..write('designation: $designation, ')
+          ..write('reference: $reference, ')
+          ..write('quantite: $quantite, ')
+          ..write('minutesParPiece: $minutesParPiece, ')
+          ..write('coutTempsParPiece: $coutTempsParPiece, ')
+          ..write('matiereParPiece: $matiereParPiece, ')
+          ..write('margePct: $margePct, ')
+          ..write('prixUnitaire: $prixUnitaire, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $HistoriquesTable extends Historiques
     with TableInfo<$HistoriquesTable, Historique> {
   @override
@@ -29401,6 +31100,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FacturesTable factures = $FacturesTable(this);
   late final $PaiementsTable paiements = $PaiementsTable(this);
   late final $RetoursClientTable retoursClient = $RetoursClientTable(this);
+  late final $DevisEntetesTable devisEntetes = $DevisEntetesTable(this);
+  late final $DevisLignesTable devisLignes = $DevisLignesTable(this);
   late final $HistoriquesTable historiques = $HistoriquesTable(this);
   late final $SyncFileAttenteTable syncFileAttente = $SyncFileAttenteTable(
     this,
@@ -29570,6 +31271,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_paiement_client',
     'CREATE INDEX idx_paiement_client ON paiement (client_id, date)',
   );
+  late final Index idxDevisClient = Index(
+    'idx_devis_client',
+    'CREATE INDEX idx_devis_client ON devis (client_id, date)',
+  );
+  late final Index idxDevisLigne = Index(
+    'idx_devis_ligne',
+    'CREATE INDEX idx_devis_ligne ON devis_ligne (devis_id, ordre)',
+  );
   late final Index idxHistoriquePiece = Index(
     'idx_historique_piece',
     'CREATE INDEX idx_historique_piece ON historique (piece_id, horodatage)',
@@ -29628,6 +31337,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     factures,
     paiements,
     retoursClient,
+    devisEntetes,
+    devisLignes,
     historiques,
     syncFileAttente,
     syncEtat,
@@ -29672,6 +31383,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxLivraisonLigneL,
     idxLivraisonLigneP,
     idxPaiementClient,
+    idxDevisClient,
+    idxDevisLigne,
     idxHistoriquePiece,
     idxHistoriqueEntite,
     idxHistoriqueUtilisateur,

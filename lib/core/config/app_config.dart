@@ -75,6 +75,7 @@ abstract final class AppConfig {
   static const String prefixeCommande = 'CMD';
   static const String prefixeBonLivraison = 'BL';
   static const String prefixeFacture = 'FAC';
+  static const String prefixeDevis = 'DEV';
 
   /// Nombre de chiffres de la séquence annuelle : CMD-2026-00123.
   static const int chiffresSequence = 5;

@@ -2547,4 +2547,105 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get arrets => 'التوقفات';
+
+  @override
+  String get navDevis => 'عروض الأسعار (Devis)';
+
+  @override
+  String get sousTitreDevis =>
+      'سعر مقترح انطلاقاً من الأوقات الحقيقية للقطع المنجزة سابقاً.';
+
+  @override
+  String get visiteDevis =>
+      'اختر الزبون واكتب اسم القطعة ثم « Calculer »: يبحث UsiFlow عن آخر القطع المماثلة وأوقاتها الحقيقية.\nالسعر المقترح = (تكلفة الوقت + المادة) للقطعة × (1 + الهامش)؛ يمكنك تعديله.\nاطبع العرض PDF؛ عند القبول يتحول إلى طلب بنقرة واحدة.';
+
+  @override
+  String get devisAide =>
+      'يستعمل الحساب الأوقات المسجلة، وسعر الساعة للآلات (الإعدادات ← الآلات)، وسعر المادة المشتراة، والهامش (الزبون، وإلا طريقة التسعير).';
+
+  @override
+  String get nouveauDevis => 'عرض سعر جديد';
+
+  @override
+  String get aucunDevis => 'لا توجد عروض أسعار بعد.';
+
+  @override
+  String get devisBrouillon => 'مسودة';
+
+  @override
+  String get devisEnvoye => 'مُرسل';
+
+  @override
+  String get devisAccepte => 'مقبول';
+
+  @override
+  String get devisRefuse => 'مرفوض';
+
+  @override
+  String get devisMarquerEnvoye => 'تعليم كمُرسل';
+
+  @override
+  String get devisMarquerAccepte => 'تعليم كمقبول';
+
+  @override
+  String get devisMarquerRefuse => 'تعليم كمرفوض';
+
+  @override
+  String get devisVersCommande => 'إنشاء الطلب';
+
+  @override
+  String get devisConverti => 'تم إنشاء الطلب من العرض.';
+
+  @override
+  String get devisEnregistre => 'تم حفظ العرض.';
+
+  @override
+  String get ajouterLigne => 'إضافة سطر';
+
+  @override
+  String get calculer => 'احسب';
+
+  @override
+  String get jours => 'أيام';
+
+  @override
+  String get note => 'ملاحظة';
+
+  @override
+  String get marge => 'الهامش';
+
+  @override
+  String get devisValidite => 'الصلاحية';
+
+  @override
+  String devisValiditeJours(int n) {
+    return '$n يوم';
+  }
+
+  @override
+  String devisBase(int n) {
+    return 'متوسط $n قطعة منجزة سابقاً';
+  }
+
+  @override
+  String get devisCoutTemps => 'الوقت';
+
+  @override
+  String get devisAucuneReference =>
+      'لا توجد قطعة مماثلة منجزة بأوقات مسجلة: أدخل السعر.';
+
+  @override
+  String get devisTauxManquant => 'سعر الساعة ناقص لآلة (تكلفة الوقت ناقصة)';
+
+  @override
+  String get devisTitre => 'عرض سعر';
+
+  @override
+  String get devisProvisoire => 'عرض (رقم قادم)';
+
+  @override
+  String get devisBonPourAccord => 'موافقة الزبون';
+
+  @override
+  String get serieDevis => 'عروض الأسعار';
 }

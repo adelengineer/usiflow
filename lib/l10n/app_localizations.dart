@@ -4578,6 +4578,192 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Arrêts'**
   String get arrets;
+
+  /// No description provided for @navDevis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devis'**
+  String get navDevis;
+
+  /// No description provided for @sousTitreDevis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix proposé à partir des temps réels des pièces déjà faites.'**
+  String get sousTitreDevis;
+
+  /// No description provided for @visiteDevis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le client, tapez la désignation puis « Calculer » : UsiFlow cherche les dernières pièces identiques et leurs temps réels.\nLe prix proposé = (coût du temps + matière) par pièce × (1 + marge) ; vous pouvez le modifier.\nImprimez le devis en PDF ; accepté, il devient une commande en un clic.'**
+  String get visiteDevis;
+
+  /// No description provided for @devisAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le calcul utilise les temps pointés, le taux horaire des machines (Paramètres → Machines), le prix de la matière achetée et la marge (client, sinon méthode de tarification).'**
+  String get devisAide;
+
+  /// No description provided for @nouveauDevis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau devis'**
+  String get nouveauDevis;
+
+  /// No description provided for @aucunDevis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun devis pour le moment.'**
+  String get aucunDevis;
+
+  /// No description provided for @devisBrouillon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon'**
+  String get devisBrouillon;
+
+  /// No description provided for @devisEnvoye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé'**
+  String get devisEnvoye;
+
+  /// No description provided for @devisAccepte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepté'**
+  String get devisAccepte;
+
+  /// No description provided for @devisRefuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusé'**
+  String get devisRefuse;
+
+  /// No description provided for @devisMarquerEnvoye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer envoyé'**
+  String get devisMarquerEnvoye;
+
+  /// No description provided for @devisMarquerAccepte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer accepté'**
+  String get devisMarquerAccepte;
+
+  /// No description provided for @devisMarquerRefuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer refusé'**
+  String get devisMarquerRefuse;
+
+  /// No description provided for @devisVersCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer la commande'**
+  String get devisVersCommande;
+
+  /// No description provided for @devisConverti.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande créée depuis le devis.'**
+  String get devisConverti;
+
+  /// No description provided for @devisEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devis enregistré.'**
+  String get devisEnregistre;
+
+  /// No description provided for @ajouterLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une ligne'**
+  String get ajouterLigne;
+
+  /// No description provided for @calculer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calculer'**
+  String get calculer;
+
+  /// No description provided for @jours.
+  ///
+  /// In fr, this message translates to:
+  /// **'jours'**
+  String get jours;
+
+  /// No description provided for @note.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @marge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marge'**
+  String get marge;
+
+  /// No description provided for @devisValidite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validité'**
+  String get devisValidite;
+
+  /// No description provided for @devisValiditeJours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} jours'**
+  String devisValiditeJours(int n);
+
+  /// No description provided for @devisBase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyenne de {n} pièce(s) déjà faite(s)'**
+  String devisBase(int n);
+
+  /// No description provided for @devisCoutTemps.
+  ///
+  /// In fr, this message translates to:
+  /// **'temps'**
+  String get devisCoutTemps;
+
+  /// No description provided for @devisAucuneReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pièce identique déjà faite avec des temps pointés : saisissez le prix.'**
+  String get devisAucuneReference;
+
+  /// No description provided for @devisTauxManquant.
+  ///
+  /// In fr, this message translates to:
+  /// **'taux horaire manquant sur une machine (coût du temps incomplet)'**
+  String get devisTauxManquant;
+
+  /// No description provided for @devisTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'DEVIS'**
+  String get devisTitre;
+
+  /// No description provided for @devisProvisoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devis (numéro à venir)'**
+  String get devisProvisoire;
+
+  /// No description provided for @devisBonPourAccord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon pour accord (client)'**
+  String get devisBonPourAccord;
+
+  /// No description provided for @serieDevis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devis'**
+  String get serieDevis;
 }
 
 class _AppLocalizationsDelegate

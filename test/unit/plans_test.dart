@@ -197,4 +197,21 @@ void main() {
     expect(cols, contains('minutes_estimees'));
     await db2.close();
   });
+
+
+  test('migration v5 → v6 : tables des devis', () async {
+    final f = File('${dossier.path}/v5.sqlite');
+    final db1 = AppDatabase(NativeDatabase(f));
+    await db1.customStatement("INSERT INTO sync_etat (cle, valeur) VALUES ('test', 'ok') ON CONFLICT DO NOTHING");
+    await db1.close();
+    final brut = sql.sqlite3.open(f.path);
+    brut.execute('DROP TABLE devis_ligne');
+    brut.execute('DROP TABLE devis');
+    brut.execute('PRAGMA user_version = 5');
+    brut.close();
+    final db2 = AppDatabase(NativeDatabase(f));
+    final tables = (await db2.customSelect("SELECT name FROM sqlite_master WHERE type = 'table'").get()).map((r) => r.read<String>('name'));
+    expect(tables, containsAll(['devis', 'devis_ligne']));
+    await db2.close();
+  });
 }

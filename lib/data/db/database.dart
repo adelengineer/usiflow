@@ -54,6 +54,8 @@ const List<String> tablesSynchronisees = [
   'facture',
   'paiement',
   'retour_client',
+  'devis',
+  'devis_ligne',
   'historique',
 ];
 
@@ -87,7 +89,7 @@ const List<String> tablesReferenceTelephone = [
   ArticlesClient, Plans, Commandes, Pieces, Lots, Operations, Affectations, Pointages, Controles,
   Mesures, Achats, SousTraitances, FichesImprimees, Commentaires, Presences,
   // Commercial
-  Tarifications, Livraisons, LivraisonLignes, Factures, Paiements, RetoursClient,
+  Tarifications, Livraisons, LivraisonLignes, Factures, Paiements, RetoursClient, DevisEntetes, DevisLignes,
   // Système
   Historiques, SyncFileAttente, SyncEtat,
 ])
@@ -103,7 +105,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -132,6 +134,15 @@ class AppDatabase extends _$AppDatabase {
             if (!cols.any((c) => c.read<String>('name') == 'minutes_estimees')) {
               await m.addColumn(operations, operations.minutesEstimees);
             }
+          }
+          if (from < 6) {
+            final existe = (await customSelect("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'devis'").get()).isNotEmpty;
+            if (!existe) {
+              await m.createTable(devisEntetes);
+              await m.createTable(devisLignes);
+            }
+            await m.createIndex(Index('idx_devis_client', 'CREATE INDEX IF NOT EXISTS idx_devis_client ON devis (client_id, date)'));
+            await m.createIndex(Index('idx_devis_ligne', 'CREATE INDEX IF NOT EXISTS idx_devis_ligne ON devis_ligne (devis_id, ordre)'));
           }
           // Toujours : déclencheurs recréés avec les nouvelles colonnes.
           await installerDeclencheursRevision();

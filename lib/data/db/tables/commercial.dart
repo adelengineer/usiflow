@@ -108,3 +108,47 @@ class RetoursClient extends Table with ColonnesSync {
   /// `retouche`, `refabrication`, `avoir`.
   TextColumn get decision => text().nullable()();
 }
+
+/// Devis (v6) : prix proposé à un client AVANT la commande, à partir des temps
+/// réels des pièces déjà faites. Numéro DEV-AAAA-NNNNN donné par le Serveur.
+@DataClassName('DevisEntete')
+@TableIndex(name: 'idx_devis_client', columns: {#clientId, #date})
+class DevisEntetes extends Table with ColonnesSync {
+  @override
+  String get tableName => 'devis';
+
+  /// Null tant que le devis a été fait hors ligne (numéro donné par le Serveur).
+  TextColumn get numero => text().nullable().unique()();
+  TextColumn get clientId => text().references(Clients, #id)();
+  DateTimeColumn get date => dateTime()();
+  IntColumn get validiteJours => integer().withDefault(const Constant(30))();
+
+  /// `brouillon`, `envoye`, `accepte`, `refuse`.
+  TextColumn get statut => text().withDefault(const Constant('brouillon'))();
+  TextColumn get note => text().nullable()();
+
+  /// Commande créée depuis ce devis accepté.
+  TextColumn get commandeId => text().nullable().references(Commandes, #id)();
+}
+
+@DataClassName('DevisLigne')
+@TableIndex(name: 'idx_devis_ligne', columns: {#devisId, #ordre})
+class DevisLignes extends Table with ColonnesSync {
+  @override
+  String get tableName => 'devis_ligne';
+
+  TextColumn get devisId => text().references(DevisEntetes, #id)();
+  IntColumn get ordre => integer()();
+  TextColumn get designation => text()();
+  TextColumn get reference => text().nullable()();
+  IntColumn get quantite => integer()();
+
+  /// Base du calcul (par pièce) : minutes, coût du temps (DA), matière (DA), marge (%).
+  RealColumn get minutesParPiece => real().nullable()();
+  RealColumn get coutTempsParPiece => real().nullable()();
+  RealColumn get matiereParPiece => real().nullable()();
+  RealColumn get margePct => real().nullable()();
+
+  /// Prix unitaire HT retenu (DA), modifiable.
+  RealColumn get prixUnitaire => real()();
+}

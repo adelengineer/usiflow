@@ -2561,4 +2561,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get arrets => 'Stops';
+
+  @override
+  String get navDevis => 'Quotes';
+
+  @override
+  String get sousTitreDevis =>
+      'Price suggested from the real times of parts already made.';
+
+  @override
+  String get visiteDevis =>
+      'Pick the client, type the part name then “Calculate”: UsiFlow finds the latest identical parts and their real times.\nSuggested price = (time cost + material) per part × (1 + margin); you can change it.\nPrint the quote as PDF; once accepted it becomes an order in one click.';
+
+  @override
+  String get devisAide =>
+      'The calculation uses recorded times, machine hourly rates (Settings → Machines), purchased material price and the margin (client, else pricing method).';
+
+  @override
+  String get nouveauDevis => 'New quote';
+
+  @override
+  String get aucunDevis => 'No quotes yet.';
+
+  @override
+  String get devisBrouillon => 'Draft';
+
+  @override
+  String get devisEnvoye => 'Sent';
+
+  @override
+  String get devisAccepte => 'Accepted';
+
+  @override
+  String get devisRefuse => 'Refused';
+
+  @override
+  String get devisMarquerEnvoye => 'Mark sent';
+
+  @override
+  String get devisMarquerAccepte => 'Mark accepted';
+
+  @override
+  String get devisMarquerRefuse => 'Mark refused';
+
+  @override
+  String get devisVersCommande => 'Create the order';
+
+  @override
+  String get devisConverti => 'Order created from the quote.';
+
+  @override
+  String get devisEnregistre => 'Quote saved.';
+
+  @override
+  String get ajouterLigne => 'Add a line';
+
+  @override
+  String get calculer => 'Calculate';
+
+  @override
+  String get jours => 'days';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get marge => 'Margin';
+
+  @override
+  String get devisValidite => 'Validity';
+
+  @override
+  String devisValiditeJours(int n) {
+    return '$n days';
+  }
+
+  @override
+  String devisBase(int n) {
+    return 'Average of $n part(s) already made';
+  }
+
+  @override
+  String get devisCoutTemps => 'time';
+
+  @override
+  String get devisAucuneReference =>
+      'No identical part already made with recorded times: enter the price.';
+
+  @override
+  String get devisTauxManquant =>
+      'hourly rate missing on a machine (time cost incomplete)';
+
+  @override
+  String get devisTitre => 'QUOTE';
+
+  @override
+  String get devisProvisoire => 'Quote (number pending)';
+
+  @override
+  String get devisBonPourAccord => 'Approved by (client)';
+
+  @override
+  String get serieDevis => 'Quotes';
 }

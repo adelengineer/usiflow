@@ -2572,4 +2572,106 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get arrets => 'Arrêts';
+
+  @override
+  String get navDevis => 'Devis';
+
+  @override
+  String get sousTitreDevis =>
+      'Prix proposé à partir des temps réels des pièces déjà faites.';
+
+  @override
+  String get visiteDevis =>
+      'Choisissez le client, tapez la désignation puis « Calculer » : UsiFlow cherche les dernières pièces identiques et leurs temps réels.\nLe prix proposé = (coût du temps + matière) par pièce × (1 + marge) ; vous pouvez le modifier.\nImprimez le devis en PDF ; accepté, il devient une commande en un clic.';
+
+  @override
+  String get devisAide =>
+      'Le calcul utilise les temps pointés, le taux horaire des machines (Paramètres → Machines), le prix de la matière achetée et la marge (client, sinon méthode de tarification).';
+
+  @override
+  String get nouveauDevis => 'Nouveau devis';
+
+  @override
+  String get aucunDevis => 'Aucun devis pour le moment.';
+
+  @override
+  String get devisBrouillon => 'Brouillon';
+
+  @override
+  String get devisEnvoye => 'Envoyé';
+
+  @override
+  String get devisAccepte => 'Accepté';
+
+  @override
+  String get devisRefuse => 'Refusé';
+
+  @override
+  String get devisMarquerEnvoye => 'Marquer envoyé';
+
+  @override
+  String get devisMarquerAccepte => 'Marquer accepté';
+
+  @override
+  String get devisMarquerRefuse => 'Marquer refusé';
+
+  @override
+  String get devisVersCommande => 'Créer la commande';
+
+  @override
+  String get devisConverti => 'Commande créée depuis le devis.';
+
+  @override
+  String get devisEnregistre => 'Devis enregistré.';
+
+  @override
+  String get ajouterLigne => 'Ajouter une ligne';
+
+  @override
+  String get calculer => 'Calculer';
+
+  @override
+  String get jours => 'jours';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get marge => 'Marge';
+
+  @override
+  String get devisValidite => 'Validité';
+
+  @override
+  String devisValiditeJours(int n) {
+    return '$n jours';
+  }
+
+  @override
+  String devisBase(int n) {
+    return 'Moyenne de $n pièce(s) déjà faite(s)';
+  }
+
+  @override
+  String get devisCoutTemps => 'temps';
+
+  @override
+  String get devisAucuneReference =>
+      'Aucune pièce identique déjà faite avec des temps pointés : saisissez le prix.';
+
+  @override
+  String get devisTauxManquant =>
+      'taux horaire manquant sur une machine (coût du temps incomplet)';
+
+  @override
+  String get devisTitre => 'DEVIS';
+
+  @override
+  String get devisProvisoire => 'Devis (numéro à venir)';
+
+  @override
+  String get devisBonPourAccord => 'Bon pour accord (client)';
+
+  @override
+  String get serieDevis => 'Devis';
 }

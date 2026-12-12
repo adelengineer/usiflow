@@ -3,6 +3,8 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../data/db/database.dart';
 import '../data/repositories/commandes_repository.dart';
+import '../data/repositories/devis_repository.dart';
+import '../data/repositories/historique_repository.dart';
 
 /// Synchro MONTANTE (appareil → Serveur) : contrat et règles.
 ///
@@ -145,6 +147,10 @@ class RecepteurEnvois {
     // Commandes créées hors ligne : le Serveur leur donne leur numéro définitif.
     if (lignes.any((l) => l.table == 'commande' || l.table == 'piece')) {
       await NumerotationServeur(db).completer();
+    }
+    // Devis faits hors ligne : numéro DEV-… donné par le Serveur.
+    if (lignes.any((l) => l.table == 'devis')) {
+      await DevisRepository(db, HistoriqueRepository(db)).completer();
     }
     return ResultatEnvoi(acceptees: acceptees, rejetees: rejetees, versionsServeur: versions);
   }

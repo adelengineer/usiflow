@@ -94,21 +94,24 @@ class DemoService {
     var n = (await db.customSelect("SELECT COUNT(*) AS n FROM commande WHERE numero LIKE 'DEMO-%'").getSingle()).read<int>('n');
     Future<String> piece(String clientId, String designation, int quantite, {int delaiJours = 7, String priorite = 'normale', String? brut}) async {
       n++;
+      // Une seule transaction : la numérotation du Serveur ne peut pas passer entre deux.
+      return db.transaction(() async {
       final cmd = await commandes.creer(
-        SaisieCommande(
-          clientId: clientId,
-          dateCommande: jour.subtract(const Duration(days: 8)).toUtc(),
-          delai: jour.add(Duration(days: delaiJours, hours: 17)).toUtc(),
-          lignes: [SaisieLigne(designation: designation, quantite: quantite, priorite: priorite, brut: brut)],
-        ),
-        acteur: resp,
-        surServeur: false,
-      );
-      final numero = 'DEMO-${jour.year}-${n.toString().padLeft(3, '0')}';
-      await (db.update(db.commandes)..where((c) => c.id.equals(cmd))).write(CommandesCompanion(numero: Value(numero)));
-      final pieceId = (await commandes.pieces(cmd)).single.id;
-      await (db.update(db.pieces)..where((p) => p.id.equals(pieceId))).write(PiecesCompanion(numero: Value('$numero-01')));
-      return pieceId;
+          SaisieCommande(
+            clientId: clientId,
+            dateCommande: jour.subtract(const Duration(days: 8)).toUtc(),
+            delai: jour.add(Duration(days: delaiJours, hours: 17)).toUtc(),
+            lignes: [SaisieLigne(designation: designation, quantite: quantite, priorite: priorite, brut: brut)],
+          ),
+          acteur: resp,
+          surServeur: false,
+        );
+        final numero = 'DEMO-${jour.year}-${n.toString().padLeft(3, '0')}';
+        await (db.update(db.commandes)..where((c) => c.id.equals(cmd))).write(CommandesCompanion(numero: Value(numero)));
+        final pieceId = (await commandes.pieces(cmd)).single.id;
+        await (db.update(db.pieces)..where((p) => p.id.equals(pieceId))).write(PiecesCompanion(numero: Value('$numero-01')));
+        return pieceId;
+      });
     }
 
     Future<void> jusquaFabrication(String p, String operation, String typeMachine, {String? brut, double? minutes}) async {

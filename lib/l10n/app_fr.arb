@@ -1275,5 +1275,50 @@
   "trsDisponibilite": "Disponibilité",
   "trsPerformance": "Performance",
   "trsQualite": "Qualité",
-  "arrets": "Arrêts"
+  "arrets": "Arrêts",
+  "navDevis": "Devis",
+  "sousTitreDevis": "Prix proposé à partir des temps réels des pièces déjà faites.",
+  "visiteDevis": "Choisissez le client, tapez la désignation puis « Calculer » : UsiFlow cherche les dernières pièces identiques et leurs temps réels.\nLe prix proposé = (coût du temps + matière) par pièce × (1 + marge) ; vous pouvez le modifier.\nImprimez le devis en PDF ; accepté, il devient une commande en un clic.",
+  "devisAide": "Le calcul utilise les temps pointés, le taux horaire des machines (Paramètres → Machines), le prix de la matière achetée et la marge (client, sinon méthode de tarification).",
+  "nouveauDevis": "Nouveau devis",
+  "aucunDevis": "Aucun devis pour le moment.",
+  "devisBrouillon": "Brouillon",
+  "devisEnvoye": "Envoyé",
+  "devisAccepte": "Accepté",
+  "devisRefuse": "Refusé",
+  "devisMarquerEnvoye": "Marquer envoyé",
+  "devisMarquerAccepte": "Marquer accepté",
+  "devisMarquerRefuse": "Marquer refusé",
+  "devisVersCommande": "Créer la commande",
+  "devisConverti": "Commande créée depuis le devis.",
+  "devisEnregistre": "Devis enregistré.",
+  "ajouterLigne": "Ajouter une ligne",
+  "calculer": "Calculer",
+  "jours": "jours",
+  "note": "Note",
+  "marge": "Marge",
+  "devisValidite": "Validité",
+  "devisValiditeJours": "{n} jours",
+  "@devisValiditeJours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "devisBase": "Moyenne de {n} pièce(s) déjà faite(s)",
+  "@devisBase": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "devisCoutTemps": "temps",
+  "devisAucuneReference": "Aucune pièce identique déjà faite avec des temps pointés : saisissez le prix.",
+  "devisTauxManquant": "taux horaire manquant sur une machine (coût du temps incomplet)",
+  "devisTitre": "DEVIS",
+  "devisProvisoire": "Devis (numéro à venir)",
+  "devisBonPourAccord": "Bon pour accord (client)",
+  "serieDevis": "Devis"
 }

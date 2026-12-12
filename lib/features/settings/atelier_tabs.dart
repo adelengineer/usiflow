@@ -276,6 +276,7 @@ class _NumerotationTabState extends ConsumerState<NumerotationTab> {
     ('CMD', 'prefixe_commande', AppConfig.prefixeCommande),
     ('BL', 'prefixe_bl', AppConfig.prefixeBonLivraison),
     ('FAC', 'prefixe_facture', AppConfig.prefixeFacture),
+    ('DEV', 'prefixe_devis', AppConfig.prefixeDevis),
   ];
   final _prefixes = {for (final s in _series) s.$1: TextEditingController()};
   final _derniers = <String, int>{};
@@ -313,7 +314,7 @@ class _NumerotationTabState extends ConsumerState<NumerotationTab> {
     final l = context.l10n;
     final serveur = ref.watch(estServeurProvider);
     if (!_charge) return const Center(child: CircularProgressIndicator());
-    final libelles = {'CMD': l.serieCommandes, 'BL': l.serieBl, 'FAC': l.serieFactures};
+    final libelles = {'CMD': l.serieCommandes, 'BL': l.serieBl, 'FAC': l.serieFactures, 'DEV': l.serieDevis};
     return SingleChildScrollView(
       child: Align(
         alignment: AlignmentDirectional.topStart,

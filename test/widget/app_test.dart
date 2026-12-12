@@ -18,7 +18,7 @@ Future<void> lancer(
   AppDatabase db, {
   required ConfigAppareil config,
   bool adminExiste = false,
-  Size taille = const Size(1400, 900),
+  Size taille = const Size(1400, 1000),
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
