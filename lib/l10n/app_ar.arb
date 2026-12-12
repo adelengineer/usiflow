@@ -578,5 +578,9 @@
   "restaurerAvertissement": "كل ما أُنجز بعد هذه النسخة سيضيع على الـ Serveur. تُحفظ القاعدة الحالية بجانبها (« avant-restauration »). الأرقام المعطاة سابقًا لن يُعاد استعمالها أبدًا.",
   "restaurationPrete": "الاسترجاع جاهز",
   "restaurationPreteAide": "سيُغلق UsiFlow. أعد تشغيله: ستُسترجع النسخة قبل الفتح.",
-  "fermerUsiflow": "إغلاق UsiFlow"
+  "fermerUsiflow": "إغلاق UsiFlow",
+  "erreurIpVide": "أدخل عنوان IP للـ Serveur (يظهر على حاسوب الـ Serveur: Paramètres → Appareils).",
+  "erreurIpInvalide": "عنوان IP غير صالح: 4 أعداد من 0 إلى 255 (مثال 192.168.1.10). انسخ العنوان الظاهر على حاسوب الـ Serveur.",
+  "erreurNomAppareilVide": "أعطِ اسمًا لهذا الجهاز (مثال: Téléphone tour 1).",
+  "erreurCodeSixChiffres": "رمز الربط من 6 أرقام (يظهر 10 دقائق على حاسوب الـ Serveur)."
 }

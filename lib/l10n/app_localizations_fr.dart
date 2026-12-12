@@ -1969,4 +1969,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fermerUsiflow => 'Fermer UsiFlow';
+
+  @override
+  String get erreurIpVide =>
+      'Saisissez l’adresse IP du Serveur (affichée sur le PC Serveur : Paramètres → Appareils).';
+
+  @override
+  String get erreurIpInvalide =>
+      'Adresse IP invalide : 4 nombres de 0 à 255 (ex. 192.168.1.10). Recopiez celle affichée sur le PC Serveur.';
+
+  @override
+  String get erreurNomAppareilVide =>
+      'Donnez un nom à cet appareil (ex. Téléphone tour 1).';
+
+  @override
+  String get erreurCodeSixChiffres =>
+      'Le code d’appairage a 6 chiffres (affiché 10 minutes sur le PC Serveur).';
 }

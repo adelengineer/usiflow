@@ -964,5 +964,9 @@
   "restaurerAvertissement": "Tout ce qui a été fait après cette sauvegarde sera perdu sur le Serveur. La base actuelle est gardée à côté (« avant-restauration »). Les numéros déjà donnés ne seront jamais réutilisés.",
   "restaurationPrete": "Restauration prête",
   "restaurationPreteAide": "UsiFlow va se fermer. Relancez-le : la sauvegarde sera restaurée avant l’ouverture.",
-  "fermerUsiflow": "Fermer UsiFlow"
+  "fermerUsiflow": "Fermer UsiFlow",
+  "erreurIpVide": "Saisissez l’adresse IP du Serveur (affichée sur le PC Serveur : Paramètres → Appareils).",
+  "erreurIpInvalide": "Adresse IP invalide : 4 nombres de 0 à 255 (ex. 192.168.1.10). Recopiez celle affichée sur le PC Serveur.",
+  "erreurNomAppareilVide": "Donnez un nom à cet appareil (ex. Téléphone tour 1).",
+  "erreurCodeSixChiffres": "Le code d’appairage a 6 chiffres (affiché 10 minutes sur le PC Serveur)."
 }

@@ -3570,6 +3570,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Fermer UsiFlow'**
   String get fermerUsiflow;
+
+  /// No description provided for @erreurIpVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez l’adresse IP du Serveur (affichée sur le PC Serveur : Paramètres → Appareils).'**
+  String get erreurIpVide;
+
+  /// No description provided for @erreurIpInvalide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse IP invalide : 4 nombres de 0 à 255 (ex. 192.168.1.10). Recopiez celle affichée sur le PC Serveur.'**
+  String get erreurIpInvalide;
+
+  /// No description provided for @erreurNomAppareilVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez un nom à cet appareil (ex. Téléphone tour 1).'**
+  String get erreurNomAppareilVide;
+
+  /// No description provided for @erreurCodeSixChiffres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code d’appairage a 6 chiffres (affiché 10 minutes sur le PC Serveur).'**
+  String get erreurCodeSixChiffres;
 }
 
 class _AppLocalizationsDelegate

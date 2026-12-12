@@ -1958,4 +1958,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fermerUsiflow => 'Close UsiFlow';
+
+  @override
+  String get erreurIpVide =>
+      'Enter the Server’s IP address (shown on the Server PC: Settings → Devices).';
+
+  @override
+  String get erreurIpInvalide =>
+      'Invalid IP address: 4 numbers from 0 to 255 (e.g. 192.168.1.10). Copy the one shown on the Server PC.';
+
+  @override
+  String get erreurNomAppareilVide =>
+      'Give this device a name (e.g. Lathe 1 phone).';
+
+  @override
+  String get erreurCodeSixChiffres =>
+      'The pairing code has 6 digits (shown for 10 minutes on the Server PC).';
 }

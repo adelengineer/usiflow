@@ -1946,4 +1946,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fermerUsiflow => 'إغلاق UsiFlow';
+
+  @override
+  String get erreurIpVide =>
+      'أدخل عنوان IP للـ Serveur (يظهر على حاسوب الـ Serveur: Paramètres → Appareils).';
+
+  @override
+  String get erreurIpInvalide =>
+      'عنوان IP غير صالح: 4 أعداد من 0 إلى 255 (مثال 192.168.1.10). انسخ العنوان الظاهر على حاسوب الـ Serveur.';
+
+  @override
+  String get erreurNomAppareilVide =>
+      'أعطِ اسمًا لهذا الجهاز (مثال: Téléphone tour 1).';
+
+  @override
+  String get erreurCodeSixChiffres =>
+      'رمز الربط من 6 أرقام (يظهر 10 دقائق على حاسوب الـ Serveur).';
 }

@@ -71,10 +71,23 @@ class _ConnexionServeurPageState extends ConsumerState<ConnexionServeurPage> {
 
   Future<void> _appairer() async {
     final l = context.l10n;
-    if (_hote.text.trim().isEmpty || _nom.text.trim().isEmpty || _code.text.trim().length != 6) {
+    // Message précis : quel champ est faux, et pourquoi.
+    final hote = _hote.text.trim();
+    final partiesIp = hote.split('.');
+    final ipValide = partiesIp.length == 4 && partiesIp.every((x) => (int.tryParse(x) ?? -1) >= 0 && (int.tryParse(x) ?? 256) <= 255);
+    final probleme = hote.isEmpty
+        ? l.erreurIpVide
+        : !ipValide && RegExp(r'^[0-9.]+$').hasMatch(hote)
+            ? l.erreurIpInvalide
+            : _nom.text.trim().isEmpty
+                ? l.erreurNomAppareilVide
+                : !RegExp(r'^[0-9]{6}$').hasMatch(_code.text.trim())
+                    ? l.erreurCodeSixChiffres
+                    : null;
+    if (probleme != null) {
       setState(() {
         _erreur = true;
-        _message = l.champObligatoire;
+        _message = probleme;
       });
       return;
     }
