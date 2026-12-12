@@ -188,7 +188,7 @@ premier écran après connexion est le premier écran autorisé (« que dois-je 
 |---|---|
 | Conflits de synchro affichés à l'utilisateur | `network/envoi.dart` |
 | Méthode de tarification configurable ; assistant de démarrage complet | `features/settings` |
-| Impression : BL, facture, fiche suiveuse (QR), étiquette | nouveau module `features/impression` |
+| Facture, étiquette QR, lecture du QR sur téléphone | `features/impression` (déjà : fiche suiveuse + BL, `pdf` + `printing`) |
 | Sauvegarde quotidienne (+ copie des séquences hors base), restauration | nouveau module `core/sauvegarde` |
 | Licence (fichier signé Ed25519 vérifié hors ligne) | Serveur uniquement |
 | Test de charge (plusieurs années à 1000+ pièces/mois) | `test/charge` |

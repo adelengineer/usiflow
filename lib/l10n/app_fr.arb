@@ -853,5 +853,38 @@
   "nomMatiere": "Nuance",
   "nomMatiereAide": "Ex. 42CrMo4, C45, Inox 304L, AlMg3",
   "forme": "Forme",
-  "formeAide": "Ex. rond, plat, tube, hexagone"
+  "formeAide": "Ex. rond, plat, tube, hexagone",
+  "ficheSuiveuse": "Fiche suiveuse",
+  "bonLivraison": "Bon de livraison",
+  "date": "Date",
+  "motifCode": "Motif (code)",
+  "quantiteOk": "Qté OK",
+  "signature": "Signature",
+  "ficheAideImpression": "À remplir à chaque arrêt et à la fin. À rendre au bureau pour saisie avant le contrôle.",
+  "client": "Client",
+  "montant": "Montant (DA)",
+  "totalHt": "Total HT",
+  "signatureAtelier": "Signature et cachet de l’atelier",
+  "signatureClient": "Reçu par (nom, signature)",
+  "fichesImprimees": "{n, plural, =1{1 fiche imprimée : à saisir au retour} other{{n} fiches imprimées : à saisir au retour}}",
+  "@fichesImprimees": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "erreurImpression": "Impression impossible : {detail}",
+  "@erreurImpression": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "imprimer": "Imprimer",
+  "imprimerFiche": "Imprimer la fiche",
+  "imprimerFiles": "Imprimer les fiches de cette machine",
+  "imprimerToutes": "Imprimer toutes les fiches",
+  "ficheImprimee": "Fiche imprimée, à saisir"
 }

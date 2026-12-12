@@ -1748,4 +1748,72 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get formeAide => 'مثال: rond، plat، tube، hexagone';
+
+  @override
+  String get ficheSuiveuse => 'بطاقة المتابعة';
+
+  @override
+  String get bonLivraison => 'وصل التسليم';
+
+  @override
+  String get date => 'التاريخ';
+
+  @override
+  String get motifCode => 'السبب (رمز)';
+
+  @override
+  String get quantiteOk => 'الكمية الجيدة';
+
+  @override
+  String get signature => 'الإمضاء';
+
+  @override
+  String get ficheAideImpression =>
+      'تُملأ عند كل توقف وعند النهاية. تُسلَّم للمكتب لإدخالها قبل المراقبة.';
+
+  @override
+  String get client => 'الزبون';
+
+  @override
+  String get montant => 'المبلغ (دج)';
+
+  @override
+  String get totalHt => 'المجموع خارج الرسوم';
+
+  @override
+  String get signatureAtelier => 'إمضاء وختم الورشة';
+
+  @override
+  String get signatureClient => 'استلمه (الاسم، الإمضاء)';
+
+  @override
+  String fichesImprimees(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'طُبعت $n بطاقات: تُدخل عند عودتها',
+      one: 'طُبعت بطاقة واحدة: تُدخل عند عودتها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String erreurImpression(String detail) {
+    return 'تعذّرت الطباعة: $detail';
+  }
+
+  @override
+  String get imprimer => 'طباعة';
+
+  @override
+  String get imprimerFiche => 'طباعة البطاقة';
+
+  @override
+  String get imprimerFiles => 'طباعة بطاقات هذه الآلة';
+
+  @override
+  String get imprimerToutes => 'طباعة كل البطاقات';
+
+  @override
+  String get ficheImprimee => 'بطاقة مطبوعة، تنتظر الإدخال';
 }

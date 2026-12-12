@@ -119,6 +119,11 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
         await _verifierSortie(p, sansTemps: sansTemps);
         final s = await suivante(p);
         if (s == null) throw const FluxException(ErreurFlux.dejaDerniere);
+        if (sansTemps) {
+          // « Passer quand même » : les fiches papier non saisies de la pièce sont ignorées (journalisé ci-dessous).
+          await (db.update(db.fichesImprimees)..where((f) => f.pieceId.equals(p.id) & f.statut.equals('en_attente'))).write(
+              FichesImprimeesCompanion(statut: const Value('ignoree'), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)));
+        }
         await _deplacer(p, s, acteur: acteur, type: 'avance', details: {
           ...?details,
           if (sansTemps) 'sans_temps': true,

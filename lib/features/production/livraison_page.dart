@@ -9,6 +9,7 @@ import '../../domain/permissions.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
+import '../impression/impression.dart';
 import 'commandes_page.dart';
 import 'commun_production.dart';
 import 'etapes_pages.dart';
@@ -197,7 +198,12 @@ class _Bons extends ConsumerWidget {
           final b = bons[i];
           return ExpansionTile(
             key: Key('bl-${b.livraison.id}'),
-            leading: const Icon(Icons.description_outlined, color: AppColors.bleuAcier),
+            leading: IconButton(
+              key: Key('imprimer-bl-${b.livraison.id}'),
+              tooltip: l.imprimer,
+              onPressed: () => imprimerBl(context, ref, b),
+              icon: const Icon(Icons.print_outlined, color: AppColors.bleuAcier),
+            ),
             title: Text('${b.livraison.numeroBl} · ${b.societe}', style: const TextStyle(fontWeight: FontWeight.w700)),
             subtitle: Text([
               dateCourte(context, b.livraison.date),

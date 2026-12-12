@@ -1757,4 +1757,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formeAide => 'E.g. round, flat, tube, hexagon';
+
+  @override
+  String get ficheSuiveuse => 'Job card';
+
+  @override
+  String get bonLivraison => 'Delivery note';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get motifCode => 'Reason (code)';
+
+  @override
+  String get quantiteOk => 'Good qty';
+
+  @override
+  String get signature => 'Signature';
+
+  @override
+  String get ficheAideImpression =>
+      'Fill in at every stop and at the end. Hand in to the office for entry before inspection.';
+
+  @override
+  String get client => 'Client';
+
+  @override
+  String get montant => 'Amount (DA)';
+
+  @override
+  String get totalHt => 'Total excl. tax';
+
+  @override
+  String get signatureAtelier => 'Workshop signature and stamp';
+
+  @override
+  String get signatureClient => 'Received by (name, signature)';
+
+  @override
+  String fichesImprimees(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n cards printed: enter them when returned',
+      one: '1 card printed: enter it when returned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String erreurImpression(String detail) {
+    return 'Printing failed: $detail';
+  }
+
+  @override
+  String get imprimer => 'Print';
+
+  @override
+  String get imprimerFiche => 'Print card';
+
+  @override
+  String get imprimerFiles => 'Print this machine’s cards';
+
+  @override
+  String get imprimerToutes => 'Print all cards';
+
+  @override
+  String get ficheImprimee => 'Card printed, to enter';
 }

@@ -1768,4 +1768,72 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get formeAide => 'Ex. rond, plat, tube, hexagone';
+
+  @override
+  String get ficheSuiveuse => 'Fiche suiveuse';
+
+  @override
+  String get bonLivraison => 'Bon de livraison';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get motifCode => 'Motif (code)';
+
+  @override
+  String get quantiteOk => 'Qté OK';
+
+  @override
+  String get signature => 'Signature';
+
+  @override
+  String get ficheAideImpression =>
+      'À remplir à chaque arrêt et à la fin. À rendre au bureau pour saisie avant le contrôle.';
+
+  @override
+  String get client => 'Client';
+
+  @override
+  String get montant => 'Montant (DA)';
+
+  @override
+  String get totalHt => 'Total HT';
+
+  @override
+  String get signatureAtelier => 'Signature et cachet de l’atelier';
+
+  @override
+  String get signatureClient => 'Reçu par (nom, signature)';
+
+  @override
+  String fichesImprimees(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n fiches imprimées : à saisir au retour',
+      one: '1 fiche imprimée : à saisir au retour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String erreurImpression(String detail) {
+    return 'Impression impossible : $detail';
+  }
+
+  @override
+  String get imprimer => 'Imprimer';
+
+  @override
+  String get imprimerFiche => 'Imprimer la fiche';
+
+  @override
+  String get imprimerFiles => 'Imprimer les fiches de cette machine';
+
+  @override
+  String get imprimerToutes => 'Imprimer toutes les fiches';
+
+  @override
+  String get ficheImprimee => 'Fiche imprimée, à saisir';
 }

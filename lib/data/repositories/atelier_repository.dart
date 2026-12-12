@@ -340,6 +340,7 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
         if (d == null || d == 'fin') throw const FluxException(ErreurFlux.pasEnCours);
         final now = horloge.maintenant();
         await _pointer(a, 'fin', acteur, quantite: quantite, horodatage: horodatage, saisie: saisie);
+        await _solderFiches(a.id, saisie ? 'saisie' : 'remplacee_par_telephone', acteur);
         await (db.update(db.affectations)..where((x) => x.id.equals(a.id)))
             .write(AffectationsCompanion(statut: const Value('terminee'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
         final op = await (db.select(db.operations)..where((o) => o.id.equals(a.operationId))).getSingle();
@@ -387,4 +388,36 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
         await this.debut(affectationId, acteur: acteur, horodatage: debut, saisie: true);
         await this.fin(affectationId, quantite: quantite, acteur: acteur, horodatage: fin, saisie: true);
       });
+
+  // ---------------------------------------------------------------- Fiches papier
+  /// Note l'impression des fiches suiveuses (« fiches non rendues » tant qu'elles ne sont pas saisies).
+  Future<void> enregistrerImpressions(List<TravailEnFile> travaux, {String format = 'A5', required Acteur acteur}) =>
+      db.transaction(() async {
+        final now = horloge.maintenant();
+        for (final t in travaux) {
+          // Réimpression : l'ancienne fiche en attente est remplacée, pas comptée deux fois.
+          await (db.update(db.fichesImprimees)..where((f) => f.affectationId.equals(t.affectation.id) & f.statut.equals('en_attente')))
+              .write(FichesImprimeesCompanion(statut: const Value('ignoree'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
+          await db.into(db.fichesImprimees).insert(FichesImprimeesCompanion.insert(
+                pieceId: t.pieceId,
+                affectationId: Value(t.affectation.id),
+                ouvrierId: Value(t.affectation.ouvrierId),
+                dateImpression: now,
+                format: Value(format),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                appareilOrigine: Value(acteur.appareilId),
+              ));
+        }
+      });
+
+  Future<void> _solderFiches(String affectationId, String statut, Acteur acteur) =>
+      (db.update(db.fichesImprimees)..where((f) => f.affectationId.equals(affectationId) & f.statut.equals('en_attente'))).write(
+          FichesImprimeesCompanion(statut: Value(statut), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)));
+
+  /// Affectations dont une fiche papier imprimée attend d'être saisie.
+  Stream<Set<String>> surveillerFichesEnAttente() => (db.select(db.fichesImprimees)
+        ..where((f) => f.statut.equals('en_attente') & f.supprime.equals(false) & f.affectationId.isNotNull()))
+      .watch()
+      .map((l) => {for (final f in l) f.affectationId!});
 }

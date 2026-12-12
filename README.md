@@ -35,10 +35,11 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 | Livraison & paiement | BL par client, **livraison partielle**, numéro **BL-AAAA-NNNNN** donné par le Serveur seulement ; liste des BL ; « Payée » → Archive |
 | Suivi | **Kanban ou Tableau**, choix retenu par utilisateur ; fiche pièce avec historique complet et temps réel |
 | Paramètres | + Matières (nuance, forme, dernier prix DA/kg ou DA/m), Numérotation (préfixes, reprise d'un carnet existant, jamais vers le bas), Entreprise (coordonnées, NIF/NIS/RC/AI/RIB) |
-| Tests | 112 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
+| Impression | **Fiche suiveuse** A5 avec QR (par travail, par machine ou toutes), ouverte automatiquement si l'ouvrier est en « fiche papier par défaut », suivie jusqu'à sa saisie (« fiches non rendues ») ; **bon de livraison** A4 (coordonnées de l'atelier, client, prix si autorisé). PDF en FR/AR/EN, aperçu avant impression |
+| Tests | 116 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
 
-Pas encore fait : impression (BL, facture, fiche suiveuse avec QR), méthode de tarification
-configurable, sauvegarde automatique, licence, test de charge.
+Pas encore fait : facture, lecture du QR par le téléphone, méthode de tarification configurable,
+sauvegarde automatique, licence, test de charge.
 
 ## Installer (recommandé)
 

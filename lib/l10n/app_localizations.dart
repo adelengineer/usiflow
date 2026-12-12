@@ -3240,6 +3240,120 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ex. rond, plat, tube, hexagone'**
   String get formeAide;
+
+  /// No description provided for @ficheSuiveuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche suiveuse'**
+  String get ficheSuiveuse;
+
+  /// No description provided for @bonLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de livraison'**
+  String get bonLivraison;
+
+  /// No description provided for @date.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @motifCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif (code)'**
+  String get motifCode;
+
+  /// No description provided for @quantiteOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qté OK'**
+  String get quantiteOk;
+
+  /// No description provided for @signature.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signature'**
+  String get signature;
+
+  /// No description provided for @ficheAideImpression.
+  ///
+  /// In fr, this message translates to:
+  /// **'À remplir à chaque arrêt et à la fin. À rendre au bureau pour saisie avant le contrôle.'**
+  String get ficheAideImpression;
+
+  /// No description provided for @client.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get client;
+
+  /// No description provided for @montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant (DA)'**
+  String get montant;
+
+  /// No description provided for @totalHt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total HT'**
+  String get totalHt;
+
+  /// No description provided for @signatureAtelier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signature et cachet de l’atelier'**
+  String get signatureAtelier;
+
+  /// No description provided for @signatureClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu par (nom, signature)'**
+  String get signatureClient;
+
+  /// No description provided for @fichesImprimees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 fiche imprimée : à saisir au retour} other{{n} fiches imprimées : à saisir au retour}}'**
+  String fichesImprimees(int n);
+
+  /// No description provided for @erreurImpression.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impression impossible : {detail}'**
+  String erreurImpression(String detail);
+
+  /// No description provided for @imprimer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer'**
+  String get imprimer;
+
+  /// No description provided for @imprimerFiche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer la fiche'**
+  String get imprimerFiche;
+
+  /// No description provided for @imprimerFiles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer les fiches de cette machine'**
+  String get imprimerFiles;
+
+  /// No description provided for @imprimerToutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer toutes les fiches'**
+  String get imprimerToutes;
+
+  /// No description provided for @ficheImprimee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche imprimée, à saisir'**
+  String get ficheImprimee;
 }
 
 class _AppLocalizationsDelegate

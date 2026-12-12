@@ -10,12 +10,14 @@ import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
+import '../impression/impression.dart';
 import '../settings/machines_tab.dart';
 import 'commun_production.dart';
 import 'etapes_pages.dart';
 
 final aAffecterProvider = StreamProvider<List<PieceAAffecter>>((ref) => ref.watch(atelierRepoProvider).surveillerAAffecter());
 final filesMachinesProvider = StreamProvider<List<FileMachine>>((ref) => ref.watch(atelierRepoProvider).surveillerFiles());
+final fichesEnAttenteProvider = StreamProvider<Set<String>>((ref) => ref.watch(atelierRepoProvider).surveillerFichesEnAttente());
 
 // ======================================================================= Affectation
 /// Affectation (maquette) : à gauche les pièces à affecter, à droite la file de chaque machine.
@@ -223,9 +225,10 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
           onPressed: _machine == null || _ouvrier == null
               ? null
               : () async {
+                  String? affectationId;
                   final ok = await executer(
                     context,
-                    () => ref.read(atelierRepoProvider).affecter(
+                    () async => affectationId = await ref.read(atelierRepoProvider).affecter(
                           pieceId: widget.p.piece.id,
                           machineId: _machine!,
                           ouvrierId: _ouvrier!,
@@ -235,7 +238,15 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                         ),
                     succes: l.affectationFaite,
                   );
-                  if (ok && context.mounted) Navigator.of(context).pop();
+                  if (!ok || !context.mounted) return;
+                  final papier = ouvriers.where((u) => u.id == _ouvrier).firstOrNull?.fichePapierDefaut ?? false;
+                  Navigator.of(context).pop();
+                  if (papier) {
+                    // « Fiche papier par défaut » : l'impression s'ouvre tout de suite.
+                    final files = await ref.read(atelierRepoProvider).surveillerFiles().first;
+                    final t = [for (final f in files) ...f.travaux].where((x) => x.affectation.id == affectationId).toList();
+                    if (context.mounted) await imprimerFiches(context, ref, t);
+                  }
                 },
           child: Text(l.affecter),
         ),
@@ -274,6 +285,13 @@ class _ColonneMachine extends ConsumerWidget {
                   Text(panne ? l.machineEnPanne : f.machine.type, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
                 ]),
               ),
+              if (f.travaux.isNotEmpty)
+                IconButton(
+                  tooltip: l.imprimerFiles,
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => imprimerFiches(context, ref, f.travaux),
+                  icon: const Icon(Icons.print_outlined, size: 20),
+                ),
               Pastille(f.travaux.length),
             ]),
           ),
@@ -317,9 +335,12 @@ class _ColonneMachine extends ConsumerWidget {
                                 await repo.deplacer(t.affectation.id, 1, acteur: acteur);
                               case 'retirer':
                                 await repo.retirer(t.affectation.id, acteur: acteur);
+                              case 'imprimer':
+                                if (context.mounted) await imprimerFiches(context, ref, [t]);
                             }
                           }),
                           itemBuilder: (_) => [
+                            PopupMenuItem(value: 'imprimer', child: Text(l.imprimerFiche)),
                             PopupMenuItem(value: 'premier', child: Text(l.enPremier)),
                             PopupMenuItem(value: 'monter', child: Text(l.monter)),
                             PopupMenuItem(value: 'descendre', child: Text(l.descendre)),
@@ -357,10 +378,21 @@ class SaisiePage extends ConsumerWidget {
     final files = ref.watch(filesMachinesProvider).value ?? const <FileMachine>[];
     final travaux = [for (final f in files) ...f.travaux];
     final fabrication = ref.watch(piecesEtapeProvider(EtapeCode.fabrication.name)).value ?? const [];
+    final imprimees = ref.watch(fichesEnAttenteProvider).value ?? const <String>{};
     return ListView(children: [
       Text(l.aideSaisie, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
       const SizedBox(height: 12),
-      Text(l.fichesASaisir(travaux.length), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+      Row(children: [
+        Expanded(
+          child: Text(l.fichesASaisir(travaux.length), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+        ),
+        OutlinedButton.icon(
+          key: const Key('imprimer-toutes'),
+          onPressed: travaux.isEmpty ? null : () => imprimerFiches(context, ref, [for (final t in travaux) if (!t.enCours && !t.enPause) t]),
+          icon: const Icon(Icons.print_outlined),
+          label: Text(l.imprimerToutes),
+        ),
+      ]),
       const SizedBox(height: 6),
       Card(
         child: travaux.isEmpty
@@ -370,7 +402,10 @@ class SaisiePage extends ConsumerWidget {
                   ListTile(
                     key: Key('saisie-${t.affectation.id}'),
                     title: Text('${t.numero} · ${t.designation} · ${t.operation}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text('${t.machineNom} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}'),
+                    subtitle: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      Text('${t.machineNom} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}'),
+                      if (imprimees.contains(t.affectation.id)) Etiquette(l.ficheImprimee, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+                    ]),
                     trailing: FilledButton.tonalIcon(
                       key: Key('saisir-${t.affectation.id}'),
                       onPressed: t.enCours || t.enPause ? null : () => showDialog<void>(context: context, builder: (_) => SaisieFicheDialog(t: t)),
