@@ -145,8 +145,7 @@ class _Kanban extends ConsumerWidget {
       }
     }
 
-    return ListView(
-      scrollDirection: Axis.horizontal,
+    return DefilementHorizontal(
       children: [
         for (final e in etapes)
           Builder(

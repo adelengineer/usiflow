@@ -5070,6 +5070,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Licence expirée : création bloquée (Paramètres → Licence).'**
   String get licenceBloque;
+
+  /// No description provided for @demoGrande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grande démo (test de charge)'**
+  String get demoGrande;
+
+  /// No description provided for @demoGrandeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'32 machines, 40 ouvriers, 520 commandes sur 2 mois : toutes les étapes remplies jusqu\'à l\'archive, machines en marche maintenant. Environ 30 secondes à 2 minutes.'**
+  String get demoGrandeAide;
+
+  /// No description provided for @demoGrandeCharger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charger la grande démo'**
+  String get demoGrandeCharger;
+
+  /// No description provided for @demoGrandeProgression.
+  ///
+  /// In fr, this message translates to:
+  /// **'Simulation de l\'atelier : jour {fait} sur {total}'**
+  String demoGrandeProgression(int fait, int total);
+
+  /// No description provided for @demoGrandeChargee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111.'**
+  String get demoGrandeChargee;
 }
 
 class _AppLocalizationsDelegate

@@ -2831,4 +2831,23 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get licenceBloque =>
       'انتهى الترخيص: الإنشاء متوقف (الإعدادات ← الترخيص).';
+
+  @override
+  String get demoGrande => 'عرض كبير (اختبار الضغط)';
+
+  @override
+  String get demoGrandeAide =>
+      '32 آلة، 40 عاملا، 520 طلبية على مدى شهرين: كل المراحل ممتلئة حتى الأرشيف، والآلات تعمل الآن. حوالي 30 ثانية إلى دقيقتين.';
+
+  @override
+  String get demoGrandeCharger => 'تحميل العرض الكبير';
+
+  @override
+  String demoGrandeProgression(int fait, int total) {
+    return 'محاكاة الورشة: اليوم $fait من $total';
+  }
+
+  @override
+  String get demoGrandeChargee =>
+      'تم تحميل العرض الكبير. المكتب: المعرّف demo.chef وكلمة المرور demo1234. العمال: PIN 1111.';
 }

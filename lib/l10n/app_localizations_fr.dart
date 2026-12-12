@@ -2858,4 +2858,23 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get licenceBloque =>
       'Licence expirée : création bloquée (Paramètres → Licence).';
+
+  @override
+  String get demoGrande => 'Grande démo (test de charge)';
+
+  @override
+  String get demoGrandeAide =>
+      '32 machines, 40 ouvriers, 520 commandes sur 2 mois : toutes les étapes remplies jusqu\'à l\'archive, machines en marche maintenant. Environ 30 secondes à 2 minutes.';
+
+  @override
+  String get demoGrandeCharger => 'Charger la grande démo';
+
+  @override
+  String demoGrandeProgression(int fait, int total) {
+    return 'Simulation de l\'atelier : jour $fait sur $total';
+  }
+
+  @override
+  String get demoGrandeChargee =>
+      'Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111.';
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 
@@ -16,6 +17,7 @@ import '../../data/repositories/machines_repository.dart';
 import '../../data/repositories/parametres_repository.dart';
 import '../../data/repositories/roles_repository.dart';
 import '../../data/repositories/utilisateurs_repository.dart';
+import 'demo_grande.dart';
 
 /// Mode Démo : un atelier fictif complet (clients, machines, ouvriers, pièces à
 /// toutes les étapes, pointages, arrêts) pour découvrir UsiFlow sans rien saisir.
@@ -25,10 +27,13 @@ import '../../data/repositories/utilisateurs_repository.dart';
 /// Les lignes créées sont mémorisées pour être retirées d'un clic (suppression logique,
 /// propagée aux téléphones par la synchronisation).
 class DemoService {
-  DemoService(this.db, {Hachage? hachage, Horloge? horloge})
+  DemoService(this.db, {Hachage? hachage, Horloge? horloge, this.dossierPlans})
       : hachage = hachage ?? const Hachage(),
         horloge = horloge ?? const HorlogeSysteme();
   final AppDatabase db;
+
+  /// Dossier des plans (PDF de la grande démo) ; null = plans en base seulement.
+  final Directory? dossierPlans;
   final Hachage hachage;
   final Horloge horloge;
 
@@ -190,13 +195,29 @@ class DemoService {
     h.valeur = reel.subtract(const Duration(minutes: 38));
     await atelier.debut(a9, acteur: ouv(karim));
 
-    // Mémorise tout ce qui a été créé (marqué par l'appareil « demo »).
+    await _memoriser();
+  }
+
+  /// « Grande démo » (test de charge) : 32 machines, 46 personnes, 520 commandes sur
+  /// 46 jours ouvrés, toutes les étapes jusqu'à l'archive. [progression] : jours faits / total.
+  Future<void> chargerGrande({void Function(int fait, int total)? progression}) async {
+    if (await estChargee()) return;
+    try {
+      await SimulationGrandeDemo(db, hachage: hachage, reel: horloge.maintenant(), dossierPlans: dossierPlans, progression: progression)
+          .executer();
+    } finally {
+      // Même en cas d'erreur, tout ce qui a été créé reste retirable d'un clic.
+      await _memoriser();
+    }
+  }
+
+  /// Mémorise tout ce qui a été créé (marqué par l'appareil « demo »).
+  Future<void> _memoriser() async {
     final lignes = <String, List<String>>{};
     for (final t in tablesSynchronisees) {
       final ids = await db.customSelect('SELECT id FROM "$t" WHERE appareil_origine = ?1', variables: [Variable.withString(appareil)]).get();
       if (ids.isNotEmpty) lignes[t] = [for (final r in ids) r.read<String>('id')];
     }
-    // Pièces, commandes et opérations modifiées ensuite par d'autres actions : déjà marquées « demo ».
     await _ecrire(lignes);
   }
 

@@ -828,5 +828,10 @@
   "licenceBandeauGrace": "Licence expired: read-only in {n} day(s)",
   "licenceBandeauExpiree": "Licence expired: read-only",
   "licenceRenouveler": "Renew",
-  "licenceBloque": "Licence expired: creation blocked (Settings → Licence)."
+  "licenceBloque": "Licence expired: creation blocked (Settings → Licence).",
+  "demoGrande": "Large demo (load test)",
+  "demoGrandeAide": "32 machines, 40 workers, 520 orders over 2 months: every stage filled up to the archive, machines running now. About 30 seconds to 2 minutes.",
+  "demoGrandeCharger": "Load the large demo",
+  "demoGrandeProgression": "Simulating the workshop: day {fait} of {total}",
+  "demoGrandeChargee": "Large demo loaded. Office: login demo.chef, password demo1234. Workers: PIN 1111."
 }

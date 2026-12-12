@@ -76,10 +76,7 @@ class AffectationPage extends ConsumerWidget {
             error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
             data: (fs) => fs.isEmpty
                 ? ListeVide(l.aucuneMachine, icone: Icons.precision_manufacturing_outlined)
-                : ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [for (final f in fs) _ColonneMachine(f: f)],
-                  ),
+                : DefilementHorizontal(children: [for (final f in fs) _ColonneMachine(f: f)]),
           ),
         ),
       ],

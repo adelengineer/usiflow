@@ -54,7 +54,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.16';
+const versionApplication = '0.3.17';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -95,7 +95,8 @@ final atelierRepoProvider = Provider((ref) => AtelierRepository(
     ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), ref.watch(fluxRepoProvider),
     horloge: ref.watch(horlogeProvider)));
 final demoServiceProvider = Provider((ref) =>
-    DemoService(ref.watch(databaseProvider), hachage: ref.watch(hachageProvider), horloge: ref.watch(horlogeProvider)));
+    DemoService(ref.watch(databaseProvider),
+        hachage: ref.watch(hachageProvider), horloge: ref.watch(horlogeProvider), dossierPlans: ref.watch(dossierPlansProvider)));
 final performanceRepoProvider = Provider((ref) => PerformanceRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
 final devisRepoProvider = Provider((ref) => DevisRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
 /// Licence : calculée sur le Serveur (toutes les heures), lue telle quelle sur les postes clients.

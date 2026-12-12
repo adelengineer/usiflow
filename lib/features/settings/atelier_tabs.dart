@@ -185,6 +185,32 @@ class _CarteDemo extends ConsumerStatefulWidget {
 
 class _CarteDemoState extends ConsumerState<_CarteDemo> {
   bool _occupe = false;
+  (int, int)? _progression;
+
+  Future<void> _chargerGrande() async {
+    final l = context.l10n;
+    setState(() {
+      _occupe = true;
+      _progression = (0, 1);
+    });
+    try {
+      await ref.read(demoServiceProvider).chargerGrande(progression: (f, t) {
+        if (mounted) setState(() => _progression = (f, t));
+      });
+      ref.invalidate(_demoChargeeProvider);
+      if (mounted) afficherMessage(context, l.demoGrandeChargee);
+    } catch (e) {
+      ref.invalidate(_demoChargeeProvider);
+      if (mounted) afficherMessage(context, l.erreurInattendue('$e'), erreur: true);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _occupe = false;
+          _progression = null;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +222,8 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
       color: chargee ? AppColors.alerteFond : AppColors.infoFond,
       child: Padding(
         padding: const EdgeInsets.all(14),
-        child: Row(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+         Row(children: [
           Icon(Icons.science_outlined, color: chargee ? AppColors.orange : AppColors.bleuAcier, size: 30),
           const SizedBox(width: 12),
           Expanded(
@@ -256,6 +283,34 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
               icon: const Icon(Icons.delete_sweep_outlined),
               label: Text(l.demoRetirer),
             ),
+         ]),
+          if (!chargee && !_occupe) ...[
+            const Divider(height: 24),
+            Row(children: [
+              const Icon(Icons.factory_outlined, color: AppColors.bleuAcier, size: 30),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(l.demoGrande, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+                  const SizedBox(height: 2),
+                  Text(l.demoGrandeAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                ]),
+              ),
+              const SizedBox(width: 12),
+              OutlinedButton.icon(
+                key: const Key('demo-grande-charger'),
+                onPressed: _chargerGrande,
+                icon: const Icon(Icons.play_circle_outline),
+                label: Text(l.demoGrandeCharger),
+              ),
+            ]),
+          ],
+          if (_progression != null) ...[
+            const SizedBox(height: 12),
+            LinearProgressIndicator(value: _progression!.$2 == 0 ? null : _progression!.$1 / _progression!.$2),
+            const SizedBox(height: 4),
+            Text(l.demoGrandeProgression(_progression!.$1, _progression!.$2), style: const TextStyle(fontSize: 12)),
+          ],
         ]),
       ),
     );

@@ -1448,5 +1448,20 @@
   },
   "licenceBandeauExpiree": "Licence expirée : lecture seule",
   "licenceRenouveler": "Renouveler",
-  "licenceBloque": "Licence expirée : création bloquée (Paramètres → Licence)."
+  "licenceBloque": "Licence expirée : création bloquée (Paramètres → Licence).",
+  "demoGrande": "Grande démo (test de charge)",
+  "demoGrandeAide": "32 machines, 40 ouvriers, 520 commandes sur 2 mois : toutes les étapes remplies jusqu'à l'archive, machines en marche maintenant. Environ 30 secondes à 2 minutes.",
+  "demoGrandeCharger": "Charger la grande démo",
+  "demoGrandeProgression": "Simulation de l'atelier : jour {fait} sur {total}",
+  "@demoGrandeProgression": {
+    "placeholders": {
+      "fait": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "demoGrandeChargee": "Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111."
 }

@@ -2846,4 +2846,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get licenceBloque =>
       'Licence expired: creation blocked (Settings → Licence).';
+
+  @override
+  String get demoGrande => 'Large demo (load test)';
+
+  @override
+  String get demoGrandeAide =>
+      '32 machines, 40 workers, 520 orders over 2 months: every stage filled up to the archive, machines running now. About 30 seconds to 2 minutes.';
+
+  @override
+  String get demoGrandeCharger => 'Load the large demo';
+
+  @override
+  String demoGrandeProgression(int fait, int total) {
+    return 'Simulating the workshop: day $fait of $total';
+  }
+
+  @override
+  String get demoGrandeChargee =>
+      'Large demo loaded. Office: login demo.chef, password demo1234. Workers: PIN 1111.';
 }

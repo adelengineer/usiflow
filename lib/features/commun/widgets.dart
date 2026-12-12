@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,24 +23,33 @@ class LogoUsiFlow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logo = SizedBox.square(dimension: taille, child: CustomPaint(painter: _Engrenage(couleur, fond)));
+    final logo = SizedBox.square(
+      dimension: taille,
+      child: CustomPaint(painter: _Engrenage(couleur, fond)),
+    );
     if (badge == null) return logo;
     final b = taille * 0.5;
     return SizedBox.square(
       dimension: taille + b * 0.25,
-      child: Stack(children: [
-        logo,
-        PositionedDirectional(
-          end: 0,
-          bottom: 0,
-          child: Container(
-            width: b,
-            height: b,
-            decoration: BoxDecoration(color: AppColors.bleuAcier, shape: BoxShape.circle, border: Border.all(color: fond, width: 1.5)),
-            child: Icon(badge, size: b * 0.62, color: Colors.white),
+      child: Stack(
+        children: [
+          logo,
+          PositionedDirectional(
+            end: 0,
+            bottom: 0,
+            child: Container(
+              width: b,
+              height: b,
+              decoration: BoxDecoration(
+                color: AppColors.bleuAcier,
+                shape: BoxShape.circle,
+                border: Border.all(color: fond, width: 1.5),
+              ),
+              child: Icon(badge, size: b * 0.62, color: Colors.white),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -80,7 +90,12 @@ class _Engrenage extends CustomPainter {
       p.arcTo(Rect.fromCircle(center: c, radius: rPied * e), a + largPied * pas / 2, pas * (1 - largPied), false);
     }
     p.close();
-    canvas.drawPath(p, Paint()..color = couleur..isAntiAlias = true);
+    canvas.drawPath(
+      p,
+      Paint()
+        ..color = couleur
+        ..isAntiAlias = true,
+    );
     // Moyeu en relief.
     canvas.drawCircle(c, 0.215 * e, Paint()..color = Color.lerp(couleur, Colors.black, 0.12)!);
     canvas.drawCircle(c, 0.19 * e, Paint()..color = couleur);
@@ -102,19 +117,19 @@ class TuileLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: taille,
-        height: taille,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(taille * 0.22),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [AppColors.bleuNuit, Color(0xFF163A5C)],
-          ),
-        ),
-        child: LogoUsiFlow(taille: taille * 0.72),
-      );
+    width: taille,
+    height: taille,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(taille * 0.22),
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [AppColors.bleuNuit, Color(0xFF163A5C)],
+      ),
+    ),
+    child: LogoUsiFlow(taille: taille * 0.72),
+  );
 }
 
 /// En-tête de marque (logo + nom du produit).
@@ -124,16 +139,16 @@ class EnteteMarque extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const TuileLogo(),
-          const SizedBox(width: 10),
-          Text(
-            AppConfig.nomProduit,
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: sombre ? Colors.white : AppColors.bleuNuit),
-          ),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const TuileLogo(),
+      const SizedBox(width: 10),
+      Text(
+        AppConfig.nomProduit,
+        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: sombre ? Colors.white : AppColors.bleuNuit),
+      ),
+    ],
+  );
 }
 
 /// Pastille de compteur (barre latérale, onglets).
@@ -144,10 +159,13 @@ class Pastille extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(999)),
-        child: Text('$valeur', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(999)),
+    child: Text(
+      '$valeur',
+      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+    ),
+  );
 }
 
 /// Étiquette arrondie (états, rôles, étapes).
@@ -159,27 +177,30 @@ class Etiquette extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(999)),
-        child: Text(texte, style: TextStyle(color: couleur, fontSize: 12, fontWeight: FontWeight.w600)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+    decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(999)),
+    child: Text(
+      texte,
+      style: TextStyle(color: couleur, fontSize: 12, fontWeight: FontWeight.w600),
+    ),
+  );
 }
 
 /// Bandeau d'information ou d'alerte.
 class Bandeau extends StatelessWidget {
-  const Bandeau(this.texte, {super.key, this.icone = Icons.info_outline, this.fond = AppColors.infoFond, this.couleur = AppColors.bleuNuit});
+  const Bandeau(
+    this.texte, {
+    super.key,
+    this.icone = Icons.info_outline,
+    this.fond = AppColors.infoFond,
+    this.couleur = AppColors.bleuNuit,
+  });
   const Bandeau.alerte(this.texte, {super.key})
-      : icone = Icons.warning_amber_rounded,
-        fond = AppColors.alerteFond,
-        couleur = AppColors.alerteTexte;
-  const Bandeau.erreur(this.texte, {super.key})
-      : icone = Icons.error_outline,
-        fond = AppColors.erreurFond,
-        couleur = AppColors.rouge;
-  const Bandeau.succes(this.texte, {super.key})
-      : icone = Icons.check_circle_outline,
-        fond = AppColors.succesFond,
-        couleur = AppColors.vert;
+    : icone = Icons.warning_amber_rounded,
+      fond = AppColors.alerteFond,
+      couleur = AppColors.alerteTexte;
+  const Bandeau.erreur(this.texte, {super.key}) : icone = Icons.error_outline, fond = AppColors.erreurFond, couleur = AppColors.rouge;
+  const Bandeau.succes(this.texte, {super.key}) : icone = Icons.check_circle_outline, fond = AppColors.succesFond, couleur = AppColors.vert;
 
   final String texte;
   final IconData icone;
@@ -188,17 +209,19 @@ class Bandeau extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(AppSizes.rayon)),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icone, size: 20, color: couleur),
-            const SizedBox(width: 10),
-            Expanded(child: Text(texte, style: TextStyle(color: couleur, fontSize: 13, height: 1.35))),
-          ],
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(AppSizes.rayon)),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icone, size: 20, color: couleur),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(texte, style: TextStyle(color: couleur, fontSize: 13, height: 1.35)),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 /// Sélecteur de langue FR / AR / EN.
@@ -220,10 +243,15 @@ class SelecteurLangue extends ConsumerWidget {
           PopupMenuItem(
             value: c,
             height: 38,
-            child: Row(children: [
-              SizedBox(width: 24, child: c == actuelle ? const Icon(Icons.check, size: 18) : null),
-              Text(l.nomLangue(c), style: const TextStyle(fontFamily: AppFonts.latin, fontFamilyFallback: [AppFonts.arabe])),
-            ]),
+            child: Row(
+              children: [
+                SizedBox(width: 24, child: c == actuelle ? const Icon(Icons.check, size: 18) : null),
+                Text(
+                  l.nomLangue(c),
+                  style: const TextStyle(fontFamily: AppFonts.latin, fontFamilyFallback: [AppFonts.arabe]),
+                ),
+              ],
+            ),
           ),
       ],
       child: Container(
@@ -235,19 +263,24 @@ class SelecteurLangue extends ConsumerWidget {
           border: Border.all(color: sombre ? Colors.white24 : AppColors.bordure),
           borderRadius: BorderRadius.circular(999),
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.language, size: 15, color: sombre ? AppColors.navTexte : AppColors.texteSecondaire),
-          const SizedBox(width: 5),
-          Text(codeLangue(actuelle),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.language, size: 15, color: sombre ? AppColors.navTexte : AppColors.texteSecondaire),
+            const SizedBox(width: 5),
+            Text(
+              codeLangue(actuelle),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
                 color: sombre ? Colors.white : AppColors.bleuNuit,
                 fontFamilyFallback: const [AppFonts.arabe, AppFonts.latin],
-              )),
-          Icon(Icons.arrow_drop_down, size: 18, color: sombre ? AppColors.navTexte : AppColors.texteSecondaire),
-        ]),
+              ),
+            ),
+            Icon(Icons.arrow_drop_down, size: 18, color: sombre ? AppColors.navTexte : AppColors.texteSecondaire),
+          ],
+        ),
       ),
     );
   }
@@ -255,21 +288,23 @@ class SelecteurLangue extends ConsumerWidget {
 
 /// Code court affiché dans le sélecteur : FR, ع, EN.
 String codeLangue(String code) => switch (code) {
-      'ar' => 'ع',
-      'en' => 'EN',
-      _ => 'FR',
-    };
+  'ar' => 'ع',
+  'en' => 'EN',
+  _ => 'FR',
+};
 
 /// Message bref en bas d'écran, avec « Annuler » optionnel (au lieu de « Êtes-vous sûr ? », § 5).
 void afficherMessage(BuildContext context, String texte, {VoidCallback? onAnnuler, bool erreur = false}) {
   final m = ScaffoldMessenger.of(context);
   m.hideCurrentSnackBar();
-  m.showSnackBar(SnackBar(
-    content: Text(texte),
-    backgroundColor: erreur ? AppColors.rouge : null,
-    duration: AppConfig.dureeAnnuler,
-    action: onAnnuler == null ? null : SnackBarAction(label: context.l10n.actionAnnulerToast, onPressed: onAnnuler),
-  ));
+  m.showSnackBar(
+    SnackBar(
+      content: Text(texte),
+      backgroundColor: erreur ? AppColors.rouge : null,
+      duration: AppConfig.dureeAnnuler,
+      action: onAnnuler == null ? null : SnackBarAction(label: context.l10n.actionAnnulerToast, onPressed: onAnnuler),
+    ),
+  );
 }
 
 /// Page de configuration centrée (choix du mode, assistant, connexion).
@@ -281,23 +316,28 @@ class PageCentree extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: Column(children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: Row(children: [const EnteteMarque(), const Spacer(), ?actions]),
-            ),
-            Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
-                  child: ConstrainedBox(constraints: BoxConstraints(maxWidth: largeurMax), child: child),
+    body: SafeArea(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            child: Row(children: [const EnteteMarque(), const Spacer(), ?actions]),
+          ),
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: largeurMax),
+                  child: child,
                 ),
               ),
             ),
-          ]),
-        ),
-      );
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Titre + sous-titre de page (comme la maquette).
@@ -308,15 +348,18 @@ class TitrePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(titre, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-          if (sousTitre != null) ...[
-            const SizedBox(height: 2),
-            Text(sousTitre!, style: const TextStyle(fontSize: 13, color: AppColors.texteSecondaire)),
-          ],
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        titre,
+        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+      ),
+      if (sousTitre != null) ...[
+        const SizedBox(height: 2),
+        Text(sousTitre!, style: const TextStyle(fontSize: 13, color: AppColors.texteSecondaire)),
+      ],
+    ],
+  );
 }
 
 /// Initiales pour l'avatar d'un utilisateur sans photo.
@@ -330,7 +373,10 @@ String initiales(String nom) {
 /// Petite fenêtre de saisie d'un texte (renommer une étape, un motif…).
 /// Renvoie le texte saisi, ou null si annulé.
 Future<String?> demanderTexte(BuildContext context, {required String titre, String? initial, String? aide, String? libelle}) =>
-    showDialog<String>(context: context, builder: (_) => _DialogTexte(titre: titre, initial: initial, aide: aide, libelle: libelle));
+    showDialog<String>(
+      context: context,
+      builder: (_) => _DialogTexte(titre: titre, initial: initial, aide: aide, libelle: libelle),
+    );
 
 /// Le contrôleur vit avec la fenêtre (pas de « disposed » pendant l'animation de fermeture).
 class _DialogTexte extends StatefulWidget {
@@ -370,7 +416,11 @@ class _DialogTexteState extends State<_DialogTexte> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
-        FilledButton(key: const Key('texte-valider'), onPressed: () => Navigator.of(context).pop(_c.text), child: Text(l.actionEnregistrer)),
+        FilledButton(
+          key: const Key('texte-valider'),
+          onPressed: () => Navigator.of(context).pop(_c.text),
+          child: Text(l.actionEnregistrer),
+        ),
       ],
     );
   }
@@ -383,12 +433,129 @@ class BarreOnglet extends StatelessWidget {
   final String? aide;
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
-        if (aide != null) ...[
-          const SizedBox(height: 10),
-          Text(aide!, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-        ],
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
+      if (aide != null) ...[
         const SizedBox(height: 10),
-      ]);
+        Text(aide!, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+      ],
+      const SizedBox(height: 10),
+    ],
+  );
+}
+
+/// Colonnes côte à côte (Kanban, files des machines…) atteignables à la souris :
+/// barre de défilement visible et déplaçable, molette (sur une zone qui ne défile pas
+/// verticalement, ou Maj + molette partout) et boutons ◀ ▶.
+class DefilementHorizontal extends StatefulWidget {
+  const DefilementHorizontal({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  State<DefilementHorizontal> createState() => _DefilementHorizontalState();
+}
+
+class _DefilementHorizontalState extends State<DefilementHorizontal> {
+  final _c = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _aller(double delta) {
+    if (!_c.hasClients) return;
+    final p = _c.position;
+    _c.animateTo(
+      (p.pixels + delta).clamp(p.minScrollExtent, p.maxScrollExtent),
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return Stack(
+      children: [
+        Listener(
+          // Molette verticale → défilement horizontal, sauf si une colonne défile déjà (elle passe avant).
+          onPointerSignal: (e) {
+            if (e is! PointerScrollEvent || e.scrollDelta.dy == 0 || e.scrollDelta.dx != 0 || !_c.hasClients) return;
+            final p = _c.position;
+            if (p.maxScrollExtent <= 0) return;
+            GestureBinding.instance.pointerSignalResolver.register(e, (ev) {
+              final d = (ev as PointerScrollEvent).scrollDelta.dy;
+              _c.jumpTo((p.pixels + d).clamp(p.minScrollExtent, p.maxScrollExtent));
+            });
+          },
+          child: Scrollbar(
+            controller: _c,
+            thumbVisibility: true,
+            trackVisibility: true,
+            interactive: true,
+            thickness: 12,
+            radius: const Radius.circular(6),
+            child: NotificationListener<ScrollMetricsNotification>(
+              onNotification: (_) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) setState(() {});
+                });
+                return false;
+              },
+              child: ListView(
+                key: const Key('defilement-horizontal'),
+                controller: _c,
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.only(bottom: 18),
+                children: widget.children,
+              ),
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          end: 6,
+          bottom: 22,
+          child: ListenableBuilder(
+            listenable: _c,
+            builder: (context, _) {
+              if (!_c.hasClients || !_c.position.hasContentDimensions || _c.position.maxScrollExtent <= 0) return const SizedBox.shrink();
+              final largeur = _c.position.viewportDimension * 0.8;
+              return Material(
+                color: Colors.white,
+                elevation: 3,
+                borderRadius: BorderRadius.circular(24),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: const Key('defiler-precedent'),
+                      onPressed: _c.position.pixels <= 0 ? null : () => _aller(-largeur),
+                      icon: Icon(rtl ? Icons.chevron_right : Icons.chevron_left),
+                    ),
+                    IconButton(
+                      key: const Key('defiler-suivant'),
+                      onPressed: _c.position.pixels >= _c.position.maxScrollExtent ? null : () => _aller(largeur),
+                      icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
 }
