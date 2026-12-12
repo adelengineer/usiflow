@@ -7,43 +7,114 @@ import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
 
-/// Logo UsiFlow : engrenage ambre (repris de la maquette).
+/// Logo UsiFlow : engrenage à 12 dents avec moyeu et rainure de clavette.
+/// Même géométrie que les icônes Windows/Android (`tool/generer_icones.py`).
 class LogoUsiFlow extends StatelessWidget {
-  const LogoUsiFlow({super.key, this.taille = 30, this.couleur = AppColors.ambre});
+  const LogoUsiFlow({super.key, this.taille = 30, this.couleur = AppColors.ambre, this.fond = AppColors.bleuNuit, this.badge});
   final double taille;
   final Color couleur;
 
+  /// Couleur vue à travers l'alésage (celle du fond sur lequel le logo est posé).
+  final Color fond;
+
+  /// Petite icône en bas à droite (ex. le métier de l'utilisateur connecté).
+  final IconData? badge;
+
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-        dimension: taille,
-        child: CustomPaint(painter: _Engrenage(couleur)),
-      );
+  Widget build(BuildContext context) {
+    final logo = SizedBox.square(dimension: taille, child: CustomPaint(painter: _Engrenage(couleur, fond)));
+    if (badge == null) return logo;
+    final b = taille * 0.5;
+    return SizedBox.square(
+      dimension: taille + b * 0.25,
+      child: Stack(children: [
+        logo,
+        PositionedDirectional(
+          end: 0,
+          bottom: 0,
+          child: Container(
+            width: b,
+            height: b,
+            decoration: BoxDecoration(color: AppColors.bleuAcier, shape: BoxShape.circle, border: Border.all(color: fond, width: 1.5)),
+            child: Icon(badge, size: b * 0.62, color: Colors.white),
+          ),
+        ),
+      ]),
+    );
+  }
 }
 
 class _Engrenage extends CustomPainter {
-  _Engrenage(this.couleur);
+  _Engrenage(this.couleur, this.fond);
   final Color couleur;
+  final Color fond;
+
+  static const dents = 12;
+  static const rTete = 0.36, rPied = 0.285, rAlesage = 0.12, largTete = 0.42, largPied = 0.62;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / 24;
-    final p = Paint()
-      ..color = couleur
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8 * s
-      ..strokeCap = StrokeCap.round;
+    // Proportions exprimées pour une icône de côté 1 : l'engrenage remplit 72 % du carré ;
+    // on l'agrandit pour qu'il occupe tout le widget.
+    final e = size.width / (2 * rTete);
     final c = Offset(size.width / 2, size.height / 2);
-    canvas.drawCircle(c, 3.2 * s, p);
-    for (var i = 0; i < 8; i++) {
-      final a = i * math.pi / 4;
-      final r1 = (i.isEven ? 7.0 : 7.0) * s;
-      final r2 = (i.isEven ? 10.0 : 10.0) * s;
-      canvas.drawLine(c + Offset(math.cos(a), math.sin(a)) * r1, c + Offset(math.cos(a), math.sin(a)) * r2, p);
+    Offset pt(double a, double r) => c + Offset(math.cos(a), math.sin(a)) * r * e;
+    const pas = 2 * math.pi / dents;
+    final p = Path();
+    for (var i = 0; i < dents; i++) {
+      final a = i * pas - math.pi / 2;
+      final pts = [
+        pt(a - largPied * pas / 2, rPied),
+        pt(a - largTete * pas / 2, rTete),
+        pt(a + largTete * pas / 2, rTete),
+        pt(a + largPied * pas / 2, rPied),
+      ];
+      if (i == 0) {
+        p.moveTo(pts[0].dx, pts[0].dy);
+      } else {
+        p.lineTo(pts[0].dx, pts[0].dy);
+      }
+      for (final q in pts.skip(1)) {
+        p.lineTo(q.dx, q.dy);
+      }
+      p.arcTo(Rect.fromCircle(center: c, radius: rPied * e), a + largPied * pas / 2, pas * (1 - largPied), false);
     }
+    p.close();
+    canvas.drawPath(p, Paint()..color = couleur..isAntiAlias = true);
+    // Moyeu en relief.
+    canvas.drawCircle(c, 0.215 * e, Paint()..color = Color.lerp(couleur, Colors.black, 0.12)!);
+    canvas.drawCircle(c, 0.19 * e, Paint()..color = couleur);
+    // Alésage + rainure de clavette.
+    final trou = Paint()..color = fond;
+    canvas.drawCircle(c, rAlesage * e, trou);
+    final k = 0.035 * e;
+    canvas.drawRect(Rect.fromLTRB(c.dx - k, c.dy - rAlesage * e - 0.045 * e, c.dx + k, c.dy - rAlesage * e + k), trou);
   }
 
   @override
-  bool shouldRepaint(_Engrenage old) => old.couleur != couleur;
+  bool shouldRepaint(_Engrenage old) => old.couleur != couleur || old.fond != fond;
+}
+
+/// Logo dans sa tuile bleu nuit arrondie : identique à l'icône de l'application.
+class TuileLogo extends StatelessWidget {
+  const TuileLogo({super.key, this.taille = 38});
+  final double taille;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: taille,
+        height: taille,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(taille * 0.22),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [AppColors.bleuNuit, Color(0xFF163A5C)],
+          ),
+        ),
+        child: LogoUsiFlow(taille: taille * 0.72),
+      );
 }
 
 /// En-tête de marque (logo + nom du produit).
@@ -55,7 +126,7 @@ class EnteteMarque extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const LogoUsiFlow(taille: 34),
+          const TuileLogo(),
           const SizedBox(width: 10),
           Text(
             AppConfig.nomProduit,
@@ -148,6 +219,7 @@ class SelecteurLangue extends ConsumerWidget {
         for (final c in const ['fr', 'ar', 'en'])
           PopupMenuItem(
             value: c,
+            height: 38,
             child: Row(children: [
               SizedBox(width: 24, child: c == actuelle ? const Icon(Icons.check, size: 18) : null),
               Text(l.nomLangue(c), style: const TextStyle(fontFamily: AppFonts.latin, fontFamilyFallback: [AppFonts.arabe])),
@@ -155,23 +227,38 @@ class SelecteurLangue extends ConsumerWidget {
           ),
       ],
       child: Container(
-        constraints: const BoxConstraints(minHeight: AppSizes.hauteurBouton),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        key: const Key('selecteur-langue'),
+        height: 30,
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 4, 0),
         decoration: BoxDecoration(
-          color: sombre ? Colors.transparent : Colors.white,
-          border: Border.all(color: sombre ? AppColors.navTexte : AppColors.bleuAcier),
-          borderRadius: BorderRadius.circular(AppSizes.rayon),
+          color: sombre ? Colors.white.withValues(alpha: 0.08) : Colors.white,
+          border: Border.all(color: sombre ? Colors.white24 : AppColors.bordure),
+          borderRadius: BorderRadius.circular(999),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.translate, size: 18, color: sombre ? Colors.white : AppColors.bleuAcier),
-          const SizedBox(width: 8),
-          Text(l.nomLangue(actuelle),
-              style: TextStyle(fontWeight: FontWeight.w700, color: sombre ? Colors.white : AppColors.bleuAcier, fontFamilyFallback: const [AppFonts.arabe, AppFonts.latin])),
+          Icon(Icons.language, size: 15, color: sombre ? AppColors.navTexte : AppColors.texteSecondaire),
+          const SizedBox(width: 5),
+          Text(codeLangue(actuelle),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+                color: sombre ? Colors.white : AppColors.bleuNuit,
+                fontFamilyFallback: const [AppFonts.arabe, AppFonts.latin],
+              )),
+          Icon(Icons.arrow_drop_down, size: 18, color: sombre ? AppColors.navTexte : AppColors.texteSecondaire),
         ]),
       ),
     );
   }
 }
+
+/// Code court affiché dans le sélecteur : FR, ع, EN.
+String codeLangue(String code) => switch (code) {
+      'ar' => 'ع',
+      'en' => 'EN',
+      _ => 'FR',
+    };
 
 /// Message bref en bas d'écran, avec « Annuler » optionnel (au lieu de « Êtes-vous sûr ? », § 5).
 void afficherMessage(BuildContext context, String texte, {VoidCallback? onAnnuler, bool erreur = false}) {

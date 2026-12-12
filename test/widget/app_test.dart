@@ -98,7 +98,7 @@ void main() {
     expect(find.byKey(const Key('nav-parametres')), findsOneWidget);
 
     // Langue de l'utilisateur → arabe : interface de droite à gauche.
-    await tester.tap(find.byIcon(Icons.translate).first);
+    await tester.tap(find.byKey(const Key('selecteur-langue')).first);
     await stabiliser(tester);
     await tester.tap(find.text('العربية').last);
     await stabiliser(tester);

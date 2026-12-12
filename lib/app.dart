@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
+import 'device/fenetre.dart';
 import 'l10n/l10n.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -26,6 +28,21 @@ class UsiFlowApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: buildAppTheme(locale),
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) {
+        final contenu = CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.f11): basculerPleinEcran,
+          },
+          child: child ?? const SizedBox.shrink(),
+        );
+        if (!fenetrePersonnalisee) return contenu;
+        return Column(
+          children: [
+            const BarreTitre(),
+            Expanded(child: contenu),
+          ],
+        );
+      },
     );
   }
 }

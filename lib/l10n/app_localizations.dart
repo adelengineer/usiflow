@@ -2082,6 +2082,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce motif existe déjà'**
   String get erreurMotifDoublon;
+
+  /// No description provided for @badgeMetier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre métier dans UsiFlow (selon vos rôles)'**
+  String get badgeMetier;
 }
 
 class _AppLocalizationsDelegate

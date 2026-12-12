@@ -12,10 +12,12 @@ import 'data/repositories/historique_repository.dart';
 import 'data/repositories/roles_repository.dart';
 import 'data/repositories/utilisateurs_repository.dart';
 import 'device/config_appareil.dart';
+import 'device/fenetre.dart';
 import 'providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await preparerFenetre();
 
   final stockage = StockageConfigPreferences();
   var config = await stockage.charger();

@@ -86,3 +86,17 @@ enum Section {
     return suivi;
   }
 }
+
+/// Icône du métier de l'utilisateur connecté (badge sur le logo), déduite de ses droits :
+/// la plus « haute » responsabilité l'emporte.
+IconData iconeMetier(Permissions p) {
+  if (p.estAdmin) return Icons.admin_panel_settings;
+  if (p.a(Droit.affecter)) return Icons.assignment_ind;
+  if (p.confirme(EtapeCode.ingenieur)) return Icons.architecture;
+  if (p.confirme(EtapeCode.controle)) return Icons.straighten;
+  if (p.confirme(EtapeCode.achats)) return Icons.inventory_2;
+  if (p.confirme(EtapeCode.tarification) || p.confirme(EtapeCode.paiement)) return Icons.payments;
+  if (p.confirme(EtapeCode.livraison)) return Icons.local_shipping;
+  if (p.confirme(EtapeCode.commande)) return Icons.receipt_long;
+  return Icons.handyman;
+}

@@ -1113,4 +1113,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get erreurMotifDoublon => 'This reason already exists';
+
+  @override
+  String get badgeMetier => 'Your job in UsiFlow (from your roles)';
 }

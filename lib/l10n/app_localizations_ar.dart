@@ -1111,4 +1111,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get erreurMotifDoublon => 'هذا السبب موجود';
+
+  @override
+  String get badgeMetier => 'عملك في UsiFlow (حسب أدوارك)';
 }

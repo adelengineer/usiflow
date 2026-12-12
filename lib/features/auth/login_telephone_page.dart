@@ -90,7 +90,7 @@ class _LoginTelephonePageState extends ConsumerState<LoginTelephonePage> {
                   label: Text(l.actionRetour),
                 )
               else
-                const LogoUsiFlow(),
+                const TuileLogo(taille: 34),
               const Spacer(),
               SelecteurLangue(
                 actuelle: config.langue ?? 'fr',

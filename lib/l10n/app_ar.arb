@@ -330,5 +330,6 @@
   "motifDesactive": "معطّل: لم يعد يُعرض",
   "renommerMotif": "إعادة تسمية السبب",
   "renommerMotifAide": "اتركه فارغًا للرجوع إلى التسمية الأصلية المترجمة.",
-  "erreurMotifDoublon": "هذا السبب موجود"
+  "erreurMotifDoublon": "هذا السبب موجود",
+  "badgeMetier": "عملك في UsiFlow (حسب أدوارك)"
 }

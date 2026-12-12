@@ -556,5 +556,6 @@
   "motifDesactive": "Désactivé : n’est plus proposé",
   "renommerMotif": "Renommer le motif",
   "renommerMotifAide": "Laissez vide pour revenir au libellé traduit d’origine.",
-  "erreurMotifDoublon": "Ce motif existe déjà"
+  "erreurMotifDoublon": "Ce motif existe déjà",
+  "badgeMetier": "Votre métier dans UsiFlow (selon vos rôles)"
 }

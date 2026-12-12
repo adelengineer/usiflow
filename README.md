@@ -7,7 +7,7 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 > Source de vérité fonctionnelle : le cahier des charges (Claude Doc) et la maquette validée.
 > Les choix techniques et leurs raisons sont dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## État : phase 2 — paramètres et synchro dans les deux sens
+## État : phase 2 — paramètres, synchro dans les deux sens, installateur Windows
 
 | Fait | Détail |
 |---|---|
@@ -29,14 +29,24 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 Les écrans métier (Commandes, Affectation, pointage Début/Pause/Fin, Contrôle, Livraison…) affichent
 « Module en construction » : la base est déjà prête pour eux. Ils arrivent dans les phases suivantes.
 
-## Essayer sans rien installer (recommandé)
+## Installer (recommandé)
 
 Chaque envoi sur GitHub construit automatiquement l'application (onglet **Actions** du dépôt →
 dernier passage **CI** → section **Artifacts**) :
 
-- **UsiFlow-windows** : dézipper, lancer `usiflow.exe`.
+- **UsiFlow-Setup-Windows** : dézipper puis lancer `UsiFlow-Setup-<version>.exe`. Installation
+  classique dans *Program Files*, raccourcis **menu Démarrer** et **Bureau**, règle de pare-feu
+  pour le port **8742** (case cochée par défaut), désinstallation dans *Paramètres Windows →
+  Applications*. Une nouvelle version s'installe par-dessus l'ancienne ; **les données de l'atelier
+  sont conservées** (elles ne sont pas dans le dossier du programme).
 - **UsiFlow-android-apk** : copier `app-release.apk` sur le téléphone et l'installer
   (autoriser « sources inconnues »).
+
+L'application Windows démarre **agrandie**, avec sa propre barre de titre (bleu nuit) ;
+**F11** passe en plein écran total et revient.
+
+Les icônes (Windows `.ico` multi-tailles, Android adaptative + monochrome) sont générées par
+`python3 tool/generer_icones.py` à partir de la même géométrie que le logo de l'application.
 
 ## Lancer depuis le code
 
@@ -59,8 +69,8 @@ flutter run -d windows                 # mode développement
 flutter build windows --release        # exécutable : build\windows\x64\runner\Release\usiflow.exe
 ```
 
-Au premier lancement du Serveur, Windows demande l'autorisation réseau (pare-feu) :
-cochez **Réseaux privés** pour que les téléphones puissent se connecter (port **8742**).
+Sans l'installateur (lancement depuis le code), Windows demande l'autorisation réseau au premier
+lancement du Serveur : acceptez pour que les téléphones puissent se connecter (port **8742**).
 
 ### Android (téléphone d'atelier)
 

@@ -330,5 +330,6 @@
   "motifDesactive": "Disabled: no longer offered",
   "renommerMotif": "Rename reason",
   "renommerMotifAide": "Leave empty to restore the original translated label.",
-  "erreurMotifDoublon": "This reason already exists"
+  "erreurMotifDoublon": "This reason already exists",
+  "badgeMetier": "Your job in UsiFlow (from your roles)"
 }

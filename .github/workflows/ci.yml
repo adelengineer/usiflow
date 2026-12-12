@@ -66,7 +66,17 @@ jobs:
       - run: flutter --version
       - run: flutter pub get
       - run: flutter build windows --release
+      - name: Installateur (Inno Setup)
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "/DVersion=$version" installer\usiflow.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: UsiFlow-windows
-          path: build/windows/x64/runner/Release/
+          name: UsiFlow-Setup-Windows
+          path: installer/Output/*.exe

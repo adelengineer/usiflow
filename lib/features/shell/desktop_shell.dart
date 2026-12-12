@@ -131,7 +131,10 @@ class _BarreLaterale extends ConsumerWidget {
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(8, 2, 8, 16),
           child: Row(children: [
-            const LogoUsiFlow(),
+            Tooltip(
+              message: l.badgeMetier,
+              child: LogoUsiFlow(taille: 32, badge: iconeMetier(session.permissions)),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
