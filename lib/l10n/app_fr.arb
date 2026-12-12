@@ -1320,5 +1320,25 @@
   "devisTitre": "DEVIS",
   "devisProvisoire": "Devis (numéro à venir)",
   "devisBonPourAccord": "Bon pour accord (client)",
-  "serieDevis": "Devis"
+  "serieDevis": "Devis",
+  "rapportSemaineTitre": "Rapport de la semaine",
+  "rapportSemaineBouton": "Rapport de la semaine (PDF)",
+  "rapportCommandesRecues": "Commandes reçues",
+  "rapportPieces": "pièces",
+  "rapportPiecesLivrees": "Pièces livrées",
+  "rapportMontantLivre": "Montant livré HT",
+  "rapportEncaisse": "Encaissé",
+  "rapportTempsArret": "Temps d'arrêt",
+  "rapportArretsParMotif": "Arrêts par motif",
+  "rapportMotif": "Motif",
+  "rapportNombre": "Nombre",
+  "rapportDuree": "Durée",
+  "rapportEnregistre": "Rapport enregistré : {chemin}",
+  "@rapportEnregistre": {
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      }
+    }
+  }
 }

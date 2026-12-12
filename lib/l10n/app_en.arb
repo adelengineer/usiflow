@@ -777,5 +777,18 @@
   "devisTitre": "QUOTE",
   "devisProvisoire": "Quote (number pending)",
   "devisBonPourAccord": "Approved by (client)",
-  "serieDevis": "Quotes"
+  "serieDevis": "Quotes",
+  "rapportSemaineTitre": "Weekly report",
+  "rapportSemaineBouton": "Weekly report (PDF)",
+  "rapportCommandesRecues": "Orders received",
+  "rapportPieces": "parts",
+  "rapportPiecesLivrees": "Parts delivered",
+  "rapportMontantLivre": "Delivered amount (excl. tax)",
+  "rapportEncaisse": "Collected",
+  "rapportTempsArret": "Stop time",
+  "rapportArretsParMotif": "Stops by reason",
+  "rapportMotif": "Reason",
+  "rapportNombre": "Count",
+  "rapportDuree": "Duration",
+  "rapportEnregistre": "Report saved: {chemin}"
 }

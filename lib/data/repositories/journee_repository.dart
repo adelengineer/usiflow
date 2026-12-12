@@ -210,8 +210,13 @@ LIMIT 1''',
   /// Arrêts du jour local [jour] : chaque PAUSE jusqu'à la REPRISE / FIN suivante
   /// sur la même affectation, ou « maintenant » si elle dure encore.
   /// Avec totaux par motif, par ouvrier et par machine (du plus long au plus court).
-  Future<ArretsDuJour> arretsDuJour(DateTime jour) async {
+  Future<ArretsDuJour> arretsDuJour(DateTime jour) {
     final (d, f) = bornesJour(jour);
+    return arretsEntre(d, f);
+  }
+
+  /// Arrêts commencés dans [d, f) (UTC), même calcul que [arretsDuJour].
+  Future<ArretsDuJour> arretsEntre(DateTime d, DateTime f) async {
     final now = horloge.maintenant();
     final pauses = await (db.select(db.pointages)
           ..where((p) =>

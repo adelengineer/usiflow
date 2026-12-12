@@ -1,13 +1,20 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../core/util/horloge.dart';
+import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/devis_repository.dart';
 import '../../data/repositories/listes_repository.dart';
 import '../../data/repositories/livraisons_repository.dart';
+import '../../data/repositories/parametres_repository.dart';
+import '../../data/repositories/rapport_repository.dart';
 import '../../domain/permissions.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
@@ -72,6 +79,58 @@ Future<void> imprimerDevis(BuildContext context, WidgetRef ref, DevisDetail d) a
     final client = await (db.select(db.clients)..where((c) => c.id.equals(d.devis.clientId))).getSingle();
     final octets = await docs.devis(d, client: client);
     await Printing.layoutPdf(onLayout: (_) async => octets, name: d.devis.numero ?? 'devis');
+  } catch (e) {
+    if (context.mounted) afficherMessage(context, l.erreurImpression('$e'), erreur: true);
+  }
+}
+
+/// PDF du rapport de la semaine qui contient [jour] (sans écran : utilisé aussi
+/// par l'enregistrement automatique du lundi).
+Future<Uint8List> pdfRapportSemaine({
+  required AppDatabase db,
+  required ParametresRepository parametres,
+  required AppLocalizations l,
+  required DateTime jour,
+  Horloge? horloge,
+}) async {
+  final r = await RapportRepository(db, horloge: horloge).semaine(jour);
+  final docs = DocumentsPdf(l: l, polices: await chargerPolicesPdf(), atelier: await InfosAtelier.charger(parametres));
+  return docs.rapportSemaine(r, libelleMotif: (m) => m == null ? l.motifInconnu : l.libelleMotif(m));
+}
+
+/// Enregistre le rapport dans `<dossier des données>/Rapports/` et renvoie le chemin.
+Future<String> enregistrerRapportSemaine(Directory dossierExport, DateTime lundiSemaine, Uint8List octets) async {
+  final d = Directory('${dossierExport.path}${Platform.pathSeparator}Rapports');
+  await d.create(recursive: true);
+  final nom = 'Rapport semaine ${lundiSemaine.year}-${lundiSemaine.month.toString().padLeft(2, '0')}-${lundiSemaine.day.toString().padLeft(2, '0')}.pdf';
+  final f = File('${d.path}${Platform.pathSeparator}$nom');
+  final tmp = File('${f.path}.tmp');
+  await tmp.writeAsBytes(octets, flush: true);
+  await tmp.rename(f.path);
+  return f.path;
+}
+
+/// Aperçu / impression du rapport de la semaine, et copie dans le dossier des données.
+Future<void> imprimerRapportSemaine(BuildContext context, WidgetRef ref, DateTime jour) async {
+  final l = context.l10n;
+  try {
+    final octets = await pdfRapportSemaine(
+      db: ref.read(databaseProvider),
+      parametres: ref.read(parametresRepoProvider),
+      l: l,
+      jour: jour,
+      horloge: ref.read(horlogeProvider),
+    );
+    final dossier = await ref.read(dossierExportProvider.future);
+    if (dossier != null) {
+      try {
+        final chemin = await enregistrerRapportSemaine(dossier, RapportRepository.lundi(jour), octets);
+        if (context.mounted) afficherMessage(context, l.rapportEnregistre(chemin));
+      } on FileSystemException catch (_) {
+        // Dossier indisponible : l'aperçu s'ouvre quand même.
+      }
+    }
+    await Printing.layoutPdf(onLayout: (_) async => octets, name: l.rapportSemaineTitre);
   } catch (e) {
     if (context.mounted) afficherMessage(context, l.erreurImpression('$e'), erreur: true);
   }

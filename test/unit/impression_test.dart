@@ -7,10 +7,12 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
+import 'package:usiflow/data/repositories/devis_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/livraisons_repository.dart';
 import 'package:usiflow/data/repositories/machines_repository.dart';
+import 'package:usiflow/data/repositories/rapport_repository.dart';
 import 'package:usiflow/data/repositories/tableau_de_bord_repository.dart';
 import 'package:usiflow/features/impression/documents_pdf.dart';
 import 'package:usiflow/l10n/app_localizations.dart';
@@ -121,5 +123,41 @@ void main() {
     final octets = await docs.bonLivraison(bon, client: client, avecPrix: true);
     expect(String.fromCharCodes(octets.take(5)), '%PDF-');
     if (Platform.environment['USIFLOW_PDF'] != null) File('/tmp/bl.pdf').writeAsBytesSync(octets);
+  });
+
+
+  test('rapport de la semaine + devis : chiffres et PDF en FR et en AR', () async {
+    final af = await atelier.affecter(pieceId: piece, machineId: tour, ouvrierId: karim, acteur: resp);
+    await atelier.debut(af, acteur: Acteur(utilisateurId: karim, appareilId: 'tel'));
+    c.horloge.avancer(const Duration(minutes: 30));
+    await atelier.fin(af, quantite: 4, acteur: Acteur(utilisateurId: karim, appareilId: 'tel'));
+    await flux.enregistrerControle(piece, quantiteControlee: 4, quantiteRejetee: 1, motifTexte: 'cote', acteur: resp);
+
+    final r = await RapportRepository(c.db, horloge: c.horloge).semaine(c.horloge.maintenant());
+    expect(RapportRepository.lundi(DateTime(2026, 12, 11)), DateTime(2026, 12, 7)); // vendredi → lundi
+    expect(r.commandesRecues, 1);
+    expect(r.piecesCommandees, 1);
+    expect(r.piecesControlees, 4);
+    expect(r.piecesRejetees, 1);
+    expect(r.trs.where((t) => t.marche > Duration.zero), hasLength(1));
+
+    final devis = DevisRepository(c.db, c.historique, horloge: c.horloge);
+    final id = await devis.creer(
+        clientId: clientId, lignes: const [SaisieLigneDevis(designation: 'Axe Ø40', quantite: 4, prixUnitaire: 950)], surServeur: true, acteur: resp);
+    final d = await devis.detail(id);
+    final client = await (c.db.select(c.db.clients)..where((x) => x.id.equals(clientId))).getSingle();
+    for (final langue in ['fr', 'ar']) {
+      final docs = DocumentsPdf(
+          l: lookupAppLocalizations(Locale(langue)), polices: _polices(), atelier: const InfosAtelier({'nom_atelier': 'Atelier Blida'}));
+      final rapport = await docs.rapportSemaine(r, libelleMotif: (m) => m?.code ?? '?');
+      final pdfDevis = await docs.devis(d, client: client);
+      for (final o in [rapport, pdfDevis]) {
+        expect(String.fromCharCodes(o.take(5)), '%PDF-');
+      }
+      if (Platform.environment['USIFLOW_PDF'] != null) {
+        File('/tmp/rapport_$langue.pdf').writeAsBytesSync(rapport);
+        File('/tmp/devis_$langue.pdf').writeAsBytesSync(pdfDevis);
+      }
+    }
   });
 }

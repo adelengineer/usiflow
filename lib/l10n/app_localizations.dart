@@ -4764,6 +4764,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Devis'**
   String get serieDevis;
+
+  /// No description provided for @rapportSemaineTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport de la semaine'**
+  String get rapportSemaineTitre;
+
+  /// No description provided for @rapportSemaineBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport de la semaine (PDF)'**
+  String get rapportSemaineBouton;
+
+  /// No description provided for @rapportCommandesRecues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes reçues'**
+  String get rapportCommandesRecues;
+
+  /// No description provided for @rapportPieces.
+  ///
+  /// In fr, this message translates to:
+  /// **'pièces'**
+  String get rapportPieces;
+
+  /// No description provided for @rapportPiecesLivrees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces livrées'**
+  String get rapportPiecesLivrees;
+
+  /// No description provided for @rapportMontantLivre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant livré HT'**
+  String get rapportMontantLivre;
+
+  /// No description provided for @rapportEncaisse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissé'**
+  String get rapportEncaisse;
+
+  /// No description provided for @rapportTempsArret.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps d\'arrêt'**
+  String get rapportTempsArret;
+
+  /// No description provided for @rapportArretsParMotif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêts par motif'**
+  String get rapportArretsParMotif;
+
+  /// No description provided for @rapportMotif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get rapportMotif;
+
+  /// No description provided for @rapportNombre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre'**
+  String get rapportNombre;
+
+  /// No description provided for @rapportDuree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Durée'**
+  String get rapportDuree;
+
+  /// No description provided for @rapportEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport enregistré : {chemin}'**
+  String rapportEnregistre(String chemin);
 }
 
 class _AppLocalizationsDelegate

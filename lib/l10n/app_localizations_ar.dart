@@ -2648,4 +2648,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get serieDevis => 'عروض الأسعار';
+
+  @override
+  String get rapportSemaineTitre => 'تقرير الأسبوع';
+
+  @override
+  String get rapportSemaineBouton => 'تقرير الأسبوع (PDF)';
+
+  @override
+  String get rapportCommandesRecues => 'الطلبات المستلمة';
+
+  @override
+  String get rapportPieces => 'قطع';
+
+  @override
+  String get rapportPiecesLivrees => 'القطع المسلّمة';
+
+  @override
+  String get rapportMontantLivre => 'المبلغ المسلَّم HT';
+
+  @override
+  String get rapportEncaisse => 'المحصَّل';
+
+  @override
+  String get rapportTempsArret => 'وقت التوقف';
+
+  @override
+  String get rapportArretsParMotif => 'التوقفات حسب السبب';
+
+  @override
+  String get rapportMotif => 'السبب';
+
+  @override
+  String get rapportNombre => 'العدد';
+
+  @override
+  String get rapportDuree => 'المدة';
+
+  @override
+  String rapportEnregistre(String chemin) {
+    return 'تم حفظ التقرير: $chemin';
+  }
 }

@@ -9,6 +9,7 @@ import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/devis_repository.dart';
 import '../../data/repositories/livraisons_repository.dart';
 import '../../data/repositories/parametres_repository.dart';
+import '../../data/repositories/rapport_repository.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Coordonnées de l'atelier (Paramètres → Entreprise), pour l'en-tête des documents.
@@ -288,6 +289,86 @@ class DocumentsPdf {
           pw.Expanded(child: pw.Text(l.signatureAtelier, style: const pw.TextStyle(fontSize: 9))),
           pw.Expanded(child: pw.Text(l.devisBonPourAccord, style: const pw.TextStyle(fontSize: 9))),
         ]),
+      ],
+    ));
+    return doc.save();
+  }
+
+  // ------------------------------------------------------------------ Rapport hebdomadaire
+  /// Rapport du patron, A4 : chiffres de la semaine, pièces en retard, arrêts par motif, TRS.
+  Future<Uint8List> rapportSemaine(RapportSemaine r, {required String Function(Motif?) libelleMotif}) {
+    final titre = l.rapportSemaineTitre;
+    final periode = '${_date(r.debut)} → ${_date(r.fin.subtract(const Duration(days: 1)))}';
+    final doc = pw.Document(theme: polices.theme(arabePrincipal: l.localeName == 'ar'), title: '$titre $periode', creator: 'UsiFlow');
+    final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
+    String duree(Duration d) => '${d.inHours} h ${(d.inMinutes % 60).toString().padLeft(2, '0')}';
+    String pct(double? v) => v == null ? '—' : '${(v * 100).toStringAsFixed(0)} %';
+    pw.Widget chiffre(String libelle, String valeur) => pw.Expanded(
+          child: pw.Container(
+            margin: const pw.EdgeInsets.all(3),
+            padding: const pw.EdgeInsets.all(8),
+            decoration: pw.BoxDecoration(border: pw.Border.all(color: _bordure), borderRadius: pw.BorderRadius.circular(4)),
+            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              pw.Text(valeur, style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold, color: _bleuNuit)),
+              pw.Text(libelle, style: const pw.TextStyle(fontSize: 8, color: _gris)),
+            ]),
+          ),
+        );
+    pw.Widget section(String t) => pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 14, bottom: 6),
+          child: pw.Text(t, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold, color: _bleuNuit)),
+        );
+    pw.Widget tableau(List<String> entetes, List<List<String>> lignes) => pw.TableHelper.fromTextArray(
+          headers: _ordre(entetes),
+          data: [for (final x in lignes) _ordre(x)],
+          headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+          headerDecoration: const pw.BoxDecoration(color: _bleuNuit),
+          cellStyle: const pw.TextStyle(fontSize: 8),
+          border: pw.TableBorder.all(color: _bordure, width: 0.6),
+        );
+    final qualite = r.piecesControlees == 0 ? null : (r.piecesControlees - r.piecesRejetees) / r.piecesControlees;
+    final trsActifs = r.trs.where((t) => t.marche + t.arret > Duration.zero).toList();
+    doc.addPage(pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(28),
+      textDirection: _sens,
+      build: (_) => [
+        _entete(titre, periode),
+        pw.SizedBox(height: 12),
+        pw.Row(children: [
+          chiffre(l.rapportCommandesRecues, '${r.commandesRecues} (${r.piecesCommandees} ${l.rapportPieces})'),
+          chiffre(l.rapportPiecesLivrees, '${r.piecesLivrees} · ${r.blEmis} BL'),
+          chiffre(l.rapportMontantLivre, '${montant.format(r.montantLivreHt)} DA'),
+        ]),
+        pw.Row(children: [
+          chiffre(l.rapportEncaisse, '${montant.format(r.encaisse)} DA'),
+          chiffre(l.trsQualite, '${pct(qualite)} (${r.piecesRejetees} / ${r.piecesControlees})'),
+          chiffre(l.rapportTempsArret, duree(r.arrets.total)),
+        ]),
+        section('${l.tuileEnRetard} (${r.enRetard.length})'),
+        if (r.enRetard.isEmpty)
+          pw.Text(l.aucuneAlerteDelai, style: const pw.TextStyle(fontSize: 9))
+        else
+          tableau([l.numero, l.designation, l.client, l.delai], [
+            for (final p in r.enRetard.take(40)) [p.numero, p.piece.designation, p.societe, _date(p.delai)],
+          ]),
+        section(l.rapportArretsParMotif),
+        if (r.arrets.parMotif.isEmpty)
+          pw.Text(l.aucunArret, style: const pw.TextStyle(fontSize: 9))
+        else
+          tableau([l.rapportMotif, l.rapportNombre, l.rapportDuree], [
+            for (final t in r.arrets.parMotif) [libelleMotif(t.motif), '${t.nombre}', duree(t.duree)],
+          ]),
+        section(l.trsTitre),
+        if (trsActifs.isEmpty)
+          pw.Text(l.trsAucuneDonnee, style: const pw.TextStyle(fontSize: 9))
+        else
+          tableau([l.machine, l.enMarche, l.arrets, l.trsDisponibilite, l.trsPerformance, l.trsQualite, 'TRS'], [
+            for (final t in trsActifs)
+              [t.machine.nom, duree(t.marche), duree(t.arret), pct(t.disponibilite), pct(t.performance), pct(t.qualite), pct(t.trs)],
+          ]),
+        pw.SizedBox(height: 6),
+        pw.Text(l.trsFormules, style: const pw.TextStyle(fontSize: 7, color: _gris)),
       ],
     ));
     return doc.save();

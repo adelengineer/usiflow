@@ -777,5 +777,18 @@
   "devisTitre": "عرض سعر",
   "devisProvisoire": "عرض (رقم قادم)",
   "devisBonPourAccord": "موافقة الزبون",
-  "serieDevis": "عروض الأسعار"
+  "serieDevis": "عروض الأسعار",
+  "rapportSemaineTitre": "تقرير الأسبوع",
+  "rapportSemaineBouton": "تقرير الأسبوع (PDF)",
+  "rapportCommandesRecues": "الطلبات المستلمة",
+  "rapportPieces": "قطع",
+  "rapportPiecesLivrees": "القطع المسلّمة",
+  "rapportMontantLivre": "المبلغ المسلَّم HT",
+  "rapportEncaisse": "المحصَّل",
+  "rapportTempsArret": "وقت التوقف",
+  "rapportArretsParMotif": "التوقفات حسب السبب",
+  "rapportMotif": "السبب",
+  "rapportNombre": "العدد",
+  "rapportDuree": "المدة",
+  "rapportEnregistre": "تم حفظ التقرير: {chemin}"
 }

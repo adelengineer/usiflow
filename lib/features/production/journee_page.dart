@@ -10,6 +10,7 @@ import '../../data/repositories/journee_repository.dart';
 import '../../data/repositories/performance_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../impression/impression.dart';
 
 /// Données de l'écran « Journée » pour un jour local (date sans heure).
 typedef DonneesJournee = ({List<PresenceJour> presences, ArretsDuJour arrets, List<TrsMachine> trs});
@@ -107,6 +108,13 @@ class _JourneePageState extends ConsumerState<JourneePage> {
         ),
         if (!aujourdhui)
           TextButton(onPressed: () => setState(() => _jour = _date(DateTime.now())), child: Text(l.aujourdhui)),
+        const Spacer(),
+        OutlinedButton.icon(
+          key: const Key('rapport-semaine'),
+          onPressed: () => imprimerRapportSemaine(context, ref, _jour),
+          icon: const Icon(Icons.picture_as_pdf_outlined),
+          label: Text(l.rapportSemaineBouton),
+        ),
       ]),
       const SizedBox(height: 12),
       Expanded(

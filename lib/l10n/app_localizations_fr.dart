@@ -2674,4 +2674,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serieDevis => 'Devis';
+
+  @override
+  String get rapportSemaineTitre => 'Rapport de la semaine';
+
+  @override
+  String get rapportSemaineBouton => 'Rapport de la semaine (PDF)';
+
+  @override
+  String get rapportCommandesRecues => 'Commandes reçues';
+
+  @override
+  String get rapportPieces => 'pièces';
+
+  @override
+  String get rapportPiecesLivrees => 'Pièces livrées';
+
+  @override
+  String get rapportMontantLivre => 'Montant livré HT';
+
+  @override
+  String get rapportEncaisse => 'Encaissé';
+
+  @override
+  String get rapportTempsArret => 'Temps d\'arrêt';
+
+  @override
+  String get rapportArretsParMotif => 'Arrêts par motif';
+
+  @override
+  String get rapportMotif => 'Motif';
+
+  @override
+  String get rapportNombre => 'Nombre';
+
+  @override
+  String get rapportDuree => 'Durée';
+
+  @override
+  String rapportEnregistre(String chemin) {
+    return 'Rapport enregistré : $chemin';
+  }
 }

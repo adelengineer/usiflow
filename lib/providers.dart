@@ -21,6 +21,9 @@ import 'data/repositories/historique_repository.dart';
 import 'data/repositories/listes_repository.dart';
 import 'data/repositories/devis_repository.dart';
 import 'data/repositories/journee_repository.dart';
+import 'data/repositories/rapport_repository.dart';
+import 'features/impression/impression.dart';
+import 'l10n/app_localizations.dart';
 import 'data/repositories/performance_repository.dart';
 import 'domain/services/demo_service.dart';
 import 'data/repositories/livraisons_repository.dart';
@@ -49,7 +52,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.14';
+const versionApplication = '0.3.15';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -388,6 +391,27 @@ final planificateurSauvegardeProvider = Provider<void>((ref) {
       }
     } on Object catch (_) {
       // Dossier indisponible : l'écran Sauvegarde affiche la date du dernier export.
+    }
+    // Rapport de la semaine écoulée, enregistré chaque lundi dans <données>/Rapports.
+    try {
+      final dossier = await ref.read(dossierExportProvider.future);
+      final parametres = ref.read(parametresRepoProvider);
+      final maintenant = ref.read(horlogeProvider).maintenant();
+      final lundiPasse = RapportRepository.lundi(maintenant.subtract(const Duration(days: 7)));
+      final cle = lundiPasse.toIso8601String().substring(0, 10);
+      if (dossier != null && maintenant.toLocal().weekday == DateTime.monday && await parametres.lire<Object>('dernier_rapport_semaine') != cle) {
+        final octets = await pdfRapportSemaine(
+          db: ref.read(databaseProvider),
+          parametres: parametres,
+          l: lookupAppLocalizations(ref.read(localeProvider)),
+          jour: lundiPasse,
+          horloge: ref.read(horlogeProvider),
+        );
+        await enregistrerRapportSemaine(dossier, lundiPasse, octets);
+        await parametres.ecrire('dernier_rapport_semaine', cle);
+      }
+    } on Object catch (_) {
+      // Dossier indisponible : nouvel essai à l'heure suivante.
     }
   }
 
