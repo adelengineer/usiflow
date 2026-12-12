@@ -2105,4 +2105,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get actionPlanRemplace => 'استُبدل الرسم (مؤشر جديد)';
+
+  @override
+  String get scannerQr => 'مسح رمز QR';
+
+  @override
+  String get scannerQrServeur => 'امسح رمز QR الخاص بالـ Serveur';
+
+  @override
+  String get scannerQrConsigne =>
+      'وجّه الكاميرا نحو رمز QR الظاهر على حاسوب الـ Serveur: Paramètres ← Appareils ← Appairer un appareil.';
+
+  @override
+  String get scannerQrAide =>
+      'أو امسح هذا الرمز بالهاتف: يُملأ العنوان والرمز تلقائيًا.';
+
+  @override
+  String get qrNonReconnu => 'هذا الرمز ليس رمز ربط UsiFlow.';
+
+  @override
+  String get qrLuSuite => 'اكتب اسم الجهاز ثم اضغط « Appairer ».';
+
+  @override
+  String get rechercheServeur => 'جارٍ البحث عن الـ Serveur على شبكة Wi-Fi…';
+
+  @override
+  String get aucunServeurTrouve =>
+      'لم يُعثر على الـ Serveur تلقائيًا: امسح رمز QR أو اكتب العنوان.';
+
+  @override
+  String get serveursTrouves => 'تم العثور على الـ Serveur في شبكة Wi-Fi:';
+
+  @override
+  String get rechercherANouveau => 'بحث';
 }

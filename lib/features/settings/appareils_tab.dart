@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -7,8 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
-import '../../providers.dart';
+import '../../network/decouverte.dart';
 import '../../network/serveur_local.dart';
+import '../../providers.dart';
 import '../commun/widgets.dart';
 
 /// Paramètres → Appareils : adresse du Serveur, code d'appairage, liste des appareils.
@@ -96,6 +98,21 @@ class _AppareilsTabState extends ConsumerState<AppareilsTab> {
                     l.codeAffiche(code.code, code.expire.difference(DateTime.now().toUtc()).inMinutes.clamp(1, AppConfig.validiteCodeAppairage.inMinutes)),
                     style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
                   ),
+                  const SizedBox(height: 10),
+                  // Le téléphone scanne ce QR : adresse(s) + port + code, rien à taper.
+                  Container(
+                    color: Colors.white,
+                    padding: const EdgeInsets.all(8),
+                    child: BarcodeWidget(
+                      key: const Key('qr-appairage'),
+                      barcode: Barcode.qrCode(),
+                      data: LienAppairage(hotes: [...locales, ...distantes], port: port, code: code.code).encoder(),
+                      width: 170,
+                      height: 170,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(l.scannerQrAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
                 ],
               ]),
               ConstrainedBox(

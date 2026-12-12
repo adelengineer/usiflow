@@ -1042,5 +1042,15 @@
   "erreurPlanServeur": "Plan non disponible : Serveur injoignable. Réessayez quand vous êtes sur le Wi-Fi de l’atelier.",
   "erreurPlanIntrouvable": "Fichier du plan introuvable sur ce PC.",
   "actionPlanAjoute": "Plan ajouté",
-  "actionPlanRemplace": "Plan remplacé (nouvel indice)"
+  "actionPlanRemplace": "Plan remplacé (nouvel indice)",
+  "scannerQr": "Scanner le QR",
+  "scannerQrServeur": "Scanner le QR du Serveur",
+  "scannerQrConsigne": "Visez le QR affiché sur le PC Serveur : Paramètres → Appareils → Appairer un appareil.",
+  "scannerQrAide": "Ou scannez ce QR avec le téléphone : adresse et code remplis seuls.",
+  "qrNonReconnu": "Ce QR n’est pas un QR d’appairage UsiFlow.",
+  "qrLuSuite": "Tapez le nom de l’appareil puis « Appairer ».",
+  "rechercheServeur": "Recherche du Serveur sur le Wi-Fi…",
+  "aucunServeurTrouve": "Serveur non trouvé automatiquement : scannez le QR ou tapez l’adresse.",
+  "serveursTrouves": "Serveur trouvé sur le Wi-Fi :",
+  "rechercherANouveau": "Rechercher"
 }

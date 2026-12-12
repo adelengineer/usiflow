@@ -621,5 +621,15 @@
   "erreurPlanServeur": "Drawing unavailable: Server unreachable. Retry on the workshop Wi-Fi.",
   "erreurPlanIntrouvable": "Drawing file not found on this PC.",
   "actionPlanAjoute": "Drawing added",
-  "actionPlanRemplace": "Drawing replaced (new revision)"
+  "actionPlanRemplace": "Drawing replaced (new revision)",
+  "scannerQr": "Scan QR code",
+  "scannerQrServeur": "Scan the Server QR code",
+  "scannerQrConsigne": "Point at the QR shown on the Server PC: Settings → Devices → Pair a device.",
+  "scannerQrAide": "Or scan this QR with the phone: address and code filled in automatically.",
+  "qrNonReconnu": "This QR is not a UsiFlow pairing code.",
+  "qrLuSuite": "Type the device name, then “Pair”.",
+  "rechercheServeur": "Looking for the Server on the Wi-Fi…",
+  "aucunServeurTrouve": "Server not found automatically: scan the QR or type the address.",
+  "serveursTrouves": "Server found on the Wi-Fi:",
+  "rechercherANouveau": "Search"
 }

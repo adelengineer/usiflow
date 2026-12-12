@@ -45,8 +45,8 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 [CustomMessages]
 fr.Raccourci=Créer un raccourci sur le Bureau
 en.Raccourci=Create a desktop shortcut
-fr.Pare=Autoriser les téléphones et postes de l'atelier à joindre ce PC (pare-feu, port 8742)
-en.Pare=Allow workshop phones and PCs to reach this PC (firewall, port 8742)
+fr.Pare=Autoriser les téléphones et postes de l'atelier à joindre ce PC (pare-feu, ports 8742-8743)
+en.Pare=Allow workshop phones and PCs to reach this PC (firewall, ports 8742-8743)
 fr.Lancer=Lancer UsiFlow
 en.Lancer=Launch UsiFlow
 
@@ -66,10 +66,14 @@ Name: "{autodesktop}\UsiFlow"; Filename: "{app}\usiflow.exe"; Tasks: bureau
 ; Les données restent protégées par l'appairage (code à usage unique) et le jeton de chaque appareil.
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""UsiFlow Serveur"""; Flags: runhidden; Tasks: parefeu
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""UsiFlow Serveur"" dir=in action=allow protocol=TCP localport=8742 profile=any"; Flags: runhidden; Tasks: parefeu
+; Recherche automatique du Serveur par les téléphones (UDP 8743).
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""UsiFlow Recherche"""; Flags: runhidden; Tasks: parefeu
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""UsiFlow Recherche"" dir=in action=allow protocol=UDP localport=8743 profile=any"; Flags: runhidden; Tasks: parefeu
 Filename: "{app}\usiflow.exe"; Description: "{cm:Lancer}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""UsiFlow Serveur"""; Flags: runhidden; RunOnceId: "SupprimerPareFeu"
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""UsiFlow Recherche"""; Flags: runhidden; RunOnceId: "SupprimerPareFeuRecherche"
 
 ; Les données (base de l'atelier) sont dans le dossier de l'utilisateur
 ; (%APPDATA%\...\usiflow) et ne sont PAS supprimées à la désinstallation.

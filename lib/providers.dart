@@ -34,6 +34,7 @@ import 'domain/services/auth_service.dart';
 import 'domain/services/recuperation_service.dart';
 import 'network/appairage.dart';
 import 'network/client_serveur.dart';
+import 'network/decouverte.dart';
 import 'network/serveur_local.dart';
 import 'network/synchronisation.dart';
 
@@ -42,7 +43,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.3';
+const versionApplication = '0.3.4';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -219,7 +220,17 @@ final serveurLocalProvider = FutureProvider<StatutServeur>((ref) async {
     dossierPlans: ref.watch(dossierPlansProvider),
     horloge: ref.watch(horlogeProvider),
   );
-  ref.onDispose(() => unawaited(serveur.arreter()));
+  final repondeur = RepondeurDecouverte(
+    nomAtelier: () async => await parametres.lire<String>('nom_atelier') ?? '',
+    portHttp: config.portServeur,
+    serveurId: config.appareilId,
+  );
+  ref.onDispose(() {
+    repondeur.arreter();
+    unawaited(serveur.arreter());
+  });
+  // Recherche automatique par les téléphones (sans effet si le port UDP est pris).
+  await repondeur.demarrer();
   try {
     await serveur.demarrer(port: config.portServeur);
     return StatutServeur.demarre;

@@ -2117,4 +2117,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionPlanRemplace => 'Drawing replaced (new revision)';
+
+  @override
+  String get scannerQr => 'Scan QR code';
+
+  @override
+  String get scannerQrServeur => 'Scan the Server QR code';
+
+  @override
+  String get scannerQrConsigne =>
+      'Point at the QR shown on the Server PC: Settings → Devices → Pair a device.';
+
+  @override
+  String get scannerQrAide =>
+      'Or scan this QR with the phone: address and code filled in automatically.';
+
+  @override
+  String get qrNonReconnu => 'This QR is not a UsiFlow pairing code.';
+
+  @override
+  String get qrLuSuite => 'Type the device name, then “Pair”.';
+
+  @override
+  String get rechercheServeur => 'Looking for the Server on the Wi-Fi…';
+
+  @override
+  String get aucunServeurTrouve =>
+      'Server not found automatically: scan the QR or type the address.';
+
+  @override
+  String get serveursTrouves => 'Server found on the Wi-Fi:';
+
+  @override
+  String get rechercherANouveau => 'Search';
 }

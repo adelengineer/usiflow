@@ -3828,6 +3828,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Plan remplacé (nouvel indice)'**
   String get actionPlanRemplace;
+
+  /// No description provided for @scannerQr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner le QR'**
+  String get scannerQr;
+
+  /// No description provided for @scannerQrServeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner le QR du Serveur'**
+  String get scannerQrServeur;
+
+  /// No description provided for @scannerQrConsigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visez le QR affiché sur le PC Serveur : Paramètres → Appareils → Appairer un appareil.'**
+  String get scannerQrConsigne;
+
+  /// No description provided for @scannerQrAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ou scannez ce QR avec le téléphone : adresse et code remplis seuls.'**
+  String get scannerQrAide;
+
+  /// No description provided for @qrNonReconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce QR n’est pas un QR d’appairage UsiFlow.'**
+  String get qrNonReconnu;
+
+  /// No description provided for @qrLuSuite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tapez le nom de l’appareil puis « Appairer ».'**
+  String get qrLuSuite;
+
+  /// No description provided for @rechercheServeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche du Serveur sur le Wi-Fi…'**
+  String get rechercheServeur;
+
+  /// No description provided for @aucunServeurTrouve.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur non trouvé automatiquement : scannez le QR ou tapez l’adresse.'**
+  String get aucunServeurTrouve;
+
+  /// No description provided for @serveursTrouves.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur trouvé sur le Wi-Fi :'**
+  String get serveursTrouves;
+
+  /// No description provided for @rechercherANouveau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get rechercherANouveau;
 }
 
 class _AppLocalizationsDelegate

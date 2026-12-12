@@ -16,6 +16,9 @@ abstract final class AppConfig {
   /// Port TCP du Serveur sur le réseau local de l'atelier.
   static const int portServeur = 8742;
 
+  /// Recherche automatique du Serveur sur le Wi-Fi (UDP).
+  static const int portDecouverte = 8743;
+
   /// Délai maximal d'une requête vers le Serveur.
   static const Duration delaiRequete = Duration(seconds: 8);
 

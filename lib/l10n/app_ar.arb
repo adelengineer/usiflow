@@ -621,5 +621,15 @@
   "erreurPlanServeur": "الرسم غير متاح: لا يمكن الوصول إلى الـ Serveur. أعد المحاولة عندما تكون على Wi-Fi الورشة.",
   "erreurPlanIntrouvable": "ملف الرسم غير موجود على هذا الحاسوب.",
   "actionPlanAjoute": "أُضيف الرسم",
-  "actionPlanRemplace": "استُبدل الرسم (مؤشر جديد)"
+  "actionPlanRemplace": "استُبدل الرسم (مؤشر جديد)",
+  "scannerQr": "مسح رمز QR",
+  "scannerQrServeur": "امسح رمز QR الخاص بالـ Serveur",
+  "scannerQrConsigne": "وجّه الكاميرا نحو رمز QR الظاهر على حاسوب الـ Serveur: Paramètres ← Appareils ← Appairer un appareil.",
+  "scannerQrAide": "أو امسح هذا الرمز بالهاتف: يُملأ العنوان والرمز تلقائيًا.",
+  "qrNonReconnu": "هذا الرمز ليس رمز ربط UsiFlow.",
+  "qrLuSuite": "اكتب اسم الجهاز ثم اضغط « Appairer ».",
+  "rechercheServeur": "جارٍ البحث عن الـ Serveur على شبكة Wi-Fi…",
+  "aucunServeurTrouve": "لم يُعثر على الـ Serveur تلقائيًا: امسح رمز QR أو اكتب العنوان.",
+  "serveursTrouves": "تم العثور على الـ Serveur في شبكة Wi-Fi:",
+  "rechercherANouveau": "بحث"
 }
