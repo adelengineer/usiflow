@@ -2689,4 +2689,146 @@ class AppLocalizationsAr extends AppLocalizations {
   String rapportEnregistre(String chemin) {
     return 'تم حفظ التقرير: $chemin';
   }
+
+  @override
+  String get ongletLicence => 'الترخيص';
+
+  @override
+  String get licenceStatutEssai => 'فترة التجربة';
+
+  @override
+  String get licenceStatutActive => 'الترخيص مفعّل';
+
+  @override
+  String get licenceStatutAlerte => 'الترخيص سينتهي قريبا';
+
+  @override
+  String get licenceStatutGrace => 'انتهى الترخيص: مهلة إضافية';
+
+  @override
+  String get licenceStatutExpiree => 'انتهى الترخيص: قراءة فقط';
+
+  @override
+  String licenceJoursRestants(int n) {
+    return 'بقي $n يوم';
+  }
+
+  @override
+  String licenceGraceRestante(int n) {
+    return 'قراءة فقط بعد $n يوم';
+  }
+
+  @override
+  String licenceFinLe(String date) {
+    return 'صالح حتى $date';
+  }
+
+  @override
+  String licenceSociete(String nom) {
+    return 'الشركة: $nom';
+  }
+
+  @override
+  String get licenceLectureSeuleAide =>
+      'يمكنك الاطلاع على كل شيء وطباعته وتصديره وإكمال القطع الجارية. الطلبات والعروض الجديدة متوقفة حتى التجديد.';
+
+  @override
+  String get licenceHorlogeReculee =>
+      'ساعة هذا الحاسوب أقدم من آخر تاريخ مسجَّل: تحقق من تاريخ Windows.';
+
+  @override
+  String get licenceCodeMachine => 'رمز الجهاز';
+
+  @override
+  String get licenceCodeMachineAide =>
+      'أرسل هذا الرمز مع وصل الدفع لتستلم مفتاح الترخيص.';
+
+  @override
+  String licencePrix(String prix) {
+    return 'السعر: $prix دج في السنة، كل شيء غير محدود (مستخدمون، آلات، أجهزة).';
+  }
+
+  @override
+  String get licenceCopier => 'نسخ';
+
+  @override
+  String get licenceCopie => 'تم النسخ';
+
+  @override
+  String get licenceImporter => 'تثبيت الترخيص';
+
+  @override
+  String get licenceCleChamp => 'مفتاح الترخيص (USF1…)';
+
+  @override
+  String get licenceFichier => 'فتح ملف ‎.lic';
+
+  @override
+  String licenceInstallee(String date) {
+    return 'تم تثبيت الترخيص: صالح حتى $date';
+  }
+
+  @override
+  String get licenceErreurFormat =>
+      'المفتاح غير مقروء: انسخه كاملا (يبدأ بـ USF1).';
+
+  @override
+  String get licenceErreurSignature => 'مفتاح غير صالح: التوقيع غير مطابق.';
+
+  @override
+  String get licenceErreurMachine =>
+      'هذا المفتاح صُنع لحاسوب آخر (رمز جهاز مختلف).';
+
+  @override
+  String get licencePosteClient =>
+      'الترخيص مثبت على السرفر. هذا الجهاز يتبع حالته.';
+
+  @override
+  String get licenceEditeurTitre => 'المطوّر: إنشاء ترخيص';
+
+  @override
+  String get licenceEditeurAide =>
+      'يظهر فقط على الحاسوب الذي يحتوي ملف usiflow-editeur.key. لا تعطِ هذا الملف لأحد أبدا.';
+
+  @override
+  String get licenceEditeurCodeClient => 'رمز جهاز الزبون';
+
+  @override
+  String get licenceEditeurSociete => 'شركة الزبون';
+
+  @override
+  String get licenceEditeurFin => 'آخر يوم صالح';
+
+  @override
+  String get licenceEditeurGenerer => 'إنشاء المفتاح';
+
+  @override
+  String licenceEditeurEnregistre(String chemin) {
+    return 'تم حفظ الملف: $chemin';
+  }
+
+  @override
+  String licenceBandeauEssai(int n) {
+    return 'تجربة: بقي $n يوم';
+  }
+
+  @override
+  String licenceBandeauAlerte(int n) {
+    return 'الترخيص: بقي $n يوم';
+  }
+
+  @override
+  String licenceBandeauGrace(int n) {
+    return 'انتهى الترخيص: قراءة فقط بعد $n يوم';
+  }
+
+  @override
+  String get licenceBandeauExpiree => 'انتهى الترخيص: قراءة فقط';
+
+  @override
+  String get licenceRenouveler => 'تجديد';
+
+  @override
+  String get licenceBloque =>
+      'انتهى الترخيص: الإنشاء متوقف (الإعدادات ← الترخيص).';
 }

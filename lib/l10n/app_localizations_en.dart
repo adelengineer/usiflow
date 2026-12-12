@@ -2704,4 +2704,146 @@ class AppLocalizationsEn extends AppLocalizations {
   String rapportEnregistre(String chemin) {
     return 'Report saved: $chemin';
   }
+
+  @override
+  String get ongletLicence => 'Licence';
+
+  @override
+  String get licenceStatutEssai => 'Trial period';
+
+  @override
+  String get licenceStatutActive => 'Licence active';
+
+  @override
+  String get licenceStatutAlerte => 'Licence expiring soon';
+
+  @override
+  String get licenceStatutGrace => 'Licence expired: grace period';
+
+  @override
+  String get licenceStatutExpiree => 'Licence expired: read-only';
+
+  @override
+  String licenceJoursRestants(int n) {
+    return '$n day(s) left';
+  }
+
+  @override
+  String licenceGraceRestante(int n) {
+    return 'Read-only in $n day(s)';
+  }
+
+  @override
+  String licenceFinLe(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String licenceSociete(String nom) {
+    return 'Company: $nom';
+  }
+
+  @override
+  String get licenceLectureSeuleAide =>
+      'You can view, print and export everything, and finish parts in progress. New orders and quotes are blocked until renewal.';
+
+  @override
+  String get licenceHorlogeReculee =>
+      'This PC\'s clock is earlier than the last date seen: check the Windows date.';
+
+  @override
+  String get licenceCodeMachine => 'Machine code';
+
+  @override
+  String get licenceCodeMachineAide =>
+      'Send this code with your payment receipt to receive your licence key.';
+
+  @override
+  String licencePrix(String prix) {
+    return 'Price: $prix DA per year, everything unlimited (users, machines, devices).';
+  }
+
+  @override
+  String get licenceCopier => 'Copy';
+
+  @override
+  String get licenceCopie => 'Copied';
+
+  @override
+  String get licenceImporter => 'Install licence';
+
+  @override
+  String get licenceCleChamp => 'Licence key (USF1…)';
+
+  @override
+  String get licenceFichier => 'Open a .lic file';
+
+  @override
+  String licenceInstallee(String date) {
+    return 'Licence installed: valid until $date';
+  }
+
+  @override
+  String get licenceErreurFormat =>
+      'Unreadable key: copy it entirely (it starts with USF1).';
+
+  @override
+  String get licenceErreurSignature => 'Invalid key: signature does not match.';
+
+  @override
+  String get licenceErreurMachine =>
+      'This key was made for another PC (different machine code).';
+
+  @override
+  String get licencePosteClient =>
+      'The licence is installed on the Server. This device follows its status.';
+
+  @override
+  String get licenceEditeurTitre => 'Publisher: generate a licence';
+
+  @override
+  String get licenceEditeurAide =>
+      'Only visible on the PC holding usiflow-editeur.key. Never give this file away.';
+
+  @override
+  String get licenceEditeurCodeClient => 'Customer machine code';
+
+  @override
+  String get licenceEditeurSociete => 'Customer company';
+
+  @override
+  String get licenceEditeurFin => 'Last valid day';
+
+  @override
+  String get licenceEditeurGenerer => 'Generate key';
+
+  @override
+  String licenceEditeurEnregistre(String chemin) {
+    return 'File saved: $chemin';
+  }
+
+  @override
+  String licenceBandeauEssai(int n) {
+    return 'Trial: $n day(s) left';
+  }
+
+  @override
+  String licenceBandeauAlerte(int n) {
+    return 'Licence: $n day(s) left';
+  }
+
+  @override
+  String licenceBandeauGrace(int n) {
+    return 'Licence expired: read-only in $n day(s)';
+  }
+
+  @override
+  String get licenceBandeauExpiree => 'Licence expired: read-only';
+
+  @override
+  String get licenceRenouveler => 'Renew';
+
+  @override
+  String get licenceBloque =>
+      'Licence expired: creation blocked (Settings → Licence).';
 }

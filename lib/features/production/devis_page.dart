@@ -28,7 +28,7 @@ class DevisPage extends ConsumerWidget {
         const SizedBox(width: 12),
         FilledButton.icon(
           key: const Key('nouveau-devis'),
-          onPressed: () => showDialog<void>(context: context, builder: (_) => const DevisDialog()),
+          onPressed: ref.watch(lectureSeuleProvider) ? null : () => showDialog<void>(context: context, builder: (_) => const DevisDialog()),
           icon: const Icon(Icons.add),
           label: Text(l.nouveauDevis),
         ),
@@ -64,6 +64,7 @@ class _LigneDevis extends ConsumerWidget {
     };
     final repo = ref.read(devisRepoProvider);
     final acteur = ref.read(acteurProvider);
+    final lectureSeule = ref.watch(lectureSeuleProvider);
     return ListTile(
       key: Key('devis-${d.devis.id}'),
       title: Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -107,7 +108,7 @@ class _LigneDevis extends ConsumerWidget {
             PopupMenuItem(value: 'envoye', child: Text(l.devisMarquerEnvoye)),
             PopupMenuItem(value: 'accepte', child: Text(l.devisMarquerAccepte)),
             PopupMenuItem(value: 'refuse', child: Text(l.devisMarquerRefuse)),
-            if (d.devis.commandeId == null) PopupMenuItem(value: 'commande', child: Text(l.devisVersCommande)),
+            if (d.devis.commandeId == null) PopupMenuItem(value: 'commande', enabled: !lectureSeule, child: Text(l.devisVersCommande)),
           ],
         ),
       ]),

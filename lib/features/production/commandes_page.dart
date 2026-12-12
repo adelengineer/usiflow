@@ -38,7 +38,7 @@ class CommandesPage extends ConsumerWidget {
       BarreOnglet(actions: [
         FilledButton.icon(
           key: const Key('nouvelle-commande'),
-          onPressed: () => ouvrirNouvelleCommande(context),
+          onPressed: ref.watch(lectureSeuleProvider) ? null : () => ouvrirNouvelleCommande(context),
           icon: const Icon(Icons.add),
           label: Text(l.nouvelleCommande),
         ),

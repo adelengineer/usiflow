@@ -1340,5 +1340,113 @@
         "type": "String"
       }
     }
-  }
+  },
+  "ongletLicence": "Licence",
+  "licenceStatutEssai": "Période d'essai",
+  "licenceStatutActive": "Licence active",
+  "licenceStatutAlerte": "Licence bientôt expirée",
+  "licenceStatutGrace": "Licence expirée : délai de grâce",
+  "licenceStatutExpiree": "Licence expirée : lecture seule",
+  "licenceJoursRestants": "{n} jour(s) restant(s)",
+  "@licenceJoursRestants": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "licenceGraceRestante": "Lecture seule dans {n} jour(s)",
+  "@licenceGraceRestante": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "licenceFinLe": "Valable jusqu'au {date}",
+  "@licenceFinLe": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "licenceSociete": "Société : {nom}",
+  "@licenceSociete": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "licenceLectureSeuleAide": "Vous pouvez tout consulter, imprimer et exporter, et finir les pièces en cours. Les nouvelles commandes et les nouveaux devis sont bloqués jusqu'au renouvellement.",
+  "licenceHorlogeReculee": "L'heure de ce PC est antérieure à la dernière date vue : vérifiez la date de Windows.",
+  "licenceCodeMachine": "Code machine",
+  "licenceCodeMachineAide": "Envoyez ce code avec votre reçu de paiement pour recevoir votre clé de licence.",
+  "licencePrix": "Prix : {prix} DA par an, tout illimité (utilisateurs, machines, appareils).",
+  "@licencePrix": {
+    "placeholders": {
+      "prix": {
+        "type": "String"
+      }
+    }
+  },
+  "licenceCopier": "Copier",
+  "licenceCopie": "Copié",
+  "licenceImporter": "Installer la licence",
+  "licenceCleChamp": "Clé de licence (USF1…)",
+  "licenceFichier": "Ouvrir un fichier .lic",
+  "licenceInstallee": "Licence installée : valable jusqu'au {date}",
+  "@licenceInstallee": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "licenceErreurFormat": "Clé illisible : copiez-la en entier (elle commence par USF1).",
+  "licenceErreurSignature": "Clé invalide : la signature ne correspond pas.",
+  "licenceErreurMachine": "Cette clé a été faite pour un autre PC (code machine différent).",
+  "licencePosteClient": "La licence est installée sur le Serveur. Ce poste suit son état.",
+  "licenceEditeurTitre": "Éditeur : générer une licence",
+  "licenceEditeurAide": "Visible seulement sur le PC qui contient le fichier usiflow-editeur.key. Ne donnez jamais ce fichier.",
+  "licenceEditeurCodeClient": "Code machine du client",
+  "licenceEditeurSociete": "Société du client",
+  "licenceEditeurFin": "Dernier jour valable",
+  "licenceEditeurGenerer": "Générer la clé",
+  "licenceEditeurEnregistre": "Fichier enregistré : {chemin}",
+  "@licenceEditeurEnregistre": {
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      }
+    }
+  },
+  "licenceBandeauEssai": "Essai : {n} jour(s) restant(s)",
+  "@licenceBandeauEssai": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "licenceBandeauAlerte": "Licence : {n} jour(s) restant(s)",
+  "@licenceBandeauAlerte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "licenceBandeauGrace": "Licence expirée : lecture seule dans {n} jour(s)",
+  "@licenceBandeauGrace": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "licenceBandeauExpiree": "Licence expirée : lecture seule",
+  "licenceRenouveler": "Renouveler",
+  "licenceBloque": "Licence expirée : création bloquée (Paramètres → Licence)."
 }

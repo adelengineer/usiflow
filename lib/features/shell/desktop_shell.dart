@@ -13,6 +13,7 @@ import '../../network/synchronisation.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../production/alertes_delai.dart';
+import '../settings/licence_tab.dart';
 import 'sections.dart';
 
 /// Badges de la barre latérale (compteurs à traiter).
@@ -101,8 +102,11 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
                               ),
                             Expanded(child: _ChampRecherche(focusNode: _focusRecherche)),
                             const SizedBox(width: 10),
+                            BandeauLicence(
+                              onOuvrir: Section.parametres.autorisee(session.permissions) ? () => context.go(Section.parametres.route) : null,
+                            ),
                             const BoutonAlertesDelai(),
-                            if (Section.commandes.autorisee(session.permissions)) ...[
+                            if (Section.commandes.autorisee(session.permissions) && !ref.watch(lectureSeuleProvider)) ...[
                               FilledButton(onPressed: () => context.go(Section.commandes.route), child: Text(l.nouvelleCommande)),
                               const SizedBox(width: 10),
                             ],

@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:usiflow/app.dart';
+import 'package:usiflow/core/licence/licence.dart';
 import 'package:usiflow/core/security/hachage.dart';
 import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
@@ -19,6 +21,7 @@ Future<void> lancer(
   required ConfigAppareil config,
   bool adminExiste = false,
   Size taille = const Size(1400, 1000),
+  List<Override> extra = const [],
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -33,6 +36,7 @@ Future<void> lancer(
       serveurLocalProvider.overrideWith((ref) async => StatutServeur.demarre),
       adressesLocalesProvider.overrideWith((ref) async => ['192.168.1.10']),
       visiteGuideeAutoProvider.overrideWithValue(false),
+      ...extra,
     ],
     child: const UsiFlowApp(),
   ));
@@ -110,6 +114,39 @@ void main() {
     await tester.tap(find.byKey(const Key('deconnexion')));
     await stabiliser(tester);
     expect(find.byKey(const Key('login-identifiant')), findsOneWidget);
+    await fermer(tester, c.db);
+  });
+
+  testWidgets('licence expirée : bandeau rouge, nouvelle commande et nouveau devis bloqués', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    await tester.runAsync(() => c!.creerAdmin());
+    await lancer(tester, c!.db,
+        config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+        adminExiste: true,
+        extra: [
+          etatLicenceProvider.overrideWith((ref) => Stream.value(const EtatLicence(statut: StatutLicence.expiree, joursRestants: -9))),
+        ]);
+    await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
+    await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
+    await tester.tap(find.byKey(const Key('login-valider')));
+    await stabiliser(tester);
+    expect(find.text('Licence expirée : lecture seule'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('nav-commandes')));
+    await stabiliser(tester);
+    expect(tester.widget<ButtonStyleButton>(find.byKey(const Key('nouvelle-commande'))).onPressed, isNull);
+    await tester.tap(find.byKey(const Key('nav-devis')));
+    await stabiliser(tester);
+    expect(tester.widget<ButtonStyleButton>(find.byKey(const Key('nouveau-devis'))).onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('bandeau-licence')));
+    await stabiliser(tester);
+    await tester.ensureVisible(find.byKey(const Key('onglet-Licence')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('onglet-Licence')));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('carte-licence')), findsOneWidget);
+    expect(find.text('Licence expirée : lecture seule'), findsNWidgets(2));
     await fermer(tester, c.db);
   });
 

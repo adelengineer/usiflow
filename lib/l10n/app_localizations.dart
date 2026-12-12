@@ -4842,6 +4842,234 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rapport enregistré : {chemin}'**
   String rapportEnregistre(String chemin);
+
+  /// No description provided for @ongletLicence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence'**
+  String get ongletLicence;
+
+  /// No description provided for @licenceStatutEssai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Période d\'essai'**
+  String get licenceStatutEssai;
+
+  /// No description provided for @licenceStatutActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence active'**
+  String get licenceStatutActive;
+
+  /// No description provided for @licenceStatutAlerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence bientôt expirée'**
+  String get licenceStatutAlerte;
+
+  /// No description provided for @licenceStatutGrace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence expirée : délai de grâce'**
+  String get licenceStatutGrace;
+
+  /// No description provided for @licenceStatutExpiree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence expirée : lecture seule'**
+  String get licenceStatutExpiree;
+
+  /// No description provided for @licenceJoursRestants.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} jour(s) restant(s)'**
+  String licenceJoursRestants(int n);
+
+  /// No description provided for @licenceGraceRestante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture seule dans {n} jour(s)'**
+  String licenceGraceRestante(int n);
+
+  /// No description provided for @licenceFinLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valable jusqu\'au {date}'**
+  String licenceFinLe(String date);
+
+  /// No description provided for @licenceSociete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Société : {nom}'**
+  String licenceSociete(String nom);
+
+  /// No description provided for @licenceLectureSeuleAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez tout consulter, imprimer et exporter, et finir les pièces en cours. Les nouvelles commandes et les nouveaux devis sont bloqués jusqu\'au renouvellement.'**
+  String get licenceLectureSeuleAide;
+
+  /// No description provided for @licenceHorlogeReculee.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'heure de ce PC est antérieure à la dernière date vue : vérifiez la date de Windows.'**
+  String get licenceHorlogeReculee;
+
+  /// No description provided for @licenceCodeMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code machine'**
+  String get licenceCodeMachine;
+
+  /// No description provided for @licenceCodeMachineAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyez ce code avec votre reçu de paiement pour recevoir votre clé de licence.'**
+  String get licenceCodeMachineAide;
+
+  /// No description provided for @licencePrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix : {prix} DA par an, tout illimité (utilisateurs, machines, appareils).'**
+  String licencePrix(String prix);
+
+  /// No description provided for @licenceCopier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier'**
+  String get licenceCopier;
+
+  /// No description provided for @licenceCopie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copié'**
+  String get licenceCopie;
+
+  /// No description provided for @licenceImporter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Installer la licence'**
+  String get licenceImporter;
+
+  /// No description provided for @licenceCleChamp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé de licence (USF1…)'**
+  String get licenceCleChamp;
+
+  /// No description provided for @licenceFichier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir un fichier .lic'**
+  String get licenceFichier;
+
+  /// No description provided for @licenceInstallee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence installée : valable jusqu\'au {date}'**
+  String licenceInstallee(String date);
+
+  /// No description provided for @licenceErreurFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé illisible : copiez-la en entier (elle commence par USF1).'**
+  String get licenceErreurFormat;
+
+  /// No description provided for @licenceErreurSignature.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé invalide : la signature ne correspond pas.'**
+  String get licenceErreurSignature;
+
+  /// No description provided for @licenceErreurMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette clé a été faite pour un autre PC (code machine différent).'**
+  String get licenceErreurMachine;
+
+  /// No description provided for @licencePosteClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'La licence est installée sur le Serveur. Ce poste suit son état.'**
+  String get licencePosteClient;
+
+  /// No description provided for @licenceEditeurTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Éditeur : générer une licence'**
+  String get licenceEditeurTitre;
+
+  /// No description provided for @licenceEditeurAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible seulement sur le PC qui contient le fichier usiflow-editeur.key. Ne donnez jamais ce fichier.'**
+  String get licenceEditeurAide;
+
+  /// No description provided for @licenceEditeurCodeClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code machine du client'**
+  String get licenceEditeurCodeClient;
+
+  /// No description provided for @licenceEditeurSociete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Société du client'**
+  String get licenceEditeurSociete;
+
+  /// No description provided for @licenceEditeurFin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier jour valable'**
+  String get licenceEditeurFin;
+
+  /// No description provided for @licenceEditeurGenerer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Générer la clé'**
+  String get licenceEditeurGenerer;
+
+  /// No description provided for @licenceEditeurEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier enregistré : {chemin}'**
+  String licenceEditeurEnregistre(String chemin);
+
+  /// No description provided for @licenceBandeauEssai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essai : {n} jour(s) restant(s)'**
+  String licenceBandeauEssai(int n);
+
+  /// No description provided for @licenceBandeauAlerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence : {n} jour(s) restant(s)'**
+  String licenceBandeauAlerte(int n);
+
+  /// No description provided for @licenceBandeauGrace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence expirée : lecture seule dans {n} jour(s)'**
+  String licenceBandeauGrace(int n);
+
+  /// No description provided for @licenceBandeauExpiree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence expirée : lecture seule'**
+  String get licenceBandeauExpiree;
+
+  /// No description provided for @licenceRenouveler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renouveler'**
+  String get licenceRenouveler;
+
+  /// No description provided for @licenceBloque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence expirée : création bloquée (Paramètres → Licence).'**
+  String get licenceBloque;
 }
 
 class _AppLocalizationsDelegate

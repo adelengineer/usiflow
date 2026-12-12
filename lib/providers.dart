@@ -20,6 +20,8 @@ import 'data/repositories/flux_repository.dart';
 import 'data/repositories/historique_repository.dart';
 import 'data/repositories/listes_repository.dart';
 import 'data/repositories/devis_repository.dart';
+import 'core/licence/licence.dart';
+import 'core/licence/licence_service.dart';
 import 'data/repositories/journee_repository.dart';
 import 'data/repositories/rapport_repository.dart';
 import 'features/impression/impression.dart';
@@ -52,7 +54,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.15';
+const versionApplication = '0.3.16';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -96,6 +98,28 @@ final demoServiceProvider = Provider((ref) =>
     DemoService(ref.watch(databaseProvider), hachage: ref.watch(hachageProvider), horloge: ref.watch(horlogeProvider)));
 final performanceRepoProvider = Provider((ref) => PerformanceRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
 final devisRepoProvider = Provider((ref) => DevisRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+/// Licence : calculée sur le Serveur (toutes les heures), lue telle quelle sur les postes clients.
+final licenceServiceProvider = Provider<LicenceService?>((ref) {
+  final d = ref.watch(dossierDonneesProvider);
+  if (d == null || ref.watch(configAppareilProvider).mode != ModeAppareil.serveur) return null;
+  return LicenceService(parametres: ref.watch(parametresRepoProvider), dossierDonnees: d, horloge: ref.watch(horlogeProvider));
+});
+
+final etatLicenceProvider = StreamProvider<EtatLicence?>((ref) async* {
+  final service = ref.watch(licenceServiceProvider);
+  if (service == null) {
+    yield* ref.watch(parametresRepoProvider).surveiller<Object>(LicenceService.cleEtat).map(etatDepuisJson);
+    return;
+  }
+  yield await service.etat();
+  await for (final _ in Stream<void>.periodic(const Duration(hours: 1))) {
+    yield await service.etat();
+  }
+});
+
+/// Plus de nouvelles commandes ni de devis (licence expirée après la grâce).
+final lectureSeuleProvider = Provider<bool>((ref) => ref.watch(etatLicenceProvider).value?.lectureSeule ?? false);
+
 final journeeRepoProvider = Provider(
     (ref) => JourneeRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
 final livraisonsRepoProvider = Provider((ref) => LivraisonsRepository(

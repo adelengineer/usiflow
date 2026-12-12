@@ -71,6 +71,9 @@ abstract final class AppConfig {
   /// Alerte « bientôt en retard » : jours avant le délai (modifiable dans Paramètres → Entreprise).
   static const int alerteDelaiJours = 2;
 
+  /// Prix de la licence annuelle (décision d'Adel 2026-12-11), affiché dans Paramètres → Licence.
+  static const String prixLicenceAnnuelle = '80 000';
+
   /// Préfixes de numérotation par défaut (modifiables dans Paramètres).
   static const String prefixeCommande = 'CMD';
   static const String prefixeBonLivraison = 'BL';
