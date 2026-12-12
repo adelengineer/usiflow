@@ -29,6 +29,7 @@ import 'data/repositories/tarification_repository.dart';
 import 'data/repositories/utilisateurs_repository.dart';
 import 'device/config_appareil.dart';
 import 'domain/services/auth_service.dart';
+import 'domain/services/recuperation_service.dart';
 import 'network/appairage.dart';
 import 'network/client_serveur.dart';
 import 'network/serveur_local.dart';
@@ -39,7 +40,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.1';
+const versionApplication = '0.3.2';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -254,6 +255,20 @@ final etatSynchroProvider = StreamProvider<EtatSynchro>((ref) {
 // ------------------------------------------------------------------ Sauvegarde (Serveur)
 /// Dossier des données de l'application (base SQLite) ; fourni par `main()`.
 final dossierDonneesProvider = Provider<Directory?>((ref) => null);
+
+/// « Mot de passe oublié ? » : seulement sur le PC Serveur (là où se trouve la base).
+final recuperationServiceProvider = Provider<RecuperationService?>((ref) {
+  final dossier = ref.watch(dossierDonneesProvider);
+  if (dossier == null || ref.watch(configAppareilProvider).mode != ModeAppareil.serveur) return null;
+  return RecuperationService(
+    dossier: dossier,
+    db: ref.watch(databaseProvider),
+    utilisateurs: ref.watch(utilisateursRepoProvider),
+    historique: ref.watch(historiqueRepoProvider),
+    hachage: ref.watch(hachageProvider),
+    horloge: ref.watch(horlogeProvider),
+  );
+});
 
 /// Dossier des sauvegardes : Paramètres → Sauvegarde, sinon `<données>/Sauvegardes`.
 final sauvegardeServiceProvider = FutureProvider<SauvegardeService?>((ref) async {

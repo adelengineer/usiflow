@@ -182,7 +182,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get erreurMotsDePasseDifferents => 'The two passwords do not match.';
+  String get erreurMotsDePasseDifferents => 'The two passwords differ.';
 
   @override
   String erreurPin(int longueur) {
@@ -2024,4 +2024,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adresseServeurDistanceAide =>
       'Outside the workshop: use the “Remote” address 100.x.x.x (NetBird).';
+
+  @override
+  String get motDePasseOublie => 'Forgot password?';
+
+  @override
+  String get recuperationTitre => 'Recover an administrator account';
+
+  @override
+  String get recuperationExplication =>
+      'To prove you have access to this Server PC, UsiFlow wrote an 8-digit code into a file in its data folder. Open that file and type the code below (valid 15 min).';
+
+  @override
+  String get ouvrirDossier => 'Open folder';
+
+  @override
+  String get codeRecuperation => '8-digit code';
+
+  @override
+  String get verifier => 'Verify';
+
+  @override
+  String get recuperationChoisirCompte =>
+      'Choose the administrator account and its new password.';
+
+  @override
+  String get nouveauMotDePasse => 'New password';
+
+  @override
+  String get confirmerMotDePasse => 'Confirm password';
+
+  @override
+  String get erreurCodeRecuperation => 'Wrong code.';
+
+  @override
+  String get erreurCodeExpire =>
+      'Code expired or cancelled. A new code was written to the file.';
+
+  @override
+  String recuperationReussie(String identifiant) {
+    return 'Password changed. Sign in with the username “$identifiant”.';
+  }
+
+  @override
+  String get recuperationAucunAdmin =>
+      'No active administrator found in the database.';
+
+  @override
+  String get recuperationPosteClient =>
+      'The password is recovered on the Server PC.';
 }

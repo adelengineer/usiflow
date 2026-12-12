@@ -183,7 +183,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get erreurMotsDePasseDifferents =>
-      'Les deux mots de passe ne sont pas identiques.';
+      'Les deux mots de passe sont différents.';
 
   @override
   String erreurPin(int longueur) {
@@ -2035,4 +2035,53 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get adresseServeurDistanceAide =>
       'Hors de l’atelier : utilisez l’adresse « À distance » 100.x.x.x (NetBird).';
+
+  @override
+  String get motDePasseOublie => 'Mot de passe oublié ?';
+
+  @override
+  String get recuperationTitre => 'Récupérer un compte administrateur';
+
+  @override
+  String get recuperationExplication =>
+      'Pour prouver que vous avez accès à ce PC Serveur, UsiFlow a écrit un code à 8 chiffres dans un fichier de son dossier de données. Ouvrez ce fichier et tapez le code ci-dessous (valable 15 min).';
+
+  @override
+  String get ouvrirDossier => 'Ouvrir le dossier';
+
+  @override
+  String get codeRecuperation => 'Code à 8 chiffres';
+
+  @override
+  String get verifier => 'Vérifier';
+
+  @override
+  String get recuperationChoisirCompte =>
+      'Choisissez le compte administrateur et son nouveau mot de passe.';
+
+  @override
+  String get nouveauMotDePasse => 'Nouveau mot de passe';
+
+  @override
+  String get confirmerMotDePasse => 'Confirmer le mot de passe';
+
+  @override
+  String get erreurCodeRecuperation => 'Code incorrect.';
+
+  @override
+  String get erreurCodeExpire =>
+      'Code expiré ou annulé. Un nouveau code a été écrit dans le fichier.';
+
+  @override
+  String recuperationReussie(String identifiant) {
+    return 'Mot de passe changé. Connectez-vous avec l’identifiant « $identifiant ».';
+  }
+
+  @override
+  String get recuperationAucunAdmin =>
+      'Aucun administrateur actif trouvé dans la base.';
+
+  @override
+  String get recuperationPosteClient =>
+      'Le mot de passe se récupère sur le PC Serveur.';
 }

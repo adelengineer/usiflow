@@ -7,6 +7,7 @@ import '../../domain/services/auth_service.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
+import 'recuperation_dialog.dart';
 
 final _nomAtelierProvider = StreamProvider<String?>((ref) => ref.watch(parametresRepoProvider).surveiller<String>('nom_atelier'));
 
@@ -55,6 +56,21 @@ class _LoginPcPageState extends ConsumerState<LoginPcPage> {
     }
     _mdp.clear();
     setState(() => _enCours = false);
+  }
+
+  Future<void> _motDePasseOublie() async {
+    final l = context.l10n;
+    final service = ref.read(recuperationServiceProvider);
+    if (service == null) {
+      setState(() => _erreur = l.recuperationPosteClient);
+      return;
+    }
+    final identifiant = await ouvrirRecuperation(context, service);
+    if (identifiant == null || !mounted) return;
+    _identifiant.text = identifiant;
+    _mdp.clear();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.recuperationReussie(identifiant))));
+    setState(() => _erreur = null);
   }
 
   @override
@@ -109,7 +125,16 @@ class _LoginPcPageState extends ConsumerState<LoginPcPage> {
                 ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                 : Text(l.seConnecter),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 6),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              key: const Key('login-oublie'),
+              onPressed: _enCours ? null : _motDePasseOublie,
+              child: Text(l.motDePasseOublie),
+            ),
+          ),
+          const SizedBox(height: 8),
           Center(
             child: SelecteurLangue(
               actuelle: config.langue ?? 'fr',

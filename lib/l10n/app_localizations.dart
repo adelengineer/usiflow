@@ -418,7 +418,7 @@ abstract class AppLocalizations {
   /// No description provided for @erreurMotsDePasseDifferents.
   ///
   /// In fr, this message translates to:
-  /// **'Les deux mots de passe ne sont pas identiques.'**
+  /// **'Les deux mots de passe sont différents.'**
   String get erreurMotsDePasseDifferents;
 
   /// No description provided for @erreurPin.
@@ -3672,6 +3672,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Hors de l’atelier : utilisez l’adresse « À distance » 100.x.x.x (NetBird).'**
   String get adresseServeurDistanceAide;
+
+  /// No description provided for @motDePasseOublie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié ?'**
+  String get motDePasseOublie;
+
+  /// No description provided for @recuperationTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récupérer un compte administrateur'**
+  String get recuperationTitre;
+
+  /// No description provided for @recuperationExplication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour prouver que vous avez accès à ce PC Serveur, UsiFlow a écrit un code à 8 chiffres dans un fichier de son dossier de données. Ouvrez ce fichier et tapez le code ci-dessous (valable 15 min).'**
+  String get recuperationExplication;
+
+  /// No description provided for @ouvrirDossier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le dossier'**
+  String get ouvrirDossier;
+
+  /// No description provided for @codeRecuperation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code à 8 chiffres'**
+  String get codeRecuperation;
+
+  /// No description provided for @verifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier'**
+  String get verifier;
+
+  /// No description provided for @recuperationChoisirCompte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le compte administrateur et son nouveau mot de passe.'**
+  String get recuperationChoisirCompte;
+
+  /// No description provided for @nouveauMotDePasse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get nouveauMotDePasse;
+
+  /// No description provided for @confirmerMotDePasse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer le mot de passe'**
+  String get confirmerMotDePasse;
+
+  /// No description provided for @erreurCodeRecuperation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect.'**
+  String get erreurCodeRecuperation;
+
+  /// No description provided for @erreurCodeExpire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code expiré ou annulé. Un nouveau code a été écrit dans le fichier.'**
+  String get erreurCodeExpire;
+
+  /// No description provided for @recuperationReussie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe changé. Connectez-vous avec l’identifiant « {identifiant} ».'**
+  String recuperationReussie(String identifiant);
+
+  /// No description provided for @recuperationAucunAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun administrateur actif trouvé dans la base.'**
+  String get recuperationAucunAdmin;
+
+  /// No description provided for @recuperationPosteClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot de passe se récupère sur le PC Serveur.'**
+  String get recuperationPosteClient;
 }
 
 class _AppLocalizationsDelegate

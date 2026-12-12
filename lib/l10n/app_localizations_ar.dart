@@ -182,7 +182,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get erreurMotsDePasseDifferents => 'كلمتا السر غير متطابقتين.';
+  String get erreurMotsDePasseDifferents => 'كلمتا المرور غير متطابقتين.';
 
   @override
   String erreurPin(int longueur) {
@@ -2012,4 +2012,53 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get adresseServeurDistanceAide =>
       'خارج الورشة: استعمل العنوان « À distance » 100.x.x.x (NetBird).';
+
+  @override
+  String get motDePasseOublie => 'نسيت كلمة المرور؟';
+
+  @override
+  String get recuperationTitre => 'استرجاع حساب المسؤول';
+
+  @override
+  String get recuperationExplication =>
+      'لإثبات أنك تملك هذا الحاسوب (Serveur)، كتب UsiFlow رمزًا من 8 أرقام في ملف داخل مجلد بياناته. افتح هذا الملف واكتب الرمز أدناه (صالح 15 دقيقة).';
+
+  @override
+  String get ouvrirDossier => 'فتح المجلد';
+
+  @override
+  String get codeRecuperation => 'الرمز (8 أرقام)';
+
+  @override
+  String get verifier => 'تحقّق';
+
+  @override
+  String get recuperationChoisirCompte =>
+      'اختر حساب المسؤول وكلمة المرور الجديدة.';
+
+  @override
+  String get nouveauMotDePasse => 'كلمة المرور الجديدة';
+
+  @override
+  String get confirmerMotDePasse => 'تأكيد كلمة المرور';
+
+  @override
+  String get erreurCodeRecuperation => 'الرمز غير صحيح.';
+
+  @override
+  String get erreurCodeExpire =>
+      'انتهت صلاحية الرمز أو أُلغي. كُتب رمز جديد في الملف.';
+
+  @override
+  String recuperationReussie(String identifiant) {
+    return 'تم تغيير كلمة المرور. سجّل الدخول بالمعرّف « $identifiant ».';
+  }
+
+  @override
+  String get recuperationAucunAdmin =>
+      'لا يوجد أي مسؤول نشط في قاعدة البيانات.';
+
+  @override
+  String get recuperationPosteClient =>
+      'تُسترجع كلمة المرور من حاسوب الـ Serveur.';
 }

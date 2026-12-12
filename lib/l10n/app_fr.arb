@@ -74,7 +74,7 @@
       }
     }
   },
-  "erreurMotsDePasseDifferents": "Les deux mots de passe ne sont pas identiques.",
+  "erreurMotsDePasseDifferents": "Les deux mots de passe sont différents.",
   "erreurPin": "Le PIN doit contenir exactement {longueur} chiffres.",
   "@erreurPin": {
     "placeholders": {
@@ -988,5 +988,26 @@
   "guideNetbird4": "Revenez ici : l’adresse « À distance » (100.x.x.x) apparaît en vert. Sur le téléphone, saisissez CETTE adresse avec le code à 6 chiffres. Elle marche aussi dans l’atelier.",
   "guideNetbird5": "NetBird doit rester allumé sur le PC et sur le téléphone. Sinon, le téléphone travaille hors ligne et envoie tout au retour.",
   "guideNetbirdNote": "Formule gratuite NetBird : 5 utilisateurs, 100 appareils (tarifs publiés par NetBird en décembre 2026, à vérifier sur netbird.io/pricing). Seuls les appareils de votre compte peuvent joindre le Serveur.",
-  "adresseServeurDistanceAide": "Hors de l’atelier : utilisez l’adresse « À distance » 100.x.x.x (NetBird)."
+  "adresseServeurDistanceAide": "Hors de l’atelier : utilisez l’adresse « À distance » 100.x.x.x (NetBird).",
+  "motDePasseOublie": "Mot de passe oublié ?",
+  "recuperationTitre": "Récupérer un compte administrateur",
+  "recuperationExplication": "Pour prouver que vous avez accès à ce PC Serveur, UsiFlow a écrit un code à 8 chiffres dans un fichier de son dossier de données. Ouvrez ce fichier et tapez le code ci-dessous (valable 15 min).",
+  "ouvrirDossier": "Ouvrir le dossier",
+  "codeRecuperation": "Code à 8 chiffres",
+  "verifier": "Vérifier",
+  "recuperationChoisirCompte": "Choisissez le compte administrateur et son nouveau mot de passe.",
+  "nouveauMotDePasse": "Nouveau mot de passe",
+  "confirmerMotDePasse": "Confirmer le mot de passe",
+  "erreurCodeRecuperation": "Code incorrect.",
+  "erreurCodeExpire": "Code expiré ou annulé. Un nouveau code a été écrit dans le fichier.",
+  "recuperationReussie": "Mot de passe changé. Connectez-vous avec l’identifiant « {identifiant} ».",
+  "@recuperationReussie": {
+    "placeholders": {
+      "identifiant": {
+        "type": "String"
+      }
+    }
+  },
+  "recuperationAucunAdmin": "Aucun administrateur actif trouvé dans la base.",
+  "recuperationPosteClient": "Le mot de passe se récupère sur le PC Serveur."
 }

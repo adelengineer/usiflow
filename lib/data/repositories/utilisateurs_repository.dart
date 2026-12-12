@@ -133,6 +133,16 @@ class UtilisateursRepository {
 
   Future<bool> existeAdministrateur() async => (await _adminsActifs()).isNotEmpty;
 
+  /// Administrateurs actifs (récupération du mot de passe sur le Serveur).
+  Future<List<Utilisateur>> administrateursActifs() async {
+    final ids = await _adminsActifs();
+    if (ids.isEmpty) return const [];
+    return (db.select(db.utilisateurs)
+          ..where((u) => u.id.isIn(ids))
+          ..orderBy([(u) => OrderingTerm.asc(u.nom)]))
+        .get();
+  }
+
   /// Ids des utilisateurs actifs qui ont au moins un rôle administrateur.
   Future<Set<String>> _adminsActifs() async {
     final rows = await (db.select(db.utilisateurs).join([
