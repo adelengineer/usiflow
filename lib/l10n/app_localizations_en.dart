@@ -2403,4 +2403,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get modeleWhatsAppAide =>
       'Empty = default message. Replaced fields: [client], [pieces], [atelier].';
+
+  @override
+  String get modeDemo => 'Demo mode';
+
+  @override
+  String get demoAide =>
+      'Loads a fictitious workshop (clients, machines, workers, parts at every stage, time entries) to try everything without typing. DEMO-… numbers: your numbering is untouched.';
+
+  @override
+  String demoChargeeAide(String pin) {
+    return 'Demo data present. Demo workers on the phone: PIN $pin. Remove it before real work.';
+  }
+
+  @override
+  String get demoSuffixe => 'demo';
+
+  @override
+  String get demoCharger => 'Load demo';
+
+  @override
+  String get demoChargee =>
+      'Demo loaded: open To do, Assignment, Tracking and Day.';
+
+  @override
+  String get demoRetirer => 'Remove demo';
+
+  @override
+  String get demoRetirerQuestion =>
+      'All demo data will be removed (your real data stays).';
+
+  @override
+  String get demoRetiree => 'Demo removed.';
 }

@@ -2389,4 +2389,36 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get modeleWhatsAppAide =>
       'فارغ = الرسالة الافتراضية. الحقول المعوَّضة: [client]، [pieces]، [atelier].';
+
+  @override
+  String get modeDemo => 'وضع التجربة (Démo)';
+
+  @override
+  String get demoAide =>
+      'يحمّل ورشة وهمية (زبائن، آلات، عمال، قطع في كل المراحل، تسجيلات وقت) لتجربة كل شيء دون إدخال. الأرقام DEMO-… : ترقيمك الحقيقي لا يتأثر.';
+
+  @override
+  String demoChargeeAide(String pin) {
+    return 'بيانات التجربة موجودة. عمال التجربة على الهاتف: PIN $pin. احذفها قبل العمل الحقيقي.';
+  }
+
+  @override
+  String get demoSuffixe => 'تجربة';
+
+  @override
+  String get demoCharger => 'تحميل التجربة';
+
+  @override
+  String get demoChargee =>
+      'تم تحميل التجربة: افتح À faire و Affectation و Suivi و Journée.';
+
+  @override
+  String get demoRetirer => 'حذف التجربة';
+
+  @override
+  String get demoRetirerQuestion =>
+      'ستُحذف كل بيانات التجربة (بياناتك الحقيقية تبقى).';
+
+  @override
+  String get demoRetiree => 'تم حذف التجربة.';
 }

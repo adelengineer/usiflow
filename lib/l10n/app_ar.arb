@@ -702,5 +702,14 @@
   "ouvrirWhatsApp": "فتح WhatsApp",
   "whatsAppIndisponible": "تعذّر فتح WhatsApp أو المتصفح على هذا الجهاز.",
   "modeleWhatsAppDefaut": "السلام عليكم [client]،\nقطعكم جاهزة:\n[pieces]\nيمكنكم المرور لاستلامها.\n[atelier]",
-  "modeleWhatsAppAide": "فارغ = الرسالة الافتراضية. الحقول المعوَّضة: [client]، [pieces]، [atelier]."
+  "modeleWhatsAppAide": "فارغ = الرسالة الافتراضية. الحقول المعوَّضة: [client]، [pieces]، [atelier].",
+  "modeDemo": "وضع التجربة (Démo)",
+  "demoAide": "يحمّل ورشة وهمية (زبائن، آلات، عمال، قطع في كل المراحل، تسجيلات وقت) لتجربة كل شيء دون إدخال. الأرقام DEMO-… : ترقيمك الحقيقي لا يتأثر.",
+  "demoChargeeAide": "بيانات التجربة موجودة. عمال التجربة على الهاتف: PIN {pin}. احذفها قبل العمل الحقيقي.",
+  "demoSuffixe": "تجربة",
+  "demoCharger": "تحميل التجربة",
+  "demoChargee": "تم تحميل التجربة: افتح À faire و Affectation و Suivi و Journée.",
+  "demoRetirer": "حذف التجربة",
+  "demoRetirerQuestion": "ستُحذف كل بيانات التجربة (بياناتك الحقيقية تبقى).",
+  "demoRetiree": "تم حذف التجربة."
 }

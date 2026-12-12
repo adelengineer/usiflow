@@ -13,6 +13,7 @@ import '../../core/util/numerotation.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/matieres_repository.dart';
 import '../../data/repositories/tarification_repository.dart';
+import '../../domain/services/demo_service.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
@@ -94,6 +95,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (modifiable) ...[const _CarteDemo(), const SizedBox(height: 18)],
             Text(l.aideEntreprise, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
             const SizedBox(height: 14),
             champ('nom_atelier'),
@@ -164,6 +166,97 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
             ),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+/// Mode Démo : atelier fictif pour découvrir UsiFlow (numéros DEMO-…, retiré d'un clic).
+final _demoChargeeProvider = StreamProvider<bool>((ref) => ref
+    .watch(parametresRepoProvider)
+    .surveiller<Object>(DemoService.cle)
+    .map((v) => v is Map && v.isNotEmpty));
+
+class _CarteDemo extends ConsumerStatefulWidget {
+  const _CarteDemo();
+  @override
+  ConsumerState<_CarteDemo> createState() => _CarteDemoState();
+}
+
+class _CarteDemoState extends ConsumerState<_CarteDemo> {
+  bool _occupe = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final chargee = ref.watch(_demoChargeeProvider).value ?? false;
+    final demo = ref.read(demoServiceProvider);
+    return Card(
+      key: const Key('carte-demo'),
+      color: chargee ? AppColors.alerteFond : AppColors.infoFond,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(children: [
+          Icon(Icons.science_outlined, color: chargee ? AppColors.orange : AppColors.bleuAcier, size: 30),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l.modeDemo, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+              const SizedBox(height: 2),
+              Text(chargee ? l.demoChargeeAide(DemoService.pinOuvriers) : l.demoAide,
+                  style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          if (_occupe)
+            const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
+          else if (!chargee)
+            FilledButton.icon(
+              key: const Key('demo-charger'),
+              onPressed: () async {
+                setState(() => _occupe = true);
+                try {
+                  await demo.charger(suffixe: l.demoSuffixe);
+                  if (context.mounted) afficherMessage(context, l.demoChargee);
+                } catch (e) {
+                  if (context.mounted) afficherMessage(context, l.erreurInattendue('$e'), erreur: true);
+                } finally {
+                  if (mounted) setState(() => _occupe = false);
+                }
+              },
+              icon: const Icon(Icons.play_circle_outline),
+              label: Text(l.demoCharger),
+            )
+          else
+            OutlinedButton.icon(
+              key: const Key('demo-retirer'),
+              style: OutlinedButton.styleFrom(foregroundColor: AppColors.rouge),
+              onPressed: () async {
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (c) => AlertDialog(
+                    title: Text(l.demoRetirer),
+                    content: Text(l.demoRetirerQuestion),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
+                      FilledButton(
+                          key: const Key('demo-retirer-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.demoRetirer)),
+                    ],
+                  ),
+                );
+                if (ok != true) return;
+                setState(() => _occupe = true);
+                try {
+                  await demo.retirer();
+                  if (context.mounted) afficherMessage(context, l.demoRetiree);
+                } finally {
+                  if (mounted) setState(() => _occupe = false);
+                }
+              },
+              icon: const Icon(Icons.delete_sweep_outlined),
+              label: Text(l.demoRetirer),
+            ),
+        ]),
       ),
     );
   }

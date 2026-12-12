@@ -702,5 +702,14 @@
   "ouvrirWhatsApp": "Open WhatsApp",
   "whatsAppIndisponible": "Could not open WhatsApp or the browser on this device.",
   "modeleWhatsAppDefaut": "Hello [client],\nYour parts are ready:\n[pieces]\nYou can come and collect them.\n[atelier]",
-  "modeleWhatsAppAide": "Empty = default message. Replaced fields: [client], [pieces], [atelier]."
+  "modeleWhatsAppAide": "Empty = default message. Replaced fields: [client], [pieces], [atelier].",
+  "modeDemo": "Demo mode",
+  "demoAide": "Loads a fictitious workshop (clients, machines, workers, parts at every stage, time entries) to try everything without typing. DEMO-… numbers: your numbering is untouched.",
+  "demoChargeeAide": "Demo data present. Demo workers on the phone: PIN {pin}. Remove it before real work.",
+  "demoSuffixe": "demo",
+  "demoCharger": "Load demo",
+  "demoChargee": "Demo loaded: open To do, Assignment, Tracking and Day.",
+  "demoRetirer": "Remove demo",
+  "demoRetirerQuestion": "All demo data will be removed (your real data stays).",
+  "demoRetiree": "Demo removed."
 }

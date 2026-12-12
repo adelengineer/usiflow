@@ -1210,5 +1210,21 @@
   "ouvrirWhatsApp": "Ouvrir WhatsApp",
   "whatsAppIndisponible": "Impossible d'ouvrir WhatsApp ni le navigateur sur cet appareil.",
   "modeleWhatsAppDefaut": "Bonjour [client],\nVos pièces sont prêtes :\n[pieces]\nVous pouvez passer les récupérer.\n[atelier]",
-  "modeleWhatsAppAide": "Vide = message par défaut. Champs remplacés : [client], [pieces], [atelier]."
+  "modeleWhatsAppAide": "Vide = message par défaut. Champs remplacés : [client], [pieces], [atelier].",
+  "modeDemo": "Mode Démo",
+  "demoAide": "Charge un atelier fictif (clients, machines, ouvriers, pièces à toutes les étapes, pointages) pour tout essayer sans rien saisir. Numéros DEMO-… : votre numérotation n'est pas touchée.",
+  "demoChargeeAide": "Données de démo présentes. Ouvriers de démo sur le téléphone : PIN {pin}. Retirez-les avant de travailler pour de vrai.",
+  "@demoChargeeAide": {
+    "placeholders": {
+      "pin": {
+        "type": "String"
+      }
+    }
+  },
+  "demoSuffixe": "démo",
+  "demoCharger": "Charger la démo",
+  "demoChargee": "Démo chargée : ouvrez À faire, Affectation, Suivi et Journée.",
+  "demoRetirer": "Retirer la démo",
+  "demoRetirerQuestion": "Toutes les données de démonstration seront retirées (vos vraies données restent).",
+  "demoRetiree": "Démo retirée."
 }

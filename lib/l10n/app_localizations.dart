@@ -4314,6 +4314,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vide = message par défaut. Champs remplacés : [client], [pieces], [atelier].'**
   String get modeleWhatsAppAide;
+
+  /// No description provided for @modeDemo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode Démo'**
+  String get modeDemo;
+
+  /// No description provided for @demoAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charge un atelier fictif (clients, machines, ouvriers, pièces à toutes les étapes, pointages) pour tout essayer sans rien saisir. Numéros DEMO-… : votre numérotation n\'est pas touchée.'**
+  String get demoAide;
+
+  /// No description provided for @demoChargeeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données de démo présentes. Ouvriers de démo sur le téléphone : PIN {pin}. Retirez-les avant de travailler pour de vrai.'**
+  String demoChargeeAide(String pin);
+
+  /// No description provided for @demoSuffixe.
+  ///
+  /// In fr, this message translates to:
+  /// **'démo'**
+  String get demoSuffixe;
+
+  /// No description provided for @demoCharger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charger la démo'**
+  String get demoCharger;
+
+  /// No description provided for @demoChargee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démo chargée : ouvrez À faire, Affectation, Suivi et Journée.'**
+  String get demoChargee;
+
+  /// No description provided for @demoRetirer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la démo'**
+  String get demoRetirer;
+
+  /// No description provided for @demoRetirerQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les données de démonstration seront retirées (vos vraies données restent).'**
+  String get demoRetirerQuestion;
+
+  /// No description provided for @demoRetiree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démo retirée.'**
+  String get demoRetiree;
 }
 
 class _AppLocalizationsDelegate
