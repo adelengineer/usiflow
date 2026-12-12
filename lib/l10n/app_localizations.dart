@@ -4494,6 +4494,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Commencez par Entreprise, Machines et Utilisateurs (ouvriers avec PIN).\nAppareils : le QR à scanner avec les téléphones.\n« Charger la démo » dans Entreprise pour essayer avec un atelier fictif.'**
   String get visiteParametres;
+
+  /// No description provided for @minParPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'min/pièce'**
+  String get minParPiece;
+
+  /// No description provided for @minParPieceAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps estimé par pièce (optionnel) : sert à comparer estimé et réel et au TRS.'**
+  String get minParPieceAide;
+
+  /// No description provided for @tempsEstime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps estimé'**
+  String get tempsEstime;
+
+  /// No description provided for @ecartEstime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écart réel / estimé'**
+  String get ecartEstime;
+
+  /// No description provided for @trsTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'TRS des machines'**
+  String get trsTitre;
+
+  /// No description provided for @periodeJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour'**
+  String get periodeJour;
+
+  /// No description provided for @periodeJours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} jours'**
+  String periodeJours(int n);
+
+  /// No description provided for @trsFormules.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibilité = marche / (marche + arrêts pointés) · Performance = Σ(quantité faite × min estimées par pièce) / marche · Qualité = (contrôlées − rejetées) / contrôlées · TRS = D × P × Q (Q = 100 % si aucun contrôle).'**
+  String get trsFormules;
+
+  /// No description provided for @trsAucuneDonnee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun pointage sur cette période.'**
+  String get trsAucuneDonnee;
+
+  /// No description provided for @trsSansEstimation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Performance « — » : ajoutez les minutes estimées par pièce dans la gamme (Préparation).'**
+  String get trsSansEstimation;
+
+  /// No description provided for @trsDisponibilite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibilité'**
+  String get trsDisponibilite;
+
+  /// No description provided for @trsPerformance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Performance'**
+  String get trsPerformance;
+
+  /// No description provided for @trsQualite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qualité'**
+  String get trsQualite;
+
+  /// No description provided for @arrets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêts'**
+  String get arrets;
 }
 
 class _AppLocalizationsDelegate

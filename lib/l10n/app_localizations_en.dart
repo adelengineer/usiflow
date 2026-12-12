@@ -2514,4 +2514,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get visiteParametres =>
       'Start with Company, Machines and Users (workers with a PIN).\nDevices: the QR code to scan with phones.\n“Load demo” in Company to try with a fictitious workshop.';
+
+  @override
+  String get minParPiece => 'min/part';
+
+  @override
+  String get minParPieceAide =>
+      'Estimated time per part (optional): used to compare estimated vs real and for OEE.';
+
+  @override
+  String get tempsEstime => 'Estimated time';
+
+  @override
+  String get ecartEstime => 'Real vs estimated';
+
+  @override
+  String get trsTitre => 'Machine OEE';
+
+  @override
+  String get periodeJour => 'Day';
+
+  @override
+  String periodeJours(int n) {
+    return '$n days';
+  }
+
+  @override
+  String get trsFormules =>
+      'Availability = run / (run + recorded stops) · Performance = Σ(qty done × estimated min per part) / run · Quality = (inspected − rejected) / inspected · OEE = A × P × Q (Q = 100 % if no inspection).';
+
+  @override
+  String get trsAucuneDonnee => 'No time entries in this period.';
+
+  @override
+  String get trsSansEstimation =>
+      'Performance “—”: add estimated minutes per part in the routing (Preparation).';
+
+  @override
+  String get trsDisponibilite => 'Availability';
+
+  @override
+  String get trsPerformance => 'Performance';
+
+  @override
+  String get trsQualite => 'Quality';
+
+  @override
+  String get arrets => 'Stops';
 }

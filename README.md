@@ -50,7 +50,8 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 | Mode Démo | Paramètres → Entreprise → « Charger la démo » (Serveur) : 3 clients, 3 machines, 3 ouvriers (PIN 1111) + un chef, 9 pièces à toutes les étapes (une en retard, une urgente, une machine en marche avec chrono, une en pause), journées et arrêts. Numéros DEMO-… (la numérotation CMD-… n'est jamais consommée). « Retirer la démo » efface tout (suppression logique, synchronisée) |
 | Visite guidée | À la première ouverture de chaque écran (par utilisateur) : 3 conseils numérotés à la couleur de l'étape ; bouton « ? » pour les revoir |
 | Écran atelier (TV) | À faire → « Écran atelier (TV) » : plein écran bleu nuit lisible de loin — machines en direct (état, chrono, ouvrier, pièce), compteurs, pièces en retard / bientôt, heure. Échap pour quitter |
-| Tests | 142 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
+| Estimé vs réel + TRS | Gamme : minutes estimées **par pièce** pour chaque opération (optionnel, schéma v5). Fiche pièce : temps estimé, réel et écart %. Journée → « TRS des machines » (jour / 7 / 30 jours) : Disponibilité = marche / (marche + arrêts pointés), Performance = Σ(quantité faite × min estimées) / marche, Qualité = (contrôlées − rejetées) / contrôlées, TRS = D × P × Q — formules affichées à l'écran |
+| Tests | 144 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
 
 Pas encore fait : facture, lecture du QR par le téléphone, copie des sauvegardes sur les postes clients, licence, test de charge.
 

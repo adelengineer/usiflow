@@ -181,4 +181,20 @@ void main() {
     expect((await db2.customSelect("SELECT valeur FROM sync_etat WHERE cle = 'test'").getSingle()).read<String>('valeur'), 'ok');
     await db2.close();
   });
+
+
+  test('migration v4 → v5 : temps estimé par opération', () async {
+    final f = File('${dossier.path}/v4.sqlite');
+    final db1 = AppDatabase(NativeDatabase(f));
+    await db1.customStatement("INSERT INTO sync_etat (cle, valeur) VALUES ('test', 'ok') ON CONFLICT DO NOTHING");
+    await db1.close();
+    final brut = sql.sqlite3.open(f.path);
+    brut.execute('ALTER TABLE operation DROP COLUMN minutes_estimees');
+    brut.execute('PRAGMA user_version = 4');
+    brut.close();
+    final db2 = AppDatabase(NativeDatabase(f));
+    final cols = (await db2.customSelect('PRAGMA table_info(operation)').get()).map((r) => r.read<String>('name'));
+    expect(cols, contains('minutes_estimees'));
+    await db2.close();
+  });
 }

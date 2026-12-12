@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/journee_repository.dart';
+import '../../data/repositories/performance_repository.dart';
 import '../../data/repositories/commandes_repository.dart';
 import '../../data/repositories/flux_repository.dart';
 import '../../data/repositories/listes_repository.dart';
@@ -312,7 +313,7 @@ Future<void> ouvrirFichePiece(BuildContext context, PieceSuivi p) => showDialog<
 final _historiqueProvider = StreamProvider.family<List<EvenementPiece>, String>(
   (ref, id) => ref.watch(suiviRepoProvider).surveillerHistorique(id),
 );
-final _tempsProvider = FutureProvider.family<double, String>((ref, id) => ref.watch(fluxRepoProvider).tempsReelMinutes(id));
+final _tempsProvider = FutureProvider.family<EstimeReel, String>((ref, id) => ref.watch(performanceRepoProvider).estimeReel(id));
 
 class FichePiece extends ConsumerWidget {
   const FichePiece({super.key, required this.p});
@@ -352,7 +353,14 @@ class FichePiece extends ConsumerWidget {
                 _Info(l.delai, dateCourte(context, p.delai)),
                 if (p.piece.reference != null) _Info(l.reference, p.piece.reference!),
                 if (p.piece.brut != null) _Info(l.brut, p.piece.brut!),
-                if (temps != null) _Info(l.tempsReel, l.minutes(temps.toStringAsFixed(0))),
+                if (temps?.minutesEstimees != null) _Info(l.tempsEstime, l.minutes(temps!.minutesEstimees!.toStringAsFixed(0))),
+                if (temps != null && temps.minutesReelles > 0) _Info(l.tempsReel, l.minutes(temps.minutesReelles.toStringAsFixed(0))),
+                if (temps?.ecartPct != null && temps!.minutesReelles > 0)
+                  _Info(
+                    l.ecartEstime,
+                    '${temps.ecartPct! >= 0 ? '+' : ''}${temps.ecartPct!.toStringAsFixed(0)} %',
+                    couleur: temps.ecartPct! > 10 ? AppColors.rouge : (temps.ecartPct! < -10 ? AppColors.vert : null),
+                  ),
               ],
             ),
             const SizedBox(height: 10),
@@ -416,9 +424,10 @@ class FichePiece extends ConsumerWidget {
 }
 
 class _Info extends StatelessWidget {
-  const _Info(this.libelle, this.valeur);
+  const _Info(this.libelle, this.valeur, {this.couleur});
   final String libelle;
   final String valeur;
+  final Color? couleur;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -426,7 +435,7 @@ class _Info extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(libelle, style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire)),
-      Text(valeur, style: const TextStyle(fontWeight: FontWeight.w700)),
+      Text(valeur, style: TextStyle(fontWeight: FontWeight.w700, color: couleur)),
     ],
   );
 }

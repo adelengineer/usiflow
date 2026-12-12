@@ -2525,4 +2525,51 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get visiteParametres =>
       'Commencez par Entreprise, Machines et Utilisateurs (ouvriers avec PIN).\nAppareils : le QR à scanner avec les téléphones.\n« Charger la démo » dans Entreprise pour essayer avec un atelier fictif.';
+
+  @override
+  String get minParPiece => 'min/pièce';
+
+  @override
+  String get minParPieceAide =>
+      'Temps estimé par pièce (optionnel) : sert à comparer estimé et réel et au TRS.';
+
+  @override
+  String get tempsEstime => 'Temps estimé';
+
+  @override
+  String get ecartEstime => 'Écart réel / estimé';
+
+  @override
+  String get trsTitre => 'TRS des machines';
+
+  @override
+  String get periodeJour => 'Jour';
+
+  @override
+  String periodeJours(int n) {
+    return '$n jours';
+  }
+
+  @override
+  String get trsFormules =>
+      'Disponibilité = marche / (marche + arrêts pointés) · Performance = Σ(quantité faite × min estimées par pièce) / marche · Qualité = (contrôlées − rejetées) / contrôlées · TRS = D × P × Q (Q = 100 % si aucun contrôle).';
+
+  @override
+  String get trsAucuneDonnee => 'Aucun pointage sur cette période.';
+
+  @override
+  String get trsSansEstimation =>
+      'Performance « — » : ajoutez les minutes estimées par pièce dans la gamme (Préparation).';
+
+  @override
+  String get trsDisponibilite => 'Disponibilité';
+
+  @override
+  String get trsPerformance => 'Performance';
+
+  @override
+  String get trsQualite => 'Qualité';
+
+  @override
+  String get arrets => 'Arrêts';
 }

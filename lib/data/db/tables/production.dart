@@ -149,6 +149,10 @@ class Operations extends Table with ColonnesSync {
   /// Type de machine requis (même vocabulaire que `machine.type`).
   TextColumn get typeMachine => text().nullable()();
 
+  /// Temps ESTIMÉ par pièce pour cette opération, en minutes (v5, optionnel) :
+  /// sert à « estimé vs réel » et à la performance du TRS.
+  RealColumn get minutesEstimees => real().nullable()();
+
   /// `a_faire`, `en_cours`, `terminee`.
   TextColumn get statut => text().withDefault(const Constant('a_faire'))();
 }

@@ -732,5 +732,19 @@
   "visiteLivraison": "القطع الجاهزة مجمعة حسب الزبون: التسليم الجزئي ممكن، وBL يرقّمه الخادم.\n« Prévenir le client » يفتح WhatsApp والرسالة جاهزة.\nتبويب « À encaisser »: سجّل الدفعات ولو جزئية.",
   "visiteArchive": "القطع المسلّمة والمدفوعة هنا مع كامل سجلها.\nالبحث (Ctrl+K) يجد القطعة بالرقم أو الاسم أو الزبون.\nتصدير Excel حسب الشركة في الإعدادات ← النسخ الاحتياطي.",
   "visiteNotifications": "القطع المرفوضة في المراقبة، يجب إعادة تعيينها.\nاضغط « Affecter » لاختيار آلة وعامل للتصحيح.\nوقت التصحيح يُحسب على حدة.",
-  "visiteParametres": "ابدأ بـ Entreprise ثم Machines ثم Utilisateurs (عمال برمز PIN).\nAppareils: رمز QR يُمسح بالهواتف.\n« Charger la démo » في Entreprise للتجربة بورشة وهمية."
+  "visiteParametres": "ابدأ بـ Entreprise ثم Machines ثم Utilisateurs (عمال برمز PIN).\nAppareils: رمز QR يُمسح بالهواتف.\n« Charger la démo » في Entreprise للتجربة بورشة وهمية.",
+  "minParPiece": "دقيقة/قطعة",
+  "minParPieceAide": "الوقت المقدَّر لكل قطعة (اختياري): للمقارنة بين المقدَّر والحقيقي ولحساب TRS.",
+  "tempsEstime": "الوقت المقدَّر",
+  "ecartEstime": "الفرق حقيقي / مقدَّر",
+  "trsTitre": "TRS الآلات (المردودية)",
+  "periodeJour": "اليوم",
+  "periodeJours": "{n} يوم",
+  "trsFormules": "التوفر = التشغيل / (التشغيل + التوقفات المسجلة) · الأداء = Σ(الكمية المنجزة × الدقائق المقدرة لكل قطعة) / التشغيل · الجودة = (المراقَبة − المرفوضة) / المراقَبة · TRS = D × P × Q (Q = 100 % إن لم تكن هناك مراقبة).",
+  "trsAucuneDonnee": "لا توجد تسجيلات وقت في هذه الفترة.",
+  "trsSansEstimation": "الأداء « — »: أضف الدقائق المقدَّرة لكل قطعة في الـ gamme (Préparation).",
+  "trsDisponibilite": "التوفر",
+  "trsPerformance": "الأداء",
+  "trsQualite": "الجودة",
+  "arrets": "التوقفات"
 }

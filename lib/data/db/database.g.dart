@@ -15479,6 +15479,17 @@ class $OperationsTable extends Operations
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _minutesEstimeesMeta = const VerificationMeta(
+    'minutesEstimees',
+  );
+  @override
+  late final GeneratedColumn<double> minutesEstimees = GeneratedColumn<double>(
+    'minutes_estimees',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _statutMeta = const VerificationMeta('statut');
   @override
   late final GeneratedColumn<String> statut = GeneratedColumn<String>(
@@ -15501,6 +15512,7 @@ class $OperationsTable extends Operations
     ordre,
     description,
     typeMachine,
+    minutesEstimees,
     statut,
   ];
   @override
@@ -15587,6 +15599,15 @@ class $OperationsTable extends Operations
         ),
       );
     }
+    if (data.containsKey('minutes_estimees')) {
+      context.handle(
+        _minutesEstimeesMeta,
+        minutesEstimees.isAcceptableOrUnknown(
+          data['minutes_estimees']!,
+          _minutesEstimeesMeta,
+        ),
+      );
+    }
     if (data.containsKey('statut')) {
       context.handle(
         _statutMeta,
@@ -15642,6 +15663,10 @@ class $OperationsTable extends Operations
         DriftSqlType.string,
         data['${effectivePrefix}type_machine'],
       ),
+      minutesEstimees: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}minutes_estimees'],
+      ),
       statut: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}statut'],
@@ -15669,6 +15694,10 @@ class Operation extends DataClass implements Insertable<Operation> {
   /// Type de machine requis (même vocabulaire que `machine.type`).
   final String? typeMachine;
 
+  /// Temps ESTIMÉ par pièce pour cette opération, en minutes (v5, optionnel) :
+  /// sert à « estimé vs réel » et à la performance du TRS.
+  final double? minutesEstimees;
+
   /// `a_faire`, `en_cours`, `terminee`.
   final String statut;
   const Operation({
@@ -15682,6 +15711,7 @@ class Operation extends DataClass implements Insertable<Operation> {
     required this.ordre,
     required this.description,
     this.typeMachine,
+    this.minutesEstimees,
     required this.statut,
   });
   @override
@@ -15700,6 +15730,9 @@ class Operation extends DataClass implements Insertable<Operation> {
     map['description'] = Variable<String>(description);
     if (!nullToAbsent || typeMachine != null) {
       map['type_machine'] = Variable<String>(typeMachine);
+    }
+    if (!nullToAbsent || minutesEstimees != null) {
+      map['minutes_estimees'] = Variable<double>(minutesEstimees);
     }
     map['statut'] = Variable<String>(statut);
     return map;
@@ -15721,6 +15754,9 @@ class Operation extends DataClass implements Insertable<Operation> {
       typeMachine: typeMachine == null && nullToAbsent
           ? const Value.absent()
           : Value(typeMachine),
+      minutesEstimees: minutesEstimees == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minutesEstimees),
       statut: Value(statut),
     );
   }
@@ -15741,6 +15777,7 @@ class Operation extends DataClass implements Insertable<Operation> {
       ordre: serializer.fromJson<int>(json['ordre']),
       description: serializer.fromJson<String>(json['description']),
       typeMachine: serializer.fromJson<String?>(json['typeMachine']),
+      minutesEstimees: serializer.fromJson<double?>(json['minutesEstimees']),
       statut: serializer.fromJson<String>(json['statut']),
     );
   }
@@ -15758,6 +15795,7 @@ class Operation extends DataClass implements Insertable<Operation> {
       'ordre': serializer.toJson<int>(ordre),
       'description': serializer.toJson<String>(description),
       'typeMachine': serializer.toJson<String?>(typeMachine),
+      'minutesEstimees': serializer.toJson<double?>(minutesEstimees),
       'statut': serializer.toJson<String>(statut),
     };
   }
@@ -15773,6 +15811,7 @@ class Operation extends DataClass implements Insertable<Operation> {
     int? ordre,
     String? description,
     Value<String?> typeMachine = const Value.absent(),
+    Value<double?> minutesEstimees = const Value.absent(),
     String? statut,
   }) => Operation(
     id: id ?? this.id,
@@ -15787,6 +15826,9 @@ class Operation extends DataClass implements Insertable<Operation> {
     ordre: ordre ?? this.ordre,
     description: description ?? this.description,
     typeMachine: typeMachine.present ? typeMachine.value : this.typeMachine,
+    minutesEstimees: minutesEstimees.present
+        ? minutesEstimees.value
+        : this.minutesEstimees,
     statut: statut ?? this.statut,
   );
   Operation copyWithCompanion(OperationsCompanion data) {
@@ -15807,6 +15849,9 @@ class Operation extends DataClass implements Insertable<Operation> {
       typeMachine: data.typeMachine.present
           ? data.typeMachine.value
           : this.typeMachine,
+      minutesEstimees: data.minutesEstimees.present
+          ? data.minutesEstimees.value
+          : this.minutesEstimees,
       statut: data.statut.present ? data.statut.value : this.statut,
     );
   }
@@ -15824,6 +15869,7 @@ class Operation extends DataClass implements Insertable<Operation> {
           ..write('ordre: $ordre, ')
           ..write('description: $description, ')
           ..write('typeMachine: $typeMachine, ')
+          ..write('minutesEstimees: $minutesEstimees, ')
           ..write('statut: $statut')
           ..write(')'))
         .toString();
@@ -15841,6 +15887,7 @@ class Operation extends DataClass implements Insertable<Operation> {
     ordre,
     description,
     typeMachine,
+    minutesEstimees,
     statut,
   );
   @override
@@ -15857,6 +15904,7 @@ class Operation extends DataClass implements Insertable<Operation> {
           other.ordre == this.ordre &&
           other.description == this.description &&
           other.typeMachine == this.typeMachine &&
+          other.minutesEstimees == this.minutesEstimees &&
           other.statut == this.statut);
 }
 
@@ -15871,6 +15919,7 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
   final Value<int> ordre;
   final Value<String> description;
   final Value<String?> typeMachine;
+  final Value<double?> minutesEstimees;
   final Value<String> statut;
   final Value<int> rowid;
   const OperationsCompanion({
@@ -15884,6 +15933,7 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
     this.ordre = const Value.absent(),
     this.description = const Value.absent(),
     this.typeMachine = const Value.absent(),
+    this.minutesEstimees = const Value.absent(),
     this.statut = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -15898,6 +15948,7 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
     required int ordre,
     required String description,
     this.typeMachine = const Value.absent(),
+    this.minutesEstimees = const Value.absent(),
     this.statut = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : pieceId = Value(pieceId),
@@ -15914,6 +15965,7 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
     Expression<int>? ordre,
     Expression<String>? description,
     Expression<String>? typeMachine,
+    Expression<double>? minutesEstimees,
     Expression<String>? statut,
     Expression<int>? rowid,
   }) {
@@ -15928,6 +15980,7 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
       if (ordre != null) 'ordre': ordre,
       if (description != null) 'description': description,
       if (typeMachine != null) 'type_machine': typeMachine,
+      if (minutesEstimees != null) 'minutes_estimees': minutesEstimees,
       if (statut != null) 'statut': statut,
       if (rowid != null) 'rowid': rowid,
     });
@@ -15944,6 +15997,7 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
     Value<int>? ordre,
     Value<String>? description,
     Value<String?>? typeMachine,
+    Value<double?>? minutesEstimees,
     Value<String>? statut,
     Value<int>? rowid,
   }) {
@@ -15958,6 +16012,7 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
       ordre: ordre ?? this.ordre,
       description: description ?? this.description,
       typeMachine: typeMachine ?? this.typeMachine,
+      minutesEstimees: minutesEstimees ?? this.minutesEstimees,
       statut: statut ?? this.statut,
       rowid: rowid ?? this.rowid,
     );
@@ -15996,6 +16051,9 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
     if (typeMachine.present) {
       map['type_machine'] = Variable<String>(typeMachine.value);
     }
+    if (minutesEstimees.present) {
+      map['minutes_estimees'] = Variable<double>(minutesEstimees.value);
+    }
     if (statut.present) {
       map['statut'] = Variable<String>(statut.value);
     }
@@ -16018,6 +16076,7 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
           ..write('ordre: $ordre, ')
           ..write('description: $description, ')
           ..write('typeMachine: $typeMachine, ')
+          ..write('minutesEstimees: $minutesEstimees, ')
           ..write('statut: $statut, ')
           ..write('rowid: $rowid')
           ..write(')'))

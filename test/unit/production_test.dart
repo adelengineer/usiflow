@@ -7,6 +7,7 @@ import 'package:usiflow/data/repositories/commandes_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/journee_repository.dart';
+import 'package:usiflow/data/repositories/performance_repository.dart';
 import 'package:usiflow/data/repositories/listes_repository.dart';
 import 'package:usiflow/data/repositories/livraisons_repository.dart';
 import 'package:usiflow/data/repositories/machines_repository.dart';
@@ -428,5 +429,41 @@ void main() {
     expect((await suivi.surveillerAlertesDelai(joursAvant: 0).first).single.piece.id, p);
     await (c.db.update(c.db.pieces)..where((x) => x.id.equals(p))).write(const PiecesCompanion(etapeActuelle: Value('livraison')));
     expect(await suivi.surveillerAlertesDelai(joursAvant: 2).first, isEmpty);
+  });
+
+
+  test('estimé vs réel et TRS : formules vérifiées à la main', () async {
+    final perf = PerformanceRepository(c.db, horloge: c.horloge);
+    final debutJour = c.horloge.maintenant();
+    final p = await nouvelleCommande(quantite: 10);
+    await flux.avancer(p, acteur: resp);
+    // 6 min estimées par pièce → 60 min pour 10 pièces.
+    await flux.definirPreparation(p,
+        operations: const [(description: 'Tournage', typeMachine: 'Tour CN')], minutesEstimees: const [6], acteur: resp);
+    await flux.avancer(p, acteur: resp);
+    await flux.confirmerAchat(p, quantite: 1, acteur: resp);
+    final af = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
+    final motif = (await ListesRepository(c.db, c.historique).motifs(TypeMotif.pause)).first;
+    await atelier.debut(af, acteur: ouvrier);
+    c.horloge.avancer(const Duration(minutes: 40));
+    await atelier.pause(af, motifId: motif.id, acteur: ouvrier);
+    c.horloge.avancer(const Duration(minutes: 20));
+    await atelier.debut(af, acteur: ouvrier);
+    c.horloge.avancer(const Duration(minutes: 35));
+    await atelier.fin(af, quantite: 10, acteur: ouvrier);
+    await flux.enregistrerControle(p, quantiteControlee: 10, quantiteRejetee: 1, motifTexte: 'cote', acteur: resp);
+
+    final er = await perf.estimeReel(p);
+    expect(er.minutesEstimees, 60);
+    expect(er.minutesReelles, 75);
+    expect(er.ecartPct, closeTo(25, 1e-9));
+
+    final t = (await perf.trs(debutJour, debutJour.add(const Duration(days: 1)))).single;
+    expect(t.marche, const Duration(minutes: 75));
+    expect(t.arret, const Duration(minutes: 20));
+    expect(t.disponibilite, closeTo(75 / 95, 1e-9));
+    expect(t.performance, closeTo(60 / 75, 1e-9));
+    expect(t.qualite, closeTo(0.9, 1e-9));
+    expect(t.trs, closeTo(75 / 95 * 60 / 75 * 0.9, 1e-9));
   });
 }

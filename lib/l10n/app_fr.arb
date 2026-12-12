@@ -1254,5 +1254,26 @@
   "visiteLivraison": "Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\n« Prévenir le client » ouvre WhatsApp avec le message prêt.\nOnglet « À encaisser » : enregistrez les paiements, même partiels.",
   "visiteArchive": "Les pièces livrées et payées sont ici, avec tout leur historique.\nLa recherche (Ctrl+K) retrouve une pièce par numéro, désignation ou client.\nL'export Excel par société est dans Paramètres → Sauvegarde.",
   "visiteNotifications": "Pièces rejetées au contrôle, à réaffecter.\nCliquez « Affecter » pour choisir une machine et un ouvrier pour la retouche.\nLe temps de retouche est compté à part.",
-  "visiteParametres": "Commencez par Entreprise, Machines et Utilisateurs (ouvriers avec PIN).\nAppareils : le QR à scanner avec les téléphones.\n« Charger la démo » dans Entreprise pour essayer avec un atelier fictif."
+  "visiteParametres": "Commencez par Entreprise, Machines et Utilisateurs (ouvriers avec PIN).\nAppareils : le QR à scanner avec les téléphones.\n« Charger la démo » dans Entreprise pour essayer avec un atelier fictif.",
+  "minParPiece": "min/pièce",
+  "minParPieceAide": "Temps estimé par pièce (optionnel) : sert à comparer estimé et réel et au TRS.",
+  "tempsEstime": "Temps estimé",
+  "ecartEstime": "Écart réel / estimé",
+  "trsTitre": "TRS des machines",
+  "periodeJour": "Jour",
+  "periodeJours": "{n} jours",
+  "@periodeJours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trsFormules": "Disponibilité = marche / (marche + arrêts pointés) · Performance = Σ(quantité faite × min estimées par pièce) / marche · Qualité = (contrôlées − rejetées) / contrôlées · TRS = D × P × Q (Q = 100 % si aucun contrôle).",
+  "trsAucuneDonnee": "Aucun pointage sur cette période.",
+  "trsSansEstimation": "Performance « — » : ajoutez les minutes estimées par pièce dans la gamme (Préparation).",
+  "trsDisponibilite": "Disponibilité",
+  "trsPerformance": "Performance",
+  "trsQualite": "Qualité",
+  "arrets": "Arrêts"
 }

@@ -103,7 +103,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -126,6 +126,12 @@ class AppDatabase extends _$AppDatabase {
           if (from < 4) {
             await m.createTable(presences);
             await m.createIndex(Index('idx_presence_ouvrier', 'CREATE INDEX IF NOT EXISTS idx_presence_ouvrier ON presence (ouvrier_id, debut)'));
+          }
+          if (from < 5) {
+            final cols = await customSelect('PRAGMA table_info(operation)').get();
+            if (!cols.any((c) => c.read<String>('name') == 'minutes_estimees')) {
+              await m.addColumn(operations, operations.minutesEstimees);
+            }
           }
           // Toujours : déclencheurs recréés avec les nouvelles colonnes.
           await installerDeclencheursRevision();

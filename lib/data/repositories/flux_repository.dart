@@ -196,6 +196,8 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
   Future<void> definirPreparation(
     String pieceId, {
     required List<({String description, String? typeMachine})> operations,
+    /// Minutes estimées PAR PIÈCE, même ordre que [operations] (null = pas d'estimation).
+    List<double?>? minutesEstimees,
     String? brut,
     String? matiereId,
     required Acteur acteur,
@@ -212,13 +214,17 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
               .write(OperationsCompanion(supprime: const Value(true), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
         }
         var ordre = gardees.isEmpty ? 0 : gardees.last.ordre;
-        for (final op in operations.where((o) => o.description.trim().isNotEmpty)) {
+        for (var i = 0; i < operations.length; i++) {
+          final op = operations[i];
+          if (op.description.trim().isEmpty) continue;
+          final estime = minutesEstimees != null && i < minutesEstimees.length ? minutesEstimees[i] : null;
           ordre += 10;
           await db.into(db.operations).insert(OperationsCompanion.insert(
                 pieceId: pieceId,
                 ordre: ordre,
                 description: op.description.trim(),
                 typeMachine: Value(op.typeMachine == null || op.typeMachine!.trim().isEmpty ? null : op.typeMachine!.trim()),
+                minutesEstimees: Value(estime != null && estime > 0 ? estime : null),
                 createdAt: Value(now),
                 updatedAt: Value(now),
                 appareilOrigine: Value(acteur.appareilId),

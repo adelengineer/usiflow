@@ -143,9 +143,22 @@ class PreparationPage extends ConsumerWidget {
 }
 
 class _LigneOp {
-  _LigneOp([String d = '', this.type]) : description = TextEditingController(text: d);
+  _LigneOp([String d = '', this.type, double? minutes])
+      : description = TextEditingController(text: d),
+        minutes = TextEditingController(text: minutes == null ? '' : _texteMinutes(minutes));
   final TextEditingController description;
+
+  /// Temps estimé par pièce (minutes, décimales acceptées : 2,5).
+  final TextEditingController minutes;
   String? type;
+
+  double? get minutesValeur => double.tryParse(minutes.text.trim().replaceAll(',', '.'));
+  void dispose() {
+    description.dispose();
+    minutes.dispose();
+  }
+
+  static String _texteMinutes(double m) => m == m.roundToDouble() ? '${m.round()}' : '$m';
 }
 
 /// Gamme : opérations dans l'ordre + type de machine conseillé, brut et matière.
@@ -171,7 +184,7 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
       if (!mounted) return;
       setState(() {
         _verrouillees.addAll(ops.where((o) => o.statut != 'a_faire'));
-        _ops.addAll([for (final o in ops.where((o) => o.statut == 'a_faire')) _LigneOp(o.description, o.typeMachine)]);
+        _ops.addAll([for (final o in ops.where((o) => o.statut == 'a_faire')) _LigneOp(o.description, o.typeMachine, o.minutesEstimees)]);
         if (_ops.isEmpty && _verrouillees.isEmpty) _ops.add(_LigneOp());
         _charge = true;
       });
@@ -182,7 +195,7 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
   void dispose() {
     _brut.dispose();
     for (final o in _ops) {
-      o.description.dispose();
+      o.dispose();
     }
     super.dispose();
   }
@@ -198,7 +211,7 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
     return AlertDialog(
       title: Text('${l.gamme} · ${widget.p.numero} ${widget.p.piece.designation}'),
       content: SizedBox(
-        width: 640,
+        width: 720,
         child: !_charge
             ? const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()))
             : SingleChildScrollView(
@@ -226,7 +239,7 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
                   ]),
                   const SizedBox(height: 16),
                   Text(l.operations, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-                  Text(l.operationsAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                  Text('${l.operationsAide} ${l.minParPieceAide}', style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
                   const SizedBox(height: 8),
                   for (final o in _verrouillees)
                     ListTile(
@@ -262,9 +275,20 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
                             onChanged: (v) => setState(() => _ops[i].type = v),
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          width: 92,
+                          child: TextField(
+                            key: Key('gamme-min-$i'),
+                            controller: _ops[i].minutes,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                            decoration: InputDecoration(hintText: l.minParPiece, isDense: true, suffixText: 'min'),
+                          ),
+                        ),
                         IconButton(
                           tooltip: l.actionSupprimer,
-                          onPressed: () => setState(() => _ops.removeAt(i).description.dispose()),
+                          onPressed: () => setState(() => _ops.removeAt(i).dispose()),
                           icon: const Icon(Icons.close, size: 18),
                         ),
                       ]),
@@ -293,6 +317,7 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
                     () => ref.read(fluxRepoProvider).definirPreparation(
                           widget.p.piece.id,
                           operations: [for (final o in _ops) (description: o.description.text, typeMachine: o.type)],
+                          minutesEstimees: [for (final o in _ops) o.minutesValeur],
                           brut: _brut.text,
                           matiereId: _matiere,
                           acteur: ref.read(acteurProvider),

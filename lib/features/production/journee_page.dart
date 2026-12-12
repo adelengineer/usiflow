@@ -7,19 +7,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/journee_repository.dart';
+import '../../data/repositories/performance_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 
 /// Données de l'écran « Journée » pour un jour local (date sans heure).
-typedef DonneesJournee = ({List<PresenceJour> presences, ArretsDuJour arrets});
+typedef DonneesJournee = ({List<PresenceJour> presences, ArretsDuJour arrets, List<TrsMachine> trs});
 
 /// Se recharge à chaque pointage / présence, et chaque minute (arrêts en cours).
-final donneesJourneeProvider = StreamProvider.family<DonneesJournee, DateTime>((ref, jour) async* {
+/// [jours] : période du TRS (1, 7 ou 30 jours se terminant le jour affiché).
+final donneesJourneeProvider = StreamProvider.family<DonneesJournee, ({DateTime jour, int jours})>((ref, cle) async* {
   final repo = ref.watch(journeeRepoProvider);
+  final perf = ref.watch(performanceRepoProvider);
   final db = ref.watch(databaseProvider);
-  Future<DonneesJournee> charger() async => (presences: await repo.presencesDuJour(jour), arrets: await repo.arretsDuJour(jour));
+  final jour = cle.jour;
+  final (debutJour, finJour) = JourneeRepository.bornesJour(jour);
+  final debutTrs = JourneeRepository.bornesJour(DateTime(jour.year, jour.month, jour.day - (cle.jours - 1))).$1;
+  Future<DonneesJournee> charger() async => (
+        presences: await repo.presencesDuJour(jour),
+        arrets: await repo.arretsDuJour(jour),
+        trs: await perf.trs(debutTrs, finJour),
+      );
   yield await charger();
-  final changements = db.tableUpdates(TableUpdateQuery.onAllTables([db.pointages, db.presences]));
+  final changements = db.tableUpdates(TableUpdateQuery.onAllTables([db.pointages, db.presences, db.controles, db.operations]));
   final minute = Stream<void>.periodic(const Duration(minutes: 1));
   final fusion = StreamGroupeSimple<void>([changements.map((_) {}), minute]);
   ref.onDispose(fusion.fermer);
@@ -62,6 +72,7 @@ class JourneePage extends ConsumerStatefulWidget {
 
 class _JourneePageState extends ConsumerState<JourneePage> {
   late DateTime _jour = _date(DateTime.now());
+  int _joursTrs = 1;
 
   static DateTime _date(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -69,7 +80,7 @@ class _JourneePageState extends ConsumerState<JourneePage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    final donnees = ref.watch(donneesJourneeProvider(_jour));
+    final donnees = ref.watch(donneesJourneeProvider((jour: _jour, jours: _joursTrs)));
     final aujourdhui = _jour == _date(DateTime.now());
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
@@ -100,7 +111,11 @@ class _JourneePageState extends ConsumerState<JourneePage> {
       const SizedBox(height: 12),
       Expanded(
         child: switch (donnees) {
-          AsyncData(:final value) => _Contenu(d: value),
+          AsyncData(:final value) => _Contenu(
+              d: value,
+              joursTrs: _joursTrs,
+              onJoursTrs: (j) => setState(() => _joursTrs = j),
+            ),
           AsyncError(:final error) => Center(child: Text('$error')),
           _ => const Center(child: CircularProgressIndicator()),
         },
@@ -110,25 +125,130 @@ class _JourneePageState extends ConsumerState<JourneePage> {
 }
 
 class _Contenu extends StatelessWidget {
-  const _Contenu({required this.d});
+  const _Contenu({required this.d, required this.joursTrs, required this.onJoursTrs});
   final DonneesJournee d;
+  final int joursTrs;
+  final ValueChanged<int> onJoursTrs;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
       final presence = _CartePresence(presences: d.presences);
       final arrets = _CarteArrets(a: d.arrets);
+      final trs = _CarteTrs(trs: d.trs, jours: joursTrs, onJours: onJoursTrs);
       if (c.maxWidth < 900) {
-        return ListView(children: [presence, const SizedBox(height: 12), arrets, const SizedBox(height: 24)]);
+        return ListView(children: [presence, const SizedBox(height: 12), arrets, const SizedBox(height: 12), trs, const SizedBox(height: 24)]);
       }
       return SingleChildScrollView(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(flex: 2, child: presence),
-          const SizedBox(width: 16),
-          Expanded(flex: 3, child: arrets),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(flex: 2, child: presence),
+            const SizedBox(width: 16),
+            Expanded(flex: 3, child: arrets),
+          ]),
+          const SizedBox(height: 16),
+          trs,
+          const SizedBox(height: 24),
         ]),
       );
     });
+  }
+}
+
+/// TRS (OEE) par machine, formules affichées (règle : documenter chaque formule et unité).
+class _CarteTrs extends StatelessWidget {
+  const _CarteTrs({required this.trs, required this.jours, required this.onJours});
+  final List<TrsMachine> trs;
+  final int jours;
+  final ValueChanged<int> onJours;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    String pct(double? v) => v == null ? '—' : '${(v * 100).toStringAsFixed(0)} %';
+    Color couleur(double? v) => v == null
+        ? AppColors.texteSecondaire
+        : v >= 0.85
+            ? AppColors.vert
+            : v >= 0.6
+                ? AppColors.orange
+                : AppColors.rouge;
+    final actives = trs.where((t) => t.marche + t.arret > Duration.zero).toList();
+    return Card(
+      key: const Key('carte-trs'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(Icons.speed, color: AppColors.bleuAcier),
+            const SizedBox(width: 8),
+            Expanded(child: Text(l.trsTitre, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.bleuNuit))),
+            SegmentedButton<int>(
+              segments: [
+                ButtonSegment(value: 1, label: Text(l.periodeJour)),
+                ButtonSegment(value: 7, label: Text(l.periodeJours(7))),
+                ButtonSegment(value: 30, label: Text(l.periodeJours(30))),
+              ],
+              selected: {jours},
+              onSelectionChanged: (s) => onJours(s.first),
+            ),
+          ]),
+          const SizedBox(height: 6),
+          Text(l.trsFormules, style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire)),
+          const SizedBox(height: 10),
+          if (actives.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(l.trsAucuneDonnee, style: const TextStyle(color: AppColors.texteSecondaire)),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                headingTextStyle: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                columns: [
+                  DataColumn(label: Text(l.machine)),
+                  DataColumn(label: Text(l.enMarche), numeric: true),
+                  DataColumn(label: Text(l.arrets), numeric: true),
+                  DataColumn(label: Text(l.trsDisponibilite), numeric: true),
+                  DataColumn(label: Text(l.trsPerformance), numeric: true),
+                  DataColumn(label: Text(l.trsQualite), numeric: true),
+                  const DataColumn(label: Text('TRS'), numeric: true),
+                ],
+                rows: [
+                  for (final t in actives)
+                    DataRow(cells: [
+                      DataCell(Text(t.machine.nom, style: const TextStyle(fontWeight: FontWeight.w600))),
+                      DataCell(Text(formatDuree(t.marche))),
+                      DataCell(Text(formatDuree(t.arret))),
+                      DataCell(Text(pct(t.disponibilite))),
+                      DataCell(Text(pct(t.performance))),
+                      DataCell(Text(pct(t.qualite))),
+                      DataCell(TweenAnimationBuilder<double>(
+                        tween: Tween(end: t.trs ?? 0),
+                        duration: const Duration(milliseconds: 600),
+                        builder: (_, v, _) => Row(mainAxisSize: MainAxisSize.min, children: [
+                          SizedBox(
+                            width: 60,
+                            child: LinearProgressIndicator(
+                                value: t.trs == null ? 0 : v.clamp(0, 1), color: couleur(t.trs), backgroundColor: AppColors.neutreFond, minHeight: 8),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(pct(t.trs), style: TextStyle(fontWeight: FontWeight.w800, color: couleur(t.trs))),
+                        ]),
+                      )),
+                    ]),
+                ],
+              ),
+            ),
+          if (actives.any((t) => t.performance == null))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(l.trsSansEstimation, style: const TextStyle(fontSize: 12, color: AppColors.alerteTexte)),
+            ),
+        ]),
+      ),
+    );
   }
 }
 

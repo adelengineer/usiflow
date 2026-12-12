@@ -111,9 +111,10 @@ class DemoService {
       return pieceId;
     }
 
-    Future<void> jusquaFabrication(String p, String operation, String typeMachine, {String? brut}) async {
+    Future<void> jusquaFabrication(String p, String operation, String typeMachine, {String? brut, double? minutes}) async {
       await flux.avancer(p, acteur: resp);
-      await flux.definirPreparation(p, operations: [(description: operation, typeMachine: typeMachine)], brut: brut, acteur: resp);
+      await flux.definirPreparation(p,
+          operations: [(description: operation, typeMachine: typeMachine)], minutesEstimees: [minutes], brut: brut, acteur: resp);
       await flux.avancer(p, acteur: resp);
       await flux.confirmerAchat(p, quantite: 5, fournisseur: 'Métaux Démo', acteur: resp);
     }
@@ -130,7 +131,7 @@ class DemoService {
 
     // 1. Pièce terminée, contrôlée, prête à livrer
     final p1 = await piece(meca, 'Pignon Z24 m2', 20, delaiJours: 1);
-    await jusquaFabrication(p1, 'Tournage + taillage', 'Tour CN', brut: 'Ø60 × 30');
+    await jusquaFabrication(p1, 'Tournage + taillage', 'Tour CN', brut: 'Ø60 × 30', minutes: 6);
     final a1 = await atelier.affecter(pieceId: p1, machineId: tourCn, ouvrierId: karim, acteur: resp);
     await atelier.debut(a1, acteur: ouv(karim));
     h.avancer(const Duration(minutes: 70));
@@ -143,7 +144,7 @@ class DemoService {
 
     // 2. Pièce au contrôle
     final p2 = await piece(hydro, 'Douille bronze Ø35', 12, delaiJours: 3);
-    await jusquaFabrication(p2, 'Alésage', 'Tour', brut: 'Ø40 × 50');
+    await jusquaFabrication(p2, 'Alésage', 'Tour', brut: 'Ø40 × 50', minutes: 8);
     final a2 = await atelier.affecter(pieceId: p2, machineId: tourConv, ouvrierId: samir, acteur: resp);
     await atelier.debut(a2, acteur: ouv(samir));
     h.avancer(const Duration(minutes: 55));
@@ -164,7 +165,7 @@ class DemoService {
 
     // 4. Urgente à affecter
     final p6 = await piece(agri, 'Axe Ø40 traité', 10, delaiJours: 2, priorite: 'urgente');
-    await jusquaFabrication(p6, 'Tournage', 'Tour CN', brut: 'Ø45 × 120');
+    await jusquaFabrication(p6, 'Tournage', 'Tour CN', brut: 'Ø45 × 120', minutes: 7);
 
     // 5. En retard, en file sur le tour conventionnel
     final p7 = await piece(meca, 'Entretoise Ø30', 30, delaiJours: -1);
@@ -173,10 +174,10 @@ class DemoService {
 
     // 6. Fraiseuse en pause (panne) — 7. Tour CN en marche (chrono qui tourne)
     final p8 = await piece(hydro, 'Plaque de fixation', 15, delaiJours: 4);
-    await jusquaFabrication(p8, 'Fraisage + perçage', 'Fraiseuse CN', brut: 'Plat 80 × 20');
+    await jusquaFabrication(p8, 'Fraisage + perçage', 'Fraiseuse CN', brut: 'Plat 80 × 20', minutes: 5);
     final a8 = await atelier.affecter(pieceId: p8, machineId: fraiseuse, ouvrierId: yacine, acteur: resp);
     final p9 = await piece(agri, 'Moyeu de roue', 8, delaiJours: 5);
-    await jusquaFabrication(p9, 'Tournage', 'Tour CN', brut: 'Ø110 × 70');
+    await jusquaFabrication(p9, 'Tournage', 'Tour CN', brut: 'Ø110 × 70', minutes: 4);
     final a9 = await atelier.affecter(pieceId: p9, machineId: tourCn, ouvrierId: karim, acteur: resp);
 
     h.valeur = reel.subtract(const Duration(minutes: 95));

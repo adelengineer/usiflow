@@ -732,5 +732,19 @@
   "visiteLivraison": "Ready parts grouped by client: partial delivery possible, the delivery note is numbered by the Server.\n“Notify client” opens WhatsApp with the message ready.\n“To collect” tab: record payments, even partial.",
   "visiteArchive": "Delivered and paid parts are here with their full history.\nSearch (Ctrl+K) finds a part by number, name or client.\nThe Excel export per company is in Settings → Backup.",
   "visiteNotifications": "Parts rejected at inspection, to reassign.\nClick “Assign” to choose a machine and worker for the rework.\nRework time is counted separately.",
-  "visiteParametres": "Start with Company, Machines and Users (workers with a PIN).\nDevices: the QR code to scan with phones.\n“Load demo” in Company to try with a fictitious workshop."
+  "visiteParametres": "Start with Company, Machines and Users (workers with a PIN).\nDevices: the QR code to scan with phones.\n“Load demo” in Company to try with a fictitious workshop.",
+  "minParPiece": "min/part",
+  "minParPieceAide": "Estimated time per part (optional): used to compare estimated vs real and for OEE.",
+  "tempsEstime": "Estimated time",
+  "ecartEstime": "Real vs estimated",
+  "trsTitre": "Machine OEE",
+  "periodeJour": "Day",
+  "periodeJours": "{n} days",
+  "trsFormules": "Availability = run / (run + recorded stops) · Performance = Σ(qty done × estimated min per part) / run · Quality = (inspected − rejected) / inspected · OEE = A × P × Q (Q = 100 % if no inspection).",
+  "trsAucuneDonnee": "No time entries in this period.",
+  "trsSansEstimation": "Performance “—”: add estimated minutes per part in the routing (Preparation).",
+  "trsDisponibilite": "Availability",
+  "trsPerformance": "Performance",
+  "trsQualite": "Quality",
+  "arrets": "Stops"
 }

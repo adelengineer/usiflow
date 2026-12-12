@@ -2500,4 +2500,51 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get visiteParametres =>
       'ابدأ بـ Entreprise ثم Machines ثم Utilisateurs (عمال برمز PIN).\nAppareils: رمز QR يُمسح بالهواتف.\n« Charger la démo » في Entreprise للتجربة بورشة وهمية.';
+
+  @override
+  String get minParPiece => 'دقيقة/قطعة';
+
+  @override
+  String get minParPieceAide =>
+      'الوقت المقدَّر لكل قطعة (اختياري): للمقارنة بين المقدَّر والحقيقي ولحساب TRS.';
+
+  @override
+  String get tempsEstime => 'الوقت المقدَّر';
+
+  @override
+  String get ecartEstime => 'الفرق حقيقي / مقدَّر';
+
+  @override
+  String get trsTitre => 'TRS الآلات (المردودية)';
+
+  @override
+  String get periodeJour => 'اليوم';
+
+  @override
+  String periodeJours(int n) {
+    return '$n يوم';
+  }
+
+  @override
+  String get trsFormules =>
+      'التوفر = التشغيل / (التشغيل + التوقفات المسجلة) · الأداء = Σ(الكمية المنجزة × الدقائق المقدرة لكل قطعة) / التشغيل · الجودة = (المراقَبة − المرفوضة) / المراقَبة · TRS = D × P × Q (Q = 100 % إن لم تكن هناك مراقبة).';
+
+  @override
+  String get trsAucuneDonnee => 'لا توجد تسجيلات وقت في هذه الفترة.';
+
+  @override
+  String get trsSansEstimation =>
+      'الأداء « — »: أضف الدقائق المقدَّرة لكل قطعة في الـ gamme (Préparation).';
+
+  @override
+  String get trsDisponibilite => 'التوفر';
+
+  @override
+  String get trsPerformance => 'الأداء';
+
+  @override
+  String get trsQualite => 'الجودة';
+
+  @override
+  String get arrets => 'التوقفات';
 }
