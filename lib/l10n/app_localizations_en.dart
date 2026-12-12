@@ -2435,4 +2435,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoRetiree => 'Demo removed.';
+
+  @override
+  String get ecranAtelier => 'Shop-floor screen (TV)';
+
+  @override
+  String get machinesArretees => 'stopped';
+
+  @override
+  String enFileCompte(int n) {
+    return '$n queued';
+  }
+
+  @override
+  String get aucuneAlerteDelai => 'No late parts.';
+
+  @override
+  String get visiteTitre => 'How to use this screen';
+
+  @override
+  String get visiteCompris => 'Got it';
+
+  @override
+  String get visiteRevoir => 'Help for this screen';
+
+  @override
+  String get visiteTodo =>
+      'Each tile counts what needs an action: click it to go there.\nMachines change colour live: green running, orange paused, red broken.\n“Shop-floor screen (TV)” shows everything large on a workshop screen.';
+
+  @override
+  String get visiteSuivi =>
+      'Kanban or Table: your choice is remembered.\nDrag a card to the next column to advance the part, to the previous one to step back (reason asked).\nClick a part to see its sheet, drawing and history.';
+
+  @override
+  String get visiteCommandes =>
+      'New order: Ctrl+N. Pick the client, their previous parts are suggested.\nAn order can have several lines (parts) with quantity, due date and priority.\n“Validate” sends the parts to the next stage.';
+
+  @override
+  String get visitePreparation =>
+      'Add the drawing (PDF, photo or CAD file): visible at every stage and on the phone.\nEnter the operations (routing) and machine type.\nThe raw stock size helps Purchasing.';
+
+  @override
+  String get visiteAffectation =>
+      'Drag a part from “To assign” onto a machine queue to assign it.\nIn a queue, drag lines to reorder; “First” for an emergency.\nEach machine header shows its state and live timer.';
+
+  @override
+  String get visiteSaisie =>
+      'Enter here the paper sheets returned by workers without a phone.\nEnter the date, start and end time and quantity done.\nA sheet not entered keeps the part in Manufacturing (unless “skip without time”).';
+
+  @override
+  String get visiteJournee =>
+      'Presence: who started and ended their day on the phone.\nToday\'s stops: each PAUSE and its duration, totals by reason, worker and machine.\nChange day with the arrows.';
+
+  @override
+  String get visiteAchats =>
+      'Each part waits for its material: enter the quantity bought (required) and supplier.\nClient-supplied material: the stage is skipped.\nA mistake? Step back cancels the purchase without deleting anything.';
+
+  @override
+  String get visiteControle =>
+      'Inspect the quantity: all good → next stage.\nReject: reason required; the part goes back to Manufacturing and appears in Notifications.\nMissing time is flagged here.';
+
+  @override
+  String get visiteTarification =>
+      'The suggested price comes from the real recorded times (method set in Settings).\nYou can change it: the final price is kept with its method.\nThe client margin wins over the general margin.';
+
+  @override
+  String get visiteLivraison =>
+      'Ready parts grouped by client: partial delivery possible, the delivery note is numbered by the Server.\n“Notify client” opens WhatsApp with the message ready.\n“To collect” tab: record payments, even partial.';
+
+  @override
+  String get visiteArchive =>
+      'Delivered and paid parts are here with their full history.\nSearch (Ctrl+K) finds a part by number, name or client.\nThe Excel export per company is in Settings → Backup.';
+
+  @override
+  String get visiteNotifications =>
+      'Parts rejected at inspection, to reassign.\nClick “Assign” to choose a machine and worker for the rework.\nRework time is counted separately.';
+
+  @override
+  String get visiteParametres =>
+      'Start with Company, Machines and Users (workers with a PIN).\nDevices: the QR code to scan with phones.\n“Load demo” in Company to try with a fictitious workshop.';
 }

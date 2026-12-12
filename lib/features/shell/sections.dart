@@ -99,6 +99,24 @@ enum Section {
     parametres => l.sousTitreParametres,
   };
 
+  /// Conseils de la visite guidée (une ligne = un conseil).
+  String visite(AppLocalizations l) => switch (this) {
+        todo => l.visiteTodo,
+        suivi => l.visiteSuivi,
+        commandes => l.visiteCommandes,
+        preparation => l.visitePreparation,
+        affectation => l.visiteAffectation,
+        saisie => l.visiteSaisie,
+        journee => l.visiteJournee,
+        achats => l.visiteAchats,
+        controle => l.visiteControle,
+        tarification => l.visiteTarification,
+        livraison => l.visiteLivraison,
+        archive => l.visiteArchive,
+        notifications => l.visiteNotifications,
+        parametres => l.visiteParametres,
+      };
+
   /// Premier écran après connexion = « que dois-je faire maintenant » pour CE rôle (§ 5).
   static Section accueil(Permissions p) {
     for (final s in values) {

@@ -1226,5 +1226,33 @@
   "demoChargee": "Démo chargée : ouvrez À faire, Affectation, Suivi et Journée.",
   "demoRetirer": "Retirer la démo",
   "demoRetirerQuestion": "Toutes les données de démonstration seront retirées (vos vraies données restent).",
-  "demoRetiree": "Démo retirée."
+  "demoRetiree": "Démo retirée.",
+  "ecranAtelier": "Écran atelier (TV)",
+  "machinesArretees": "arrêtées",
+  "enFileCompte": "{n} en file",
+  "@enFileCompte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "aucuneAlerteDelai": "Aucune pièce en retard.",
+  "visiteTitre": "Comment utiliser cet écran",
+  "visiteCompris": "Compris",
+  "visiteRevoir": "Aide de cet écran",
+  "visiteTodo": "Chaque tuile compte ce qui attend une action : cliquez dessus pour y aller.\nLes machines changent de couleur en direct : vert en marche, orange en pause, rouge en panne.\n« Écran atelier (TV) » affiche tout en grand sur un écran de l'atelier.",
+  "visiteSuivi": "Kanban ou Tableau : votre choix est retenu.\nGlissez une carte vers la colonne suivante pour avancer la pièce, vers la précédente pour un retour arrière (motif demandé).\nCliquez une pièce pour voir sa fiche, son plan et son historique.",
+  "visiteCommandes": "Nouvelle commande : Ctrl+N. Choisissez le client, ses anciennes pièces sont proposées.\nUne commande peut avoir plusieurs lignes (pièces) avec quantité, délai et priorité.\n« Valider » envoie les pièces à l'étape suivante.",
+  "visitePreparation": "Ajoutez le plan (PDF, photo ou fichier CAO) : il sera visible à toutes les étapes et sur le téléphone.\nIndiquez les opérations (gamme) et le type de machine.\nLe brut (dimensions de la matière) aide les Achats.",
+  "visiteAffectation": "Glissez une pièce de « À affecter » sur la file d'une machine pour l'affecter.\nDans une file, glissez les lignes pour changer l'ordre ; « En premier » pour une urgence.\nL'en-tête de chaque machine montre son état et le chrono en direct.",
+  "visiteSaisie": "Ici on saisit les fiches papier rendues par les ouvriers sans téléphone.\nEntrez la date, l'heure de début et de fin et la quantité faite.\nUne fiche non saisie bloque la pièce en Fabrication (sauf « passer sans temps »).",
+  "visiteJournee": "Présence : qui a commencé et terminé sa journée sur le téléphone.\nArrêts du jour : chaque PAUSE et sa durée, totaux par motif, ouvrier et machine.\nChangez de jour avec les flèches.",
+  "visiteAchats": "Chaque pièce attend sa matière : indiquez la quantité achetée (obligatoire) et le fournisseur.\nMatière fournie par le client : l'étape est sautée.\nUne erreur ? Le retour arrière annule l'achat sans rien effacer.",
+  "visiteControle": "Contrôlez la quantité : tout bon → étape suivante.\nRejet : motif obligatoire ; la pièce revient en Fabrication et apparaît dans Notifications.\nUn temps non saisi est signalé ici.",
+  "visiteTarification": "Le prix proposé vient des temps réels pointés (méthode réglable dans Paramètres).\nVous pouvez le modifier : le prix final est gardé avec sa méthode.\nLa marge du client l'emporte sur la marge générale.",
+  "visiteLivraison": "Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\n« Prévenir le client » ouvre WhatsApp avec le message prêt.\nOnglet « À encaisser » : enregistrez les paiements, même partiels.",
+  "visiteArchive": "Les pièces livrées et payées sont ici, avec tout leur historique.\nLa recherche (Ctrl+K) retrouve une pièce par numéro, désignation ou client.\nL'export Excel par société est dans Paramètres → Sauvegarde.",
+  "visiteNotifications": "Pièces rejetées au contrôle, à réaffecter.\nCliquez « Affecter » pour choisir une machine et un ouvrier pour la retouche.\nLe temps de retouche est compté à part.",
+  "visiteParametres": "Commencez par Entreprise, Machines et Utilisateurs (ouvriers avec PIN).\nAppareils : le QR à scanner avec les téléphones.\n« Charger la démo » dans Entreprise pour essayer avec un atelier fictif."
 }

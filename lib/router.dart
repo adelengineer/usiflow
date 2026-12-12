@@ -6,6 +6,7 @@ import 'device/config_appareil.dart';
 import 'features/auth/login_pc_page.dart';
 import 'features/auth/login_telephone_page.dart';
 import 'features/phone/accueil_telephone_page.dart';
+import 'features/production/ecran_atelier_page.dart';
 import 'features/setup/assistant_serveur_page.dart';
 import 'features/setup/connexion_serveur_page.dart';
 import 'features/setup/mode_page.dart';
@@ -21,6 +22,7 @@ abstract final class Routes {
   static const connexionServeur = '/connexion-serveur';
   static const login = '/login';
   static const telephone = '/m';
+  static const ecranAtelier = '/ecran-atelier';
 }
 
 /// Décide où aller selon l'état de l'appareil (logique pure, testée).
@@ -76,6 +78,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ref.read(configAppareilProvider).mode == ModeAppareil.telephone ? const LoginTelephonePage() : const LoginPcPage(),
       ),
       GoRoute(path: Routes.telephone, builder: (_, _) => const AccueilTelephonePage()),
+      GoRoute(path: Routes.ecranAtelier, builder: (_, _) => const EcranAtelierPage()),
       ShellRoute(
         builder: (context, state, child) => DesktopShell(chemin: state.matchedLocation, child: child),
         routes: [

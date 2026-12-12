@@ -8,6 +8,7 @@ import '../production/machine_en_direct.dart';
 import '../../data/repositories/tableau_de_bord_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../../router.dart';
 import '../shell/sections.dart';
 
 final _compteursProvider = StreamProvider<CompteursAFaire>((ref) => ref.watch(tableauDeBordRepoProvider).surveillerCompteurs());
@@ -57,10 +58,15 @@ class AFairePage extends ConsumerWidget {
           },
         ),
         const SizedBox(height: 24),
-        Text(
-          l.machines,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
-        ),
+        Row(children: [
+          Expanded(child: Text(l.machines, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit))),
+          OutlinedButton.icon(
+            key: const Key('ouvrir-ecran-atelier'),
+            onPressed: () => context.push(Routes.ecranAtelier),
+            icon: const Icon(Icons.tv),
+            label: Text(l.ecranAtelier),
+          ),
+        ]),
         const SizedBox(height: 10),
         if (machines.isEmpty)
           Card(

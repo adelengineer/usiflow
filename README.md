@@ -48,6 +48,8 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 | Couleurs | Palette validée : une couleur par étape (repère dans la barre latérale, colonnes Kanban, étiquettes) et par statut (en cours, pause, pas commencé, retard, rejetée, terminée) — dans `app_theme.dart` |
 | WhatsApp client | Livraison → « Prévenir le client (WhatsApp) » sur chaque client : choix du numéro (société ou contacts ; 0XXXXXXXXX converti en +213), message prêt avec la liste des pièces disponibles, modifiable ; ouvre WhatsApp (application ou WhatsApp Web) — l'envoi reste manuel. Message type modifiable dans Paramètres → Entreprise ([client], [pieces], [atelier]) |
 | Mode Démo | Paramètres → Entreprise → « Charger la démo » (Serveur) : 3 clients, 3 machines, 3 ouvriers (PIN 1111) + un chef, 9 pièces à toutes les étapes (une en retard, une urgente, une machine en marche avec chrono, une en pause), journées et arrêts. Numéros DEMO-… (la numérotation CMD-… n'est jamais consommée). « Retirer la démo » efface tout (suppression logique, synchronisée) |
+| Visite guidée | À la première ouverture de chaque écran (par utilisateur) : 3 conseils numérotés à la couleur de l'étape ; bouton « ? » pour les revoir |
+| Écran atelier (TV) | À faire → « Écran atelier (TV) » : plein écran bleu nuit lisible de loin — machines en direct (état, chrono, ouvrier, pièce), compteurs, pièces en retard / bientôt, heure. Échap pour quitter |
 | Tests | 142 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
 
 Pas encore fait : facture, lecture du QR par le téléphone, copie des sauvegardes sur les postes clients, licence, test de charge.

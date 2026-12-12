@@ -2421,4 +2421,83 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get demoRetiree => 'تم حذف التجربة.';
+
+  @override
+  String get ecranAtelier => 'شاشة الورشة (TV)';
+
+  @override
+  String get machinesArretees => 'متوقفة';
+
+  @override
+  String enFileCompte(int n) {
+    return '$n في الانتظار';
+  }
+
+  @override
+  String get aucuneAlerteDelai => 'لا توجد قطع متأخرة.';
+
+  @override
+  String get visiteTitre => 'كيف تستعمل هذه الشاشة';
+
+  @override
+  String get visiteCompris => 'فهمت';
+
+  @override
+  String get visiteRevoir => 'مساعدة هذه الشاشة';
+
+  @override
+  String get visiteTodo =>
+      'كل بطاقة تعدّ ما ينتظر إجراءً: اضغط عليها للذهاب إليه.\nتتغير ألوان الآلات مباشرة: أخضر تعمل، برتقالي متوقفة مؤقتاً، أحمر معطلة.\n« Écran atelier (TV) » يعرض كل شيء بشكل كبير على شاشة في الورشة.';
+
+  @override
+  String get visiteSuivi =>
+      'Kanban أو Tableau: اختيارك يُحفظ.\nاسحب بطاقة إلى العمود التالي لتقديم القطعة، أو إلى السابق للرجوع (يُطلب السبب).\nاضغط على قطعة لرؤية بطاقتها ورسمها وسجلّها.';
+
+  @override
+  String get visiteCommandes =>
+      'طلب جديد: Ctrl+N. اختر الزبون، فتُقترح قطعه السابقة.\nيمكن أن يحتوي الطلب على عدة أسطر (قطع) بالكمية والأجل والأولوية.\n« Valider » يرسل القطع إلى المرحلة التالية.';
+
+  @override
+  String get visitePreparation =>
+      'أضف الرسم (PDF أو صورة أو ملف CAO): سيظهر في كل المراحل وعلى الهاتف.\nحدّد العمليات (gamme) ونوع الآلة.\nالخام (أبعاد المادة) يساعد قسم المشتريات.';
+
+  @override
+  String get visiteAffectation =>
+      'اسحب قطعة من « À affecter » إلى قائمة آلة لتعيينها.\nداخل القائمة، اسحب الأسطر لتغيير الترتيب؛ « En premier » للمستعجل.\nرأس كل آلة يعرض حالتها والعدّاد مباشرة.';
+
+  @override
+  String get visiteSaisie =>
+      'هنا تُدخل البطاقات الورقية التي يعيدها العمال بدون هاتف.\nأدخل التاريخ وساعة البداية والنهاية والكمية المنجزة.\nالبطاقة غير المُدخلة تُبقي القطعة في التصنيع (إلا « passer sans temps »).';
+
+  @override
+  String get visiteJournee =>
+      'الحضور: من بدأ ومن أنهى دوامه على الهاتف.\nتوقفات اليوم: كل PAUSE ومدتها، والمجاميع حسب السبب والعامل والآلة.\nغيّر اليوم بالأسهم.';
+
+  @override
+  String get visiteAchats =>
+      'كل قطعة تنتظر مادتها: أدخل الكمية المشتراة (إجباري) والمورد.\nمادة يوفرها الزبون: تُتجاوز هذه المرحلة.\nخطأ؟ الرجوع يلغي الشراء دون حذف أي شيء.';
+
+  @override
+  String get visiteControle =>
+      'راقب الكمية: كلها جيدة ← المرحلة التالية.\nالرفض: السبب إجباري؛ تعود القطعة للتصنيع وتظهر في الإشعارات.\nالوقت غير المُدخل يُشار إليه هنا.';
+
+  @override
+  String get visiteTarification =>
+      'السعر المقترح يأتي من الأوقات الحقيقية المسجلة (الطريقة قابلة للضبط في الإعدادات).\nيمكنك تعديله: يُحفظ السعر النهائي مع طريقته.\nهامش الزبون يتقدم على الهامش العام.';
+
+  @override
+  String get visiteLivraison =>
+      'القطع الجاهزة مجمعة حسب الزبون: التسليم الجزئي ممكن، وBL يرقّمه الخادم.\n« Prévenir le client » يفتح WhatsApp والرسالة جاهزة.\nتبويب « À encaisser »: سجّل الدفعات ولو جزئية.';
+
+  @override
+  String get visiteArchive =>
+      'القطع المسلّمة والمدفوعة هنا مع كامل سجلها.\nالبحث (Ctrl+K) يجد القطعة بالرقم أو الاسم أو الزبون.\nتصدير Excel حسب الشركة في الإعدادات ← النسخ الاحتياطي.';
+
+  @override
+  String get visiteNotifications =>
+      'القطع المرفوضة في المراقبة، يجب إعادة تعيينها.\nاضغط « Affecter » لاختيار آلة وعامل للتصحيح.\nوقت التصحيح يُحسب على حدة.';
+
+  @override
+  String get visiteParametres =>
+      'ابدأ بـ Entreprise ثم Machines ثم Utilisateurs (عمال برمز PIN).\nAppareils: رمز QR يُمسح بالهواتف.\n« Charger la démo » في Entreprise للتجربة بورشة وهمية.';
 }

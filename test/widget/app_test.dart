@@ -7,6 +7,7 @@ import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/utilisateurs_repository.dart';
 import 'package:usiflow/device/config_appareil.dart';
+import 'package:usiflow/features/shell/section_page.dart';
 import 'package:usiflow/providers.dart';
 
 import '../helpers.dart';
@@ -31,6 +32,7 @@ Future<void> lancer(
       hachageProvider.overrideWithValue(const Hachage.rapide()),
       serveurLocalProvider.overrideWith((ref) async => StatutServeur.demarre),
       adressesLocalesProvider.overrideWith((ref) async => ['192.168.1.10']),
+      visiteGuideeAutoProvider.overrideWithValue(false),
     ],
     child: const UsiFlowApp(),
   ));

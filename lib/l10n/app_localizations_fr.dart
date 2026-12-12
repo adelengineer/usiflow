@@ -2446,4 +2446,83 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get demoRetiree => 'Démo retirée.';
+
+  @override
+  String get ecranAtelier => 'Écran atelier (TV)';
+
+  @override
+  String get machinesArretees => 'arrêtées';
+
+  @override
+  String enFileCompte(int n) {
+    return '$n en file';
+  }
+
+  @override
+  String get aucuneAlerteDelai => 'Aucune pièce en retard.';
+
+  @override
+  String get visiteTitre => 'Comment utiliser cet écran';
+
+  @override
+  String get visiteCompris => 'Compris';
+
+  @override
+  String get visiteRevoir => 'Aide de cet écran';
+
+  @override
+  String get visiteTodo =>
+      'Chaque tuile compte ce qui attend une action : cliquez dessus pour y aller.\nLes machines changent de couleur en direct : vert en marche, orange en pause, rouge en panne.\n« Écran atelier (TV) » affiche tout en grand sur un écran de l\'atelier.';
+
+  @override
+  String get visiteSuivi =>
+      'Kanban ou Tableau : votre choix est retenu.\nGlissez une carte vers la colonne suivante pour avancer la pièce, vers la précédente pour un retour arrière (motif demandé).\nCliquez une pièce pour voir sa fiche, son plan et son historique.';
+
+  @override
+  String get visiteCommandes =>
+      'Nouvelle commande : Ctrl+N. Choisissez le client, ses anciennes pièces sont proposées.\nUne commande peut avoir plusieurs lignes (pièces) avec quantité, délai et priorité.\n« Valider » envoie les pièces à l\'étape suivante.';
+
+  @override
+  String get visitePreparation =>
+      'Ajoutez le plan (PDF, photo ou fichier CAO) : il sera visible à toutes les étapes et sur le téléphone.\nIndiquez les opérations (gamme) et le type de machine.\nLe brut (dimensions de la matière) aide les Achats.';
+
+  @override
+  String get visiteAffectation =>
+      'Glissez une pièce de « À affecter » sur la file d\'une machine pour l\'affecter.\nDans une file, glissez les lignes pour changer l\'ordre ; « En premier » pour une urgence.\nL\'en-tête de chaque machine montre son état et le chrono en direct.';
+
+  @override
+  String get visiteSaisie =>
+      'Ici on saisit les fiches papier rendues par les ouvriers sans téléphone.\nEntrez la date, l\'heure de début et de fin et la quantité faite.\nUne fiche non saisie bloque la pièce en Fabrication (sauf « passer sans temps »).';
+
+  @override
+  String get visiteJournee =>
+      'Présence : qui a commencé et terminé sa journée sur le téléphone.\nArrêts du jour : chaque PAUSE et sa durée, totaux par motif, ouvrier et machine.\nChangez de jour avec les flèches.';
+
+  @override
+  String get visiteAchats =>
+      'Chaque pièce attend sa matière : indiquez la quantité achetée (obligatoire) et le fournisseur.\nMatière fournie par le client : l\'étape est sautée.\nUne erreur ? Le retour arrière annule l\'achat sans rien effacer.';
+
+  @override
+  String get visiteControle =>
+      'Contrôlez la quantité : tout bon → étape suivante.\nRejet : motif obligatoire ; la pièce revient en Fabrication et apparaît dans Notifications.\nUn temps non saisi est signalé ici.';
+
+  @override
+  String get visiteTarification =>
+      'Le prix proposé vient des temps réels pointés (méthode réglable dans Paramètres).\nVous pouvez le modifier : le prix final est gardé avec sa méthode.\nLa marge du client l\'emporte sur la marge générale.';
+
+  @override
+  String get visiteLivraison =>
+      'Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\n« Prévenir le client » ouvre WhatsApp avec le message prêt.\nOnglet « À encaisser » : enregistrez les paiements, même partiels.';
+
+  @override
+  String get visiteArchive =>
+      'Les pièces livrées et payées sont ici, avec tout leur historique.\nLa recherche (Ctrl+K) retrouve une pièce par numéro, désignation ou client.\nL\'export Excel par société est dans Paramètres → Sauvegarde.';
+
+  @override
+  String get visiteNotifications =>
+      'Pièces rejetées au contrôle, à réaffecter.\nCliquez « Affecter » pour choisir une machine et un ouvrier pour la retouche.\nLe temps de retouche est compté à part.';
+
+  @override
+  String get visiteParametres =>
+      'Commencez par Entreprise, Machines et Utilisateurs (ouvriers avec PIN).\nAppareils : le QR à scanner avec les téléphones.\n« Charger la démo » dans Entreprise pour essayer avec un atelier fictif.';
 }

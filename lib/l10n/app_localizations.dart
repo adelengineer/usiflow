@@ -4368,6 +4368,132 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Démo retirée.'**
   String get demoRetiree;
+
+  /// No description provided for @ecranAtelier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écran atelier (TV)'**
+  String get ecranAtelier;
+
+  /// No description provided for @machinesArretees.
+  ///
+  /// In fr, this message translates to:
+  /// **'arrêtées'**
+  String get machinesArretees;
+
+  /// No description provided for @enFileCompte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} en file'**
+  String enFileCompte(int n);
+
+  /// No description provided for @aucuneAlerteDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pièce en retard.'**
+  String get aucuneAlerteDelai;
+
+  /// No description provided for @visiteTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment utiliser cet écran'**
+  String get visiteTitre;
+
+  /// No description provided for @visiteCompris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get visiteCompris;
+
+  /// No description provided for @visiteRevoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide de cet écran'**
+  String get visiteRevoir;
+
+  /// No description provided for @visiteTodo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque tuile compte ce qui attend une action : cliquez dessus pour y aller.\nLes machines changent de couleur en direct : vert en marche, orange en pause, rouge en panne.\n« Écran atelier (TV) » affiche tout en grand sur un écran de l\'atelier.'**
+  String get visiteTodo;
+
+  /// No description provided for @visiteSuivi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Kanban ou Tableau : votre choix est retenu.\nGlissez une carte vers la colonne suivante pour avancer la pièce, vers la précédente pour un retour arrière (motif demandé).\nCliquez une pièce pour voir sa fiche, son plan et son historique.'**
+  String get visiteSuivi;
+
+  /// No description provided for @visiteCommandes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle commande : Ctrl+N. Choisissez le client, ses anciennes pièces sont proposées.\nUne commande peut avoir plusieurs lignes (pièces) avec quantité, délai et priorité.\n« Valider » envoie les pièces à l\'étape suivante.'**
+  String get visiteCommandes;
+
+  /// No description provided for @visitePreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez le plan (PDF, photo ou fichier CAO) : il sera visible à toutes les étapes et sur le téléphone.\nIndiquez les opérations (gamme) et le type de machine.\nLe brut (dimensions de la matière) aide les Achats.'**
+  String get visitePreparation;
+
+  /// No description provided for @visiteAffectation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glissez une pièce de « À affecter » sur la file d\'une machine pour l\'affecter.\nDans une file, glissez les lignes pour changer l\'ordre ; « En premier » pour une urgence.\nL\'en-tête de chaque machine montre son état et le chrono en direct.'**
+  String get visiteAffectation;
+
+  /// No description provided for @visiteSaisie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ici on saisit les fiches papier rendues par les ouvriers sans téléphone.\nEntrez la date, l\'heure de début et de fin et la quantité faite.\nUne fiche non saisie bloque la pièce en Fabrication (sauf « passer sans temps »).'**
+  String get visiteSaisie;
+
+  /// No description provided for @visiteJournee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présence : qui a commencé et terminé sa journée sur le téléphone.\nArrêts du jour : chaque PAUSE et sa durée, totaux par motif, ouvrier et machine.\nChangez de jour avec les flèches.'**
+  String get visiteJournee;
+
+  /// No description provided for @visiteAchats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque pièce attend sa matière : indiquez la quantité achetée (obligatoire) et le fournisseur.\nMatière fournie par le client : l\'étape est sautée.\nUne erreur ? Le retour arrière annule l\'achat sans rien effacer.'**
+  String get visiteAchats;
+
+  /// No description provided for @visiteControle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôlez la quantité : tout bon → étape suivante.\nRejet : motif obligatoire ; la pièce revient en Fabrication et apparaît dans Notifications.\nUn temps non saisi est signalé ici.'**
+  String get visiteControle;
+
+  /// No description provided for @visiteTarification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix proposé vient des temps réels pointés (méthode réglable dans Paramètres).\nVous pouvez le modifier : le prix final est gardé avec sa méthode.\nLa marge du client l\'emporte sur la marge générale.'**
+  String get visiteTarification;
+
+  /// No description provided for @visiteLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\n« Prévenir le client » ouvre WhatsApp avec le message prêt.\nOnglet « À encaisser » : enregistrez les paiements, même partiels.'**
+  String get visiteLivraison;
+
+  /// No description provided for @visiteArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les pièces livrées et payées sont ici, avec tout leur historique.\nLa recherche (Ctrl+K) retrouve une pièce par numéro, désignation ou client.\nL\'export Excel par société est dans Paramètres → Sauvegarde.'**
+  String get visiteArchive;
+
+  /// No description provided for @visiteNotifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces rejetées au contrôle, à réaffecter.\nCliquez « Affecter » pour choisir une machine et un ouvrier pour la retouche.\nLe temps de retouche est compté à part.'**
+  String get visiteNotifications;
+
+  /// No description provided for @visiteParametres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencez par Entreprise, Machines et Utilisateurs (ouvriers avec PIN).\nAppareils : le QR à scanner avec les téléphones.\n« Charger la démo » dans Entreprise pour essayer avec un atelier fictif.'**
+  String get visiteParametres;
 }
 
 class _AppLocalizationsDelegate
