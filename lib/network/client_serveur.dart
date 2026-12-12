@@ -53,7 +53,20 @@ class ClientServeur {
   final int port;
   final http.Client _client;
 
-  Uri _uri(String chemin, [Map<String, String>? q]) => Uri(scheme: 'http', host: hote, port: port, path: chemin, queryParameters: q);
+  /// [hote] est une IP/nom (LAN, NetBird) ou une adresse web complète
+  /// `https://atelier.exemple.dz` (tunnel) : dans ce cas son port par défaut est utilisé.
+  Uri _uri(String chemin, [Map<String, String>? q]) {
+    final h = hote.trim();
+    if (h.startsWith('http://') || h.startsWith('https://')) {
+      final base = Uri.parse(h);
+      final prefixe = base.path.endsWith('/') ? base.path.substring(0, base.path.length - 1) : base.path;
+      return base.replace(path: '$prefixe$chemin', queryParameters: q);
+    }
+    return Uri(scheme: 'http', host: h, port: port, path: chemin, queryParameters: q);
+  }
+
+  /// Adresse utilisée pour joindre le Serveur (affichage, tests).
+  Uri get adresse => _uri('');
 
   Future<InfoServeur> info() async => InfoServeur.fromJson(await _envoyer(() => _client.get(_uri(Protocole.info))));
 
