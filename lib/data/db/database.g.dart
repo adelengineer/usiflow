@@ -11578,6 +11578,28 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
       'REFERENCES article_client (id)',
     ),
   );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
+    'pieceId',
+  );
+  @override
+  late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
+    'piece_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nomOriginalMeta = const VerificationMeta(
+    'nomOriginal',
+  );
+  @override
+  late final GeneratedColumn<String> nomOriginal = GeneratedColumn<String>(
+    'nom_original',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _fichierMeta = const VerificationMeta(
     'fichier',
   );
@@ -11639,6 +11661,8 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
     appareilOrigine,
     supprime,
     articleClientId,
+    pieceId,
+    nomOriginal,
     fichier,
     typeFichier,
     miniature,
@@ -11699,6 +11723,21 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
         articleClientId.isAcceptableOrUnknown(
           data['article_client_id']!,
           _articleClientIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('piece_id')) {
+      context.handle(
+        _pieceIdMeta,
+        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
+      );
+    }
+    if (data.containsKey('nom_original')) {
+      context.handle(
+        _nomOriginalMeta,
+        nomOriginal.isAcceptableOrUnknown(
+          data['nom_original']!,
+          _nomOriginalMeta,
         ),
       );
     }
@@ -11778,6 +11817,14 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
         DriftSqlType.string,
         data['${effectivePrefix}article_client_id'],
       ),
+      pieceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}piece_id'],
+      ),
+      nomOriginal: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nom_original'],
+      ),
       fichier: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}fichier'],
@@ -11816,10 +11863,17 @@ class Plan extends DataClass implements Insertable<Plan> {
   final bool supprime;
   final String? articleClientId;
 
+  /// Pièce à laquelle le fichier a été joint (v3). Les fichiers CAO restent attachés à la pièce
+  /// sans devenir son plan affiché.
+  final String? pieceId;
+
+  /// Nom du fichier tel qu'il a été choisi (v3), pour l'export et le téléchargement.
+  final String? nomOriginal;
+
   /// Chemin relatif du fichier dans le dossier des plans (hors base de données).
   final String fichier;
 
-  /// `pdf` ou `image`.
+  /// `pdf`, `image` ou `cao` (DXF, DWG, STEP… : à ouvrir avec le logiciel du PC).
   final String typeFichier;
   final String? miniature;
   final String indice;
@@ -11832,6 +11886,8 @@ class Plan extends DataClass implements Insertable<Plan> {
     this.appareilOrigine,
     required this.supprime,
     this.articleClientId,
+    this.pieceId,
+    this.nomOriginal,
     required this.fichier,
     required this.typeFichier,
     this.miniature,
@@ -11851,6 +11907,12 @@ class Plan extends DataClass implements Insertable<Plan> {
     map['supprime'] = Variable<bool>(supprime);
     if (!nullToAbsent || articleClientId != null) {
       map['article_client_id'] = Variable<String>(articleClientId);
+    }
+    if (!nullToAbsent || pieceId != null) {
+      map['piece_id'] = Variable<String>(pieceId);
+    }
+    if (!nullToAbsent || nomOriginal != null) {
+      map['nom_original'] = Variable<String>(nomOriginal);
     }
     map['fichier'] = Variable<String>(fichier);
     map['type_fichier'] = Variable<String>(typeFichier);
@@ -11875,6 +11937,12 @@ class Plan extends DataClass implements Insertable<Plan> {
       articleClientId: articleClientId == null && nullToAbsent
           ? const Value.absent()
           : Value(articleClientId),
+      pieceId: pieceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pieceId),
+      nomOriginal: nomOriginal == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nomOriginal),
       fichier: Value(fichier),
       typeFichier: Value(typeFichier),
       miniature: miniature == null && nullToAbsent
@@ -11898,6 +11966,8 @@ class Plan extends DataClass implements Insertable<Plan> {
       appareilOrigine: serializer.fromJson<String?>(json['appareilOrigine']),
       supprime: serializer.fromJson<bool>(json['supprime']),
       articleClientId: serializer.fromJson<String?>(json['articleClientId']),
+      pieceId: serializer.fromJson<String?>(json['pieceId']),
+      nomOriginal: serializer.fromJson<String?>(json['nomOriginal']),
       fichier: serializer.fromJson<String>(json['fichier']),
       typeFichier: serializer.fromJson<String>(json['typeFichier']),
       miniature: serializer.fromJson<String?>(json['miniature']),
@@ -11916,6 +11986,8 @@ class Plan extends DataClass implements Insertable<Plan> {
       'appareilOrigine': serializer.toJson<String?>(appareilOrigine),
       'supprime': serializer.toJson<bool>(supprime),
       'articleClientId': serializer.toJson<String?>(articleClientId),
+      'pieceId': serializer.toJson<String?>(pieceId),
+      'nomOriginal': serializer.toJson<String?>(nomOriginal),
       'fichier': serializer.toJson<String>(fichier),
       'typeFichier': serializer.toJson<String>(typeFichier),
       'miniature': serializer.toJson<String?>(miniature),
@@ -11932,6 +12004,8 @@ class Plan extends DataClass implements Insertable<Plan> {
     Value<String?> appareilOrigine = const Value.absent(),
     bool? supprime,
     Value<String?> articleClientId = const Value.absent(),
+    Value<String?> pieceId = const Value.absent(),
+    Value<String?> nomOriginal = const Value.absent(),
     String? fichier,
     String? typeFichier,
     Value<String?> miniature = const Value.absent(),
@@ -11949,6 +12023,8 @@ class Plan extends DataClass implements Insertable<Plan> {
     articleClientId: articleClientId.present
         ? articleClientId.value
         : this.articleClientId,
+    pieceId: pieceId.present ? pieceId.value : this.pieceId,
+    nomOriginal: nomOriginal.present ? nomOriginal.value : this.nomOriginal,
     fichier: fichier ?? this.fichier,
     typeFichier: typeFichier ?? this.typeFichier,
     miniature: miniature.present ? miniature.value : this.miniature,
@@ -11968,6 +12044,10 @@ class Plan extends DataClass implements Insertable<Plan> {
       articleClientId: data.articleClientId.present
           ? data.articleClientId.value
           : this.articleClientId,
+      pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
+      nomOriginal: data.nomOriginal.present
+          ? data.nomOriginal.value
+          : this.nomOriginal,
       fichier: data.fichier.present ? data.fichier.value : this.fichier,
       typeFichier: data.typeFichier.present
           ? data.typeFichier.value
@@ -11988,6 +12068,8 @@ class Plan extends DataClass implements Insertable<Plan> {
           ..write('appareilOrigine: $appareilOrigine, ')
           ..write('supprime: $supprime, ')
           ..write('articleClientId: $articleClientId, ')
+          ..write('pieceId: $pieceId, ')
+          ..write('nomOriginal: $nomOriginal, ')
           ..write('fichier: $fichier, ')
           ..write('typeFichier: $typeFichier, ')
           ..write('miniature: $miniature, ')
@@ -12006,6 +12088,8 @@ class Plan extends DataClass implements Insertable<Plan> {
     appareilOrigine,
     supprime,
     articleClientId,
+    pieceId,
+    nomOriginal,
     fichier,
     typeFichier,
     miniature,
@@ -12023,6 +12107,8 @@ class Plan extends DataClass implements Insertable<Plan> {
           other.appareilOrigine == this.appareilOrigine &&
           other.supprime == this.supprime &&
           other.articleClientId == this.articleClientId &&
+          other.pieceId == this.pieceId &&
+          other.nomOriginal == this.nomOriginal &&
           other.fichier == this.fichier &&
           other.typeFichier == this.typeFichier &&
           other.miniature == this.miniature &&
@@ -12038,6 +12124,8 @@ class PlansCompanion extends UpdateCompanion<Plan> {
   final Value<String?> appareilOrigine;
   final Value<bool> supprime;
   final Value<String?> articleClientId;
+  final Value<String?> pieceId;
+  final Value<String?> nomOriginal;
   final Value<String> fichier;
   final Value<String> typeFichier;
   final Value<String?> miniature;
@@ -12052,6 +12140,8 @@ class PlansCompanion extends UpdateCompanion<Plan> {
     this.appareilOrigine = const Value.absent(),
     this.supprime = const Value.absent(),
     this.articleClientId = const Value.absent(),
+    this.pieceId = const Value.absent(),
+    this.nomOriginal = const Value.absent(),
     this.fichier = const Value.absent(),
     this.typeFichier = const Value.absent(),
     this.miniature = const Value.absent(),
@@ -12067,6 +12157,8 @@ class PlansCompanion extends UpdateCompanion<Plan> {
     this.appareilOrigine = const Value.absent(),
     this.supprime = const Value.absent(),
     this.articleClientId = const Value.absent(),
+    this.pieceId = const Value.absent(),
+    this.nomOriginal = const Value.absent(),
     required String fichier,
     required String typeFichier,
     this.miniature = const Value.absent(),
@@ -12084,6 +12176,8 @@ class PlansCompanion extends UpdateCompanion<Plan> {
     Expression<String>? appareilOrigine,
     Expression<bool>? supprime,
     Expression<String>? articleClientId,
+    Expression<String>? pieceId,
+    Expression<String>? nomOriginal,
     Expression<String>? fichier,
     Expression<String>? typeFichier,
     Expression<String>? miniature,
@@ -12099,6 +12193,8 @@ class PlansCompanion extends UpdateCompanion<Plan> {
       if (appareilOrigine != null) 'appareil_origine': appareilOrigine,
       if (supprime != null) 'supprime': supprime,
       if (articleClientId != null) 'article_client_id': articleClientId,
+      if (pieceId != null) 'piece_id': pieceId,
+      if (nomOriginal != null) 'nom_original': nomOriginal,
       if (fichier != null) 'fichier': fichier,
       if (typeFichier != null) 'type_fichier': typeFichier,
       if (miniature != null) 'miniature': miniature,
@@ -12116,6 +12212,8 @@ class PlansCompanion extends UpdateCompanion<Plan> {
     Value<String?>? appareilOrigine,
     Value<bool>? supprime,
     Value<String?>? articleClientId,
+    Value<String?>? pieceId,
+    Value<String?>? nomOriginal,
     Value<String>? fichier,
     Value<String>? typeFichier,
     Value<String?>? miniature,
@@ -12131,6 +12229,8 @@ class PlansCompanion extends UpdateCompanion<Plan> {
       appareilOrigine: appareilOrigine ?? this.appareilOrigine,
       supprime: supprime ?? this.supprime,
       articleClientId: articleClientId ?? this.articleClientId,
+      pieceId: pieceId ?? this.pieceId,
+      nomOriginal: nomOriginal ?? this.nomOriginal,
       fichier: fichier ?? this.fichier,
       typeFichier: typeFichier ?? this.typeFichier,
       miniature: miniature ?? this.miniature,
@@ -12164,6 +12264,12 @@ class PlansCompanion extends UpdateCompanion<Plan> {
     if (articleClientId.present) {
       map['article_client_id'] = Variable<String>(articleClientId.value);
     }
+    if (pieceId.present) {
+      map['piece_id'] = Variable<String>(pieceId.value);
+    }
+    if (nomOriginal.present) {
+      map['nom_original'] = Variable<String>(nomOriginal.value);
+    }
     if (fichier.present) {
       map['fichier'] = Variable<String>(fichier.value);
     }
@@ -12195,6 +12301,8 @@ class PlansCompanion extends UpdateCompanion<Plan> {
           ..write('appareilOrigine: $appareilOrigine, ')
           ..write('supprime: $supprime, ')
           ..write('articleClientId: $articleClientId, ')
+          ..write('pieceId: $pieceId, ')
+          ..write('nomOriginal: $nomOriginal, ')
           ..write('fichier: $fichier, ')
           ..write('typeFichier: $typeFichier, ')
           ..write('miniature: $miniature, ')
@@ -28687,6 +28795,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_plan_article',
     'CREATE INDEX idx_plan_article ON "plan" (article_client_id)',
   );
+  late final Index idxPlanPiece = Index(
+    'idx_plan_piece',
+    'CREATE INDEX idx_plan_piece ON "plan" (piece_id)',
+  );
   late final Index idxCommandeClient = Index(
     'idx_commande_client',
     'CREATE INDEX idx_commande_client ON commande (client_id)',
@@ -28864,6 +28976,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxMotifType,
     idxArticleClient,
     idxPlanArticle,
+    idxPlanPiece,
     idxCommandeClient,
     idxCommandeDelai,
     idxCommandeDate,

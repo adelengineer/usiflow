@@ -2106,7 +2106,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get erreurFormatPlan =>
-      'Format non pris en charge : choisissez un PDF ou une image (JPG, PNG…).';
+      'Format non pris en charge : PDF, image (JPG, PNG…) ou CAO (DXF, DWG, STEP, IGES, STL, SolidWorks…).';
 
   @override
   String erreurPlanTropGros(int max) {
@@ -2161,4 +2161,64 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rechercherANouveau => 'Rechercher';
+
+  @override
+  String get pointAccesPc => 'Point d’accès du PC (sans routeur)';
+
+  @override
+  String get pointAccesInactif =>
+      'Pas de routeur ? Ce PC peut créer lui-même le Wi-Fi de l’atelier pour les téléphones.';
+
+  @override
+  String pointAccesActif(String adresse) {
+    return 'Actif : les téléphones connectés au Wi-Fi du PC utilisent $adresse.';
+  }
+
+  @override
+  String get ouvrirReglagesWindows => 'Ouvrir le réglage Windows';
+
+  @override
+  String get guidePointAccesIntro =>
+      'Windows peut transformer ce PC en point d’accès Wi-Fi (« Point d’accès mobile ») : les téléphones s’y connectent directement, sans routeur.';
+
+  @override
+  String get guidePointAcces1 =>
+      'Cliquez « Ouvrir le réglage Windows » (Paramètres → Réseau et Internet → Point d’accès mobile).';
+
+  @override
+  String get guidePointAcces2 =>
+      'Notez le nom du réseau et le mot de passe (bouton « Modifier » pour les changer), puis activez le point d’accès.';
+
+  @override
+  String get guidePointAcces3 =>
+      'Sur chaque téléphone : connectez le Wi-Fi à ce réseau.';
+
+  @override
+  String get guidePointAcces4 =>
+      'Dans UsiFlow sur le téléphone : le Serveur est trouvé seul (ou scannez le QR). Adresse habituelle : 192.168.137.1.';
+
+  @override
+  String get guidePointAccesNote =>
+      'Limites : 8 appareils par défaut (Windows), carte Wi-Fi nécessaire dans le PC, portée plus courte qu’un routeur. Windows peut demander que le PC soit relié à un réseau pour activer le point d’accès.';
+
+  @override
+  String fichierCaoAjoute(String nom) {
+    return 'Fichier CAO joint : $nom';
+  }
+
+  @override
+  String get fichierCaoSurPc =>
+      'Fichier CAO : à ouvrir sur un PC (SolidWorks, AutoCAD, logiciel FAO…).';
+
+  @override
+  String get ouvrirAvecLogiciel => 'Ouvrir avec le logiciel du PC';
+
+  @override
+  String get fichiersJoints => 'Plans et fichiers';
+
+  @override
+  String get ajouterFichier => 'Ajouter (PDF, photo, CAO)';
+
+  @override
+  String get actionFichierCaoAjoute => 'Fichier CAO joint';
 }

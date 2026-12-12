@@ -101,7 +101,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -113,8 +113,14 @@ class AppDatabase extends _$AppDatabase {
           // Un appareil client reçoit celles du Serveur, avec les mêmes identifiants.
         },
         onUpgrade: (m, from, to) async {
-          // Exemple : if (from < 3) { await m.addColumn(pieces, pieces.nouvelleColonne); }
           // v2 : déclencheurs de la file d'envoi (synchro montante) — aucune table modifiée.
+          // v3 : fichiers joints à une pièce (plans, photos, CAO).
+          if (from < 3) {
+            await m.addColumn(plans, plans.pieceId);
+            await m.addColumn(plans, plans.nomOriginal);
+            await m.createIndex(Index('idx_plan_piece', 'CREATE INDEX IF NOT EXISTS idx_plan_piece ON plan (piece_id)'));
+          }
+          // Toujours : déclencheurs recréés avec les nouvelles colonnes.
           await installerDeclencheursRevision();
         },
         beforeOpen: (details) async {

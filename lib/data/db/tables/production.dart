@@ -25,16 +25,24 @@ class ArticlesClient extends Table with ColonnesSync {
 
 /// Plan (PDF) ou photo, avec indice de révision (A, B, …). L'ancien reste conservé.
 @TableIndex(name: 'idx_plan_article', columns: {#articleClientId})
+@TableIndex(name: 'idx_plan_piece', columns: {#pieceId})
 class Plans extends Table with ColonnesSync {
   @override
   String get tableName => 'plan';
 
   TextColumn get articleClientId => text().nullable().references(ArticlesClient, #id)();
 
+  /// Pièce à laquelle le fichier a été joint (v3). Les fichiers CAO restent attachés à la pièce
+  /// sans devenir son plan affiché.
+  TextColumn get pieceId => text().nullable()();
+
+  /// Nom du fichier tel qu'il a été choisi (v3), pour l'export et le téléchargement.
+  TextColumn get nomOriginal => text().nullable()();
+
   /// Chemin relatif du fichier dans le dossier des plans (hors base de données).
   TextColumn get fichier => text()();
 
-  /// `pdf` ou `image`.
+  /// `pdf`, `image` ou `cao` (DXF, DWG, STEP… : à ouvrir avec le logiciel du PC).
   TextColumn get typeFichier => text()();
   TextColumn get miniature => text().nullable()();
   TextColumn get indice => text().withDefault(const Constant('A'))();

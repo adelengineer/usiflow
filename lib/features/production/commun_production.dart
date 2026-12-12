@@ -290,6 +290,8 @@ class FichePiece extends ConsumerWidget {
             if (p.piece.brut != null) _Info(l.brut, p.piece.brut!),
             if (temps != null) _Info(l.tempsReel, l.minutes(temps.toStringAsFixed(0))),
           ]),
+          const SizedBox(height: 10),
+          FichiersPiece(pieceId: p.piece.id),
           const SizedBox(height: 14),
           Text(l.historique, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
           const SizedBox(height: 6),
@@ -332,6 +334,7 @@ class FichePiece extends ConsumerWidget {
       'livraison' => l.actionLivraison,
       'plan_ajoute' => l.actionPlanAjoute,
       'plan_remplace' => l.actionPlanRemplace,
+      'fichier_cao_ajoute' => l.actionFichierCaoAjoute,
       _ => h.action,
     };
   }

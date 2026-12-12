@@ -2083,7 +2083,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get erreurFormatPlan =>
-      'صيغة غير مدعومة: اختر ملف PDF أو صورة (JPG، PNG…).';
+      'صيغة غير مدعومة: PDF أو صورة (JPG، PNG…) أو CAO (DXF، DWG، STEP، IGES، STL، SolidWorks…).';
 
   @override
   String erreurPlanTropGros(int max) {
@@ -2138,4 +2138,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rechercherANouveau => 'بحث';
+
+  @override
+  String get pointAccesPc => 'نقطة اتصال من الحاسوب (بدون راوتر)';
+
+  @override
+  String get pointAccesInactif =>
+      'لا يوجد راوتر؟ يمكن لهذا الحاسوب أن ينشئ بنفسه شبكة Wi-Fi للهواتف.';
+
+  @override
+  String pointAccesActif(String adresse) {
+    return 'مُفعّل: الهواتف المتصلة بشبكة الحاسوب تستعمل $adresse.';
+  }
+
+  @override
+  String get ouvrirReglagesWindows => 'فتح إعداد Windows';
+
+  @override
+  String get guidePointAccesIntro =>
+      'يستطيع Windows تحويل هذا الحاسوب إلى نقطة اتصال Wi-Fi (« Point d’accès mobile »): تتصل به الهواتف مباشرة بدون راوتر.';
+
+  @override
+  String get guidePointAcces1 =>
+      'اضغط « Ouvrir le réglage Windows » (Paramètres ← Réseau et Internet ← Point d’accès mobile).';
+
+  @override
+  String get guidePointAcces2 =>
+      'سجّل اسم الشبكة وكلمة المرور (زر « Modifier » لتغييرهما)، ثم فعّل نقطة الاتصال.';
+
+  @override
+  String get guidePointAcces3 => 'على كل هاتف: اتصل بهذه الشبكة عبر Wi-Fi.';
+
+  @override
+  String get guidePointAcces4 =>
+      'في UsiFlow على الهاتف: يُعثر على الـ Serveur تلقائيًا (أو امسح رمز QR). العنوان المعتاد: 192.168.137.1.';
+
+  @override
+  String get guidePointAccesNote =>
+      'الحدود: 8 أجهزة افتراضيًا (Windows)، يلزم وجود بطاقة Wi-Fi في الحاسوب، والمدى أقصر من الراوتر. قد يطلب Windows أن يكون الحاسوب متصلًا بشبكة لتفعيل نقطة الاتصال.';
+
+  @override
+  String fichierCaoAjoute(String nom) {
+    return 'تم إرفاق ملف CAO: $nom';
+  }
+
+  @override
+  String get fichierCaoSurPc =>
+      'ملف CAO: يُفتح على الحاسوب (SolidWorks، AutoCAD، برنامج FAO…).';
+
+  @override
+  String get ouvrirAvecLogiciel => 'فتح بالبرنامج المثبّت على الحاسوب';
+
+  @override
+  String get fichiersJoints => 'الرسومات والملفات';
+
+  @override
+  String get ajouterFichier => 'إضافة (PDF، صورة، CAO)';
+
+  @override
+  String get actionFichierCaoAjoute => 'أُرفق ملف CAO';
 }

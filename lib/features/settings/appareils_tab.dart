@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -137,6 +138,28 @@ class _AppareilsTabState extends ConsumerState<AppareilsTab> {
           ),
         ),
       ],
+      if (modifiable) ...[
+        const SizedBox(height: 8),
+        Card(
+          child: ListTile(
+            key: const Key('point-acces'),
+            leading: Icon(Icons.wifi_tethering, color: locales.any(estPointAccesPc) ? AppColors.vert : AppColors.bleuAcier),
+            title: Text(l.pointAccesPc, style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(locales.any(estPointAccesPc) ? l.pointAccesActif(locales.firstWhere(estPointAccesPc)) : l.pointAccesInactif),
+            trailing: Wrap(spacing: 8, children: [
+              if (Platform.isWindows)
+                OutlinedButton(
+                  onPressed: () => Process.run('explorer.exe', ['ms-settings:network-mobilehotspot']),
+                  child: Text(l.ouvrirReglagesWindows),
+                ),
+              OutlinedButton(
+                onPressed: () => showDialog<void>(context: context, builder: (_) => const _GuidePointAcces()),
+                child: Text(l.commentFaire),
+              ),
+            ]),
+          ),
+        ),
+      ],
       const SizedBox(height: 14),
       Card(
         child: appareils.where((a) => a.type != 'serveur').isEmpty
@@ -202,6 +225,44 @@ class _GuideAccesDistance extends StatelessWidget {
               ),
             const SizedBox(height: 6),
             Bandeau(l.guideNetbirdNote),
+          ]),
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer))],
+    );
+  }
+}
+
+/// Point d'accès mobile de Windows : le PC crée lui-même le Wi-Fi (adresse habituelle 192.168.137.1).
+bool estPointAccesPc(String ip) => ip.startsWith('192.168.137.');
+
+class _GuidePointAcces extends StatelessWidget {
+  const _GuidePointAcces();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final etapes = [l.guidePointAcces1, l.guidePointAcces2, l.guidePointAcces3, l.guidePointAcces4];
+    return AlertDialog(
+      title: Text(l.pointAccesPc),
+      content: SizedBox(
+        width: 560,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(l.guidePointAccesIntro),
+            const SizedBox(height: 12),
+            for (var i = 0; i < etapes.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  CircleAvatar(radius: 12, backgroundColor: AppColors.bleuAcier,
+                      child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700))),
+                  const SizedBox(width: 10),
+                  Expanded(child: SelectableText(etapes[i])),
+                ]),
+              ),
+            const SizedBox(height: 6),
+            Bandeau(l.guidePointAccesNote),
           ]),
         ),
       ),

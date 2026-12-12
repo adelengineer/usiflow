@@ -1029,7 +1029,7 @@
       }
     }
   },
-  "erreurFormatPlan": "Format non pris en charge : choisissez un PDF ou une image (JPG, PNG…).",
+  "erreurFormatPlan": "Format non pris en charge : PDF, image (JPG, PNG…) ou CAO (DXF, DWG, STEP, IGES, STL, SolidWorks…).",
   "erreurPlanTropGros": "Fichier trop gros (maximum {max} Mo).",
   "@erreurPlanTropGros": {
     "placeholders": {
@@ -1052,5 +1052,35 @@
   "rechercheServeur": "Recherche du Serveur sur le Wi-Fi…",
   "aucunServeurTrouve": "Serveur non trouvé automatiquement : scannez le QR ou tapez l’adresse.",
   "serveursTrouves": "Serveur trouvé sur le Wi-Fi :",
-  "rechercherANouveau": "Rechercher"
+  "rechercherANouveau": "Rechercher",
+  "pointAccesPc": "Point d’accès du PC (sans routeur)",
+  "pointAccesInactif": "Pas de routeur ? Ce PC peut créer lui-même le Wi-Fi de l’atelier pour les téléphones.",
+  "pointAccesActif": "Actif : les téléphones connectés au Wi-Fi du PC utilisent {adresse}.",
+  "@pointAccesActif": {
+    "placeholders": {
+      "adresse": {
+        "type": "String"
+      }
+    }
+  },
+  "ouvrirReglagesWindows": "Ouvrir le réglage Windows",
+  "guidePointAccesIntro": "Windows peut transformer ce PC en point d’accès Wi-Fi (« Point d’accès mobile ») : les téléphones s’y connectent directement, sans routeur.",
+  "guidePointAcces1": "Cliquez « Ouvrir le réglage Windows » (Paramètres → Réseau et Internet → Point d’accès mobile).",
+  "guidePointAcces2": "Notez le nom du réseau et le mot de passe (bouton « Modifier » pour les changer), puis activez le point d’accès.",
+  "guidePointAcces3": "Sur chaque téléphone : connectez le Wi-Fi à ce réseau.",
+  "guidePointAcces4": "Dans UsiFlow sur le téléphone : le Serveur est trouvé seul (ou scannez le QR). Adresse habituelle : 192.168.137.1.",
+  "guidePointAccesNote": "Limites : 8 appareils par défaut (Windows), carte Wi-Fi nécessaire dans le PC, portée plus courte qu’un routeur. Windows peut demander que le PC soit relié à un réseau pour activer le point d’accès.",
+  "fichierCaoAjoute": "Fichier CAO joint : {nom}",
+  "@fichierCaoAjoute": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "fichierCaoSurPc": "Fichier CAO : à ouvrir sur un PC (SolidWorks, AutoCAD, logiciel FAO…).",
+  "ouvrirAvecLogiciel": "Ouvrir avec le logiciel du PC",
+  "fichiersJoints": "Plans et fichiers",
+  "ajouterFichier": "Ajouter (PDF, photo, CAO)",
+  "actionFichierCaoAjoute": "Fichier CAO joint"
 }

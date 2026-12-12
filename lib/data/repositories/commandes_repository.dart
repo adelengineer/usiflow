@@ -172,7 +172,7 @@ class CommandesRepository {
           final articleId = l.articleClientId ?? await _article(s.clientId, l, acteur, now);
           // Même article déjà commandé : on reprend son dernier plan.
           final plan = await (db.select(db.plans)
-                ..where((p) => p.articleClientId.equals(articleId) & p.supprime.equals(false))
+                ..where((p) => p.articleClientId.equals(articleId) & p.supprime.equals(false) & p.typeFichier.isNotValue('cao'))
                 ..orderBy([(p) => OrderingTerm.desc(p.date)])
                 ..limit(1))
               .getSingleOrNull();

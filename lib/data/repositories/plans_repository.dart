@@ -35,7 +35,13 @@ class PlansRepository {
 
   static const extensionsPdf = {'pdf'};
   static const extensionsImage = {'jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif'};
-  static List<String> get extensionsAcceptees => [...extensionsPdf, ...extensionsImage];
+
+  /// Fichiers CAO / FAO : gardés et ouverts avec le logiciel du PC (pas d'aperçu).
+  static const extensionsCao = {
+    'dxf', 'dwg', 'step', 'stp', 'igs', 'iges', 'stl', 'x_t', 'x_b', 'sat', '3mf', //
+    'sldprt', 'sldasm', 'slddrw', 'ipt', 'iam', 'idw', 'catpart', 'catproduct', 'prt', 'f3d', 'nc', 'tap', 'mpf',
+  };
+  static List<String> get extensionsAcceptees => [...extensionsPdf, ...extensionsImage, ...extensionsCao];
 
   /// 50 Mo : un plan scanné ou une photo de téléphone tient largement dessous.
   static const tailleMax = 50 * 1024 * 1024;
@@ -46,6 +52,7 @@ class PlansRepository {
     final ext = nomFichier.substring(i + 1).toLowerCase();
     if (extensionsPdf.contains(ext)) return 'pdf';
     if (extensionsImage.contains(ext)) return 'image';
+    if (extensionsCao.contains(ext)) return 'cao';
     return null;
   }
 
@@ -67,12 +74,18 @@ class PlansRepository {
     return q.watchSingleOrNull().map((r) => r?.readTable(db.plans));
   }
 
+  /// Tous les fichiers joints à la pièce (plans de tous indices, photos, CAO), du plus récent au plus ancien.
+  Stream<List<Plan>> surveillerFichiersPiece(String pieceId) => (db.select(db.plans)
+        ..where((p) => p.pieceId.equals(pieceId) & p.supprime.equals(false))
+        ..orderBy([(p) => OrderingTerm.desc(p.date)]))
+      .watch();
+
   Future<Plan?> parId(String id) => (db.select(db.plans)..where((p) => p.id.equals(id))).getSingleOrNull();
 
   /// Dernier plan de cet article du client (proposé pour une nouvelle commande du même article).
   Future<Plan?> dernierPourArticle(String articleClientId) =>
       (db.select(db.plans)
-            ..where((p) => p.articleClientId.equals(articleClientId) & p.supprime.equals(false))
+            ..where((p) => p.articleClientId.equals(articleClientId) & p.supprime.equals(false) & p.typeFichier.isNotValue('cao'))
             ..orderBy([(p) => OrderingTerm.desc(p.date)])
             ..limit(1))
           .getSingleOrNull();
@@ -85,7 +98,9 @@ class PlansRepository {
     if (contenu.length > tailleMax) throw const PlanException(ErreurPlan.fichierTropGros);
     final piece = await (db.select(db.pieces)..where((p) => p.id.equals(pieceId))).getSingleOrNull();
     if (piece == null) throw const PlanException(ErreurPlan.pieceInconnue);
-    final ancien = piece.planId == null ? null : await parId(piece.planId!);
+    // Un fichier CAO est joint à la pièce sans remplacer son plan affiché (PDF / photo).
+    final cao = type == 'cao';
+    final ancien = cao || piece.planId == null ? null : await parId(piece.planId!);
 
     final now = horloge.maintenant();
     final id = nouvelId();
@@ -103,24 +118,28 @@ class PlansRepository {
             PlansCompanion.insert(
               id: Value(id),
               articleClientId: Value(piece.articleClientId),
+              pieceId: Value(pieceId),
+              nomOriginal: Value(nomFichier),
               fichier: nom,
               typeFichier: type,
-              indice: Value(indiceSuivant(ancien?.indice)),
+              indice: Value(cao ? '-' : indiceSuivant(ancien?.indice)),
               date: now,
               createdAt: Value(now),
               updatedAt: Value(now),
               appareilOrigine: Value(acteur.appareilId),
             ),
           );
-      await (db.update(db.pieces)..where((p) => p.id.equals(pieceId))).write(
-        PiecesCompanion(planId: Value(plan.id), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
-      );
+      if (!cao) {
+        await (db.update(db.pieces)..where((p) => p.id.equals(pieceId))).write(
+          PiecesCompanion(planId: Value(plan.id), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+        );
+      }
       await historique.journaliser(
         acteur: acteur,
         entite: 'piece',
         entiteId: pieceId,
         pieceId: pieceId,
-        action: ancien == null ? 'plan_ajoute' : 'plan_remplace',
+        action: cao ? 'fichier_cao_ajoute' : (ancien == null ? 'plan_ajoute' : 'plan_remplace'),
         details: {'planId': plan.id, 'indice': plan.indice, 'nom': nomFichier},
       );
       return plan;

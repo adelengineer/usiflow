@@ -3790,7 +3790,7 @@ abstract class AppLocalizations {
   /// No description provided for @erreurFormatPlan.
   ///
   /// In fr, this message translates to:
-  /// **'Format non pris en charge : choisissez un PDF ou une image (JPG, PNG…).'**
+  /// **'Format non pris en charge : PDF, image (JPG, PNG…) ou CAO (DXF, DWG, STEP, IGES, STL, SolidWorks…).'**
   String get erreurFormatPlan;
 
   /// No description provided for @erreurPlanTropGros.
@@ -3888,6 +3888,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rechercher'**
   String get rechercherANouveau;
+
+  /// No description provided for @pointAccesPc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point d’accès du PC (sans routeur)'**
+  String get pointAccesPc;
+
+  /// No description provided for @pointAccesInactif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de routeur ? Ce PC peut créer lui-même le Wi-Fi de l’atelier pour les téléphones.'**
+  String get pointAccesInactif;
+
+  /// No description provided for @pointAccesActif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actif : les téléphones connectés au Wi-Fi du PC utilisent {adresse}.'**
+  String pointAccesActif(String adresse);
+
+  /// No description provided for @ouvrirReglagesWindows.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le réglage Windows'**
+  String get ouvrirReglagesWindows;
+
+  /// No description provided for @guidePointAccesIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Windows peut transformer ce PC en point d’accès Wi-Fi (« Point d’accès mobile ») : les téléphones s’y connectent directement, sans routeur.'**
+  String get guidePointAccesIntro;
+
+  /// No description provided for @guidePointAcces1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cliquez « Ouvrir le réglage Windows » (Paramètres → Réseau et Internet → Point d’accès mobile).'**
+  String get guidePointAcces1;
+
+  /// No description provided for @guidePointAcces2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notez le nom du réseau et le mot de passe (bouton « Modifier » pour les changer), puis activez le point d’accès.'**
+  String get guidePointAcces2;
+
+  /// No description provided for @guidePointAcces3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur chaque téléphone : connectez le Wi-Fi à ce réseau.'**
+  String get guidePointAcces3;
+
+  /// No description provided for @guidePointAcces4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans UsiFlow sur le téléphone : le Serveur est trouvé seul (ou scannez le QR). Adresse habituelle : 192.168.137.1.'**
+  String get guidePointAcces4;
+
+  /// No description provided for @guidePointAccesNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Limites : 8 appareils par défaut (Windows), carte Wi-Fi nécessaire dans le PC, portée plus courte qu’un routeur. Windows peut demander que le PC soit relié à un réseau pour activer le point d’accès.'**
+  String get guidePointAccesNote;
+
+  /// No description provided for @fichierCaoAjoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier CAO joint : {nom}'**
+  String fichierCaoAjoute(String nom);
+
+  /// No description provided for @fichierCaoSurPc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier CAO : à ouvrir sur un PC (SolidWorks, AutoCAD, logiciel FAO…).'**
+  String get fichierCaoSurPc;
+
+  /// No description provided for @ouvrirAvecLogiciel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir avec le logiciel du PC'**
+  String get ouvrirAvecLogiciel;
+
+  /// No description provided for @fichiersJoints.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plans et fichiers'**
+  String get fichiersJoints;
+
+  /// No description provided for @ajouterFichier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter (PDF, photo, CAO)'**
+  String get ajouterFichier;
+
+  /// No description provided for @actionFichierCaoAjoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier CAO joint'**
+  String get actionFichierCaoAjoute;
 }
 
 class _AppLocalizationsDelegate

@@ -1,7 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' as sql;
+import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/core/util/horloge.dart';
 import 'package:usiflow/data/repositories/appareils_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
@@ -74,7 +77,7 @@ void main() {
 
   test('format refusé, fichier vide refusé', () async {
     final pieceId = await nouvellePiece();
-    await expectLater(plans.ajouter(pieceId: pieceId, nomFichier: 'plan.dwg', contenu: pdf, acteur: resp),
+    await expectLater(plans.ajouter(pieceId: pieceId, nomFichier: 'plan.docx', contenu: pdf, acteur: resp),
         throwsA(isA<PlanException>().having((e) => e.erreur, 'erreur', ErreurPlan.formatNonSupporte)));
     await expectLater(plans.ajouter(pieceId: pieceId, nomFichier: 'plan.pdf', contenu: Uint8List(0), acteur: resp),
         throwsA(isA<PlanException>().having((e) => e.erreur, 'erreur', ErreurPlan.fichierVide)));
@@ -129,5 +132,36 @@ void main() {
       await http.arreter();
       await tel.close();
     }
+  });
+
+  test('fichier CAO : joint à la pièce sans remplacer le plan affiché', () async {
+    final pieceId = await nouvellePiece();
+    final a = await plans.ajouter(pieceId: pieceId, nomFichier: 'axe.pdf', contenu: pdf, acteur: resp);
+    final cao = await plans.ajouter(pieceId: pieceId, nomFichier: 'Axe Ø40.STEP', contenu: png, acteur: resp);
+    expect(cao.typeFichier, 'cao');
+    expect(cao.nomOriginal, 'Axe Ø40.STEP');
+    expect((await plans.surveillerPourPiece(pieceId).first)?.id, a.id);
+    expect((await plans.surveillerFichiersPiece(pieceId).first).map((f) => f.id), containsAll([a.id, cao.id]));
+    // Nouvelle commande du même article : reprend le plan, pas le fichier CAO.
+    final p2 = await nouvellePiece();
+    expect((await plans.surveillerPourPiece(p2).first)?.id, a.id);
+  });
+
+  test('migration v2 → v3 : colonnes des fichiers joints ajoutées, données gardées', () async {
+    final f = File('${dossier.path}/v2.sqlite');
+    final db1 = AppDatabase(NativeDatabase(f));
+    await db1.customStatement("INSERT INTO sync_etat (cle, valeur) VALUES ('test', 'ok') ON CONFLICT DO NOTHING");
+    await db1.close();
+    final brut = sql.sqlite3.open(f.path);
+    brut.execute('DROP INDEX IF EXISTS idx_plan_piece');
+    brut.execute('ALTER TABLE plan DROP COLUMN piece_id');
+    brut.execute('ALTER TABLE plan DROP COLUMN nom_original');
+    brut.execute('PRAGMA user_version = 2');
+    brut.close();
+    final db2 = AppDatabase(NativeDatabase(f));
+    final cols = (await db2.customSelect('PRAGMA table_info(plan)').get()).map((r) => r.read<String>('name'));
+    expect(cols, containsAll(['piece_id', 'nom_original']));
+    expect((await db2.customSelect("SELECT valeur FROM sync_etat WHERE cle = 'test'").getSingle()).read<String>('valeur'), 'ok');
+    await db2.close();
   });
 }

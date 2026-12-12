@@ -2095,7 +2095,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get erreurFormatPlan =>
-      'Unsupported format: choose a PDF or an image (JPG, PNG…).';
+      'Unsupported format: PDF, image (JPG, PNG…) or CAD (DXF, DWG, STEP, IGES, STL, SolidWorks…).';
 
   @override
   String erreurPlanTropGros(int max) {
@@ -2150,4 +2150,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rechercherANouveau => 'Search';
+
+  @override
+  String get pointAccesPc => 'PC hotspot (no router)';
+
+  @override
+  String get pointAccesInactif =>
+      'No router? This PC can create the workshop Wi-Fi itself for the phones.';
+
+  @override
+  String pointAccesActif(String adresse) {
+    return 'Active: phones on the PC’s Wi-Fi use $adresse.';
+  }
+
+  @override
+  String get ouvrirReglagesWindows => 'Open Windows setting';
+
+  @override
+  String get guidePointAccesIntro =>
+      'Windows can turn this PC into a Wi-Fi hotspot (“Mobile hotspot”): phones connect to it directly, without a router.';
+
+  @override
+  String get guidePointAcces1 =>
+      'Click “Open Windows setting” (Settings → Network & Internet → Mobile hotspot).';
+
+  @override
+  String get guidePointAcces2 =>
+      'Note the network name and password (“Edit” to change them), then turn the hotspot on.';
+
+  @override
+  String get guidePointAcces3 =>
+      'On each phone: connect the Wi-Fi to this network.';
+
+  @override
+  String get guidePointAcces4 =>
+      'In UsiFlow on the phone: the Server is found automatically (or scan the QR). Usual address: 192.168.137.1.';
+
+  @override
+  String get guidePointAccesNote =>
+      'Limits: 8 devices by default (Windows), the PC needs a Wi-Fi adapter, shorter range than a router. Windows may require the PC to be on a network to turn the hotspot on.';
+
+  @override
+  String fichierCaoAjoute(String nom) {
+    return 'CAD file attached: $nom';
+  }
+
+  @override
+  String get fichierCaoSurPc =>
+      'CAD file: open it on a PC (SolidWorks, AutoCAD, CAM software…).';
+
+  @override
+  String get ouvrirAvecLogiciel => 'Open with the PC software';
+
+  @override
+  String get fichiersJoints => 'Drawings and files';
+
+  @override
+  String get ajouterFichier => 'Add (PDF, photo, CAD)';
+
+  @override
+  String get actionFichierCaoAjoute => 'CAD file attached';
 }
