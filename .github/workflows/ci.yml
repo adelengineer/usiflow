@@ -59,8 +59,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk UsiFlow-test.apk
+          # APK léger pour les téléphones arm64 (presque tous les téléphones récents).
+          flutter build apk --release --split-per-abi --target-platform android-arm64
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk UsiFlow-test-arm64.apk
           gh release view apk-test >/dev/null 2>&1 || gh release create apk-test --prerelease --title "APK de test" --notes "Dernier APK construit par la CI (signature de test)." --target "$GITHUB_SHA"
-          gh release upload apk-test UsiFlow-test.apk --clobber
+          gh release upload apk-test UsiFlow-test.apk UsiFlow-test-arm64.apk --clobber
 
   windows:
     name: Windows
