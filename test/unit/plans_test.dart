@@ -164,4 +164,21 @@ void main() {
     expect((await db2.customSelect("SELECT valeur FROM sync_etat WHERE cle = 'test'").getSingle()).read<String>('valeur'), 'ok');
     await db2.close();
   });
+
+
+  test('migration v3 → v4 : table des présences créée', () async {
+    final f = File('${dossier.path}/v3.sqlite');
+    final db1 = AppDatabase(NativeDatabase(f));
+    await db1.customStatement("INSERT INTO sync_etat (cle, valeur) VALUES ('test', 'ok') ON CONFLICT DO NOTHING");
+    await db1.close();
+    final brut = sql.sqlite3.open(f.path);
+    brut.execute('DROP TABLE presence');
+    brut.execute('PRAGMA user_version = 3');
+    brut.close();
+    final db2 = AppDatabase(NativeDatabase(f));
+    final cols = (await db2.customSelect('PRAGMA table_info(presence)').get()).map((r) => r.read<String>('name'));
+    expect(cols, containsAll(['ouvrier_id', 'debut', 'fin', 'source', 'rev']));
+    expect((await db2.customSelect("SELECT valeur FROM sync_etat WHERE cle = 'test'").getSingle()).read<String>('valeur'), 'ok');
+    await db2.close();
+  });
 }

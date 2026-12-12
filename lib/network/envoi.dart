@@ -19,7 +19,7 @@ abstract final class ReglesEnvoi {
 
   /// Le téléphone n'écrit que ce que fait un ouvrier.
   static const tablesTelephone = {
-    'utilisateur', 'historique', 'pointage', 'commentaire', 'preference_utilisateur',
+    'utilisateur', 'historique', 'pointage', 'presence', 'commentaire', 'preference_utilisateur',
     // Effets du pointage (Début / Fin) sur l'affectation, l'opération et la pièce.
     'affectation', 'operation', 'piece',
   };

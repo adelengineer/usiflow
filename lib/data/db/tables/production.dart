@@ -212,6 +212,20 @@ class Pointages extends Table with ColonnesSync {
   BoolColumn get aVerifier => boolean().withDefault(const Constant(false))();
 }
 
+/// Présence de l'ouvrier (v4) : « Début de journée » / « Fin de journée » sur le téléphone.
+@TableIndex(name: 'idx_presence_ouvrier', columns: {#ouvrierId, #debut})
+class Presences extends Table with ColonnesSync {
+  @override
+  String get tableName => 'presence';
+
+  TextColumn get ouvrierId => text().references(Utilisateurs, #id)();
+  DateTimeColumn get debut => dateTime()();
+  DateTimeColumn get fin => dateTime().nullable()();
+
+  /// `application` (téléphone) ou `pc` (saisie par le responsable).
+  TextColumn get source => text().withDefault(const Constant('application'))();
+}
+
 @TableIndex(name: 'idx_controle_piece', columns: {#pieceId, #date})
 class Controles extends Table with ColonnesSync {
   @override

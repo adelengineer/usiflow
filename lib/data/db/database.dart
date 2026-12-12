@@ -41,6 +41,7 @@ const List<String> tablesSynchronisees = [
   'operation',
   'affectation',
   'pointage',
+  'presence',
   'controle',
   'mesure',
   'achat',
@@ -74,6 +75,7 @@ const List<String> tablesReferenceTelephone = [
   'operation',
   'affectation',
   'pointage',
+  'presence',
 ];
 
 @DriftDatabase(tables: [
@@ -83,7 +85,7 @@ const List<String> tablesReferenceTelephone = [
   Sequences, MethodesTarification,
   // Production
   ArticlesClient, Plans, Commandes, Pieces, Lots, Operations, Affectations, Pointages, Controles,
-  Mesures, Achats, SousTraitances, FichesImprimees, Commentaires,
+  Mesures, Achats, SousTraitances, FichesImprimees, Commentaires, Presences,
   // Commercial
   Tarifications, Livraisons, LivraisonLignes, Factures, Paiements, RetoursClient,
   // Système
@@ -101,7 +103,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -119,6 +121,11 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(plans, plans.pieceId);
             await m.addColumn(plans, plans.nomOriginal);
             await m.createIndex(Index('idx_plan_piece', 'CREATE INDEX IF NOT EXISTS idx_plan_piece ON plan (piece_id)'));
+          }
+          // v4 : présence des ouvriers (Début / Fin de journée).
+          if (from < 4) {
+            await m.createTable(presences);
+            await m.createIndex(Index('idx_presence_ouvrier', 'CREATE INDEX IF NOT EXISTS idx_presence_ouvrier ON presence (ouvrier_id, debut)'));
           }
           // Toujours : déclencheurs recréés avec les nouvelles colonnes.
           await installerDeclencheursRevision();

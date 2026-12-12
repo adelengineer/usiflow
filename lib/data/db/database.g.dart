@@ -22563,6 +22563,609 @@ class CommentairesCompanion extends UpdateCompanion<Commentaire> {
   }
 }
 
+class $PresencesTable extends Presences
+    with TableInfo<$PresencesTable, Presence> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PresencesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: nouvelId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
+    'appareilOrigine',
+  );
+  @override
+  late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
+    'appareil_origine',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta(
+    'supprime',
+  );
+  @override
+  late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
+    'supprime',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("supprime" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta(
+    'ouvrierId',
+  );
+  @override
+  late final GeneratedColumn<String> ouvrierId = GeneratedColumn<String>(
+    'ouvrier_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES utilisateur (id)',
+    ),
+  );
+  static const VerificationMeta _debutMeta = const VerificationMeta('debut');
+  @override
+  late final GeneratedColumn<DateTime> debut = GeneratedColumn<DateTime>(
+    'debut',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finMeta = const VerificationMeta('fin');
+  @override
+  late final GeneratedColumn<DateTime> fin = GeneratedColumn<DateTime>(
+    'fin',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('application'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    ouvrierId,
+    debut,
+    fin,
+    source,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'presence';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Presence> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('appareil_origine')) {
+      context.handle(
+        _appareilOrigineMeta,
+        appareilOrigine.isAcceptableOrUnknown(
+          data['appareil_origine']!,
+          _appareilOrigineMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supprime')) {
+      context.handle(
+        _supprimeMeta,
+        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
+      );
+    }
+    if (data.containsKey('ouvrier_id')) {
+      context.handle(
+        _ouvrierIdMeta,
+        ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ouvrierIdMeta);
+    }
+    if (data.containsKey('debut')) {
+      context.handle(
+        _debutMeta,
+        debut.isAcceptableOrUnknown(data['debut']!, _debutMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_debutMeta);
+    }
+    if (data.containsKey('fin')) {
+      context.handle(
+        _finMeta,
+        fin.isAcceptableOrUnknown(data['fin']!, _finMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Presence map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Presence(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      appareilOrigine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}appareil_origine'],
+      ),
+      supprime: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}supprime'],
+      )!,
+      ouvrierId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ouvrier_id'],
+      )!,
+      debut: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}debut'],
+      )!,
+      fin: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fin'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+    );
+  }
+
+  @override
+  $PresencesTable createAlias(String alias) {
+    return $PresencesTable(attachedDatabase, alias);
+  }
+}
+
+class Presence extends DataClass implements Insertable<Presence> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int rev;
+  final String? appareilOrigine;
+  final bool supprime;
+  final String ouvrierId;
+  final DateTime debut;
+  final DateTime? fin;
+
+  /// `application` (téléphone) ou `pc` (saisie par le responsable).
+  final String source;
+  const Presence({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.rev,
+    this.appareilOrigine,
+    required this.supprime,
+    required this.ouvrierId,
+    required this.debut,
+    this.fin,
+    required this.source,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['rev'] = Variable<int>(rev);
+    if (!nullToAbsent || appareilOrigine != null) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine);
+    }
+    map['supprime'] = Variable<bool>(supprime);
+    map['ouvrier_id'] = Variable<String>(ouvrierId);
+    map['debut'] = Variable<DateTime>(debut);
+    if (!nullToAbsent || fin != null) {
+      map['fin'] = Variable<DateTime>(fin);
+    }
+    map['source'] = Variable<String>(source);
+    return map;
+  }
+
+  PresencesCompanion toCompanion(bool nullToAbsent) {
+    return PresencesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      rev: Value(rev),
+      appareilOrigine: appareilOrigine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appareilOrigine),
+      supprime: Value(supprime),
+      ouvrierId: Value(ouvrierId),
+      debut: Value(debut),
+      fin: fin == null && nullToAbsent ? const Value.absent() : Value(fin),
+      source: Value(source),
+    );
+  }
+
+  factory Presence.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Presence(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      appareilOrigine: serializer.fromJson<String?>(json['appareilOrigine']),
+      supprime: serializer.fromJson<bool>(json['supprime']),
+      ouvrierId: serializer.fromJson<String>(json['ouvrierId']),
+      debut: serializer.fromJson<DateTime>(json['debut']),
+      fin: serializer.fromJson<DateTime?>(json['fin']),
+      source: serializer.fromJson<String>(json['source']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'rev': serializer.toJson<int>(rev),
+      'appareilOrigine': serializer.toJson<String?>(appareilOrigine),
+      'supprime': serializer.toJson<bool>(supprime),
+      'ouvrierId': serializer.toJson<String>(ouvrierId),
+      'debut': serializer.toJson<DateTime>(debut),
+      'fin': serializer.toJson<DateTime?>(fin),
+      'source': serializer.toJson<String>(source),
+    };
+  }
+
+  Presence copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? rev,
+    Value<String?> appareilOrigine = const Value.absent(),
+    bool? supprime,
+    String? ouvrierId,
+    DateTime? debut,
+    Value<DateTime?> fin = const Value.absent(),
+    String? source,
+  }) => Presence(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    rev: rev ?? this.rev,
+    appareilOrigine: appareilOrigine.present
+        ? appareilOrigine.value
+        : this.appareilOrigine,
+    supprime: supprime ?? this.supprime,
+    ouvrierId: ouvrierId ?? this.ouvrierId,
+    debut: debut ?? this.debut,
+    fin: fin.present ? fin.value : this.fin,
+    source: source ?? this.source,
+  );
+  Presence copyWithCompanion(PresencesCompanion data) {
+    return Presence(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      appareilOrigine: data.appareilOrigine.present
+          ? data.appareilOrigine.value
+          : this.appareilOrigine,
+      supprime: data.supprime.present ? data.supprime.value : this.supprime,
+      ouvrierId: data.ouvrierId.present ? data.ouvrierId.value : this.ouvrierId,
+      debut: data.debut.present ? data.debut.value : this.debut,
+      fin: data.fin.present ? data.fin.value : this.fin,
+      source: data.source.present ? data.source.value : this.source,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Presence(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('ouvrierId: $ouvrierId, ')
+          ..write('debut: $debut, ')
+          ..write('fin: $fin, ')
+          ..write('source: $source')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    ouvrierId,
+    debut,
+    fin,
+    source,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Presence &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.rev == this.rev &&
+          other.appareilOrigine == this.appareilOrigine &&
+          other.supprime == this.supprime &&
+          other.ouvrierId == this.ouvrierId &&
+          other.debut == this.debut &&
+          other.fin == this.fin &&
+          other.source == this.source);
+}
+
+class PresencesCompanion extends UpdateCompanion<Presence> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rev;
+  final Value<String?> appareilOrigine;
+  final Value<bool> supprime;
+  final Value<String> ouvrierId;
+  final Value<DateTime> debut;
+  final Value<DateTime?> fin;
+  final Value<String> source;
+  final Value<int> rowid;
+  const PresencesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    this.ouvrierId = const Value.absent(),
+    this.debut = const Value.absent(),
+    this.fin = const Value.absent(),
+    this.source = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PresencesCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    required String ouvrierId,
+    required DateTime debut,
+    this.fin = const Value.absent(),
+    this.source = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : ouvrierId = Value(ouvrierId),
+       debut = Value(debut);
+  static Insertable<Presence> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rev,
+    Expression<String>? appareilOrigine,
+    Expression<bool>? supprime,
+    Expression<String>? ouvrierId,
+    Expression<DateTime>? debut,
+    Expression<DateTime>? fin,
+    Expression<String>? source,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rev != null) 'rev': rev,
+      if (appareilOrigine != null) 'appareil_origine': appareilOrigine,
+      if (supprime != null) 'supprime': supprime,
+      if (ouvrierId != null) 'ouvrier_id': ouvrierId,
+      if (debut != null) 'debut': debut,
+      if (fin != null) 'fin': fin,
+      if (source != null) 'source': source,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PresencesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rev,
+    Value<String?>? appareilOrigine,
+    Value<bool>? supprime,
+    Value<String>? ouvrierId,
+    Value<DateTime>? debut,
+    Value<DateTime?>? fin,
+    Value<String>? source,
+    Value<int>? rowid,
+  }) {
+    return PresencesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rev: rev ?? this.rev,
+      appareilOrigine: appareilOrigine ?? this.appareilOrigine,
+      supprime: supprime ?? this.supprime,
+      ouvrierId: ouvrierId ?? this.ouvrierId,
+      debut: debut ?? this.debut,
+      fin: fin ?? this.fin,
+      source: source ?? this.source,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (appareilOrigine.present) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine.value);
+    }
+    if (supprime.present) {
+      map['supprime'] = Variable<bool>(supprime.value);
+    }
+    if (ouvrierId.present) {
+      map['ouvrier_id'] = Variable<String>(ouvrierId.value);
+    }
+    if (debut.present) {
+      map['debut'] = Variable<DateTime>(debut.value);
+    }
+    if (fin.present) {
+      map['fin'] = Variable<DateTime>(fin.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PresencesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('ouvrierId: $ouvrierId, ')
+          ..write('debut: $debut, ')
+          ..write('fin: $fin, ')
+          ..write('source: $source, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $TarificationsTable extends Tarifications
     with TableInfo<$TarificationsTable, Tarification> {
   @override
@@ -28730,6 +29333,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $CommentairesTable commentaires = $CommentairesTable(this);
+  late final $PresencesTable presences = $PresencesTable(this);
   late final $TarificationsTable tarifications = $TarificationsTable(this);
   late final $LivraisonsTable livraisons = $LivraisonsTable(this);
   late final $LivraisonLignesTable livraisonLignes = $LivraisonLignesTable(
@@ -28887,6 +29491,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_fiche_statut',
     'CREATE INDEX idx_fiche_statut ON fiche_imprimee (statut)',
   );
+  late final Index idxPresenceOuvrier = Index(
+    'idx_presence_ouvrier',
+    'CREATE INDEX idx_presence_ouvrier ON presence (ouvrier_id, debut)',
+  );
   late final Index idxLivraisonClient = Index(
     'idx_livraison_client',
     'CREATE INDEX idx_livraison_client ON livraison (client_id, date)',
@@ -28954,6 +29562,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sousTraitances,
     fichesImprimees,
     commentaires,
+    presences,
     tarifications,
     livraisons,
     livraisonLignes,
@@ -28999,6 +29608,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxControlePiece,
     idxAchatPiece,
     idxFicheStatut,
+    idxPresenceOuvrier,
     idxLivraisonClient,
     idxLivraisonLigneL,
     idxLivraisonLigneP,

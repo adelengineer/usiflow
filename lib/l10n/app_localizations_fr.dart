@@ -2255,4 +2255,87 @@ class AppLocalizationsFr extends AppLocalizations {
   String exportFichiersOuverts(int n) {
     return '$n fichier(s) Excel ouvert(s) : fermez Excel puis exportez à nouveau.';
   }
+
+  @override
+  String get navJournee => 'Journée';
+
+  @override
+  String get sousTitreJournee =>
+      'Présence des ouvriers et arrêts du jour avec leurs motifs.';
+
+  @override
+  String get jourPrecedent => 'Jour précédent';
+
+  @override
+  String get jourSuivant => 'Jour suivant';
+
+  @override
+  String get aujourdhui => 'Aujourd\'hui';
+
+  @override
+  String get presenceTitre => 'Présence';
+
+  @override
+  String presentsCompte(int n) {
+    return '$n présent(s)';
+  }
+
+  @override
+  String get aucunePresence => 'Personne n\'a commencé sa journée.';
+
+  @override
+  String presentDepuis(String heure) {
+    return 'Présent depuis $heure';
+  }
+
+  @override
+  String get arretsDuJour => 'Arrêts du jour';
+
+  @override
+  String totalArrets(String duree) {
+    return 'Total $duree';
+  }
+
+  @override
+  String get aucunArret => 'Aucun arrêt ce jour-là.';
+
+  @override
+  String get parMotif => 'Par motif';
+
+  @override
+  String get parOuvrier => 'Par ouvrier';
+
+  @override
+  String get parMachine => 'Par machine';
+
+  @override
+  String get detailArrets => 'Détail';
+
+  @override
+  String get motifInconnu => 'Motif inconnu';
+
+  @override
+  String get debutJournee => 'Début de journée';
+
+  @override
+  String get finJournee => 'Fin de journée';
+
+  @override
+  String get finJourneeQuestion => 'Terminer votre journée ?';
+
+  @override
+  String get bonneJournee => 'Bonne journée !';
+
+  @override
+  String get aDemain => 'À demain !';
+
+  @override
+  String get erreurJourneeTravailEnCours =>
+      'Un travail est en cours : appuyez d\'abord sur PAUSE ou FIN.';
+
+  @override
+  String get erreurJourneeDejaCommencee => 'Votre journée est déjà commencée.';
+
+  @override
+  String get erreurJourneePasCommencee => 'Votre journée n\'est pas commencée.';
 }

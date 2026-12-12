@@ -19,6 +19,7 @@ import 'data/repositories/commandes_repository.dart';
 import 'data/repositories/flux_repository.dart';
 import 'data/repositories/historique_repository.dart';
 import 'data/repositories/listes_repository.dart';
+import 'data/repositories/journee_repository.dart';
 import 'data/repositories/livraisons_repository.dart';
 import 'data/repositories/machines_repository.dart';
 import 'data/repositories/matieres_repository.dart';
@@ -45,7 +46,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.6';
+const versionApplication = '0.3.7';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -85,6 +86,8 @@ final commandesRepoProvider = Provider(
 final atelierRepoProvider = Provider((ref) => AtelierRepository(
     ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), ref.watch(fluxRepoProvider),
     horloge: ref.watch(horlogeProvider)));
+final journeeRepoProvider = Provider(
+    (ref) => JourneeRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
 final livraisonsRepoProvider = Provider((ref) => LivraisonsRepository(
     ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), ref.watch(fluxRepoProvider),
     horloge: ref.watch(horlogeProvider)));

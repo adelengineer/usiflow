@@ -2231,4 +2231,86 @@ class AppLocalizationsAr extends AppLocalizations {
   String exportFichiersOuverts(int n) {
     return '$n ملف Excel مفتوح: أغلق Excel ثم أعد التصدير.';
   }
+
+  @override
+  String get navJournee => 'اليوم';
+
+  @override
+  String get sousTitreJournee => 'حضور العمال وتوقفات اليوم مع أسبابها.';
+
+  @override
+  String get jourPrecedent => 'اليوم السابق';
+
+  @override
+  String get jourSuivant => 'اليوم التالي';
+
+  @override
+  String get aujourdhui => 'اليوم';
+
+  @override
+  String get presenceTitre => 'الحضور';
+
+  @override
+  String presentsCompte(int n) {
+    return '$n حاضر';
+  }
+
+  @override
+  String get aucunePresence => 'لم يبدأ أحد يومه.';
+
+  @override
+  String presentDepuis(String heure) {
+    return 'حاضر منذ $heure';
+  }
+
+  @override
+  String get arretsDuJour => 'توقفات اليوم';
+
+  @override
+  String totalArrets(String duree) {
+    return 'المجموع $duree';
+  }
+
+  @override
+  String get aucunArret => 'لا توجد توقفات في هذا اليوم.';
+
+  @override
+  String get parMotif => 'حسب السبب';
+
+  @override
+  String get parOuvrier => 'حسب العامل';
+
+  @override
+  String get parMachine => 'حسب الآلة';
+
+  @override
+  String get detailArrets => 'التفاصيل';
+
+  @override
+  String get motifInconnu => 'سبب غير معروف';
+
+  @override
+  String get debutJournee => 'بداية الدوام';
+
+  @override
+  String get finJournee => 'نهاية الدوام';
+
+  @override
+  String get finJourneeQuestion => 'إنهاء دوامك؟';
+
+  @override
+  String get bonneJournee => 'يوم موفق!';
+
+  @override
+  String get aDemain => 'إلى الغد!';
+
+  @override
+  String get erreurJourneeTravailEnCours =>
+      'هناك عمل جارٍ: اضغط أولاً PAUSE أو FIN.';
+
+  @override
+  String get erreurJourneeDejaCommencee => 'دوامك بدأ بالفعل.';
+
+  @override
+  String get erreurJourneePasCommencee => 'دوامك لم يبدأ بعد.';
 }

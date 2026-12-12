@@ -4038,6 +4038,156 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{n} fichier(s) Excel ouvert(s) : fermez Excel puis exportez à nouveau.'**
   String exportFichiersOuverts(int n);
+
+  /// No description provided for @navJournee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Journée'**
+  String get navJournee;
+
+  /// No description provided for @sousTitreJournee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présence des ouvriers et arrêts du jour avec leurs motifs.'**
+  String get sousTitreJournee;
+
+  /// No description provided for @jourPrecedent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour précédent'**
+  String get jourPrecedent;
+
+  /// No description provided for @jourSuivant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour suivant'**
+  String get jourSuivant;
+
+  /// No description provided for @aujourdhui.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get aujourdhui;
+
+  /// No description provided for @presenceTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présence'**
+  String get presenceTitre;
+
+  /// No description provided for @presentsCompte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} présent(s)'**
+  String presentsCompte(int n);
+
+  /// No description provided for @aucunePresence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne n\'a commencé sa journée.'**
+  String get aucunePresence;
+
+  /// No description provided for @presentDepuis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présent depuis {heure}'**
+  String presentDepuis(String heure);
+
+  /// No description provided for @arretsDuJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêts du jour'**
+  String get arretsDuJour;
+
+  /// No description provided for @totalArrets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total {duree}'**
+  String totalArrets(String duree);
+
+  /// No description provided for @aucunArret.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun arrêt ce jour-là.'**
+  String get aucunArret;
+
+  /// No description provided for @parMotif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par motif'**
+  String get parMotif;
+
+  /// No description provided for @parOuvrier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par ouvrier'**
+  String get parOuvrier;
+
+  /// No description provided for @parMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par machine'**
+  String get parMachine;
+
+  /// No description provided for @detailArrets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détail'**
+  String get detailArrets;
+
+  /// No description provided for @motifInconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif inconnu'**
+  String get motifInconnu;
+
+  /// No description provided for @debutJournee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début de journée'**
+  String get debutJournee;
+
+  /// No description provided for @finJournee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin de journée'**
+  String get finJournee;
+
+  /// No description provided for @finJourneeQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer votre journée ?'**
+  String get finJourneeQuestion;
+
+  /// No description provided for @bonneJournee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonne journée !'**
+  String get bonneJournee;
+
+  /// No description provided for @aDemain.
+  ///
+  /// In fr, this message translates to:
+  /// **'À demain !'**
+  String get aDemain;
+
+  /// No description provided for @erreurJourneeTravailEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un travail est en cours : appuyez d\'abord sur PAUSE ou FIN.'**
+  String get erreurJourneeTravailEnCours;
+
+  /// No description provided for @erreurJourneeDejaCommencee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre journée est déjà commencée.'**
+  String get erreurJourneeDejaCommencee;
+
+  /// No description provided for @erreurJourneePasCommencee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre journée n\'est pas commencée.'**
+  String get erreurJourneePasCommencee;
 }
 
 class _AppLocalizationsDelegate

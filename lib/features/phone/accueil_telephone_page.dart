@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/listes_repository.dart';
 import '../../l10n/l10n.dart';
@@ -41,6 +45,7 @@ class AccueilTelephonePage extends ConsumerWidget {
               SelecteurLangue(actuelle: session.utilisateur.langue, onChoisir: (c) => ref.read(sessionProvider.notifier).changerLangue(c)),
             ]),
           ),
+          const _CarteJournee(),
           const Expanded(child: _MonTravail()),
           Padding(
             padding: const EdgeInsets.all(16),
@@ -60,6 +65,106 @@ class AccueilTelephonePage extends ConsumerWidget {
       ),
     );
   }
+}
+
+final maJourneeProvider =
+    StreamProvider.family<Presence?, String>((ref, ouvrierId) => ref.watch(journeeRepoProvider).surveillerJourneeOuverte(ouvrierId));
+
+/// « Début de journée » / « Fin de journée » (présence visible par le responsable).
+class _CarteJournee extends ConsumerStatefulWidget {
+  const _CarteJournee();
+  @override
+  ConsumerState<_CarteJournee> createState() => _CarteJourneeState();
+}
+
+class _CarteJourneeState extends ConsumerState<_CarteJournee> {
+  Timer? _tic;
+
+  @override
+  void initState() {
+    super.initState();
+    _tic = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tic?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final id = ref.watch(sessionProvider)!.id;
+    final journee = ref.watch(maJourneeProvider(id));
+    if (journee is! AsyncData<Presence?>) return const SizedBox(height: 8);
+    final p = journee.value;
+    final repo = ref.read(journeeRepoProvider);
+    final acteur = ref.read(acteurProvider);
+    final h = DateFormat.Hm(Localizations.localeOf(context).languageCode);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        child: p == null
+            ? SizedBox(
+                key: const ValueKey('hors-journee'),
+                width: double.infinity,
+                height: 64,
+                child: FilledButton.icon(
+                  key: const Key('debut-journee'),
+                  style: FilledButton.styleFrom(backgroundColor: AppColors.vert, textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                  onPressed: () async {
+                    HapticFeedback.mediumImpact();
+                    await executer(context, () => repo.commencerJournee(id, acteur: acteur), succes: l.bonneJournee);
+                  },
+                  icon: const Icon(Icons.wb_sunny_outlined, size: 28),
+                  label: Text(l.debutJournee),
+                ),
+              )
+            : Container(
+                key: const ValueKey('en-journee'),
+                padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+                decoration: BoxDecoration(color: AppColors.succesFond, borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
+                child: Row(children: [
+                  const Icon(Icons.badge_outlined, color: AppColors.vert),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '${l.presentDepuis(h.format(p.debut.toLocal()))} · ${_duree(DateTime.now().toUtc().difference(p.debut))}',
+                      style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.vert),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    key: const Key('fin-journee'),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                    onPressed: () async {
+                      final ok = await showDialog<bool>(
+                        context: context,
+                        builder: (c) => AlertDialog(
+                          title: Text(l.finJourneeQuestion),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
+                            FilledButton(key: const Key('fin-journee-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.finJournee)),
+                          ],
+                        ),
+                      );
+                      if (ok != true || !context.mounted) return;
+                      HapticFeedback.mediumImpact();
+                      await executer(context, () => repo.terminerJournee(id, acteur: acteur), succes: l.aDemain);
+                    },
+                    icon: const Icon(Icons.nightlight_outlined),
+                    label: Text(l.finJournee),
+                  ),
+                ]),
+              ),
+      ),
+    );
+  }
+
+  static String _duree(Duration d) => '${d.inHours} h ${(d.inMinutes % 60).toString().padLeft(2, '0')}';
 }
 
 final mesTravauxProvider = StreamProvider.family<List<TravailEnFile>, String>(

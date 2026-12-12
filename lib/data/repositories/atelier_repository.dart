@@ -5,6 +5,7 @@ import '../../domain/etapes.dart';
 import '../db/database.dart';
 import 'flux_repository.dart';
 import 'historique_repository.dart';
+import 'journee_repository.dart';
 
 /// Pièce en Fabrication qui attend une machine.
 class PieceAAffecter {
@@ -316,6 +317,10 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
         if (d == 'debut' || d == 'reprise') throw const FluxException(ErreurFlux.dejaEnCours);
         final now = horloge.maintenant();
         await _pointer(a, d == 'pause' ? 'reprise' : 'debut', acteur, horodatage: horodatage, saisie: saisie);
+        // Premier DÉBUT sans « Début de journée » : la journée s'ouvre toute seule.
+        if (!saisie && acteur.utilisateurId != null) {
+          await JourneeRepository(db, historique, horloge: horloge).commencerSiBesoin(acteur.utilisateurId!, acteur: acteur);
+        }
         await (db.update(db.affectations)..where((x) => x.id.equals(a.id)))
             .write(AffectationsCompanion(statut: const Value('en_cours'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
         await (db.update(db.operations)..where((o) => o.id.equals(a.operationId) & o.statut.equals('a_faire')))

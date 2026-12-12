@@ -1115,5 +1115,51 @@
         "type": "int"
       }
     }
-  }
+  },
+  "navJournee": "Journée",
+  "sousTitreJournee": "Présence des ouvriers et arrêts du jour avec leurs motifs.",
+  "jourPrecedent": "Jour précédent",
+  "jourSuivant": "Jour suivant",
+  "aujourdhui": "Aujourd'hui",
+  "presenceTitre": "Présence",
+  "presentsCompte": "{n} présent(s)",
+  "@presentsCompte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "aucunePresence": "Personne n'a commencé sa journée.",
+  "presentDepuis": "Présent depuis {heure}",
+  "@presentDepuis": {
+    "placeholders": {
+      "heure": {
+        "type": "String"
+      }
+    }
+  },
+  "arretsDuJour": "Arrêts du jour",
+  "totalArrets": "Total {duree}",
+  "@totalArrets": {
+    "placeholders": {
+      "duree": {
+        "type": "String"
+      }
+    }
+  },
+  "aucunArret": "Aucun arrêt ce jour-là.",
+  "parMotif": "Par motif",
+  "parOuvrier": "Par ouvrier",
+  "parMachine": "Par machine",
+  "detailArrets": "Détail",
+  "motifInconnu": "Motif inconnu",
+  "debutJournee": "Début de journée",
+  "finJournee": "Fin de journée",
+  "finJourneeQuestion": "Terminer votre journée ?",
+  "bonneJournee": "Bonne journée !",
+  "aDemain": "À demain !",
+  "erreurJourneeTravailEnCours": "Un travail est en cours : appuyez d'abord sur PAUSE ou FIN.",
+  "erreurJourneeDejaCommencee": "Votre journée est déjà commencée.",
+  "erreurJourneePasCommencee": "Votre journée n'est pas commencée."
 }

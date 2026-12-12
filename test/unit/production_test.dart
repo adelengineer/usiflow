@@ -6,6 +6,7 @@ import 'package:usiflow/data/repositories/clients_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
+import 'package:usiflow/data/repositories/journee_repository.dart';
 import 'package:usiflow/data/repositories/listes_repository.dart';
 import 'package:usiflow/data/repositories/livraisons_repository.dart';
 import 'package:usiflow/data/repositories/machines_repository.dart';
@@ -347,5 +348,69 @@ void main() {
     expect(t.methodeVersion, 2);
     expect(t.prixPropose, closeTo(1250, 1e-9));
     expect(t.prixFinal, 1300);
+  });
+
+  Future<String> affectee() async {
+    final p = await nouvelleCommande();
+    await flux.avancer(p, acteur: resp);
+    await flux.definirPreparation(p, operations: const [(description: 'Tournage', typeMachine: 'Tour CN')], acteur: resp);
+    await flux.avancer(p, acteur: resp);
+    await flux.confirmerAchat(p, quantite: 1, acteur: resp);
+    return atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
+  }
+
+  test('journée : début, fin refusée pendant un travail, fin, présence du jour', () async {
+    final j = JourneeRepository(c.db, c.historique, horloge: c.horloge);
+    final debut = c.horloge.maintenant();
+    await j.commencerJournee(karim, acteur: ouvrier);
+    await expectLater(j.commencerJournee(karim, acteur: ouvrier),
+        throwsA(isA<JourneeException>().having((e) => e.erreur, 'e', ErreurJournee.dejaCommencee)));
+    final af = await affectee();
+    await atelier.debut(af, acteur: ouvrier);
+    await expectLater(j.terminerJournee(karim, acteur: ouvrier),
+        throwsA(isA<JourneeException>().having((e) => e.erreur, 'e', ErreurJournee.travailEnCours)));
+    c.horloge.avancer(const Duration(hours: 2));
+    await atelier.fin(af, quantite: 10, acteur: ouvrier);
+    await j.terminerJournee(karim, acteur: ouvrier);
+    expect(await j.journeeOuverte(karim), isNull);
+    final pr = (await j.presencesDuJour(debut)).single;
+    expect(pr.nom, 'Karim');
+    expect(pr.present, isFalse);
+    expect(pr.duree, const Duration(hours: 2));
+    await expectLater(j.terminerJournee(karim, acteur: ouvrier),
+        throwsA(isA<JourneeException>().having((e) => e.erreur, 'e', ErreurJournee.pasCommencee)));
+  });
+
+  test('journée ouverte automatiquement au premier DÉBUT ; arrêts du jour par motif', () async {
+    final j = JourneeRepository(c.db, c.historique, horloge: c.horloge);
+    final jour = c.horloge.maintenant();
+    final af = await affectee();
+    await atelier.debut(af, acteur: ouvrier);
+    final ouverte = await j.journeeOuverte(karim);
+    expect(ouverte?.source, 'automatique');
+    final motifs = await ListesRepository(c.db, c.historique).motifs(TypeMotif.pause);
+    c.horloge.avancer(const Duration(minutes: 30));
+    await atelier.pause(af, motifId: motifs[0].id, acteur: ouvrier);
+    c.horloge.avancer(const Duration(minutes: 15));
+    await atelier.debut(af, acteur: ouvrier); // reprise
+    c.horloge.avancer(const Duration(minutes: 30));
+    await atelier.pause(af, motifId: motifs[1].id, acteur: ouvrier);
+    c.horloge.avancer(const Duration(minutes: 5));
+    await atelier.debut(af, acteur: ouvrier);
+    c.horloge.avancer(const Duration(minutes: 10));
+    await atelier.pause(af, motifId: motifs[0].id, acteur: ouvrier);
+    c.horloge.avancer(const Duration(minutes: 20)); // arrêt encore en cours
+    final a = await j.arretsDuJour(jour);
+    expect(a.arrets, hasLength(3));
+    expect(a.arrets.last.enCours, isTrue);
+    expect(a.total, const Duration(minutes: 40));
+    expect(a.parMotif.first.motif?.id, motifs[0].id);
+    expect(a.parMotif.first.duree, const Duration(minutes: 35));
+    expect(a.parMotif.first.nombre, 2);
+    expect(a.parOuvrier.single.libelleBrut, 'Karim');
+    expect(a.parMachine.single.libelleBrut, 'Tour CN 1');
+    expect(a.arrets.first.pieceNumero, 'CMD-2026-00001-01');
+    // Jour sans arrêt
+    expect((await j.arretsDuJour(jour.subtract(const Duration(days: 1)))).arrets, isEmpty);
   });
 }

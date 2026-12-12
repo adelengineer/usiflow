@@ -2244,4 +2244,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String exportFichiersOuverts(int n) {
     return '$n Excel file(s) open: close Excel and export again.';
   }
+
+  @override
+  String get navJournee => 'Day';
+
+  @override
+  String get sousTitreJournee =>
+      'Worker presence and today\'s stops with their reasons.';
+
+  @override
+  String get jourPrecedent => 'Previous day';
+
+  @override
+  String get jourSuivant => 'Next day';
+
+  @override
+  String get aujourdhui => 'Today';
+
+  @override
+  String get presenceTitre => 'Presence';
+
+  @override
+  String presentsCompte(int n) {
+    return '$n present';
+  }
+
+  @override
+  String get aucunePresence => 'Nobody has started their day.';
+
+  @override
+  String presentDepuis(String heure) {
+    return 'Present since $heure';
+  }
+
+  @override
+  String get arretsDuJour => 'Today\'s stops';
+
+  @override
+  String totalArrets(String duree) {
+    return 'Total $duree';
+  }
+
+  @override
+  String get aucunArret => 'No stops that day.';
+
+  @override
+  String get parMotif => 'By reason';
+
+  @override
+  String get parOuvrier => 'By worker';
+
+  @override
+  String get parMachine => 'By machine';
+
+  @override
+  String get detailArrets => 'Detail';
+
+  @override
+  String get motifInconnu => 'Unknown reason';
+
+  @override
+  String get debutJournee => 'Start of day';
+
+  @override
+  String get finJournee => 'End of day';
+
+  @override
+  String get finJourneeQuestion => 'End your day?';
+
+  @override
+  String get bonneJournee => 'Have a good day!';
+
+  @override
+  String get aDemain => 'See you tomorrow!';
+
+  @override
+  String get erreurJourneeTravailEnCours =>
+      'A job is running: press PAUSE or FIN first.';
+
+  @override
+  String get erreurJourneeDejaCommencee => 'Your day has already started.';
+
+  @override
+  String get erreurJourneePasCommencee => 'Your day has not started.';
 }

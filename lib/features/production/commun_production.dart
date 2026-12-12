@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
+import '../../data/repositories/journee_repository.dart';
 import '../../data/repositories/commandes_repository.dart';
 import '../../data/repositories/flux_repository.dart';
 import '../../data/repositories/listes_repository.dart';
@@ -53,6 +54,17 @@ Future<bool> executer(BuildContext context, Future<void> Function() action, {Str
     if (context.mounted) afficherMessage(context, messageErreurFlux(l, e.erreur), erreur: true);
   } on CommandeException catch (e) {
     if (context.mounted) afficherMessage(context, messageErreurCommande(l, e.erreur), erreur: true);
+  } on JourneeException catch (e) {
+    if (context.mounted) {
+      afficherMessage(
+          context,
+          switch (e.erreur) {
+            ErreurJournee.travailEnCours => l.erreurJourneeTravailEnCours,
+            ErreurJournee.dejaCommencee => l.erreurJourneeDejaCommencee,
+            ErreurJournee.pasCommencee => l.erreurJourneePasCommencee,
+          },
+          erreur: true);
+    }
   }
   return false;
 }
