@@ -1,0 +1,265 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:usiflow/data/repositories/atelier_repository.dart';
+import 'package:usiflow/data/repositories/clients_repository.dart';
+import 'package:usiflow/data/repositories/commandes_repository.dart';
+import 'package:usiflow/data/repositories/flux_repository.dart';
+import 'package:usiflow/data/repositories/historique_repository.dart';
+import 'package:usiflow/data/repositories/listes_repository.dart';
+import 'package:usiflow/data/repositories/livraisons_repository.dart';
+import 'package:usiflow/data/repositories/machines_repository.dart';
+import 'package:usiflow/data/repositories/suivi_repository.dart';
+
+import '../helpers.dart';
+
+void main() {
+  late Contexte c;
+  late FluxRepository flux;
+  late CommandesRepository commandes;
+  late AtelierRepository atelier;
+  late LivraisonsRepository livraisons;
+  late String clientId;
+  late String karim;
+  late String tour;
+  late Acteur resp;
+  late Acteur ouvrier;
+
+  setUp(() async {
+    c = await Contexte.creer();
+    flux = FluxRepository(c.db, c.historique, horloge: c.horloge);
+    commandes = CommandesRepository(c.db, c.historique, horloge: c.horloge);
+    atelier = AtelierRepository(c.db, c.historique, flux, horloge: c.horloge);
+    livraisons = LivraisonsRepository(c.db, c.historique, flux, horloge: c.horloge);
+    resp = Acteur(utilisateurId: await c.creerAdmin(), appareilId: 'pc');
+    karim = await c.creerOuvrier('Karim');
+    ouvrier = Acteur(utilisateurId: karim, appareilId: 'tel');
+    clientId = await ClientsRepository(c.db, c.historique, horloge: c.horloge).creer(const SaisieClient(societe: 'Sonelgaz'), acteur: resp);
+    tour = await MachinesRepository(c.db, c.historique, horloge: c.horloge)
+        .creer(SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}), acteur: resp);
+  });
+  tearDown(() => c.db.close());
+
+  Future<String> nouvelleCommande({bool matiereClient = false, int quantite = 10}) async {
+    final id = await commandes.creer(
+      SaisieCommande(
+        clientId: clientId,
+        delai: DateTime.utc(2026, 12, 20),
+        matiereClient: matiereClient,
+        lignes: [SaisieLigne(designation: 'Axe Ø40', quantite: quantite, reference: 'AX-40')],
+      ),
+      acteur: resp,
+      surServeur: true,
+    );
+    return (await commandes.pieces(id)).single.id;
+  }
+
+  Future<String> etape(String pieceId) async => (await flux.piece(pieceId)).etapeActuelle;
+
+  test('numérotation définitive sur le Serveur : CMD-2026-00001 et pièce -01', () async {
+    final p = await nouvelleCommande();
+    final piece = await flux.piece(p);
+    expect(piece.numero, 'CMD-2026-00001-01');
+    await nouvelleCommande();
+    final liste = await commandes.surveiller().first;
+    expect(liste.map((x) => x.numeroAffiche), ['CMD-2026-00002', 'CMD-2026-00001']);
+    expect(liste.first.piecesALaCommande, 1);
+    expect((await commandes.articlesDuClient(clientId)).single.designation, 'Axe Ø40', reason: 'mémorisé pour les suggestions');
+  });
+
+  test('commande hors ligne : numéro provisoire, puis définitif donné par le Serveur', () async {
+    final id = await commandes.creer(
+      SaisieCommande(clientId: clientId, delai: DateTime.utc(2026, 12, 20), lignes: const [SaisieLigne(designation: 'X', quantite: 1)]),
+      acteur: const Acteur(appareilId: 'abcd-1234'),
+      surServeur: false,
+    );
+    var cmd = await (c.db.select(c.db.commandes)..where((x) => x.id.equals(id))).getSingle();
+    expect(cmd.numero, isNull);
+    expect(cmd.numeroProvisoire, 'CMD-PROV-ABCD-1');
+    await NumerotationServeur(c.db, horloge: c.horloge).completer();
+    cmd = await (c.db.select(c.db.commandes)..where((x) => x.id.equals(id))).getSingle();
+    expect(cmd.numero, 'CMD-2026-00001');
+    expect((await commandes.pieces(id)).single.numero, 'CMD-2026-00001-01');
+  });
+
+  test('saisies invalides refusées', () async {
+    Future<void> essai(SaisieCommande s) => commandes.creer(s, acteur: resp, surServeur: true);
+    final d = DateTime.utc(2026, 12, 20);
+    await expectLater(essai(SaisieCommande(clientId: clientId, delai: d, lignes: const [])), throwsA(isA<CommandeException>()));
+    await expectLater(
+        essai(SaisieCommande(clientId: clientId, delai: d, lignes: const [SaisieLigne(designation: 'X', quantite: 0)])), throwsA(isA<CommandeException>()));
+    await expectLater(
+        essai(SaisieCommande(clientId: clientId, delai: DateTime.utc(2026, 1, 1), lignes: const [SaisieLigne(designation: 'X', quantite: 1)])),
+        throwsA(isA<CommandeException>()));
+  });
+
+  test('parcours complet : commande → … → archive, avec rejet, retouche et livraison partielle', () async {
+    final p = await nouvelleCommande();
+    expect(await etape(p), 'commande');
+    await flux.avancer(p, acteur: resp);
+    expect(await etape(p), 'ingenieur');
+
+    await flux.definirPreparation(p, operations: const [(description: 'Tournage', typeMachine: 'Tour CN')], brut: 'Ø45 × 120', acteur: resp);
+    await flux.avancer(p, acteur: resp);
+    expect(await etape(p), 'achats');
+
+    // Achats : impossible d'avancer sans quantité achetée.
+    await expectLater(flux.avancer(p, acteur: resp), throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.achatObligatoire)));
+    await flux.confirmerAchat(p, quantite: 12.5, fournisseur: 'Métal Blida', acteur: resp);
+    expect(await etape(p), 'fabrication');
+
+    // Affectation
+    final aAffecter = await atelier.surveillerAAffecter().first;
+    expect(aAffecter.single.piece.id, p);
+    expect(aAffecter.single.operation, 'Tournage');
+    final af = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
+    expect(await atelier.surveillerAAffecter().first, isEmpty);
+    final files = await atelier.surveillerFiles().first;
+    expect(files.single.travaux.single.numero, 'CMD-2026-00001-01');
+
+    // Téléphone : Début, Pause (motif), Reprise, Fin
+    final travaux = await atelier.surveillerTravauxOuvrier(karim).first;
+    expect(travaux.single.affectation.id, af);
+    await atelier.debut(af, acteur: ouvrier);
+    await expectLater(atelier.debut(af, acteur: ouvrier), throwsA(isA<FluxException>()));
+    c.horloge.avancer(const Duration(minutes: 30));
+    final panne = (await ListesRepository(c.db, c.historique).motifs(TypeMotif.pause)).first;
+    await atelier.pause(af, motifId: panne.id, acteur: ouvrier);
+    expect((await atelier.surveillerTravauxOuvrier(karim).first).single.enPause, isTrue);
+    c.horloge.avancer(const Duration(minutes: 10));
+    await atelier.debut(af, acteur: ouvrier); // reprise
+    c.horloge.avancer(const Duration(minutes: 20));
+    await atelier.fin(af, quantite: 10, acteur: ouvrier);
+    expect(await etape(p), 'controle');
+    expect((await flux.piece(p)).quantiteFaite, 10);
+    expect(await flux.tempsReelMinutes(p), 50, reason: '30 + 20 min, la pause ne compte pas');
+    expect(await atelier.surveillerTravauxOuvrier(karim).first, isEmpty);
+
+    // Contrôle : rejet sans motif refusé ; rejet de 2 → retour en Fabrication.
+    await expectLater(flux.enregistrerControle(p, quantiteControlee: 10, quantiteRejetee: 2, acteur: resp),
+        throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.motifObligatoire)));
+    final rejet = (await ListesRepository(c.db, c.historique).motifs(TypeMotif.rejet)).first;
+    await flux.enregistrerControle(p, quantiteControlee: 10, quantiteRejetee: 2, motifId: rejet.id, acteur: resp);
+    expect(await etape(p), 'fabrication');
+    expect((await flux.piece(p)).quantiteAcceptee, 8);
+    final rejetee = (await atelier.surveillerAAffecter().first).single;
+    expect(rejetee.rejetee, isTrue);
+
+    // Retouche des 2 pièces, puis contrôle conforme.
+    final af2 = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
+    final aff2 = await (c.db.select(c.db.affectations)..where((x) => x.id.equals(af2))).getSingle();
+    expect(aff2.retouche, isTrue);
+    expect(aff2.quantite, 2);
+    await atelier.debut(af2, acteur: ouvrier);
+    await atelier.fin(af2, quantite: 2, acteur: ouvrier);
+    expect(await etape(p), 'controle');
+    await flux.enregistrerControle(p, quantiteControlee: 2, acteur: resp);
+    expect(await etape(p), 'tarification');
+
+    // Tarification : prix obligatoire
+    await expectLater(flux.avancer(p, acteur: resp), throwsA(isA<FluxException>()));
+    await flux.fixerPrix(p, prixUnitaire: 1800, acteur: resp);
+    expect(await etape(p), 'livraison');
+
+    // Livraison partielle (6), puis le reste (4).
+    expect((await livraisons.surveillerALivrer().first).single.disponible, 10);
+    final bl1 = await livraisons.creerBl(clientId: clientId, quantites: {p: 6}, surServeur: true, acteur: resp);
+    expect(bl1, 'BL-2026-00001');
+    expect(await etape(p), 'livraison');
+    await expectLater(livraisons.creerBl(clientId: clientId, quantites: {p: 5}, surServeur: true, acteur: resp), throwsA(isA<FluxException>()));
+    await livraisons.creerBl(clientId: clientId, quantites: {p: 4}, surServeur: true, acteur: resp);
+    expect(await etape(p), 'paiement');
+    final bons = await livraisons.surveillerBons().first;
+    expect(bons.map((b) => b.livraison.numeroBl), containsAll(['BL-2026-00001', 'BL-2026-00002']));
+    expect(bons.firstWhere((b) => b.livraison.numeroBl == bl1).montant, 6 * 1800);
+
+    await flux.avancer(p, acteur: resp);
+    final fin = await flux.piece(p);
+    expect(fin.etapeActuelle, 'archive');
+    expect(fin.statut, 'archivee');
+
+    // Toute l'histoire est lisible.
+    final evts = await SuiviRepository(c.db).surveillerHistorique(p).first;
+    expect(evts.length, greaterThan(10));
+  });
+
+  test('matière fournie par le client : Achats sauté', () async {
+    final p = await nouvelleCommande(matiereClient: true);
+    await flux.avancer(p, acteur: resp);
+    await flux.avancer(p, acteur: resp);
+    expect(await etape(p), 'fabrication');
+  });
+
+  test('retour arrière : motif obligatoire, achat annulé (jamais supprimé)', () async {
+    final p = await nouvelleCommande();
+    await flux.avancer(p, acteur: resp);
+    await flux.avancer(p, acteur: resp);
+    await flux.confirmerAchat(p, quantite: 3, acteur: resp);
+    await expectLater(flux.reculer(p, acteur: resp), throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.motifObligatoire)));
+    await flux.reculer(p, motifTexte: 'Acheté par erreur', acteur: resp);
+    expect(await etape(p), 'achats');
+    final achats = await c.db.select(c.db.achats).get();
+    expect(achats.single.statut, 'annule');
+    await expectLater(flux.avancer(p, acteur: resp), throwsA(isA<FluxException>()));
+  });
+
+  test('« Passer sans temps » : la pièce sort de Fabrication marquée temps non saisi', () async {
+    final p = await nouvelleCommande(matiereClient: true);
+    await flux.avancer(p, acteur: resp);
+    await flux.avancer(p, acteur: resp);
+    await expectLater(flux.avancer(p, acteur: resp), throwsA(isA<FluxException>()));
+    await flux.avancer(p, acteur: resp, sansTemps: true);
+    final piece = await flux.piece(p);
+    expect(piece.etapeActuelle, 'controle');
+    expect(piece.tempsNonSaisi, isTrue);
+  });
+
+  test('étape non utilisée sautée (Tarification masquée)', () async {
+    final listes = ListesRepository(c.db, c.historique);
+    final t = (await listes.etapes()).firstWhere((e) => e.code == 'tarification');
+    await listes.definirVisible(t.id, false, acteur: resp);
+    final p = await nouvelleCommande(matiereClient: true);
+    await flux.avancer(p, acteur: resp);
+    await flux.avancer(p, acteur: resp);
+    await flux.avancer(p, acteur: resp, sansTemps: true);
+    await flux.enregistrerControle(p, quantiteControlee: 10, acteur: resp);
+    expect(await etape(p), 'livraison');
+  });
+
+  test('affectation : ouvrier non habilité ou machine en panne refusés ; « en premier »', () async {
+    final p = await nouvelleCommande(matiereClient: true);
+    await flux.avancer(p, acteur: resp);
+    await flux.avancer(p, acteur: resp);
+    final yacine = await c.creerOuvrier('Yacine', pin: '2222');
+    await expectLater(atelier.affecter(pieceId: p, machineId: tour, ouvrierId: yacine, acteur: resp),
+        throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.ouvrierNonHabilite)));
+    final machines = MachinesRepository(c.db, c.historique);
+    await machines.definirEnPanne(tour, true, acteur: resp);
+    await expectLater(atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp),
+        throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.machineEnPanne)));
+    await machines.definirEnPanne(tour, false, acteur: resp);
+
+    final a1 = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
+    final p2 = await nouvelleCommande(matiereClient: true);
+    await flux.avancer(p2, acteur: resp);
+    await flux.avancer(p2, acteur: resp);
+    final a2 = await atelier.affecter(pieceId: p2, machineId: tour, ouvrierId: karim, acteur: resp, enPremier: true);
+    final file = (await atelier.surveillerFiles().first).single.travaux;
+    expect(file.map((t) => t.affectation.id), [a2, a1]);
+    await atelier.retirer(a2, acteur: resp);
+    expect((await atelier.surveillerAAffecter().first).single.piece.id, p2);
+  });
+
+  test('temps réel : calcul pur', () {
+    final t0 = DateTime.utc(2026, 12, 12, 8);
+    expect(
+      FluxRepository.calculerMinutes([
+        ('a', 'debut', t0),
+        ('a', 'pause', t0.add(const Duration(minutes: 15))),
+        ('a', 'reprise', t0.add(const Duration(minutes: 45))),
+        ('a', 'fin', t0.add(const Duration(minutes: 60))),
+        ('b', 'debut', t0),
+        ('b', 'fin', t0.add(const Duration(minutes: 5))),
+      ]),
+      35,
+    );
+  });
+}

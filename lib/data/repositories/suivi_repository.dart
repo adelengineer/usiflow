@@ -1,0 +1,70 @@
+import 'package:drift/drift.dart';
+
+import '../../core/util/horloge.dart';
+import '../db/database.dart';
+
+/// Pièce telle qu'affichée dans le Suivi (Kanban / Tableau) et les écrans d'étape.
+class PieceSuivi {
+  const PieceSuivi({
+    required this.piece,
+    required this.societe,
+    required this.commandeNumero,
+    required this.delai,
+    required this.matiereClient,
+  });
+  final Piece piece;
+  final String societe;
+  final String commandeNumero;
+  final DateTime delai;
+  final bool matiereClient;
+
+  String get numero => piece.numero ?? '$commandeNumero-${piece.ligne.toString().padLeft(2, '0')}';
+}
+
+/// Événement de la fiche pièce (historique lisible).
+class EvenementPiece {
+  const EvenementPiece(this.historique, this.auteur);
+  final Historique historique;
+  final String? auteur;
+}
+
+class SuiviRepository {
+  SuiviRepository(this.db, {Horloge? horloge}) : horloge = horloge ?? const HorlogeSysteme();
+  final AppDatabase db;
+  final Horloge horloge;
+
+  /// Pièces actives (ou d'une étape), les plus urgentes d'abord. [limite] : pagination.
+  Stream<List<PieceSuivi>> surveiller({String? etape, String filtre = '', bool inclureArchives = false, int limite = 500}) {
+    final f = '%${filtre.trim().toLowerCase()}%';
+    return db.customSelect(
+      '''
+SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, c.delai AS delai, c.matiere_client AS mc
+FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
+WHERE p.supprime = 0 AND (?1 OR p.statut = 'active') AND (?2 IS NULL OR p.etape_actuelle = ?2)
+  AND (lower(IFNULL(p.numero, '')) LIKE ?3 OR lower(p.designation) LIKE ?3 OR lower(cl.societe) LIKE ?3 OR lower(IFNULL(p.reference, '')) LIKE ?3)
+ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, c.delai, p.numero
+LIMIT ?4''',
+      variables: [Variable.withBool(inclureArchives), Variable<String>(etape), Variable.withString(f), Variable.withInt(limite)],
+      readsFrom: {db.pieces, db.commandes, db.clients},
+    ).watch().map((rows) => [
+          for (final r in rows)
+            PieceSuivi(
+              piece: db.pieces.map(r.data),
+              societe: r.read<String>('societe'),
+              commandeNumero: r.read<String>('cmd'),
+              delai: DateTime.parse(r.read<String>('delai')),
+              matiereClient: r.read<bool>('mc'),
+            ),
+        ]);
+  }
+
+  Stream<List<EvenementPiece>> surveillerHistorique(String pieceId) => db.customSelect(
+        '''
+SELECT h.*, u.nom AS auteur FROM historique h LEFT JOIN utilisateur u ON u.id = h.utilisateur_id
+WHERE h.piece_id = ?1 ORDER BY h.horodatage DESC''',
+        variables: [Variable.withString(pieceId)],
+        readsFrom: {db.historiques, db.utilisateurs},
+      ).watch().map((rows) => [for (final r in rows) EvenementPiece(db.historiques.map(r.data), r.readNullable<String>('auteur'))]);
+
+  bool enRetard(PieceSuivi p) => p.delai.isBefore(horloge.maintenant()) && p.piece.statut == 'active';
+}

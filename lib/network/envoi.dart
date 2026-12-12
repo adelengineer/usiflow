@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../data/db/database.dart';
+import '../data/repositories/commandes_repository.dart';
 
 /// Synchro MONTANTE (appareil → Serveur) : contrat et règles.
 ///
@@ -17,13 +18,27 @@ abstract final class ReglesEnvoi {
   static const tablesServeurSeul = {'appareil', 'sequence', 'role', 'utilisateur_role'};
 
   /// Le téléphone n'écrit que ce que fait un ouvrier.
-  static const tablesTelephone = {'utilisateur', 'historique', 'pointage', 'commentaire', 'preference_utilisateur'};
+  static const tablesTelephone = {
+    'utilisateur', 'historique', 'pointage', 'commentaire', 'preference_utilisateur',
+    // Effets du pointage (Début / Fin) sur l'affectation, l'opération et la pièce.
+    'affectation', 'operation', 'piece',
+  };
 
   /// Colonnes modifiables depuis un appareil pour certaines tables (le reste
   /// — mots de passe, PIN, droits — ne se modifie que sur le Serveur).
   static const colonnesLimitees = {
     'utilisateur': {'langue', 'derniere_connexion', 'updated_at', 'appareil_origine'},
   };
+
+  /// Colonnes qu'un TÉLÉPHONE peut modifier sur les tables de production.
+  static const colonnesLimiteesTelephone = {
+    'affectation': {'statut', 'updated_at', 'appareil_origine'},
+    'operation': {'statut', 'updated_at', 'appareil_origine'},
+    'piece': {'etape_actuelle', 'quantite_faite', 'statut', 'updated_at', 'appareil_origine'},
+  };
+
+  static Set<String>? colonnesPermises(String table, String typeAppareil) =>
+      colonnesLimitees[table] ?? (typeAppareil == 'telephone' ? colonnesLimiteesTelephone[table] : null);
 
   static const tablesAjoutSeulement = {'historique', 'pointage'};
 
@@ -118,7 +133,7 @@ class RecepteurEnvois {
         continue;
       }
       try {
-        final garde = await db.transaction(() => _appliquerLigne(l, id, appareilId));
+        final garde = await db.transaction(() => _appliquerLigne(l, id, appareilId, typeAppareil));
         if (garde != null) (versions[l.table] ??= []).add(garde);
         acceptees.add(l.seq);
       } on SqliteException {
@@ -127,14 +142,18 @@ class RecepteurEnvois {
         rejetees.add(RejetEnvoi(l.seq, RaisonRejet.introuvable));
       }
     }
+    // Commandes créées hors ligne : le Serveur leur donne leur numéro définitif.
+    if (lignes.any((l) => l.table == 'commande' || l.table == 'piece')) {
+      await NumerotationServeur(db).completer();
+    }
     return ResultatEnvoi(acceptees: acceptees, rejetees: rejetees, versionsServeur: versions);
   }
 
   /// Renvoie la ligne du Serveur quand c'est elle qui est gardée, sinon null.
-  Future<Map<String, Object?>?> _appliquerLigne(LigneEnvoyee l, String id, String appareilId) async {
+  Future<Map<String, Object?>?> _appliquerLigne(LigneEnvoyee l, String id, String appareilId, String typeAppareil) async {
     final t = l.table;
     final existante = await db.customSelect('SELECT * FROM $t WHERE id = ?', variables: [Variable.withString(id)]).getSingleOrNull();
-    final limitees = ReglesEnvoi.colonnesLimitees[t];
+    final limitees = ReglesEnvoi.colonnesPermises(t, typeAppareil);
 
     if (existante != null) {
       if (ReglesEnvoi.tablesAjoutSeulement.contains(t)) return null; // déjà reçue : rien à faire

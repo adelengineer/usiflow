@@ -108,7 +108,12 @@ class ServeurLocal {
       tables: telephone ? tablesReferenceTelephone : tablesSynchronisees,
       limite: AppConfig.tailleLotSynchronisation,
       // Le téléphone ne reçoit jamais les hash de mots de passe PC.
-      masquer: telephone ? const {'utilisateur': {'mot_de_passe_hash', 'identifiant'}} : const {},
+      masquer: telephone
+          ? const {
+              'utilisateur': {'mot_de_passe_hash', 'identifiant'},
+              'piece': {'prix_final'},
+            }
+          : const {},
     );
     await appareils.noterSynchro(appareil.id, version: req.headers['x-version-app']);
     return _json({...page.toJson(), 'heureServeur': horloge.maintenant().toIso8601String()});

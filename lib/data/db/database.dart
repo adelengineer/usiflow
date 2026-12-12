@@ -57,7 +57,7 @@ const List<String> tablesSynchronisees = [
 ];
 
 /// Tables envoyées aux TÉLÉPHONES (§ 7 : le téléphone ne garde que le nécessaire ;
-/// pas de prix ni de clients). Les pièces de l'ouvrier s'y ajouteront avec le module Production.
+/// pas de clients ; le prix des pièces est masqué, voir `ServeurLocal`).
 const List<String> tablesReferenceTelephone = [
   'role',
   'utilisateur',
@@ -67,6 +67,12 @@ const List<String> tablesReferenceTelephone = [
   'etape',
   'motif',
   'niveau_priorite',
+  // Travail de l'atelier : ce que l'ouvrier doit faire et ce qu'il a pointé.
+  'commande',
+  'piece',
+  'operation',
+  'affectation',
+  'pointage',
 ];
 
 @DriftDatabase(tables: [

@@ -1,0 +1,360 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../data/db/database.dart';
+import '../../data/repositories/commandes_repository.dart';
+import '../../data/repositories/flux_repository.dart';
+import '../../data/repositories/listes_repository.dart';
+import '../../data/repositories/suivi_repository.dart';
+import '../../domain/etapes.dart';
+import '../../l10n/l10n.dart';
+import '../../providers.dart';
+import '../commun/widgets.dart';
+import '../settings/etapes_motifs_tabs.dart';
+
+String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
+      ErreurFlux.etapeIntrouvable => l.erreurEtapeIntrouvable,
+      ErreurFlux.dejaDerniere => l.erreurDejaDerniere,
+      ErreurFlux.dejaPremiere => l.erreurDejaPremiere,
+      ErreurFlux.motifObligatoire => l.erreurMotifObligatoire,
+      ErreurFlux.quantiteInvalide => l.erreurQuantite,
+      ErreurFlux.achatObligatoire => l.erreurAchatObligatoire,
+      ErreurFlux.fabricationNonTerminee => l.erreurFabricationNonTerminee,
+      ErreurFlux.prixObligatoire => l.erreurPrixObligatoire,
+      ErreurFlux.machineEnPanne => l.erreurMachineEnPanne,
+      ErreurFlux.ouvrierNonHabilite => l.erreurOuvrierNonHabilite,
+      ErreurFlux.affectationTerminee => l.erreurAffectationTerminee,
+      ErreurFlux.pasEnCours => l.erreurPasEnCours,
+      ErreurFlux.dejaEnCours => l.erreurDejaEnCours,
+      ErreurFlux.livraisonServeurSeul => l.erreurLivraisonServeurSeul,
+      ErreurFlux.rienALivrer => l.erreurRienALivrer,
+    };
+
+String messageErreurCommande(AppLocalizations l, ErreurCommande e) => switch (e) {
+      ErreurCommande.sansClient => l.erreurCommandeSansClient,
+      ErreurCommande.sansLigne => l.erreurCommandeSansLigne,
+      ErreurCommande.designationVide => l.champObligatoire,
+      ErreurCommande.quantiteInvalide => l.erreurQuantite,
+      ErreurCommande.delaiAvantCommande => l.erreurDelai,
+    };
+
+/// Exécute une action métier et affiche l'erreur traduite si elle est refusée.
+Future<bool> executer(BuildContext context, Future<void> Function() action, {String? succes}) async {
+  final l = context.l10n;
+  try {
+    await action();
+    if (succes != null && context.mounted) afficherMessage(context, succes);
+    return true;
+  } on FluxException catch (e) {
+    if (context.mounted) afficherMessage(context, messageErreurFlux(l, e.erreur), erreur: true);
+  } on CommandeException catch (e) {
+    if (context.mounted) afficherMessage(context, messageErreurCommande(l, e.erreur), erreur: true);
+  }
+  return false;
+}
+
+String dateCourte(BuildContext context, DateTime d) =>
+    DateFormat.yMMMd(Localizations.localeOf(context).languageCode).format(d.toLocal());
+
+String montantDa(BuildContext context, double v) =>
+    '${NumberFormat.decimalPatternDigits(locale: Localizations.localeOf(context).languageCode, decimalDigits: 2).format(v)} DA';
+
+/// Nom affiché d'une étape (nom choisi par l'atelier, sinon traduit).
+final etapesParCodeProvider = Provider<Map<String, Etape>>((ref) {
+  final etapes = ref.watch(etapesProvider).value ?? const <Etape>[];
+  return {for (final e in etapes) e.code: e};
+});
+
+String nomEtape(AppLocalizations l, Map<String, Etape> etapes, String code) {
+  final e = etapes[code];
+  if (e != null) return l.libelleEtape(e);
+  final c = EtapeCode.depuisCode(code);
+  return c == null ? code : l.etape(c);
+}
+
+class EtiquetteEtape extends ConsumerWidget {
+  const EtiquetteEtape(this.code, {super.key});
+  final String code;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      Etiquette(nomEtape(context.l10n, ref.watch(etapesParCodeProvider), code), fond: AppColors.infoFond, couleur: AppColors.bleuAcier);
+}
+
+class EtiquettePriorite extends StatelessWidget {
+  const EtiquettePriorite(this.code, {super.key});
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final (fond, couleur) = switch (code) {
+      'urgente' => (AppColors.erreurFond, AppColors.rouge),
+      'basse' => (AppColors.neutreFond, AppColors.neutreTexte),
+      _ => (AppColors.infoFond, AppColors.bleuNuit),
+    };
+    return Etiquette(l.priorite(code) ?? code, fond: fond, couleur: couleur);
+  }
+}
+
+/// Délai en rouge s'il est dépassé.
+class TexteDelai extends ConsumerWidget {
+  const TexteDelai(this.delai, {super.key, this.actif = true});
+  final DateTime delai;
+  final bool actif;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final retard = actif && delai.isBefore(ref.watch(horlogeProvider).maintenant());
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(retard ? Icons.warning_amber_rounded : Icons.event_outlined, size: 15, color: retard ? AppColors.rouge : AppColors.texteSecondaire),
+      const SizedBox(width: 4),
+      Text(dateCourte(context, delai),
+          style: TextStyle(fontSize: 12, color: retard ? AppColors.rouge : AppColors.texteSecondaire, fontWeight: retard ? FontWeight.w700 : null)),
+    ]);
+  }
+}
+
+final motifsActifsProvider = StreamProvider.family<List<Motif>, TypeMotif>(
+    (ref, t) => ref.watch(listesRepoProvider).surveillerMotifs(t, inclureInactifs: false));
+
+/// Choix d'un motif (liste de Paramètres → Motifs) + texte libre. Renvoie (motifId, texte) ou null.
+Future<({String? motifId, String? texte})?> choisirMotif(BuildContext context, {required TypeMotif type, required String titre}) {
+  return showDialog<({String? motifId, String? texte})>(context: context, builder: (_) => _DialogMotif(type: type, titre: titre));
+}
+
+class _DialogMotif extends ConsumerStatefulWidget {
+  const _DialogMotif({required this.type, required this.titre});
+  final TypeMotif type;
+  final String titre;
+
+  @override
+  ConsumerState<_DialogMotif> createState() => _DialogMotifState();
+}
+
+class _DialogMotifState extends ConsumerState<_DialogMotif> {
+  String? _motif;
+  final _texte = TextEditingController();
+
+  @override
+  void dispose() {
+    _texte.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final motifs = ref.watch(motifsActifsProvider(widget.type)).value ?? const [];
+    final ok = _motif != null || _texte.text.trim().isNotEmpty;
+    return AlertDialog(
+      title: Text(widget.titre),
+      content: SizedBox(
+        width: 460,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(l.motifObligatoireAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final m in motifs)
+              ChoiceChip(
+                key: Key('motif-choix-${m.id}'),
+                label: Text(l.libelleMotif(m)),
+                selected: _motif == m.id,
+                onSelected: (v) => setState(() => _motif = v ? m.id : null),
+              ),
+          ]),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('motif-texte'),
+            controller: _texte,
+            decoration: InputDecoration(labelText: l.precision, isDense: true),
+            onChanged: (_) => setState(() {}),
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('motif-valider'),
+          onPressed: ok ? () => Navigator.of(context).pop((motifId: _motif, texte: _texte.text)) : null,
+          child: Text(l.actionConfirmer),
+        ),
+      ],
+    );
+  }
+}
+
+/// Bouton « ↩ Retour arrière » (toutes les étapes, motif obligatoire).
+class BoutonRetour extends ConsumerWidget {
+  const BoutonRetour({super.key, required this.pieceId});
+  final String pieceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    return IconButton(
+      key: Key('retour-$pieceId'),
+      tooltip: l.retourArriere,
+      icon: const Icon(Icons.undo, color: AppColors.orange),
+      onPressed: () async {
+        final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.retourArriere);
+        if (m == null || !context.mounted) return;
+        await executer(
+          context,
+          () => ref.read(fluxRepoProvider).reculer(pieceId, motifId: m.motifId, motifTexte: m.texte, acteur: ref.read(acteurProvider)),
+          succes: l.retourFait,
+        );
+      },
+    );
+  }
+}
+
+/// Carte d'une pièce dans une liste d'étape : numéro, désignation, client, quantité, délai, priorité.
+class LignePiece extends StatelessWidget {
+  const LignePiece({super.key, required this.p, this.actions = const [], this.sousTitre, this.onTap});
+  final PieceSuivi p;
+  final List<Widget> actions;
+  final Widget? sousTitre;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return ListTile(
+      key: Key('piece-${p.piece.id}'),
+      onTap: onTap ?? () => ouvrirFichePiece(context, p),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      title: Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Text(p.numero, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit, fontFamily: AppFonts.latin)),
+        Text(p.piece.designation, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text('× ${p.piece.quantite}', style: const TextStyle(color: AppColors.texteSecondaire)),
+      ]),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text(p.societe, style: const TextStyle(fontSize: 12)),
+          TexteDelai(p.delai, actif: p.piece.statut == 'active'),
+          if (p.piece.priorite != 'normale') EtiquettePriorite(p.piece.priorite),
+          if (p.matiereClient) Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+          if (p.piece.tempsNonSaisi) Etiquette(l.tempsNonSaisi, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+          ?sousTitre,
+        ]),
+      ),
+      trailing: actions.isEmpty ? null : Row(mainAxisSize: MainAxisSize.min, children: actions),
+    );
+  }
+}
+
+/// Fiche pièce : informations + historique complet (qui, quoi, quand).
+Future<void> ouvrirFichePiece(BuildContext context, PieceSuivi p) =>
+    showDialog<void>(context: context, builder: (_) => FichePiece(p: p));
+
+final _historiqueProvider =
+    StreamProvider.family<List<EvenementPiece>, String>((ref, id) => ref.watch(suiviRepoProvider).surveillerHistorique(id));
+final _tempsProvider = FutureProvider.family<double, String>((ref, id) => ref.watch(fluxRepoProvider).tempsReelMinutes(id));
+
+class FichePiece extends ConsumerWidget {
+  const FichePiece({super.key, required this.p});
+  final PieceSuivi p;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final etapes = ref.watch(etapesParCodeProvider);
+    final evts = ref.watch(_historiqueProvider(p.piece.id)).value ?? const [];
+    final temps = ref.watch(_tempsProvider(p.piece.id)).value;
+    final format = DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_Hm();
+    return AlertDialog(
+      title: Row(children: [
+        Expanded(child: Text('${p.numero} · ${p.piece.designation}')),
+        EtiquetteEtape(p.piece.etapeActuelle),
+      ]),
+      content: SizedBox(
+        width: 680,
+        height: 520,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Wrap(spacing: 18, runSpacing: 8, children: [
+            _Info(l.societe, p.societe),
+            _Info(l.quantite, '${p.piece.quantite}'),
+            _Info(l.quantiteFaite, '${p.piece.quantiteFaite}'),
+            _Info(l.quantiteAcceptee, '${p.piece.quantiteAcceptee}'),
+            _Info(l.quantiteLivree, '${p.piece.quantiteLivree}'),
+            _Info(l.delai, dateCourte(context, p.delai)),
+            if (p.piece.reference != null) _Info(l.reference, p.piece.reference!),
+            if (p.piece.brut != null) _Info(l.brut, p.piece.brut!),
+            if (temps != null) _Info(l.tempsReel, l.minutes(temps.toStringAsFixed(0))),
+          ]),
+          const SizedBox(height: 14),
+          Text(l.historique, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+          const SizedBox(height: 6),
+          Expanded(
+            child: Card(
+              child: ListView.separated(
+                itemCount: evts.length,
+                separatorBuilder: (_, _) => const Divider(),
+                itemBuilder: (_, i) {
+                  final h = evts[i].historique;
+                  final retour = h.type == 'retour';
+                  return ListTile(
+                    dense: true,
+                    leading: Icon(retour ? Icons.undo : Icons.check_circle_outline, color: retour ? AppColors.orange : AppColors.vert, size: 20),
+                    title: Text(_libelleAction(l, etapes, h)),
+                    subtitle: Text('${format.format(h.horodatage.toLocal())} · ${evts[i].auteur ?? l.systeme}'
+                        '${h.motif != null && h.motif!.length < 40 && !h.motif!.contains('-') ? ' · ${h.motif}' : ''}'),
+                  );
+                },
+              ),
+            ),
+          ),
+        ]),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer))],
+    );
+  }
+
+  static String _libelleAction(AppLocalizations l, Map<String, Etape> etapes, Historique h) {
+    String e(String? c) => c == null ? '' : nomEtape(l, etapes, c);
+    return switch (h.action) {
+      'etape_suivante' => '${e(h.etapeAvant)} → ${e(h.etapeApres)}',
+      'retour_arriere' => '${l.retourArriere} : ${e(h.etapeAvant)} → ${e(h.etapeApres)}',
+      'preparation' => l.actionPreparation,
+      'affectation' => l.actionAffectation,
+      'affectation_retouche' => l.actionAffectationRetouche,
+      'fin' => l.actionFinPointage,
+      'controle_conforme' => l.actionControleConforme,
+      'controle_rejet' => l.actionControleRejet,
+      'livraison' => l.actionLivraison,
+      _ => h.action,
+    };
+  }
+}
+
+class _Info extends StatelessWidget {
+  const _Info(this.libelle, this.valeur);
+  final String libelle;
+  final String valeur;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text(libelle, style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire)),
+        Text(valeur, style: const TextStyle(fontWeight: FontWeight.w700)),
+      ]);
+}
+
+/// Liste vide d'une étape.
+class ListeVide extends StatelessWidget {
+  const ListeVide(this.texte, {super.key, this.icone = Icons.check_circle_outline});
+  final String texte;
+  final IconData icone;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icone, size: 44, color: AppColors.bordureChamp),
+          const SizedBox(height: 10),
+          Text(texte, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.texteSecondaire)),
+        ]),
+      );
+}

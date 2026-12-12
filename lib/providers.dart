@@ -9,14 +9,19 @@ import 'core/security/hachage.dart';
 import 'core/util/horloge.dart';
 import 'data/db/database.dart';
 import 'data/repositories/appareils_repository.dart';
+import 'data/repositories/atelier_repository.dart';
 import 'data/repositories/clients_repository.dart';
+import 'data/repositories/commandes_repository.dart';
+import 'data/repositories/flux_repository.dart';
 import 'data/repositories/historique_repository.dart';
 import 'data/repositories/listes_repository.dart';
+import 'data/repositories/livraisons_repository.dart';
 import 'data/repositories/machines_repository.dart';
 import 'data/repositories/parametres_repository.dart';
 import 'data/repositories/recherche_repository.dart';
 import 'data/repositories/roles_repository.dart';
 import 'data/repositories/sequences_repository.dart';
+import 'data/repositories/suivi_repository.dart';
 import 'data/repositories/tableau_de_bord_repository.dart';
 import 'data/repositories/utilisateurs_repository.dart';
 import 'device/config_appareil.dart';
@@ -64,6 +69,20 @@ final clientsRepoProvider = Provider(
     (ref) => ClientsRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
 final listesRepoProvider = Provider(
     (ref) => ListesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+final fluxRepoProvider = Provider(
+    (ref) => FluxRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+final commandesRepoProvider = Provider(
+    (ref) => CommandesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+final atelierRepoProvider = Provider((ref) => AtelierRepository(
+    ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), ref.watch(fluxRepoProvider),
+    horloge: ref.watch(horlogeProvider)));
+final livraisonsRepoProvider = Provider((ref) => LivraisonsRepository(
+    ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), ref.watch(fluxRepoProvider),
+    horloge: ref.watch(horlogeProvider)));
+final suiviRepoProvider = Provider((ref) => SuiviRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
+
+/// Cet appareil est-il le Serveur (numéros définitifs, BL) ?
+final estServeurProvider = Provider<bool>((ref) => ref.watch(configAppareilProvider).mode == ModeAppareil.serveur);
 final rechercheRepoProvider = Provider((ref) => RechercheRepository(ref.watch(databaseProvider)));
 final tableauDeBordRepoProvider =
     Provider((ref) => TableauDeBordRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));

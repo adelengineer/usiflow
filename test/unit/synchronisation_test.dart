@@ -8,6 +8,10 @@ import 'package:usiflow/data/repositories/appareils_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/parametres_repository.dart';
 import 'package:usiflow/network/appairage.dart';
+import 'package:usiflow/data/repositories/atelier_repository.dart';
+import 'package:usiflow/data/repositories/clients_repository.dart';
+import 'package:usiflow/data/repositories/commandes_repository.dart';
+import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/machines_repository.dart';
 import 'package:usiflow/network/client_serveur.dart';
 import 'package:usiflow/network/envoi.dart';
@@ -270,6 +274,64 @@ void main() {
         typeAppareil: 'poste_client',
       );
       expect(r2.rejetees.single.raison, RaisonRejet.colonneInconnue);
+    });
+
+    test('atelier : commande créée sur un poste hors ligne puis numérotée par le Serveur ; pointage du téléphone', () async {
+      // Poste client : commande provisoire.
+      final poste = await baseDeTest(serveur: false);
+      final clientP = ClientServeur(hote: '127.0.0.1', port: port);
+      final jetonP = await appairer(clientP, 'poste-9', 'poste_client', poste);
+      final syncP = ServiceSynchronisation(db: poste, client: clientP, appareilId: 'poste-9', jeton: jetonP, versionApp: '0.1.0');
+      await syncP.synchroniser();
+      final histP = HistoriqueRepository(poste);
+      final clientId = await ClientsRepository(poste, histP).creer(const SaisieClient(societe: 'Cosider'), acteur: const Acteur(appareilId: 'poste-9'));
+      final cmdId = await CommandesRepository(poste, histP).creer(
+        SaisieCommande(clientId: clientId, delai: DateTime.utc(2027, 1, 10), matiereClient: true, lignes: const [SaisieLigne(designation: 'Bride', quantite: 4)]),
+        acteur: const Acteur(appareilId: 'poste-9'),
+        surServeur: false,
+      );
+      expect((await (poste.select(poste.commandes)..where((c) => c.id.equals(cmdId))).getSingle()).numero, isNull);
+      await syncP.synchroniser();
+      expect((await (serveur.db.select(serveur.db.commandes)..where((c) => c.id.equals(cmdId))).getSingle()).numero, 'CMD-2026-00001');
+      await syncP.synchroniser(); // le numéro définitif revient au poste
+      final pieceLocale = (await poste.select(poste.pieces).get()).single;
+      expect(pieceLocale.numero, 'CMD-2026-00001-01');
+
+      // Le Serveur fait avancer la pièce jusqu'en Fabrication et l'affecte à Karim.
+      final s = serveur;
+      final flux = FluxRepository(s.db, s.historique, horloge: s.horloge);
+      final atelier = AtelierRepository(s.db, s.historique, flux, horloge: s.horloge);
+      final karim = (await (s.db.select(s.db.utilisateurs)..where((u) => u.nom.equals('Karim'))).getSingle()).id;
+      final tour = await MachinesRepository(s.db, s.historique).creer(SaisieMachine(nom: 'T1', type: 'Tour', ouvrierIds: {karim}), acteur: Acteur.systeme);
+      await flux.avancer(pieceLocale.id, acteur: Acteur.systeme);
+      await flux.avancer(pieceLocale.id, acteur: Acteur.systeme);
+      final af = await atelier.affecter(pieceId: pieceLocale.id, machineId: tour, ouvrierId: karim, acteur: Acteur.systeme);
+
+      // Téléphone : reçoit le travail (sans le prix), pointe Début puis Fin hors ligne, puis synchronise.
+      final tel = await baseDeTest(serveur: false);
+      final clientT = ClientServeur(hote: '127.0.0.1', port: port);
+      final jetonT = await appairer(clientT, 'tel-9', 'telephone', tel);
+      final syncT = ServiceSynchronisation(db: tel, client: clientT, appareilId: 'tel-9', jeton: jetonT, versionApp: '0.1.0');
+      await syncT.synchroniser();
+      final histT = HistoriqueRepository(tel);
+      final fluxT = FluxRepository(tel, histT);
+      final atelierT = AtelierRepository(tel, histT, fluxT);
+      final travaux = await atelierT.surveillerTravauxOuvrier(karim).first;
+      expect(travaux.single.affectation.id, af);
+      expect(await tel.select(tel.clients).get(), isEmpty, reason: 'pas de clients sur le téléphone');
+      final acteurT = Acteur(utilisateurId: karim, appareilId: 'tel-9');
+      await atelierT.debut(af, acteur: acteurT);
+      await atelierT.fin(af, quantite: 4, acteur: acteurT);
+      await syncT.synchroniser();
+      final pieceSrv = await flux.piece(pieceLocale.id);
+      expect(pieceSrv.etapeActuelle, 'controle');
+      expect(pieceSrv.quantiteFaite, 4);
+      expect((await s.db.select(s.db.pointages).get()).length, 2);
+      expect(syncT.etat.rejets, 0);
+      await syncP.arreter();
+      await syncT.arreter();
+      await poste.close();
+      await tel.close();
     });
 
     test('code invalide, puis code à usage unique', () async {
