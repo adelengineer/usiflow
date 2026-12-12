@@ -149,8 +149,9 @@ void main() {
     expect(find.text('Temps réel : 42 min'), findsOneWidget);
     await tester.tap(find.byKey(Key('prix-${a.piece}')));
     await stabiliser(tester);
-    await tester.enterText(find.byKey(const Key('texte-saisie')), '1200');
-    await tester.tap(find.byKey(const Key('texte-valider')));
+    expect(find.text('Aucune méthode de calcul : le prix est saisi à la main (Paramètres → Tarification).'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('prix-saisie')), '1200');
+    await tester.tap(find.byKey(const Key('prix-valider')));
     await stabiliser(tester);
     expect(await tester.runAsync(a.etape), 'livraison');
 

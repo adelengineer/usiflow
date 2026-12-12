@@ -1816,4 +1816,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ficheImprimee => 'بطاقة مطبوعة، تنتظر الإدخال';
+
+  @override
+  String get aideMethodeTarif =>
+      'السعر النهائي تقرره دائمًا شخص. إذا فعّلت الحساب، يقترح UsiFlow سعرًا انطلاقًا من أسعارك ومشترياتك أنت. كل تعديل يُنشئ نسخة جديدة: الأسعار السابقة تحتفظ بنسختها.';
+
+  @override
+  String get proposerPrix => 'اقتراح سعر محسوب';
+
+  @override
+  String get proposerPrixAide => 'معطّل = السعر يُدخل يدويًا بالكامل';
+
+  @override
+  String get elementTemps => 'وقت الآلة';
+
+  @override
+  String get elementTempsAide =>
+      'الوقت الفعلي المسجَّل × السعر بالساعة لكل آلة (Paramètres → Machines)';
+
+  @override
+  String get elementMatiere => 'المادة';
+
+  @override
+  String get elementMatiereAide => 'الأسعار المدفوعة المُدخلة في Achats';
+
+  @override
+  String get elementExterieur => 'مصاريف خارجية (مناولة)';
+
+  @override
+  String get margeParDefaut => 'الهامش الافتراضي';
+
+  @override
+  String get margeParDefautAide =>
+      'فارغ = 0 %. الهامش الخاص بالزبون (Paramètres → Clients) يحل محله.';
+
+  @override
+  String get formuleTarif =>
+      'السعر المقترح للقطعة = (Σ الدقائق ÷ 60 × السعر دج/سا + المادة دج + المصاريف الخارجية دج) × (1 + الهامش %) ÷ الكمية';
+
+  @override
+  String get aucuneMethodeTarif =>
+      'لا توجد طريقة حساب: السعر يُدخل يدويًا (Paramètres → Tarification).';
+
+  @override
+  String margeLibelle(String pct) {
+    return 'الهامش $pct %';
+  }
+
+  @override
+  String totalPieces(int n) {
+    return 'المجموع ($n قطعة)';
+  }
+
+  @override
+  String get prixPropose => 'السعر المقترح للقطعة';
+
+  @override
+  String get manqueTaux => 'آلة مستعملة ليس لها سعر بالساعة: وقتها غير محسوب.';
+
+  @override
+  String get manqueTemps => 'الوقت غير مُدخل لهذه القطعة: تكلفة الوقت ناقصة.';
+
+  @override
+  String get manquePrixMatiere => 'عملية شراء بدون سعر: تكلفة المادة ناقصة.';
 }

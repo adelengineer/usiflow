@@ -31,7 +31,7 @@ class ParametresPage extends ConsumerWidget {
       (l.ongletMotifs, const MotifsTab()),
       (l.ongletMatieres, const MatieresTab()),
       (l.ongletAppareils, const AppareilsTab()),
-      (l.ongletTarification, const _OngletAVenir()),
+      (l.ongletTarification, const TarificationTab()),
       (l.ongletNumerotation, const NumerotationTab()),
       (l.ongletEntreprise, const EntrepriseTab()),
     ];
@@ -52,14 +52,4 @@ class ParametresPage extends ConsumerWidget {
       ]),
     );
   }
-}
-
-class _OngletAVenir extends StatelessWidget {
-  const _OngletAVenir();
-
-  @override
-  Widget build(BuildContext context) => Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: Bandeau(context.l10n.moduleAVenir)),
-      );
 }

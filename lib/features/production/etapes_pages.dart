@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/listes_repository.dart';
 import '../../data/repositories/suivi_repository.dart';
+import '../../data/repositories/tarification_repository.dart';
 import '../../domain/etapes.dart';
 import '../../domain/permissions.dart';
 import '../../l10n/l10n.dart';
@@ -599,20 +600,126 @@ class TarificationPage extends ConsumerWidget {
         if (ok)
           FilledButton.tonalIcon(
             key: Key('prix-${p.piece.id}'),
-            onPressed: () async {
-              final v = await demanderTexte(context, titre: '${l.prixUnitaire} · ${p.numero}', libelle: l.prixUnitaireDa, aide: l.prixUnitaireAide);
-              final prix = double.tryParse((v ?? '').replaceAll(',', '.').replaceAll(' ', ''));
-              if (v == null || !context.mounted) return;
-              if (prix == null) {
-                afficherMessage(context, l.erreurNombre, erreur: true);
-                return;
-              }
-              await executer(context, () => ref.read(fluxRepoProvider).fixerPrix(p.piece.id, prixUnitaire: prix, acteur: ref.read(acteurProvider)),
-                  succes: l.pieceAvancee(p.numero));
-            },
+            onPressed: () => showDialog<void>(context: context, builder: (_) => PrixDialog(p: p)),
             icon: const Icon(Icons.sell_outlined),
             label: Text(l.fixerPrix),
           ),
+      ],
+    );
+  }
+}
+
+final _propositionProvider =
+    FutureProvider.family<PropositionPrix?, String>((ref, id) => ref.watch(tarificationRepoProvider).proposer(id));
+
+/// Prix par pièce : proposé par la méthode de l'atelier (détail affiché), décidé par une personne.
+class PrixDialog extends ConsumerStatefulWidget {
+  const PrixDialog({super.key, required this.p});
+  final PieceSuivi p;
+
+  @override
+  ConsumerState<PrixDialog> createState() => _PrixDialogState();
+}
+
+class _PrixDialogState extends ConsumerState<PrixDialog> {
+  final _prix = TextEditingController();
+  bool _prerempli = false;
+
+  @override
+  void dispose() {
+    _prix.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final prop = ref.watch(_propositionProvider(widget.p.piece.id));
+    final temps = ref.watch(tempsPieceProvider(widget.p.piece.id)).value;
+    final pr = prop.value;
+    if (!_prerempli && prop.hasValue) {
+      _prerempli = true;
+      if (pr != null && pr.cout > 0) _prix.text = pr.unitaire.toStringAsFixed(2);
+    }
+    Widget ligne(String a, String b, {bool gras = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(children: [
+            Expanded(child: Text(a, style: TextStyle(fontWeight: gras ? FontWeight.w700 : null))),
+            Text(b, style: TextStyle(fontWeight: gras ? FontWeight.w700 : FontWeight.w600)),
+          ]),
+        );
+    return AlertDialog(
+      title: Text('${l.prixUnitaire} · ${widget.p.numero} ${widget.p.piece.designation}'),
+      content: SizedBox(
+        width: 500,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (temps != null) ligne(l.tempsReel, l.minutes(temps.toStringAsFixed(0))),
+          if (prop.isLoading) const LinearProgressIndicator(),
+          if (pr == null && prop.hasValue) Text(l.aucuneMethodeTarif, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+          if (pr != null) ...[
+            const Divider(),
+            ligne(l.elementTemps, montantDa(context, pr.coutTemps)),
+            for (final t in pr.temps)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 12),
+                child: Text(
+                    '${t.machine} : ${l.minutes(t.minutes.toStringAsFixed(0))} × ${t.tauxHoraire == null ? l.tauxNonSaisi : l.tauxParHeure(t.tauxHoraire!.toStringAsFixed(0))}',
+                    style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+              ),
+            ligne(l.elementMatiere, montantDa(context, pr.coutMatiere)),
+            ligne(l.elementExterieur, montantDa(context, pr.fraisExterieurs)),
+            ligne(l.margeLibelle(pr.margePct.toStringAsFixed(1)), montantDa(context, pr.total - pr.cout)),
+            ligne(l.totalPieces(pr.quantite), montantDa(context, pr.total), gras: true),
+            ligne(l.prixPropose, montantDa(context, pr.unitaire), gras: true),
+            for (final m in pr.manques)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Bandeau.alerte(switch (m) {
+                  ManqueTarif.tauxMachine => l.manqueTaux,
+                  ManqueTarif.tempsNonSaisi => l.manqueTemps,
+                  ManqueTarif.prixMatiere => l.manquePrixMatiere,
+                }),
+              ),
+          ],
+          const SizedBox(height: 14),
+          TextField(
+            key: const Key('prix-saisie'),
+            controller: _prix,
+            autofocus: true,
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+            decoration: InputDecoration(labelText: l.prixUnitaireDa, helperText: l.prixUnitaireAide, suffixText: 'DA'),
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('prix-valider'),
+          onPressed: () async {
+            final prix = double.tryParse(_prix.text.trim().replaceAll(',', '.'));
+            if (prix == null) {
+              afficherMessage(context, l.erreurNombre, erreur: true);
+              return;
+            }
+            final m = pr == null ? null : await ref.read(tarificationRepoProvider).methodeActive();
+            if (!context.mounted) return;
+            final ok = await executer(
+              context,
+              () => ref.read(fluxRepoProvider).fixerPrix(
+                    widget.p.piece.id,
+                    prixUnitaire: prix,
+                    prixPropose: pr?.unitaire,
+                    methodeId: m?.id,
+                    methodeVersion: m?.version,
+                    detail: pr?.toJson(),
+                    acteur: ref.read(acteurProvider),
+                  ),
+              succes: l.pieceAvancee(widget.p.numero),
+            );
+            if (ok && context.mounted) Navigator.of(context).pop();
+          },
+          child: Text(l.actionConfirmer),
+        ),
       ],
     );
   }

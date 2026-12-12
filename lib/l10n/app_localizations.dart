@@ -3354,6 +3354,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Fiche imprimée, à saisir'**
   String get ficheImprimee;
+
+  /// No description provided for @aideMethodeTarif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix final est toujours décidé par une personne. Si vous activez le calcul, UsiFlow propose un prix à partir de VOS taux et de VOS achats. Chaque modification crée une nouvelle version : les prix déjà faits gardent la leur.'**
+  String get aideMethodeTarif;
+
+  /// No description provided for @proposerPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer un prix calculé'**
+  String get proposerPrix;
+
+  /// No description provided for @proposerPrixAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivé = prix entièrement saisi à la main'**
+  String get proposerPrixAide;
+
+  /// No description provided for @elementTemps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps machine'**
+  String get elementTemps;
+
+  /// No description provided for @elementTempsAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps réel pointé × taux horaire de chaque machine (Paramètres → Machines)'**
+  String get elementTempsAide;
+
+  /// No description provided for @elementMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière'**
+  String get elementMatiere;
+
+  /// No description provided for @elementMatiereAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix payés saisis dans Achats'**
+  String get elementMatiereAide;
+
+  /// No description provided for @elementExterieur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais extérieurs (sous-traitance)'**
+  String get elementExterieur;
+
+  /// No description provided for @margeParDefaut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marge par défaut'**
+  String get margeParDefaut;
+
+  /// No description provided for @margeParDefautAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide = 0 %. La marge propre d’un client (Paramètres → Clients) la remplace.'**
+  String get margeParDefautAide;
+
+  /// No description provided for @formuleTarif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix proposé par pièce = (Σ minutes ÷ 60 × taux DA/h + matière DA + frais extérieurs DA) × (1 + marge %) ÷ quantité'**
+  String get formuleTarif;
+
+  /// No description provided for @aucuneMethodeTarif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune méthode de calcul : le prix est saisi à la main (Paramètres → Tarification).'**
+  String get aucuneMethodeTarif;
+
+  /// No description provided for @margeLibelle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marge {pct} %'**
+  String margeLibelle(String pct);
+
+  /// No description provided for @totalPieces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total ({n} pièces)'**
+  String totalPieces(int n);
+
+  /// No description provided for @prixPropose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix proposé par pièce'**
+  String get prixPropose;
+
+  /// No description provided for @manqueTaux.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une machine utilisée n’a pas de taux horaire : son temps n’est pas compté.'**
+  String get manqueTaux;
+
+  /// No description provided for @manqueTemps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps non saisi pour cette pièce : le coût temps est incomplet.'**
+  String get manqueTemps;
+
+  /// No description provided for @manquePrixMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un achat n’a pas de prix : le coût matière est incomplet.'**
+  String get manquePrixMatiere;
 }
 
 class _AppLocalizationsDelegate

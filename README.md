@@ -31,15 +31,14 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 | Téléphone ouvrier | Pièce suivante en grande carte, boutons **DÉBUT / PAUSE (motif) / REPRISE / FIN (quantité)** utilisables avec des gants, liste « Ensuite » |
 | Fiche papier | Saisie sur PC de Début/Fin/Quantité écrits par l'ouvrier (temps compté pour lui) ; « Passer sans temps » avec avertissement + « J'ai compris » |
 | Contrôle | 100 % ou échantillon, quantité rejetée → motif obligatoire → retour en Fabrication pour retouche, visible dans Notifications |
-| Tarification | Prix par pièce décidé par l'atelier, temps réel pointé affiché (la méthode de calcul configurable viendra dans Paramètres → Tarification) |
+| Tarification | Prix par pièce toujours décidé par une personne. Méthode de calcul **facultative et versionnée** (Paramètres → Tarification) : prix proposé = (Σ minutes ÷ 60 × taux DA/h de chaque machine + matière DA + frais extérieurs DA) × (1 + marge %) ÷ quantité, marge du client prioritaire, éléments manquants signalés. Le prix proposé, la version et le détail sont gardés avec le prix final |
 | Livraison & paiement | BL par client, **livraison partielle**, numéro **BL-AAAA-NNNNN** donné par le Serveur seulement ; liste des BL ; « Payée » → Archive |
 | Suivi | **Kanban ou Tableau**, choix retenu par utilisateur ; fiche pièce avec historique complet et temps réel |
 | Paramètres | + Matières (nuance, forme, dernier prix DA/kg ou DA/m), Numérotation (préfixes, reprise d'un carnet existant, jamais vers le bas), Entreprise (coordonnées, NIF/NIS/RC/AI/RIB) |
 | Impression | **Fiche suiveuse** A5 avec QR (par travail, par machine ou toutes), ouverte automatiquement si l'ouvrier est en « fiche papier par défaut », suivie jusqu'à sa saisie (« fiches non rendues ») ; **bon de livraison** A4 (coordonnées de l'atelier, client, prix si autorisé). PDF en FR/AR/EN, aperçu avant impression |
-| Tests | 116 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
+| Tests | 118 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
 
-Pas encore fait : facture, lecture du QR par le téléphone, méthode de tarification configurable,
-sauvegarde automatique, licence, test de charge.
+Pas encore fait : facture, lecture du QR par le téléphone, sauvegarde automatique, licence, test de charge.
 
 ## Installer (recommandé)
 

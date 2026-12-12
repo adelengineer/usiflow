@@ -1825,4 +1825,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ficheImprimee => 'Card printed, to enter';
+
+  @override
+  String get aideMethodeTarif =>
+      'The final price is always decided by a person. If you enable the calculation, UsiFlow suggests a price from YOUR rates and YOUR purchases. Each change creates a new version: existing prices keep theirs.';
+
+  @override
+  String get proposerPrix => 'Suggest a calculated price';
+
+  @override
+  String get proposerPrixAide => 'Off = price entirely entered by hand';
+
+  @override
+  String get elementTemps => 'Machine time';
+
+  @override
+  String get elementTempsAide =>
+      'Actual clocked time × each machine’s hourly rate (Settings → Machines)';
+
+  @override
+  String get elementMatiere => 'Material';
+
+  @override
+  String get elementMatiereAide => 'Prices paid entered in Purchasing';
+
+  @override
+  String get elementExterieur => 'External costs (subcontracting)';
+
+  @override
+  String get margeParDefaut => 'Default margin';
+
+  @override
+  String get margeParDefautAide =>
+      'Empty = 0 %. A client’s own margin (Settings → Clients) replaces it.';
+
+  @override
+  String get formuleTarif =>
+      'Suggested price per part = (Σ minutes ÷ 60 × rate DA/h + material DA + external DA) × (1 + margin %) ÷ quantity';
+
+  @override
+  String get aucuneMethodeTarif =>
+      'No calculation method: the price is entered by hand (Settings → Pricing).';
+
+  @override
+  String margeLibelle(String pct) {
+    return 'Margin $pct %';
+  }
+
+  @override
+  String totalPieces(int n) {
+    return 'Total ($n parts)';
+  }
+
+  @override
+  String get prixPropose => 'Suggested price per part';
+
+  @override
+  String get manqueTaux =>
+      'A machine used has no hourly rate: its time is not counted.';
+
+  @override
+  String get manqueTemps =>
+      'Time not entered for this part: time cost is incomplete.';
+
+  @override
+  String get manquePrixMatiere =>
+      'A purchase has no price: material cost is incomplete.';
 }

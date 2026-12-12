@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/util/numerotation.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/matieres_repository.dart';
+import '../../data/repositories/tarification_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
@@ -405,6 +406,128 @@ class _MatiereDialogState extends ConsumerState<MatiereDialog> {
           child: Text(l.actionEnregistrer),
         ),
       ],
+    );
+  }
+}
+
+// ======================================================================= Tarification
+/// Méthode de calcul du prix proposé. Chaque enregistrement = nouvelle version.
+class TarificationTab extends ConsumerStatefulWidget {
+  const TarificationTab({super.key});
+
+  @override
+  ConsumerState<TarificationTab> createState() => _TarificationTabState();
+}
+
+class _TarificationTabState extends ConsumerState<TarificationTab> {
+  bool _charge = false;
+  bool _active = false;
+  bool _temps = true;
+  bool _matiere = true;
+  bool _ext = true;
+  final _marge = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(tarificationRepoProvider).methodeActive().then((m) {
+      if (!mounted) return;
+      setState(() {
+        _charge = true;
+        if (m != null) {
+          _active = true;
+          _temps = m.methode.temps;
+          _matiere = m.methode.matiere;
+          _ext = m.methode.fraisExterieurs;
+          _marge.text = m.methode.margePct == null ? '' : m.methode.margePct!.toString();
+        }
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _marge.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final modifiable = ref.watch(peutModifierParametresProvider);
+    if (!_charge) return const Center(child: CircularProgressIndicator());
+    return SingleChildScrollView(
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(l.aideMethodeTarif, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 12),
+            SwitchListTile(
+              key: const Key('tarif-active'),
+              value: _active,
+              onChanged: modifiable ? (v) => setState(() => _active = v) : null,
+              title: Text(l.proposerPrix),
+              subtitle: Text(l.proposerPrixAide),
+            ),
+            if (_active) ...[
+              CheckboxListTile(
+                value: _temps,
+                onChanged: modifiable ? (v) => setState(() => _temps = v ?? true) : null,
+                title: Text(l.elementTemps),
+                subtitle: Text(l.elementTempsAide),
+              ),
+              CheckboxListTile(
+                value: _matiere,
+                onChanged: modifiable ? (v) => setState(() => _matiere = v ?? true) : null,
+                title: Text(l.elementMatiere),
+                subtitle: Text(l.elementMatiereAide),
+              ),
+              CheckboxListTile(
+                value: _ext,
+                onChanged: modifiable ? (v) => setState(() => _ext = v ?? true) : null,
+                title: Text(l.elementExterieur),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: TextField(
+                  key: const Key('tarif-marge'),
+                  controller: _marge,
+                  enabled: modifiable,
+                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                  decoration: InputDecoration(labelText: l.margeParDefaut, suffixText: '%', helperText: l.margeParDefautAide),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Bandeau(l.formuleTarif),
+            ],
+            const SizedBox(height: 16),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilledButton.icon(
+                key: const Key('tarif-enregistrer'),
+                onPressed: !modifiable
+                    ? null
+                    : () async {
+                        final marge = double.tryParse(_marge.text.trim().replaceAll(',', '.'));
+                        final repo = ref.read(tarificationRepoProvider);
+                        final acteur = ref.read(acteurProvider);
+                        if (_active) {
+                          await repo.enregistrerMethode(
+                              MethodeTarif(temps: _temps, matiere: _matiere, fraisExterieurs: _ext, margePct: marge), acteur: acteur);
+                        } else {
+                          await repo.desactiver(acteur: acteur);
+                        }
+                        if (context.mounted) afficherMessage(context, l.enregistre);
+                      },
+                icon: const Icon(Icons.save_outlined),
+                label: Text(l.actionEnregistrer),
+              ),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }

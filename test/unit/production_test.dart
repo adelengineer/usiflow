@@ -1,4 +1,6 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
@@ -10,6 +12,7 @@ import 'package:usiflow/data/repositories/machines_repository.dart';
 import 'package:usiflow/data/repositories/matieres_repository.dart';
 import 'package:usiflow/data/repositories/sequences_repository.dart';
 import 'package:usiflow/data/repositories/suivi_repository.dart';
+import 'package:usiflow/data/repositories/tarification_repository.dart';
 
 import '../helpers.dart';
 
@@ -298,5 +301,51 @@ void main() {
     await m.definirActive(id, false, acteur: resp);
     expect(await m.surveiller().first, isEmpty);
     expect((await m.surveiller(inclureInactives: true).first).single.prixUnitaire, 420);
+  });
+
+  test('tarification : calcul pur documenté (DA, minutes, DA/h, %)', () {
+    final p = PropositionPrix.calculer(
+      methode: const MethodeTarif(margePct: 20),
+      temps: const [TempsMachine('Tour CN 1', 90, 1500), TempsMachine('Fraiseuse', 30, null)],
+      prixAchats: const [3000, null],
+      coutsExterieurs: const [500],
+      quantite: 10,
+    );
+    // 90 / 60 × 1500 = 2250 ; matière 3000 ; ext 500 → 5750 × 1,20 = 6900 → 690 / pièce.
+    expect(p.coutTemps, 2250);
+    expect(p.cout, 5750);
+    expect(p.total, closeTo(6900, 1e-9));
+    expect(p.unitaire, closeTo(690, 1e-9));
+    expect(p.manques, {ManqueTarif.tauxMachine, ManqueTarif.prixMatiere});
+    final client = PropositionPrix.calculer(
+        methode: const MethodeTarif(margePct: 20, matiere: false), temps: const [], prixAchats: const [100], coutsExterieurs: const [], quantite: 1, margeClientPct: 5);
+    expect(client.margePct, 5, reason: 'la marge du client remplace celle de la méthode');
+    expect(client.coutMatiere, 0);
+  });
+
+  test('tarification : proposition depuis les pointages, versionnée, gardée avec le prix', () async {
+    final tarif = TarificationRepository(c.db, c.historique, horloge: c.horloge);
+    final p = await nouvelleCommande(quantite: 2);
+    expect(await tarif.proposer(p), isNull, reason: 'sans méthode : prix manuel');
+    expect(await tarif.enregistrerMethode(const MethodeTarif(margePct: 10), acteur: resp), 1);
+    expect(await tarif.enregistrerMethode(const MethodeTarif(margePct: 25), acteur: resp), 2);
+    await (c.db.update(c.db.machines)..where((m) => m.id.equals(tour))).write(const MachinesCompanion(tauxHoraire: Value(1200)));
+    await flux.avancer(p, acteur: resp);
+    await flux.avancer(p, acteur: resp);
+    await flux.confirmerAchat(p, quantite: 2, prix: 800, acteur: resp);
+    final a = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
+    await atelier.debut(a, acteur: ouvrier);
+    c.horloge.avancer(const Duration(minutes: 60));
+    await atelier.fin(a, quantite: 2, acteur: ouvrier);
+    await flux.enregistrerControle(p, quantiteControlee: 2, acteur: resp);
+    final prop = (await tarif.proposer(p))!;
+    // (60/60 × 1200 + 800) × 1,25 / 2 = 1250
+    expect(prop.unitaire, closeTo(1250, 1e-9));
+    final m = (await tarif.methodeActive())!;
+    await flux.fixerPrix(p, prixUnitaire: 1300, prixPropose: prop.unitaire, methodeId: m.id, methodeVersion: m.version, detail: prop.toJson(), acteur: resp);
+    final t = await c.db.select(c.db.tarifications).getSingle();
+    expect(t.methodeVersion, 2);
+    expect(t.prixPropose, closeTo(1250, 1e-9));
+    expect(t.prixFinal, 1300);
   });
 }

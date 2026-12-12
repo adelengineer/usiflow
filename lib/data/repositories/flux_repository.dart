@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
@@ -336,13 +338,23 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
   // ------------------------------------------------------------ Tarification
   /// Prix unitaire décidé par une personne (DA / pièce). La méthode de calcul
   /// configurable ne fait que proposer (module Tarification).
-  Future<void> fixerPrix(String pieceId, {required double prixUnitaire, double? prixPropose, required Acteur acteur}) =>
+  Future<void> fixerPrix(
+    String pieceId, {
+    required double prixUnitaire,
+    double? prixPropose,
+    String? methodeId,
+    int? methodeVersion,
+    Map<String, Object?>? detail,
+    required Acteur acteur,
+  }) =>
       db.transaction(() async {
         if (prixUnitaire < 0) throw const FluxException(ErreurFlux.quantiteInvalide);
         final now = horloge.maintenant();
         await db.into(db.tarifications).insert(TarificationsCompanion.insert(
               pieceId: pieceId,
-              detail: '{"mode":"manuel","unite":"DA/piece"}',
+              detail: jsonEncode({'mode': methodeId == null ? 'manuel' : 'methode', 'unite_prix': 'DA/piece', ...?detail}),
+              methodeId: Value(methodeId),
+              methodeVersion: Value(methodeVersion),
               prixPropose: Value(prixPropose),
               prixFinal: prixUnitaire,
               parId: acteur.utilisateurId ?? '',

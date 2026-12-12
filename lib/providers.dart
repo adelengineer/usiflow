@@ -24,6 +24,7 @@ import 'data/repositories/roles_repository.dart';
 import 'data/repositories/sequences_repository.dart';
 import 'data/repositories/suivi_repository.dart';
 import 'data/repositories/tableau_de_bord_repository.dart';
+import 'data/repositories/tarification_repository.dart';
 import 'data/repositories/utilisateurs_repository.dart';
 import 'device/config_appareil.dart';
 import 'domain/services/auth_service.dart';
@@ -82,6 +83,8 @@ final livraisonsRepoProvider = Provider((ref) => LivraisonsRepository(
     horloge: ref.watch(horlogeProvider)));
 final matieresRepoProvider = Provider(
     (ref) => MatieresRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+final tarificationRepoProvider = Provider(
+    (ref) => TarificationRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
 final suiviRepoProvider = Provider((ref) => SuiviRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
 
 /// Cet appareil est-il le Serveur (numéros définitifs, BL) ?

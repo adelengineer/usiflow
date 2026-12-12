@@ -178,6 +178,8 @@ premier écran après connexion est le premier écran autorisé (« que dois-je 
   en minutes (`FluxRepository.calculerMinutes`, testé).
 - `CommandesRepository` + `NumerotationServeur` : numéros définitifs uniquement sur le Serveur ;
   après chaque envoi d'un appareil contenant des commandes, le Serveur complète les numéros.
+- `TarificationRepository` : méthode versionnée (`methode_tarification`), proposition calculée par
+  `PropositionPrix.calculer` (fonction pure, testée) ; la formule et les unités sont dans son commentaire.
 - `LivraisonsRepository` : BL Serveur seulement (numérotation unique), livraison partielle.
 - Téléphones : reçoivent commandes, pièces, opérations, affectations et pointages (prix masqués) ;
   ils ne peuvent envoyer que le statut des affectations/opérations et l'avancement de la pièce.
@@ -187,7 +189,7 @@ premier écran après connexion est le premier écran autorisé (« que dois-je 
 | Sujet | Où il s'insère |
 |---|---|
 | Conflits de synchro affichés à l'utilisateur | `network/envoi.dart` |
-| Méthode de tarification configurable ; assistant de démarrage complet | `features/settings` |
+| Assistant de démarrage complet | `features/settings` |
 | Facture, étiquette QR, lecture du QR sur téléphone | `features/impression` (déjà : fiche suiveuse + BL, `pdf` + `printing`) |
 | Sauvegarde quotidienne (+ copie des séquences hors base), restauration | nouveau module `core/sauvegarde` |
 | Licence (fichier signé Ed25519 vérifié hors ligne) | Serveur uniquement |

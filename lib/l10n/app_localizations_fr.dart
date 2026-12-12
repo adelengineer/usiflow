@@ -1836,4 +1836,70 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ficheImprimee => 'Fiche imprimée, à saisir';
+
+  @override
+  String get aideMethodeTarif =>
+      'Le prix final est toujours décidé par une personne. Si vous activez le calcul, UsiFlow propose un prix à partir de VOS taux et de VOS achats. Chaque modification crée une nouvelle version : les prix déjà faits gardent la leur.';
+
+  @override
+  String get proposerPrix => 'Proposer un prix calculé';
+
+  @override
+  String get proposerPrixAide => 'Désactivé = prix entièrement saisi à la main';
+
+  @override
+  String get elementTemps => 'Temps machine';
+
+  @override
+  String get elementTempsAide =>
+      'Temps réel pointé × taux horaire de chaque machine (Paramètres → Machines)';
+
+  @override
+  String get elementMatiere => 'Matière';
+
+  @override
+  String get elementMatiereAide => 'Prix payés saisis dans Achats';
+
+  @override
+  String get elementExterieur => 'Frais extérieurs (sous-traitance)';
+
+  @override
+  String get margeParDefaut => 'Marge par défaut';
+
+  @override
+  String get margeParDefautAide =>
+      'Vide = 0 %. La marge propre d’un client (Paramètres → Clients) la remplace.';
+
+  @override
+  String get formuleTarif =>
+      'Prix proposé par pièce = (Σ minutes ÷ 60 × taux DA/h + matière DA + frais extérieurs DA) × (1 + marge %) ÷ quantité';
+
+  @override
+  String get aucuneMethodeTarif =>
+      'Aucune méthode de calcul : le prix est saisi à la main (Paramètres → Tarification).';
+
+  @override
+  String margeLibelle(String pct) {
+    return 'Marge $pct %';
+  }
+
+  @override
+  String totalPieces(int n) {
+    return 'Total ($n pièces)';
+  }
+
+  @override
+  String get prixPropose => 'Prix proposé par pièce';
+
+  @override
+  String get manqueTaux =>
+      'Une machine utilisée n’a pas de taux horaire : son temps n’est pas compté.';
+
+  @override
+  String get manqueTemps =>
+      'Temps non saisi pour cette pièce : le coût temps est incomplet.';
+
+  @override
+  String get manquePrixMatiere =>
+      'Un achat n’a pas de prix : le coût matière est incomplet.';
 }
