@@ -8,6 +8,7 @@
 /// | POST    | /v1/appairage    | code à 6 chiffres | enregistre l'appareil, rend un jeton |
 /// | GET     | /v1/sync/tirer   | jeton           | lignes modifiées depuis `depuis` (rev) |
 /// | POST    | /v1/sync/pousser | jeton           | écritures locales de l'appareil        |
+/// | GET     | `/v1/plans/:id`  | jeton           | fichier du plan (PDF ou image)         |
 ///
 /// En-têtes d'authentification : `X-Appareil-Id` et `Authorization: Bearer <jeton>`.
 abstract final class Protocole {
@@ -15,6 +16,7 @@ abstract final class Protocole {
   static const appairage = '/v1/appairage';
   static const tirer = '/v1/sync/tirer';
   static const pousser = '/v1/sync/pousser';
+  static const plans = '/v1/plans';
 
   static const enteteAppareil = 'x-appareil-id';
 
@@ -23,4 +25,5 @@ abstract final class Protocole {
   static const erreurVersion = 'version_incompatible';
   static const erreurNonAutorise = 'non_autorise';
   static const erreurRequete = 'requete_invalide';
+  static const erreurIntrouvable = 'introuvable';
 }

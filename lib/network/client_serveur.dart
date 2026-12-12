@@ -128,6 +128,22 @@ class ClientServeur {
     return ResultatEnvoi.fromJson(j);
   }
 
+  /// Télécharge le fichier d'un plan (PDF ou image).
+  Future<List<int>> telechargerPlan({required String planId, required String appareilId, required String jeton}) async {
+    final http.Response r;
+    try {
+      r = await _client.get(_uri('${Protocole.plans}/$planId'), headers: {
+        Protocole.enteteAppareil: appareilId,
+        HttpHeaders.authorizationHeader: 'Bearer $jeton',
+      }).timeout(AppConfig.delaiTelechargement);
+    } on Exception catch (e) {
+      throw ReseauException(ErreurReseau.injoignable, '$e');
+    }
+    if (r.statusCode == 401) throw const ReseauException(ErreurReseau.nonAutorise);
+    if (r.statusCode != 200) throw ReseauException(ErreurReseau.reponseInvalide, '${r.statusCode}');
+    return r.bodyBytes;
+  }
+
   Future<Map<String, dynamic>> _envoyer(Future<http.Response> Function() f) async {
     final http.Response r;
     try {

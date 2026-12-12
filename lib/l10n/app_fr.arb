@@ -1009,5 +1009,38 @@
     }
   },
   "recuperationAucunAdmin": "Aucun administrateur actif trouvé dans la base.",
-  "recuperationPosteClient": "Le mot de passe se récupère sur le PC Serveur."
+  "recuperationPosteClient": "Le mot de passe se récupère sur le PC Serveur.",
+  "ajouterPlan": "Ajouter le plan",
+  "voirPlan": "Voir le plan",
+  "remplacerPlan": "Remplacer (nouvel indice)",
+  "planIndice": "Plan · indice {indice}",
+  "@planIndice": {
+    "placeholders": {
+      "indice": {
+        "type": "String"
+      }
+    }
+  },
+  "planEnregistre": "Plan enregistré (indice {indice}).",
+  "@planEnregistre": {
+    "placeholders": {
+      "indice": {
+        "type": "String"
+      }
+    }
+  },
+  "erreurFormatPlan": "Format non pris en charge : choisissez un PDF ou une image (JPG, PNG…).",
+  "erreurPlanTropGros": "Fichier trop gros (maximum {max} Mo).",
+  "@erreurPlanTropGros": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "chargementPlan": "Chargement du plan…",
+  "erreurPlanServeur": "Plan non disponible : Serveur injoignable. Réessayez quand vous êtes sur le Wi-Fi de l’atelier.",
+  "erreurPlanIntrouvable": "Fichier du plan introuvable sur ce PC.",
+  "actionPlanAjoute": "Plan ajouté",
+  "actionPlanRemplace": "Plan remplacé (nouvel indice)"
 }

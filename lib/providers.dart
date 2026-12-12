@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,7 @@ import 'data/repositories/livraisons_repository.dart';
 import 'data/repositories/machines_repository.dart';
 import 'data/repositories/matieres_repository.dart';
 import 'data/repositories/parametres_repository.dart';
+import 'data/repositories/plans_repository.dart';
 import 'data/repositories/recherche_repository.dart';
 import 'data/repositories/roles_repository.dart';
 import 'data/repositories/sequences_repository.dart';
@@ -40,7 +42,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.2';
+const versionApplication = '0.3.3';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -214,6 +216,7 @@ final serveurLocalProvider = FutureProvider<StatutServeur>((ref) async {
     appairage: ref.watch(appairageProvider),
     appareilServeurId: config.appareilId,
     versionApp: versionApplication,
+    dossierPlans: ref.watch(dossierPlansProvider),
     horloge: ref.watch(horlogeProvider),
   );
   ref.onDispose(() => unawaited(serveur.arreter()));
@@ -255,6 +258,32 @@ final etatSynchroProvider = StreamProvider<EtatSynchro>((ref) {
 // ------------------------------------------------------------------ Sauvegarde (Serveur)
 /// Dossier des données de l'application (base SQLite) ; fourni par `main()`.
 final dossierDonneesProvider = Provider<Directory?>((ref) => null);
+
+/// Fichiers des plans : `<données>/Plans` (originaux sur le Serveur, cache ailleurs).
+final dossierPlansProvider = Provider<Directory?>((ref) {
+  final d = ref.watch(dossierDonneesProvider);
+  return d == null ? null : Directory('${d.path}${Platform.pathSeparator}Plans');
+});
+
+final plansRepoProvider = Provider((ref) => PlansRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider),
+    dossier: ref.watch(dossierPlansProvider), horloge: ref.watch(horlogeProvider)));
+
+/// Contenu d'un plan : fichier local, sinon téléchargé au Serveur puis gardé en cache.
+final contenuPlanProvider = FutureProvider.autoDispose.family<Uint8List, String>((ref, planId) async {
+  final repo = ref.watch(plansRepoProvider);
+  final plan = await repo.parId(planId);
+  if (plan == null) throw const PlanException(ErreurPlan.pieceInconnue);
+  final local = await repo.lireLocal(plan);
+  if (local != null) return local;
+  final c = ref.read(configAppareilProvider);
+  if (c.mode == ModeAppareil.serveur || c.hoteServeur == null || c.jeton == null) {
+    throw const ReseauException(ErreurReseau.reponseInvalide, 'introuvable');
+  }
+  final octets = Uint8List.fromList(await ClientServeur(hote: c.hoteServeur!, port: c.portServeur)
+      .telechargerPlan(planId: planId, appareilId: c.appareilId, jeton: c.jeton!));
+  await repo.enregistrerCache(plan, octets);
+  return octets;
+});
 
 /// « Mot de passe oublié ? » : seulement sur le PC Serveur (là où se trouve la base).
 final recuperationServiceProvider = Provider<RecuperationService?>((ref) {

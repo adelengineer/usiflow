@@ -170,7 +170,14 @@ class CommandesRepository {
             .id;
         for (final (i, l) in s.lignes.indexed) {
           final articleId = l.articleClientId ?? await _article(s.clientId, l, acteur, now);
+          // Même article déjà commandé : on reprend son dernier plan.
+          final plan = await (db.select(db.plans)
+                ..where((p) => p.articleClientId.equals(articleId) & p.supprime.equals(false))
+                ..orderBy([(p) => OrderingTerm.desc(p.date)])
+                ..limit(1))
+              .getSingleOrNull();
           await db.into(db.pieces).insert(PiecesCompanion.insert(
+                planId: Value(plan?.id),
                 commandeId: id,
                 ligne: i + 1,
                 designation: l.designation.trim(),

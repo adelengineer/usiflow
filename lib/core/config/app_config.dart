@@ -19,6 +19,9 @@ abstract final class AppConfig {
   /// Délai maximal d'une requête vers le Serveur.
   static const Duration delaiRequete = Duration(seconds: 8);
 
+  /// Téléchargement d'un plan (PDF scanné de plusieurs Mo sur Wi-Fi faible).
+  static const Duration delaiTelechargement = Duration(seconds: 90);
+
   /// Intervalle de synchronisation automatique des appareils.
   static const Duration intervalleSynchronisation = Duration(seconds: 20);
 

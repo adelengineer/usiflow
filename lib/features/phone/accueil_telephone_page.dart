@@ -10,6 +10,7 @@ import '../../providers.dart';
 import '../commun/bandeau_reseau.dart';
 import '../commun/widgets.dart';
 import '../production/commun_production.dart';
+import '../production/plan_widgets.dart';
 
 /// Accueil du téléphone : « Pièce suivante » en grande carte (§ 5).
 /// Gros boutons DÉBUT / PAUSE / REPRISE / FIN, utilisables avec des gants.
@@ -158,7 +159,9 @@ class _CarteTravail extends ConsumerWidget {
             Expanded(child: Text(etat, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, color: couleurEtat))),
             TexteDelai(t.delai),
           ]),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+          BoutonPlan(pieceId: t.pieceId, grand: true),
+          const SizedBox(height: 12),
           if (!t.enCours && !t.enPause)
             gros(l.debutBouton, Icons.play_arrow_rounded, AppColors.vert, const Key('bouton-debut'),
                 () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur))),

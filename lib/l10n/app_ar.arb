@@ -609,5 +609,17 @@
   "erreurCodeExpire": "انتهت صلاحية الرمز أو أُلغي. كُتب رمز جديد في الملف.",
   "recuperationReussie": "تم تغيير كلمة المرور. سجّل الدخول بالمعرّف « {identifiant} ».",
   "recuperationAucunAdmin": "لا يوجد أي مسؤول نشط في قاعدة البيانات.",
-  "recuperationPosteClient": "تُسترجع كلمة المرور من حاسوب الـ Serveur."
+  "recuperationPosteClient": "تُسترجع كلمة المرور من حاسوب الـ Serveur.",
+  "ajouterPlan": "إضافة الرسم",
+  "voirPlan": "عرض الرسم",
+  "remplacerPlan": "استبدال (مؤشر جديد)",
+  "planIndice": "الرسم · المؤشر {indice}",
+  "planEnregistre": "تم حفظ الرسم (المؤشر {indice}).",
+  "erreurFormatPlan": "صيغة غير مدعومة: اختر ملف PDF أو صورة (JPG، PNG…).",
+  "erreurPlanTropGros": "الملف كبير جدًا (الحد الأقصى {max} ميغابايت).",
+  "chargementPlan": "جارٍ تحميل الرسم…",
+  "erreurPlanServeur": "الرسم غير متاح: لا يمكن الوصول إلى الـ Serveur. أعد المحاولة عندما تكون على Wi-Fi الورشة.",
+  "erreurPlanIntrouvable": "ملف الرسم غير موجود على هذا الحاسوب.",
+  "actionPlanAjoute": "أُضيف الرسم",
+  "actionPlanRemplace": "استُبدل الرسم (مؤشر جديد)"
 }

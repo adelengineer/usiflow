@@ -69,6 +69,7 @@ const List<String> tablesReferenceTelephone = [
   'niveau_priorite',
   // Travail de l'atelier : ce que l'ouvrier doit faire et ce qu'il a pointé.
   'commande',
+  'plan',
   'piece',
   'operation',
   'affectation',

@@ -39,7 +39,8 @@ pointé par les ouvriers sur leur téléphone. Un seul code Flutter pour **Windo
 | Sauvegarde | Serveur : **automatique chaque jour** (copie cohérente `VACUUM INTO`) dans un dossier choisi (2e disque conseillé), N dernières gardées, « Sauvegarder maintenant », alerte si rien depuis 48 h ; **restauration** au redémarrage (ancienne base gardée) avec **copie de protection des séquences** : aucun numéro de commande/BL n'est jamais réutilisé |
 | Accès à distance | Téléphone hors de l'atelier (4G, autre Wi-Fi) via le réseau privé **NetBird** (formule gratuite) : adresse « À distance » 100.x détectée et affichée dans Paramètres → Appareils, guide pas à pas FR/AR/EN |
 | Mot de passe oublié | Sur le PC Serveur seulement : un code à 8 chiffres (15 min, 5 essais) est écrit dans `CODE-RECUPERATION-USIFLOW.txt` du dossier de données ; avec ce code on choisit un administrateur, on fixe un nouveau mot de passe (verrouillage levé, action journalisée, fichier supprimé) |
-| Tests | 123 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
+| Plans | PDF ou photo par pièce (« Ajouter le plan » en Préparation ou dans la fiche pièce, sur le Serveur), indice A, B… à chaque remplacement (ancien gardé), visible à toutes les étapes et sur le téléphone de l'ouvrier (téléchargé au Serveur puis gardé en cache) ; une nouvelle commande du même article reprend le dernier plan |
+| Tests | 129 tests (unitaires + écrans), dont le flux complet d'une pièce à l'écran, le rejet au contrôle et le pointage sur téléphone |
 
 Pas encore fait : facture, lecture du QR par le téléphone, copie des sauvegardes sur les postes clients, licence, test de charge.
 

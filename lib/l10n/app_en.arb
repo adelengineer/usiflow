@@ -609,5 +609,17 @@
   "erreurCodeExpire": "Code expired or cancelled. A new code was written to the file.",
   "recuperationReussie": "Password changed. Sign in with the username “{identifiant}”.",
   "recuperationAucunAdmin": "No active administrator found in the database.",
-  "recuperationPosteClient": "The password is recovered on the Server PC."
+  "recuperationPosteClient": "The password is recovered on the Server PC.",
+  "ajouterPlan": "Add drawing",
+  "voirPlan": "View drawing",
+  "remplacerPlan": "Replace (new revision)",
+  "planIndice": "Drawing · rev. {indice}",
+  "planEnregistre": "Drawing saved (rev. {indice}).",
+  "erreurFormatPlan": "Unsupported format: choose a PDF or an image (JPG, PNG…).",
+  "erreurPlanTropGros": "File too large (maximum {max} MB).",
+  "chargementPlan": "Loading drawing…",
+  "erreurPlanServeur": "Drawing unavailable: Server unreachable. Retry on the workshop Wi-Fi.",
+  "erreurPlanIntrouvable": "Drawing file not found on this PC.",
+  "actionPlanAjoute": "Drawing added",
+  "actionPlanRemplace": "Drawing replaced (new revision)"
 }

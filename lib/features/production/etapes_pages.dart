@@ -15,6 +15,7 @@ import '../commun/widgets.dart';
 import '../settings/machines_tab.dart';
 import 'commandes_page.dart';
 import 'commun_production.dart';
+import 'plan_widgets.dart';
 
 /// Pièces actuellement à une étape (les plus urgentes d'abord).
 final piecesEtapeProvider = StreamProvider.family<List<PieceSuivi>, String>(
@@ -125,6 +126,8 @@ class PreparationPage extends ConsumerWidget {
       aide: l.aidePreparation,
       infos: (_, _, p) => p.piece.brut == null ? null : Text('${l.brut} : ${p.piece.brut}', style: const TextStyle(fontSize: 12)),
       actions: (context, ref, p) => [
+        BoutonPlan(pieceId: p.piece.id, ajout: true),
+        const SizedBox(width: 8),
         if (ok)
           OutlinedButton.icon(
             key: Key('preparer-${p.piece.id}'),

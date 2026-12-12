@@ -2084,4 +2084,48 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recuperationPosteClient =>
       'Le mot de passe se récupère sur le PC Serveur.';
+
+  @override
+  String get ajouterPlan => 'Ajouter le plan';
+
+  @override
+  String get voirPlan => 'Voir le plan';
+
+  @override
+  String get remplacerPlan => 'Remplacer (nouvel indice)';
+
+  @override
+  String planIndice(String indice) {
+    return 'Plan · indice $indice';
+  }
+
+  @override
+  String planEnregistre(String indice) {
+    return 'Plan enregistré (indice $indice).';
+  }
+
+  @override
+  String get erreurFormatPlan =>
+      'Format non pris en charge : choisissez un PDF ou une image (JPG, PNG…).';
+
+  @override
+  String erreurPlanTropGros(int max) {
+    return 'Fichier trop gros (maximum $max Mo).';
+  }
+
+  @override
+  String get chargementPlan => 'Chargement du plan…';
+
+  @override
+  String get erreurPlanServeur =>
+      'Plan non disponible : Serveur injoignable. Réessayez quand vous êtes sur le Wi-Fi de l’atelier.';
+
+  @override
+  String get erreurPlanIntrouvable => 'Fichier du plan introuvable sur ce PC.';
+
+  @override
+  String get actionPlanAjoute => 'Plan ajouté';
+
+  @override
+  String get actionPlanRemplace => 'Plan remplacé (nouvel indice)';
 }

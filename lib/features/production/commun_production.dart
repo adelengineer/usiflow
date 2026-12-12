@@ -13,6 +13,7 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
+import 'plan_widgets.dart';
 
 String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
       ErreurFlux.etapeIntrouvable => l.erreurEtapeIntrouvable,
@@ -243,7 +244,7 @@ class LignePiece extends StatelessWidget {
           ?sousTitre,
         ]),
       ),
-      trailing: actions.isEmpty ? null : Row(mainAxisSize: MainAxisSize.min, children: actions),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [BoutonPlan(pieceId: p.piece.id, compact: true), ...actions]),
     );
   }
 }
@@ -270,6 +271,8 @@ class FichePiece extends ConsumerWidget {
     return AlertDialog(
       title: Row(children: [
         Expanded(child: Text('${p.numero} · ${p.piece.designation}')),
+        BoutonPlan(pieceId: p.piece.id, ajout: true),
+        const SizedBox(width: 10),
         EtiquetteEtape(p.piece.etapeActuelle),
       ]),
       content: SizedBox(
@@ -327,6 +330,8 @@ class FichePiece extends ConsumerWidget {
       'controle_conforme' => l.actionControleConforme,
       'controle_rejet' => l.actionControleRejet,
       'livraison' => l.actionLivraison,
+      'plan_ajoute' => l.actionPlanAjoute,
+      'plan_remplace' => l.actionPlanRemplace,
       _ => h.action,
     };
   }

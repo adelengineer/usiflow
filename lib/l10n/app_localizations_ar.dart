@@ -2061,4 +2061,48 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recuperationPosteClient =>
       'تُسترجع كلمة المرور من حاسوب الـ Serveur.';
+
+  @override
+  String get ajouterPlan => 'إضافة الرسم';
+
+  @override
+  String get voirPlan => 'عرض الرسم';
+
+  @override
+  String get remplacerPlan => 'استبدال (مؤشر جديد)';
+
+  @override
+  String planIndice(String indice) {
+    return 'الرسم · المؤشر $indice';
+  }
+
+  @override
+  String planEnregistre(String indice) {
+    return 'تم حفظ الرسم (المؤشر $indice).';
+  }
+
+  @override
+  String get erreurFormatPlan =>
+      'صيغة غير مدعومة: اختر ملف PDF أو صورة (JPG، PNG…).';
+
+  @override
+  String erreurPlanTropGros(int max) {
+    return 'الملف كبير جدًا (الحد الأقصى $max ميغابايت).';
+  }
+
+  @override
+  String get chargementPlan => 'جارٍ تحميل الرسم…';
+
+  @override
+  String get erreurPlanServeur =>
+      'الرسم غير متاح: لا يمكن الوصول إلى الـ Serveur. أعد المحاولة عندما تكون على Wi-Fi الورشة.';
+
+  @override
+  String get erreurPlanIntrouvable => 'ملف الرسم غير موجود على هذا الحاسوب.';
+
+  @override
+  String get actionPlanAjoute => 'أُضيف الرسم';
+
+  @override
+  String get actionPlanRemplace => 'استُبدل الرسم (مؤشر جديد)';
 }

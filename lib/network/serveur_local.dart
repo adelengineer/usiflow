@@ -24,6 +24,7 @@ class ServeurLocal {
     required this.appairage,
     required this.appareilServeurId,
     required this.versionApp,
+    this.dossierPlans,
     Horloge? horloge,
   }) : horloge = horloge ?? const HorlogeSysteme();
 
@@ -35,6 +36,9 @@ class ServeurLocal {
   final String versionApp;
   final Horloge horloge;
 
+  /// Dossier des fichiers de plans (servis aux appareils appairés).
+  final Directory? dossierPlans;
+
   HttpServer? _http;
   bool get demarre => _http != null;
   int? get port => _http?.port;
@@ -44,7 +48,8 @@ class ServeurLocal {
       ..get(Protocole.info, _info)
       ..post(Protocole.appairage, _appairer)
       ..get(Protocole.tirer, _tirer)
-      ..post(Protocole.pousser, _pousser);
+      ..post(Protocole.pousser, _pousser)
+      ..get('${Protocole.plans}/<id>', _plan);
     return const Pipeline().addMiddleware(_erreurs()).addHandler(r.call);
   }
 
@@ -151,6 +156,23 @@ class ServeurLocal {
   }
 
   late final _recepteur = RecepteurEnvois(db);
+
+  Future<Response> _plan(Request req, String id) async {
+    final appareil = await _authentifier(req);
+    if (appareil == null) return _erreur(401, Protocole.erreurNonAutorise);
+    final plan = await (db.select(db.plans)..where((p) => p.id.equals(id) & p.supprime.equals(false))).getSingleOrNull();
+    final dossier = dossierPlans;
+    // Le nom vient de la base : jamais de chemin fourni par l'appareil.
+    if (plan == null || dossier == null || plan.fichier.contains('/') || plan.fichier.contains('\\')) {
+      return _erreur(404, Protocole.erreurIntrouvable);
+    }
+    final f = File('${dossier.path}${Platform.pathSeparator}${plan.fichier}');
+    if (!await f.exists()) return _erreur(404, Protocole.erreurIntrouvable);
+    return Response.ok(f.openRead(), headers: {
+      HttpHeaders.contentTypeHeader: plan.typeFichier == 'pdf' ? 'application/pdf' : 'application/octet-stream',
+      HttpHeaders.contentLengthHeader: '${await f.length()}',
+    });
+  }
 
   Future<Appareil?> _authentifier(Request req) async {
     final id = req.headers[Protocole.enteteAppareil];

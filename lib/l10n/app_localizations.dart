@@ -3756,6 +3756,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le mot de passe se récupère sur le PC Serveur.'**
   String get recuperationPosteClient;
+
+  /// No description provided for @ajouterPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter le plan'**
+  String get ajouterPlan;
+
+  /// No description provided for @voirPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le plan'**
+  String get voirPlan;
+
+  /// No description provided for @remplacerPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplacer (nouvel indice)'**
+  String get remplacerPlan;
+
+  /// No description provided for @planIndice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan · indice {indice}'**
+  String planIndice(String indice);
+
+  /// No description provided for @planEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan enregistré (indice {indice}).'**
+  String planEnregistre(String indice);
+
+  /// No description provided for @erreurFormatPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format non pris en charge : choisissez un PDF ou une image (JPG, PNG…).'**
+  String get erreurFormatPlan;
+
+  /// No description provided for @erreurPlanTropGros.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier trop gros (maximum {max} Mo).'**
+  String erreurPlanTropGros(int max);
+
+  /// No description provided for @chargementPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement du plan…'**
+  String get chargementPlan;
+
+  /// No description provided for @erreurPlanServeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan non disponible : Serveur injoignable. Réessayez quand vous êtes sur le Wi-Fi de l’atelier.'**
+  String get erreurPlanServeur;
+
+  /// No description provided for @erreurPlanIntrouvable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier du plan introuvable sur ce PC.'**
+  String get erreurPlanIntrouvable;
+
+  /// No description provided for @actionPlanAjoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan ajouté'**
+  String get actionPlanAjoute;
+
+  /// No description provided for @actionPlanRemplace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan remplacé (nouvel indice)'**
+  String get actionPlanRemplace;
 }
 
 class _AppLocalizationsDelegate

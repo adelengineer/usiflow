@@ -2073,4 +2073,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recuperationPosteClient =>
       'The password is recovered on the Server PC.';
+
+  @override
+  String get ajouterPlan => 'Add drawing';
+
+  @override
+  String get voirPlan => 'View drawing';
+
+  @override
+  String get remplacerPlan => 'Replace (new revision)';
+
+  @override
+  String planIndice(String indice) {
+    return 'Drawing · rev. $indice';
+  }
+
+  @override
+  String planEnregistre(String indice) {
+    return 'Drawing saved (rev. $indice).';
+  }
+
+  @override
+  String get erreurFormatPlan =>
+      'Unsupported format: choose a PDF or an image (JPG, PNG…).';
+
+  @override
+  String erreurPlanTropGros(int max) {
+    return 'File too large (maximum $max MB).';
+  }
+
+  @override
+  String get chargementPlan => 'Loading drawing…';
+
+  @override
+  String get erreurPlanServeur =>
+      'Drawing unavailable: Server unreachable. Retry on the workshop Wi-Fi.';
+
+  @override
+  String get erreurPlanIntrouvable => 'Drawing file not found on this PC.';
+
+  @override
+  String get actionPlanAjoute => 'Drawing added';
+
+  @override
+  String get actionPlanRemplace => 'Drawing replaced (new revision)';
 }
