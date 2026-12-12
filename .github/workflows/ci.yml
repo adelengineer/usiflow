@@ -59,6 +59,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk UsiFlow-test.apk
+          # Libère la mémoire du premier build (le runner était arrêté faute de mémoire).
+          (cd android && ./gradlew --stop) || true
+          pkill -f KotlinCompileDaemon || true
           # APK léger pour les téléphones arm64 (presque tous les téléphones récents).
           flutter build apk --release --split-per-abi --target-platform android-arm64
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk UsiFlow-test-arm64.apk
