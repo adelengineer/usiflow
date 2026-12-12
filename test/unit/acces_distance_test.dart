@@ -17,4 +17,9 @@ void main() {
     expect(ClientServeur(hote: 'https://atelier.exemple.dz').adresse.toString(), 'https://atelier.exemple.dz');
     expect(ClientServeur(hote: 'https://atelier.exemple.dz/').adresse.toString(), 'https://atelier.exemple.dz');
   });
+
+  test('169.254.x.x (carte sans réseau) n’est pas proposée', () {
+    expect(ServeurLocal.estAdresseUtile('169.254.8.231'), isFalse);
+    expect(ServeurLocal.estAdresseUtile('192.168.43.134'), isTrue);
+  });
 }

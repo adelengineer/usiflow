@@ -69,8 +69,15 @@ class ServeurLocal {
 
   static Future<List<String>> adressesLocales() async {
     final ifs = await NetworkInterface.list(type: InternetAddressType.IPv4, includeLoopback: false);
-    return [for (final i in ifs) for (final a in i.addresses) a.address];
+    return [
+      for (final i in ifs)
+        for (final a in i.addresses)
+          if (estAdresseUtile(a.address)) a.address,
+    ];
   }
+
+  /// Écarte 169.254.x.x : adresse automatique d'une carte sans réseau (câble débranché), injoignable.
+  static bool estAdresseUtile(String ip) => !ip.startsWith('169.254.');
 
   // ------------------------------------------------------------------ routes
   Future<Response> _info(Request req) async => _json({
