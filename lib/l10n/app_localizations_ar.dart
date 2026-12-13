@@ -808,7 +808,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'المسؤول يعيّن القطع من الحاسوب، وتظهر هنا في المزامنة القادمة.';
 
   @override
-  String get scannerFiche => 'مسح fiche (QR)';
+  String get scannerFiche => 'مسح رمز البطاقة';
 
   @override
   String get connecteAuPc => 'متصل بالحاسوب';
@@ -2850,4 +2850,159 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get demoGrandeChargee =>
       'تم تحميل العرض الكبير. المكتب: المعرّف demo.chef وكلمة المرور demo1234. العمال: PIN 1111.';
+
+  @override
+  String get factureTitre => 'فاتورة';
+
+  @override
+  String get dateLivraison => 'تاريخ التسليم';
+
+  @override
+  String get tva => 'TVA';
+
+  @override
+  String get totalTtc => 'المجموع TTC';
+
+  @override
+  String get netAPayer => 'الصافي للدفع';
+
+  @override
+  String get erreurMontant => 'المبلغ غير صالح.';
+
+  @override
+  String get erreurDepasseReste => 'المبلغ أكبر من الباقي على وصل التسليم هذا.';
+
+  @override
+  String get erreurBlAnnule => 'وصل التسليم هذا ملغى.';
+
+  @override
+  String get erreurFactureServeur =>
+      'الفاتورة يرقّمها السرفر: أنشئها على حاسوب السرفر.';
+
+  @override
+  String get erreurBlSansPrix =>
+      'وصل التسليم بلا أسعار: حدّد الأسعار في التسعير.';
+
+  @override
+  String get modeEspeces => 'نقدا';
+
+  @override
+  String get modeCcp => 'CCP';
+
+  @override
+  String get modeCheque => 'شيك';
+
+  @override
+  String get modeVirement => 'تحويل بنكي';
+
+  @override
+  String get modeBaridiMob => 'BaridiMob';
+
+  @override
+  String piecesSoldeesAArchiver(int n) {
+    return '$n قطعة مدفوعة بانتظار الأرشفة';
+  }
+
+  @override
+  String get archiver => 'أرشفة';
+
+  @override
+  String resteAEncaisserTotal(String montant, int n) {
+    return 'الباقي للتحصيل: $montant ($n وصل)';
+  }
+
+  @override
+  String get aPayerTtc => 'للدفع (TTC)';
+
+  @override
+  String get dejaPaye => 'المدفوع';
+
+  @override
+  String get reste => 'الباقي';
+
+  @override
+  String get annulerPaiement => 'إلغاء هذه الدفعة';
+
+  @override
+  String get encaisser => 'تحصيل';
+
+  @override
+  String get paiementPartielAide => 'يمكن الدفع الجزئي: يبقى الباقي للتحصيل.';
+
+  @override
+  String get modePaiement => 'طريقة الدفع';
+
+  @override
+  String get notePaiement => 'رقم الشيك، المرجع…';
+
+  @override
+  String paiementEnregistre(String montant) {
+    return 'تم تسجيل دفعة $montant';
+  }
+
+  @override
+  String get factureParametres => 'الفاتورة';
+
+  @override
+  String get tvaPct => 'نسبة TVA';
+
+  @override
+  String get tvaPctAide =>
+      'فارغ = فاتورة بدون TVA. مثال: 19 (النسبة العادية في الجزائر).';
+
+  @override
+  String get mentionsFacture => 'ملاحظات أسفل الفاتورة';
+
+  @override
+  String get mentionsFactureAide =>
+      'شروط الدفع، الغرامات، رأس المال… (اختياري).';
+
+  @override
+  String get ficheInconnue =>
+      'البطاقة غير معروفة على هذا الهاتف: انتظر المزامنة ثم أعد المحاولة.';
+
+  @override
+  String get ficheTerminee => 'هذا العمل انتهى بالفعل.';
+
+  @override
+  String ficheAutreOuvrier(String nom) {
+    return 'هذه البطاقة مخصصة لـ $nom.';
+  }
+
+  @override
+  String get qrFicheNonReconnu => 'هذا الرمز ليس بطاقة متابعة UsiFlow.';
+
+  @override
+  String get copieExterneTitre => 'نسخة على مفتاح USB / قرص خارجي';
+
+  @override
+  String get copieExterneAide =>
+      'أدخل مفتاح USB أو قرصا خارجيا ثم اختره: ينشئ UsiFlow فيه مجلد UsiFlow-Sauvegardes مع نسخة احتياطية جديدة. احفظ المفتاح خارج الورشة. تذكير بعد 7 أيام بدون نسخة.';
+
+  @override
+  String get copierSurCle => 'نسخ على مفتاح USB…';
+
+  @override
+  String copieExterneFaite(String chemin) {
+    return 'تم حفظ النسخة: $chemin';
+  }
+
+  @override
+  String derniereCopieExterne(String date) {
+    return 'آخر نسخة خارجية: $date';
+  }
+
+  @override
+  String get aucuneCopieExterne => 'لا توجد نسخة خارجية بعد.';
+
+  @override
+  String get rappelCopieExterne => 'نسخة USB مطلوبة';
+
+  @override
+  String get rappelCopieExterneAide =>
+      'لا توجد نسخة على مفتاح USB منذ 7 أيام أو أكثر: الإعدادات ← النسخ الاحتياطي.';
+
+  @override
+  String get sauvegardePosteAide =>
+      'يحتفظ هذا الجهاز كل يوم بنسخة احتياطية من قاعدته المتزامنة في مجلد Sauvegardes ضمن بياناته. إذا ضاع حاسوب الخادم: ثبّت UsiFlow بوضع الخادم على حاسوب آخر، ضع آخر نسخة من هذا الجهاز في مجلد Sauvegardes الخاص به، ثم اضغط استعادة.';
 }

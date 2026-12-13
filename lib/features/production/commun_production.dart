@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
+import '../../data/repositories/encaissements_repository.dart';
 import '../../data/repositories/journee_repository.dart';
 import '../../data/repositories/performance_repository.dart';
 import '../../data/repositories/commandes_repository.dart';
@@ -55,6 +56,16 @@ Future<bool> executer(BuildContext context, Future<void> Function() action, {Str
     if (context.mounted) afficherMessage(context, messageErreurFlux(l, e.erreur), erreur: true);
   } on CommandeException catch (e) {
     if (context.mounted) afficherMessage(context, messageErreurCommande(l, e.erreur), erreur: true);
+  } on EncaissementException catch (e) {
+    if (context.mounted) {
+      afficherMessage(context, switch (e.erreur) {
+        ErreurEncaissement.montantInvalide => l.erreurMontant,
+        ErreurEncaissement.depasseReste => l.erreurDepasseReste,
+        ErreurEncaissement.blAnnule => l.erreurBlAnnule,
+        ErreurEncaissement.factureServeurSeul => l.erreurFactureServeur,
+        ErreurEncaissement.blSansPrix => l.erreurBlSansPrix,
+      }, erreur: true);
+    }
   } on JourneeException catch (e) {
     if (context.mounted) {
       afficherMessage(context, switch (e.erreur) {

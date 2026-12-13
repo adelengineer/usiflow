@@ -11,6 +11,7 @@ import '../../core/sauvegarde/sauvegarde_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/util/numerotation.dart';
 import '../../data/db/database.dart';
+import '../../data/repositories/encaissements_repository.dart';
 import '../../data/repositories/matieres_repository.dart';
 import '../../data/repositories/tarification_repository.dart';
 import '../../domain/services/demo_service.dart';
@@ -36,6 +37,8 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
   final _c = {for (final k in EntrepriseTab.cles) k: TextEditingController()};
   final _joursAlerte = TextEditingController();
   final _modeleWhatsApp = TextEditingController();
+  final _tva = TextEditingController();
+  final _mentions = TextEditingController();
   bool _charge = false;
 
   @override
@@ -54,6 +57,10 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
     _joursAlerte.text = '${j is num ? j.toInt() : AppConfig.alerteDelaiJours}';
     final w = await repo.lire<Object>(cleModeleWhatsApp);
     _modeleWhatsApp.text = w is String ? w : '';
+    final t = await repo.lire<Object>(EncaissementsRepository.cleTva);
+    _tva.text = t is num ? (t == t.roundToDouble() ? '${t.toInt()}' : '$t') : (t is String ? t : '');
+    final m = await repo.lire<Object>(EncaissementsRepository.cleMentions);
+    _mentions.text = m is String ? m : '';
     if (mounted) setState(() => _charge = true);
   }
 
@@ -64,6 +71,8 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
     }
     _joursAlerte.dispose();
     _modeleWhatsApp.dispose();
+    _tva.dispose();
+    _mentions.dispose();
     super.dispose();
   }
 
@@ -112,6 +121,29 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
             const SizedBox(height: 12),
             champ('rib'),
             const SizedBox(height: 18),
+            Text(l.factureParametres, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: 320,
+              child: TextField(
+                key: const Key('entreprise-tva'),
+                controller: _tva,
+                enabled: modifiable,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                decoration: InputDecoration(labelText: l.tvaPct, suffixText: '%', helperText: l.tvaPctAide, helperMaxLines: 2),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('entreprise-mentions'),
+              controller: _mentions,
+              enabled: modifiable,
+              minLines: 2,
+              maxLines: 5,
+              decoration: InputDecoration(labelText: l.mentionsFacture, helperText: l.mentionsFactureAide, helperMaxLines: 2, alignLabelWithHint: true),
+            ),
+            const SizedBox(height: 18),
             Text(l.prevenirClient, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
             const SizedBox(height: 8),
             TextField(
@@ -156,6 +188,9 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                           await repo.ecrire(k, _c[k]!.text.trim(), appareilId: app);
                         }
                         await repo.ecrire(cleModeleWhatsApp, _modeleWhatsApp.text.trim(), appareilId: app);
+                        final tva = double.tryParse(_tva.text.replaceAll(',', '.'));
+                        await repo.ecrire(EncaissementsRepository.cleTva, tva == null || tva <= 0 ? '' : tva, appareilId: app);
+                        await repo.ecrire(EncaissementsRepository.cleMentions, _mentions.text.trim(), appareilId: app);
                         await repo.ecrire(cleAlerteDelaiJours, (int.tryParse(_joursAlerte.text) ?? AppConfig.alerteDelaiJours).clamp(0, 60),
                             appareilId: app);
                         if (context.mounted) afficherMessage(context, l.enregistre);
@@ -794,6 +829,28 @@ class _SauvegardeTabState extends ConsumerState<SauvegardeTab> {
     }
   }
 
+  Future<void> _copierSurCle() async {
+    final l = context.l10n;
+    final s = await ref.read(sauvegardeServiceProvider.future);
+    if (s == null) return;
+    final uri = await FilePicker.pickDirectory(dialogTitle: l.copieExterneTitre);
+    if (uri == null || uri.scheme != 'file' || !mounted) return;
+    setState(() => _enCours = true);
+    try {
+      final copie = await s.copierVers(Directory(uri.toFilePath()));
+      await ref.read(parametresRepoProvider).ecrire(
+            SauvegardeService.cleDerniereCopieExterne(ref.read(configAppareilProvider).appareilId),
+            ref.read(horlogeProvider).maintenant().toIso8601String(),
+          );
+      ref.invalidate(sauvegardesListeProvider);
+      if (mounted) afficherMessage(context, l.copieExterneFaite(copie.path));
+    } on Object catch (e) {
+      if (mounted) afficherMessage(context, l.erreurSauvegarde('$e'), erreur: true);
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
   Future<void> _restaurer(FichierSauvegarde f) async {
     final l = context.l10n;
     var compris = false;
@@ -854,21 +911,60 @@ class _SauvegardeTabState extends ConsumerState<SauvegardeTab> {
     final derniere = liste.isEmpty ? null : liste.first;
     final ancienne = derniere == null || DateTime.now().difference(derniere.date) > const Duration(hours: 48);
     final format = DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_Hm();
+    final serveur = ref.watch(estServeurProvider);
+    final jours = ref.watch(joursDepuisCopieExterneProvider).value;
+    final rappel = jours == null || jours >= SauvegardeService.joursRappelCopieExterne;
     return ListView(children: [
-      const _CarteExportExcel(),
-      const SizedBox(height: 16),
-      Text(l.aideSauvegarde, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+      if (serveur) ...[
+        const _CarteExportExcel(),
+        const SizedBox(height: 16),
+        Text(l.aideSauvegarde, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+      ] else
+        Bandeau(l.sauvegardePosteAide),
       const SizedBox(height: 12),
       if (ancienne) Bandeau.alerte(l.sauvegardeAncienne) else Bandeau.succes(l.derniereSauvegarde(format.format(derniere.date))),
       const SizedBox(height: 14),
-      Row(children: [
-        Expanded(
-          child: TextField(
-            key: const Key('sauvegarde-dossier'),
-            controller: _dossier,
-            decoration: InputDecoration(labelText: l.dossierSauvegarde, helperText: l.dossierSauvegardeAide),
-          ),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(Icons.usb, color: rappel ? AppColors.orange : AppColors.vert),
+              const SizedBox(width: 8),
+              Expanded(child: Text(l.copieExterneTitre, style: const TextStyle(fontWeight: FontWeight.w700))),
+            ]),
+            const SizedBox(height: 6),
+            Text(l.copieExterneAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 8),
+            Text(
+              jours == null
+                  ? l.aucuneCopieExterne
+                  : l.derniereCopieExterne(format.format(ref.read(horlogeProvider).maintenant().subtract(Duration(days: jours)))),
+              key: const Key('derniere-copie-externe'),
+              style: TextStyle(color: rappel ? AppColors.orange : AppColors.vert, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const Key('copier-sur-cle'),
+              onPressed: _enCours ? null : _copierSurCle,
+              icon: const Icon(Icons.save_alt),
+              label: Text(l.copierSurCle),
+            ),
+          ]),
         ),
+      ),
+      const SizedBox(height: 14),
+      Row(children: [
+        if (serveur)
+          Expanded(
+            child: TextField(
+              key: const Key('sauvegarde-dossier'),
+              controller: _dossier,
+              decoration: InputDecoration(labelText: l.dossierSauvegarde, helperText: l.dossierSauvegardeAide),
+            ),
+          )
+        else
+          const Spacer(),
         const SizedBox(width: 12),
         SizedBox(
           width: 140,
@@ -903,7 +999,7 @@ class _SauvegardeTabState extends ConsumerState<SauvegardeTab> {
                     leading: const Icon(Icons.inventory_outlined, color: AppColors.bleuAcier),
                     title: Text(format.format(f.date)),
                     subtitle: Text('${f.nom} · ${(f.taille / 1024 / 1024).toStringAsFixed(1)} Mo'),
-                    trailing: TextButton.icon(
+                    trailing: !serveur ? null : TextButton.icon(
                       style: TextButton.styleFrom(foregroundColor: AppColors.rouge),
                       onPressed: () => _restaurer(f),
                       icon: const Icon(Icons.restore),

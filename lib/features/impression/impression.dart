@@ -11,6 +11,7 @@ import '../../core/util/horloge.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/devis_repository.dart';
+import '../../data/repositories/encaissements_repository.dart';
 import '../../data/repositories/listes_repository.dart';
 import '../../data/repositories/livraisons_repository.dart';
 import '../../data/repositories/parametres_repository.dart';
@@ -66,6 +67,20 @@ Future<void> imprimerBl(BuildContext context, WidgetRef ref, BonLivraison b) asy
     final prix = ref.read(sessionProvider)?.permissions.a(Droit.voirPrix) ?? false;
     final octets = await docs.bonLivraison(b, client: client, avecPrix: prix);
     await Printing.layoutPdf(onLayout: (_) async => octets, name: b.livraison.numeroBl);
+  } catch (e) {
+    if (context.mounted) afficherMessage(context, l.erreurImpression('$e'), erreur: true);
+  }
+}
+
+Future<void> imprimerFacture(BuildContext context, WidgetRef ref, Facture f, BonLivraison b) async {
+  final l = context.l10n;
+  try {
+    final docs = await _documents(context, ref);
+    final db = ref.read(databaseProvider);
+    final client = await (db.select(db.clients)..where((c) => c.id.equals(f.clientId))).getSingle();
+    final mentions = await ref.read(parametresRepoProvider).lire<Object>(EncaissementsRepository.cleMentions);
+    final octets = await docs.facture(f, b, client: client, mentions: mentions is String ? mentions : null);
+    await Printing.layoutPdf(onLayout: (_) async => octets, name: f.numero);
   } catch (e) {
     if (context.mounted) afficherMessage(context, l.erreurImpression('$e'), erreur: true);
   }

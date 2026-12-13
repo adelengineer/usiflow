@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../core/util/montant_lettres.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/devis_repository.dart';
@@ -209,6 +210,104 @@ class DocumentsPdf {
         pw.Row(children: [
           pw.Expanded(child: pw.Text(l.signatureAtelier, style: const pw.TextStyle(fontSize: 9))),
           pw.Expanded(child: pw.Text(l.signatureClient, style: const pw.TextStyle(fontSize: 9))),
+        ]),
+      ],
+    ));
+    return doc.save();
+  }
+
+  // ------------------------------------------------------------------ Facture
+  /// Facture A4 depuis un BL : coordonnées fiscales des deux parties, lignes du BL,
+  /// total HT, TVA (si un taux est réglé), TTC, montant en lettres, RIB, mentions.
+  Future<Uint8List> facture(Facture f, BonLivraison b, {required Client client, String? mentions}) {
+    final doc = pw.Document(theme: polices.theme(arabePrincipal: l.localeName == 'ar'), title: f.numero, creator: 'UsiFlow');
+    final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
+    final fiscal = [
+      for (final k in ['nif', 'nis', 'rc', 'article_imposition'])
+        if (atelier.valeurs[k] != null) '${k == 'article_imposition' ? 'AI' : k.toUpperCase()} : ${atelier.valeurs[k]}',
+    ];
+    final tva = f.tauxTvaPct;
+    pw.Widget ligneTotal(String libelle, double v, {bool gras = false}) => pw.Row(mainAxisSize: pw.MainAxisSize.min, children: [
+          pw.SizedBox(width: 120, child: pw.Text(libelle, style: pw.TextStyle(fontSize: 10, fontWeight: gras ? pw.FontWeight.bold : null))),
+          pw.SizedBox(
+            width: 110,
+            child: pw.Text('${montant.format(v)} DA',
+                textAlign: pw.TextAlign.right, style: pw.TextStyle(fontSize: gras ? 12 : 10, fontWeight: gras ? pw.FontWeight.bold : null)),
+          ),
+        ]);
+    doc.addPage(pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(32),
+      textDirection: _sens,
+      build: (_) => [
+        _entete(l.factureTitre, f.numero),
+        if (fiscal.isNotEmpty) pw.Text(fiscal.join('   '), style: const pw.TextStyle(fontSize: 8, color: _gris)),
+        pw.SizedBox(height: 18),
+        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Expanded(
+            child: pw.Container(
+              padding: const pw.EdgeInsets.all(10),
+              decoration: pw.BoxDecoration(border: pw.Border.all(color: _bordure)),
+              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                pw.Text(l.client, style: const pw.TextStyle(fontSize: 8, color: _gris)),
+                pw.Text(client.societe, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+                if (client.adresse != null) pw.Text(client.adresse!, style: const pw.TextStyle(fontSize: 9)),
+                for (final (k, v) in [('NIF', client.nif), ('NIS', client.nis), ('RC', client.rc), ('AI', client.articleImposition)])
+                  if (v != null && v.isNotEmpty) pw.Text('$k : $v', style: const pw.TextStyle(fontSize: 8)),
+              ]),
+            ),
+          ),
+          pw.SizedBox(width: 16),
+          pw.SizedBox(
+            width: 200,
+            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              _info(l.date, _date(f.date)),
+              _info(l.bonLivraison, b.livraison.numeroBl),
+              _info(l.dateLivraison, _date(b.livraison.date)),
+            ]),
+          ),
+        ]),
+        pw.SizedBox(height: 18),
+        pw.TableHelper.fromTextArray(
+          headers: _ordre([l.numero, l.designation, l.quantite, l.prixUnitaire, l.montant]),
+          data: [
+            for (final x in b.lignes)
+              _ordre([
+                x.numero,
+                x.designation,
+                '${x.quantite}',
+                montant.format(x.prixUnitaire ?? 0),
+                montant.format((x.prixUnitaire ?? 0) * x.quantite),
+              ]),
+          ],
+          headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+          headerDecoration: const pw.BoxDecoration(color: _bleuNuit),
+          cellStyle: const pw.TextStyle(fontSize: 9),
+          border: pw.TableBorder.all(color: _bordure, width: 0.6),
+        ),
+        pw.SizedBox(height: 10),
+        pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+            ligneTotal(l.totalHt, f.montantHt),
+            if (tva != null) ligneTotal('${l.tva} ${montant.format(tva)} %', f.montantTtc - f.montantHt),
+            ligneTotal(tva != null ? l.totalTtc : l.netAPayer, f.montantTtc, gras: true),
+          ]),
+        ),
+        pw.SizedBox(height: 14),
+        pw.Text('Arrêtée la présente facture à la somme de : ${MontantLettres.dinars(f.montantTtc)}.',
+            textDirection: pw.TextDirection.ltr, style: const pw.TextStyle(fontSize: 10)),
+        if (atelier.valeurs['rib'] != null) ...[
+          pw.SizedBox(height: 10),
+          pw.Text('RIB : ${atelier.valeurs['rib']}', style: const pw.TextStyle(fontSize: 9)),
+        ],
+        if (mentions != null && mentions.trim().isNotEmpty) ...[
+          pw.SizedBox(height: 10),
+          pw.Text(mentions.trim(), style: const pw.TextStyle(fontSize: 8, color: _gris)),
+        ],
+        pw.SizedBox(height: 36),
+        pw.Row(children: [
+          pw.Expanded(child: pw.Text(l.signatureAtelier, style: const pw.TextStyle(fontSize: 9))),
         ]),
       ],
     ));

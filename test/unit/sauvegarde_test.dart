@@ -75,4 +75,34 @@ void main() {
     expect(await SequencesRepository(db, horloge: horloge).prochain('CMD', annee: 2026), 6);
     expect(await SauvegardeService.appliquerRestaurationEnAttente(base), isNull, reason: 'une seule fois');
   });
+
+  test('copie sur clé USB : sauvegarde fraîche + protection des séquences', () async {
+    final s = SauvegardeService(db, dossier: dossier, horloge: horloge);
+    await s.ecrireProtection();
+    final cle = Directory('${tmp.path}/CLE');
+    await cle.create();
+    final copie = await s.copierVers(cle);
+    expect(copie.path, '${cle.path}${Platform.pathSeparator}UsiFlow-Sauvegardes${Platform.pathSeparator}UsiFlow-20261212-230000.sqlite');
+    expect(await copie.exists(), isTrue);
+    expect(await File('${cle.path}/UsiFlow-Sauvegardes/${SauvegardeService.fichierProtection}').exists(), isTrue);
+    expect(await s.lister(), hasLength(1), reason: 'la sauvegarde locale est gardée aussi');
+    expect(SauvegardeService.cleDerniereCopieExterne('A1'), 'derniere_copie_externe_A1');
+  });
+
+  test('copie d\'un poste client restaurée sur un nouveau Serveur : pas de doublon, rev au-dessus', () async {
+    // Base d'un poste : données reçues du Serveur avec des rev élevées, pas de seed local.
+    final fichierPoste = File('${tmp.path}/poste.sqlite');
+    final poste = AppDatabase(NativeDatabase(fichierPoste));
+    await poste.customStatement('SELECT 1');
+    for (final e in await db.select(db.etapes).get()) {
+      await poste.into(poste.etapes).insert(e.copyWith(rev: e.rev + 5000));
+    }
+    final nbEtapes = (await poste.select(poste.etapes).get()).length;
+    await poste.activerModeServeur();
+    expect((await poste.select(poste.etapes).get()).length, nbEtapes, reason: 'pas de seed en double');
+    final rev = int.parse((await poste.lireEtat('rev_courante'))!);
+    expect(rev, greaterThan(5000));
+    await poste.close();
+  });
 }
+

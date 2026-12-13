@@ -7,7 +7,9 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
+import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/data/repositories/devis_repository.dart';
+import 'package:usiflow/data/repositories/encaissements_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/livraisons_repository.dart';
@@ -123,6 +125,20 @@ void main() {
     final octets = await docs.bonLivraison(bon, client: client, avecPrix: true);
     expect(String.fromCharCodes(octets.take(5)), '%PDF-');
     if (Platform.environment['USIFLOW_PDF'] != null) File('/tmp/bl.pdf').writeAsBytesSync(octets);
+
+    // Facture du même BL (TVA 19 %), en FR et en AR.
+    await c.db.into(c.db.parametres).insert(ParametresCompanion.insert(cle: EncaissementsRepository.cleTva, valeur: '19'));
+    final f = await EncaissementsRepository(c.db, c.historique, flux, horloge: c.horloge).facturer(bon.livraison.id, surServeur: true, acteur: resp);
+    expect(f.montantTtc, 7140);
+    for (final langue in ['fr', 'ar']) {
+      final d = DocumentsPdf(
+          l: lookupAppLocalizations(Locale(langue)),
+          polices: _polices(),
+          atelier: const InfosAtelier({'nom_atelier': 'Atelier Adel', 'nif': '1', 'rib': '00799999000123456789'}));
+      final pdf = await d.facture(f, bon, client: client, mentions: 'Paiement à 30 jours.');
+      expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
+      if (Platform.environment['USIFLOW_PDF'] != null) File('/tmp/facture-$langue.pdf').writeAsBytesSync(pdf);
+    }
   });
 
 

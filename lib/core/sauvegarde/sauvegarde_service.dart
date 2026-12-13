@@ -39,6 +39,12 @@ class SauvegardeService {
   static const fichierProtection = 'sequences-protection.json';
   static const marqueurRestauration = 'restauration-en-attente.json';
 
+  /// Paramètre (un par appareil) : date de la dernière copie sur clé USB / disque externe
+  /// (rappel après [joursRappelCopieExterne] jours).
+  static String cleDerniereCopieExterne(String appareilId) => 'derniere_copie_externe_$appareilId';
+  static const joursRappelCopieExterne = 7;
+  static const dossierCopieExterne = 'UsiFlow-Sauvegardes';
+
   /// Intervalle entre deux sauvegardes automatiques.
   static const intervalle = Duration(hours: 24);
 
@@ -83,6 +89,18 @@ class SauvegardeService {
     for (final f in liste.skip(conserver < 1 ? 1 : conserver)) {
       await f.fichier.delete();
     }
+  }
+
+  /// Copie sur clé USB / disque externe : une sauvegarde fraîche + la copie de protection
+  /// des séquences, dans `<cible>/UsiFlow-Sauvegardes/`. Renvoie le fichier copié.
+  Future<File> copierVers(Directory cible) async {
+    final f = await sauvegarder();
+    final dossierCible = Directory('${cible.path}${Platform.pathSeparator}$dossierCopieExterne');
+    await dossierCible.create(recursive: true);
+    final copie = await f.fichier.copy('${dossierCible.path}${Platform.pathSeparator}${f.nom}');
+    final protection = File('${dossier.path}${Platform.pathSeparator}$fichierProtection');
+    if (await protection.exists()) await protection.copy('${dossierCible.path}${Platform.pathSeparator}$fichierProtection');
+    return copie;
   }
 
   /// Sauvegarde si la dernière date de plus de [intervalle]. Renvoie la nouvelle, sinon null.

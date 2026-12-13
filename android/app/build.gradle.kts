@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -29,11 +32,33 @@ android {
         versionName = flutter.versionName
     }
 
+    // Clé de signature stable (mises à jour sans désinstaller) : variables d'environnement
+    // de la CI (secrets GitHub) ou android/key.properties en local. Jamais dans le dépôt.
+    // Sans clé : signature de débogage (builds locaux de développement).
+    val proprietesCle = Properties().apply {
+        val f = rootProject.file("key.properties")
+        if (f.exists()) FileInputStream(f).use { load(it) }
+    }
+    fun valeurCle(env: String, prop: String): String? =
+        System.getenv(env)?.takeIf { it.isNotBlank() } ?: proprietesCle.getProperty(prop)?.takeIf { it.isNotBlank() }
+    val fichierCle = valeurCle("USIFLOW_KEYSTORE_FILE", "storeFile")
+    val motDePasseCle = valeurCle("USIFLOW_KEYSTORE_PASSWORD", "storePassword")
+    val cleDisponible = fichierCle != null && motDePasseCle != null && file(fichierCle).exists()
+
+    signingConfigs {
+        if (cleDisponible) {
+            create("usiflow") {
+                storeFile = file(fichierCle!!)
+                storePassword = motDePasseCle
+                keyAlias = valeurCle("USIFLOW_KEY_ALIAS", "keyAlias") ?: "usiflow"
+                keyPassword = valeurCle("USIFLOW_KEY_PASSWORD", "keyPassword") ?: motDePasseCle
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (cleDisponible) signingConfigs.getByName("usiflow") else signingConfigs.getByName("debug")
         }
     }
 }

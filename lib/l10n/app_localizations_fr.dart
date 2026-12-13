@@ -816,7 +816,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le responsable affecte les pièces depuis le PC. Elles apparaîtront ici à la prochaine synchronisation.';
 
   @override
-  String get scannerFiche => 'Scanner une fiche (QR)';
+  String get scannerFiche => 'Scanner une fiche';
 
   @override
   String get connecteAuPc => 'Connecté au PC';
@@ -2877,4 +2877,162 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get demoGrandeChargee =>
       'Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111.';
+
+  @override
+  String get factureTitre => 'Facture';
+
+  @override
+  String get dateLivraison => 'Livré le';
+
+  @override
+  String get tva => 'TVA';
+
+  @override
+  String get totalTtc => 'Total TTC';
+
+  @override
+  String get netAPayer => 'Net à payer';
+
+  @override
+  String get erreurMontant => 'Montant invalide.';
+
+  @override
+  String get erreurDepasseReste =>
+      'Le montant dépasse le reste à payer de ce BL.';
+
+  @override
+  String get erreurBlAnnule => 'Ce BL est annulé.';
+
+  @override
+  String get erreurFactureServeur =>
+      'La facture est numérotée par le Serveur : créez-la sur le PC Serveur.';
+
+  @override
+  String get erreurBlSansPrix =>
+      'Ce BL n\'a pas de prix : fixez les prix à la Tarification.';
+
+  @override
+  String get modeEspeces => 'Espèces';
+
+  @override
+  String get modeCcp => 'CCP';
+
+  @override
+  String get modeCheque => 'Chèque';
+
+  @override
+  String get modeVirement => 'Virement';
+
+  @override
+  String get modeBaridiMob => 'BaridiMob';
+
+  @override
+  String piecesSoldeesAArchiver(int n) {
+    return '$n pièce(s) déjà payée(s) en attente d\'archivage';
+  }
+
+  @override
+  String get archiver => 'Archiver';
+
+  @override
+  String resteAEncaisserTotal(String montant, int n) {
+    return 'Reste à encaisser : $montant ($n BL)';
+  }
+
+  @override
+  String get aPayerTtc => 'À payer (TTC)';
+
+  @override
+  String get dejaPaye => 'Payé';
+
+  @override
+  String get reste => 'Reste';
+
+  @override
+  String get annulerPaiement => 'Annuler ce paiement';
+
+  @override
+  String get encaisser => 'Encaisser';
+
+  @override
+  String get paiementPartielAide =>
+      'Paiement partiel possible : le reste reste à encaisser.';
+
+  @override
+  String get modePaiement => 'Mode de paiement';
+
+  @override
+  String get notePaiement => 'N° de chèque, référence…';
+
+  @override
+  String paiementEnregistre(String montant) {
+    return 'Paiement de $montant enregistré';
+  }
+
+  @override
+  String get factureParametres => 'Facture';
+
+  @override
+  String get tvaPct => 'Taux de TVA';
+
+  @override
+  String get tvaPctAide =>
+      'Vide = facture sans TVA. Exemple : 19 (taux normal en Algérie).';
+
+  @override
+  String get mentionsFacture => 'Mentions en bas de facture';
+
+  @override
+  String get mentionsFactureAide =>
+      'Conditions de paiement, pénalités, capital social… (facultatif).';
+
+  @override
+  String get ficheInconnue =>
+      'Fiche inconnue sur ce téléphone : attendez la synchronisation puis réessayez.';
+
+  @override
+  String get ficheTerminee => 'Ce travail est déjà terminé.';
+
+  @override
+  String ficheAutreOuvrier(String nom) {
+    return 'Cette fiche est affectée à $nom.';
+  }
+
+  @override
+  String get qrFicheNonReconnu =>
+      'Ce QR n\'est pas une fiche suiveuse UsiFlow.';
+
+  @override
+  String get copieExterneTitre => 'Copie sur clé USB / disque externe';
+
+  @override
+  String get copieExterneAide =>
+      'Branchez une clé USB ou un disque externe puis choisissez-le : UsiFlow y crée le dossier UsiFlow-Sauvegardes avec une sauvegarde fraîche. Rangez la clé hors de l\'atelier. Rappel après 7 jours sans copie.';
+
+  @override
+  String get copierSurCle => 'Copier sur une clé USB…';
+
+  @override
+  String copieExterneFaite(String chemin) {
+    return 'Copie enregistrée : $chemin';
+  }
+
+  @override
+  String derniereCopieExterne(String date) {
+    return 'Dernière copie externe : $date';
+  }
+
+  @override
+  String get aucuneCopieExterne => 'Aucune copie externe pour l\'instant.';
+
+  @override
+  String get rappelCopieExterne => 'Copie USB à faire';
+
+  @override
+  String get rappelCopieExterneAide =>
+      'Aucune copie sur clé USB depuis 7 jours ou plus : Paramètres → Sauvegarde.';
+
+  @override
+  String get sauvegardePosteAide =>
+      'Ce poste garde chaque jour une copie de secours de sa base synchronisée, dans le dossier Sauvegardes de ses données. Si le PC Serveur est perdu : installez UsiFlow en mode Serveur sur un autre PC, mettez la dernière copie de ce poste dans son dossier Sauvegardes, puis Restaurer.';
 }

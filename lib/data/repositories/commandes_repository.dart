@@ -121,6 +121,12 @@ class NumerotationServeur {
     final annee = horloge.maintenant().year;
     return Numerotation.serie(prefixe, annee, await sequences.prochain('BL', annee: annee));
   }
+
+  Future<String> prochaineFacture() async {
+    final prefixe = await _prefixe('prefixe_facture', AppConfig.prefixeFacture);
+    final annee = horloge.maintenant().year;
+    return Numerotation.serie(prefixe, annee, await sequences.prochain('FAC', annee: annee));
+  }
 }
 
 /// Commandes : création (client, délai, lignes de pièces), liste, validation.

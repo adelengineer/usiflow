@@ -1570,7 +1570,7 @@ abstract class AppLocalizations {
   /// No description provided for @scannerFiche.
   ///
   /// In fr, this message translates to:
-  /// **'Scanner une fiche (QR)'**
+  /// **'Scanner une fiche'**
   String get scannerFiche;
 
   /// No description provided for @connecteAuPc.
@@ -5100,6 +5100,276 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111.'**
   String get demoGrandeChargee;
+
+  /// No description provided for @factureTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facture'**
+  String get factureTitre;
+
+  /// No description provided for @dateLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré le'**
+  String get dateLivraison;
+
+  /// No description provided for @tva.
+  ///
+  /// In fr, this message translates to:
+  /// **'TVA'**
+  String get tva;
+
+  /// No description provided for @totalTtc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total TTC'**
+  String get totalTtc;
+
+  /// No description provided for @netAPayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Net à payer'**
+  String get netAPayer;
+
+  /// No description provided for @erreurMontant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant invalide.'**
+  String get erreurMontant;
+
+  /// No description provided for @erreurDepasseReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant dépasse le reste à payer de ce BL.'**
+  String get erreurDepasseReste;
+
+  /// No description provided for @erreurBlAnnule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce BL est annulé.'**
+  String get erreurBlAnnule;
+
+  /// No description provided for @erreurFactureServeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'La facture est numérotée par le Serveur : créez-la sur le PC Serveur.'**
+  String get erreurFactureServeur;
+
+  /// No description provided for @erreurBlSansPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce BL n\'a pas de prix : fixez les prix à la Tarification.'**
+  String get erreurBlSansPrix;
+
+  /// No description provided for @modeEspeces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces'**
+  String get modeEspeces;
+
+  /// No description provided for @modeCcp.
+  ///
+  /// In fr, this message translates to:
+  /// **'CCP'**
+  String get modeCcp;
+
+  /// No description provided for @modeCheque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chèque'**
+  String get modeCheque;
+
+  /// No description provided for @modeVirement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Virement'**
+  String get modeVirement;
+
+  /// No description provided for @modeBaridiMob.
+  ///
+  /// In fr, this message translates to:
+  /// **'BaridiMob'**
+  String get modeBaridiMob;
+
+  /// No description provided for @piecesSoldeesAArchiver.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} pièce(s) déjà payée(s) en attente d\'archivage'**
+  String piecesSoldeesAArchiver(int n);
+
+  /// No description provided for @archiver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver'**
+  String get archiver;
+
+  /// No description provided for @resteAEncaisserTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste à encaisser : {montant} ({n} BL)'**
+  String resteAEncaisserTotal(String montant, int n);
+
+  /// No description provided for @aPayerTtc.
+  ///
+  /// In fr, this message translates to:
+  /// **'À payer (TTC)'**
+  String get aPayerTtc;
+
+  /// No description provided for @dejaPaye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé'**
+  String get dejaPaye;
+
+  /// No description provided for @reste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste'**
+  String get reste;
+
+  /// No description provided for @annulerPaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler ce paiement'**
+  String get annulerPaiement;
+
+  /// No description provided for @encaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaisser'**
+  String get encaisser;
+
+  /// No description provided for @paiementPartielAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement partiel possible : le reste reste à encaisser.'**
+  String get paiementPartielAide;
+
+  /// No description provided for @modePaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode de paiement'**
+  String get modePaiement;
+
+  /// No description provided for @notePaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de chèque, référence…'**
+  String get notePaiement;
+
+  /// No description provided for @paiementEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement de {montant} enregistré'**
+  String paiementEnregistre(String montant);
+
+  /// No description provided for @factureParametres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facture'**
+  String get factureParametres;
+
+  /// No description provided for @tvaPct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux de TVA'**
+  String get tvaPct;
+
+  /// No description provided for @tvaPctAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide = facture sans TVA. Exemple : 19 (taux normal en Algérie).'**
+  String get tvaPctAide;
+
+  /// No description provided for @mentionsFacture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mentions en bas de facture'**
+  String get mentionsFacture;
+
+  /// No description provided for @mentionsFactureAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions de paiement, pénalités, capital social… (facultatif).'**
+  String get mentionsFactureAide;
+
+  /// No description provided for @ficheInconnue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche inconnue sur ce téléphone : attendez la synchronisation puis réessayez.'**
+  String get ficheInconnue;
+
+  /// No description provided for @ficheTerminee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce travail est déjà terminé.'**
+  String get ficheTerminee;
+
+  /// No description provided for @ficheAutreOuvrier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fiche est affectée à {nom}.'**
+  String ficheAutreOuvrier(String nom);
+
+  /// No description provided for @qrFicheNonReconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce QR n\'est pas une fiche suiveuse UsiFlow.'**
+  String get qrFicheNonReconnu;
+
+  /// No description provided for @copieExterneTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copie sur clé USB / disque externe'**
+  String get copieExterneTitre;
+
+  /// No description provided for @copieExterneAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Branchez une clé USB ou un disque externe puis choisissez-le : UsiFlow y crée le dossier UsiFlow-Sauvegardes avec une sauvegarde fraîche. Rangez la clé hors de l\'atelier. Rappel après 7 jours sans copie.'**
+  String get copieExterneAide;
+
+  /// No description provided for @copierSurCle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier sur une clé USB…'**
+  String get copierSurCle;
+
+  /// No description provided for @copieExterneFaite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copie enregistrée : {chemin}'**
+  String copieExterneFaite(String chemin);
+
+  /// No description provided for @derniereCopieExterne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière copie externe : {date}'**
+  String derniereCopieExterne(String date);
+
+  /// No description provided for @aucuneCopieExterne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune copie externe pour l\'instant.'**
+  String get aucuneCopieExterne;
+
+  /// No description provided for @rappelCopieExterne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copie USB à faire'**
+  String get rappelCopieExterne;
+
+  /// No description provided for @rappelCopieExterneAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune copie sur clé USB depuis 7 jours ou plus : Paramètres → Sauvegarde.'**
+  String get rappelCopieExterneAide;
+
+  /// No description provided for @sauvegardePosteAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce poste garde chaque jour une copie de secours de sa base synchronisée, dans le dossier Sauvegardes de ses données. Si le PC Serveur est perdu : installez UsiFlow en mode Serveur sur un autre PC, mettez la dernière copie de ce poste dans son dossier Sauvegardes, puis Restaurer.'**
+  String get sauvegardePosteAide;
 }
 
 class _AppLocalizationsDelegate

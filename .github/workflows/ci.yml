@@ -47,7 +47,22 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # Clé de signature stable depuis les secrets du dépôt (voir docs/cle-signature-android.md).
+      # Absente : signature de test (il faut alors désinstaller avant chaque mise à jour).
+      - name: Clé de signature
+        env:
+          USIFLOW_KEYSTORE_B64: ${{ secrets.USIFLOW_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$USIFLOW_KEYSTORE_B64" ]; then
+            echo "$USIFLOW_KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/usiflow.jks"
+            echo "USIFLOW_KEYSTORE_FILE=$RUNNER_TEMP/usiflow.jks" >> "$GITHUB_ENV"
+            echo "Signature : clé UsiFlow stable."
+          else
+            echo "::warning::Secret USIFLOW_KEYSTORE_B64 absent : APK signé avec la clé de test."
+          fi
       - run: flutter build apk --release
+        env:
+          USIFLOW_KEYSTORE_PASSWORD: ${{ secrets.USIFLOW_KEYSTORE_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
           name: UsiFlow-android-apk
@@ -57,6 +72,7 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
+          USIFLOW_KEYSTORE_PASSWORD: ${{ secrets.USIFLOW_KEYSTORE_PASSWORD }}
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk UsiFlow-test.apk
           # Libère la mémoire du premier build (le runner était arrêté faute de mémoire).

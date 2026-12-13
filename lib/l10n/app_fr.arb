@@ -377,7 +377,7 @@
   "pieceSuivante": "PIÈCE SUIVANTE",
   "aucunePiece": "Aucune pièce dans votre file pour le moment.",
   "aucunePieceAide": "Le responsable affecte les pièces depuis le PC. Elles apparaîtront ici à la prochaine synchronisation.",
-  "scannerFiche": "Scanner une fiche (QR)",
+  "scannerFiche": "Scanner une fiche",
   "connecteAuPc": "Connecté au PC",
   "actionDesactiver": "Désactiver",
   "actionFusionner": "Fusionner avec…",
@@ -1463,5 +1463,95 @@
       }
     }
   },
-  "demoGrandeChargee": "Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111."
+  "demoGrandeChargee": "Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111.",
+  "factureTitre": "Facture",
+  "dateLivraison": "Livré le",
+  "tva": "TVA",
+  "totalTtc": "Total TTC",
+  "netAPayer": "Net à payer",
+  "erreurMontant": "Montant invalide.",
+  "erreurDepasseReste": "Le montant dépasse le reste à payer de ce BL.",
+  "erreurBlAnnule": "Ce BL est annulé.",
+  "erreurFactureServeur": "La facture est numérotée par le Serveur : créez-la sur le PC Serveur.",
+  "erreurBlSansPrix": "Ce BL n'a pas de prix : fixez les prix à la Tarification.",
+  "modeEspeces": "Espèces",
+  "modeCcp": "CCP",
+  "modeCheque": "Chèque",
+  "modeVirement": "Virement",
+  "modeBaridiMob": "BaridiMob",
+  "piecesSoldeesAArchiver": "{n} pièce(s) déjà payée(s) en attente d'archivage",
+  "@piecesSoldeesAArchiver": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "archiver": "Archiver",
+  "resteAEncaisserTotal": "Reste à encaisser : {montant} ({n} BL)",
+  "@resteAEncaisserTotal": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "aPayerTtc": "À payer (TTC)",
+  "dejaPaye": "Payé",
+  "reste": "Reste",
+  "annulerPaiement": "Annuler ce paiement",
+  "encaisser": "Encaisser",
+  "paiementPartielAide": "Paiement partiel possible : le reste reste à encaisser.",
+  "modePaiement": "Mode de paiement",
+  "notePaiement": "N° de chèque, référence…",
+  "paiementEnregistre": "Paiement de {montant} enregistré",
+  "@paiementEnregistre": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "factureParametres": "Facture",
+  "tvaPct": "Taux de TVA",
+  "tvaPctAide": "Vide = facture sans TVA. Exemple : 19 (taux normal en Algérie).",
+  "mentionsFacture": "Mentions en bas de facture",
+  "mentionsFactureAide": "Conditions de paiement, pénalités, capital social… (facultatif).",
+  "ficheInconnue": "Fiche inconnue sur ce téléphone : attendez la synchronisation puis réessayez.",
+  "ficheTerminee": "Ce travail est déjà terminé.",
+  "ficheAutreOuvrier": "Cette fiche est affectée à {nom}.",
+  "@ficheAutreOuvrier": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "qrFicheNonReconnu": "Ce QR n'est pas une fiche suiveuse UsiFlow.",
+  "copieExterneTitre": "Copie sur clé USB / disque externe",
+  "copieExterneAide": "Branchez une clé USB ou un disque externe puis choisissez-le : UsiFlow y crée le dossier UsiFlow-Sauvegardes avec une sauvegarde fraîche. Rangez la clé hors de l'atelier. Rappel après 7 jours sans copie.",
+  "copierSurCle": "Copier sur une clé USB…",
+  "copieExterneFaite": "Copie enregistrée : {chemin}",
+  "@copieExterneFaite": {
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      }
+    }
+  },
+  "derniereCopieExterne": "Dernière copie externe : {date}",
+  "@derniereCopieExterne": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aucuneCopieExterne": "Aucune copie externe pour l'instant.",
+  "rappelCopieExterne": "Copie USB à faire",
+  "rappelCopieExterneAide": "Aucune copie sur clé USB depuis 7 jours ou plus : Paramètres → Sauvegarde.",
+  "sauvegardePosteAide": "Ce poste garde chaque jour une copie de secours de sa base synchronisée, dans le dossier Sauvegardes de ses données. Si le PC Serveur est perdu : installez UsiFlow en mode Serveur sur un autre PC, mettez la dernière copie de ce poste dans son dossier Sauvegardes, puis Restaurer."
 }

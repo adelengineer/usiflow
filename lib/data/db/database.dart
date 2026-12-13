@@ -217,11 +217,19 @@ END''');
         // déclencheurs et ne passent pas par la file d'envoi (réservée aux appareils).
         await ecrireEtat('est_serveur', '1');
         await delete(syncFileAttente).go();
-        if (await lireEtat('seed_fait') != '1') {
+        // Base venue d'un poste client (copie de secours restaurée sur un nouveau Serveur) :
+        // elle a déjà les données initiales, et les révisions doivent repartir au-dessus
+        // de la plus haute connue des appareils.
+        final dejaRemplie = (await customSelect('SELECT COUNT(*) AS n FROM etape').getSingle()).read<int>('n') > 0;
+        if (await lireEtat('seed_fait') != '1' && !dejaRemplie) {
           await SeedInitial(this).executer();
-          await ecrireEtat('seed_fait', '1');
         }
+        await ecrireEtat('seed_fait', '1');
         var rev = int.tryParse(await lireEtat('rev_courante') ?? '') ?? 0;
+        for (final t in tablesSynchronisees) {
+          final max = (await customSelect('SELECT IFNULL(MAX(rev), 0) AS m FROM $t').getSingle()).read<int>('m');
+          if (max > rev) rev = max;
+        }
         for (final t in tablesSynchronisees) {
           final ids = await customSelect('SELECT id FROM $t WHERE rev = 0 ORDER BY created_at, id').get();
           for (final r in ids) {

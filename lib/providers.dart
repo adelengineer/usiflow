@@ -20,6 +20,7 @@ import 'data/repositories/flux_repository.dart';
 import 'data/repositories/historique_repository.dart';
 import 'data/repositories/listes_repository.dart';
 import 'data/repositories/devis_repository.dart';
+import 'data/repositories/encaissements_repository.dart';
 import 'core/licence/licence.dart';
 import 'core/licence/licence_service.dart';
 import 'data/repositories/journee_repository.dart';
@@ -54,7 +55,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.17';
+const versionApplication = '0.3.18';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -124,6 +125,9 @@ final lectureSeuleProvider = Provider<bool>((ref) => ref.watch(etatLicenceProvid
 final journeeRepoProvider = Provider(
     (ref) => JourneeRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
 final livraisonsRepoProvider = Provider((ref) => LivraisonsRepository(
+    ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), ref.watch(fluxRepoProvider),
+    horloge: ref.watch(horlogeProvider)));
+final encaissementsRepoProvider = Provider((ref) => EncaissementsRepository(
     ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), ref.watch(fluxRepoProvider),
     horloge: ref.watch(horlogeProvider)));
 final matieresRepoProvider = Provider(
@@ -353,9 +357,12 @@ final recuperationServiceProvider = Provider<RecuperationService?>((ref) {
 /// Dossier des sauvegardes : Paramètres → Sauvegarde, sinon `<données>/Sauvegardes`.
 final sauvegardeServiceProvider = FutureProvider<SauvegardeService?>((ref) async {
   final donnees = ref.watch(dossierDonneesProvider);
-  if (donnees == null || ref.watch(configAppareilProvider).mode != ModeAppareil.serveur) return null;
+  final mode = ref.watch(configAppareilProvider).mode;
+  // Serveur : sauvegarde de la base de référence. Poste client : copie de secours de sa
+  // base synchronisée, toujours dans son propre dossier de données (§ sauvegarde).
+  if (donnees == null || (mode != ModeAppareil.serveur && mode != ModeAppareil.posteClient)) return null;
   final parametres = ref.watch(parametresRepoProvider);
-  final choisi = await parametres.lire<Object>('dossier_sauvegarde');
+  final choisi = mode == ModeAppareil.serveur ? await parametres.lire<Object>('dossier_sauvegarde') : null;
   final conserver = await parametres.lire<Object>('sauvegardes_conservees');
   return SauvegardeService(
     ref.watch(databaseProvider),
@@ -395,7 +402,9 @@ final exportExcelProvider = FutureProvider<ExportExcelService?>((ref) async {
 final planificateurSauvegardeProvider = Provider<void>((ref) {
   final service = ref.watch(sauvegardeServiceProvider).value;
   if (service == null) return;
-  SequencesRepository.apresEmission = () => unawaited(service.ecrireProtection().catchError((Object _) {}));
+  if (ref.watch(estServeurProvider)) {
+    SequencesRepository.apresEmission = () => unawaited(service.ecrireProtection().catchError((Object _) {}));
+  }
   Future<void> tic() async {
     try {
       await service.sauvegarderSiNecessaire();
@@ -448,6 +457,15 @@ final planificateurSauvegardeProvider = Provider<void>((ref) {
     SequencesRepository.apresEmission = null;
   });
 });
+
+/// Jours depuis la dernière copie sur clé USB / disque externe (null = jamais).
+final joursDepuisCopieExterneProvider = StreamProvider<int?>((ref) => ref
+    .watch(parametresRepoProvider)
+    .surveiller<Object>(SauvegardeService.cleDerniereCopieExterne(ref.watch(configAppareilProvider).appareilId))
+    .map((v) {
+      final d = v is String ? DateTime.tryParse(v) : null;
+      return d == null ? null : ref.read(horlogeProvider).maintenant().difference(d).inDays;
+    }));
 
 final sauvegardesListeProvider = FutureProvider<List<FichierSauvegarde>>((ref) async {
   final s = await ref.watch(sauvegardeServiceProvider.future);

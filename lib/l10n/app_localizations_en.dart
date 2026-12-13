@@ -809,7 +809,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The manager assigns parts from the PC. They will appear here at the next sync.';
 
   @override
-  String get scannerFiche => 'Scan a sheet (QR)';
+  String get scannerFiche => 'Scan a job card';
 
   @override
   String get connecteAuPc => 'Connected to the PC';
@@ -2865,4 +2865,161 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get demoGrandeChargee =>
       'Large demo loaded. Office: login demo.chef, password demo1234. Workers: PIN 1111.';
+
+  @override
+  String get factureTitre => 'Invoice';
+
+  @override
+  String get dateLivraison => 'Delivered on';
+
+  @override
+  String get tva => 'VAT';
+
+  @override
+  String get totalTtc => 'Total incl. tax';
+
+  @override
+  String get netAPayer => 'Net payable';
+
+  @override
+  String get erreurMontant => 'Invalid amount.';
+
+  @override
+  String get erreurDepasseReste =>
+      'The amount exceeds what remains to pay on this delivery note.';
+
+  @override
+  String get erreurBlAnnule => 'This delivery note is cancelled.';
+
+  @override
+  String get erreurFactureServeur =>
+      'Invoices are numbered by the Server: create it on the Server PC.';
+
+  @override
+  String get erreurBlSansPrix =>
+      'This delivery note has no prices: set prices in Pricing.';
+
+  @override
+  String get modeEspeces => 'Cash';
+
+  @override
+  String get modeCcp => 'CCP';
+
+  @override
+  String get modeCheque => 'Cheque';
+
+  @override
+  String get modeVirement => 'Bank transfer';
+
+  @override
+  String get modeBaridiMob => 'BaridiMob';
+
+  @override
+  String piecesSoldeesAArchiver(int n) {
+    return '$n paid part(s) waiting to be archived';
+  }
+
+  @override
+  String get archiver => 'Archive';
+
+  @override
+  String resteAEncaisserTotal(String montant, int n) {
+    return 'Left to collect: $montant ($n delivery notes)';
+  }
+
+  @override
+  String get aPayerTtc => 'To pay (incl. tax)';
+
+  @override
+  String get dejaPaye => 'Paid';
+
+  @override
+  String get reste => 'Remaining';
+
+  @override
+  String get annulerPaiement => 'Cancel this payment';
+
+  @override
+  String get encaisser => 'Collect payment';
+
+  @override
+  String get paiementPartielAide =>
+      'Partial payment allowed: the rest stays to collect.';
+
+  @override
+  String get modePaiement => 'Payment method';
+
+  @override
+  String get notePaiement => 'Cheque no., reference…';
+
+  @override
+  String paiementEnregistre(String montant) {
+    return 'Payment of $montant recorded';
+  }
+
+  @override
+  String get factureParametres => 'Invoice';
+
+  @override
+  String get tvaPct => 'VAT rate';
+
+  @override
+  String get tvaPctAide =>
+      'Empty = invoice without VAT. Example: 19 (standard rate in Algeria).';
+
+  @override
+  String get mentionsFacture => 'Invoice footer notes';
+
+  @override
+  String get mentionsFactureAide =>
+      'Payment terms, penalties, share capital… (optional).';
+
+  @override
+  String get ficheInconnue =>
+      'Unknown card on this phone: wait for sync and try again.';
+
+  @override
+  String get ficheTerminee => 'This job is already finished.';
+
+  @override
+  String ficheAutreOuvrier(String nom) {
+    return 'This card is assigned to $nom.';
+  }
+
+  @override
+  String get qrFicheNonReconnu => 'This QR is not a UsiFlow job card.';
+
+  @override
+  String get copieExterneTitre => 'Copy to USB key / external disk';
+
+  @override
+  String get copieExterneAide =>
+      'Plug in a USB key or external disk and choose it: UsiFlow creates the UsiFlow-Sauvegardes folder there with a fresh backup. Keep the key outside the workshop. Reminder after 7 days without a copy.';
+
+  @override
+  String get copierSurCle => 'Copy to a USB key…';
+
+  @override
+  String copieExterneFaite(String chemin) {
+    return 'Copy saved: $chemin';
+  }
+
+  @override
+  String derniereCopieExterne(String date) {
+    return 'Last external copy: $date';
+  }
+
+  @override
+  String get aucuneCopieExterne => 'No external copy yet.';
+
+  @override
+  String get rappelCopieExterne => 'USB copy due';
+
+  @override
+  String get rappelCopieExterneAide =>
+      'No USB copy for 7 days or more: Settings → Backup.';
+
+  @override
+  String get sauvegardePosteAide =>
+      'This workstation keeps a daily backup of its synced database in the Sauvegardes folder of its data. If the Server PC is lost: install UsiFlow in Server mode on another PC, put this workstation\'s latest copy in its Sauvegardes folder, then Restore.';
 }

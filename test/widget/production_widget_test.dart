@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
+import 'package:usiflow/data/repositories/encaissements_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/machines_repository.dart';
@@ -17,6 +18,7 @@ class _Atelier {
   final Contexte c;
   late final flux = FluxRepository(c.db, c.historique, horloge: c.horloge);
   late final atelier = AtelierRepository(c.db, c.historique, flux, horloge: c.horloge);
+  late final encaissements = EncaissementsRepository(c.db, c.historique, flux, horloge: c.horloge);
   late String admin;
   late String karim;
   late String tour;
@@ -163,9 +165,31 @@ void main() {
     expect(await tester.runAsync(a.etape), 'paiement');
     await tester.tap(find.text('À encaisser'));
     await stabiliser(tester);
-    await tester.tap(find.byKey(Key('paye-${a.piece}')));
+    final bl = (await tester.runAsync(() => c.db.select(c.db.livraisons).getSingle()))!.id;
+    expect(find.textContaining('Reste : 6'), findsOneWidget); // 5 × 1 200 DA
+
+    // Acompte de 2 000 DA par chèque : la pièce reste à encaisser.
+    await tester.tap(find.byKey(Key('encaisser-$bl')));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('encaisser-montant')), '2000');
+    await tester.tap(find.byKey(const Key('mode-cheque')));
+    await tester.tap(find.byKey(const Key('encaisser-valider')));
+    await stabiliser(tester);
+    expect(await tester.runAsync(a.etape), 'paiement');
+    expect(find.textContaining('Chèque'), findsOneWidget);
+
+    // Facture FAC-2026-00001 (numérotée par le Serveur).
+    await _dansLApp(tester, () => a.encaissements.facturer(bl, surServeur: true, acteur: Acteur(utilisateurId: a.admin, appareilId: 'pc-1')));
+    await stabiliser(tester);
+    expect(find.textContaining('FAC-2026-00001'), findsOneWidget);
+
+    // Le reste (4 000 DA proposés par défaut) : soldé → archive.
+    await tester.tap(find.byKey(Key('encaisser-$bl')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('encaisser-valider')));
     await stabiliser(tester);
     expect(await tester.runAsync(a.etape), 'archive');
+    expect(find.text('Rien à encaisser.'), findsOneWidget);
 
     await _aller(tester, 'archive');
     expect(find.text('CMD-2026-00001-01'), findsOneWidget);

@@ -16,6 +16,7 @@ import '../commun/bandeau_reseau.dart';
 import '../commun/widgets.dart';
 import '../production/commun_production.dart';
 import '../production/plan_widgets.dart';
+import '../setup/scanner_qr_page.dart';
 
 /// Accueil du téléphone : « Pièce suivante » en grande carte (§ 5).
 /// Gros boutons DÉBUT / PAUSE / REPRISE / FIN, utilisables avec des gants.
@@ -51,6 +52,15 @@ class AccueilTelephonePage extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  // Scan du QR de la fiche suiveuse imprimée → ouvre ce travail.
+                  IconButton.filledTonal(
+                    key: const Key('scanner-fiche'),
+                    tooltip: l.scannerFiche,
+                    iconSize: 30,
+                    onPressed: () => ouvrirFicheScannee(context, ref),
+                    icon: const Icon(Icons.qr_code_scanner),
+                  ),
+                  const SizedBox(width: 4),
                   SelecteurLangue(
                     actuelle: session.utilisateur.langue,
                     onChoisir: (c) => ref.read(sessionProvider.notifier).changerLangue(c),
@@ -533,4 +543,73 @@ class _BoutonPresseState extends State<BoutonPresse> {
     onPointerCancel: (_) => setState(() => _appuye = false),
     child: AnimatedScale(scale: _appuye ? 0.96 : 1, duration: const Duration(milliseconds: 90), child: widget.child),
   );
+}
+
+
+/// Contenu du QR de la fiche suiveuse : `USIFLOW:AFF:<id d'affectation>` → id, sinon null.
+String? affectationDepuisQr(String texte) {
+  final m = RegExp(r'^USIFLOW:AFF:([0-9A-Za-z-]+)$').firstMatch(texte.trim());
+  return m?.group(1);
+}
+
+/// Scanne le QR de la fiche suiveuse et ouvre ce travail (DÉBUT / PAUSE / FIN),
+/// même s'il n'est pas le premier de la liste.
+Future<void> ouvrirFicheScannee(BuildContext context, WidgetRef ref, {String? texteLu}) async {
+  final l = context.l10n;
+  final texte = texteLu ?? await scannerQr(context);
+  if (texte == null || !context.mounted) return;
+  final id = affectationDepuisQr(texte);
+  if (id == null) {
+    afficherMessage(context, l.qrFicheNonReconnu, erreur: true);
+    return;
+  }
+  final db = ref.read(databaseProvider);
+  final moi = ref.read(sessionProvider)!.id;
+  final a = await (db.select(db.affectations)..where((x) => x.id.equals(id))).getSingleOrNull();
+  if (!context.mounted) return;
+  if (a == null || a.supprime) {
+    afficherMessage(context, l.ficheInconnue, erreur: true);
+    return;
+  }
+  if (a.statut == 'terminee' || a.statut == 'retiree') {
+    afficherMessage(context, l.ficheTerminee, erreur: true);
+    return;
+  }
+  if (a.ouvrierId != null && a.ouvrierId != moi) {
+    final u = await (db.select(db.utilisateurs)..where((x) => x.id.equals(a.ouvrierId!))).getSingleOrNull();
+    if (context.mounted) afficherMessage(context, l.ficheAutreOuvrier(u?.nom ?? '—'), erreur: true);
+    return;
+  }
+  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _TravailScannePage(affectationId: id)));
+}
+
+class _TravailScannePage extends ConsumerWidget {
+  const _TravailScannePage({required this.affectationId});
+  final String affectationId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final travaux = ref.watch(mesTravauxProvider(ref.watch(sessionProvider)!.id)).value;
+    final t = travaux?.where((x) => x.affectation.id == affectationId).firstOrNull;
+    return Scaffold(
+      appBar: AppBar(title: Text(t == null ? l.scannerFiche : '${t.numero} · ${t.designation}')),
+      body: SafeArea(
+        child: travaux == null
+            ? const Center(child: CircularProgressIndicator())
+            : t == null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.check_circle, color: AppColors.vert, size: 64),
+                        const SizedBox(height: 12),
+                        Text(l.ficheTerminee, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
+                      ]),
+                    ),
+                  )
+                : ListView(padding: const EdgeInsets.all(16), children: [_CarteTravail(t: t)]),
+      ),
+    );
+  }
 }
