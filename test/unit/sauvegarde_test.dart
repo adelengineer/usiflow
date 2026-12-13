@@ -59,11 +59,12 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await seq.prochain('CMD', annee: 2026); // 2..5, émis après la sauvegarde
     }
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await s.protectionsEcrites; // attend la file (pas un délai fixe : la CI peut être lente)
     expect((await SauvegardeService.lireProtection(dossier))['CMD:2026'], 5);
 
     await s.preparerRestauration(vieille, base: base);
     SequencesRepository.apresEmission = null; // « redémarrage » de l'application
+    await s.protectionsEcrites;
     await db.close();
     final restaure = await SauvegardeService.appliquerRestaurationEnAttente(base);
     expect(restaure, isNotNull);

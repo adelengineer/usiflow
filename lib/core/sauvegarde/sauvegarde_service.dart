@@ -119,6 +119,9 @@ class SauvegardeService {
 
   Future<void> _file = Future.value();
 
+  /// Se termine quand toutes les écritures de protection en file sont faites.
+  Future<void> get protectionsEcrites => _file.catchError((Object _) {});
+
   /// Écrit la copie de protection (plus grand numéro émis par série et année).
   /// Les écritures sont mises en file (jamais deux à la fois) et atomiques (fichier
   /// temporaire puis renommage) : une coupure de courant ne laisse pas un fichier vide.
