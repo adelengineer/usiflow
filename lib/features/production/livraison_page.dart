@@ -77,7 +77,7 @@ class _ALivrer extends ConsumerWidget {
         }
         return ListView(children: [
           if (!serveur) Padding(padding: const EdgeInsets.only(bottom: 12), child: Bandeau.alerte(l.blSurServeur)),
-          for (final e in parClient.entries) _BlClient(clientId: e.key, pieces: e.value, serveur: serveur),
+          for (final e in parClient.entries) _BlClient(key: ValueKey('bl-${e.key}'), clientId: e.key, pieces: e.value, serveur: serveur),
         ]);
       },
     );
@@ -85,7 +85,7 @@ class _ALivrer extends ConsumerWidget {
 }
 
 class _BlClient extends ConsumerStatefulWidget {
-  const _BlClient({required this.clientId, required this.pieces, required this.serveur});
+  const _BlClient({super.key, required this.clientId, required this.pieces, required this.serveur});
   final String clientId;
   final List<PieceALivrer> pieces;
   final bool serveur;
@@ -178,7 +178,11 @@ class _BlClientState extends ConsumerState<_BlClient> {
                               acteur: ref.read(acteurProvider),
                             );
                       });
-                      if (numero != null && context.mounted) afficherMessage(context, l.blCree(numero!));
+                      if (numero != null && context.mounted) {
+                        // Le réceptionnaire ne doit jamais passer au BL suivant.
+                        _recuPar.clear();
+                        afficherMessage(context, l.blCree(numero!));
+                      }
                     },
               icon: const Icon(Icons.local_shipping),
               label: Text(l.creerBl),

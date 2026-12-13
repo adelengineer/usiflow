@@ -38,6 +38,11 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
   final _joursAlerte = TextEditingController();
   final _modeleWhatsApp = TextEditingController();
   final _tva = TextEditingController();
+  final _timbre = {
+    EncaissementsRepository.cleTimbrePct: TextEditingController(),
+    EncaissementsRepository.cleTimbreMin: TextEditingController(),
+    EncaissementsRepository.cleTimbreMax: TextEditingController(),
+  };
   bool _charge = false;
 
   @override
@@ -58,6 +63,10 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
     _modeleWhatsApp.text = w is String ? w : '';
     final t = await repo.lire<Object>(EncaissementsRepository.cleTva);
     _tva.text = t is num ? (t == t.roundToDouble() ? '${t.toInt()}' : '$t') : (t is String ? t : '');
+    for (final e in _timbre.entries) {
+      final v = await repo.lire<Object>(e.key);
+      e.value.text = v is num ? (v == v.roundToDouble() ? '${v.toInt()}' : '$v') : (v is String ? v : '');
+    }
     if (mounted) setState(() => _charge = true);
   }
 
@@ -69,6 +78,9 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
     _joursAlerte.dispose();
     _modeleWhatsApp.dispose();
     _tva.dispose();
+    for (final c in _timbre.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -131,6 +143,29 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
               ),
             ),
             const SizedBox(height: 12),
+            Text(l.timbreTitre, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 12, runSpacing: 8, children: [
+              for (final (cle, libelle, suffixe) in [
+                (EncaissementsRepository.cleTimbrePct, l.timbrePct, '%'),
+                (EncaissementsRepository.cleTimbreMin, l.timbreMin, 'DA'),
+                (EncaissementsRepository.cleTimbreMax, l.timbreMax, 'DA'),
+              ])
+                SizedBox(
+                  width: 200,
+                  child: TextField(
+                    key: Key('entreprise-$cle'),
+                    controller: _timbre[cle],
+                    enabled: modifiable,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                    decoration: InputDecoration(labelText: libelle, suffixText: suffixe, isDense: true),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 4),
+            Text(l.timbreAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 12),
             Text(l.impressionVoirOnglet, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
             const SizedBox(height: 18),
             Text(l.prevenirClient, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
@@ -179,6 +214,10 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                         await repo.ecrire(cleModeleWhatsApp, _modeleWhatsApp.text.trim(), appareilId: app);
                         final tva = double.tryParse(_tva.text.replaceAll(',', '.'));
                         await repo.ecrire(EncaissementsRepository.cleTva, tva == null || tva <= 0 ? '' : tva, appareilId: app);
+                        for (final e in _timbre.entries) {
+                          final v = double.tryParse(e.value.text.replaceAll(',', '.'));
+                          await repo.ecrire(e.key, v == null || v <= 0 ? '' : v, appareilId: app);
+                        }
                         await repo.ecrire(cleAlerteDelaiJours, (int.tryParse(_joursAlerte.text) ?? AppConfig.alerteDelaiJours).clamp(0, 60),
                             appareilId: app);
                         if (context.mounted) afficherMessage(context, l.enregistre);

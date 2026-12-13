@@ -17,6 +17,7 @@ import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
 import 'plan_widgets.dart';
+import '../../core/util/delais.dart';
 
 String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.etapeIntrouvable => l.erreurEtapeIntrouvable,
@@ -46,6 +47,18 @@ String messageErreurCommande(AppLocalizations l, ErreurCommande e) => switch (e)
 };
 
 /// Exécute une action métier et affiche l'erreur traduite si elle est refusée.
+/// Exécute une action qui fait avancer une pièce, puis dit où elle est partie (« CMD-… → Achats »).
+Future<bool> executerAvance(BuildContext context, WidgetRef ref, Future<void> Function() action,
+    {required String pieceId, required String numero}) async {
+  final ok = await executer(context, action);
+  if (!ok || !context.mounted) return ok;
+  final l = context.l10n;
+  final piece = await ref.read(fluxRepoProvider).piece(pieceId);
+  final code = EtapeCode.depuisCode(piece.etapeActuelle);
+  if (context.mounted) afficherMessage(context, l.pieceAvanceeVers(numero, code == null ? piece.etapeActuelle : l.etape(code)));
+  return ok;
+}
+
 Future<bool> executer(BuildContext context, Future<void> Function() action, {String? succes}) async {
   final l = context.l10n;
   try {
@@ -132,7 +145,7 @@ class TexteDelai extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final retard = actif && delai.isBefore(ref.watch(horlogeProvider).maintenant());
+    final retard = actif && delaiDepasse(delai, ref.watch(horlogeProvider).maintenant());
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -296,8 +309,8 @@ class LignePiece extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(p.societe, style: const TextStyle(fontSize: 12)),
-            TexteDelai(p.delai, actif: p.piece.statut == 'active'),
-            if (p.piece.priorite != 'normale') EtiquettePriorite(p.piece.priorite),
+            TexteDelai(p.delai, actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle)),
+            if (p.piece.priorite != 'normale' && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle)) EtiquettePriorite(p.piece.priorite),
             if (p.matiereClient) Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
             if (p.piece.tempsNonSaisi) Etiquette(l.tempsNonSaisi, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
             ?sousTitre,

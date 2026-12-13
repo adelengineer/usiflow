@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
 import '../db/database.dart';
+import '../../core/util/delais.dart';
 
 /// Compteurs de l'écran « À faire maintenant ».
 class CompteursAFaire {
@@ -28,7 +29,8 @@ class TableauDeBordRepository {
   final Horloge horloge;
 
   Stream<CompteursAFaire> surveillerCompteurs() {
-    final maintenant = horloge.maintenant().toIso8601String();
+    // En retard = la journée du délai est terminée (heure locale).
+    final maintenant = debutJourLocal(horloge.maintenant()).toIso8601String();
     return db.customSelect(
       '''
 SELECT

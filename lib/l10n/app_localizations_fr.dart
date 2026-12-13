@@ -327,7 +327,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Résultats pendant la frappe · Entrée ouvre la fiche';
 
   @override
-  String get nouvelleCommande => '+ Nouvelle commande';
+  String get nouvelleCommande => 'Nouvelle commande';
 
   @override
   String serveurActif(int appareils) {
@@ -3218,4 +3218,99 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get demoGrandeRemplacer => 'Remplacer par la grande démo';
+
+  @override
+  String autresMachines(int n) {
+    return 'Autres machines ($n)';
+  }
+
+  @override
+  String operationNumero(int n, int total, String nom) {
+    return 'Op. $n/$total · $nom';
+  }
+
+  @override
+  String get operationsSuivantesAide =>
+      'Les opérations suivantes s\'affectent quand celle-ci est terminée.';
+
+  @override
+  String get decisionRetouche => 'Retouche';
+
+  @override
+  String get decisionRebut => 'Rebut';
+
+  @override
+  String rejetRetoucheAide(int n, int ok) {
+    return '$ok acceptée(s) continuent ; $n retourne(nt) en Fabrication pour retouche (visible dans Notifications). Les acceptées peuvent déjà être livrées.';
+  }
+
+  @override
+  String rejetRebutAide(int n, int ok) {
+    return '$ok acceptée(s) continuent ; $n mise(s) au rebut, pas refaite(s). La pièce avance quand acceptées + rebut = quantité.';
+  }
+
+  @override
+  String controleRebut(int n) {
+    return '$n au rebut, les bonnes continuent';
+  }
+
+  @override
+  String aRetoucherSur(int n, int total) {
+    return '$n à retoucher (sur $total)';
+  }
+
+  @override
+  String erreurQuantiteFaite(int max) {
+    return 'Quantité faite trop grande : au maximum $max pour ce travail.';
+  }
+
+  @override
+  String get fermer => 'Fermer';
+
+  @override
+  String get enregistrerPdf => 'Enregistrer en PDF';
+
+  @override
+  String get pdfEnregistre => 'PDF enregistré.';
+
+  @override
+  String get droitTimbre => 'Droit de timbre';
+
+  @override
+  String get totalAvecTimbre => 'Total à payer (espèces)';
+
+  @override
+  String get timbreTitre => 'Droit de timbre (paiement en espèces)';
+
+  @override
+  String get timbrePct => 'Taux';
+
+  @override
+  String get timbreMin => 'Minimum';
+
+  @override
+  String get timbreMax => 'Maximum';
+
+  @override
+  String get timbreAide =>
+      'À régler selon la loi de finances en vigueur (vide = pas de timbre). Ajouté sur la facture quand le BL est payé en espèces : timbre = TTC × taux / 100, borné par le minimum et le maximum, arrondi au dinar.';
+
+  @override
+  String impInfosManquantes(String liste) {
+    return 'À compléter dans Paramètres → Entreprise pour des documents officiels : $liste.';
+  }
+
+  @override
+  String get impTvaNonReglee =>
+      'TVA non réglée : la facture affiche « Net à payer » sans TVA. Réglez le taux dans Paramètres → Entreprise.';
+
+  @override
+  String pieceAvanceeVers(String numero, String etape) {
+    return '$numero → $etape';
+  }
+
+  @override
+  String pageEcran(int page, int total) {
+    return 'Page $page / $total';
+  }
 }

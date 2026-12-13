@@ -13,7 +13,7 @@ final secondeProvider = StreamProvider<DateTime>(
   (ref) => Stream.periodic(const Duration(seconds: 1), (_) => ref.read(horlogeProvider).maintenant()),
 );
 
-final _motifsParIdProvider = StreamProvider<Map<String, Motif>>(
+final motifsParIdProvider = StreamProvider<Map<String, Motif>>(
   (ref) => ref.watch(databaseProvider).select(ref.watch(databaseProvider).motifs).watch().map((ms) => {for (final m in ms) m.id: m}),
 );
 
@@ -119,7 +119,7 @@ class EtatMachineEnDirect extends ConsumerWidget {
     final l = context.l10n;
     final e = etatMachine(f);
     final couleur = couleurEtatMachine(e.etat);
-    final motifs = ref.watch(_motifsParIdProvider).value ?? const {};
+    final motifs = ref.watch(motifsParIdProvider).value ?? const {};
     final t = e.travail;
     final libelle = switch (e.etat) {
       EtatMachine.enMarche => l.enMarche,

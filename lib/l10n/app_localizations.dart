@@ -664,7 +664,7 @@ abstract class AppLocalizations {
   /// No description provided for @nouvelleCommande.
   ///
   /// In fr, this message translates to:
-  /// **'+ Nouvelle commande'**
+  /// **'Nouvelle commande'**
   String get nouvelleCommande;
 
   /// No description provided for @serveurActif.
@@ -5712,6 +5712,150 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Remplacer par la grande démo'**
   String get demoGrandeRemplacer;
+
+  /// No description provided for @autresMachines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres machines ({n})'**
+  String autresMachines(int n);
+
+  /// No description provided for @operationNumero.
+  ///
+  /// In fr, this message translates to:
+  /// **'Op. {n}/{total} · {nom}'**
+  String operationNumero(int n, int total, String nom);
+
+  /// No description provided for @operationsSuivantesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les opérations suivantes s\'affectent quand celle-ci est terminée.'**
+  String get operationsSuivantesAide;
+
+  /// No description provided for @decisionRetouche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retouche'**
+  String get decisionRetouche;
+
+  /// No description provided for @decisionRebut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rebut'**
+  String get decisionRebut;
+
+  /// No description provided for @rejetRetoucheAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'{ok} acceptée(s) continuent ; {n} retourne(nt) en Fabrication pour retouche (visible dans Notifications). Les acceptées peuvent déjà être livrées.'**
+  String rejetRetoucheAide(int n, int ok);
+
+  /// No description provided for @rejetRebutAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'{ok} acceptée(s) continuent ; {n} mise(s) au rebut, pas refaite(s). La pièce avance quand acceptées + rebut = quantité.'**
+  String rejetRebutAide(int n, int ok);
+
+  /// No description provided for @controleRebut.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} au rebut, les bonnes continuent'**
+  String controleRebut(int n);
+
+  /// No description provided for @aRetoucherSur.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} à retoucher (sur {total})'**
+  String aRetoucherSur(int n, int total);
+
+  /// No description provided for @erreurQuantiteFaite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité faite trop grande : au maximum {max} pour ce travail.'**
+  String erreurQuantiteFaite(int max);
+
+  /// No description provided for @fermer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get fermer;
+
+  /// No description provided for @enregistrerPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer en PDF'**
+  String get enregistrerPdf;
+
+  /// No description provided for @pdfEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'PDF enregistré.'**
+  String get pdfEnregistre;
+
+  /// No description provided for @droitTimbre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Droit de timbre'**
+  String get droitTimbre;
+
+  /// No description provided for @totalAvecTimbre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total à payer (espèces)'**
+  String get totalAvecTimbre;
+
+  /// No description provided for @timbreTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Droit de timbre (paiement en espèces)'**
+  String get timbreTitre;
+
+  /// No description provided for @timbrePct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux'**
+  String get timbrePct;
+
+  /// No description provided for @timbreMin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minimum'**
+  String get timbreMin;
+
+  /// No description provided for @timbreMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maximum'**
+  String get timbreMax;
+
+  /// No description provided for @timbreAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'À régler selon la loi de finances en vigueur (vide = pas de timbre). Ajouté sur la facture quand le BL est payé en espèces : timbre = TTC × taux / 100, borné par le minimum et le maximum, arrondi au dinar.'**
+  String get timbreAide;
+
+  /// No description provided for @impInfosManquantes.
+  ///
+  /// In fr, this message translates to:
+  /// **'À compléter dans Paramètres → Entreprise pour des documents officiels : {liste}.'**
+  String impInfosManquantes(String liste);
+
+  /// No description provided for @impTvaNonReglee.
+  ///
+  /// In fr, this message translates to:
+  /// **'TVA non réglée : la facture affiche « Net à payer » sans TVA. Réglez le taux dans Paramètres → Entreprise.'**
+  String get impTvaNonReglee;
+
+  /// No description provided for @pieceAvanceeVers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} → {etape}'**
+  String pieceAvanceeVers(String numero, String etape);
+
+  /// No description provided for @pageEcran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Page {page} / {total}'**
+  String pageEcran(int page, int total);
 }
 
 class _AppLocalizationsDelegate

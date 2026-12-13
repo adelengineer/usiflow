@@ -44,6 +44,7 @@ class _ImpressionTabState extends ConsumerState<ImpressionTab> {
   Uint8List? _cachet;
   List<Motif> _motifs = const [];
   double? _tva;
+  InfosAtelier? _infos;
 
   ModelesImpressionRepository get _repo => ModelesImpressionRepository(ref.read(parametresRepoProvider));
   ModeleImpression get _m => _modeles[_type] ?? ModeleImpression.parDefaut(_type);
@@ -73,10 +74,12 @@ class _ImpressionTabState extends ConsumerState<ImpressionTab> {
     });
     // Détails de l'exemple (légende des motifs, taux de TVA) : l'aperçu se met à jour ensuite.
     final tva = await ref.read(encaissementsRepoProvider).tauxTva();
+    final infos = await InfosAtelier.charger(ref.read(parametresRepoProvider));
     final motifs = await ref.read(listesRepoProvider).motifs(TypeMotif.pause, inclureInactifs: false);
     if (!mounted) return;
     _motifs = motifs;
     _tva = tva;
+    setState(() => _infos = infos);
     _rafraichir(immediat: true);
   }
 
@@ -213,7 +216,7 @@ class _ImpressionTabState extends ConsumerState<ImpressionTab> {
     final l = context.l10n;
     try {
       final octets = await _apercu();
-      await Printing.layoutPdf(onLayout: (_) async => octets, name: l.impExemple);
+      if (mounted) await apercuPdf(context, octets, l.impExemple);
     } on Object catch (e) {
       if (mounted) afficherMessage(context, l.erreurImpression('$e'), erreur: true);
     }
@@ -357,7 +360,23 @@ class _ImpressionTabState extends ConsumerState<ImpressionTab> {
         );
     final documentAvecClient = t == TypeDocument.facture || t == TypeDocument.bonLivraison || t == TypeDocument.devis;
 
+    // Coordonnées officielles manquantes (Paramètres → Entreprise).
+    final manquantes = <String>[
+      if (_infos != null && documentAvecClient)
+        for (final (cle, nom) in [
+          ('nom_atelier', l.nomAtelier),
+          ('adresse_atelier', l.adresse),
+          ('nif', 'NIF'),
+          ('nis', 'NIS'),
+          ('rc', 'RC'),
+          ('article_imposition', 'AI'),
+          if (t == TypeDocument.facture) ('rib', 'RIB'),
+        ])
+          if (_infos!.valeurs[cle] == null) nom,
+    ];
     return ListView(key: const Key('impression-formulaire'), padding: const EdgeInsetsDirectional.only(end: 8), children: [
+      if (manquantes.isNotEmpty) ...[Bandeau.alerte(l.impInfosManquantes(manquantes.join(', '))), const SizedBox(height: 8)],
+      if (t == TypeDocument.facture && _infos != null && _tva == null) ...[Bandeau(l.impTvaNonReglee), const SizedBox(height: 8)],
       // ---------------------------------------------------------------- Images communes
       titreSection(l.impImagesCommunes),
       Text(l.impImagesAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),

@@ -17,6 +17,7 @@ import '../commun/widgets.dart';
 import '../production/commun_production.dart';
 import '../production/plan_widgets.dart';
 import '../setup/scanner_qr_page.dart';
+import '../../core/util/delais.dart';
 
 /// Accueil du téléphone : « Pièce suivante » en grande carte (§ 5).
 /// Gros boutons DÉBUT / PAUSE / REPRISE / FIN, utilisables avec des gants.
@@ -214,9 +215,9 @@ class _MonTravail extends ConsumerWidget {
     final id = ref.watch(sessionProvider)!.id;
     final travaux = ref.watch(mesTravauxProvider(id)).value ?? const <TravailEnFile>[];
     final maintenant = ref.watch(horlogeProvider).maintenant();
-    final enRetard = travaux.where((t) => t.delai.isBefore(maintenant)).length;
+    final enRetard = travaux.where((t) => delaiDepasse(t.delai, maintenant)).length;
     final bientot = travaux
-        .where((t) => !t.delai.isBefore(maintenant) && t.delai.isBefore(maintenant.add(const Duration(days: AppConfig.alerteDelaiJours))))
+        .where((t) => !delaiDepasse(t.delai, maintenant) && t.delai.isBefore(maintenant.add(const Duration(days: AppConfig.alerteDelaiJours))))
         .length;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -487,7 +488,9 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
     super.dispose();
   }
 
-  void _changer(int d) => setState(() => _c.text = '${((int.tryParse(_c.text) ?? 0) + d).clamp(0, 999999)}');
+  // Quantité affectée = maximum (une faute de frappe ne doit pas donner 22423 pièces).
+  void _changer(int d) => setState(() => _c.text = '${((int.tryParse(_c.text) ?? 0) + d).clamp(0, widget.defaut)}');
+  bool get _tropGrand => (int.tryParse(_c.text) ?? 0) > widget.defaut;
 
   @override
   Widget build(BuildContext context) {
@@ -508,6 +511,8 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(errorText: _tropGrand ? '≤ ${widget.defaut}' : null),
             ),
           ),
           const SizedBox(width: 12),
@@ -518,7 +523,7 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
         FilledButton(
           key: const Key('fin-valider'),
-          onPressed: () => Navigator.of(context).pop(int.tryParse(_c.text) ?? 0),
+          onPressed: _tropGrand ? null : () => Navigator.of(context).pop(int.tryParse(_c.text) ?? 0),
           child: Text(l.actionConfirmer),
         ),
       ],

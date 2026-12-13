@@ -13,6 +13,7 @@ import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/clients_tab.dart';
 import 'commun_production.dart';
+import '../../core/util/delais.dart';
 
 class _FiltreCommandes extends Notifier<String> {
   @override
@@ -265,7 +266,7 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
                         firstDate: DateTime(now.year, now.month, now.day),
                         lastDate: now.add(const Duration(days: 730)),
                       );
-                      if (d != null) setState(() => _delai = DateTime.utc(d.year, d.month, d.day, 23, 59));
+                      if (d != null) setState(() => _delai = delaiDuJour(d));
                     },
                     icon: const Icon(Icons.event),
                     label: Text(_delai == null ? '${l.delai} *' : '${l.delai} : ${dateCourte(context, _delai!)}'),

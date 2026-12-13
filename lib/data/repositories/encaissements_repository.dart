@@ -213,6 +213,42 @@ ORDER BY l.date LIMIT ?1''',
   }
 
   // ------------------------------------------------------------------ Facture
+  /// Droit de timbre sur paiement en espèces : taux %, minimum et maximum en DA, réglés
+  /// par l'atelier selon la loi de finances en vigueur (aucune valeur par défaut).
+  static const cleTimbrePct = 'timbre_pct';
+  static const cleTimbreMin = 'timbre_min';
+  static const cleTimbreMax = 'timbre_max';
+
+  Future<double?> _nombre(String cle) async {
+    final r = await (db.select(db.parametres)..where((p) => p.cle.equals(cle))).getSingleOrNull();
+    if (r == null) return null;
+    final v = jsonDecode(r.valeur);
+    final x = v is num ? v.toDouble() : double.tryParse('$v'.replaceAll(',', '.').replaceAll(' ', ''));
+    return x == null || x <= 0 ? null : x;
+  }
+
+  /// Timbre = montant TTC × taux / 100, borné par le minimum et le maximum s'ils sont réglés,
+  /// arrondi au dinar. Null si aucun taux n'est réglé.
+  static double? calculerTimbre(double ttc, {required double? pct, double? min, double? max}) {
+    if (pct == null || ttc <= 0) return null;
+    var t = ttc * pct / 100;
+    if (min != null && t < min) t = min;
+    if (max != null && t > max) t = max;
+    return t.roundToDouble();
+  }
+
+  /// Timbre de la facture si le BL a été (au moins en partie) payé en espèces.
+  Future<double?> timbreFacture(Facture f) async {
+    final pct = await _nombre(cleTimbrePct);
+    if (pct == null || f.livraisonId == null) return null;
+    final especes = await db.customSelect(
+      "SELECT 1 FROM paiement WHERE livraison_id = ?1 AND supprime = 0 AND statut <> 'annule' AND mode = 'especes' LIMIT 1",
+      variables: [Variable.withString(f.livraisonId!)],
+    ).getSingleOrNull();
+    if (especes == null) return null;
+    return calculerTimbre(f.montantTtc, pct: pct, min: await _nombre(cleTimbreMin), max: await _nombre(cleTimbreMax));
+  }
+
   Future<double?> tauxTva() async {
     final r = await (db.select(db.parametres)..where((p) => p.cle.equals(cleTva))).getSingleOrNull();
     if (r == null) return null;

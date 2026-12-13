@@ -10,6 +10,7 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import 'commun_production.dart';
+import '../../core/util/delais.dart';
 
 /// Clé `parametre` : nombre de jours avant le délai pour l'alerte « bientôt ».
 const cleAlerteDelaiJours = 'alerte_delai_jours';
@@ -30,7 +31,7 @@ final alertesDelaiProvider = StreamProvider<List<PieceSuivi>>((ref) {
 
 /// (en retard, bientôt) parmi les alertes.
 (List<PieceSuivi>, List<PieceSuivi>) separerAlertes(List<PieceSuivi> a, DateTime maintenant) =>
-    (a.where((p) => p.delai.isBefore(maintenant)).toList(), a.where((p) => !p.delai.isBefore(maintenant)).toList());
+    (a.where((p) => delaiDepasse(p.delai, maintenant)).toList(), a.where((p) => !delaiDepasse(p.delai, maintenant)).toList());
 
 /// Pastille de la barre du haut : « ⚠ 3 en retard · 2 bientôt ». Clic → liste.
 /// Prévient aussi (bandeau) quand une nouvelle pièce passe en retard.

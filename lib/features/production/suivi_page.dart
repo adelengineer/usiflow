@@ -12,6 +12,7 @@ import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
 import 'commun_production.dart';
+import '../../core/util/delais.dart';
 
 enum VueSuivi { kanban, tableau }
 
@@ -133,7 +134,7 @@ class _Kanban extends ConsumerWidget {
       final acteur = ref.read(acteurProvider);
       HapticFeedback.mediumImpact();
       if (codes.indexOf(vers) > codes.indexOf(p.piece.etapeActuelle)) {
-        await executer(context, () => flux.avancer(p.piece.id, acteur: acteur), succes: l.pieceAvancee(p.numero));
+        await executerAvance(context, ref, () => flux.avancer(p.piece.id, acteur: acteur), pieceId: p.piece.id, numero: p.numero);
       } else {
         final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.retourArriere);
         if (m == null || !context.mounted) return;
@@ -266,14 +267,15 @@ class _CartePiece extends ConsumerWidget {
                       style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit, fontSize: 12),
                     ),
                   ),
-                  if (p.piece.priorite != 'normale') EtiquettePriorite(p.piece.priorite),
+                  if (p.piece.priorite != 'normale' && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle))
+                    EtiquettePriorite(p.piece.priorite),
                 ],
               ),
               const SizedBox(height: 4),
               Text(p.piece.designation, style: const TextStyle(fontWeight: FontWeight.w600)),
               Text('${p.societe} · × ${p.piece.quantite}', style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
               const SizedBox(height: 4),
-              TexteDelai(p.delai),
+              TexteDelai(p.delai, actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle)),
             ],
           ),
         ),
@@ -319,7 +321,7 @@ class _Tableau extends StatelessWidget {
                     DataCell(Text(p.societe)),
                     DataCell(Text('${p.piece.quantite}')),
                     DataCell(EtiquetteEtape(p.piece.etapeActuelle)),
-                    DataCell(TexteDelai(p.delai)),
+                    DataCell(TexteDelai(p.delai, actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle))),
                     DataCell(EtiquettePriorite(p.piece.priorite)),
                   ],
                 ),

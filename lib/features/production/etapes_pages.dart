@@ -105,8 +105,8 @@ Widget _boutonAvancer(BuildContext context, WidgetRef ref, PieceSuivi p, {String
   final l = context.l10n;
   return FilledButton.tonalIcon(
     key: Key('avancer-${p.piece.id}'),
-    onPressed: () => executer(context, () => ref.read(fluxRepoProvider).avancer(p.piece.id, acteur: ref.read(acteurProvider)),
-        succes: l.pieceAvancee(p.numero)),
+    onPressed: () => executerAvance(context, ref, () => ref.read(fluxRepoProvider).avancer(p.piece.id, acteur: ref.read(acteurProvider)),
+        pieceId: p.piece.id, numero: p.numero),
     icon: const Icon(Icons.arrow_forward),
     label: Text(libelle ?? l.etapeSuivante),
   );
@@ -345,7 +345,7 @@ class AchatsPage extends ConsumerWidget {
       etape: EtapeCode.achats,
       vide: l.aucunAchat,
       aide: l.aideAchats,
-      infos: (_, _, p) => p.piece.brut == null ? null : Text('${l.brut} : ${p.piece.brut}', style: const TextStyle(fontSize: 12)),
+      infos: (_, _, p) => _InfosMatiere(p: p),
       actions: (context, ref, p) => [
         if (ok)
           FilledButton.tonalIcon(
@@ -356,6 +356,28 @@ class AchatsPage extends ConsumerWidget {
           ),
       ],
     );
+  }
+}
+
+/// Matière choisie en Préparation (nom, forme) et brut, affichés aux Achats.
+final _matieresParIdProvider = StreamProvider<Map<String, Matiere>>(
+  (ref) => ref.watch(matieresRepoProvider).surveiller(inclureInactives: true).map((ms) => {for (final m in ms) m.id: m}),
+);
+
+class _InfosMatiere extends ConsumerWidget {
+  const _InfosMatiere({required this.p});
+  final PieceSuivi p;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final m = p.piece.matiereId == null ? null : ref.watch(_matieresParIdProvider).value?[p.piece.matiereId];
+    final morceaux = [
+      if (m != null) '${l.matiere} : ${m.nom}${m.forme == null || m.forme!.isEmpty ? '' : ' (${m.forme})'}',
+      if (p.piece.brut != null) '${l.brut} : ${p.piece.brut}',
+    ];
+    if (morceaux.isEmpty) return const SizedBox.shrink();
+    return Text(morceaux.join('  ·  '), key: Key('achat-matiere-${p.piece.id}'),
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600));
   }
 }
 
@@ -394,7 +416,7 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
         child: Form(
           key: _form,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (widget.p.piece.brut != null) Text('${l.brut} : ${widget.p.piece.brut}', style: const TextStyle(fontWeight: FontWeight.w600)),
+            _InfosMatiere(p: widget.p),
             const SizedBox(height: 8),
             Row(children: [
               Expanded(
@@ -436,8 +458,8 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
           key: const Key('achat-valider'),
           onPressed: () async {
             if (!_form.currentState!.validate()) return;
-            final ok = await executer(
-              context,
+            final ok = await executerAvance(
+              context, ref,
               () => ref.read(fluxRepoProvider).confirmerAchat(
                     widget.p.piece.id,
                     quantite: lire(_qte.text)!,
@@ -446,7 +468,7 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
                     prix: lire(_prix.text),
                     acteur: ref.read(acteurProvider),
                   ),
-              succes: l.pieceAvancee(widget.p.numero),
+              pieceId: widget.p.piece.id, numero: widget.p.numero,
             );
             if (ok && context.mounted) Navigator.of(context).pop();
           },
@@ -497,6 +519,7 @@ class _ControleDialogState extends ConsumerState<ControleDialog> {
   final _texte = TextEditingController();
   String _mode = '100';
   String? _motif;
+  bool _rebut = false;
 
   int _restant() {
     final p = widget.p.piece;
@@ -572,8 +595,20 @@ class _ControleDialogState extends ConsumerState<ControleDialog> {
               ]),
               const SizedBox(height: 8),
               TextField(controller: _texte, decoration: InputDecoration(labelText: l.precision, isDense: true), onChanged: (_) => setState(() {})),
+              const SizedBox(height: 10),
+              SegmentedButton<bool>(
+                key: const Key('controle-decision'),
+                segments: [
+                  ButtonSegment(value: false, icon: const Icon(Icons.build_outlined), label: Text(l.decisionRetouche)),
+                  ButtonSegment(value: true, icon: const Icon(Icons.delete_outline), label: Text(l.decisionRebut)),
+                ],
+                selected: {_rebut},
+                onSelectionChanged: (s) => setState(() => _rebut = s.first),
+              ),
               const SizedBox(height: 8),
-              Bandeau.alerte(l.rejetRetourFabrication),
+              Bandeau.alerte(_rebut
+                  ? l.rejetRebutAide(rejet, (int.tryParse(_controlee.text) ?? 0) - rejet)
+                  : l.rejetRetoucheAide(rejet, (int.tryParse(_controlee.text) ?? 0) - rejet)),
             ],
           ]),
         ),
@@ -593,9 +628,10 @@ class _ControleDialogState extends ConsumerState<ControleDialog> {
                     motifId: rejet > 0 ? _motif : null,
                     motifTexte: rejet > 0 ? _texte.text : null,
                     mode: _mode,
+                    rebut: rejet > 0 && _rebut,
                     acteur: ref.read(acteurProvider),
                   ),
-              succes: rejet > 0 ? l.controleRejete : l.controleConforme,
+              succes: rejet > 0 ? (_rebut ? l.controleRebut(rejet) : l.controleRejete) : l.controleConforme,
             );
             if (ok && context.mounted) Navigator.of(context).pop();
           },
@@ -731,8 +767,8 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
             }
             final m = pr == null ? null : await ref.read(tarificationRepoProvider).methodeActive();
             if (!context.mounted) return;
-            final ok = await executer(
-              context,
+            final ok = await executerAvance(
+              context, ref,
               () => ref.read(fluxRepoProvider).fixerPrix(
                     widget.p.piece.id,
                     prixUnitaire: prix,
@@ -742,7 +778,7 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
                     detail: pr?.toJson(),
                     acteur: ref.read(acteurProvider),
                   ),
-              succes: l.pieceAvancee(widget.p.numero),
+              pieceId: widget.p.piece.id, numero: widget.p.numero,
             );
             if (ok && context.mounted) Navigator.of(context).pop();
           },

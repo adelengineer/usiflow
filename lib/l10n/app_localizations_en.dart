@@ -324,7 +324,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rechercheAide => 'Results as you type · Enter opens the record';
 
   @override
-  String get nouvelleCommande => '+ New order';
+  String get nouvelleCommande => 'New order';
 
   @override
   String serveurActif(int appareils) {
@@ -3203,4 +3203,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoGrandeRemplacer => 'Replace with the large demo';
+
+  @override
+  String autresMachines(int n) {
+    return 'Other machines ($n)';
+  }
+
+  @override
+  String operationNumero(int n, int total, String nom) {
+    return 'Op. $n/$total · $nom';
+  }
+
+  @override
+  String get operationsSuivantesAide =>
+      'The next operations are assigned once this one is finished.';
+
+  @override
+  String get decisionRetouche => 'Rework';
+
+  @override
+  String get decisionRebut => 'Scrap';
+
+  @override
+  String rejetRetoucheAide(int n, int ok) {
+    return '$ok accepted continue; $n go back to Fabrication for rework (shown in Notifications). The accepted ones can already be delivered.';
+  }
+
+  @override
+  String rejetRebutAide(int n, int ok) {
+    return '$ok accepted continue; $n scrapped, not remade. The part moves on when accepted + scrap = quantity.';
+  }
+
+  @override
+  String controleRebut(int n) {
+    return '$n scrapped, good ones continue';
+  }
+
+  @override
+  String aRetoucherSur(int n, int total) {
+    return '$n to rework (of $total)';
+  }
+
+  @override
+  String erreurQuantiteFaite(int max) {
+    return 'Quantity made too high: $max at most for this job.';
+  }
+
+  @override
+  String get fermer => 'Close';
+
+  @override
+  String get enregistrerPdf => 'Save as PDF';
+
+  @override
+  String get pdfEnregistre => 'PDF saved.';
+
+  @override
+  String get droitTimbre => 'Stamp duty';
+
+  @override
+  String get totalAvecTimbre => 'Total to pay (cash)';
+
+  @override
+  String get timbreTitre => 'Stamp duty (cash payment)';
+
+  @override
+  String get timbrePct => 'Rate';
+
+  @override
+  String get timbreMin => 'Minimum';
+
+  @override
+  String get timbreMax => 'Maximum';
+
+  @override
+  String get timbreAide =>
+      'Set according to the current finance law (empty = no stamp). Added to the invoice when the delivery note is paid in cash: stamp = incl. tax × rate / 100, within minimum and maximum, rounded to the dinar.';
+
+  @override
+  String impInfosManquantes(String liste) {
+    return 'To complete in Settings → Company for official documents: $liste.';
+  }
+
+  @override
+  String get impTvaNonReglee =>
+      'VAT not set: the invoice shows “Net payable” without VAT. Set the rate in Settings → Company.';
+
+  @override
+  String pieceAvanceeVers(String numero, String etape) {
+    return '$numero → $etape';
+  }
+
+  @override
+  String pageEcran(int page, int total) {
+    return 'Page $page / $total';
+  }
 }

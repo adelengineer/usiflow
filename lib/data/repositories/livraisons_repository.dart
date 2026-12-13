@@ -44,7 +44,9 @@ class LivraisonsRepository {
         '''
 SELECT p.*, c.client_id AS client_id, cl.societe AS societe, IFNULL(c.numero, c.numero_provisoire) AS cmd
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
-WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'livraison' AND p.quantite_acceptee > p.quantite_livree
+WHERE p.supprime = 0 AND p.statut = 'active' AND p.quantite_acceptee > p.quantite_livree
+  -- Livraison partielle des pièces déjà acceptées, même si le reste est en retouche.
+  AND p.etape_actuelle IN ('livraison', 'fabrication', 'controle', 'tarification')
 ORDER BY cl.societe, p.numero''',
         readsFrom: {db.pieces, db.commandes, db.clients},
       ).watch().map((rows) => [
@@ -132,7 +134,7 @@ FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id
               .write(PiecesCompanion(quantiteLivree: Value(livree), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
           await historique.journaliser(
               acteur: acteur, entite: 'piece', entiteId: p.id, pieceId: p.id, action: 'livraison', details: {'bl': numero, 'quantite': q});
-          if (livree >= p.quantite && p.etapeActuelle == EtapeCode.livraison.name) {
+          if (livree >= p.quantite - await flux.quantiteRebut(p.id) && p.etapeActuelle == EtapeCode.livraison.name) {
             await flux.avancer(p.id, acteur: acteur, details: {'bl': numero});
           }
         }

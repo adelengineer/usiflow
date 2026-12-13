@@ -13,7 +13,9 @@ import '../../network/synchronisation.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../production/alertes_delai.dart';
+import '../production/commandes_page.dart' show ouvrirNouvelleCommande;
 import '../settings/licence_tab.dart';
+import '../settings/parametres_page.dart' show ongletLicence, ongletParametresProvider, ongletSauvegarde;
 import '../settings/rappel_copie.dart';
 import 'sections.dart';
 
@@ -104,14 +106,32 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
                             Expanded(child: _ChampRecherche(focusNode: _focusRecherche)),
                             const SizedBox(width: 10),
                             BandeauLicence(
-                              onOuvrir: Section.parametres.autorisee(session.permissions) ? () => context.go(Section.parametres.route) : null,
+                              onOuvrir: Section.parametres.autorisee(session.permissions)
+                                  ? () {
+                                      ref.read(ongletParametresProvider.notifier).choisir(ongletLicence);
+                                      context.go(Section.parametres.route);
+                                    }
+                                  : null,
                             ),
                             RappelCopieExterne(
-                              onOuvrir: Section.parametres.autorisee(session.permissions) ? () => context.go(Section.parametres.route) : null,
+                              onOuvrir: Section.parametres.autorisee(session.permissions)
+                                  ? () {
+                                      ref.read(ongletParametresProvider.notifier).choisir(ongletSauvegarde);
+                                      context.go(Section.parametres.route);
+                                    }
+                                  : null,
                             ),
                             const BoutonAlertesDelai(),
                             if (Section.commandes.autorisee(session.permissions) && !ref.watch(lectureSeuleProvider)) ...[
-                              FilledButton(onPressed: () => context.go(Section.commandes.route), child: Text(l.nouvelleCommande)),
+                              FilledButton.icon(
+                                key: const Key('barre-nouvelle-commande'),
+                                onPressed: () {
+                                  context.go(Section.commandes.route);
+                                  ouvrirNouvelleCommande(context);
+                                },
+                                icon: const Icon(Icons.add),
+                                label: Text(l.nouvelleCommande),
+                              ),
                               const SizedBox(width: 10),
                             ],
                             SelecteurLangue(
@@ -179,10 +199,21 @@ class _BarreLaterale extends ConsumerWidget {
             ),
           ),
           Expanded(
-            child: ListView(
-              children: [for (final s in sections) _ElementNav(section: s, actif: chemin == s.route, badge: badges[s] ?? 0)],
+            child: Scrollbar(
+              thumbVisibility: true,
+              child: ListView(
+                children: [
+                  for (final s in sections)
+                    if (!_sectionsFixes.contains(s)) _ElementNav(section: s, actif: chemin == s.route, badge: badges[s] ?? 0),
+                ],
+              ),
             ),
           ),
+          // Notifications et Paramètres toujours visibles, quelle que soit la hauteur de l'écran.
+          const Divider(color: Color(0x33FFFFFF), height: 10),
+          for (final s in sections)
+            if (_sectionsFixes.contains(s)) _ElementNav(section: s, actif: chemin == s.route, badge: badges[s] ?? 0),
+          const SizedBox(height: 4),
           const _EtatReseau(),
           const SizedBox(height: 6),
           TextButton.icon(
@@ -197,6 +228,8 @@ class _BarreLaterale extends ConsumerWidget {
     );
   }
 }
+
+const _sectionsFixes = {Section.notifications, Section.parametres};
 
 class _ElementNav extends StatelessWidget {
   const _ElementNav({required this.section, required this.actif, required this.badge});
@@ -218,7 +251,7 @@ class _ElementNav extends StatelessWidget {
           context.go(section.route);
         },
         child: Container(
-          constraints: const BoxConstraints(minHeight: 42),
+          constraints: const BoxConstraints(minHeight: 38),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
@@ -229,16 +262,24 @@ class _ElementNav extends StatelessWidget {
                 height: actif ? 22 : 14,
                 margin: const EdgeInsetsDirectional.only(end: 9),
                 decoration: BoxDecoration(
-                  color: section.etape == null ? Colors.transparent : couleurEtape(section.etape!).withValues(alpha: actif ? 1 : 0.8),
+                  color: section.etape == null
+                      ? AppColors.ambre.withValues(alpha: actif ? 1 : 0.7)
+                      : couleurEtape(section.etape!).withValues(alpha: actif ? 1 : 0.8),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               Icon(section.icone, size: 19, color: actif ? Colors.white : AppColors.navTexte),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  section.titre(context.l10n),
-                  style: TextStyle(color: actif ? Colors.white : AppColors.navTexte, fontWeight: actif ? FontWeight.w700 : FontWeight.w500),
+                child: Tooltip(
+                  message: section.titre(context.l10n),
+                  waitDuration: const Duration(milliseconds: 600),
+                  child: Text(
+                    section.titre(context.l10n),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: actif ? Colors.white : AppColors.navTexte, fontWeight: actif ? FontWeight.w700 : FontWeight.w500),
+                  ),
                 ),
               ),
               if (badge > 0) Pastille(badge, couleur: section == Section.notifications ? AppColors.rejete : AppColors.badge),
@@ -286,12 +327,13 @@ class _EtatReseau extends ConsumerWidget {
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(texte, style: const TextStyle(color: AppColors.navTexte, fontSize: 12)),
+                child: Tooltip(
+                  message: texte,
+                  child: Text(texte, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.navTexte, fontSize: 11)),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(l.sauvegardeNonConfiguree, style: const TextStyle(color: AppColors.navTexte, fontSize: 12)),
         ],
       ),
     );

@@ -17,6 +17,12 @@ class PieceAAffecter {
     required this.operationId,
     required this.operation,
     this.typeMachine,
+    this.nbOperations = 0,
+    this.operationsFaites = 0,
+    this.rejetQuantite = 0,
+    this.rejetMotifLibelle,
+    this.rejetMotifCode,
+    this.rejetTexte,
   });
   final Piece piece;
   final String societe;
@@ -29,6 +35,17 @@ class PieceAAffecter {
   final String? operationId;
   final String operation;
   final String? typeMachine;
+
+  /// Gamme : nombre d'opérations et opérations terminées (les suivantes s'affectent
+  /// une fois la précédente finie).
+  final int nbOperations;
+  final int operationsFaites;
+
+  /// Dernier rejet au contrôle (retouche) : quantité et motif.
+  final int rejetQuantite;
+  final String? rejetMotifLibelle;
+  final String? rejetMotifCode;
+  final String? rejetTexte;
 }
 
 /// Une ligne de file d'attente (machine ou ouvrier).
@@ -139,9 +156,15 @@ WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours')''';
         '''
 SELECT p.*, cl.societe AS societe, c.delai AS delai,
   (SELECT ct.resultat FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS dernier_controle,
+  (SELECT ct.quantite_rejetee FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS rejet_qte,
+  (SELECT ct.motif_texte FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS rejet_texte,
+  (SELECT m.libelle FROM controle ct JOIN motif m ON m.id = ct.motif_id WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS rejet_motif_lib,
+  (SELECT m.code FROM controle ct JOIN motif m ON m.id = ct.motif_id WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS rejet_motif_code,
   (SELECT o.id FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 'terminee' ORDER BY o.ordre LIMIT 1) AS op_id,
   (SELECT o.description FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 'terminee' ORDER BY o.ordre LIMIT 1) AS op,
-  (SELECT o.type_machine FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 'terminee' ORDER BY o.ordre LIMIT 1) AS op_type
+  (SELECT o.type_machine FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 'terminee' ORDER BY o.ordre LIMIT 1) AS op_type,
+  (SELECT COUNT(*) FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0) AS nb_ops,
+  (SELECT COUNT(*) FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut = 'terminee') AS ops_faites
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication'
   AND NOT EXISTS (SELECT 1 FROM operation o JOIN affectation a ON a.operation_id = o.id
@@ -149,7 +172,7 @@ WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication
   AND (NOT EXISTS (SELECT 1 FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0)
        OR EXISTS (SELECT 1 FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 'terminee'))
 ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, c.delai''',
-        readsFrom: {db.pieces, db.commandes, db.clients, db.operations, db.affectations, db.controles},
+        readsFrom: {db.pieces, db.commandes, db.clients, db.operations, db.affectations, db.controles, db.motifs},
       )
       .watch()
       .map(
@@ -163,6 +186,12 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
               operationId: r.readNullable<String>('op_id'),
               operation: r.readNullable<String>('op') ?? '',
               typeMachine: r.readNullable<String>('op_type'),
+              nbOperations: r.read<int>('nb_ops'),
+              operationsFaites: r.read<int>('ops_faites'),
+              rejetQuantite: r.readNullable<int>('rejet_qte') ?? 0,
+              rejetMotifLibelle: r.readNullable<String>('rejet_motif_lib'),
+              rejetMotifCode: r.readNullable<String>('rejet_motif_code'),
+              rejetTexte: r.readNullable<String>('rejet_texte'),
             ),
         ],
       );
@@ -405,6 +434,8 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
       db.transaction(() async {
         if (quantite < 0) throw const FluxException(ErreurFlux.quantiteInvalide);
         final a = await _affectation(affectationId);
+        // Jamais plus que la quantité affectée (faute de frappe : 22423 au lieu de 2).
+        if (quantite > a.quantite) throw const FluxException(ErreurFlux.quantiteInvalide);
         final d = await _dernier(affectationId);
         if (d == null || d == 'fin') throw const FluxException(ErreurFlux.pasEnCours);
         final now = horloge.maintenant();

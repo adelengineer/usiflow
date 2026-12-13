@@ -184,6 +184,7 @@ ThemeData buildAppTheme(Locale locale) {
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
+      width: 520,
       backgroundColor: AppColors.bleuNuit,
       contentTextStyle: TextStyle(fontFamily: font, fontFamilyFallback: fallback, color: Colors.white),
       actionTextColor: AppColors.ambre,

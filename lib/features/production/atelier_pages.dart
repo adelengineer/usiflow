@@ -103,7 +103,8 @@ class _CarteAAffecter extends ConsumerWidget {
             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
           ),
           Text(p.piece.designation, style: const TextStyle(fontWeight: FontWeight.w600)),
-          Text('× ${p.piece.quantite}', style: const TextStyle(color: AppColors.texteSecondaire)),
+          Text(p.rejetee && p.rejetQuantite > 0 ? l.aRetoucherSur(p.rejetQuantite, p.piece.quantite) : '× ${p.piece.quantite}',
+              style: TextStyle(color: p.rejetee ? AppColors.statutRejete : AppColors.texteSecondaire, fontWeight: p.rejetee ? FontWeight.w600 : null)),
         ],
       ),
       subtitle: Padding(
@@ -114,8 +115,10 @@ class _CarteAAffecter extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             if (p.rejetee) Etiquette(l.rejetee, fond: AppColors.statutRejeteFond, couleur: AppColors.statutRejete),
+            if (p.rejetee && motifRejet(l, p) != null)
+              Text(motifRejet(l, p)!, style: const TextStyle(fontSize: 12, color: AppColors.statutRejete)),
             if (p.piece.priorite != 'normale') EtiquettePriorite(p.piece.priorite),
-            Text(p.operation.isEmpty ? l.operationParDefaut : p.operation, style: const TextStyle(fontSize: 12)),
+            Text(libelleOperation(l, p), style: const TextStyle(fontSize: 12)),
             if (p.typeMachine != null) Text('· ${p.typeMachine}', style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
             TexteDelai(p.delai),
           ],
@@ -150,6 +153,20 @@ class _CarteAAffecter extends ConsumerWidget {
       child: MouseRegion(cursor: SystemMouseCursors.grab, child: tuile),
     );
   }
+}
+
+/// Motif du dernier rejet (liste, sinon texte libre).
+String? motifRejet(AppLocalizations l, PieceAAffecter p) {
+  final base = p.rejetMotifLibelle ?? (p.rejetMotifCode == null ? null : (LibellesMetier(l).motifCode(p.rejetMotifCode!) ?? p.rejetMotifCode));
+  final t = p.rejetTexte?.trim();
+  if (base == null) return t == null || t.isEmpty ? null : t;
+  return t == null || t.isEmpty ? base : '$base — $t';
+}
+
+/// « Op. 1/2 · Tournage » quand la gamme a plusieurs opérations.
+String libelleOperation(AppLocalizations l, PieceAAffecter p) {
+  final nom = p.operation.isEmpty ? l.operationParDefaut : p.operation;
+  return p.nbOperations > 1 ? l.operationNumero(p.operationsFaites + 1, p.nbOperations, nom) : nom;
 }
 
 /// Affecter : machine (en service), ouvrier habilité sur cette machine, quantité, « en premier ».
@@ -200,45 +217,73 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
       });
     final choisie = machines.where((m) => m.machine.id == _machine).firstOrNull;
     final ouvriers = choisie?.ouvriers ?? const [];
-    return AlertDialog(
+    // Machines du type demandé d'abord ; les autres repliées (sauf si aucune du bon type
+    // ou si la machine choisie en fait partie).
+    final duType = type == null ? machines : machines.where((m) => m.machine.type == type).toList();
+    final autres = type == null ? const <MachineDetail>[] : machines.where((m) => m.machine.type != type).toList();
+    final autresOuvertes = duType.isEmpty || autres.any((m) => m.machine.id == _machine);
+    Widget puces(List<MachineDetail> liste) => Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final m in liste)
+              ChoiceChip(
+                key: Key('choix-machine-${m.machine.id}'),
+                avatar: Icon(
+                  m.enPanne ? Icons.build_circle : Icons.precision_manufacturing_outlined,
+                  size: 18,
+                  color: m.enPanne ? AppColors.rouge : (m.machine.type == type ? AppColors.vert : null),
+                ),
+                label: Text(m.machine.nom),
+                selected: _machine == m.machine.id,
+                onSelected: m.enPanne
+                    ? null
+                    : (v) => setState(() {
+                        _machine = v ? m.machine.id : null;
+                        _ouvrier = m.ouvriers.length == 1 ? m.ouvriers.first.id : null;
+                      }),
+              ),
+          ],
+        );
+    final hauteurMax = MediaQuery.sizeOf(context).height * 0.62;
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop()},
+      child: Focus(
+        autofocus: true,
+        child: AlertDialog(
+      scrollable: false,
       title: Text('${l.affecter} · ${widget.p.piece.numero ?? ''} ${widget.p.piece.designation}'),
-      content: SizedBox(
-        width: 520,
-        child: Column(
+      content: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 560, minWidth: 520, maxHeight: hauteurMax),
+        child: SingleChildScrollView(
+          key: const Key('affecter-defilement'),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              widget.p.operation.isEmpty ? l.operationParDefaut : widget.p.operation,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
+            Text(libelleOperation(l, widget.p), style: const TextStyle(fontWeight: FontWeight.w600)),
+            if (widget.p.nbOperations - widget.p.operationsFaites > 1)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(l.operationsSuivantesAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+              ),
             const SizedBox(height: 12),
-            Text(l.machine, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            Text(type == null ? l.machine : '${l.machine} · $type', style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
             const SizedBox(height: 6),
             if (machines.isEmpty) Bandeau.alerte(l.aucuneMachine),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final m in machines)
-                  ChoiceChip(
-                    key: Key('choix-machine-${m.machine.id}'),
-                    avatar: Icon(
-                      m.enPanne ? Icons.build_circle : Icons.precision_manufacturing_outlined,
-                      size: 18,
-                      color: m.enPanne ? AppColors.rouge : (m.machine.type == type ? AppColors.vert : null),
-                    ),
-                    label: Text(m.machine.nom),
-                    selected: _machine == m.machine.id,
-                    onSelected: m.enPanne
-                        ? null
-                        : (v) => setState(() {
-                            _machine = v ? m.machine.id : null;
-                            _ouvrier = m.ouvriers.length == 1 ? m.ouvriers.first.id : null;
-                          }),
-                  ),
-              ],
-            ),
+            if (duType.isNotEmpty) puces(duType),
+            if (autres.isNotEmpty)
+              Theme(
+                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  key: Key('affecter-autres-machines-$autresOuvertes'),
+                  initiallyExpanded: autresOuvertes,
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: const EdgeInsets.only(bottom: 8),
+                  title: Text(l.autresMachines(autres.length), style: const TextStyle(fontSize: 13)),
+                  children: [Align(alignment: AlignmentDirectional.centerStart, child: puces(autres))],
+                ),
+              ),
             const SizedBox(height: 14),
             Text(l.ouvrier, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
             const SizedBox(height: 6),
@@ -284,6 +329,7 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
             ),
           ],
         ),
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
@@ -320,6 +366,8 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
           child: Text(l.affecter),
         ),
       ],
+        ),
+      ),
     );
   }
 }
@@ -575,10 +623,12 @@ class SaisiePage extends ConsumerWidget {
                             onPressed: () async {
                               final ok = await _confirmerSansTemps(context);
                               if (!ok || !context.mounted) return;
-                              await executer(
+                              await executerAvance(
                                 context,
+                                ref,
                                 () => ref.read(fluxRepoProvider).avancer(p.piece.id, sansTemps: true, acteur: ref.read(acteurProvider)),
-                                succes: l.pieceAvancee(p.numero),
+                                pieceId: p.piece.id,
+                                numero: p.numero,
                               );
                             },
                             icon: const Icon(Icons.fast_forward),
@@ -645,7 +695,8 @@ class SaisieFicheDialog extends ConsumerStatefulWidget {
 }
 
 class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
-  late DateTime _jour = ref.read(horlogeProvider).maintenant();
+  // Jour et heures en heure LOCALE de l'atelier (l'horloge interne est en UTC).
+  late DateTime _jour = ref.read(horlogeProvider).maintenant().toLocal();
   TimeOfDay? _debut;
   TimeOfDay? _fin;
   late final _qte = TextEditingController(text: '${widget.t.affectation.quantite}');
@@ -656,7 +707,7 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
     super.dispose();
   }
 
-  DateTime _a(TimeOfDay t) => DateTime(_jour.year, _jour.month, _jour.day, t.hour, t.minute);
+  DateTime _a(TimeOfDay t) => DateTime(_jour.year, _jour.month, _jour.day, t.hour, t.minute).toUtc();
 
   @override
   Widget build(BuildContext context) {
@@ -665,7 +716,8 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
     Widget heure(String libelle, TimeOfDay? v, ValueChanged<TimeOfDay> ok, Key key) => OutlinedButton.icon(
       key: key,
       onPressed: () async {
-        final t = await showTimePicker(context: context, initialTime: v ?? TimeOfDay.fromDateTime(_jour));
+        final t = await showTimePicker(
+            context: context, initialTime: v ?? TimeOfDay.fromDateTime(_jour), initialEntryMode: TimePickerEntryMode.input);
         if (t != null) setState(() => ok(t));
       },
       icon: const Icon(Icons.schedule),
@@ -702,7 +754,12 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
               key: const Key('fiche-quantite'),
               controller: _qte,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: l.quantiteFaite),
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: l.quantiteFaite,
+                helperText: '≤ ${widget.t.affectation.quantite}',
+                errorText: (int.tryParse(_qte.text) ?? 0) > widget.t.affectation.quantite ? l.erreurQuantiteFaite(widget.t.affectation.quantite) : null,
+              ),
             ),
           ],
         ),

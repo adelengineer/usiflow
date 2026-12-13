@@ -160,7 +160,7 @@
   "rechercher": "Rechercher : n° commande, pièce, BL, société…",
   "rechercheAucun": "Aucun résultat.",
   "rechercheAide": "Résultats pendant la frappe · Entrée ouvre la fiche",
-  "nouvelleCommande": "+ Nouvelle commande",
+  "nouvelleCommande": "Nouvelle commande",
   "serveurActif": "Serveur actif · {appareils} appareil(s) appairé(s)",
   "@serveurActif": {
     "placeholders": {
@@ -1624,5 +1624,120 @@
   "impColonnes": "Colonnes du tableau",
   "impColonnesAide": "Glissez ⠿ pour changer l'ordre, décochez pour masquer, écrivez un autre titre si besoin. Les colonnes grisées sont obligatoires.",
   "impTitreColonne": "Titre personnalisé (vide = standard)",
-  "demoGrandeRemplacer": "Remplacer par la grande démo"
+  "demoGrandeRemplacer": "Remplacer par la grande démo",
+  "autresMachines": "Autres machines ({n})",
+  "@autresMachines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "operationNumero": "Op. {n}/{total} · {nom}",
+  "@operationNumero": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "operationsSuivantesAide": "Les opérations suivantes s'affectent quand celle-ci est terminée.",
+  "decisionRetouche": "Retouche",
+  "decisionRebut": "Rebut",
+  "rejetRetoucheAide": "{ok} acceptée(s) continuent ; {n} retourne(nt) en Fabrication pour retouche (visible dans Notifications). Les acceptées peuvent déjà être livrées.",
+  "@rejetRetoucheAide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "ok": {
+        "type": "int"
+      }
+    }
+  },
+  "rejetRebutAide": "{ok} acceptée(s) continuent ; {n} mise(s) au rebut, pas refaite(s). La pièce avance quand acceptées + rebut = quantité.",
+  "@rejetRebutAide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "ok": {
+        "type": "int"
+      }
+    }
+  },
+  "controleRebut": "{n} au rebut, les bonnes continuent",
+  "@controleRebut": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "aRetoucherSur": "{n} à retoucher (sur {total})",
+  "@aRetoucherSur": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "erreurQuantiteFaite": "Quantité faite trop grande : au maximum {max} pour ce travail.",
+  "@erreurQuantiteFaite": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "fermer": "Fermer",
+  "enregistrerPdf": "Enregistrer en PDF",
+  "pdfEnregistre": "PDF enregistré.",
+  "droitTimbre": "Droit de timbre",
+  "totalAvecTimbre": "Total à payer (espèces)",
+  "timbreTitre": "Droit de timbre (paiement en espèces)",
+  "timbrePct": "Taux",
+  "timbreMin": "Minimum",
+  "timbreMax": "Maximum",
+  "timbreAide": "À régler selon la loi de finances en vigueur (vide = pas de timbre). Ajouté sur la facture quand le BL est payé en espèces : timbre = TTC × taux / 100, borné par le minimum et le maximum, arrondi au dinar.",
+  "impInfosManquantes": "À compléter dans Paramètres → Entreprise pour des documents officiels : {liste}.",
+  "@impInfosManquantes": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "impTvaNonReglee": "TVA non réglée : la facture affiche « Net à payer » sans TVA. Réglez le taux dans Paramètres → Entreprise.",
+  "pieceAvanceeVers": "{numero} → {etape}",
+  "@pieceAvanceeVers": {
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      },
+      "etape": {
+        "type": "String"
+      }
+    }
+  },
+  "pageEcran": "Page {page} / {total}",
+  "@pageEcran": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

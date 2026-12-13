@@ -51,7 +51,8 @@ class PolicesPdf {
 /// Code QR imprimé sur la fiche suiveuse : identifie l'affectation sans ambiguïté.
 String contenuQrFiche(Affectation a) => 'USIFLOW:AFF:${a.id}';
 
-const _gris = PdfColor.fromInt(0xFF64748B);
+// Gris assez foncé pour rester lisible à l'écran et à l'impression (le « i » ne disparaît pas).
+const _gris = PdfColor.fromInt(0xFF475569);
 const _bordure = PdfColor.fromInt(0xFFCBD5E1);
 
 /// Image PNG/JPEG utilisable dans un PDF, ou null si illisible.
@@ -170,7 +171,14 @@ class DocumentsPdf {
   /// Tableau principal selon les colonnes du modèle (ordre, titres, affichage).
   pw.Widget _tableau(_Style s, List<Map<String, String>> lignes, {Set<String> exclues = const {}, double? hauteurCellule, double taille = 9}) {
     final cols = [for (final c in s.m.colonnesVisibles) if (!exclues.contains(c.id)) c];
+    // Nombres alignés à droite (quantités, prix, montants), le reste au début de la ligne.
+    final ordreIds = _ordre([for (final c in cols) c.id]);
+    const numeriques = {'quantite', 'prixUnitaire', 'montant', 'quantiteOk'};
     return pw.TableHelper.fromTextArray(
+      cellAlignments: {
+        for (final (i, id) in ordreIds.indexed)
+          i: numeriques.contains(id) ? pw.Alignment.centerRight : (l.localeName == 'ar' ? pw.Alignment.centerRight : pw.Alignment.centerLeft),
+      },
       headers: _ordre([for (final c in cols) (c.libelle?.trim().isNotEmpty ?? false) ? c.libelle!.trim() : titreColonne(c.id)]),
       data: [for (final x in lignes) _ordre([for (final c in cols) x[c.id] ?? ''])],
       headerStyle: pw.TextStyle(fontSize: s.fs(taille), fontWeight: pw.FontWeight.bold, color: PdfColors.white),
@@ -329,7 +337,7 @@ class DocumentsPdf {
   /// Facture depuis un BL : coordonnées fiscales des deux parties, lignes du BL,
   /// total HT, TVA (si un taux est réglé), TTC, montant en lettres, RIB, mentions.
   /// [mentions] : texte de secours si le modèle n'en a pas.
-  Future<Uint8List> facture(Facture f, BonLivraison b, {required Client client, String? mentions}) {
+  Future<Uint8List> facture(Facture f, BonLivraison b, {required Client client, String? mentions, double? timbre}) {
     final s = _Style(reglages.modele(TypeDocument.facture));
     final doc = _document(f.numero);
     final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
@@ -381,12 +389,16 @@ class DocumentsPdf {
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
             ligneTotal(l.totalHt, f.montantHt),
             if (tva != null) ligneTotal('${l.tva} ${montant.format(tva)} %', f.montantTtc - f.montantHt),
-            ligneTotal(tva != null ? l.totalTtc : l.netAPayer, f.montantTtc, gras: true),
+            ligneTotal(tva != null ? l.totalTtc : l.netAPayer, f.montantTtc, gras: timbre == null),
+            if (timbre != null) ...[
+              ligneTotal(l.droitTimbre, timbre),
+              ligneTotal(l.totalAvecTimbre, f.montantTtc + timbre, gras: true),
+            ],
           ]),
         ),
         if (s.m.montantLettres) ...[
           pw.SizedBox(height: 14),
-          pw.Text('Arrêtée la présente facture à la somme de : ${MontantLettres.dinars(f.montantTtc)}.',
+          pw.Text('Arrêtée la présente facture à la somme de : ${MontantLettres.dinars(f.montantTtc + (timbre ?? 0))}.',
               textDirection: pw.TextDirection.ltr, style: pw.TextStyle(fontSize: s.fs(10))),
         ],
         if (s.m.rib && atelier.valeurs['rib'] != null) ...[

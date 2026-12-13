@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
 import '../db/database.dart';
+import '../../core/util/delais.dart';
 
 /// Pièce telle qu'affichée dans le Suivi (Kanban / Tableau) et les écrans d'étape.
 class PieceSuivi {
@@ -92,7 +93,7 @@ LIMIT ?2''',
         ]);
   }
 
-  bool enRetard(PieceSuivi p) => p.delai.isBefore(horloge.maintenant()) && p.piece.statut == 'active';
+  bool enRetard(PieceSuivi p) => delaiDepasse(p.delai, horloge.maintenant()) && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle);
 
   // ------------------------------------------------------------ Préférences (vue Kanban/Tableau…)
   Future<String?> preference(String utilisateurId, String cle) async {

@@ -108,7 +108,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modePosteClientDesc =>
-      'يتصل بالـ Serveur، ويستمر في العمل دون اتصال بنسخة محلية، ويرسل العمليات عند عودة الشبكة.';
+      'يتصل بالخادم، ويستمر في العمل دون اتصال بنسخة محلية، ويرسل العمليات عند عودة الشبكة.';
 
   @override
   String get modeTelephone => 'هاتف / لوحة في الورشة';
@@ -122,7 +122,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تنبيه: Serveur واحد فقط في الورشة. إذا كان موجودًا، اختر « Poste client ».';
 
   @override
-  String get assistantTitre => 'التشغيل الأول للـ Serveur';
+  String get assistantTitre => 'التشغيل الأول للخادم';
 
   @override
   String get assistantSousTitre =>
@@ -204,14 +204,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get erreurAucunRole => 'اختر دورًا واحدًا على الأقل.';
 
   @override
-  String get connexionServeurTitre => 'الاتصال بالـ Serveur';
+  String get connexionServeurTitre => 'الاتصال بالخادم';
 
   @override
   String get connexionServeurSousTitre =>
-      'الـ Serveur هو الحاسوب الرئيسي للورشة. يجب أن يكون مشغَّلًا وعلى نفس الشبكة (Wi-Fi أو كابل).';
+      'الخادم هو الحاسوب الرئيسي للورشة. يجب أن يكون مشغَّلًا وعلى نفس الشبكة (Wi-Fi أو كابل).';
 
   @override
-  String get adresseServeur => 'عنوان IP للـ Serveur';
+  String get adresseServeur => 'عنوان IP للخادم';
 
   @override
   String get adresseServeurExemple => 'مثال 192.168.1.10';
@@ -230,19 +230,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get codeAppairageAide =>
-      'يظهر على الـ Serveur: Paramètres ← Appareils ← ربط جهاز.';
+      'يظهر على الخادم: Paramètres ← Appareils ← ربط جهاز.';
 
   @override
   String get testerConnexion => 'اختبار الاتصال';
 
   @override
   String serveurTrouve(String atelier) {
-    return 'تم العثور على الـ Serveur: $atelier';
+    return 'تم العثور على الخادم: $atelier';
   }
 
   @override
   String get serveurInjoignable =>
-      'تعذّر الوصول إلى الـ Serveur. تحقق من العنوان والـ Wi-Fi وأن UsiFlow مفتوح على الـ Serveur.';
+      'تعذّر الوصول إلى الخادم. تحقق من العنوان والـ Wi-Fi وأن UsiFlow مفتوح على الخادم.';
 
   @override
   String versionIncompatible(String serveur, String local) {
@@ -254,7 +254,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get codeInvalide =>
-      'رمز الربط غير صحيح أو منتهي. أنشئ رمزًا جديدًا على الـ Serveur.';
+      'رمز الربط غير صحيح أو منتهي. أنشئ رمزًا جديدًا على الخادم.';
 
   @override
   String get appareilDesactive => 'تم تعطيل هذا الجهاز من طرف المسؤول.';
@@ -264,7 +264,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String synchronisationReussie(int lignes) {
-    return 'تم استلام $lignes عنصر من الـ Serveur.';
+    return 'تم استلام $lignes عنصر من الخادم.';
   }
 
   @override
@@ -325,15 +325,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'النتائج تظهر أثناء الكتابة · Entrée يفتح البطاقة';
 
   @override
-  String get nouvelleCommande => '+ طلبية جديدة';
+  String get nouvelleCommande => 'طلبية جديدة';
 
   @override
   String serveurActif(int appareils) {
-    return 'الـ Serveur يعمل · $appareils جهاز مربوط';
+    return 'الخادم يعمل · $appareils جهاز مربوط';
   }
 
   @override
-  String get posteConnecte => 'متصل بالـ Serveur';
+  String get posteConnecte => 'متصل بالخادم';
 
   @override
   String get horsLigne => 'غير متصل (Hors ligne)';
@@ -763,7 +763,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'على الهاتف أو الـ Poste client، اختر الوضع ثم أدخل العنوان وهذا الرمز.';
 
   @override
-  String get adresseCeServeur => 'عنوان هذا الـ Serveur';
+  String get adresseCeServeur => 'عنوان هذا الخادم';
 
   @override
   String get aucunAppareil => 'لا يوجد جهاز مربوط.';
@@ -792,7 +792,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modificationSurServeur =>
-      'للقراءة فقط على هذا الجهاز: التعديلات تتم على الـ Serveur. الإرسال من الـ Postes clients يأتي مع وحدة المزامنة الكاملة.';
+      'للقراءة فقط على هذا الجهاز: التعديلات تتم على الخادم. الإرسال من الـ Postes clients يأتي مع وحدة المزامنة الكاملة.';
 
   @override
   String get synchroniserMaintenant => 'مزامنة الآن';
@@ -851,7 +851,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modificationPartielleSurPoste =>
-      'من هذا الحاسوب يمكنك تعديل Machines وClients وÉtapes وMotifs. أما Utilisateurs وRôles وAppareils فتُعدَّل من الـ Serveur.';
+      'من هذا الحاسوب يمكنك تعديل Machines وClients وÉtapes وMotifs. أما Utilisateurs وRôles وAppareils فتُعدَّل من الخادم.';
 
   @override
   String get nouvelleMachine => 'آلة جديدة';
@@ -1163,7 +1163,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get erreurLivraisonServeurSeul =>
-      'وصل التسليم يُنشأ على الـ Serveur (ترقيم موحّد)';
+      'وصل التسليم يُنشأ على الخادم (ترقيم موحّد)';
 
   @override
   String get erreurRienALivrer => 'لا توجد كمية للتسليم';
@@ -1617,7 +1617,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get blSurServeur =>
-      'وصولات التسليم تُنشأ على الـ Serveur (ترقيم موحّد). هنا يمكنك الاطلاع عليها.';
+      'وصولات التسليم تُنشأ على الخادم (ترقيم موحّد). هنا يمكنك الاطلاع عليها.';
 
   @override
   String disponibleSur(int dispo, int total) {
@@ -1696,7 +1696,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aideNumerotation =>
-      'الأرقام يعطيها الـ Serveur فقط. إذا كان لديك ترقيم سابق (دفتر، برنامج قديم) أدخل آخر رقم مستعمل هذه السنة: نواصل بعده. لا يمكن النزول أبدًا.';
+      'الأرقام يعطيها الخادم فقط. إذا كان لديك ترقيم سابق (دفتر، برنامج قديم) أدخل آخر رقم مستعمل هذه السنة: نواصل بعده. لا يمكن النزول أبدًا.';
 
   @override
   String get serieCommandes => 'الطلبيات';
@@ -1885,10 +1885,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aideSauvegarde =>
-      'يحفظ الـ Serveur نسخة تلقائيًا مرة في اليوم في هذا المجلد (يُنصح بقرص ثانٍ). انسخ هذا المجلد أيضًا بانتظام على مفتاح USB.';
+      'يحفظ الخادم نسخة تلقائيًا مرة في اليوم في هذا المجلد (يُنصح بقرص ثانٍ). انسخ هذا المجلد أيضًا بانتظام على مفتاح USB.';
 
   @override
-  String get sauvegardeSurServeur => 'يُضبط النسخ الاحتياطي على الـ Serveur.';
+  String get sauvegardeSurServeur => 'يُضبط النسخ الاحتياطي على الخادم.';
 
   @override
   String get sauvegardeAncienne =>
@@ -1935,7 +1935,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get restaurerAvertissement =>
-      'كل ما أُنجز بعد هذه النسخة سيضيع على الـ Serveur. تُحفظ القاعدة الحالية بجانبها (« avant-restauration »). الأرقام المعطاة سابقًا لن يُعاد استعمالها أبدًا.';
+      'كل ما أُنجز بعد هذه النسخة سيضيع على الخادم. تُحفظ القاعدة الحالية بجانبها (« avant-restauration »). الأرقام المعطاة سابقًا لن يُعاد استعمالها أبدًا.';
 
   @override
   String get restaurationPrete => 'الاسترجاع جاهز';
@@ -1949,11 +1949,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get erreurIpVide =>
-      'أدخل عنوان IP للـ Serveur (يظهر على حاسوب الـ Serveur: Paramètres → Appareils).';
+      'أدخل عنوان IP للخادم (يظهر على حاسوب الخادم: Paramètres → Appareils).';
 
   @override
   String get erreurIpInvalide =>
-      'عنوان IP غير صالح: 4 أعداد من 0 إلى 255 (مثال 192.168.1.10). انسخ العنوان الظاهر على حاسوب الـ Serveur.';
+      'عنوان IP غير صالح: 4 أعداد من 0 إلى 255 (مثال 192.168.1.10). انسخ العنوان الظاهر على حاسوب الخادم.';
 
   @override
   String get erreurNomAppareilVide =>
@@ -1961,7 +1961,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get erreurCodeSixChiffres =>
-      'رمز الربط من 6 أرقام (يظهر 10 دقائق على حاسوب الـ Serveur).';
+      'رمز الربط من 6 أرقام (يظهر 10 دقائق على حاسوب الخادم).';
 
   @override
   String get adresseADistance => 'عن بُعد (NetBird)';
@@ -1991,7 +1991,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideNetbird2 =>
-      'على حاسوب الـ Serveur هذا: حمّل NetBird من netbird.io/download، ثبّته وسجّل الدخول بهذا الحساب. اتركه يبدأ مع Windows.';
+      'على حاسوب الخادم هذا: حمّل NetBird من netbird.io/download، ثبّته وسجّل الدخول بهذا الحساب. اتركه يبدأ مع Windows.';
 
   @override
   String get guideNetbird3 =>
@@ -2007,7 +2007,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideNetbirdNote =>
-      'الخطة المجانية لـ NetBird: 5 مستخدمين، 100 جهاز (حسب أسعار NetBird في ديسمبر 2026، تحقق منها على netbird.io/pricing). فقط أجهزة حسابك تستطيع الوصول للـ Serveur.';
+      'الخطة المجانية لـ NetBird: 5 مستخدمين، 100 جهاز (حسب أسعار NetBird في ديسمبر 2026، تحقق منها على netbird.io/pricing). فقط أجهزة حسابك تستطيع الوصول للخادم.';
 
   @override
   String get adresseServeurDistanceAide =>
@@ -2059,8 +2059,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يوجد أي مسؤول نشط في قاعدة البيانات.';
 
   @override
-  String get recuperationPosteClient =>
-      'تُسترجع كلمة المرور من حاسوب الـ Serveur.';
+  String get recuperationPosteClient => 'تُسترجع كلمة المرور من حاسوب الخادم.';
 
   @override
   String get ajouterPlan => 'إضافة الرسم';
@@ -2095,7 +2094,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get erreurPlanServeur =>
-      'الرسم غير متاح: لا يمكن الوصول إلى الـ Serveur. أعد المحاولة عندما تكون على Wi-Fi الورشة.';
+      'الرسم غير متاح: لا يمكن الوصول إلى الخادم. أعد المحاولة عندما تكون على Wi-Fi الورشة.';
 
   @override
   String get erreurPlanIntrouvable => 'ملف الرسم غير موجود على هذا الحاسوب.';
@@ -2110,11 +2109,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scannerQr => 'مسح رمز QR';
 
   @override
-  String get scannerQrServeur => 'امسح رمز QR الخاص بالـ Serveur';
+  String get scannerQrServeur => 'امسح رمز QR الخاص بالخادم';
 
   @override
   String get scannerQrConsigne =>
-      'وجّه الكاميرا نحو رمز QR الظاهر على حاسوب الـ Serveur: Paramètres ← Appareils ← Appairer un appareil.';
+      'وجّه الكاميرا نحو رمز QR الظاهر على حاسوب الخادم: Paramètres ← Appareils ← Appairer un appareil.';
 
   @override
   String get scannerQrAide =>
@@ -2127,14 +2126,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qrLuSuite => 'اكتب اسم الجهاز ثم اضغط « Appairer ».';
 
   @override
-  String get rechercheServeur => 'جارٍ البحث عن الـ Serveur على شبكة Wi-Fi…';
+  String get rechercheServeur => 'جارٍ البحث عن الخادم على شبكة Wi-Fi…';
 
   @override
   String get aucunServeurTrouve =>
-      'لم يُعثر على الـ Serveur تلقائيًا: امسح رمز QR أو اكتب العنوان.';
+      'لم يُعثر على الخادم تلقائيًا: امسح رمز QR أو اكتب العنوان.';
 
   @override
-  String get serveursTrouves => 'تم العثور على الـ Serveur في شبكة Wi-Fi:';
+  String get serveursTrouves => 'تم العثور على الخادم في شبكة Wi-Fi:';
 
   @override
   String get rechercherANouveau => 'بحث';
@@ -2171,7 +2170,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guidePointAcces4 =>
-      'في UsiFlow على الهاتف: يُعثر على الـ Serveur تلقائيًا (أو امسح رمز QR). العنوان المعتاد: 192.168.137.1.';
+      'في UsiFlow على الهاتف: يُعثر على الخادم تلقائيًا (أو امسح رمز QR). العنوان المعتاد: 192.168.137.1.';
 
   @override
   String get guidePointAccesNote =>
@@ -3184,4 +3183,99 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get demoGrandeRemplacer => 'استبدالها بالعرض الكبير';
+
+  @override
+  String autresMachines(int n) {
+    return 'آلات أخرى ($n)';
+  }
+
+  @override
+  String operationNumero(int n, int total, String nom) {
+    return 'العملية $n/$total · $nom';
+  }
+
+  @override
+  String get operationsSuivantesAide =>
+      'العمليات التالية تُسند بعد انتهاء هذه العملية.';
+
+  @override
+  String get decisionRetouche => 'إعادة التشغيل';
+
+  @override
+  String get decisionRebut => 'إتلاف (رفض نهائي)';
+
+  @override
+  String rejetRetoucheAide(int n, int ok) {
+    return '$ok مقبولة تواصل؛ $n تعود إلى التصنيع لإعادة التشغيل (تظهر في الإشعارات). يمكن تسليم المقبولة من الآن.';
+  }
+
+  @override
+  String rejetRebutAide(int n, int ok) {
+    return '$ok مقبولة تواصل؛ $n تُتلف ولا يُعاد صنعها. تتقدم القطعة عندما تساوي المقبولة + المتلفة الكمية.';
+  }
+
+  @override
+  String controleRebut(int n) {
+    return '$n متلفة، والسليمة تواصل';
+  }
+
+  @override
+  String aRetoucherSur(int n, int total) {
+    return '$n لإعادة التشغيل (من $total)';
+  }
+
+  @override
+  String erreurQuantiteFaite(int max) {
+    return 'الكمية المنجزة كبيرة جدا: $max كحد أقصى لهذا العمل.';
+  }
+
+  @override
+  String get fermer => 'إغلاق';
+
+  @override
+  String get enregistrerPdf => 'حفظ كملف PDF';
+
+  @override
+  String get pdfEnregistre => 'تم حفظ ملف PDF.';
+
+  @override
+  String get droitTimbre => 'حق الطابع';
+
+  @override
+  String get totalAvecTimbre => 'المجموع للدفع (نقدا)';
+
+  @override
+  String get timbreTitre => 'حق الطابع (الدفع نقدا)';
+
+  @override
+  String get timbrePct => 'النسبة';
+
+  @override
+  String get timbreMin => 'الحد الأدنى';
+
+  @override
+  String get timbreMax => 'الحد الأقصى';
+
+  @override
+  String get timbreAide =>
+      'يُضبط حسب قانون المالية الساري (فارغ = بدون طابع). يُضاف إلى الفاتورة عندما يُدفع وصل التسليم نقدا: الطابع = المبلغ مع الرسوم × النسبة / 100، محصور بين الحد الأدنى والأقصى، مقرّب إلى الدينار.';
+
+  @override
+  String impInfosManquantes(String liste) {
+    return 'للإكمال في الإعدادات ← المؤسسة لوثائق رسمية: $liste.';
+  }
+
+  @override
+  String get impTvaNonReglee =>
+      'الرسم على القيمة المضافة غير مضبوط: تعرض الفاتورة « الصافي للدفع » بدون رسم. اضبط النسبة في الإعدادات ← المؤسسة.';
+
+  @override
+  String pieceAvanceeVers(String numero, String etape) {
+    return '$numero ← $etape';
+  }
+
+  @override
+  String pageEcran(int page, int total) {
+    return 'الصفحة $page / $total';
+  }
 }

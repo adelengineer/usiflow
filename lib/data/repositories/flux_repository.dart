@@ -130,6 +130,15 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
           ...?details,
           if (sansTemps) 'sans_temps': true,
         }, tempsNonSaisi: sansTemps ? true : null);
+        // Arrivée en Livraison alors que tout ce qui reste a déjà été livré en avance
+        // (le reste au rebut) : rien à livrer, la pièce passe directement au Paiement.
+        if (s == EtapeCode.livraison.name) {
+          final p2 = await piece(pieceId);
+          if (p2.quantiteLivree > 0 && p2.quantiteLivree >= p2.quantite - await quantiteRebut(pieceId)) {
+            await avancer(pieceId, acteur: acteur, details: {'deja_livree': true});
+            return EtapeCode.paiement.name;
+          }
+        }
         return s;
       });
 
@@ -279,6 +288,15 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
   // ------------------------------------------------------------ Contrôle
   /// Contrôle d'une quantité. Rejet → motif obligatoire, la pièce retourne en
   /// Fabrication (réaffectation par le répartiteur). Tout accepté → étape suivante.
+  /// Pièces mises au rebut au contrôle (perdues, pas refaites).
+  Future<int> quantiteRebut(String pieceId) async => (await db
+          .customSelect(
+            "SELECT IFNULL(SUM(quantite_rejetee), 0) AS n FROM controle WHERE piece_id = ?1 AND supprime = 0 AND resultat = 'rebut'",
+            variables: [Variable.withString(pieceId)],
+          )
+          .getSingle())
+      .read<int>('n');
+
   Future<void> enregistrerControle(
     String pieceId, {
     required int quantiteControlee,
@@ -286,6 +304,8 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
     String? motifId,
     String? motifTexte,
     String mode = '100',
+    bool rebut = false,
+    String? photoDefaut,
     required Acteur acteur,
   }) =>
       db.transaction(() async {
@@ -301,7 +321,9 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
         await db.into(db.controles).insert(ControlesCompanion.insert(
               pieceId: pieceId,
               controleurId: acteur.utilisateurId ?? '',
-              resultat: quantiteRejetee == 0 ? 'conforme' : 'non_conforme',
+              // Rejetées : « non_conforme » = à retoucher, « rebut » = perdues (pas refaites).
+              resultat: quantiteRejetee == 0 ? 'conforme' : (rebut ? 'rebut' : 'non_conforme'),
+              photoDefaut: Value(photoDefaut),
               motifId: Value(motifId),
               motifTexte: Value(motifTexte?.trim().isEmpty ?? true ? null : motifTexte!.trim()),
               quantiteControlee: quantiteControlee,
@@ -323,11 +345,14 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
           entite: 'piece',
           entiteId: pieceId,
           pieceId: pieceId,
-          action: quantiteRejetee == 0 ? 'controle_conforme' : 'controle_rejet',
+          action: quantiteRejetee == 0 ? 'controle_conforme' : (rebut ? 'controle_rebut' : 'controle_rejet'),
           motif: motifId ?? motifTexte,
-          details: {'controlee': quantiteControlee, 'rejetee': quantiteRejetee},
+          details: {'controlee': quantiteControlee, 'rejetee': quantiteRejetee, if (rebut) 'rebut': true},
         );
-        if (quantiteRejetee > 0) {
+        if (quantiteRejetee > 0 && rebut) {
+          // Rebut : les bonnes continuent ; la pièce avance quand acceptées + rebut = quantité.
+          if (totalAccepte + await quantiteRebut(pieceId) >= p.quantite) await avancer(pieceId, acteur: acteur);
+        } else if (quantiteRejetee > 0) {
           // Retour en Fabrication pour retouche : la dernière opération est rouverte.
           final ops = await operations(pieceId);
           if (ops.isNotEmpty) {
