@@ -9,6 +9,7 @@ import 'appareils_tab.dart';
 import 'atelier_tabs.dart';
 import 'clients_tab.dart';
 import 'etapes_motifs_tabs.dart';
+import 'impression_tab.dart';
 import 'licence_tab.dart';
 import 'machines_tab.dart';
 import 'roles_tab.dart';
@@ -35,6 +36,7 @@ class ParametresPage extends ConsumerWidget {
       (l.ongletTarification, const TarificationTab()),
       (l.ongletNumerotation, const NumerotationTab()),
       (l.ongletEntreprise, const EntrepriseTab()),
+      (l.ongletImpression, const ImpressionTab()),
       (l.ongletSauvegarde, const SauvegardeTab()),
       (l.ongletLicence, const LicenceTab()),
     ];

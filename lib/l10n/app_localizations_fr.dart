@@ -3035,4 +3035,184 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sauvegardePosteAide =>
       'Ce poste garde chaque jour une copie de secours de sa base synchronisée, dans le dossier Sauvegardes de ses données. Si le PC Serveur est perdu : installez UsiFlow en mode Serveur sur un autre PC, mettez la dernière copie de ce poste dans son dossier Sauvegardes, puis Restaurer.';
+
+  @override
+  String get ongletImpression => 'Impression';
+
+  @override
+  String get impressionVoirOnglet =>
+      'Logo, cachet, mentions, colonnes et mise en page de la facture : Paramètres → Impression.';
+
+  @override
+  String get impReinitialiser => 'Revenir au modèle d\'origine';
+
+  @override
+  String get impReinitialiserTitre => 'Revenir au modèle d\'origine ?';
+
+  @override
+  String get impReinitialiserAide =>
+      'Les réglages de ce document reviennent à la mise en page UsiFlow d\'origine (le logo et le cachet sont gardés). Enregistrez ensuite pour appliquer.';
+
+  @override
+  String get impLogo => 'Logo de l\'atelier';
+
+  @override
+  String get impCachet => 'Cachet / signature scannée';
+
+  @override
+  String impImageTropLourde(int ko) {
+    return 'Image trop lourde : $ko Ko au maximum. Réduisez-la puis réessayez.';
+  }
+
+  @override
+  String get impImageIllisible =>
+      'Image illisible : choisissez un fichier PNG ou JPEG.';
+
+  @override
+  String get impExemple => 'Exemple d\'impression';
+
+  @override
+  String get impImprimerExemple => 'Imprimer un exemple';
+
+  @override
+  String get impNonEnregistre => 'Modifications non enregistrées';
+
+  @override
+  String get impApercuExemple =>
+      'Aperçu sur des données d\'exemple (rien n\'est enregistré)';
+
+  @override
+  String get impImagesCommunes => 'Images (pour tous les documents)';
+
+  @override
+  String get impImagesAide =>
+      'PNG ou JPEG, 400 Ko au maximum. Le cachet s\'imprime sous « Signature de l\'atelier ».';
+
+  @override
+  String get impChoisirImage => 'Choisir…';
+
+  @override
+  String get impRetirerImage => 'Retirer';
+
+  @override
+  String get impApparence => 'Apparence';
+
+  @override
+  String get impCouleur => 'Couleur';
+
+  @override
+  String get impTaille => 'Taille du texte';
+
+  @override
+  String get impTaillePetite => 'Petite';
+
+  @override
+  String get impTailleNormale => 'Normale';
+
+  @override
+  String get impTailleGrande => 'Grande';
+
+  @override
+  String get impAfficherLogo => 'Afficher le logo';
+
+  @override
+  String get impPositionDebut => 'Début';
+
+  @override
+  String get impPositionCentre => 'Centre';
+
+  @override
+  String get impPositionFin => 'Fin';
+
+  @override
+  String get impHauteurLogo => 'Taille du logo';
+
+  @override
+  String get impPapier => 'Papier';
+
+  @override
+  String get impMarges => 'Marges';
+
+  @override
+  String get impLangue => 'Langue du document';
+
+  @override
+  String get impLangueAide =>
+      '« Langue de l\'utilisateur » : celle de la personne qui imprime.';
+
+  @override
+  String get impLangueUtilisateur => 'Langue de l\'utilisateur';
+
+  @override
+  String get impTextes => 'Textes';
+
+  @override
+  String get impTitre => 'Titre du document';
+
+  @override
+  String impTitreAide(String nom) {
+    return 'Vide = « $nom ».';
+  }
+
+  @override
+  String get impTexteEntete => 'Texte sous le nom de l\'atelier';
+
+  @override
+  String get impTexteEnteteAide => 'Ex. activité, slogan, agrément.';
+
+  @override
+  String get impPiedPage => 'Pied de page';
+
+  @override
+  String get impPiedPageAide => 'Imprimé en bas de chaque page.';
+
+  @override
+  String get impMentions => 'Mentions';
+
+  @override
+  String get impMentionsAide =>
+      'Imprimées après le tableau (conditions, garantie…).';
+
+  @override
+  String get impContenu => 'Contenu';
+
+  @override
+  String get impCoordonnees => 'Adresse, téléphone et e-mail de l\'atelier';
+
+  @override
+  String get impFiscal => 'NIF, NIS, RC, AI de l\'atelier';
+
+  @override
+  String get impRib => 'RIB';
+
+  @override
+  String get impMontantLettres => 'Montant en lettres';
+
+  @override
+  String get impSignatures => 'Zone des signatures';
+
+  @override
+  String get impAfficherCachet => 'Cachet sous la signature de l\'atelier';
+
+  @override
+  String get impNumeroPage => 'Numéro de page';
+
+  @override
+  String get impQr => 'Code QR (scan sur le téléphone)';
+
+  @override
+  String get impLegendeMotifs => 'Légende des codes de motif';
+
+  @override
+  String get impLignesFiche => 'Lignes à remplir';
+
+  @override
+  String get impColonnes => 'Colonnes du tableau';
+
+  @override
+  String get impColonnesAide =>
+      'Glissez ⠿ pour changer l\'ordre, décochez pour masquer, écrivez un autre titre si besoin. Les colonnes grisées sont obligatoires.';
+
+  @override
+  String get impTitreColonne => 'Titre personnalisé (vide = standard)';
 }

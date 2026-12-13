@@ -5370,6 +5370,342 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce poste garde chaque jour une copie de secours de sa base synchronisée, dans le dossier Sauvegardes de ses données. Si le PC Serveur est perdu : installez UsiFlow en mode Serveur sur un autre PC, mettez la dernière copie de ce poste dans son dossier Sauvegardes, puis Restaurer.'**
   String get sauvegardePosteAide;
+
+  /// No description provided for @ongletImpression.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impression'**
+  String get ongletImpression;
+
+  /// No description provided for @impressionVoirOnglet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo, cachet, mentions, colonnes et mise en page de la facture : Paramètres → Impression.'**
+  String get impressionVoirOnglet;
+
+  /// No description provided for @impReinitialiser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir au modèle d\'origine'**
+  String get impReinitialiser;
+
+  /// No description provided for @impReinitialiserTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir au modèle d\'origine ?'**
+  String get impReinitialiserTitre;
+
+  /// No description provided for @impReinitialiserAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les réglages de ce document reviennent à la mise en page UsiFlow d\'origine (le logo et le cachet sont gardés). Enregistrez ensuite pour appliquer.'**
+  String get impReinitialiserAide;
+
+  /// No description provided for @impLogo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo de l\'atelier'**
+  String get impLogo;
+
+  /// No description provided for @impCachet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cachet / signature scannée'**
+  String get impCachet;
+
+  /// No description provided for @impImageTropLourde.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image trop lourde : {ko} Ko au maximum. Réduisez-la puis réessayez.'**
+  String impImageTropLourde(int ko);
+
+  /// No description provided for @impImageIllisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image illisible : choisissez un fichier PNG ou JPEG.'**
+  String get impImageIllisible;
+
+  /// No description provided for @impExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple d\'impression'**
+  String get impExemple;
+
+  /// No description provided for @impImprimerExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer un exemple'**
+  String get impImprimerExemple;
+
+  /// No description provided for @impNonEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifications non enregistrées'**
+  String get impNonEnregistre;
+
+  /// No description provided for @impApercuExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu sur des données d\'exemple (rien n\'est enregistré)'**
+  String get impApercuExemple;
+
+  /// No description provided for @impImagesCommunes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Images (pour tous les documents)'**
+  String get impImagesCommunes;
+
+  /// No description provided for @impImagesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'PNG ou JPEG, 400 Ko au maximum. Le cachet s\'imprime sous « Signature de l\'atelier ».'**
+  String get impImagesAide;
+
+  /// No description provided for @impChoisirImage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir…'**
+  String get impChoisirImage;
+
+  /// No description provided for @impRetirerImage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get impRetirerImage;
+
+  /// No description provided for @impApparence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Apparence'**
+  String get impApparence;
+
+  /// No description provided for @impCouleur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur'**
+  String get impCouleur;
+
+  /// No description provided for @impTaille.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille du texte'**
+  String get impTaille;
+
+  /// No description provided for @impTaillePetite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Petite'**
+  String get impTaillePetite;
+
+  /// No description provided for @impTailleNormale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Normale'**
+  String get impTailleNormale;
+
+  /// No description provided for @impTailleGrande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grande'**
+  String get impTailleGrande;
+
+  /// No description provided for @impAfficherLogo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le logo'**
+  String get impAfficherLogo;
+
+  /// No description provided for @impPositionDebut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get impPositionDebut;
+
+  /// No description provided for @impPositionCentre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Centre'**
+  String get impPositionCentre;
+
+  /// No description provided for @impPositionFin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get impPositionFin;
+
+  /// No description provided for @impHauteurLogo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille du logo'**
+  String get impHauteurLogo;
+
+  /// No description provided for @impPapier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Papier'**
+  String get impPapier;
+
+  /// No description provided for @impMarges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marges'**
+  String get impMarges;
+
+  /// No description provided for @impLangue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue du document'**
+  String get impLangue;
+
+  /// No description provided for @impLangueAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'« Langue de l\'utilisateur » : celle de la personne qui imprime.'**
+  String get impLangueAide;
+
+  /// No description provided for @impLangueUtilisateur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue de l\'utilisateur'**
+  String get impLangueUtilisateur;
+
+  /// No description provided for @impTextes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Textes'**
+  String get impTextes;
+
+  /// No description provided for @impTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre du document'**
+  String get impTitre;
+
+  /// No description provided for @impTitreAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide = « {nom} ».'**
+  String impTitreAide(String nom);
+
+  /// No description provided for @impTexteEntete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte sous le nom de l\'atelier'**
+  String get impTexteEntete;
+
+  /// No description provided for @impTexteEnteteAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. activité, slogan, agrément.'**
+  String get impTexteEnteteAide;
+
+  /// No description provided for @impPiedPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pied de page'**
+  String get impPiedPage;
+
+  /// No description provided for @impPiedPageAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimé en bas de chaque page.'**
+  String get impPiedPageAide;
+
+  /// No description provided for @impMentions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mentions'**
+  String get impMentions;
+
+  /// No description provided for @impMentionsAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimées après le tableau (conditions, garantie…).'**
+  String get impMentionsAide;
+
+  /// No description provided for @impContenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu'**
+  String get impContenu;
+
+  /// No description provided for @impCoordonnees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse, téléphone et e-mail de l\'atelier'**
+  String get impCoordonnees;
+
+  /// No description provided for @impFiscal.
+  ///
+  /// In fr, this message translates to:
+  /// **'NIF, NIS, RC, AI de l\'atelier'**
+  String get impFiscal;
+
+  /// No description provided for @impRib.
+  ///
+  /// In fr, this message translates to:
+  /// **'RIB'**
+  String get impRib;
+
+  /// No description provided for @impMontantLettres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant en lettres'**
+  String get impMontantLettres;
+
+  /// No description provided for @impSignatures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zone des signatures'**
+  String get impSignatures;
+
+  /// No description provided for @impAfficherCachet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cachet sous la signature de l\'atelier'**
+  String get impAfficherCachet;
+
+  /// No description provided for @impNumeroPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de page'**
+  String get impNumeroPage;
+
+  /// No description provided for @impQr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code QR (scan sur le téléphone)'**
+  String get impQr;
+
+  /// No description provided for @impLegendeMotifs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Légende des codes de motif'**
+  String get impLegendeMotifs;
+
+  /// No description provided for @impLignesFiche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lignes à remplir'**
+  String get impLignesFiche;
+
+  /// No description provided for @impColonnes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colonnes du tableau'**
+  String get impColonnes;
+
+  /// No description provided for @impColonnesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glissez ⠿ pour changer l\'ordre, décochez pour masquer, écrivez un autre titre si besoin. Les colonnes grisées sont obligatoires.'**
+  String get impColonnesAide;
+
+  /// No description provided for @impTitreColonne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre personnalisé (vide = standard)'**
+  String get impTitreColonne;
 }
 
 class _AppLocalizationsDelegate

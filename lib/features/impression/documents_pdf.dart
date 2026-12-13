@@ -12,6 +12,7 @@ import '../../data/repositories/livraisons_repository.dart';
 import '../../data/repositories/parametres_repository.dart';
 import '../../data/repositories/rapport_repository.dart';
 import '../../l10n/app_localizations.dart';
+import 'modele_impression.dart';
 
 /// Coordonnées de l'atelier (Paramètres → Entreprise), pour l'en-tête des documents.
 class InfosAtelier {
@@ -50,16 +51,37 @@ class PolicesPdf {
 /// Code QR imprimé sur la fiche suiveuse : identifie l'affectation sans ambiguïté.
 String contenuQrFiche(Affectation a) => 'USIFLOW:AFF:${a.id}';
 
-const _bleuNuit = PdfColor.fromInt(0xFF0F2A44);
 const _gris = PdfColor.fromInt(0xFF64748B);
 const _bordure = PdfColor.fromInt(0xFFCBD5E1);
 
-/// Documents PDF (fiche suiveuse, bon de livraison). Fonctions pures : testées sans écran.
+/// Image PNG/JPEG utilisable dans un PDF, ou null si illisible.
+pw.MemoryImage? imagePdf(Uint8List? octets) {
+  if (octets == null || octets.isEmpty) return null;
+  try {
+    return pw.MemoryImage(octets);
+  } on Object catch (_) {
+    return null;
+  }
+}
+
+/// Style d'un document selon son modèle (couleur, tailles de texte, papier, marges).
+class _Style {
+  _Style(this.m);
+  final ModeleImpression m;
+  PdfColor get couleur => PdfColor.fromInt(m.couleur);
+  double fs(double t) => t * m.taille.facteur;
+  PdfPageFormat get format => m.formatEffectif == FormatPapier.a5 ? PdfPageFormat.a5 : PdfPageFormat.a4;
+  pw.EdgeInsets get marges => pw.EdgeInsets.all(m.margeEffectiveMm * PdfPageFormat.mm);
+}
+
+/// Documents PDF (fiche suiveuse, BL, facture, devis, rapport). Fonctions pures :
+/// testées sans écran. La mise en page suit les [reglages] (Paramètres → Impression).
 class DocumentsPdf {
-  DocumentsPdf({required this.l, required this.polices, required this.atelier});
+  DocumentsPdf({required this.l, required this.polices, required this.atelier, this.reglages = ReglagesImpression.parDefaut});
   final AppLocalizations l;
   final PolicesPdf polices;
   final InfosAtelier atelier;
+  final ReglagesImpression reglages;
 
   pw.TextDirection get _sens => l.localeName == 'ar' ? pw.TextDirection.rtl : pw.TextDirection.ltr;
   /// Les tableaux du package pdf ne se retournent pas seuls en arabe.
@@ -67,74 +89,189 @@ class DocumentsPdf {
 
   String _date(DateTime d) => DateFormat.yMMMd(l.localeName).format(d.toLocal());
 
-  pw.Widget _entete(String titre, String numero) => pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        pw.Expanded(
-          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Text(atelier.nom, style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold, color: _bleuNuit)),
-            for (final k in ['adresse_atelier', 'telephone_atelier', 'email_atelier'])
-              if (atelier.valeurs[k] != null) pw.Text(atelier.valeurs[k]!, style: const pw.TextStyle(fontSize: 8, color: _gris)),
-          ]),
-        ),
-        pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
-          pw.Text(titre, style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold, color: _bleuNuit)),
-          pw.Text(numero, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
-        ]),
-      ]);
+  pw.Document _document(String titre) =>
+      pw.Document(theme: polices.theme(arabePrincipal: l.localeName == 'ar'), title: titre, creator: 'UsiFlow');
 
-  pw.Widget _info(String libelle, String valeur) => pw.Padding(
+  List<String> get _fiscal => [
+        for (final k in ['nif', 'nis', 'rc', 'article_imposition'])
+          if (atelier.valeurs[k] != null) '${k == 'article_imposition' ? 'AI' : k.toUpperCase()} : ${atelier.valeurs[k]}',
+      ];
+
+  /// Titre standard d'une colonne du tableau principal.
+  String titreColonne(String id) => switch (id) {
+        'numero' => l.numero,
+        'designation' => l.designation,
+        'reference' => l.reference,
+        'quantite' => l.quantite,
+        'prixUnitaire' => l.prixUnitaire,
+        'montant' => l.montant,
+        'date' => l.date,
+        'debut' => l.debut,
+        'fin' => l.fin,
+        'pause' => l.typeMotifPause,
+        'motif' => l.motifCode,
+        'quantiteOk' => l.quantiteOk,
+        'signature' => l.signature,
+        _ => id,
+      };
+
+  /// En-tête : logo (début, centre ou fin), atelier, texte libre, identifiants fiscaux, titre + numéro.
+  pw.Widget _entete(_Style s, String titre, String numero, {bool fiscal = false}) {
+    final logo = s.m.logo ? imagePdf(reglages.logo) : null;
+    final imageLogo = logo == null ? null : pw.Image(logo, height: s.m.hauteurLogo, fit: pw.BoxFit.contain);
+    final infos = pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+      pw.Text(atelier.nom, style: pw.TextStyle(fontSize: s.fs(14), fontWeight: pw.FontWeight.bold, color: s.couleur)),
+      if (s.m.coordonnees)
+        for (final k in ['adresse_atelier', 'telephone_atelier', 'email_atelier'])
+          if (atelier.valeurs[k] != null) pw.Text(atelier.valeurs[k]!, style: pw.TextStyle(fontSize: s.fs(8), color: _gris)),
+      if (s.m.enteteEffectif != null) pw.Text(s.m.enteteEffectif!, style: pw.TextStyle(fontSize: s.fs(8), color: _gris)),
+      if (fiscal && s.m.fiscal && _fiscal.isNotEmpty) pw.Text(_fiscal.join('   '), style: pw.TextStyle(fontSize: s.fs(8), color: _gris)),
+    ]);
+    final blocTitre = pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+      pw.Text(titre, style: pw.TextStyle(fontSize: s.fs(16), fontWeight: pw.FontWeight.bold, color: s.couleur)),
+      pw.Text(numero, style: pw.TextStyle(fontSize: s.fs(12), fontWeight: pw.FontWeight.bold)),
+    ]);
+    final pos = s.m.positionLogo;
+    return pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+      if (imageLogo != null && pos == PositionLogo.centre) ...[pw.Center(child: imageLogo), pw.SizedBox(height: 6)],
+      pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        if (imageLogo != null && pos == PositionLogo.debut) ...[imageLogo, pw.SizedBox(width: 10)],
+        pw.Expanded(child: infos),
+        blocTitre,
+        if (imageLogo != null && pos == PositionLogo.fin) ...[pw.SizedBox(width: 10), imageLogo],
+      ]),
+      pw.Container(margin: const pw.EdgeInsets.only(top: 4), height: 1.2, color: s.couleur),
+    ]);
+  }
+
+  /// Pied de page : texte libre + numéro de page.
+  pw.Widget _pied(_Style s, pw.Context ctx) {
+    final texte = s.m.piedEffectif;
+    if (texte == null && !s.m.numeroPage) return pw.SizedBox();
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(top: 8),
+      padding: const pw.EdgeInsets.only(top: 4),
+      decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(color: _bordure, width: 0.6))),
+      child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.Expanded(child: texte == null ? pw.SizedBox() : pw.Text(texte, style: pw.TextStyle(fontSize: s.fs(7), color: _gris))),
+        if (s.m.numeroPage) pw.Text('${ctx.pageNumber} / ${ctx.pagesCount}', style: pw.TextStyle(fontSize: s.fs(7), color: _gris)),
+      ]),
+    );
+  }
+
+  pw.Widget _info(_Style s, String libelle, String valeur) => pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 3),
         child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          pw.SizedBox(width: 70, child: pw.Text(libelle, style: const pw.TextStyle(fontSize: 8, color: _gris))),
-          pw.Expanded(child: pw.Text(valeur, style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold))),
+          pw.SizedBox(width: 70, child: pw.Text(libelle, style: pw.TextStyle(fontSize: s.fs(8), color: _gris))),
+          pw.Expanded(child: pw.Text(valeur, style: pw.TextStyle(fontSize: s.fs(10), fontWeight: pw.FontWeight.bold))),
         ]),
       );
 
+  /// Tableau principal selon les colonnes du modèle (ordre, titres, affichage).
+  pw.Widget _tableau(_Style s, List<Map<String, String>> lignes, {Set<String> exclues = const {}, double? hauteurCellule, double taille = 9}) {
+    final cols = [for (final c in s.m.colonnesVisibles) if (!exclues.contains(c.id)) c];
+    return pw.TableHelper.fromTextArray(
+      headers: _ordre([for (final c in cols) (c.libelle?.trim().isNotEmpty ?? false) ? c.libelle!.trim() : titreColonne(c.id)]),
+      data: [for (final x in lignes) _ordre([for (final c in cols) x[c.id] ?? ''])],
+      headerStyle: pw.TextStyle(fontSize: s.fs(taille), fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+      headerDecoration: pw.BoxDecoration(color: s.couleur),
+      cellStyle: pw.TextStyle(fontSize: s.fs(taille)),
+      cellHeight: hauteurCellule ?? 0,
+      border: pw.TableBorder.all(color: _bordure, width: 0.6),
+    );
+  }
+
+  pw.Widget _blocClient(_Style s, Client client, {required List<(String, String?)> identifiants}) => pw.Container(
+        padding: const pw.EdgeInsets.all(10),
+        decoration: pw.BoxDecoration(border: pw.Border.all(color: _bordure)),
+        child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Text(l.client, style: pw.TextStyle(fontSize: s.fs(8), color: _gris)),
+          pw.Text(client.societe, style: pw.TextStyle(fontSize: s.fs(12), fontWeight: pw.FontWeight.bold)),
+          if (client.adresse != null) pw.Text(client.adresse!, style: pw.TextStyle(fontSize: s.fs(9))),
+          for (final (k, v) in identifiants)
+            if (v != null && v.isNotEmpty) pw.Text('$k : $v', style: pw.TextStyle(fontSize: s.fs(8))),
+        ]),
+      );
+
+  /// Zone des signatures ; le cachet (image) s'imprime sous la signature de l'atelier.
+  pw.Widget _signatures(_Style s, {String? droite}) {
+    if (!s.m.signatures) return pw.SizedBox();
+    final cachet = s.m.cachet ? imagePdf(reglages.cachet) : null;
+    return pw.Padding(
+      padding: const pw.EdgeInsets.only(top: 36),
+      child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.Expanded(
+          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Text(l.signatureAtelier, style: pw.TextStyle(fontSize: s.fs(9))),
+            if (cachet != null) pw.Padding(padding: const pw.EdgeInsets.only(top: 4), child: pw.Image(cachet, height: 72, fit: pw.BoxFit.contain)),
+          ]),
+        ),
+        pw.Expanded(child: droite == null ? pw.SizedBox() : pw.Text(droite, style: pw.TextStyle(fontSize: s.fs(9)))),
+      ]),
+    );
+  }
+
+  List<pw.Widget> _mentions(_Style s, String? texte) => [
+        if (texte != null && texte.trim().isNotEmpty) ...[
+          pw.SizedBox(height: 10),
+          pw.Text(texte.trim(), style: pw.TextStyle(fontSize: s.fs(8), color: _gris)),
+        ],
+      ];
+
+  pw.Widget _total(_Style s, String texte) => pw.Padding(
+        padding: const pw.EdgeInsets.only(top: 8),
+        child: pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text(texte, style: pw.TextStyle(fontSize: s.fs(11), fontWeight: pw.FontWeight.bold)),
+        ),
+      );
+
   // ------------------------------------------------------------------ Fiche suiveuse
-  /// Une page A5 par travail : QR, pièce, opération, machine, ouvrier, et un tableau
-  /// à remplir à la main (Date, Début, Fin, Pause, Motif, Qté OK, Signature).
+  /// Une page (A5 par défaut) par travail : QR, pièce, opération, machine, ouvrier, et un
+  /// tableau à remplir à la main (colonnes et nombre de lignes réglables).
   Future<Uint8List> fichesSuiveuses(List<TravailEnFile> travaux, {required List<Motif> motifsPause, required String Function(Motif) libelleMotif}) {
-    final doc = pw.Document(theme: polices.theme(arabePrincipal: l.localeName == 'ar'), title: l.ficheSuiveuse, creator: 'UsiFlow');
+    final s = _Style(reglages.modele(TypeDocument.ficheSuiveuse));
+    final titre = s.m.titreEffectif ?? l.ficheSuiveuse;
+    final doc = _document(titre);
+    final nbCols = s.m.colonnesVisibles.length;
     for (final t in travaux) {
       doc.addPage(pw.Page(
-        pageFormat: PdfPageFormat.a5,
-        margin: const pw.EdgeInsets.all(22),
+        pageFormat: s.format,
+        margin: s.marges,
         textDirection: _sens,
-        build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
-          _entete(l.ficheSuiveuse, t.numero),
+        build: (ctx) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+          _entete(s, titre, t.numero),
           pw.SizedBox(height: 10),
           pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             pw.Expanded(
               child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                _info(l.designation, t.designation),
-                _info(l.operations, t.operation),
-                _info(l.machine, t.machineNom),
-                _info(l.ouvrier, t.ouvrierNom ?? ''),
-                _info(l.quantite, '${t.affectation.quantite}'),
-                if (t.brut != null) _info(l.brut, t.brut!),
-                _info(l.delai, _date(t.delai)),
-                if (t.affectation.retouche) _info('', l.retouche),
+                _info(s, l.designation, t.designation),
+                _info(s, l.operations, t.operation),
+                _info(s, l.machine, t.machineNom),
+                _info(s, l.ouvrier, t.ouvrierNom ?? ''),
+                _info(s, l.quantite, '${t.affectation.quantite}'),
+                if (t.brut != null) _info(s, l.brut, t.brut!),
+                _info(s, l.delai, _date(t.delai)),
+                if (t.affectation.retouche) _info(s, '', l.retouche),
               ]),
             ),
-            pw.SizedBox(width: 10),
-            pw.BarcodeWidget(barcode: pw.Barcode.qrCode(), data: contenuQrFiche(t.affectation), width: 78, height: 78),
+            if (s.m.qr) ...[
+              pw.SizedBox(width: 10),
+              pw.BarcodeWidget(barcode: pw.Barcode.qrCode(), data: contenuQrFiche(t.affectation), width: 78, height: 78),
+            ],
           ]),
           pw.SizedBox(height: 12),
-          pw.TableHelper.fromTextArray(
-            headers: _ordre([l.date, l.debut, l.fin, l.typeMotifPause, l.motifCode, l.quantiteOk, l.signature]),
-            data: List.generate(6, (_) => List.filled(7, '')),
-            headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-            headerDecoration: const pw.BoxDecoration(color: _bleuNuit),
-            cellHeight: 22,
-            border: pw.TableBorder.all(color: _bordure, width: 0.6),
-          ),
+          if (nbCols > 0) _tableau(s, List.generate(s.m.lignesFiche, (_) => const <String, String>{}), hauteurCellule: 22, taille: 8),
           pw.SizedBox(height: 8),
-          if (motifsPause.isNotEmpty)
+          if (s.m.legendeMotifs && motifsPause.isNotEmpty)
             pw.Text(
               '${l.motifCode} : ${[for (var i = 0; i < motifsPause.length; i++) '${i + 1} = ${libelleMotif(motifsPause[i])}'].join('   ')}',
-              style: const pw.TextStyle(fontSize: 8, color: _gris),
+              style: pw.TextStyle(fontSize: s.fs(8), color: _gris),
             ),
+          ..._mentions(s, s.m.mentionsEffectives),
           pw.Spacer(),
-          pw.Text(l.ficheAideImpression, style: const pw.TextStyle(fontSize: 7, color: _gris)),
+          pw.Text(l.ficheAideImpression, style: pw.TextStyle(fontSize: s.fs(7), color: _gris)),
+          _pied(s, ctx),
         ]),
       ));
     }
@@ -143,148 +280,101 @@ class DocumentsPdf {
 
   // ------------------------------------------------------------------ Bon de livraison
   Future<Uint8List> bonLivraison(BonLivraison b, {required Client client, required bool avecPrix}) {
-    final doc = pw.Document(theme: polices.theme(arabePrincipal: l.localeName == 'ar'), title: b.livraison.numeroBl, creator: 'UsiFlow');
+    final s = _Style(reglages.modele(TypeDocument.bonLivraison));
+    final doc = _document(b.livraison.numeroBl);
     final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
-    final fiscal = [
-      for (final k in ['nif', 'nis', 'rc', 'article_imposition'])
-        if (atelier.valeurs[k] != null) '${k == 'article_imposition' ? 'AI' : k.toUpperCase()} : ${atelier.valeurs[k]}',
-    ];
     doc.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(32),
+      pageFormat: s.format,
+      margin: s.marges,
       textDirection: _sens,
+      footer: (ctx) => _pied(s, ctx),
       build: (_) => [
-        _entete(l.bonLivraison, b.livraison.numeroBl),
-        if (fiscal.isNotEmpty) pw.Text(fiscal.join('   '), style: const pw.TextStyle(fontSize: 8, color: _gris)),
+        _entete(s, s.m.titreEffectif ?? l.bonLivraison, b.livraison.numeroBl, fiscal: true),
         pw.SizedBox(height: 18),
         pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          pw.Expanded(
-            child: pw.Container(
-              padding: const pw.EdgeInsets.all(10),
-              decoration: pw.BoxDecoration(border: pw.Border.all(color: _bordure)),
-              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                pw.Text(l.client, style: const pw.TextStyle(fontSize: 8, color: _gris)),
-                pw.Text(client.societe, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
-                if (client.adresse != null) pw.Text(client.adresse!, style: const pw.TextStyle(fontSize: 9)),
-                for (final (k, v) in [('NIF', client.nif), ('RC', client.rc), ('NIS', client.nis)])
-                  if (v != null && v.isNotEmpty) pw.Text('$k : $v', style: const pw.TextStyle(fontSize: 8)),
-              ]),
-            ),
-          ),
+          pw.Expanded(child: _blocClient(s, client, identifiants: [('NIF', client.nif), ('RC', client.rc), ('NIS', client.nis)])),
           pw.SizedBox(width: 16),
           pw.SizedBox(
             width: 200,
             child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              _info(l.date, _date(b.livraison.date)),
-              if (b.livraison.recuPar != null && b.livraison.recuPar!.isNotEmpty) _info(l.recuPar, b.livraison.recuPar!),
+              _info(s, l.date, _date(b.livraison.date)),
+              if (b.livraison.recuPar != null && b.livraison.recuPar!.isNotEmpty) _info(s, l.recuPar, b.livraison.recuPar!),
             ]),
           ),
         ]),
         pw.SizedBox(height: 18),
-        pw.TableHelper.fromTextArray(
-          headers: _ordre([l.numero, l.designation, l.quantite, if (avecPrix) l.prixUnitaire, if (avecPrix) l.montant]),
-          data: [
+        _tableau(
+          s,
+          [
             for (final x in b.lignes)
-              _ordre([
-                x.numero,
-                x.designation,
-                '${x.quantite}',
-                if (avecPrix) x.prixUnitaire == null ? '' : montant.format(x.prixUnitaire),
-                if (avecPrix) x.prixUnitaire == null ? '' : montant.format(x.prixUnitaire! * x.quantite),
-              ]),
+              {
+                'numero': x.numero,
+                'designation': x.designation,
+                'quantite': '${x.quantite}',
+                'prixUnitaire': x.prixUnitaire == null ? '' : montant.format(x.prixUnitaire),
+                'montant': x.prixUnitaire == null ? '' : montant.format(x.prixUnitaire! * x.quantite),
+              },
           ],
-          headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-          headerDecoration: const pw.BoxDecoration(color: _bleuNuit),
-          cellStyle: const pw.TextStyle(fontSize: 9),
-          border: pw.TableBorder.all(color: _bordure, width: 0.6),
+          exclues: avecPrix ? const {} : const {'prixUnitaire', 'montant'},
         ),
-        if (avecPrix && b.montant > 0)
-          pw.Padding(
-            padding: const pw.EdgeInsets.only(top: 8),
-            child: pw.Align(
-              alignment: pw.Alignment.centerRight,
-              child: pw.Text('${l.totalHt} : ${montant.format(b.montant)} DA', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
-            ),
-          ),
-        pw.SizedBox(height: 40),
-        pw.Row(children: [
-          pw.Expanded(child: pw.Text(l.signatureAtelier, style: const pw.TextStyle(fontSize: 9))),
-          pw.Expanded(child: pw.Text(l.signatureClient, style: const pw.TextStyle(fontSize: 9))),
-        ]),
+        if (avecPrix && b.montant > 0) _total(s, '${l.totalHt} : ${montant.format(b.montant)} DA'),
+        ..._mentions(s, s.m.mentionsEffectives),
+        _signatures(s, droite: l.signatureClient),
       ],
     ));
     return doc.save();
   }
 
   // ------------------------------------------------------------------ Facture
-  /// Facture A4 depuis un BL : coordonnées fiscales des deux parties, lignes du BL,
+  /// Facture depuis un BL : coordonnées fiscales des deux parties, lignes du BL,
   /// total HT, TVA (si un taux est réglé), TTC, montant en lettres, RIB, mentions.
+  /// [mentions] : texte de secours si le modèle n'en a pas.
   Future<Uint8List> facture(Facture f, BonLivraison b, {required Client client, String? mentions}) {
-    final doc = pw.Document(theme: polices.theme(arabePrincipal: l.localeName == 'ar'), title: f.numero, creator: 'UsiFlow');
+    final s = _Style(reglages.modele(TypeDocument.facture));
+    final doc = _document(f.numero);
     final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
-    final fiscal = [
-      for (final k in ['nif', 'nis', 'rc', 'article_imposition'])
-        if (atelier.valeurs[k] != null) '${k == 'article_imposition' ? 'AI' : k.toUpperCase()} : ${atelier.valeurs[k]}',
-    ];
     final tva = f.tauxTvaPct;
     pw.Widget ligneTotal(String libelle, double v, {bool gras = false}) => pw.Row(mainAxisSize: pw.MainAxisSize.min, children: [
-          pw.SizedBox(width: 120, child: pw.Text(libelle, style: pw.TextStyle(fontSize: 10, fontWeight: gras ? pw.FontWeight.bold : null))),
+          pw.SizedBox(width: 120, child: pw.Text(libelle, style: pw.TextStyle(fontSize: s.fs(10), fontWeight: gras ? pw.FontWeight.bold : null))),
           pw.SizedBox(
             width: 110,
             child: pw.Text('${montant.format(v)} DA',
-                textAlign: pw.TextAlign.right, style: pw.TextStyle(fontSize: gras ? 12 : 10, fontWeight: gras ? pw.FontWeight.bold : null)),
+                textAlign: pw.TextAlign.right, style: pw.TextStyle(fontSize: s.fs(gras ? 12 : 10), fontWeight: gras ? pw.FontWeight.bold : null)),
           ),
         ]);
     doc.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(32),
+      pageFormat: s.format,
+      margin: s.marges,
       textDirection: _sens,
+      footer: (ctx) => _pied(s, ctx),
       build: (_) => [
-        _entete(l.factureTitre, f.numero),
-        if (fiscal.isNotEmpty) pw.Text(fiscal.join('   '), style: const pw.TextStyle(fontSize: 8, color: _gris)),
+        _entete(s, s.m.titreEffectif ?? l.factureTitre, f.numero, fiscal: true),
         pw.SizedBox(height: 18),
         pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
           pw.Expanded(
-            child: pw.Container(
-              padding: const pw.EdgeInsets.all(10),
-              decoration: pw.BoxDecoration(border: pw.Border.all(color: _bordure)),
-              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                pw.Text(l.client, style: const pw.TextStyle(fontSize: 8, color: _gris)),
-                pw.Text(client.societe, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
-                if (client.adresse != null) pw.Text(client.adresse!, style: const pw.TextStyle(fontSize: 9)),
-                for (final (k, v) in [('NIF', client.nif), ('NIS', client.nis), ('RC', client.rc), ('AI', client.articleImposition)])
-                  if (v != null && v.isNotEmpty) pw.Text('$k : $v', style: const pw.TextStyle(fontSize: 8)),
-              ]),
-            ),
-          ),
+              child: _blocClient(s, client,
+                  identifiants: [('NIF', client.nif), ('NIS', client.nis), ('RC', client.rc), ('AI', client.articleImposition)])),
           pw.SizedBox(width: 16),
           pw.SizedBox(
             width: 200,
             child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              _info(l.date, _date(f.date)),
-              _info(l.bonLivraison, b.livraison.numeroBl),
-              _info(l.dateLivraison, _date(b.livraison.date)),
+              _info(s, l.date, _date(f.date)),
+              _info(s, l.bonLivraison, b.livraison.numeroBl),
+              _info(s, l.dateLivraison, _date(b.livraison.date)),
             ]),
           ),
         ]),
         pw.SizedBox(height: 18),
-        pw.TableHelper.fromTextArray(
-          headers: _ordre([l.numero, l.designation, l.quantite, l.prixUnitaire, l.montant]),
-          data: [
-            for (final x in b.lignes)
-              _ordre([
-                x.numero,
-                x.designation,
-                '${x.quantite}',
-                montant.format(x.prixUnitaire ?? 0),
-                montant.format((x.prixUnitaire ?? 0) * x.quantite),
-              ]),
-          ],
-          headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-          headerDecoration: const pw.BoxDecoration(color: _bleuNuit),
-          cellStyle: const pw.TextStyle(fontSize: 9),
-          border: pw.TableBorder.all(color: _bordure, width: 0.6),
-        ),
+        _tableau(s, [
+          for (final x in b.lignes)
+            {
+              'numero': x.numero,
+              'designation': x.designation,
+              'quantite': '${x.quantite}',
+              'prixUnitaire': montant.format(x.prixUnitaire ?? 0),
+              'montant': montant.format((x.prixUnitaire ?? 0) * x.quantite),
+            },
+        ]),
         pw.SizedBox(height: 10),
         pw.Align(
           alignment: pw.Alignment.centerRight,
@@ -294,111 +384,83 @@ class DocumentsPdf {
             ligneTotal(tva != null ? l.totalTtc : l.netAPayer, f.montantTtc, gras: true),
           ]),
         ),
-        pw.SizedBox(height: 14),
-        pw.Text('Arrêtée la présente facture à la somme de : ${MontantLettres.dinars(f.montantTtc)}.',
-            textDirection: pw.TextDirection.ltr, style: const pw.TextStyle(fontSize: 10)),
-        if (atelier.valeurs['rib'] != null) ...[
-          pw.SizedBox(height: 10),
-          pw.Text('RIB : ${atelier.valeurs['rib']}', style: const pw.TextStyle(fontSize: 9)),
+        if (s.m.montantLettres) ...[
+          pw.SizedBox(height: 14),
+          pw.Text('Arrêtée la présente facture à la somme de : ${MontantLettres.dinars(f.montantTtc)}.',
+              textDirection: pw.TextDirection.ltr, style: pw.TextStyle(fontSize: s.fs(10))),
         ],
-        if (mentions != null && mentions.trim().isNotEmpty) ...[
+        if (s.m.rib && atelier.valeurs['rib'] != null) ...[
           pw.SizedBox(height: 10),
-          pw.Text(mentions.trim(), style: const pw.TextStyle(fontSize: 8, color: _gris)),
+          pw.Text('RIB : ${atelier.valeurs['rib']}', style: pw.TextStyle(fontSize: s.fs(9))),
         ],
-        pw.SizedBox(height: 36),
-        pw.Row(children: [
-          pw.Expanded(child: pw.Text(l.signatureAtelier, style: const pw.TextStyle(fontSize: 9))),
-        ]),
+        ..._mentions(s, s.m.mentionsEffectives ?? mentions),
+        _signatures(s),
       ],
     ));
     return doc.save();
   }
 
   // ------------------------------------------------------------------ Devis
-  /// Devis A4 : lignes, prix unitaire HT, total HT, validité. Les temps et coûts
+  /// Devis : lignes, prix unitaire HT, total HT, validité. Les temps et coûts
   /// internes (base du calcul) ne sont JAMAIS imprimés.
   Future<Uint8List> devis(DevisDetail d, {required Client client}) {
+    final s = _Style(reglages.modele(TypeDocument.devis));
     final numero = d.devis.numero ?? l.devisProvisoire;
-    final doc = pw.Document(theme: polices.theme(arabePrincipal: l.localeName == 'ar'), title: numero, creator: 'UsiFlow');
+    final doc = _document(numero);
     final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
-    final fiscal = [
-      for (final k in ['nif', 'nis', 'rc', 'article_imposition'])
-        if (atelier.valeurs[k] != null) '${k == 'article_imposition' ? 'AI' : k.toUpperCase()} : ${atelier.valeurs[k]}',
-    ];
     doc.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(32),
+      pageFormat: s.format,
+      margin: s.marges,
       textDirection: _sens,
+      footer: (ctx) => _pied(s, ctx),
       build: (_) => [
-        _entete(l.devisTitre, numero),
-        if (fiscal.isNotEmpty) pw.Text(fiscal.join('   '), style: const pw.TextStyle(fontSize: 8, color: _gris)),
+        _entete(s, s.m.titreEffectif ?? l.devisTitre, numero, fiscal: true),
         pw.SizedBox(height: 18),
         pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          pw.Expanded(
-            child: pw.Container(
-              padding: const pw.EdgeInsets.all(10),
-              decoration: pw.BoxDecoration(border: pw.Border.all(color: _bordure)),
-              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                pw.Text(l.client, style: const pw.TextStyle(fontSize: 8, color: _gris)),
-                pw.Text(client.societe, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
-                if (client.adresse != null) pw.Text(client.adresse!, style: const pw.TextStyle(fontSize: 9)),
-              ]),
-            ),
-          ),
+          pw.Expanded(child: _blocClient(s, client, identifiants: const [])),
           pw.SizedBox(width: 16),
           pw.SizedBox(
             width: 200,
             child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              _info(l.date, _date(d.devis.date)),
-              _info(l.devisValidite, l.devisValiditeJours(d.devis.validiteJours)),
+              _info(s, l.date, _date(d.devis.date)),
+              _info(s, l.devisValidite, l.devisValiditeJours(d.devis.validiteJours)),
             ]),
           ),
         ]),
         pw.SizedBox(height: 18),
-        pw.TableHelper.fromTextArray(
-          headers: _ordre([l.designation, l.reference, l.quantite, l.prixUnitaire, l.montant]),
-          data: [
-            for (final x in d.lignes)
-              _ordre([
-                x.designation,
-                x.reference ?? '',
-                '${x.quantite}',
-                montant.format(x.prixUnitaire),
-                montant.format(x.prixUnitaire * x.quantite),
-              ]),
-          ],
-          headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-          headerDecoration: const pw.BoxDecoration(color: _bleuNuit),
-          cellStyle: const pw.TextStyle(fontSize: 9),
-          border: pw.TableBorder.all(color: _bordure, width: 0.6),
-        ),
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(top: 8),
-          child: pw.Align(
-            alignment: pw.Alignment.centerRight,
-            child: pw.Text('${l.totalHt} : ${montant.format(d.totalHt)} DA', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
-          ),
-        ),
+        _tableau(s, [
+          for (final x in d.lignes)
+            {
+              'designation': x.designation,
+              'reference': x.reference ?? '',
+              'quantite': '${x.quantite}',
+              'prixUnitaire': montant.format(x.prixUnitaire),
+              'montant': montant.format(x.prixUnitaire * x.quantite),
+            },
+        ]),
+        _total(s, '${l.totalHt} : ${montant.format(d.totalHt)} DA'),
         if (d.devis.note != null) ...[
           pw.SizedBox(height: 14),
-          pw.Text(d.devis.note!, style: const pw.TextStyle(fontSize: 9)),
+          pw.Text(d.devis.note!, style: pw.TextStyle(fontSize: s.fs(9))),
         ],
-        pw.SizedBox(height: 40),
-        pw.Row(children: [
-          pw.Expanded(child: pw.Text(l.signatureAtelier, style: const pw.TextStyle(fontSize: 9))),
-          pw.Expanded(child: pw.Text(l.devisBonPourAccord, style: const pw.TextStyle(fontSize: 9))),
-        ]),
+        if (s.m.rib && atelier.valeurs['rib'] != null) ...[
+          pw.SizedBox(height: 10),
+          pw.Text('RIB : ${atelier.valeurs['rib']}', style: pw.TextStyle(fontSize: s.fs(9))),
+        ],
+        ..._mentions(s, s.m.mentionsEffectives),
+        _signatures(s, droite: l.devisBonPourAccord),
       ],
     ));
     return doc.save();
   }
 
   // ------------------------------------------------------------------ Rapport hebdomadaire
-  /// Rapport du patron, A4 : chiffres de la semaine, pièces en retard, arrêts par motif, TRS.
+  /// Rapport du patron : chiffres de la semaine, pièces en retard, arrêts par motif, TRS.
   Future<Uint8List> rapportSemaine(RapportSemaine r, {required String Function(Motif?) libelleMotif}) {
-    final titre = l.rapportSemaineTitre;
+    final s = _Style(reglages.modele(TypeDocument.rapport));
+    final titre = s.m.titreEffectif ?? l.rapportSemaineTitre;
     final periode = '${_date(r.debut)} → ${_date(r.fin.subtract(const Duration(days: 1)))}';
-    final doc = pw.Document(theme: polices.theme(arabePrincipal: l.localeName == 'ar'), title: '$titre $periode', creator: 'UsiFlow');
+    final doc = _document('$titre $periode');
     final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
     String duree(Duration d) => '${d.inHours} h ${(d.inMinutes % 60).toString().padLeft(2, '0')}';
     String pct(double? v) => v == null ? '—' : '${(v * 100).toStringAsFixed(0)} %';
@@ -408,31 +470,33 @@ class DocumentsPdf {
             padding: const pw.EdgeInsets.all(8),
             decoration: pw.BoxDecoration(border: pw.Border.all(color: _bordure), borderRadius: pw.BorderRadius.circular(4)),
             child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              pw.Text(valeur, style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold, color: _bleuNuit)),
-              pw.Text(libelle, style: const pw.TextStyle(fontSize: 8, color: _gris)),
+              pw.Text(valeur, style: pw.TextStyle(fontSize: s.fs(14), fontWeight: pw.FontWeight.bold, color: s.couleur)),
+              pw.Text(libelle, style: pw.TextStyle(fontSize: s.fs(8), color: _gris)),
             ]),
           ),
         );
     pw.Widget section(String t) => pw.Padding(
           padding: const pw.EdgeInsets.only(top: 14, bottom: 6),
-          child: pw.Text(t, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold, color: _bleuNuit)),
+          child: pw.Text(t, style: pw.TextStyle(fontSize: s.fs(12), fontWeight: pw.FontWeight.bold, color: s.couleur)),
         );
     pw.Widget tableau(List<String> entetes, List<List<String>> lignes) => pw.TableHelper.fromTextArray(
           headers: _ordre(entetes),
           data: [for (final x in lignes) _ordre(x)],
-          headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-          headerDecoration: const pw.BoxDecoration(color: _bleuNuit),
-          cellStyle: const pw.TextStyle(fontSize: 8),
+          headerStyle: pw.TextStyle(fontSize: s.fs(8), fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+          headerDecoration: pw.BoxDecoration(color: s.couleur),
+          cellStyle: pw.TextStyle(fontSize: s.fs(8)),
           border: pw.TableBorder.all(color: _bordure, width: 0.6),
         );
+    final petit = pw.TextStyle(fontSize: s.fs(9));
     final qualite = r.piecesControlees == 0 ? null : (r.piecesControlees - r.piecesRejetees) / r.piecesControlees;
     final trsActifs = r.trs.where((t) => t.marche + t.arret > Duration.zero).toList();
     doc.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(28),
+      pageFormat: s.format,
+      margin: s.marges,
       textDirection: _sens,
+      footer: (ctx) => _pied(s, ctx),
       build: (_) => [
-        _entete(titre, periode),
+        _entete(s, titre, periode),
         pw.SizedBox(height: 12),
         pw.Row(children: [
           chiffre(l.rapportCommandesRecues, '${r.commandesRecues} (${r.piecesCommandees} ${l.rapportPieces})'),
@@ -446,28 +510,29 @@ class DocumentsPdf {
         ]),
         section('${l.tuileEnRetard} (${r.enRetard.length})'),
         if (r.enRetard.isEmpty)
-          pw.Text(l.aucuneAlerteDelai, style: const pw.TextStyle(fontSize: 9))
+          pw.Text(l.aucuneAlerteDelai, style: petit)
         else
           tableau([l.numero, l.designation, l.client, l.delai], [
             for (final p in r.enRetard.take(40)) [p.numero, p.piece.designation, p.societe, _date(p.delai)],
           ]),
         section(l.rapportArretsParMotif),
         if (r.arrets.parMotif.isEmpty)
-          pw.Text(l.aucunArret, style: const pw.TextStyle(fontSize: 9))
+          pw.Text(l.aucunArret, style: petit)
         else
           tableau([l.rapportMotif, l.rapportNombre, l.rapportDuree], [
             for (final t in r.arrets.parMotif) [libelleMotif(t.motif), '${t.nombre}', duree(t.duree)],
           ]),
         section(l.trsTitre),
         if (trsActifs.isEmpty)
-          pw.Text(l.trsAucuneDonnee, style: const pw.TextStyle(fontSize: 9))
+          pw.Text(l.trsAucuneDonnee, style: petit)
         else
           tableau([l.machine, l.enMarche, l.arrets, l.trsDisponibilite, l.trsPerformance, l.trsQualite, 'TRS'], [
             for (final t in trsActifs)
               [t.machine.nom, duree(t.marche), duree(t.arret), pct(t.disponibilite), pct(t.performance), pct(t.qualite), pct(t.trs)],
           ]),
         pw.SizedBox(height: 6),
-        pw.Text(l.trsFormules, style: const pw.TextStyle(fontSize: 7, color: _gris)),
+        pw.Text(l.trsFormules, style: pw.TextStyle(fontSize: s.fs(7), color: _gris)),
+        ..._mentions(s, s.m.mentionsEffectives),
       ],
     ));
     return doc.save();

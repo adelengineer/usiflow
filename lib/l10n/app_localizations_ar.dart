@@ -3005,4 +3005,180 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sauvegardePosteAide =>
       'يحتفظ هذا الجهاز كل يوم بنسخة احتياطية من قاعدته المتزامنة في مجلد Sauvegardes ضمن بياناته. إذا ضاع حاسوب الخادم: ثبّت UsiFlow بوضع الخادم على حاسوب آخر، ضع آخر نسخة من هذا الجهاز في مجلد Sauvegardes الخاص به، ثم اضغط استعادة.';
+
+  @override
+  String get ongletImpression => 'الطباعة';
+
+  @override
+  String get impressionVoirOnglet =>
+      'الشعار والختم والملاحظات والأعمدة وتنسيق الفاتورة: الإعدادات ← الطباعة.';
+
+  @override
+  String get impReinitialiser => 'العودة إلى النموذج الأصلي';
+
+  @override
+  String get impReinitialiserTitre => 'العودة إلى النموذج الأصلي؟';
+
+  @override
+  String get impReinitialiserAide =>
+      'تعود إعدادات هذه الوثيقة إلى تنسيق UsiFlow الأصلي (يبقى الشعار والختم). اضغط حفظ بعدها للتطبيق.';
+
+  @override
+  String get impLogo => 'شعار الورشة';
+
+  @override
+  String get impCachet => 'الختم / التوقيع الممسوح';
+
+  @override
+  String impImageTropLourde(int ko) {
+    return 'الصورة كبيرة جدا: $ko كيلوبايت كحد أقصى. صغّرها ثم أعد المحاولة.';
+  }
+
+  @override
+  String get impImageIllisible => 'صورة غير مقروءة: اختر ملف PNG أو JPEG.';
+
+  @override
+  String get impExemple => 'مثال طباعة';
+
+  @override
+  String get impImprimerExemple => 'طباعة مثال';
+
+  @override
+  String get impNonEnregistre => 'تعديلات غير محفوظة';
+
+  @override
+  String get impApercuExemple => 'معاينة على بيانات مثال (لا يُحفظ شيء)';
+
+  @override
+  String get impImagesCommunes => 'الصور (لكل الوثائق)';
+
+  @override
+  String get impImagesAide =>
+      'PNG أو JPEG، 400 كيلوبايت كحد أقصى. يُطبع الختم تحت « توقيع الورشة ».';
+
+  @override
+  String get impChoisirImage => 'اختيار…';
+
+  @override
+  String get impRetirerImage => 'إزالة';
+
+  @override
+  String get impApparence => 'المظهر';
+
+  @override
+  String get impCouleur => 'اللون';
+
+  @override
+  String get impTaille => 'حجم النص';
+
+  @override
+  String get impTaillePetite => 'صغير';
+
+  @override
+  String get impTailleNormale => 'عادي';
+
+  @override
+  String get impTailleGrande => 'كبير';
+
+  @override
+  String get impAfficherLogo => 'إظهار الشعار';
+
+  @override
+  String get impPositionDebut => 'البداية';
+
+  @override
+  String get impPositionCentre => 'الوسط';
+
+  @override
+  String get impPositionFin => 'النهاية';
+
+  @override
+  String get impHauteurLogo => 'حجم الشعار';
+
+  @override
+  String get impPapier => 'الورق';
+
+  @override
+  String get impMarges => 'الهوامش';
+
+  @override
+  String get impLangue => 'لغة الوثيقة';
+
+  @override
+  String get impLangueAide => '« لغة المستخدم »: لغة الشخص الذي يطبع.';
+
+  @override
+  String get impLangueUtilisateur => 'لغة المستخدم';
+
+  @override
+  String get impTextes => 'النصوص';
+
+  @override
+  String get impTitre => 'عنوان الوثيقة';
+
+  @override
+  String impTitreAide(String nom) {
+    return 'فارغ = « $nom ».';
+  }
+
+  @override
+  String get impTexteEntete => 'نص تحت اسم الورشة';
+
+  @override
+  String get impTexteEnteteAide => 'مثال: النشاط، شعار، اعتماد.';
+
+  @override
+  String get impPiedPage => 'تذييل الصفحة';
+
+  @override
+  String get impPiedPageAide => 'يُطبع أسفل كل صفحة.';
+
+  @override
+  String get impMentions => 'ملاحظات';
+
+  @override
+  String get impMentionsAide => 'تُطبع بعد الجدول (شروط، ضمان…).';
+
+  @override
+  String get impContenu => 'المحتوى';
+
+  @override
+  String get impCoordonnees => 'عنوان وهاتف وبريد الورشة';
+
+  @override
+  String get impFiscal => 'NIF وNIS وRC وAI للورشة';
+
+  @override
+  String get impRib => 'RIB';
+
+  @override
+  String get impMontantLettres => 'المبلغ بالحروف';
+
+  @override
+  String get impSignatures => 'منطقة التوقيعات';
+
+  @override
+  String get impAfficherCachet => 'الختم تحت توقيع الورشة';
+
+  @override
+  String get impNumeroPage => 'رقم الصفحة';
+
+  @override
+  String get impQr => 'رمز QR (للمسح بالهاتف)';
+
+  @override
+  String get impLegendeMotifs => 'دليل رموز الأسباب';
+
+  @override
+  String get impLignesFiche => 'أسطر للملء';
+
+  @override
+  String get impColonnes => 'أعمدة الجدول';
+
+  @override
+  String get impColonnesAide =>
+      'اسحب ⠿ لتغيير الترتيب، ألغِ التحديد للإخفاء، واكتب عنوانا آخر عند الحاجة. الأعمدة الرمادية إلزامية.';
+
+  @override
+  String get impTitreColonne => 'عنوان مخصص (فارغ = الافتراضي)';
 }

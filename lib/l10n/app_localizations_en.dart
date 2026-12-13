@@ -3022,4 +3022,182 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sauvegardePosteAide =>
       'This workstation keeps a daily backup of its synced database in the Sauvegardes folder of its data. If the Server PC is lost: install UsiFlow in Server mode on another PC, put this workstation\'s latest copy in its Sauvegardes folder, then Restore.';
+
+  @override
+  String get ongletImpression => 'Printing';
+
+  @override
+  String get impressionVoirOnglet =>
+      'Logo, stamp, notes, columns and invoice layout: Settings → Printing.';
+
+  @override
+  String get impReinitialiser => 'Back to original layout';
+
+  @override
+  String get impReinitialiserTitre => 'Back to the original layout?';
+
+  @override
+  String get impReinitialiserAide =>
+      'This document goes back to the original UsiFlow layout (logo and stamp are kept). Save afterwards to apply.';
+
+  @override
+  String get impLogo => 'Workshop logo';
+
+  @override
+  String get impCachet => 'Stamp / scanned signature';
+
+  @override
+  String impImageTropLourde(int ko) {
+    return 'Image too large: $ko KB maximum. Shrink it and try again.';
+  }
+
+  @override
+  String get impImageIllisible =>
+      'Unreadable image: choose a PNG or JPEG file.';
+
+  @override
+  String get impExemple => 'Print sample';
+
+  @override
+  String get impImprimerExemple => 'Print a sample';
+
+  @override
+  String get impNonEnregistre => 'Unsaved changes';
+
+  @override
+  String get impApercuExemple => 'Preview on sample data (nothing is saved)';
+
+  @override
+  String get impImagesCommunes => 'Images (all documents)';
+
+  @override
+  String get impImagesAide =>
+      'PNG or JPEG, 400 KB maximum. The stamp prints under the workshop signature.';
+
+  @override
+  String get impChoisirImage => 'Choose…';
+
+  @override
+  String get impRetirerImage => 'Remove';
+
+  @override
+  String get impApparence => 'Appearance';
+
+  @override
+  String get impCouleur => 'Colour';
+
+  @override
+  String get impTaille => 'Text size';
+
+  @override
+  String get impTaillePetite => 'Small';
+
+  @override
+  String get impTailleNormale => 'Normal';
+
+  @override
+  String get impTailleGrande => 'Large';
+
+  @override
+  String get impAfficherLogo => 'Show logo';
+
+  @override
+  String get impPositionDebut => 'Start';
+
+  @override
+  String get impPositionCentre => 'Centre';
+
+  @override
+  String get impPositionFin => 'End';
+
+  @override
+  String get impHauteurLogo => 'Logo size';
+
+  @override
+  String get impPapier => 'Paper';
+
+  @override
+  String get impMarges => 'Margins';
+
+  @override
+  String get impLangue => 'Document language';
+
+  @override
+  String get impLangueAide =>
+      '“User language”: the language of whoever prints.';
+
+  @override
+  String get impLangueUtilisateur => 'User language';
+
+  @override
+  String get impTextes => 'Texts';
+
+  @override
+  String get impTitre => 'Document title';
+
+  @override
+  String impTitreAide(String nom) {
+    return 'Empty = “$nom”.';
+  }
+
+  @override
+  String get impTexteEntete => 'Text under the workshop name';
+
+  @override
+  String get impTexteEnteteAide => 'E.g. business activity, slogan, approval.';
+
+  @override
+  String get impPiedPage => 'Footer';
+
+  @override
+  String get impPiedPageAide => 'Printed at the bottom of every page.';
+
+  @override
+  String get impMentions => 'Notes';
+
+  @override
+  String get impMentionsAide => 'Printed after the table (terms, warranty…).';
+
+  @override
+  String get impContenu => 'Content';
+
+  @override
+  String get impCoordonnees => 'Workshop address, phone and e-mail';
+
+  @override
+  String get impFiscal => 'Workshop NIF, NIS, RC, AI';
+
+  @override
+  String get impRib => 'RIB';
+
+  @override
+  String get impMontantLettres => 'Amount in words';
+
+  @override
+  String get impSignatures => 'Signature area';
+
+  @override
+  String get impAfficherCachet => 'Stamp under the workshop signature';
+
+  @override
+  String get impNumeroPage => 'Page number';
+
+  @override
+  String get impQr => 'QR code (phone scan)';
+
+  @override
+  String get impLegendeMotifs => 'Reason code legend';
+
+  @override
+  String get impLignesFiche => 'Rows to fill in';
+
+  @override
+  String get impColonnes => 'Table columns';
+
+  @override
+  String get impColonnesAide =>
+      'Drag ⠿ to reorder, untick to hide, type another title if needed. Greyed columns are required.';
+
+  @override
+  String get impTitreColonne => 'Custom title (empty = standard)';
 }

@@ -38,7 +38,6 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
   final _joursAlerte = TextEditingController();
   final _modeleWhatsApp = TextEditingController();
   final _tva = TextEditingController();
-  final _mentions = TextEditingController();
   bool _charge = false;
 
   @override
@@ -59,8 +58,6 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
     _modeleWhatsApp.text = w is String ? w : '';
     final t = await repo.lire<Object>(EncaissementsRepository.cleTva);
     _tva.text = t is num ? (t == t.roundToDouble() ? '${t.toInt()}' : '$t') : (t is String ? t : '');
-    final m = await repo.lire<Object>(EncaissementsRepository.cleMentions);
-    _mentions.text = m is String ? m : '';
     if (mounted) setState(() => _charge = true);
   }
 
@@ -72,7 +69,6 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
     _joursAlerte.dispose();
     _modeleWhatsApp.dispose();
     _tva.dispose();
-    _mentions.dispose();
     super.dispose();
   }
 
@@ -135,14 +131,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
               ),
             ),
             const SizedBox(height: 12),
-            TextField(
-              key: const Key('entreprise-mentions'),
-              controller: _mentions,
-              enabled: modifiable,
-              minLines: 2,
-              maxLines: 5,
-              decoration: InputDecoration(labelText: l.mentionsFacture, helperText: l.mentionsFactureAide, helperMaxLines: 2, alignLabelWithHint: true),
-            ),
+            Text(l.impressionVoirOnglet, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
             const SizedBox(height: 18),
             Text(l.prevenirClient, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
             const SizedBox(height: 8),
@@ -190,7 +179,6 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                         await repo.ecrire(cleModeleWhatsApp, _modeleWhatsApp.text.trim(), appareilId: app);
                         final tva = double.tryParse(_tva.text.replaceAll(',', '.'));
                         await repo.ecrire(EncaissementsRepository.cleTva, tva == null || tva <= 0 ? '' : tva, appareilId: app);
-                        await repo.ecrire(EncaissementsRepository.cleMentions, _mentions.text.trim(), appareilId: app);
                         await repo.ecrire(cleAlerteDelaiJours, (int.tryParse(_joursAlerte.text) ?? AppConfig.alerteDelaiJours).clamp(0, 60),
                             appareilId: app);
                         if (context.mounted) afficherMessage(context, l.enregistre);

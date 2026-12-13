@@ -1553,5 +1553,75 @@
   "aucuneCopieExterne": "Aucune copie externe pour l'instant.",
   "rappelCopieExterne": "Copie USB à faire",
   "rappelCopieExterneAide": "Aucune copie sur clé USB depuis 7 jours ou plus : Paramètres → Sauvegarde.",
-  "sauvegardePosteAide": "Ce poste garde chaque jour une copie de secours de sa base synchronisée, dans le dossier Sauvegardes de ses données. Si le PC Serveur est perdu : installez UsiFlow en mode Serveur sur un autre PC, mettez la dernière copie de ce poste dans son dossier Sauvegardes, puis Restaurer."
+  "sauvegardePosteAide": "Ce poste garde chaque jour une copie de secours de sa base synchronisée, dans le dossier Sauvegardes de ses données. Si le PC Serveur est perdu : installez UsiFlow en mode Serveur sur un autre PC, mettez la dernière copie de ce poste dans son dossier Sauvegardes, puis Restaurer.",
+  "ongletImpression": "Impression",
+  "impressionVoirOnglet": "Logo, cachet, mentions, colonnes et mise en page de la facture : Paramètres → Impression.",
+  "impReinitialiser": "Revenir au modèle d'origine",
+  "impReinitialiserTitre": "Revenir au modèle d'origine ?",
+  "impReinitialiserAide": "Les réglages de ce document reviennent à la mise en page UsiFlow d'origine (le logo et le cachet sont gardés). Enregistrez ensuite pour appliquer.",
+  "impLogo": "Logo de l'atelier",
+  "impCachet": "Cachet / signature scannée",
+  "impImageTropLourde": "Image trop lourde : {ko} Ko au maximum. Réduisez-la puis réessayez.",
+  "@impImageTropLourde": {
+    "placeholders": {
+      "ko": {
+        "type": "int"
+      }
+    }
+  },
+  "impImageIllisible": "Image illisible : choisissez un fichier PNG ou JPEG.",
+  "impExemple": "Exemple d'impression",
+  "impImprimerExemple": "Imprimer un exemple",
+  "impNonEnregistre": "Modifications non enregistrées",
+  "impApercuExemple": "Aperçu sur des données d'exemple (rien n'est enregistré)",
+  "impImagesCommunes": "Images (pour tous les documents)",
+  "impImagesAide": "PNG ou JPEG, 400 Ko au maximum. Le cachet s'imprime sous « Signature de l'atelier ».",
+  "impChoisirImage": "Choisir…",
+  "impRetirerImage": "Retirer",
+  "impApparence": "Apparence",
+  "impCouleur": "Couleur",
+  "impTaille": "Taille du texte",
+  "impTaillePetite": "Petite",
+  "impTailleNormale": "Normale",
+  "impTailleGrande": "Grande",
+  "impAfficherLogo": "Afficher le logo",
+  "impPositionDebut": "Début",
+  "impPositionCentre": "Centre",
+  "impPositionFin": "Fin",
+  "impHauteurLogo": "Taille du logo",
+  "impPapier": "Papier",
+  "impMarges": "Marges",
+  "impLangue": "Langue du document",
+  "impLangueAide": "« Langue de l'utilisateur » : celle de la personne qui imprime.",
+  "impLangueUtilisateur": "Langue de l'utilisateur",
+  "impTextes": "Textes",
+  "impTitre": "Titre du document",
+  "impTitreAide": "Vide = « {nom} ».",
+  "@impTitreAide": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "impTexteEntete": "Texte sous le nom de l'atelier",
+  "impTexteEnteteAide": "Ex. activité, slogan, agrément.",
+  "impPiedPage": "Pied de page",
+  "impPiedPageAide": "Imprimé en bas de chaque page.",
+  "impMentions": "Mentions",
+  "impMentionsAide": "Imprimées après le tableau (conditions, garantie…).",
+  "impContenu": "Contenu",
+  "impCoordonnees": "Adresse, téléphone et e-mail de l'atelier",
+  "impFiscal": "NIF, NIS, RC, AI de l'atelier",
+  "impRib": "RIB",
+  "impMontantLettres": "Montant en lettres",
+  "impSignatures": "Zone des signatures",
+  "impAfficherCachet": "Cachet sous la signature de l'atelier",
+  "impNumeroPage": "Numéro de page",
+  "impQr": "Code QR (scan sur le téléphone)",
+  "impLegendeMotifs": "Légende des codes de motif",
+  "impLignesFiche": "Lignes à remplir",
+  "impColonnes": "Colonnes du tableau",
+  "impColonnesAide": "Glissez ⠿ pour changer l'ordre, décochez pour masquer, écrivez un autre titre si besoin. Les colonnes grisées sont obligatoires.",
+  "impTitreColonne": "Titre personnalisé (vide = standard)"
 }
