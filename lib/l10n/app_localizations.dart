@@ -5706,6 +5706,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Titre personnalisé (vide = standard)'**
   String get impTitreColonne;
+
+  /// No description provided for @demoGrandeRemplacer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplacer par la grande démo'**
+  String get demoGrandeRemplacer;
 }
 
 class _AppLocalizationsDelegate

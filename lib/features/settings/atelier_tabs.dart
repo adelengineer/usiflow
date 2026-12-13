@@ -200,6 +200,12 @@ final _demoChargeeProvider = StreamProvider<bool>((ref) => ref
     .surveiller<Object>(DemoService.cle)
     .map((v) => v is Map && v.isNotEmpty));
 
+/// Commandes de démonstration chargées (petite démo < [DemoService.seuilGrande] ≤ grande démo).
+final _demoCommandesProvider = FutureProvider<int>((ref) {
+  ref.watch(_demoChargeeProvider);
+  return ref.watch(demoServiceProvider).nombreCommandes();
+});
+
 class _CarteDemo extends ConsumerStatefulWidget {
   const _CarteDemo();
   @override
@@ -221,9 +227,11 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
         if (mounted) setState(() => _progression = (f, t));
       });
       ref.invalidate(_demoChargeeProvider);
+      ref.invalidate(_demoCommandesProvider);
       if (mounted) afficherMessage(context, l.demoGrandeChargee);
     } catch (e) {
       ref.invalidate(_demoChargeeProvider);
+      ref.invalidate(_demoCommandesProvider);
       if (mounted) afficherMessage(context, l.erreurInattendue('$e'), erreur: true);
     } finally {
       if (mounted) {
@@ -239,6 +247,8 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final chargee = ref.watch(_demoChargeeProvider).value ?? false;
+    final nbDemo = ref.watch(_demoCommandesProvider).value ?? 0;
+    final grande = chargee && nbDemo >= DemoService.seuilGrande;
     final demo = ref.read(demoServiceProvider);
     return Card(
       key: const Key('carte-demo'),
@@ -253,7 +263,7 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l.modeDemo, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
               const SizedBox(height: 2),
-              Text(chargee ? l.demoChargeeAide(DemoService.pinOuvriers) : l.demoAide,
+              Text(grande ? l.demoGrandeChargee : (chargee ? l.demoChargeeAide(DemoService.pinOuvriers) : l.demoAide),
                   style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
             ]),
           ),
@@ -261,7 +271,7 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
           if (_occupe)
             const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
           else if (!chargee)
-            FilledButton.icon(
+            OutlinedButton.icon(
               key: const Key('demo-charger'),
               onPressed: () async {
                 setState(() => _occupe = true);
@@ -307,7 +317,7 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
               label: Text(l.demoRetirer),
             ),
          ]),
-          if (!chargee && !_occupe) ...[
+          if (!grande && !_occupe) ...[
             const Divider(height: 24),
             Row(children: [
               const Icon(Icons.factory_outlined, color: AppColors.bleuAcier, size: 30),
@@ -320,11 +330,11 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
                 ]),
               ),
               const SizedBox(width: 12),
-              OutlinedButton.icon(
+              FilledButton.icon(
                 key: const Key('demo-grande-charger'),
                 onPressed: _chargerGrande,
                 icon: const Icon(Icons.play_circle_outline),
-                label: Text(l.demoGrandeCharger),
+                label: Text(chargee ? l.demoGrandeRemplacer : l.demoGrandeCharger),
               ),
             ]),
           ],

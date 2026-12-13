@@ -934,5 +934,6 @@
   "impLignesFiche": "Rows to fill in",
   "impColonnes": "Table columns",
   "impColonnesAide": "Drag ⠿ to reorder, untick to hide, type another title if needed. Greyed columns are required.",
-  "impTitreColonne": "Custom title (empty = standard)"
+  "impTitreColonne": "Custom title (empty = standard)",
+  "demoGrandeRemplacer": "Replace with the large demo"
 }

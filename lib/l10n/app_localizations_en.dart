@@ -3200,4 +3200,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get impTitreColonne => 'Custom title (empty = standard)';
+
+  @override
+  String get demoGrandeRemplacer => 'Replace with the large demo';
 }

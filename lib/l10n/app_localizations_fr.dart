@@ -3215,4 +3215,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get impTitreColonne => 'Titre personnalisé (vide = standard)';
+
+  @override
+  String get demoGrandeRemplacer => 'Remplacer par la grande démo';
 }

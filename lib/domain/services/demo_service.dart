@@ -51,6 +51,15 @@ class DemoService {
     return v is Map && v.isNotEmpty;
   }
 
+  /// Seuil au-delà duquel la démo chargée est la « grande démo ».
+  static const seuilGrande = 100;
+
+  /// Nombre de commandes de démonstration actuellement chargées.
+  Future<int> nombreCommandes() async => (await db
+          .customSelect("SELECT COUNT(*) AS n FROM commande WHERE supprime = 0 AND appareil_origine = ?1", variables: [Variable.withString(appareil)])
+          .getSingle())
+      .read<int>('n');
+
   Future<void> charger({String suffixe = 'démo'}) async {
     if (await estChargee()) return;
     final reel = horloge.maintenant();
@@ -200,8 +209,10 @@ class DemoService {
 
   /// « Grande démo » (test de charge) : 32 machines, 46 personnes, 520 commandes sur
   /// 46 jours ouvrés, toutes les étapes jusqu'à l'archive. [progression] : jours faits / total.
+  /// Si une démo (petite ou grande) est déjà chargée, elle est d'abord retirée : la grande
+  /// démo la remplace.
   Future<void> chargerGrande({void Function(int fait, int total)? progression}) async {
-    if (await estChargee()) return;
+    if (await estChargee()) await retirer();
     try {
       await SimulationGrandeDemo(db, hachage: hachage, reel: horloge.maintenant(), dossierPlans: dossierPlans, progression: progression)
           .executer();

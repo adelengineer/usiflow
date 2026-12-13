@@ -1623,5 +1623,6 @@
   "impLignesFiche": "Lignes à remplir",
   "impColonnes": "Colonnes du tableau",
   "impColonnesAide": "Glissez ⠿ pour changer l'ordre, décochez pour masquer, écrivez un autre titre si besoin. Les colonnes grisées sont obligatoires.",
-  "impTitreColonne": "Titre personnalisé (vide = standard)"
+  "impTitreColonne": "Titre personnalisé (vide = standard)",
+  "demoGrandeRemplacer": "Remplacer par la grande démo"
 }

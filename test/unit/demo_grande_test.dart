@@ -98,4 +98,21 @@ void main() {
     expect(await nb("SELECT COUNT(*) AS n FROM affectation WHERE supprime = 0"), 0);
     expect(await demo.estChargee(), isFalse);
   }, timeout: const Timeout(Duration(minutes: 10)));
+
+  test('la grande démo remplace la petite démo déjà chargée (pas de blocage silencieux)', () async {
+    final db = await baseDeTest();
+    addTearDown(db.close);
+    final dossier = await Directory.systemTemp.createTemp('usiflow-grande-demo-2');
+    addTearDown(() => dossier.delete(recursive: true));
+    final demo = DemoService(db, hachage: const Hachage.rapide(), horloge: HorlogeFixe(DateTime(2026, 12, 15, 15).toUtc()), dossierPlans: dossier);
+    await demo.charger();
+    final petite = await demo.nombreCommandes();
+    expect(petite, lessThan(DemoService.seuilGrande));
+    await demo.chargerGrande();
+    expect(await demo.nombreCommandes(), greaterThanOrEqualTo(500));
+    expect(await demo.estChargee(), isTrue);
+    await demo.retirer();
+    expect(await demo.nombreCommandes(), 0);
+  });
 }
+

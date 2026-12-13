@@ -3181,4 +3181,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get impTitreColonne => 'عنوان مخصص (فارغ = الافتراضي)';
+
+  @override
+  String get demoGrandeRemplacer => 'استبدالها بالعرض الكبير';
 }
