@@ -19,6 +19,9 @@ void main() {
     expect(find.text('Machine 29'), findsNothing);
     double offset() => tester.widget<ListView>(find.byKey(const Key('defilement-horizontal'))).controller!.offset;
 
+    // Boutons ◀ ▶ en haut, au-dessus des colonnes (jamais sur les cartes du bas).
+    expect(tester.getBottomLeft(find.byKey(const Key('defiler-suivant'))).dy,
+        lessThanOrEqualTo(tester.getTopLeft(find.byKey(const Key('defilement-horizontal'))).dy));
     await tester.tap(find.byKey(const Key('defiler-suivant')));
     await tester.pumpAndSettle();
     expect(offset(), greaterThan(700));

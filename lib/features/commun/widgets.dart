@@ -487,75 +487,81 @@ class _DefilementHorizontalState extends State<DefilementHorizontal> {
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    return Stack(
+    // Commandes en HAUT : boutons ◀ ▶ puis barre de défilement, pour ne jamais
+    // recouvrir les cartes du bas des colonnes.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Listener(
-          // Molette verticale → défilement horizontal, sauf si une colonne défile déjà (elle passe avant).
-          onPointerSignal: (e) {
-            if (e is! PointerScrollEvent || e.scrollDelta.dy == 0 || e.scrollDelta.dx != 0 || !_c.hasClients) return;
-            final p = _c.position;
-            if (p.maxScrollExtent <= 0) return;
-            GestureBinding.instance.pointerSignalResolver.register(e, (ev) {
-              final d = (ev as PointerScrollEvent).scrollDelta.dy;
-              _c.jumpTo((p.pixels + d).clamp(p.minScrollExtent, p.maxScrollExtent));
-            });
-          },
-          child: Scrollbar(
-            controller: _c,
-            thumbVisibility: true,
-            trackVisibility: true,
-            interactive: true,
-            thickness: 12,
-            radius: const Radius.circular(6),
-            child: NotificationListener<ScrollMetricsNotification>(
-              onNotification: (_) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) setState(() {});
-                });
-                return false;
-              },
-              child: ListView(
-                key: const Key('defilement-horizontal'),
-                controller: _c,
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(bottom: 18),
-                children: widget.children,
+        _commandes(rtl),
+        Expanded(
+          child: Listener(
+            // Molette verticale → défilement horizontal, sauf si une colonne défile déjà (elle passe avant).
+            onPointerSignal: (e) {
+              if (e is! PointerScrollEvent || e.scrollDelta.dy == 0 || e.scrollDelta.dx != 0 || !_c.hasClients) return;
+              final p = _c.position;
+              if (p.maxScrollExtent <= 0) return;
+              GestureBinding.instance.pointerSignalResolver.register(e, (ev) {
+                final d = (ev as PointerScrollEvent).scrollDelta.dy;
+                _c.jumpTo((p.pixels + d).clamp(p.minScrollExtent, p.maxScrollExtent));
+              });
+            },
+            child: Scrollbar(
+              controller: _c,
+              thumbVisibility: true,
+              trackVisibility: true,
+              interactive: true,
+              thickness: 12,
+              radius: const Radius.circular(6),
+              scrollbarOrientation: ScrollbarOrientation.top,
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: (_) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) setState(() {});
+                  });
+                  return false;
+                },
+                child: ListView(
+                  key: const Key('defilement-horizontal'),
+                  controller: _c,
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.only(top: 18),
+                  children: widget.children,
+                ),
               ),
             ),
-          ),
-        ),
-        PositionedDirectional(
-          end: 6,
-          bottom: 22,
-          child: ListenableBuilder(
-            listenable: _c,
-            builder: (context, _) {
-              if (!_c.hasClients || !_c.position.hasContentDimensions || _c.position.maxScrollExtent <= 0) return const SizedBox.shrink();
-              final largeur = _c.position.viewportDimension * 0.8;
-              return Material(
-                color: Colors.white,
-                elevation: 3,
-                borderRadius: BorderRadius.circular(24),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      key: const Key('defiler-precedent'),
-                      onPressed: _c.position.pixels <= 0 ? null : () => _aller(-largeur),
-                      icon: Icon(rtl ? Icons.chevron_right : Icons.chevron_left),
-                    ),
-                    IconButton(
-                      key: const Key('defiler-suivant'),
-                      onPressed: _c.position.pixels >= _c.position.maxScrollExtent ? null : () => _aller(largeur),
-                      icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),
-                    ),
-                  ],
-                ),
-              );
-            },
           ),
         ),
       ],
     );
   }
+
+  Widget _commandes(bool rtl) => ListenableBuilder(
+    listenable: _c,
+    builder: (context, _) {
+      if (!_c.hasClients || !_c.position.hasContentDimensions || _c.position.maxScrollExtent <= 0) return const SizedBox.shrink();
+      final largeur = _c.position.viewportDimension * 0.8;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(
+          key: const Key('defilement-commandes'),
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            IconButton.filledTonal(
+              key: const Key('defiler-precedent'),
+              visualDensity: VisualDensity.compact,
+              onPressed: _c.position.pixels <= 0 ? null : () => _aller(-largeur),
+              icon: Icon(rtl ? Icons.chevron_right : Icons.chevron_left),
+            ),
+            const SizedBox(width: 6),
+            IconButton.filledTonal(
+              key: const Key('defiler-suivant'),
+              visualDensity: VisualDensity.compact,
+              onPressed: _c.position.pixels >= _c.position.maxScrollExtent ? null : () => _aller(largeur),
+              icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
