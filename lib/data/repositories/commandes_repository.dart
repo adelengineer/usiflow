@@ -1,0 +1,261 @@
+import 'package:drift/drift.dart';
+
+import '../../core/config/app_config.dart';
+import '../../core/util/horloge.dart';
+import '../../core/util/numerotation.dart';
+import '../db/database.dart';
+import 'historique_repository.dart';
+import 'sequences_repository.dart';
+
+class SaisieLigne {
+  const SaisieLigne({
+    required this.designation,
+    required this.quantite,
+    this.reference,
+    this.priorite = 'normale',
+    this.brut,
+    this.modeControle = '100',
+    this.articleClientId,
+  });
+  final String designation;
+  final String? reference;
+  final int quantite;
+  final String priorite;
+  final String? brut;
+
+  /// `100` (toutes les pièces) ou `echantillon`.
+  final String modeControle;
+
+  /// Pièce déjà fabriquée pour ce client (suggestion) ; null = nouvelle.
+  final String? articleClientId;
+}
+
+class SaisieCommande {
+  const SaisieCommande({
+    required this.clientId,
+    this.contactId,
+    required this.delai,
+    this.dateCommande,
+    this.matiereClient = false,
+    required this.lignes,
+  });
+  final String clientId;
+  final String? contactId;
+  final DateTime delai;
+  final DateTime? dateCommande;
+  final bool matiereClient;
+  final List<SaisieLigne> lignes;
+}
+
+enum ErreurCommande { sansClient, sansLigne, designationVide, quantiteInvalide, delaiAvantCommande }
+
+class CommandeException implements Exception {
+  const CommandeException(this.erreur);
+  final ErreurCommande erreur;
+  @override
+  String toString() => 'CommandeException(${erreur.name})';
+}
+
+/// Une commande dans la liste (avec le client et l'avancement de ses pièces).
+class CommandeResume {
+  const CommandeResume({
+    required this.commande,
+    required this.societe,
+    required this.nombrePieces,
+    required this.piecesALaCommande,
+    required this.piecesArchivees,
+  });
+  final Commande commande;
+  final String societe;
+  final int nombrePieces;
+
+  /// Pièces encore à l'étape Commande (à valider).
+  final int piecesALaCommande;
+  final int piecesArchivees;
+
+  String get numeroAffiche => commande.numero ?? commande.numeroProvisoire ?? '—';
+}
+
+/// Numéros définitifs : attribués par le SERVEUR uniquement (jamais deux fois le même).
+class NumerotationServeur {
+  NumerotationServeur(this.db, {Horloge? horloge})
+      : horloge = horloge ?? const HorlogeSysteme(),
+        sequences = SequencesRepository(db, horloge: horloge);
+  final AppDatabase db;
+  final Horloge horloge;
+  final SequencesRepository sequences;
+
+  Future<String> _prefixe(String cle, String defaut) async {
+    final r = await (db.select(db.parametres)..where((p) => p.cle.equals(cle))).getSingleOrNull();
+    final v = r?.valeur.replaceAll('"', '');
+    return (v == null || v.isEmpty) ? defaut : v;
+  }
+
+  /// Donne un numéro à chaque commande qui n'en a pas (créée hors ligne), puis à ses pièces.
+  Future<void> completer() => db.transaction(() async {
+        final sans = await (db.select(db.commandes)
+              ..where((c) => c.numero.isNull())
+              ..orderBy([(c) => OrderingTerm.asc(c.createdAt)]))
+            .get();
+        final prefixe = await _prefixe('prefixe_commande', AppConfig.prefixeCommande);
+        for (final c in sans) {
+          final annee = c.dateCommande.year;
+          final n = await sequences.prochain('CMD', annee: annee);
+          await (db.update(db.commandes)..where((x) => x.id.equals(c.id)))
+              .write(CommandesCompanion(numero: Value(Numerotation.serie(prefixe, annee, n)), updatedAt: Value(horloge.maintenant())));
+        }
+        final pieces = await db.customSelect(
+          'SELECT p.id, p.ligne, c.numero FROM piece p JOIN commande c ON c.id = p.commande_id WHERE p.numero IS NULL AND c.numero IS NOT NULL',
+          readsFrom: {db.pieces, db.commandes},
+        ).get();
+        for (final r in pieces) {
+          await (db.update(db.pieces)..where((x) => x.id.equals(r.read<String>('id')))).write(PiecesCompanion(
+            numero: Value(Numerotation.piece(r.read<String>('numero'), r.read<int>('ligne'))),
+            updatedAt: Value(horloge.maintenant()),
+          ));
+        }
+      });
+
+  Future<String> prochainBl() async {
+    final prefixe = await _prefixe('prefixe_bl', AppConfig.prefixeBonLivraison);
+    final annee = horloge.maintenant().year;
+    return Numerotation.serie(prefixe, annee, await sequences.prochain('BL', annee: annee));
+  }
+
+  Future<String> prochaineFacture() async {
+    final prefixe = await _prefixe('prefixe_facture', AppConfig.prefixeFacture);
+    final annee = horloge.maintenant().year;
+    return Numerotation.serie(prefixe, annee, await sequences.prochain('FAC', annee: annee));
+  }
+}
+
+/// Commandes : création (client, délai, lignes de pièces), liste, validation.
+class CommandesRepository {
+  CommandesRepository(this.db, this.historique, {Horloge? horloge})
+      : horloge = horloge ?? const HorlogeSysteme(),
+        numerotation = NumerotationServeur(db, horloge: horloge);
+
+  final AppDatabase db;
+  final HistoriqueRepository historique;
+  final Horloge horloge;
+  final NumerotationServeur numerotation;
+
+  /// Crée la commande et ses pièces (à l'étape Commande). Sur le Serveur le numéro
+  /// est définitif tout de suite ; sur un poste hors ligne il est provisoire.
+  Future<String> creer(SaisieCommande s, {required Acteur acteur, required bool surServeur}) => db.transaction(() async {
+        if (s.clientId.isEmpty) throw const CommandeException(ErreurCommande.sansClient);
+        if (s.lignes.isEmpty) throw const CommandeException(ErreurCommande.sansLigne);
+        for (final l in s.lignes) {
+          if (l.designation.trim().isEmpty) throw const CommandeException(ErreurCommande.designationVide);
+          if (l.quantite <= 0) throw const CommandeException(ErreurCommande.quantiteInvalide);
+        }
+        final now = horloge.maintenant();
+        final date = s.dateCommande ?? now;
+        if (s.delai.isBefore(DateTime(date.year, date.month, date.day))) {
+          throw const CommandeException(ErreurCommande.delaiAvantCommande);
+        }
+        String? provisoire;
+        if (!surServeur) {
+          final c = int.tryParse(await db.lireEtat('compteur_provisoire') ?? '0') ?? 0;
+          await db.ecrireEtat('compteur_provisoire', '${c + 1}');
+          final court = (acteur.appareilId ?? 'X').replaceAll('-', '');
+          provisoire = Numerotation.provisoire(AppConfig.prefixeCommande, court.substring(0, court.length < 4 ? court.length : 4).toUpperCase(), c + 1);
+        }
+        final id = (await db.into(db.commandes).insertReturning(CommandesCompanion.insert(
+          clientId: s.clientId,
+          contactId: Value(s.contactId),
+          dateCommande: date,
+          delai: s.delai,
+          matiereClient: Value(s.matiereClient),
+          numeroProvisoire: Value(provisoire),
+          creeParId: Value(acteur.utilisateurId),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+          appareilOrigine: Value(acteur.appareilId),
+        )))
+            .id;
+        for (final (i, l) in s.lignes.indexed) {
+          final articleId = l.articleClientId ?? await _article(s.clientId, l, acteur, now);
+          // Même article déjà commandé : on reprend son dernier plan.
+          final plan = await (db.select(db.plans)
+                ..where((p) => p.articleClientId.equals(articleId) & p.supprime.equals(false) & p.typeFichier.isNotValue('cao'))
+                ..orderBy([(p) => OrderingTerm.desc(p.date)])
+                ..limit(1))
+              .getSingleOrNull();
+          await db.into(db.pieces).insert(PiecesCompanion.insert(
+                planId: Value(plan?.id),
+                commandeId: id,
+                ligne: i + 1,
+                designation: l.designation.trim(),
+                reference: Value(l.reference?.trim().isEmpty ?? true ? null : l.reference!.trim()),
+                quantite: l.quantite,
+                articleClientId: Value(articleId),
+                priorite: Value(l.priorite),
+                brut: Value(l.brut?.trim().isEmpty ?? true ? null : l.brut!.trim()),
+                modeControle: Value(l.modeControle),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                appareilOrigine: Value(acteur.appareilId),
+              ));
+        }
+        if (surServeur) await numerotation.completer();
+        await historique.journaliser(
+            acteur: acteur, entite: 'commande', entiteId: id, action: 'creation', type: 'creation', details: {'lignes': s.lignes.length});
+        return id;
+      });
+
+  /// Mémorise la pièce dans les « articles » du client (suggestions des prochaines commandes).
+  Future<String> _article(String clientId, SaisieLigne l, Acteur acteur, DateTime now) async {
+    final existant = await (db.select(db.articlesClient)
+          ..where((a) => a.clientId.equals(clientId) & a.designation.equals(l.designation.trim()) & a.supprime.equals(false))
+          ..limit(1))
+        .getSingleOrNull();
+    if (existant != null) return existant.id;
+    return (await db.into(db.articlesClient).insertReturning(ArticlesClientCompanion.insert(
+      clientId: clientId,
+      designation: l.designation.trim(),
+      reference: Value(l.reference?.trim().isEmpty ?? true ? null : l.reference!.trim()),
+      brut: Value(l.brut?.trim().isEmpty ?? true ? null : l.brut!.trim()),
+      createdAt: Value(now),
+      updatedAt: Value(now),
+      appareilOrigine: Value(acteur.appareilId),
+    )))
+        .id;
+  }
+
+  /// Pièces déjà faites pour ce client (suggestions à la saisie).
+  Future<List<ArticlesClientData>> articlesDuClient(String clientId) => (db.select(db.articlesClient)
+        ..where((a) => a.clientId.equals(clientId) & a.supprime.equals(false))
+        ..orderBy([(a) => OrderingTerm.asc(a.designation)]))
+      .get();
+
+  Stream<List<CommandeResume>> surveiller({String filtre = '', int limite = 200}) {
+    final f = '%${filtre.trim().toLowerCase()}%';
+    return db.customSelect(
+      '''
+SELECT c.*, cl.societe AS societe,
+  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0) AS nb,
+  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND p.etape_actuelle = 'commande' AND p.statut = 'active') AS a_valider,
+  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND p.statut = 'archivee') AS archivees
+FROM commande c JOIN client cl ON cl.id = c.client_id
+WHERE c.supprime = 0 AND (lower(IFNULL(c.numero, IFNULL(c.numero_provisoire, ''))) LIKE ?1 OR lower(cl.societe) LIKE ?1)
+ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC LIMIT ?2''',
+      variables: [Variable.withString(f), Variable.withInt(limite)],
+      readsFrom: {db.commandes, db.clients, db.pieces},
+    ).watch().map((rows) => [
+          for (final r in rows)
+            CommandeResume(
+              commande: db.commandes.map(r.data),
+              societe: r.read<String>('societe'),
+              nombrePieces: r.read<int>('nb'),
+              piecesALaCommande: r.read<int>('a_valider'),
+              piecesArchivees: r.read<int>('archivees'),
+            ),
+        ]);
+  }
+
+  Future<List<Piece>> pieces(String commandeId) => (db.select(db.pieces)
+        ..where((p) => p.commandeId.equals(commandeId) & p.supprime.equals(false))
+        ..orderBy([(p) => OrderingTerm.asc(p.ligne)]))
+      .get();
+}

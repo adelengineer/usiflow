@@ -1,0 +1,392 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../data/db/database.dart';
+import '../../data/repositories/clients_repository.dart';
+import '../../data/repositories/commandes_repository.dart';
+import '../../domain/etapes.dart';
+import '../../domain/permissions.dart';
+import '../../l10n/l10n.dart';
+import '../../providers.dart';
+import '../commun/widgets.dart';
+import '../settings/clients_tab.dart';
+import 'commun_production.dart';
+import '../../core/util/delais.dart';
+
+class _FiltreCommandes extends Notifier<String> {
+  @override
+  String build() => '';
+  void definir(String v) => state = v;
+}
+
+final _filtreCommandesProvider = NotifierProvider<_FiltreCommandes, String>(_FiltreCommandes.new);
+final commandesListeProvider = StreamProvider<List<CommandeResume>>(
+    (ref) => ref.watch(commandesRepoProvider).surveiller(filtre: ref.watch(_filtreCommandesProvider)));
+
+/// Commandes : la société d'abord, puis les pièces (maquette).
+class CommandesPage extends ConsumerWidget {
+  const CommandesPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final session = ref.watch(sessionProvider)!;
+    final peutValider = session.permissions.confirme(EtapeCode.commande);
+    final liste = ref.watch(commandesListeProvider);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BarreOnglet(actions: [
+        FilledButton.icon(
+          key: const Key('nouvelle-commande'),
+          onPressed: ref.watch(lectureSeuleProvider) ? null : () => ouvrirNouvelleCommande(context),
+          icon: const Icon(Icons.add),
+          label: Text(l.nouvelleCommande),
+        ),
+        SizedBox(
+          width: 300,
+          child: TextField(
+            decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.rechercherCommande, isDense: true),
+            onChanged: ref.read(_filtreCommandesProvider.notifier).definir,
+          ),
+        ),
+      ]),
+      Expanded(
+        child: liste.when(
+          skipLoadingOnReload: true,
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
+          data: (cmds) => cmds.isEmpty
+              ? ListeVide(l.aucuneCommande, icone: Icons.receipt_long_outlined)
+              : Card(
+                  child: ListView.separated(
+                    itemCount: cmds.length,
+                    separatorBuilder: (_, _) => const Divider(),
+                    itemBuilder: (context, i) {
+                      final c = cmds[i];
+                      return ListTile(
+                        key: Key('commande-${c.commande.id}'),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                        title: Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                          Text(c.numeroAffiche, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+                          Text(c.societe, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          if (c.commande.numero == null) Etiquette(l.numeroProvisoire, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+                        ]),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                            Text(l.nombrePieces(c.nombrePieces), style: const TextStyle(fontSize: 12)),
+                            TexteDelai(c.commande.delai, actif: c.piecesArchivees < c.nombrePieces),
+                            if (c.commande.matiereClient) Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+                            if (c.piecesArchivees == c.nombrePieces && c.nombrePieces > 0)
+                              Etiquette(l.commandeTerminee, fond: AppColors.succesFond, couleur: AppColors.vert),
+                          ]),
+                        ),
+                        trailing: c.piecesALaCommande > 0 && peutValider
+                            ? FilledButton.tonal(
+                                key: Key('valider-commande-${c.commande.id}'),
+                                onPressed: () => executer(context, () async {
+                                  final flux = ref.read(fluxRepoProvider);
+                                  for (final p in await ref.read(commandesRepoProvider).pieces(c.commande.id)) {
+                                    if (p.etapeActuelle == EtapeCode.commande.name) await flux.avancer(p.id, acteur: ref.read(acteurProvider));
+                                  }
+                                }, succes: l.commandeValidee(c.numeroAffiche)),
+                                child: Text(l.validerCommande(c.piecesALaCommande)),
+                              )
+                            : null,
+                      );
+                    },
+                  ),
+                ),
+        ),
+      ),
+    ]);
+  }
+}
+
+Future<void> ouvrirNouvelleCommande(BuildContext context) async {
+  final numero = await showDialog<String>(context: context, builder: (_) => const NouvelleCommandeDialog());
+  if (numero != null && context.mounted) afficherMessage(context, context.l10n.commandeCreee);
+}
+
+final _clientsActifsProvider = StreamProvider<List<ClientDetail>>((ref) => ref.watch(clientsRepoProvider).surveiller());
+
+class _Ligne {
+  final designation = TextEditingController();
+  final reference = TextEditingController();
+  final quantite = TextEditingController(text: '1');
+  final brut = TextEditingController();
+  String priorite = 'normale';
+  String? articleId;
+
+  void dispose() {
+    for (final c in [designation, reference, quantite, brut]) {
+      c.dispose();
+    }
+  }
+}
+
+/// Nouvelle commande : client (ou nouveau client), délai, lignes de pièces.
+/// Les pièces déjà faites pour ce client sont proposées (gain de temps, § 3).
+class NouvelleCommandeDialog extends ConsumerStatefulWidget {
+  const NouvelleCommandeDialog({super.key});
+
+  @override
+  ConsumerState<NouvelleCommandeDialog> createState() => _NouvelleCommandeDialogState();
+}
+
+class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog> {
+  final _form = GlobalKey<FormState>();
+  String? _clientId;
+  String? _contactId;
+  DateTime? _delai;
+  bool _matiereClient = false;
+  final _lignes = [_Ligne()];
+  List<ArticlesClientData> _articles = const [];
+  bool _enCours = false;
+  String? _erreur;
+
+  @override
+  void dispose() {
+    for (final l in _lignes) {
+      l.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _choisirClient(String? id) async {
+    setState(() {
+      _clientId = id;
+      _contactId = null;
+    });
+    if (id != null) {
+      final a = await ref.read(commandesRepoProvider).articlesDuClient(id);
+      if (mounted) setState(() => _articles = a);
+    }
+  }
+
+  Future<void> _nouveauClient() async {
+    final nom = await showDialog<String>(context: context, builder: (_) => const ClientDialog());
+    if (nom == null) return;
+    final clients = await ref.read(clientsRepoProvider).lister(filtre: nom);
+    final c = clients.where((x) => x.client.societe == nom).firstOrNull;
+    if (c != null) await _choisirClient(c.client.id);
+  }
+
+  Future<void> _enregistrer() async {
+    final l = context.l10n;
+    if (!_form.currentState!.validate()) return;
+    if (_clientId == null) return setState(() => _erreur = l.erreurCommandeSansClient);
+    if (_delai == null) return setState(() => _erreur = l.erreurDelaiManquant);
+    setState(() {
+      _enCours = true;
+      _erreur = null;
+    });
+    final ok = await executer(context, () async {
+      await ref.read(commandesRepoProvider).creer(
+            SaisieCommande(
+              clientId: _clientId!,
+              contactId: _contactId,
+              delai: _delai!,
+              matiereClient: _matiereClient,
+              lignes: [
+                for (final x in _lignes)
+                  SaisieLigne(
+                    designation: x.designation.text,
+                    reference: x.reference.text,
+                    quantite: int.tryParse(x.quantite.text) ?? 0,
+                    priorite: x.priorite,
+                    brut: x.brut.text,
+                    articleClientId: x.articleId,
+                  ),
+              ],
+            ),
+            acteur: ref.read(acteurProvider),
+            surServeur: ref.read(estServeurProvider),
+          );
+    });
+    if (!mounted) return;
+    setState(() => _enCours = false);
+    if (ok) Navigator.of(context).pop('ok');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final clients = ref.watch(_clientsActifsProvider).value ?? const [];
+    final client = clients.where((c) => c.client.id == _clientId).firstOrNull;
+    return AlertDialog(
+      title: Text(l.nouvelleCommande),
+      content: SizedBox(
+        width: 820,
+        child: Form(
+          key: _form,
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(l.etapeSociete, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    key: const Key('cmd-client'),
+                    initialValue: _clientId,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: '${l.societe} *'),
+                    items: [for (final c in clients) DropdownMenuItem(value: c.client.id, child: Text(c.client.societe))],
+                    onChanged: _choisirClient,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  key: const Key('cmd-nouveau-client'),
+                  onPressed: _nouveauClient,
+                  icon: const Icon(Icons.add_business_outlined, size: 18),
+                  label: Text(l.nouveauClient),
+                ),
+              ]),
+              if (client != null && client.contacts.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: _contactId,
+                  decoration: InputDecoration(labelText: l.contact),
+                  items: [for (final k in client.contacts) DropdownMenuItem(value: k.id, child: Text(k.nom))],
+                  onChanged: (v) => setState(() => _contactId = v),
+                ),
+              ],
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('cmd-delai'),
+                    onPressed: () async {
+                      final now = ref.read(horlogeProvider).maintenant();
+                      final d = await showDatePicker(
+                        context: context,
+                        initialDate: _delai ?? now.add(const Duration(days: 7)),
+                        firstDate: DateTime(now.year, now.month, now.day),
+                        lastDate: now.add(const Duration(days: 730)),
+                      );
+                      if (d != null) setState(() => _delai = delaiDuJour(d));
+                    },
+                    icon: const Icon(Icons.event),
+                    label: Text(_delai == null ? '${l.delai} *' : '${l.delai} : ${dateCourte(context, _delai!)}'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _matiereClient,
+                    onChanged: (v) => setState(() => _matiereClient = v ?? false),
+                    title: Text(l.matiereClient),
+                    subtitle: Text(l.matiereClientAide, style: const TextStyle(fontSize: 11)),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 14),
+              Text(l.etapePieces, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+              for (final (i, x) in _lignes.indexed) _ligne(context, i, x),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('cmd-ajouter-ligne'),
+                  onPressed: () => setState(() => _lignes.add(_Ligne())),
+                  icon: const Icon(Icons.add),
+                  label: Text(l.ajouterPiece),
+                ),
+              ),
+              if (_erreur != null) Bandeau.erreur(_erreur!),
+            ]),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(key: const Key('cmd-enregistrer'), onPressed: _enCours ? null : _enregistrer, child: Text(l.creerCommande)),
+      ],
+    );
+  }
+
+  Widget _ligne(BuildContext context, int i, _Ligne x) {
+    final l = context.l10n;
+    return Padding(
+      key: ObjectKey(x),
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(width: 26, child: Padding(padding: const EdgeInsets.only(top: 14), child: Text('${i + 1}.'))),
+        Expanded(
+          flex: 4,
+          child: Autocomplete<ArticlesClientData>(
+            displayStringForOption: (a) => a.designation,
+            optionsBuilder: (v) => _articles.where((a) => a.designation.toLowerCase().contains(v.text.toLowerCase())),
+            onSelected: (a) => setState(() {
+              x.designation.text = a.designation;
+              x.reference.text = a.reference ?? '';
+              x.brut.text = a.brut ?? '';
+              x.articleId = a.id;
+            }),
+            fieldViewBuilder: (context, controller, focus, submit) {
+              if (controller.text != x.designation.text && x.designation.text.isNotEmpty && controller.text.isEmpty) {
+                controller.text = x.designation.text;
+              }
+              return TextFormField(
+                key: Key('cmd-designation-$i'),
+                controller: controller,
+                focusNode: focus,
+                decoration: InputDecoration(labelText: '${l.designation} *', isDense: true, helperText: _articles.isEmpty ? null : l.suggestionsClient),
+                onChanged: (v) {
+                  x.designation.text = v;
+                  x.articleId = null;
+                },
+                validator: (v) => (v == null || v.trim().isEmpty) ? l.champObligatoire : null,
+              );
+            },
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(flex: 2, child: TextFormField(controller: x.reference, decoration: InputDecoration(labelText: l.reference, isDense: true))),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 80,
+          child: TextFormField(
+            key: Key('cmd-quantite-$i'),
+            controller: x.quantite,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(labelText: '${l.quantite} *', isDense: true),
+            validator: (v) => (int.tryParse(v ?? '') ?? 0) > 0 ? null : l.erreurQuantite,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(flex: 2, child: TextFormField(controller: x.brut, decoration: InputDecoration(labelText: l.brut, isDense: true))),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 120,
+          child: DropdownButtonFormField<String>(
+            initialValue: x.priorite,
+            isDense: true,
+            decoration: InputDecoration(labelText: l.prioriteLibelle, isDense: true),
+            items: [for (final p in const ['urgente', 'normale', 'basse']) DropdownMenuItem(value: p, child: Text(l.priorite(p) ?? p))],
+            onChanged: (v) => setState(() => x.priorite = v ?? 'normale'),
+          ),
+        ),
+        IconButton(
+          tooltip: l.actionSupprimer,
+          onPressed: _lignes.length == 1
+              ? null
+              : () {
+                  final r = _lignes.removeAt(i);
+                  setState(() {});
+                  WidgetsBinding.instance.addPostFrameCallback((_) => r.dispose());
+                },
+          icon: const Icon(Icons.close),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Droit de confirmer l'étape (raccourci pour les écrans).
+bool peutConfirmer(WidgetRef ref, EtapeCode e) => ref.watch(sessionProvider)?.permissions.confirme(e) ?? false;
+
+bool aLeDroit(WidgetRef ref, Droit d) => ref.watch(sessionProvider)?.permissions.a(d) ?? false;
