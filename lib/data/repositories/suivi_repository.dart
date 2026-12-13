@@ -103,6 +103,19 @@ LIMIT ?2''',
     return r?.valeur;
   }
 
+  /// Préférences d'un utilisateur dont la clé commence par [prefixe] (disposition des écrans…).
+  Future<Map<String, String>> preferences(String utilisateurId, String prefixe) async {
+    final r = await (db.select(db.preferencesUtilisateur)
+          ..where((x) => x.utilisateurId.equals(utilisateurId) & x.cle.like('$prefixe%') & x.supprime.equals(false)))
+        .get();
+    return {for (final p in r) p.cle: p.valeur};
+  }
+
+  /// Efface (suppression synchronisée) les préférences dont la clé commence par [prefixe].
+  Future<void> effacerPreferences(String utilisateurId, String prefixe, {String? appareilId}) =>
+      (db.update(db.preferencesUtilisateur)..where((x) => x.utilisateurId.equals(utilisateurId) & x.cle.like('$prefixe%')))
+          .write(PreferencesUtilisateurCompanion(supprime: const Value(true), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(appareilId)));
+
   Future<void> definirPreference(String utilisateurId, String cle, String valeur, {String? appareilId}) async {
     final now = horloge.maintenant();
     final n = await (db.update(db.preferencesUtilisateur)..where((x) => x.utilisateurId.equals(utilisateurId) & x.cle.equals(cle)))

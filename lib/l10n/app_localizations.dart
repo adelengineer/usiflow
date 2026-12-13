@@ -5856,6 +5856,138 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Page {page} / {total}'**
   String pageEcran(int page, int total);
+
+  /// No description provided for @glisserPourRedimensionner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glisser pour agrandir ou réduire (double-clic : taille d\'origine)'**
+  String get glisserPourRedimensionner;
+
+  /// No description provided for @colonnes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colonnes'**
+  String get colonnes;
+
+  /// No description provided for @colonnesMasquees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colonnes ({n} masquées)'**
+  String colonnesMasquees(int n);
+
+  /// No description provided for @disposition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disposition'**
+  String get disposition;
+
+  /// No description provided for @reinitialiserDisposition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser la disposition'**
+  String get reinitialiserDisposition;
+
+  /// No description provided for @dispositionReinitialisee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disposition d\'origine rétablie'**
+  String get dispositionReinitialisee;
+
+  /// No description provided for @replierMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Replier le menu'**
+  String get replierMenu;
+
+  /// No description provided for @deplierMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplier le menu'**
+  String get deplierMenu;
+
+  /// No description provided for @groupeGeneral.
+  ///
+  /// In fr, this message translates to:
+  /// **'Général'**
+  String get groupeGeneral;
+
+  /// No description provided for @groupeBureau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bureau'**
+  String get groupeBureau;
+
+  /// No description provided for @groupePreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparation'**
+  String get groupePreparation;
+
+  /// No description provided for @groupeProduction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Production'**
+  String get groupeProduction;
+
+  /// No description provided for @groupeCloture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôture'**
+  String get groupeCloture;
+
+  /// No description provided for @fournisseursConnus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseurs déjà utilisés'**
+  String get fournisseursConnus;
+
+  /// No description provided for @quantiteProposee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposé : {calcul}'**
+  String quantiteProposee(String calcul);
+
+  /// No description provided for @utiliser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser'**
+  String get utiliser;
+
+  /// No description provided for @precedent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précédent'**
+  String get precedent;
+
+  /// No description provided for @suivant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get suivant;
+
+  /// No description provided for @afficherMotDePasse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher / masquer le mot de passe'**
+  String get afficherMotDePasse;
+
+  /// No description provided for @ouvrirMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le menu'**
+  String get ouvrirMenu;
+
+  /// No description provided for @moinsUn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moins 1'**
+  String get moinsUn;
+
+  /// No description provided for @plusUn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus 1'**
+  String get plusUn;
 }
 
 class _AppLocalizationsDelegate

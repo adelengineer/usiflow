@@ -9,6 +9,7 @@ import '../../data/repositories/machines_repository.dart';
 import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/disposition.dart';
 import '../commun/widgets.dart';
 import '../impression/impression.dart';
 import '../settings/machines_tab.dart';
@@ -64,22 +65,23 @@ class AffectationPage extends ConsumerWidget {
       ),
     );
     if (rejeteesSeulement) return gauche;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(width: 380, child: gauche),
-        const SizedBox(width: 16),
-        Expanded(
-          child: files.when(
+    return PanneauxRedimensionnables(
+      cle: 'affectation.liste',
+      premier: gauche,
+      second: files.when(
             skipLoadingOnReload: true,
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
             data: (fs) => fs.isEmpty
                 ? ListeVide(l.aucuneMachine, icone: Icons.precision_manufacturing_outlined)
-                : DefilementHorizontal(children: [for (final f in fs) _ColonneMachine(f: f)]),
+                : DefilementHorizontal(children: [
+                    for (final f in fs)
+                      Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        _ColonneMachine(f: f),
+                        const PoigneeLargeur(cle: 'affectation.colonne', defaut: 300, min: 220, max: 520, epaisseur: 10, visible: false),
+                      ]),
+                  ]),
           ),
-        ),
-      ],
     );
   }
 }
@@ -393,7 +395,7 @@ class _ColonneMachine extends ConsumerWidget {
         scale: candidats.isNotEmpty ? 1.03 : 1,
         duration: const Duration(milliseconds: 150),
         child: SizedBox(
-          width: 300,
+          width: largeurDisposition(ref, 'affectation.colonne', defaut: 300, min: 220, max: 520),
           child: Card(
             key: Key('file-${f.machine.id}'),
             shape: candidats.isNotEmpty

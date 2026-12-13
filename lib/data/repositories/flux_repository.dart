@@ -256,6 +256,16 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
 
   // ------------------------------------------------------------ Achats
   /// Achat de la matière : quantité réellement achetée obligatoire (§ 3), puis étape suivante.
+  /// Fournisseurs déjà saisis aux Achats, du plus récent au plus ancien (auto-complétion).
+  Future<List<String>> fournisseursConnus() async {
+    final r = await db.customSelect(
+      "SELECT fournisseur, MAX(updated_at) AS d FROM achat WHERE fournisseur IS NOT NULL AND TRIM(fournisseur) <> '' "
+      "AND supprime = 0 GROUP BY fournisseur ORDER BY d DESC LIMIT 200",
+      readsFrom: {db.achats},
+    ).get();
+    return [for (final x in r) x.read<String>('fournisseur')];
+  }
+
   Future<void> confirmerAchat(
     String pieceId, {
     required double quantite,

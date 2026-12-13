@@ -3278,4 +3278,75 @@ class AppLocalizationsAr extends AppLocalizations {
   String pageEcran(int page, int total) {
     return 'الصفحة $page / $total';
   }
+
+  @override
+  String get glisserPourRedimensionner =>
+      'اسحب للتكبير أو التصغير (نقرتان: الحجم الأصلي)';
+
+  @override
+  String get colonnes => 'الأعمدة';
+
+  @override
+  String colonnesMasquees(int n) {
+    return 'الأعمدة ($n مخفية)';
+  }
+
+  @override
+  String get disposition => 'ترتيب الشاشة';
+
+  @override
+  String get reinitialiserDisposition => 'إعادة ترتيب الشاشة الأصلي';
+
+  @override
+  String get dispositionReinitialisee => 'تمت إعادة الترتيب الأصلي';
+
+  @override
+  String get replierMenu => 'طيّ القائمة';
+
+  @override
+  String get deplierMenu => 'فتح القائمة';
+
+  @override
+  String get groupeGeneral => 'عام';
+
+  @override
+  String get groupeBureau => 'المكتب';
+
+  @override
+  String get groupePreparation => 'التحضير';
+
+  @override
+  String get groupeProduction => 'الإنتاج';
+
+  @override
+  String get groupeCloture => 'الإنهاء';
+
+  @override
+  String get fournisseursConnus => 'موردون سبق التعامل معهم';
+
+  @override
+  String quantiteProposee(String calcul) {
+    return 'مقترح: $calcul';
+  }
+
+  @override
+  String get utiliser => 'استعمال';
+
+  @override
+  String get precedent => 'السابق';
+
+  @override
+  String get suivant => 'التالي';
+
+  @override
+  String get afficherMotDePasse => 'إظهار / إخفاء كلمة السر';
+
+  @override
+  String get ouvrirMenu => 'فتح القائمة';
+
+  @override
+  String get moinsUn => 'ناقص 1';
+
+  @override
+  String get plusUn => 'زائد 1';
 }

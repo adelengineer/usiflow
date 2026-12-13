@@ -1739,5 +1739,41 @@
         "type": "int"
       }
     }
-  }
+  },
+  "glisserPourRedimensionner": "Glisser pour agrandir ou réduire (double-clic : taille d'origine)",
+  "colonnes": "Colonnes",
+  "colonnesMasquees": "Colonnes ({n} masquées)",
+  "@colonnesMasquees": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "disposition": "Disposition",
+  "reinitialiserDisposition": "Réinitialiser la disposition",
+  "dispositionReinitialisee": "Disposition d'origine rétablie",
+  "replierMenu": "Replier le menu",
+  "deplierMenu": "Déplier le menu",
+  "groupeGeneral": "Général",
+  "groupeBureau": "Bureau",
+  "groupePreparation": "Préparation",
+  "groupeProduction": "Production",
+  "groupeCloture": "Clôture",
+  "fournisseursConnus": "Fournisseurs déjà utilisés",
+  "quantiteProposee": "Proposé : {calcul}",
+  "@quantiteProposee": {
+    "placeholders": {
+      "calcul": {
+        "type": "String"
+      }
+    }
+  },
+  "utiliser": "Utiliser",
+  "precedent": "Précédent",
+  "suivant": "Suivant",
+  "afficherMotDePasse": "Afficher / masquer le mot de passe",
+  "ouvrirMenu": "Ouvrir le menu",
+  "moinsUn": "Moins 1",
+  "plusUn": "Plus 1"
 }

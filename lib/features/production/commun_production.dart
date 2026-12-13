@@ -317,11 +317,14 @@ class LignePiece extends StatelessWidget {
           ],
         ),
       ),
+      // Boutons à droite, espacés régulièrement et centrés verticalement : la même
+      // action tombe au même endroit d'une ligne à l'autre.
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           BoutonPlan(pieceId: p.piece.id, compact: true),
-          ...actions,
+          for (final a in actions) ...[if (a is! SizedBox) const SizedBox(width: 6), a],
         ],
       ),
     );

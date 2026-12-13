@@ -500,7 +500,7 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
       content: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton.filledTonal(iconSize: 32, onPressed: () => _changer(-1), icon: const Icon(Icons.remove)),
+          IconButton.filledTonal(tooltip: context.l10n.moinsUn, iconSize: 32, onPressed: () => _changer(-1), icon: const Icon(Icons.remove)),
           const SizedBox(width: 12),
           SizedBox(
             width: 100,
@@ -516,7 +516,7 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
             ),
           ),
           const SizedBox(width: 12),
-          IconButton.filledTonal(iconSize: 32, onPressed: () => _changer(1), icon: const Icon(Icons.add)),
+          IconButton.filledTonal(tooltip: context.l10n.plusUn, iconSize: 32, onPressed: () => _changer(1), icon: const Icon(Icons.add)),
         ],
       ),
       actions: [

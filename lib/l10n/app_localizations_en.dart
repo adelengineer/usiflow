@@ -3298,4 +3298,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String pageEcran(int page, int total) {
     return 'Page $page / $total';
   }
+
+  @override
+  String get glisserPourRedimensionner =>
+      'Drag to resize (double-click: original size)';
+
+  @override
+  String get colonnes => 'Columns';
+
+  @override
+  String colonnesMasquees(int n) {
+    return 'Columns ($n hidden)';
+  }
+
+  @override
+  String get disposition => 'Layout';
+
+  @override
+  String get reinitialiserDisposition => 'Reset layout';
+
+  @override
+  String get dispositionReinitialisee => 'Original layout restored';
+
+  @override
+  String get replierMenu => 'Collapse menu';
+
+  @override
+  String get deplierMenu => 'Expand menu';
+
+  @override
+  String get groupeGeneral => 'General';
+
+  @override
+  String get groupeBureau => 'Office';
+
+  @override
+  String get groupePreparation => 'Preparation';
+
+  @override
+  String get groupeProduction => 'Production';
+
+  @override
+  String get groupeCloture => 'Closing';
+
+  @override
+  String get fournisseursConnus => 'Suppliers already used';
+
+  @override
+  String quantiteProposee(String calcul) {
+    return 'Suggested: $calcul';
+  }
+
+  @override
+  String get utiliser => 'Use';
+
+  @override
+  String get precedent => 'Previous';
+
+  @override
+  String get suivant => 'Next';
+
+  @override
+  String get afficherMotDePasse => 'Show / hide password';
+
+  @override
+  String get ouvrirMenu => 'Open menu';
+
+  @override
+  String get moinsUn => 'Minus 1';
+
+  @override
+  String get plusUn => 'Plus 1';
 }

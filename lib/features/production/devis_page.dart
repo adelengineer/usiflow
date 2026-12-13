@@ -311,7 +311,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
             ),
           ),
           if (_lignes.length > 1)
-            IconButton(onPressed: () => setState(() => _lignes.removeAt(i).dispose()), icon: const Icon(Icons.close, size: 18)),
+            IconButton(tooltip: context.l10n.actionSupprimer, onPressed: () => setState(() => _lignes.removeAt(i).dispose()), icon: const Icon(Icons.close, size: 18)),
         ]),
         if (s != null)
           Padding(

@@ -111,6 +111,7 @@ class _LoginPcPageState extends ConsumerState<LoginPcPage> {
               labelText: l.motDePasse,
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
+                  tooltip: context.l10n.afficherMotDePasse,
                 onPressed: () => setState(() => _masquer = !_masquer),
                 icon: Icon(_masquer ? Icons.visibility_outlined : Icons.visibility_off_outlined),
               ),

@@ -548,6 +548,7 @@ class _DefilementHorizontalState extends State<DefilementHorizontal> {
           children: [
             IconButton.filledTonal(
               key: const Key('defiler-precedent'),
+            tooltip: Localizations.of<AppLocalizations>(context, AppLocalizations)?.precedent,
               visualDensity: VisualDensity.compact,
               onPressed: _c.position.pixels <= 0 ? null : () => _aller(-largeur),
               icon: Icon(rtl ? Icons.chevron_right : Icons.chevron_left),
@@ -555,6 +556,7 @@ class _DefilementHorizontalState extends State<DefilementHorizontal> {
             const SizedBox(width: 6),
             IconButton.filledTonal(
               key: const Key('defiler-suivant'),
+            tooltip: Localizations.of<AppLocalizations>(context, AppLocalizations)?.suivant,
               visualDensity: VisualDensity.compact,
               onPressed: _c.position.pixels >= _c.position.maxScrollExtent ? null : () => _aller(largeur),
               icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),

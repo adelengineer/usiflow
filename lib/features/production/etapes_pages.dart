@@ -7,6 +7,7 @@ import '../../data/db/database.dart';
 import '../../data/repositories/listes_repository.dart';
 import '../../data/repositories/suivi_repository.dart';
 import '../../data/repositories/tarification_repository.dart';
+import '../../domain/achat_propose.dart';
 import '../../domain/etapes.dart';
 import '../../domain/permissions.dart';
 import '../../l10n/l10n.dart';
@@ -381,6 +382,12 @@ class _InfosMatiere extends ConsumerWidget {
   }
 }
 
+/// 0,6 → « 0,6 » ; 18 → « 18 » (virgule décimale, 3 décimales au plus).
+String formaterQuantiteAchat(double v) {
+  final t = v.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '');
+  return t.replaceAll('.', ',');
+}
+
 class AchatDialog extends ConsumerStatefulWidget {
   const AchatDialog({super.key, required this.p});
   final PieceSuivi p;
@@ -394,13 +401,24 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
   final _qte = TextEditingController();
   final _fournisseur = TextEditingController();
   final _prix = TextEditingController();
-  String _unite = 'kg';
+  final _focusFournisseur = FocusNode();
+  late String _unite = AchatPropose.longueurDuBrut(widget.p.piece.brut) != null ? 'm' : 'kg';
+  List<String> _fournisseurs = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(fluxRepoProvider).fournisseursConnus().then((f) {
+      if (mounted) setState(() => _fournisseurs = f);
+    });
+  }
 
   @override
   void dispose() {
     for (final c in [_qte, _fournisseur, _prix]) {
       c.dispose();
     }
+    _focusFournisseur.dispose();
     super.dispose();
   }
 
@@ -440,8 +458,58 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
                 onSelectionChanged: (s) => setState(() => _unite = s.first),
               ),
             ]),
-            const SizedBox(height: 12),
-            TextFormField(controller: _fournisseur, decoration: InputDecoration(labelText: l.fournisseur)),
+            Builder(builder: (context) {
+              final pr = AchatPropose.calculer(quantitePieces: widget.p.piece.quantite, unite: _unite, brut: widget.p.piece.brut);
+              if (pr == null) return const SizedBox(height: 12);
+              final q = formaterQuantiteAchat(pr.quantite);
+              final calcul = pr.longueurMm == null
+                  ? '${widget.p.piece.quantite} = $q'
+                  : '${widget.p.piece.quantite} × ${formaterQuantiteAchat(pr.longueurMm!)} mm = $q m';
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(children: [
+                  const Icon(Icons.lightbulb_outline, size: 18, color: AppColors.ambre),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(l.quantiteProposee(calcul), key: const Key('achat-propose'), style: const TextStyle(fontSize: 13))),
+                  TextButton(
+                    key: const Key('achat-utiliser'),
+                    onPressed: () => setState(() => _qte.text = q),
+                    child: Text(l.utiliser),
+                  ),
+                ]),
+              );
+            }),
+            RawAutocomplete<String>(
+              textEditingController: _fournisseur,
+              focusNode: _focusFournisseur,
+              optionsBuilder: (v) {
+                final t = v.text.trim().toLowerCase();
+                return _fournisseurs.where((f) => t.isEmpty || f.toLowerCase().contains(t)).take(12);
+              },
+              fieldViewBuilder: (context, c, f, _) => TextFormField(
+                key: const Key('achat-fournisseur'),
+                controller: c,
+                focusNode: f,
+                decoration: InputDecoration(
+                  labelText: l.fournisseur,
+                  helperText: _fournisseurs.isEmpty ? null : l.fournisseursConnus,
+                  suffixIcon: _fournisseurs.isEmpty ? null : const Icon(Icons.arrow_drop_down),
+                ),
+              ),
+              optionsViewBuilder: (context, choisir, options) => Align(
+                alignment: AlignmentDirectional.topStart,
+                child: Material(
+                  elevation: 6,
+                  borderRadius: BorderRadius.circular(8),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 436, maxHeight: 260),
+                    child: ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: [
+                      for (final o in options) ListTile(dense: true, title: Text(o), onTap: () => choisir(o)),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _prix,

@@ -145,3 +145,24 @@ IconData iconeMetier(Permissions p) {
   if (p.confirme(EtapeCode.commande)) return Icons.receipt_long;
   return Icons.handyman;
 }
+
+/// Groupes de la barre latérale, dans l'ordre du parcours d'une pièce.
+/// Notifications (cloche en haut) et Paramètres (fixé en bas) n'y sont pas.
+enum GroupeNav {
+  general([Section.todo, Section.suivi]),
+  bureau([Section.devis, Section.commandes]),
+  preparation([Section.preparation, Section.achats]),
+  production([Section.affectation, Section.saisie, Section.journee]),
+  cloture([Section.controle, Section.tarification, Section.livraison, Section.archive]);
+
+  const GroupeNav(this.sections);
+  final List<Section> sections;
+
+  String titre(AppLocalizations l) => switch (this) {
+    general => l.groupeGeneral,
+    bureau => l.groupeBureau,
+    preparation => l.groupePreparation,
+    production => l.groupeProduction,
+    cloture => l.groupeCloture,
+  };
+}

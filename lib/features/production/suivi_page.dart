@@ -9,6 +9,7 @@ import '../../data/repositories/suivi_repository.dart';
 import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/disposition.dart';
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
 import 'commun_production.dart';
@@ -82,6 +83,10 @@ class SuiviPage extends ConsumerWidget {
               selected: {vue},
               onSelectionChanged: (s) => ref.read(vueSuiviProvider.notifier).choisir(s.first),
             ),
+            if (vue == VueSuivi.kanban)
+              MenuColonnes(cle: 'suivi.masquees', colonnes: {for (final e in etapes) e.code: l.libelleEtape(e)})
+            else
+              MenuColonnes(cle: 'tableau.masquees', colonnes: colonnesTableau(l)),
             SizedBox(
               width: 300,
               child: TextField(
@@ -134,7 +139,13 @@ class _Kanban extends ConsumerWidget {
       final acteur = ref.read(acteurProvider);
       HapticFeedback.mediumImpact();
       if (codes.indexOf(vers) > codes.indexOf(p.piece.etapeActuelle)) {
-        await executerAvance(context, ref, () => flux.avancer(p.piece.id, acteur: acteur), pieceId: p.piece.id, numero: p.numero);
+        await executerAvance(
+          context,
+          ref,
+          () => flux.avancer(p.piece.id, acteur: acteur),
+          pieceId: p.piece.id,
+          numero: p.numero,
+        );
       } else {
         final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.retourArriere);
         if (m == null || !context.mounted) return;
@@ -146,77 +157,91 @@ class _Kanban extends ConsumerWidget {
       }
     }
 
+    final masquees = ref.watch(dispositionProvider.notifier).ensemble('suivi.masquees');
+    ref.watch(dispositionProvider);
     return DefilementHorizontal(
       children: [
         for (final e in etapes)
-          Builder(
-            builder: (context) {
-              final col = pieces.where((p) => p.piece.etapeActuelle == e.code).toList();
-              final couleur = couleurEtape(e.code);
-              return DragTarget<PieceSuivi>(
-                onWillAcceptWithDetails: (d) => peutDeplacer(d.data, e.code),
-                onAcceptWithDetails: (d) => deposer(d.data, e.code),
-                builder: (context, candidats, _) => SizedBox(
-                  width: 260,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    margin: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: candidats.isNotEmpty ? couleur.withValues(alpha: 0.10) : AppColors.fond,
-                      borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
-                      border: Border.all(color: candidats.isNotEmpty ? couleur : AppColors.bordure, width: candidats.isNotEmpty ? 2 : 1),
-                    ),
-                    key: Key('kanban-${e.code}'),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+          if (!masquees.contains(e.code))
+            Builder(
+              builder: (context) {
+                final col = pieces.where((p) => p.piece.etapeActuelle == e.code).toList();
+                final couleur = couleurEtape(e.code);
+                final cleLargeur = 'suivi.colonne.${e.code}';
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DragTarget<PieceSuivi>(
+                      onWillAcceptWithDetails: (d) => peutDeplacer(d.data, e.code),
+                      onAcceptWithDetails: (d) => deposer(d.data, e.code),
+                      builder: (context, candidats, _) => SizedBox(
+                        width: largeurDisposition(ref, cleLargeur, defaut: 260, min: 190, max: 520),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 150),
+                          margin: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            border: Border(top: BorderSide(color: couleur, width: 4)),
-                            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSizes.rayonCarte)),
+                            color: candidats.isNotEmpty ? couleur.withValues(alpha: 0.10) : AppColors.fond,
+                            borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
+                            border: Border.all(
+                              color: candidats.isNotEmpty ? couleur : AppColors.bordure,
+                              width: candidats.isNotEmpty ? 2 : 1,
+                            ),
                           ),
-                          child: Row(
+                          key: Key('kanban-${e.code}'),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Expanded(
-                                child: Text(
-                                  l.libelleEtape(e),
-                                  style: TextStyle(fontWeight: FontWeight.w700, color: couleur),
+                              Container(
+                                padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                                decoration: BoxDecoration(
+                                  border: Border(top: BorderSide(color: couleur, width: 4)),
+                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSizes.rayonCarte)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        l.libelleEtape(e),
+                                        style: TextStyle(fontWeight: FontWeight.w700, color: couleur),
+                                      ),
+                                    ),
+                                    Pastille(col.length, couleur: couleur),
+                                  ],
                                 ),
                               ),
-                              Pastille(col.length, couleur: couleur),
-                            ],
-                          ),
-                        ),
-                        Expanded(
-                          child: ListView(
-                            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                            children: [
-                              for (final p in col)
-                                Draggable<PieceSuivi>(
-                                  key: ValueKey(p.piece.id),
-                                  data: p,
-                                  feedback: SizedBox(
-                                    width: 240,
-                                    child: Material(
-                                      elevation: 10,
-                                      borderRadius: BorderRadius.circular(AppSizes.rayon),
-                                      child: Transform.rotate(angle: -0.03, child: _CartePiece(p: p)),
-                                    ),
-                                  ),
-                                  childWhenDragging: Opacity(opacity: 0.3, child: _CartePiece(p: p)),
-                                  child: _ApparitionDouce(child: _CartePiece(p: p)),
+                              Expanded(
+                                child: ListView(
+                                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                                  children: [
+                                    for (final p in col)
+                                      Draggable<PieceSuivi>(
+                                        key: ValueKey(p.piece.id),
+                                        data: p,
+                                        feedback: SizedBox(
+                                          width: 240,
+                                          child: Material(
+                                            elevation: 10,
+                                            borderRadius: BorderRadius.circular(AppSizes.rayon),
+                                            child: Transform.rotate(angle: -0.03, child: _CartePiece(p: p)),
+                                          ),
+                                        ),
+                                        childWhenDragging: Opacity(opacity: 0.3, child: _CartePiece(p: p)),
+                                        child: _ApparitionDouce(child: _CartePiece(p: p)),
+                                      ),
+                                  ],
                                 ),
+                              ),
                             ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
-              );
-            },
-          ),
+                    PoigneeLargeur(cle: cleLargeur, defaut: 260, min: 190, max: 520, epaisseur: 8, visible: false),
+                  ],
+                );
+              },
+            ),
       ],
     );
   }
@@ -275,7 +300,10 @@ class _CartePiece extends ConsumerWidget {
               Text(p.piece.designation, style: const TextStyle(fontWeight: FontWeight.w600)),
               Text('${p.societe} · × ${p.piece.quantite}', style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
               const SizedBox(height: 4),
-              TexteDelai(p.delai, actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle)),
+              TexteDelai(
+                p.delai,
+                actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle),
+              ),
             ],
           ),
         ),
@@ -284,13 +312,27 @@ class _CartePiece extends ConsumerWidget {
   }
 }
 
-class _Tableau extends StatelessWidget {
+/// Colonnes du tableau de suivi (code → libellé), masquables par utilisateur.
+Map<String, String> colonnesTableau(AppLocalizations l) => {
+  'numero': l.numero,
+  'designation': l.designation,
+  'societe': l.societe,
+  'quantite': l.quantite,
+  'etape': l.colonneEtape,
+  'delai': l.delai,
+  'priorite': l.prioriteLibelle,
+};
+
+class _Tableau extends ConsumerWidget {
   const _Tableau({required this.pieces});
   final List<PieceSuivi> pieces;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    ref.watch(dispositionProvider);
+    final masquees = ref.read(dispositionProvider.notifier).ensemble('tableau.masquees');
+    bool v(String c) => !masquees.contains(c);
     return Card(
       child: SingleChildScrollView(
         child: SizedBox(
@@ -298,31 +340,38 @@ class _Tableau extends StatelessWidget {
           child: DataTable(
             showCheckboxColumn: false,
             columns: [
-              DataColumn(label: Text(l.numero)),
-              DataColumn(label: Text(l.designation)),
-              DataColumn(label: Text(l.societe)),
-              DataColumn(label: Text(l.quantite), numeric: true),
-              DataColumn(label: Text(l.colonneEtape)),
-              DataColumn(label: Text(l.delai)),
-              DataColumn(label: Text(l.prioriteLibelle)),
+              if (v('numero')) DataColumn(label: Text(l.numero)),
+              if (v('designation')) DataColumn(label: Text(l.designation)),
+              if (v('societe')) DataColumn(label: Text(l.societe)),
+              if (v('quantite')) DataColumn(label: Text(l.quantite), numeric: true),
+              if (v('etape')) DataColumn(label: Text(l.colonneEtape)),
+              if (v('delai')) DataColumn(label: Text(l.delai)),
+              if (v('priorite')) DataColumn(label: Text(l.prioriteLibelle)),
             ],
             rows: [
               for (final p in pieces)
                 DataRow(
                   onSelectChanged: (_) => ouvrirFichePiece(context, p),
                   cells: [
-                    DataCell(
-                      Text(
-                        p.numero,
-                        style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                    if (v('numero'))
+                      DataCell(
+                        Text(
+                          p.numero,
+                          style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                        ),
                       ),
-                    ),
-                    DataCell(Text(p.piece.designation)),
-                    DataCell(Text(p.societe)),
-                    DataCell(Text('${p.piece.quantite}')),
-                    DataCell(EtiquetteEtape(p.piece.etapeActuelle)),
-                    DataCell(TexteDelai(p.delai, actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle))),
-                    DataCell(EtiquettePriorite(p.piece.priorite)),
+                    if (v('designation')) DataCell(Text(p.piece.designation)),
+                    if (v('societe')) DataCell(Text(p.societe)),
+                    if (v('quantite')) DataCell(Text('${p.piece.quantite}')),
+                    if (v('etape')) DataCell(EtiquetteEtape(p.piece.etapeActuelle)),
+                    if (v('delai'))
+                      DataCell(
+                        TexteDelai(
+                          p.delai,
+                          actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle),
+                        ),
+                      ),
+                    if (v('priorite')) DataCell(EtiquettePriorite(p.piece.priorite)),
                   ],
                 ),
             ],

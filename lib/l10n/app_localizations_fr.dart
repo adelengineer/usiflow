@@ -3313,4 +3313,75 @@ class AppLocalizationsFr extends AppLocalizations {
   String pageEcran(int page, int total) {
     return 'Page $page / $total';
   }
+
+  @override
+  String get glisserPourRedimensionner =>
+      'Glisser pour agrandir ou réduire (double-clic : taille d\'origine)';
+
+  @override
+  String get colonnes => 'Colonnes';
+
+  @override
+  String colonnesMasquees(int n) {
+    return 'Colonnes ($n masquées)';
+  }
+
+  @override
+  String get disposition => 'Disposition';
+
+  @override
+  String get reinitialiserDisposition => 'Réinitialiser la disposition';
+
+  @override
+  String get dispositionReinitialisee => 'Disposition d\'origine rétablie';
+
+  @override
+  String get replierMenu => 'Replier le menu';
+
+  @override
+  String get deplierMenu => 'Déplier le menu';
+
+  @override
+  String get groupeGeneral => 'Général';
+
+  @override
+  String get groupeBureau => 'Bureau';
+
+  @override
+  String get groupePreparation => 'Préparation';
+
+  @override
+  String get groupeProduction => 'Production';
+
+  @override
+  String get groupeCloture => 'Clôture';
+
+  @override
+  String get fournisseursConnus => 'Fournisseurs déjà utilisés';
+
+  @override
+  String quantiteProposee(String calcul) {
+    return 'Proposé : $calcul';
+  }
+
+  @override
+  String get utiliser => 'Utiliser';
+
+  @override
+  String get precedent => 'Précédent';
+
+  @override
+  String get suivant => 'Suivant';
+
+  @override
+  String get afficherMotDePasse => 'Afficher / masquer le mot de passe';
+
+  @override
+  String get ouvrirMenu => 'Ouvrir le menu';
+
+  @override
+  String get moinsUn => 'Moins 1';
+
+  @override
+  String get plusUn => 'Plus 1';
 }
