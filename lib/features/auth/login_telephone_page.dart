@@ -143,7 +143,8 @@ class _LoginTelephonePageState extends ConsumerState<LoginTelephonePage> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
                 textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
               ),
-              child: Text(label),
+              // Jamais coupé sur 2 lignes (« Effacer » sur petit écran) : réduit si besoin.
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)),
             ),
           ),
         );
