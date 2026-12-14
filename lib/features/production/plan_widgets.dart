@@ -65,7 +65,7 @@ class BoutonPlan extends ConsumerWidget {
         height: 56,
         child: OutlinedButton.icon(
           key: Key('voir-plan-$pieceId'),
-          style: OutlinedButton.styleFrom(textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          style: OutlinedButton.styleFrom(textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 18, fontWeight: FontWeight.w700)),
           onPressed: ouvrir,
           icon: const Icon(Icons.description_outlined, size: 26),
           label: Text(l.voirPlan),

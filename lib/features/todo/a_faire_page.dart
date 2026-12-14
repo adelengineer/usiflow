@@ -84,10 +84,17 @@ class AFairePage extends ConsumerWidget {
             ),
           )
         else
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [for (final f in machines) SizedBox(width: 250, child: CarteMachineEnDirect(f: f))],
+          // Grille qui occupe toute la largeur (plus de vide à droite).
+          LayoutBuilder(
+            builder: (context, box) {
+              final colonnes = (box.maxWidth / 240).floor().clamp(1, 8);
+              final largeur = (box.maxWidth - (colonnes - 1) * 12) / colonnes;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [for (final f in machines) SizedBox(width: largeur, child: CarteMachineEnDirect(f: f))],
+              );
+            },
           ),
       ],
     );
@@ -141,9 +148,13 @@ class _Tuile extends StatelessWidget {
                 style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: couleur),
               ),
             ),
-            Text(titre, style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
-            Text(aide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            // Hauteur fixe de 2 lignes : les six tuiles restent alignées.
+            SizedBox(
+              height: 32,
+              child: Text(aide, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            ),
           ],
         ),
       ),

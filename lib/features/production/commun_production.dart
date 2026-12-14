@@ -91,6 +91,10 @@ Future<bool> executer(BuildContext context, Future<void> Function() action, {Str
   return false;
 }
 
+/// Isole un texte technique latin (brut, cotes, références) dans une phrase arabe :
+/// sans cela « Plat 130 × 20 » s'affiche dans le désordre en RTL.
+String ltr(String s) => '\u2066$s\u2069';
+
 String dateCourte(BuildContext context, DateTime d) => DateFormat.yMMMd(Localizations.localeOf(context).languageCode).format(d.toLocal());
 
 String montantDa(BuildContext context, double v) =>
@@ -323,7 +327,8 @@ class LignePiece extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          BoutonPlan(pieceId: p.piece.id, compact: true),
+          // Pas de 2e bouton plan quand l'étape affiche déjà « Plan · indice X » (Préparation).
+          if (!actions.any((a) => a is BoutonPlan)) BoutonPlan(pieceId: p.piece.id, compact: true),
           for (final a in actions) ...[if (a is! SizedBox) const SizedBox(width: 6), a],
         ],
       ),

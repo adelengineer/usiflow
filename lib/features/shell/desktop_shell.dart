@@ -237,7 +237,7 @@ class _BarreLaterale extends ConsumerWidget {
                         const Divider(color: Color(0x22FFFFFF), height: 14, indent: 8, endIndent: 8)
                       else
                         Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 4),
+                          padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 2),
                           child: Text(
                             g.titre(l).toUpperCase(),
                             key: Key('groupe-${g.name}'),
@@ -267,7 +267,11 @@ class _BarreLaterale extends ConsumerWidget {
                 )
               : TextButton.icon(
                   key: const Key('deconnexion'),
-                  style: TextButton.styleFrom(foregroundColor: AppColors.navTexte, alignment: AlignmentDirectional.centerStart),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.navTexte,
+                    alignment: AlignmentDirectional.centerStart,
+                    minimumSize: const Size(64, 36),
+                  ),
                   onPressed: () => ref.read(sessionProvider.notifier).fermer(),
                   icon: const Icon(Icons.logout, size: 18),
                   label: Text(l.deconnexion),
@@ -338,7 +342,7 @@ class _MenuDisposition extends ConsumerWidget {
   }
 }
 
-class _ElementNav extends StatelessWidget {
+class _ElementNav extends StatefulWidget {
   const _ElementNav({required this.section, required this.actif, required this.badge, this.repliee = false});
   final Section section;
   final bool actif;
@@ -346,14 +350,46 @@ class _ElementNav extends StatelessWidget {
   final bool repliee;
 
   @override
+  State<_ElementNav> createState() => _ElementNavState();
+}
+
+class _ElementNavState extends State<_ElementNav> {
+  @override
+  void initState() {
+    super.initState();
+    _montrerSiActif();
+  }
+
+  @override
+  void didUpdateWidget(_ElementNav ancien) {
+    super.didUpdateWidget(ancien);
+    if (widget.actif && !ancien.actif) _montrerSiActif();
+  }
+
+  /// L'écran ouvert reste visible dans le menu, même quand celui-ci défile
+  /// (petits écrans : Livraison, Archive étaient cachés sous Paramètres).
+  void _montrerSiActif() {
+    if (!widget.actif) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || Scrollable.maybeOf(context) == null) return;
+      Scrollable.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd, duration: const Duration(milliseconds: 150));
+      Scrollable.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart, duration: const Duration(milliseconds: 150));
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final section = widget.section;
+    final actif = widget.actif;
+    final badge = widget.badge;
+    final repliee = widget.repliee;
     final titre = section.titre(context.l10n);
     final couleurRepere = section.etape == null
         ? AppColors.ambre.withValues(alpha: actif ? 1 : 0.7)
         : couleurEtape(section.etape!).withValues(alpha: actif ? 1 : 0.8);
     final icone = Icon(section.icone, size: 19, color: actif ? Colors.white : AppColors.navTexte);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 3),
+      padding: const EdgeInsets.only(bottom: 2),
       child: Tooltip(
         message: titre,
         waitDuration: Duration(milliseconds: repliee ? 200 : 600),
@@ -368,7 +404,7 @@ class _ElementNav extends StatelessWidget {
               context.go(section.route);
             },
             child: Container(
-              constraints: const BoxConstraints(minHeight: 38),
+              constraints: const BoxConstraints(minHeight: 35),
               padding: EdgeInsets.symmetric(horizontal: repliee ? 6 : 12),
               child: repliee
                   ? Row(
@@ -449,17 +485,25 @@ class _EtatReseau extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 8,
                 height: 8,
+                margin: const EdgeInsets.only(top: 4),
                 decoration: BoxDecoration(color: point, shape: BoxShape.circle),
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Tooltip(
                   message: texte,
-                  child: Text(texte, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.navTexte, fontSize: 11)),
+                  // « Serveur actif » puis le nombre d'appareils sur la 2e ligne (plus de texte coupé).
+                  child: Text(
+                    texte.replaceFirst(' · ', '\n'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.navTexte, fontSize: 11, height: 1.3),
+                  ),
                 ),
               ),
             ],

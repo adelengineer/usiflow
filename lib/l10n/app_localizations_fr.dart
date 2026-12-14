@@ -396,7 +396,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navAchats => 'Achats';
 
   @override
-  String get sousTitreAchats => 'Matières à acheter, groupées par matière';
+  String get sousTitreAchats => 'Matières à acheter, pièce par pièce';
 
   @override
   String get navControle => 'Contrôle';
@@ -1559,7 +1559,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ouvrier => 'Ouvrier';
 
   @override
-  String get enPremier => '⚡ En premier';
+  String get enPremier => 'En premier';
 
   @override
   String get enPremierAide => 'Passe devant la file (urgence)';
@@ -3384,4 +3384,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get plusUn => 'Plus 1';
+
+  @override
+  String get choisirMachineDabord =>
+      'Choisissez d’abord une machine : ses ouvriers habilités apparaîtront ici.';
+
+  @override
+  String get rechercherFiche => 'N°, pièce, machine, ouvrier…';
 }

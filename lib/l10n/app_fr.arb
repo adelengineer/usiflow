@@ -195,7 +195,7 @@
   "navSaisie": "Saisie fiche suiveuse",
   "sousTitreSaisie": "Fiche papier remplie à la machine, recopiée ici ensuite",
   "navAchats": "Achats",
-  "sousTitreAchats": "Matières à acheter, groupées par matière",
+  "sousTitreAchats": "Matières à acheter, pièce par pièce",
   "navControle": "Contrôle",
   "sousTitreControle": "Pièces terminées, les plus anciennes et urgentes en premier",
   "navTarification": "Tarification",
@@ -745,7 +745,7 @@
   "affectationFaite": "Pièce mise dans la file de la machine",
   "machine": "Machine",
   "ouvrier": "Ouvrier",
-  "enPremier": "⚡ En premier",
+  "enPremier": "En premier",
   "enPremierAide": "Passe devant la file (urgence)",
   "fileVide": "File vide",
   "enCours": "En cours",
@@ -1775,5 +1775,7 @@
   "afficherMotDePasse": "Afficher / masquer le mot de passe",
   "ouvrirMenu": "Ouvrir le menu",
   "moinsUn": "Moins 1",
-  "plusUn": "Plus 1"
+  "plusUn": "Plus 1",
+  "choisirMachineDabord": "Choisissez d’abord une machine : ses ouvriers habilités apparaîtront ici.",
+  "rechercherFiche": "N°, pièce, machine, ouvrier…"
 }

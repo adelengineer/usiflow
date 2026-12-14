@@ -218,7 +218,7 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
     return AlertDialog(
       title: Text(l.nouvelleCommande),
       content: SizedBox(
-        width: 820,
+        width: 900,
         child: Form(
           key: _form,
           child: SingleChildScrollView(
@@ -227,13 +227,18 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(
-                  child: DropdownButtonFormField<String>(
+                  // Liste avec recherche : on tape quelques lettres de la société.
+                  child: DropdownMenu<String>(
                     key: const Key('cmd-client'),
-                    initialValue: _clientId,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: '${l.societe} *'),
-                    items: [for (final c in clients) DropdownMenuItem(value: c.client.id, child: Text(c.client.societe))],
-                    onChanged: _choisirClient,
+                    initialSelection: _clientId,
+                    expandedInsets: EdgeInsets.zero,
+                    enableFilter: true,
+                    requestFocusOnTap: true,
+                    menuHeight: 320,
+                    leadingIcon: const Icon(Icons.search, size: 20),
+                    label: Text('${l.societe} *'),
+                    dropdownMenuEntries: [for (final c in clients) DropdownMenuEntry(value: c.client.id, label: c.client.societe)],
+                    onSelected: _choisirClient,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -347,7 +352,7 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
         Expanded(flex: 2, child: TextFormField(controller: x.reference, decoration: InputDecoration(labelText: l.reference, isDense: true))),
         const SizedBox(width: 8),
         SizedBox(
-          width: 80,
+          width: 104,
           child: TextFormField(
             key: Key('cmd-quantite-$i'),
             controller: x.quantite,
@@ -358,7 +363,10 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
           ),
         ),
         const SizedBox(width: 8),
-        Expanded(flex: 2, child: TextFormField(controller: x.brut, decoration: InputDecoration(labelText: l.brut, isDense: true))),
+        Expanded(
+          flex: 3,
+          child: TextFormField(controller: x.brut, decoration: InputDecoration(labelText: l.brut, hintText: 'Rond Ø50 × 120', isDense: true)),
+        ),
         const SizedBox(width: 8),
         SizedBox(
           width: 120,

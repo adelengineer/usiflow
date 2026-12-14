@@ -121,7 +121,15 @@ class _CarteAAffecter extends ConsumerWidget {
               Text(motifRejet(l, p)!, style: const TextStyle(fontSize: 12, color: AppColors.statutRejete)),
             if (p.piece.priorite != 'normale') EtiquettePriorite(p.piece.priorite),
             Text(libelleOperation(l, p), style: const TextStyle(fontSize: 12)),
-            if (p.typeMachine != null) Text('· ${p.typeMachine}', style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            if (p.typeMachine != null)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.precision_manufacturing_outlined, size: 14, color: AppColors.texteSecondaire),
+                  const SizedBox(width: 3),
+                  Text(p.typeMachine!, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                ],
+              ),
             TexteDelai(p.delai),
           ],
         ),
@@ -289,6 +297,8 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
             const SizedBox(height: 14),
             Text(l.ouvrier, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
             const SizedBox(height: 6),
+            if (choisie == null)
+              Text(l.choisirMachineDabord, style: const TextStyle(fontSize: 13, color: AppColors.texteSecondaire, fontStyle: FontStyle.italic)),
             if (choisie != null && ouvriers.isEmpty) Bandeau.alerte(l.aucunOuvrierMachine),
             Wrap(
               spacing: 8,
@@ -476,7 +486,14 @@ class _ColonneMachine extends ConsumerWidget {
                                     style: TextStyle(fontSize: 12, color: couleur, fontWeight: FontWeight.w700),
                                   ),
                                 ),
-                                title: Text('${t.numero} · ${t.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                                // Numéro puis désignation sur sa propre ligne (pas de « · » orphelin en début de ligne).
+                                title: Text.rich(
+                                  TextSpan(children: [
+                                    TextSpan(text: t.numero, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit, fontFamily: AppFonts.latin)),
+                                    TextSpan(text: '\n${t.designation}'),
+                                  ]),
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                ),
                                 subtitle: Text(
                                   '${t.operation} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}\n$etat'
                                   '${t.affectation.retouche ? ' · ${l.retouche}' : ''}',
@@ -533,14 +550,28 @@ class NotificationsPage extends StatelessWidget {
 // ======================================================================= Saisie fiche papier
 /// Saisie des fiches suiveuses papier (Début / Fin / Quantité écrits par l'ouvrier)
 /// et « Passer sans temps » (PC seulement, pièce marquée « temps non saisi »).
-class SaisiePage extends ConsumerWidget {
+class SaisiePage extends ConsumerStatefulWidget {
   const SaisiePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SaisiePage> createState() => _SaisiePageState();
+}
+
+class _SaisiePageState extends ConsumerState<SaisiePage> {
+  String _filtre = '';
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final files = ref.watch(filesMachinesProvider).value ?? const <FileMachine>[];
-    final travaux = [for (final f in files) ...f.travaux];
+    // Recherche : n°, pièce, opération, machine ou ouvrier (des centaines de travaux en file).
+    final travaux = [
+      for (final f in files)
+        for (final t in f.travaux)
+          if (_filtre.isEmpty ||
+              '${t.numero} ${t.designation} ${t.operation} ${t.machineNom} ${t.ouvrierNom ?? ''}'.toLowerCase().contains(_filtre))
+            t,
+    ];
     final fabrication = ref.watch(piecesEtapeProvider(EtapeCode.fabrication.name)).value ?? const [];
     final imprimees = ref.watch(fichesEnAttenteProvider).value ?? const <String>{};
     return ListView(
@@ -555,6 +586,15 @@ class SaisiePage extends ConsumerWidget {
                 style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
               ),
             ),
+            SizedBox(
+              width: 300,
+              child: TextField(
+                key: const Key('saisie-recherche'),
+                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.rechercherFiche, isDense: true),
+                onChanged: (v) => setState(() => _filtre = v.trim().toLowerCase()),
+              ),
+            ),
+            const SizedBox(width: 12),
             OutlinedButton.icon(
               key: const Key('imprimer-toutes'),
               onPressed: travaux.isEmpty

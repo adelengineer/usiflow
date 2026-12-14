@@ -115,7 +115,7 @@
   "navSaisie": "إدخال ورقة المتابعة",
   "sousTitreSaisie": "ورقة تُملأ عند الآلة ثم تُدخل هنا",
   "navAchats": "المشتريات (Achats)",
-  "sousTitreAchats": "المواد المطلوب شراؤها مجمعة حسب المادة",
+  "sousTitreAchats": "المواد المطلوب شراؤها، قطعة بقطعة",
   "navControle": "المراقبة (Contrôle)",
   "sousTitreControle": "القطع المنتهية، الأقدم والمستعجلة أولًا",
   "navTarification": "التسعير (Tarification)",
@@ -460,7 +460,7 @@
   "affectationFaite": "وُضعت القطعة في طابور الآلة",
   "machine": "الآلة",
   "ouvrier": "العامل",
-  "enPremier": "⚡ في المقدمة",
+  "enPremier": "في المقدمة",
   "enPremierAide": "تتقدم على الطابور (استعجال)",
   "fileVide": "الطابور فارغ",
   "enCours": "قيد التنفيذ",
@@ -981,5 +981,7 @@
   "afficherMotDePasse": "إظهار / إخفاء كلمة السر",
   "ouvrirMenu": "فتح القائمة",
   "moinsUn": "ناقص 1",
-  "plusUn": "زائد 1"
+  "plusUn": "زائد 1",
+  "choisirMachineDabord": "اختر آلة أولاً: يظهر هنا العمال المؤهلون لها.",
+  "rechercherFiche": "الرقم، القطعة، الآلة، العامل…"
 }

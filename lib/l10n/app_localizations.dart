@@ -790,7 +790,7 @@ abstract class AppLocalizations {
   /// No description provided for @sousTitreAchats.
   ///
   /// In fr, this message translates to:
-  /// **'Matières à acheter, groupées par matière'**
+  /// **'Matières à acheter, pièce par pièce'**
   String get sousTitreAchats;
 
   /// No description provided for @navControle.
@@ -2860,7 +2860,7 @@ abstract class AppLocalizations {
   /// No description provided for @enPremier.
   ///
   /// In fr, this message translates to:
-  /// **'⚡ En premier'**
+  /// **'En premier'**
   String get enPremier;
 
   /// No description provided for @enPremierAide.
@@ -5988,6 +5988,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Plus 1'**
   String get plusUn;
+
+  /// No description provided for @choisirMachineDabord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez d’abord une machine : ses ouvriers habilités apparaîtront ici.'**
+  String get choisirMachineDabord;
+
+  /// No description provided for @rechercherFiche.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°, pièce, machine, ouvrier…'**
+  String get rechercherFiche;
 }
 
 class _AppLocalizationsDelegate
