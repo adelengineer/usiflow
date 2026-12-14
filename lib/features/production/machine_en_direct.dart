@@ -163,12 +163,13 @@ class EtatMachineEnDirect extends ConsumerWidget {
             ],
           ],
         ),
-        if (t != null)
-          Text(
-            '${t.ouvrierNom ?? '—'} · ${t.numero}',
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire),
-          ),
+        // Ligne toujours présente (vide si machine libre) : cartes de même hauteur.
+        Text(
+          t == null ? ' ' : '${t.ouvrierNom ?? '—'} · ${t.numero}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire),
+        ),
       ],
     );
   }
@@ -197,17 +198,39 @@ class CarteMachineEnDirect extends StatelessWidget {
         children: [
           Row(
             children: [
+              // Nom sur une ligne : toutes les cartes d'une rangée ont la même hauteur.
               Expanded(
-                child: Text(
-                  f.machine.nom,
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                child: Tooltip(
+                  message: f.machine.nom,
+                  waitDuration: const Duration(milliseconds: 500),
+                  child: Text(
+                    f.machine.nom,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                  ),
                 ),
               ),
-              Text(
-                '${f.travaux.length}',
-                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.texteSecondaire),
+              const SizedBox(width: 6),
+              // Nombre de travaux en file, avec une info-bulle qui dit ce que c'est.
+              Tooltip(
+                message: '${context.l10n.enFile} : ${f.travaux.length}',
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(999)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.format_list_numbered, size: 13, color: AppColors.texteSecondaire),
+                      const SizedBox(width: 3),
+                      Text(
+                        '${f.travaux.length}',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const Icon(Icons.queue_outlined, size: 14, color: AppColors.texteSecondaire),
             ],
           ),
           const SizedBox(height: 6),

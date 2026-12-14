@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -16,6 +17,7 @@ import '../commun/widgets.dart';
 import '../settings/machines_tab.dart';
 import 'commandes_page.dart';
 import 'commun_production.dart';
+import 'journee_page.dart' show formatDuree;
 import 'plan_widgets.dart';
 
 /// Pièces actuellement à une étape (les plus urgentes d'abord).
@@ -125,7 +127,7 @@ class PreparationPage extends ConsumerWidget {
       etape: EtapeCode.ingenieur,
       vide: l.aucunePieceEtape,
       aide: l.aidePreparation,
-      infos: (_, _, p) => p.piece.brut == null ? null : Text('${l.brut} : ${p.piece.brut}', style: const TextStyle(fontSize: 12)),
+      infos: (_, _, p) => p.piece.brut == null ? null : Text('${l.brut} : ${ltr(p.piece.brut!)}', style: const TextStyle(fontSize: 12)),
       actions: (context, ref, p) => [
         BoutonPlan(pieceId: p.piece.id, ajout: true),
         const SizedBox(width: 8),
@@ -217,7 +219,8 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
             ? const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()))
             : SingleChildScrollView(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                  Row(children: [
+                  // Haut aligné : le texte d'aide sous « Brut » ne décale plus « Matière ».
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(
                       child: TextField(
                         key: const Key('gamme-brut'),
@@ -268,6 +271,7 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
                           child: DropdownButtonFormField<String?>(
                             initialValue: types.contains(_ops[i].type) ? _ops[i].type : null,
                             isDense: true,
+                            isExpanded: true,
                             decoration: InputDecoration(hintText: l.typeMachine, isDense: true),
                             items: [
                               DropdownMenuItem(value: null, child: Text(l.indifferent)),
@@ -278,13 +282,13 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
                         ),
                         const SizedBox(width: 8),
                         SizedBox(
-                          width: 92,
+                          width: 128,
                           child: TextField(
                             key: Key('gamme-min-$i'),
                             controller: _ops[i].minutes,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                            decoration: InputDecoration(hintText: l.minParPiece, isDense: true, suffixText: 'min'),
+                            decoration: InputDecoration(labelText: l.minParPiece, isDense: true),
                           ),
                         ),
                         IconButton(
@@ -373,8 +377,8 @@ class _InfosMatiere extends ConsumerWidget {
     final l = context.l10n;
     final m = p.piece.matiereId == null ? null : ref.watch(_matieresParIdProvider).value?[p.piece.matiereId];
     final morceaux = [
-      if (m != null) '${l.matiere} : ${m.nom}${m.forme == null || m.forme!.isEmpty ? '' : ' (${m.forme})'}',
-      if (p.piece.brut != null) '${l.brut} : ${p.piece.brut}',
+      if (m != null) '${l.matiere} : ${ltr('${m.nom}${m.forme == null || m.forme!.isEmpty ? '' : ' (${m.forme})'}')}',
+      if (p.piece.brut != null) '${l.brut} : ${ltr(p.piece.brut!)}',
     ];
     if (morceaux.isEmpty) return const SizedBox.shrink();
     return Text(morceaux.join('  ·  '), key: Key('achat-matiere-${p.piece.id}'),
@@ -435,7 +439,7 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
           key: _form,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _InfosMatiere(p: widget.p),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
             Row(children: [
               Expanded(
                 child: TextFormField(
@@ -726,7 +730,12 @@ class TarificationPage extends ConsumerWidget {
       aide: l.aideTarification,
       infos: (context, ref, p) {
         final t = ref.watch(tempsPieceProvider(p.piece.id)).value;
-        return t == null ? null : Text('${l.tempsReel} : ${l.minutes(t.toStringAsFixed(0))}', style: const TextStyle(fontSize: 12));
+        if (t == null) return null;
+        // « 11 h 19 · 7,4 min/pièce » plutôt que « 679 min ».
+        final parPiece = p.piece.quantite > 0
+            ? ' · ${NumberFormat('#0.0', Localizations.localeOf(context).languageCode).format(t / p.piece.quantite)} ${l.minParPiece}'
+            : '';
+        return Text('${l.tempsReel} : ${formatDuree(Duration(minutes: t.round()))}$parPiece', style: const TextStyle(fontSize: 12));
       },
       actions: (context, ref, p) => [
         if (ok)

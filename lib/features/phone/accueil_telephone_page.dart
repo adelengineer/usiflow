@@ -143,7 +143,7 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
                   key: const Key('debut-journee'),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.vert,
-                    textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                    textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 20, fontWeight: FontWeight.w800),
                   ),
                   onPressed: () async {
                     HapticFeedback.mediumImpact();
@@ -162,9 +162,19 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
                     const Icon(Icons.badge_outlined, color: AppColors.vert),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        '${l.presentDepuis(h.format(p.debut.toLocal()))} · ${_duree(DateTime.now().toUtc().difference(p.debut))}',
-                        style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.vert),
+                      // Deux lignes nettes (plus de « · » orphelin en fin de ligne).
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.presentDepuis(h.format(p.debut.toLocal())),
+                            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.vert),
+                          ),
+                          Text(
+                            _duree(DateTime.now().toUtc().difference(p.debut)),
+                            style: const TextStyle(fontSize: 13, color: AppColors.vert),
+                          ),
+                        ],
                       ),
                     ),
                     OutlinedButton.icon(
@@ -199,7 +209,8 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
     );
   }
 
-  static String _duree(Duration d) => '${d.inHours} h ${(d.inMinutes % 60).toString().padLeft(2, '0')}';
+  // Isolé en LTR : sinon « 9 h 04 » devient « h 04 9 » en arabe.
+  static String _duree(Duration d) => ltr('${d.inHours} h ${(d.inMinutes % 60).toString().padLeft(2, '0')}');
 }
 
 final mesTravauxProvider = StreamProvider.family<List<TravailEnFile>, String>(
@@ -316,7 +327,7 @@ class _CarteTravail extends ConsumerWidget {
           key: key,
           style: FilledButton.styleFrom(
             backgroundColor: couleur,
-            textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+            textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 22, fontWeight: FontWeight.w800),
           ),
           onPressed: () {
             // Retour physique (gants, bruit de l'atelier) : vibration forte + son.
@@ -357,7 +368,7 @@ class _CarteTravail extends ConsumerWidget {
             Text('${t.operation} · ${t.machineNom}', style: const TextStyle(fontSize: 16)),
             Text(
               '${l.quantite} : ${t.affectation.quantite}'
-              '${t.brut == null ? '' : ' · ${l.brut} : ${t.brut}'}',
+              '${t.brut == null ? '' : ' · ${l.brut} : ${ltr(t.brut!)}'}',
               style: const TextStyle(fontSize: 16),
             ),
             if (t.affectation.retouche) ...[

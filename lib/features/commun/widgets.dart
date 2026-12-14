@@ -170,20 +170,31 @@ class Pastille extends StatelessWidget {
 
 /// Étiquette arrondie (états, rôles, étapes).
 class Etiquette extends StatelessWidget {
-  const Etiquette(this.texte, {super.key, this.fond = AppColors.infoFond, this.couleur = AppColors.bleuNuit});
+  const Etiquette(this.texte, {super.key, this.fond = AppColors.infoFond, this.couleur = AppColors.bleuNuit, this.icone});
   final String texte;
   final Color fond;
   final Color couleur;
 
+  /// Petite icône avant le texte (au lieu d'un symbole Unicode absent des polices).
+  final IconData? icone;
+
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-    decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(999)),
-    child: Text(
+  Widget build(BuildContext context) {
+    final t = Text(
       texte,
       style: TextStyle(color: couleur, fontSize: 12, fontWeight: FontWeight.w600),
-    ),
-  );
+    );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(999)),
+      child: icone == null
+          ? t
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [Icon(icone, size: 14, color: couleur), const SizedBox(width: 4), Flexible(child: t)],
+            ),
+    );
+  }
 }
 
 /// Bandeau d'information ou d'alerte.

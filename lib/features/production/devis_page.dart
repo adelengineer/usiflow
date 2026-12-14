@@ -177,12 +177,18 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
         width: 820,
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            DropdownButtonFormField<String>(
+            // Liste avec recherche (comme Nouvelle commande).
+            DropdownMenu<String>(
               key: const Key('devis-client'),
-              initialValue: _client,
-              decoration: InputDecoration(labelText: l.client),
-              items: [for (final c in clients) DropdownMenuItem(value: c.client.id, child: Text(c.client.societe))],
-              onChanged: (v) => setState(() {
+              initialSelection: _client,
+              expandedInsets: EdgeInsets.zero,
+              enableFilter: true,
+              requestFocusOnTap: true,
+              menuHeight: 320,
+              leadingIcon: const Icon(Icons.search, size: 20),
+              label: Text(l.client),
+              dropdownMenuEntries: [for (final c in clients) DropdownMenuEntry(value: c.client.id, label: c.client.societe)],
+              onSelected: (v) => setState(() {
                 _client = v;
                 for (final x in _lignes) {
                   x.suggestion = null;
@@ -280,7 +286,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
           ),
           const SizedBox(width: 8),
           SizedBox(
-            width: 80,
+            width: 104,
             child: TextField(
               key: Key('devis-quantite-$i'),
               controller: x.quantite,

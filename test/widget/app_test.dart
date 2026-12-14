@@ -206,7 +206,7 @@ void main() {
     // Dans Utilisateurs, la machine apparaît sur la ligne de Karim.
     await tester.tap(find.byKey(const Key('onglet-Utilisateurs')));
     await stabiliser(tester);
-    expect(find.text('⚙ Tour CN 1'), findsOneWidget);
+    expect(find.text('Tour CN 1'), findsOneWidget);
     await fermer(tester, c.db);
   });
 

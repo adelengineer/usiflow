@@ -141,7 +141,7 @@ class _LoginTelephonePageState extends ConsumerState<LoginTelephonePage> {
                 foregroundColor: texte ?? AppColors.bleuNuit,
                 side: const BorderSide(color: AppColors.bordure),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
-                textStyle: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+                textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
               ),
               child: Text(label),
             ),

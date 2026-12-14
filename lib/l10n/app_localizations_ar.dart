@@ -393,7 +393,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navAchats => 'المشتريات (Achats)';
 
   @override
-  String get sousTitreAchats => 'المواد المطلوب شراؤها مجمعة حسب المادة';
+  String get sousTitreAchats => 'المواد المطلوب شراؤها، قطعة بقطعة';
 
   @override
   String get navControle => 'المراقبة (Contrôle)';
@@ -1539,7 +1539,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ouvrier => 'العامل';
 
   @override
-  String get enPremier => '⚡ في المقدمة';
+  String get enPremier => 'في المقدمة';
 
   @override
   String get enPremierAide => 'تتقدم على الطابور (استعجال)';
@@ -3349,4 +3349,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plusUn => 'زائد 1';
+
+  @override
+  String get choisirMachineDabord =>
+      'اختر آلة أولاً: يظهر هنا العمال المؤهلون لها.';
+
+  @override
+  String get rechercherFiche => 'الرقم، القطعة، الآلة، العامل…';
 }
