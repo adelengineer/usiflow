@@ -7536,6 +7536,330 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Envoi en sous-traitance annulé'**
   String get actionSousTraitanceAnnulee;
+
+  /// No description provided for @commandesFournisseurTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes fournisseur en cours ({n})'**
+  String commandesFournisseurTitre(int n);
+
+  /// No description provided for @aucuneCommandeFournisseur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune commande en attente de livraison.'**
+  String get aucuneCommandeFournisseur;
+
+  /// No description provided for @besoinAAcheter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin à acheter (outillage…)'**
+  String get besoinAAcheter;
+
+  /// No description provided for @besoinExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'ex. Plaquette CNMG 120408, foret Ø8,5'**
+  String get besoinExemple;
+
+  /// No description provided for @besoinNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin noté aux Achats'**
+  String get besoinNote;
+
+  /// No description provided for @outillage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Outillage'**
+  String get outillage;
+
+  /// No description provided for @aCommander.
+  ///
+  /// In fr, this message translates to:
+  /// **'À commander'**
+  String get aCommander;
+
+  /// No description provided for @commander.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander'**
+  String get commander;
+
+  /// No description provided for @commanderAuFournisseur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander au fournisseur'**
+  String get commanderAuFournisseur;
+
+  /// No description provided for @commanderTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande au fournisseur'**
+  String get commanderTitre;
+
+  /// No description provided for @commandeEnvoyee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande enregistrée'**
+  String get commandeEnvoyee;
+
+  /// No description provided for @quantiteCommandee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité commandée'**
+  String get quantiteCommandee;
+
+  /// No description provided for @dateLivraisonPrevue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison promise le'**
+  String get dateLivraisonPrevue;
+
+  /// No description provided for @recuSur.
+  ///
+  /// In fr, this message translates to:
+  /// **'reçu {q}'**
+  String recuSur(String q);
+
+  /// No description provided for @prevuLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'prévu le {d}'**
+  String prevuLe(String d);
+
+  /// No description provided for @livraisonEnRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN RETARD'**
+  String get livraisonEnRetard;
+
+  /// No description provided for @nonConformeTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{q} non conforme : {motif}'**
+  String nonConformeTexte(String q, String motif);
+
+  /// No description provided for @bcfAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez des lignes d’un même fournisseur pour faire un bon de commande'**
+  String get bcfAide;
+
+  /// No description provided for @bcfUnSeulFournisseur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un bon de commande = un seul fournisseur'**
+  String get bcfUnSeulFournisseur;
+
+  /// No description provided for @bcfBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de commande ({n})'**
+  String bcfBouton(int n);
+
+  /// No description provided for @bcfCree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de commande créé'**
+  String get bcfCree;
+
+  /// No description provided for @imprimerBcf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer le bon de commande'**
+  String get imprimerBcf;
+
+  /// No description provided for @bonCommandeFournisseur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de commande'**
+  String get bonCommandeFournisseur;
+
+  /// No description provided for @annulerAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler cette ligne'**
+  String get annulerAchat;
+
+  /// No description provided for @achatAnnule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ligne annulée'**
+  String get achatAnnule;
+
+  /// No description provided for @manqueMatiereTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manque matière : {numero} · {designation} — {machine} ({ouvrier}) depuis {heure}'**
+  String manqueMatiereTexte(
+    String numero,
+    String designation,
+    String machine,
+    String ouvrier,
+    String heure,
+  );
+
+  /// No description provided for @resteARecevoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'reste à recevoir {q}'**
+  String resteARecevoir(String q);
+
+  /// No description provided for @recuConforme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu conforme'**
+  String get recuConforme;
+
+  /// No description provided for @recuNonConforme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusé (non conforme)'**
+  String get recuNonConforme;
+
+  /// No description provided for @nonConformeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fournisseur doit la remplacer : elle reste à recevoir.'**
+  String get nonConformeAide;
+
+  /// No description provided for @resteAttendu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encore attendu : {q}'**
+  String resteAttendu(String q);
+
+  /// No description provided for @numeroCoulee.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de coulée'**
+  String get numeroCoulee;
+
+  /// No description provided for @numeroCertificat.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de certificat matière'**
+  String get numeroCertificat;
+
+  /// No description provided for @lancerPartielTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lancer avec la matière reçue'**
+  String get lancerPartielTitre;
+
+  /// No description provided for @lancerPartielAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une partie seulement part en Fabrication ; les autres pièces s’affectent dès que le reste de la matière est reçu.'**
+  String get lancerPartielAide;
+
+  /// No description provided for @piecesALancer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces à lancer maintenant'**
+  String get piecesALancer;
+
+  /// No description provided for @piecesEnAttenteMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} pièce(s) attendront la matière'**
+  String piecesEnAttenteMatiere(int n);
+
+  /// No description provided for @lancer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lancer'**
+  String get lancer;
+
+  /// No description provided for @plusDActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d’actions'**
+  String get plusDActions;
+
+  /// No description provided for @lanceePartiellement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lancée : {n} / {total} (matière attendue)'**
+  String lanceePartiellement(int n, int total);
+
+  /// No description provided for @tuileAchatsRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achats à relancer'**
+  String get tuileAchatsRetard;
+
+  /// No description provided for @histAchatBesoin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin à acheter noté'**
+  String get histAchatBesoin;
+
+  /// No description provided for @histAchatCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandé au fournisseur'**
+  String get histAchatCommande;
+
+  /// No description provided for @histAchatReception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière reçue'**
+  String get histAchatReception;
+
+  /// No description provided for @histAchatReceptionNonConforme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière reçue non conforme'**
+  String get histAchatReceptionNonConforme;
+
+  /// No description provided for @histAchatAnnule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ligne d’achat annulée'**
+  String get histAchatAnnule;
+
+  /// No description provided for @histBcfCree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de commande fournisseur créé'**
+  String get histBcfCree;
+
+  /// No description provided for @histLancementComplet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la matière est là : toutes les pièces sont lancées'**
+  String get histLancementComplet;
+
+  /// No description provided for @tuileAideAchatsRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraisons fournisseur en retard et machines arrêtées pour manque matière'**
+  String get tuileAideAchatsRetard;
+
+  /// No description provided for @reparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réparation'**
+  String get reparation;
+
+  /// No description provided for @reparationAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réparation / modification d’une pièce du client'**
+  String get reparationAide;
+
+  /// No description provided for @reparationAideDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce apportée par le client : pas d’achat de matière. Ajoutez une photo de la pièce avec le bouton Plan.'**
+  String get reparationAideDetail;
+
+  /// No description provided for @etatReception.
+  ///
+  /// In fr, this message translates to:
+  /// **'État à la réception'**
+  String get etatReception;
 }
 
 class _AppLocalizationsDelegate

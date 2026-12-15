@@ -340,6 +340,42 @@ void main() {
     await fermer(tester, c.db);
   });
 
+  testWidgets('PC Achats : commander au fournisseur, puis réception avec N° de coulée → Fabrication', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    final a = _Atelier(c!);
+    await tester.runAsync(() async {
+      await a.preparer();
+      final resp = Acteur(utilisateurId: a.admin, appareilId: 'pc-1');
+      await a.flux.avancer(a.piece, acteur: resp);
+      await a.flux.avancer(a.piece, acteur: resp);
+    });
+    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await _connecterAdmin(tester);
+
+    await _aller(tester, 'achats');
+    expect(find.text('Commandes fournisseur en cours (0)'), findsOneWidget);
+    await tester.tap(_cleCommencantPar('menu-achat-'));
+    await stabiliser(tester);
+    await tester.tap(_cleCommencantPar('commander-'));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('commande-quantite')), '12,5');
+    await tester.enterText(find.byKey(const Key('commande-fournisseur')), 'Métal Blida');
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('commande-valider')));
+    await stabiliser(tester);
+    expect(find.text('Commandes fournisseur en cours (1)'), findsOneWidget);
+    expect(find.textContaining('Métal Blida'), findsWidgets);
+
+    await tester.tap(_cleCommencantPar('recevoir-achat-'));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('recu-coulee')), 'C-4471');
+    await tester.tap(find.byKey(const Key('recu-valider')));
+    await stabiliser(tester);
+    expect(find.text('Commandes fournisseur en cours (0)'), findsOneWidget);
+    expect(await tester.runAsync(a.etape), 'fabrication');
+    await fermer(tester, c.db);
+  });
+
   testWidgets('téléphone : DÉBUT → PAUSE (motif) → REPRISE → FIN → la pièce part au Contrôle', (tester) async {
     final c = await tester.runAsync(() => Contexte.creer());
     final a = _Atelier(c!);

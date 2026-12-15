@@ -113,7 +113,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -246,6 +246,12 @@ class AppDatabase extends _$AppDatabase {
               await colonne(achats, c);
             }
             await m.createTable(commandesFournisseur);
+          }
+          if (from < 12) {
+            final cols = await customSelect('PRAGMA table_info(piece)').get();
+            for (final c in [pieces.reparation, pieces.etatReception]) {
+              if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(pieces, c);
+            }
           }
           // Toujours : déclencheurs recréés avec les nouvelles colonnes.
           await installerDeclencheursRevision();

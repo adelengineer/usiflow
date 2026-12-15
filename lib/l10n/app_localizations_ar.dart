@@ -4206,4 +4206,192 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get actionSousTraitanceAnnulee => 'أُلغي الإرسال إلى المناول';
+
+  @override
+  String commandesFournisseurTitre(int n) {
+    return 'طلبيات الموردين الجارية ($n)';
+  }
+
+  @override
+  String get aucuneCommandeFournisseur => 'لا توجد طلبيات في انتظار الاستلام.';
+
+  @override
+  String get besoinAAcheter => 'احتياج للشراء (أدوات…)';
+
+  @override
+  String get besoinExemple => 'مثال: Plaquette CNMG 120408، foret Ø8,5';
+
+  @override
+  String get besoinNote => 'تم تسجيل الاحتياج في المشتريات';
+
+  @override
+  String get outillage => 'أدوات (Outillage)';
+
+  @override
+  String get aCommander => 'للطلب';
+
+  @override
+  String get commander => 'اطلب';
+
+  @override
+  String get commanderAuFournisseur => 'اطلب من المورد';
+
+  @override
+  String get commanderTitre => 'طلبية للمورد';
+
+  @override
+  String get commandeEnvoyee => 'تم تسجيل الطلبية';
+
+  @override
+  String get quantiteCommandee => 'الكمية المطلوبة';
+
+  @override
+  String get dateLivraisonPrevue => 'تاريخ الاستلام الموعود';
+
+  @override
+  String recuSur(String q) {
+    return 'استُلم $q';
+  }
+
+  @override
+  String prevuLe(String d) {
+    return 'موعود في $d';
+  }
+
+  @override
+  String get livraisonEnRetard => 'متأخر';
+
+  @override
+  String nonConformeTexte(String q, String motif) {
+    return '$q غير مطابق: $motif';
+  }
+
+  @override
+  String get bcfAide => 'اختر أسطرا لنفس المورد لإنشاء Bon de commande';
+
+  @override
+  String get bcfUnSeulFournisseur => 'Bon de commande واحد = مورد واحد فقط';
+
+  @override
+  String bcfBouton(int n) {
+    return 'Bon de commande ($n)';
+  }
+
+  @override
+  String get bcfCree => 'تم إنشاء Bon de commande';
+
+  @override
+  String get imprimerBcf => 'طباعة Bon de commande';
+
+  @override
+  String get bonCommandeFournisseur => 'Bon de commande';
+
+  @override
+  String get annulerAchat => 'إلغاء هذا السطر';
+
+  @override
+  String get achatAnnule => 'تم إلغاء السطر';
+
+  @override
+  String manqueMatiereTexte(
+    String numero,
+    String designation,
+    String machine,
+    String ouvrier,
+    String heure,
+  ) {
+    return 'نقص مادة: $numero · $designation — $machine ($ouvrier) منذ $heure';
+  }
+
+  @override
+  String resteARecevoir(String q) {
+    return 'المتبقي للاستلام $q';
+  }
+
+  @override
+  String get recuConforme => 'مستلم مطابق';
+
+  @override
+  String get recuNonConforme => 'مرفوض (غير مطابق)';
+
+  @override
+  String get nonConformeAide => 'على المورد تعويضها: تبقى للاستلام.';
+
+  @override
+  String resteAttendu(String q) {
+    return 'لا يزال منتظرا: $q';
+  }
+
+  @override
+  String get numeroCoulee => 'رقم الصب (Coulée)';
+
+  @override
+  String get numeroCertificat => 'رقم شهادة المادة';
+
+  @override
+  String get lancerPartielTitre => 'أطلق التصنيع بالمادة المستلمة';
+
+  @override
+  String get lancerPartielAide =>
+      'جزء فقط يذهب للتصنيع؛ باقي القطع تُوزّع عند استلام بقية المادة.';
+
+  @override
+  String get piecesALancer => 'عدد القطع التي تنطلق الآن';
+
+  @override
+  String piecesEnAttenteMatiere(int n) {
+    return '$n قطعة ستنتظر المادة';
+  }
+
+  @override
+  String get lancer => 'أطلق';
+
+  @override
+  String get plusDActions => 'إجراءات أخرى';
+
+  @override
+  String lanceePartiellement(int n, int total) {
+    return 'أُطلق: $n / $total (المادة منتظرة)';
+  }
+
+  @override
+  String get tuileAchatsRetard => 'مشتريات للمتابعة';
+
+  @override
+  String get histAchatBesoin => 'تسجيل احتياج للشراء';
+
+  @override
+  String get histAchatCommande => 'طُلب من المورد';
+
+  @override
+  String get histAchatReception => 'استلام المادة';
+
+  @override
+  String get histAchatReceptionNonConforme => 'استلام مادة غير مطابقة';
+
+  @override
+  String get histAchatAnnule => 'إلغاء سطر شراء';
+
+  @override
+  String get histBcfCree => 'إنشاء Bon de commande للمورد';
+
+  @override
+  String get histLancementComplet => 'كل المادة موجودة: انطلقت كل القطع';
+
+  @override
+  String get tuileAideAchatsRetard =>
+      'استلامات موردين متأخرة وآلات متوقفة بسبب نقص المادة';
+
+  @override
+  String get reparation => 'إصلاح';
+
+  @override
+  String get reparationAide => 'إصلاح / تعديل قطعة الزبون';
+
+  @override
+  String get reparationAideDetail =>
+      'قطعة جلبها الزبون: لا شراء للمادة. أضف صورة القطعة بزر Plan.';
+
+  @override
+  String get etatReception => 'حالة القطعة عند الاستلام';
 }

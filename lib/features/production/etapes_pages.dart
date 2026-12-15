@@ -25,6 +25,8 @@ import '../../data/repositories/flux_repository.dart' show ControleIntermediaire
 import 'stock_page.dart';
 import 'journee_page.dart' show formatDuree;
 import 'plan_widgets.dart';
+import 'achats_suivi.dart';
+import '../commun/disposition.dart';
 
 /// Pièces actuellement à une étape (les plus urgentes d'abord).
 final piecesEtapeProvider = StreamProvider.family<List<PieceSuivi>, String>(
@@ -150,6 +152,16 @@ class PreparationPage extends ConsumerWidget {
         BoutonPlan(pieceId: p.piece.id, ajout: true),
         const SizedBox(width: 8),
         if (ok)
+          IconButton(
+            key: Key('outillage-${p.piece.id}'),
+            tooltip: l.besoinAAcheter,
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => BesoinDialog(piece: p),
+            ),
+            icon: const Icon(Icons.add_shopping_cart),
+          ),
+        if (ok)
           OutlinedButton.icon(
             key: Key('preparer-${p.piece.id}'),
             onPressed: () => showDialog<void>(
@@ -227,7 +239,19 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
       if (!mounted) return;
       setState(() {
         _verrouillees.addAll(ops.where((o) => o.statut != 'a_faire'));
-        _ops.addAll([for (final o in ops.where((o) => o.statut == 'a_faire')) _LigneOp(o.description, o.typeMachine, o.minutesEstimees, o.controlePremiere, o.controleApres, o.nature, o.externe, o.fournisseur)]);
+        _ops.addAll([
+          for (final o in ops.where((o) => o.statut == 'a_faire'))
+            _LigneOp(
+              o.description,
+              o.typeMachine,
+              o.minutesEstimees,
+              o.controlePremiere,
+              o.controleApres,
+              o.nature,
+              o.externe,
+              o.fournisseur,
+            ),
+        ]);
         if (_ops.isEmpty && _verrouillees.isEmpty) _ops.add(_LigneOp());
         _charge = true;
       });
@@ -305,128 +329,146 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
                     for (var i = 0; i < _ops.length; i++)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            SizedBox(
-                              width: 28,
-                              child: Text('${_verrouillees.length + i + 1}.', style: const TextStyle(fontWeight: FontWeight.w700)),
+                            Row(
+                              children: [
+                                SizedBox(
+                                  width: 28,
+                                  child: Text('${_verrouillees.length + i + 1}.', style: const TextStyle(fontWeight: FontWeight.w700)),
+                                ),
+                                Expanded(
+                                  flex: 3,
+                                  child: TextField(
+                                    key: Key('gamme-op-$i'),
+                                    controller: _ops[i].description,
+                                    decoration: InputDecoration(hintText: l.operationExemple, isDense: true),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  flex: 2,
+                                  child: DropdownButtonFormField<String?>(
+                                    initialValue: types.contains(_ops[i].type) ? _ops[i].type : null,
+                                    isDense: true,
+                                    isExpanded: true,
+                                    decoration: InputDecoration(hintText: l.typeMachine, isDense: true),
+                                    items: [
+                                      DropdownMenuItem(value: null, child: Text(l.indifferent)),
+                                      for (final t in types) DropdownMenuItem(value: t, child: Text(t)),
+                                    ],
+                                    onChanged: (v) => setState(() => _ops[i].type = v),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                SizedBox(
+                                  width: 128,
+                                  child: TextField(
+                                    key: Key('gamme-min-$i'),
+                                    controller: _ops[i].minutes,
+                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                                    decoration: InputDecoration(labelText: l.minParPiece, isDense: true),
+                                  ),
+                                ),
+                                IconButton(
+                                  key: Key('gamme-premiere-$i'),
+                                  tooltip: '${l.optPremiere} : ${l.optPremiereAide}',
+                                  isSelected: _ops[i].premiere,
+                                  color: AppColors.texteSecondaire,
+                                  selectedIcon: const Icon(Icons.looks_one, color: AppColors.bleuAcier),
+                                  onPressed: () => setState(() => _ops[i].premiere = !_ops[i].premiere),
+                                  icon: const Icon(Icons.looks_one_outlined),
+                                ),
+                                IconButton(
+                                  key: Key('gamme-controle-apres-$i'),
+                                  tooltip: '${l.optControleApres} : ${l.optControleApresAide}',
+                                  isSelected: _ops[i].controleApres,
+                                  color: AppColors.texteSecondaire,
+                                  selectedIcon: const Icon(Icons.rule, color: AppColors.bleuAcier),
+                                  onPressed: () => setState(() => _ops[i].controleApres = !_ops[i].controleApres),
+                                  icon: const Icon(Icons.rule_outlined),
+                                ),
+                                IconButton(
+                                  tooltip: l.actionSupprimer,
+                                  onPressed: () => setState(() => _ops.removeAt(i).dispose()),
+                                  icon: const Icon(Icons.close, size: 18),
+                                ),
+                              ],
                             ),
-                            Expanded(
-                              flex: 3,
-                              child: TextField(
-                                key: Key('gamme-op-$i'),
-                                controller: _ops[i].description,
-                                decoration: InputDecoration(hintText: l.operationExemple, isDense: true),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              flex: 2,
-                              child: DropdownButtonFormField<String?>(
-                                initialValue: types.contains(_ops[i].type) ? _ops[i].type : null,
-                                isDense: true,
-                                isExpanded: true,
-                                decoration: InputDecoration(hintText: l.typeMachine, isDense: true),
-                                items: [
-                                  DropdownMenuItem(value: null, child: Text(l.indifferent)),
-                                  for (final t in types) DropdownMenuItem(value: t, child: Text(t)),
+                            // Type d'opération + où elle est faite (atelier ou sous-traitant).
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(start: 28, top: 6),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 220,
+                                    child: DropdownButtonFormField<String>(
+                                      key: Key('gamme-nature-$i'),
+                                      initialValue: natures.any((n) => n.code == _ops[i].nature)
+                                          ? _ops[i].nature
+                                          : NaturesOperation.usinage,
+                                      isDense: true,
+                                      isExpanded: true,
+                                      decoration: InputDecoration(labelText: l.natureLabel, isDense: true),
+                                      items: [
+                                        for (final n in natures.where((n) => n.actif || n.code == _ops[i].nature))
+                                          DropdownMenuItem(
+                                            value: n.code,
+                                            child: Text(libelleNature(l, n.code, natures), overflow: TextOverflow.ellipsis),
+                                          ),
+                                      ],
+                                      onChanged: (v) => setState(() {
+                                        final ancienne = natures.where((n) => n.code == _ops[i].nature).firstOrNull;
+                                        final n = natures.firstWhere((x) => x.code == v);
+                                        final o = _ops[i];
+                                        // Description vide ou égale à l'ancien type : on met le nouveau.
+                                        if (o.description.text.trim().isEmpty ||
+                                            (ancienne != null && o.description.text.trim() == libelleNature(l, ancienne.code, natures))) {
+                                          o.description.text = n.code == NaturesOperation.usinage ? '' : libelleNature(l, n.code, natures);
+                                        }
+                                        o.nature = n.code;
+                                        o.externe = n.externe;
+                                        if (n.externe && o.fournisseur.text.trim().isEmpty) o.fournisseur.text = n.fournisseur ?? '';
+                                      }),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  SegmentedButton<bool>(
+                                    key: Key('gamme-externe-$i'),
+                                    showSelectedIcon: false,
+                                    style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                                    segments: [
+                                      ButtonSegment(
+                                        value: false,
+                                        icon: const Icon(Icons.home_work_outlined, size: 18),
+                                        label: Text(l.dansAtelier),
+                                      ),
+                                      ButtonSegment(
+                                        value: true,
+                                        icon: const Icon(Icons.local_shipping_outlined, size: 18),
+                                        label: Text(l.chezSousTraitant),
+                                      ),
+                                    ],
+                                    selected: {_ops[i].externe},
+                                    onSelectionChanged: (v) => setState(() => _ops[i].externe = v.first),
+                                  ),
+                                  if (_ops[i].externe) ...[
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: TextField(
+                                        key: Key('gamme-fournisseur-$i'),
+                                        controller: _ops[i].fournisseur,
+                                        decoration: InputDecoration(labelText: l.sousTraitantLabel, isDense: true),
+                                      ),
+                                    ),
+                                  ],
                                 ],
-                                onChanged: (v) => setState(() => _ops[i].type = v),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            SizedBox(
-                              width: 128,
-                              child: TextField(
-                                key: Key('gamme-min-$i'),
-                                controller: _ops[i].minutes,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                                decoration: InputDecoration(labelText: l.minParPiece, isDense: true),
-                              ),
-                            ),
-                            IconButton(
-                              key: Key('gamme-premiere-$i'),
-                              tooltip: '${l.optPremiere} : ${l.optPremiereAide}',
-                              isSelected: _ops[i].premiere,
-                              color: AppColors.texteSecondaire,
-                              selectedIcon: const Icon(Icons.looks_one, color: AppColors.bleuAcier),
-                              onPressed: () => setState(() => _ops[i].premiere = !_ops[i].premiere),
-                              icon: const Icon(Icons.looks_one_outlined),
-                            ),
-                            IconButton(
-                              key: Key('gamme-controle-apres-$i'),
-                              tooltip: '${l.optControleApres} : ${l.optControleApresAide}',
-                              isSelected: _ops[i].controleApres,
-                              color: AppColors.texteSecondaire,
-                              selectedIcon: const Icon(Icons.rule, color: AppColors.bleuAcier),
-                              onPressed: () => setState(() => _ops[i].controleApres = !_ops[i].controleApres),
-                              icon: const Icon(Icons.rule_outlined),
-                            ),
-                            IconButton(
-                              tooltip: l.actionSupprimer,
-                              onPressed: () => setState(() => _ops.removeAt(i).dispose()),
-                              icon: const Icon(Icons.close, size: 18),
                             ),
                           ],
                         ),
-                        // Type d'opération + où elle est faite (atelier ou sous-traitant).
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 28, top: 6),
-                          child: Row(children: [
-                            SizedBox(
-                              width: 220,
-                              child: DropdownButtonFormField<String>(
-                                key: Key('gamme-nature-$i'),
-                                initialValue: natures.any((n) => n.code == _ops[i].nature) ? _ops[i].nature : NaturesOperation.usinage,
-                                isDense: true,
-                                isExpanded: true,
-                                decoration: InputDecoration(labelText: l.natureLabel, isDense: true),
-                                items: [
-                                  for (final n in natures.where((n) => n.actif || n.code == _ops[i].nature))
-                                    DropdownMenuItem(value: n.code, child: Text(libelleNature(l, n.code, natures), overflow: TextOverflow.ellipsis)),
-                                ],
-                                onChanged: (v) => setState(() {
-                                  final ancienne = natures.where((n) => n.code == _ops[i].nature).firstOrNull;
-                                  final n = natures.firstWhere((x) => x.code == v);
-                                  final o = _ops[i];
-                                  // Description vide ou égale à l'ancien type : on met le nouveau.
-                                  if (o.description.text.trim().isEmpty ||
-                                      (ancienne != null && o.description.text.trim() == libelleNature(l, ancienne.code, natures))) {
-                                    o.description.text = n.code == NaturesOperation.usinage ? '' : libelleNature(l, n.code, natures);
-                                  }
-                                  o.nature = n.code;
-                                  o.externe = n.externe;
-                                  if (n.externe && o.fournisseur.text.trim().isEmpty) o.fournisseur.text = n.fournisseur ?? '';
-                                }),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            SegmentedButton<bool>(
-                              key: Key('gamme-externe-$i'),
-                              showSelectedIcon: false,
-                              style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                              segments: [
-                                ButtonSegment(value: false, icon: const Icon(Icons.home_work_outlined, size: 18), label: Text(l.dansAtelier)),
-                                ButtonSegment(value: true, icon: const Icon(Icons.local_shipping_outlined, size: 18), label: Text(l.chezSousTraitant)),
-                              ],
-                              selected: {_ops[i].externe},
-                              onSelectionChanged: (v) => setState(() => _ops[i].externe = v.first),
-                            ),
-                            if (_ops[i].externe) ...[
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: TextField(
-                                  key: Key('gamme-fournisseur-$i'),
-                                  controller: _ops[i].fournisseur,
-                                  decoration: InputDecoration(labelText: l.sousTraitantLabel, isDense: true),
-                                ),
-                              ),
-                            ],
-                          ]),
-                        ),
-                        ]),
                       ),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -489,23 +531,69 @@ class AchatsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final ok = peutConfirmer(ref, EtapeCode.achats);
-    return PageEtape(
-      etape: EtapeCode.achats,
-      vide: l.aucunAchat,
-      aide: l.aideAchats,
-      infos: (_, _, p) => _InfosMatiere(p: p),
-      actions: (context, ref, p) => [
-        if (ok)
-          FilledButton.tonalIcon(
-            key: Key('acheter-${p.piece.id}'),
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (_) => AchatDialog(p: p),
+    return PanneauxRedimensionnables(
+      cle: 'achats.pieces',
+      defaut: 640,
+      max: 1100,
+      premier: PageEtape(
+        etape: EtapeCode.achats,
+        vide: l.aucunAchat,
+        aide: l.aideAchats,
+        infos: (_, _, p) => _InfosMatiere(p: p),
+        actions: (context, ref, p) => [
+          if (ok)
+            MenuAnchor(
+              menuChildren: [
+                MenuItemButton(
+                  key: Key('commander-${p.piece.id}'),
+                  leadingIcon: const Icon(Icons.shopping_cart_outlined),
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => CommanderDialog(piece: p),
+                  ),
+                  child: Text(l.commanderAuFournisseur),
+                ),
+                MenuItemButton(
+                  key: Key('lancer-partiel-${p.piece.id}'),
+                  leadingIcon: const Icon(Icons.call_split),
+                  onPressed: p.piece.quantite < 2
+                      ? null
+                      : () => showDialog<void>(
+                          context: context,
+                          builder: (_) => LancerPartielDialog(piece: p),
+                        ),
+                  child: Text(l.lancerPartielTitre),
+                ),
+                MenuItemButton(
+                  key: Key('besoin-${p.piece.id}'),
+                  leadingIcon: const Icon(Icons.build_outlined),
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => BesoinDialog(piece: p),
+                  ),
+                  child: Text(l.besoinAAcheter),
+                ),
+              ],
+              builder: (context, menu, _) => IconButton(
+                key: Key('menu-achat-${p.piece.id}'),
+                tooltip: l.plusDActions,
+                onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+                icon: const Icon(Icons.more_vert),
+              ),
             ),
-            icon: const Icon(Icons.shopping_cart_checkout),
-            label: Text(l.matierePrete),
-          ),
-      ],
+          if (ok)
+            FilledButton.tonalIcon(
+              key: Key('acheter-${p.piece.id}'),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => AchatDialog(p: p),
+              ),
+              icon: const Icon(Icons.shopping_cart_checkout),
+              label: Text(l.matierePrete),
+            ),
+        ],
+      ),
+      second: const PanneauAchatsEnCours(),
     );
   }
 }

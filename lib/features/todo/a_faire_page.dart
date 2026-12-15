@@ -28,6 +28,7 @@ class AFairePage extends ConsumerWidget {
       (l.tuileEnRetard, l.tuileAideEnRetard, c.enRetard, AppColors.rouge, Section.suivi),
       (l.tuileTempsAVerifier, l.tuileAideTempsAVerifier, c.tempsAVerifier, const Color(0xFF9A3412), Section.controle),
       (l.tuileMatiereNonAchetee, l.tuileAideMatiereNonAchetee, c.matiereNonAchetee, AppColors.neutreTexte, Section.achats),
+      (l.tuileAchatsRetard, l.tuileAideAchatsRetard, c.achatsAlertes, AppColors.rouge, Section.achats),
       (l.tuileFichesNonRendues, l.tuileAideFichesNonRendues, c.fichesNonRendues, AppColors.alerteTexte, Section.saisie),
       (l.pointagesAVerifier, l.pointagesAVerifierAide, c.pointagesAVerifier, AppColors.orange, Section.journee),
       (l.tuileSousTraitance, l.tuileAideSousTraitance, c.sousTraitance, AppColors.orange, Section.sousTraitance),

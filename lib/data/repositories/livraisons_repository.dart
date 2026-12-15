@@ -19,13 +19,16 @@ class PieceALivrer {
 }
 
 class BonLivraison {
-  const BonLivraison({required this.livraison, required this.societe, required this.lignes, this.derogations = const {}});
+  const BonLivraison({required this.livraison, required this.societe, required this.lignes, this.derogations = const {}, this.tracabilite = const {}});
   final Livraison livraison;
   final String societe;
   final List<({String numero, String designation, int quantite, double? prixUnitaire})> lignes;
 
   /// Pièces acceptées sous dérogation client (par numéro de pièce) : mention sur le BL.
   final Map<String, ({int n, String qui})> derogations;
+
+  /// Traçabilité matière (A6) par numéro de pièce : N° de coulée et de certificat.
+  final Map<String, ({String? coulees, String? certificats})> tracabilite;
 
   /// Montant du BL en DA (lignes avec prix seulement).
   double get montant => lignes.fold(0, (s, l) => s + (l.prixUnitaire ?? 0) * l.quantite);
@@ -67,7 +70,7 @@ ORDER BY cl.societe, p.numero''',
 SELECT l.*, cl.societe AS societe FROM livraison l JOIN client cl ON cl.id = l.client_id
 WHERE l.supprime = 0 ORDER BY l.date DESC LIMIT ?1''',
         variables: [Variable.withInt(limite)],
-        readsFrom: {db.livraisons, db.clients, db.livraisonLignes},
+        readsFrom: {db.livraisons, db.clients, db.livraisonLignes, db.achats},
       ).watch().asyncMap((rows) async {
         final bons = <BonLivraison>[];
         for (final r in rows) {
@@ -76,7 +79,9 @@ WHERE l.supprime = 0 ORDER BY l.date DESC LIMIT ?1''',
             '''
 SELECT IFNULL(p.numero, '—') AS numero, p.designation, ll.quantite, ll.prix_unitaire,
   (SELECT SUM(c.quantite_rejetee) FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 AND c.resultat = 'derogation') AS derog,
-  (SELECT group_concat(DISTINCT c.derogation_accord) FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 AND c.resultat = 'derogation') AS derog_qui
+  (SELECT group_concat(DISTINCT c.derogation_accord) FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 AND c.resultat = 'derogation') AS derog_qui,
+  (SELECT group_concat(DISTINCT a.numero_coulee) FROM achat a WHERE a.piece_id = p.id AND a.supprime = 0 AND a.statut <> 'annule' AND a.numero_coulee IS NOT NULL) AS coulees,
+  (SELECT group_concat(DISTINCT a.numero_certificat) FROM achat a WHERE a.piece_id = p.id AND a.supprime = 0 AND a.statut <> 'annule' AND a.numero_certificat IS NOT NULL) AS certificats
 FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id = ?1 AND ll.supprime = 0''',
             variables: [Variable.withString(l.id)],
           ).get();
@@ -84,6 +89,13 @@ FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id
             for (final x in lignes)
               if ((x.readNullable<int>('derog') ?? 0) > 0)
                 x.read<String>('numero'): (n: x.read<int>('derog'), qui: x.readNullable<String>('derog_qui') ?? ''),
+          }, tracabilite: {
+            for (final x in lignes)
+              if (x.readNullable<String>('coulees') != null || x.readNullable<String>('certificats') != null)
+                x.read<String>('numero'): (
+                  coulees: x.readNullable<String>('coulees')?.replaceAll(',', ', '),
+                  certificats: x.readNullable<String>('certificats')?.replaceAll(',', ', '),
+                ),
           }, lignes: [
             for (final x in lignes)
               (

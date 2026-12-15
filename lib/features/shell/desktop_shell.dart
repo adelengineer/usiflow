@@ -27,9 +27,9 @@ final _badgesProvider = StreamProvider<Map<Section, int>>((ref) {
       .surveillerCompteurs()
       .map(
         (c) => {
-          Section.todo: c.aAffecter + c.rejetees + c.enRetard + c.tempsAVerifier + c.matiereNonAchetee + c.fichesNonRendues + c.messages + c.controlesAtelier + c.pointagesAVerifier + c.sousTraitance,
+          Section.todo: c.aAffecter + c.rejetees + c.enRetard + c.tempsAVerifier + c.matiereNonAchetee + c.fichesNonRendues + c.messages + c.controlesAtelier + c.pointagesAVerifier + c.sousTraitance + c.achatsAlertes,
           Section.affectation: c.aAffecter,
-          Section.achats: c.matiereNonAchetee,
+          Section.achats: c.matiereNonAchetee + c.achatsAlertes,
           Section.saisie: c.fichesNonRendues,
           Section.notifications: c.rejetees + c.messages,
           Section.controle: c.controlesAtelier,

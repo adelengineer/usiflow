@@ -18,6 +18,7 @@ class CompteursAFaire {
     this.pointagesAVerifier = 0,
     this.sousTraitance = 0,
     this.controlesAtelier = 0,
+    this.achatsAlertes = 0,
   });
   final int aAffecter;
   final int rejetees;
@@ -37,6 +38,9 @@ class CompteursAFaire {
 
   /// 1ères pièces à valider + contrôles après une opération.
   final int controlesAtelier;
+
+  /// Livraisons fournisseur en retard + machines arrêtées sur « manque matière ».
+  final int achatsAlertes;
 }
 
 /// Requêtes du tableau de bord, limitées aux pièces ACTIVES (index sur statut et étape).
@@ -80,9 +84,15 @@ SELECT
   (SELECT COUNT(*) FROM notification n WHERE n.supprime = 0 AND n.destinataire_id IS NULL
      AND ((n.type = 'probleme' AND n.statut = 'ouvert') OR (n.type <> 'probleme' AND n.lu = 0))) AS messages,
   (SELECT COUNT(*) FROM affectation a WHERE a.supprime = 0 AND a.premiere_statut = 'attente' AND a.statut IN ('en_file','en_cours'))
-   + (SELECT COUNT(*) ${FluxRepository.sqlFromControlesIntermediaires}) AS controles_atelier''',
+   + (SELECT COUNT(*) ${FluxRepository.sqlFromControlesIntermediaires}) AS controles_atelier,
+  (SELECT COUNT(*) FROM achat ac WHERE ac.supprime = 0 AND ac.statut = 'commande' AND ac.date_livraison_prevue IS NOT NULL
+     AND julianday(ac.date_livraison_prevue) < julianday(?1))
+   + (SELECT COUNT(*) FROM affectation a
+     JOIN pointage pt ON pt.id = (SELECT x.id FROM pointage x WHERE x.affectation_id = a.id AND x.supprime = 0 ORDER BY x.horodatage DESC LIMIT 1)
+     JOIN motif mo ON mo.id = pt.motif_pause_id
+     WHERE a.supprime = 0 AND a.statut = 'en_cours' AND pt.type = 'pause' AND mo.code = 'manque_matiere') AS achats_alertes''',
       variables: [Variable.withString(maintenant)],
-      readsFrom: {db.pieces, db.commandes, db.operations, db.affectations, db.controles, db.pointages, db.fichesImprimees, db.notificationsAtelier, db.sousTraitances},
+      readsFrom: {db.pieces, db.commandes, db.operations, db.affectations, db.controles, db.pointages, db.fichesImprimees, db.notificationsAtelier, db.sousTraitances, db.achats, db.motifs},
     ).watchSingle().map((r) => CompteursAFaire(
           aAffecter: r.read<int>('a_affecter'),
           rejetees: r.read<int>('rejetees'),
@@ -94,6 +104,7 @@ SELECT
           pointagesAVerifier: r.read<int>('pointages_a_verifier'),
           sousTraitance: r.read<int>('sous_traitance'),
           controlesAtelier: r.read<int>('controles_atelier'),
+          achatsAlertes: r.read<int>('achats_alertes'),
         ));
   }
 

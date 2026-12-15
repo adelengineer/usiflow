@@ -872,6 +872,7 @@ void main() {
               quantite: 10,
               etapeActuelle: 'fabrication',
               matiereDisponible: false,
+              reparation: false,
               priorite: 'normale',
               quantiteARefaire: 0,
               modeControle: '100',

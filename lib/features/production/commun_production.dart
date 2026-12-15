@@ -343,7 +343,18 @@ class LignePiece extends StatelessWidget {
             Text(p.societe, style: const TextStyle(fontSize: 12)),
             TexteDelai(p.delai, actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle)),
             if (p.piece.priorite != 'normale' && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle)) EtiquettePriorite(p.piece.priorite),
-            if (p.matiereClient) Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+            if (p.piece.reparation)
+              Tooltip(
+                message: p.piece.etatReception ?? '',
+                child: Etiquette(
+                  p.piece.etatReception == null ? l.reparation : '${l.reparation} · ${p.piece.etatReception}',
+                  icone: Icons.handyman,
+                  fond: AppColors.alerteFond,
+                  couleur: AppColors.orange,
+                ),
+              )
+            else if (p.matiereClient)
+              Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
             if (p.piece.tempsNonSaisi) Etiquette(l.tempsNonSaisi, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
             ?sousTitre,
           ],
@@ -527,6 +538,13 @@ class FichePiece extends ConsumerWidget {
       'sous_traitance_envoi' => l.actionSousTraitanceEnvoi,
       'sous_traitance_reception' => l.actionSousTraitanceReception,
       'sous_traitance_annulee' => l.actionSousTraitanceAnnulee,
+      'achat_besoin' => l.histAchatBesoin,
+      'achat_commande' => l.histAchatCommande,
+      'achat_reception' => l.histAchatReception,
+      'achat_reception_non_conforme' => l.histAchatReceptionNonConforme,
+      'achat_annule' => l.histAchatAnnule,
+      'bcf_cree' => l.histBcfCree,
+      'lancement_complet' => l.histLancementComplet,
       'retrait' => l.retirerDeLaFile,
       final a when a.startsWith('controle_intermediaire_') => l.actionControleIntermediaire,
       _ => h.action,

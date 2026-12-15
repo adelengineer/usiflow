@@ -132,6 +132,8 @@ class _CarteAAffecter extends ConsumerWidget {
                 couleur: AppColors.vert,
               ),
             if (p.partielle) Etiquette(l.dejaSurMachines(p.affectationsActives), icone: Icons.call_split, couleur: AppColors.bleuAcier),
+            if (p.piece.quantiteLancee != null && !p.rejetee)
+              Etiquette(l.lanceePartiellement(p.piece.quantiteLancee!, p.piece.quantite), icone: Icons.hourglass_bottom, couleur: AppColors.orange),
             if (p.rejetee && motifRejet(l, p) != null)
               Text(motifRejet(l, p)!, style: const TextStyle(fontSize: 12, color: AppColors.statutRejete)),
             if (p.piece.priorite != 'normale') EtiquettePriorite(p.piece.priorite),

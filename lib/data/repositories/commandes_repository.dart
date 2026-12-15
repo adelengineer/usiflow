@@ -16,6 +16,8 @@ class SaisieLigne {
     this.brut,
     this.modeControle = '100',
     this.articleClientId,
+    this.reparation = false,
+    this.etatReception,
   });
   final String designation;
   final String? reference;
@@ -28,6 +30,12 @@ class SaisieLigne {
 
   /// Pièce déjà fabriquée pour ce client (suggestion) ; null = nouvelle.
   final String? articleClientId;
+
+  /// C6 — Réparation / modification d'une pièce du client : l'étape Achats est sautée.
+  final bool reparation;
+
+  /// État de la pièce du client à la réception (rayures, cote usée…).
+  final String? etatReception;
 }
 
 class SaisieCommande {
@@ -127,6 +135,13 @@ class NumerotationServeur {
     final annee = horloge.maintenant().year;
     return Numerotation.serie(prefixe, annee, await sequences.prochain('FAC', annee: annee));
   }
+
+  /// Bon de commande fournisseur : BCF-AAAA-NNNNN.
+  Future<String> prochainBcf() async {
+    final prefixe = await _prefixe('prefixe_bcf', 'BCF');
+    final annee = horloge.maintenant().year;
+    return Numerotation.serie(prefixe, annee, await sequences.prochain('BCF', annee: annee));
+  }
 }
 
 /// Commandes : création (client, délai, lignes de pièces), liste, validation.
@@ -193,6 +208,8 @@ class CommandesRepository {
                 priorite: Value(l.priorite),
                 brut: Value(l.brut?.trim().isEmpty ?? true ? null : l.brut!.trim()),
                 modeControle: Value(l.modeControle),
+                reparation: Value(l.reparation),
+                etatReception: Value(l.etatReception?.trim().isEmpty ?? true ? null : l.etatReception!.trim()),
                 createdAt: Value(now),
                 updatedAt: Value(now),
                 appareilOrigine: Value(acteur.appareilId),

@@ -4237,4 +4237,193 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionSousTraitanceAnnulee => 'Subcontracting cancelled';
+
+  @override
+  String commandesFournisseurTitre(int n) {
+    return 'Open supplier orders ($n)';
+  }
+
+  @override
+  String get aucuneCommandeFournisseur => 'No order awaiting delivery.';
+
+  @override
+  String get besoinAAcheter => 'Item to buy (tooling…)';
+
+  @override
+  String get besoinExemple => 'e.g. CNMG 120408 insert, Ø8.5 drill';
+
+  @override
+  String get besoinNote => 'Need recorded in Purchasing';
+
+  @override
+  String get outillage => 'Tooling';
+
+  @override
+  String get aCommander => 'To order';
+
+  @override
+  String get commander => 'Order';
+
+  @override
+  String get commanderAuFournisseur => 'Order from supplier';
+
+  @override
+  String get commanderTitre => 'Supplier order';
+
+  @override
+  String get commandeEnvoyee => 'Order recorded';
+
+  @override
+  String get quantiteCommandee => 'Quantity ordered';
+
+  @override
+  String get dateLivraisonPrevue => 'Promised delivery';
+
+  @override
+  String recuSur(String q) {
+    return 'received $q';
+  }
+
+  @override
+  String prevuLe(String d) {
+    return 'due $d';
+  }
+
+  @override
+  String get livraisonEnRetard => 'LATE';
+
+  @override
+  String nonConformeTexte(String q, String motif) {
+    return '$q non-conforming: $motif';
+  }
+
+  @override
+  String get bcfAide => 'Tick lines of one supplier to make a purchase order';
+
+  @override
+  String get bcfUnSeulFournisseur => 'One purchase order = one supplier';
+
+  @override
+  String bcfBouton(int n) {
+    return 'Purchase order ($n)';
+  }
+
+  @override
+  String get bcfCree => 'Purchase order created';
+
+  @override
+  String get imprimerBcf => 'Print purchase order';
+
+  @override
+  String get bonCommandeFournisseur => 'Purchase order';
+
+  @override
+  String get annulerAchat => 'Cancel this line';
+
+  @override
+  String get achatAnnule => 'Line cancelled';
+
+  @override
+  String manqueMatiereTexte(
+    String numero,
+    String designation,
+    String machine,
+    String ouvrier,
+    String heure,
+  ) {
+    return 'Material shortage: $numero · $designation — $machine ($ouvrier) since $heure';
+  }
+
+  @override
+  String resteARecevoir(String q) {
+    return '$q still due';
+  }
+
+  @override
+  String get recuConforme => 'Received OK';
+
+  @override
+  String get recuNonConforme => 'Rejected (non-conforming)';
+
+  @override
+  String get nonConformeAide => 'The supplier must replace it: it stays due.';
+
+  @override
+  String resteAttendu(String q) {
+    return 'Still expected: $q';
+  }
+
+  @override
+  String get numeroCoulee => 'Heat number';
+
+  @override
+  String get numeroCertificat => 'Material certificate no.';
+
+  @override
+  String get lancerPartielTitre => 'Start with material received';
+
+  @override
+  String get lancerPartielAide =>
+      'Only some pieces go to production; the others become assignable when the rest of the material is received.';
+
+  @override
+  String get piecesALancer => 'Pieces to start now';
+
+  @override
+  String piecesEnAttenteMatiere(int n) {
+    return '$n piece(s) will wait for material';
+  }
+
+  @override
+  String get lancer => 'Start';
+
+  @override
+  String get plusDActions => 'More actions';
+
+  @override
+  String lanceePartiellement(int n, int total) {
+    return 'Started: $n / $total (material awaited)';
+  }
+
+  @override
+  String get tuileAchatsRetard => 'Purchases to chase';
+
+  @override
+  String get histAchatBesoin => 'Need to buy recorded';
+
+  @override
+  String get histAchatCommande => 'Ordered from supplier';
+
+  @override
+  String get histAchatReception => 'Material received';
+
+  @override
+  String get histAchatReceptionNonConforme =>
+      'Non-conforming material received';
+
+  @override
+  String get histAchatAnnule => 'Purchase line cancelled';
+
+  @override
+  String get histBcfCree => 'Supplier purchase order created';
+
+  @override
+  String get histLancementComplet => 'All material in: all pieces started';
+
+  @override
+  String get tuileAideAchatsRetard =>
+      'Late supplier deliveries and machines stopped for lack of material';
+
+  @override
+  String get reparation => 'Repair';
+
+  @override
+  String get reparationAide => 'Repair / modify a customer part';
+
+  @override
+  String get reparationAideDetail =>
+      'Part brought by the customer: no material purchase. Add a photo of the part with the Plan button.';
+
+  @override
+  String get etatReception => 'Condition on receipt';
 }

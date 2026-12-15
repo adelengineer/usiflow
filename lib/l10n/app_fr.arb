@@ -2247,5 +2247,146 @@
   },
   "actionSousTraitanceEnvoi": "Envoyée en sous-traitance",
   "actionSousTraitanceReception": "Retour de sous-traitance",
-  "actionSousTraitanceAnnulee": "Envoi en sous-traitance annulé"
+  "actionSousTraitanceAnnulee": "Envoi en sous-traitance annulé",
+  "commandesFournisseurTitre": "Commandes fournisseur en cours ({n})",
+  "@commandesFournisseurTitre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "aucuneCommandeFournisseur": "Aucune commande en attente de livraison.",
+  "besoinAAcheter": "Besoin à acheter (outillage…)",
+  "besoinExemple": "ex. Plaquette CNMG 120408, foret Ø8,5",
+  "besoinNote": "Besoin noté aux Achats",
+  "outillage": "Outillage",
+  "aCommander": "À commander",
+  "commander": "Commander",
+  "commanderAuFournisseur": "Commander au fournisseur",
+  "commanderTitre": "Commande au fournisseur",
+  "commandeEnvoyee": "Commande enregistrée",
+  "quantiteCommandee": "Quantité commandée",
+  "dateLivraisonPrevue": "Livraison promise le",
+  "recuSur": "reçu {q}",
+  "@recuSur": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "prevuLe": "prévu le {d}",
+  "@prevuLe": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "livraisonEnRetard": "EN RETARD",
+  "nonConformeTexte": "{q} non conforme : {motif}",
+  "@nonConformeTexte": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      },
+      "motif": {
+        "type": "String"
+      }
+    }
+  },
+  "bcfAide": "Cochez des lignes d’un même fournisseur pour faire un bon de commande",
+  "bcfUnSeulFournisseur": "Un bon de commande = un seul fournisseur",
+  "bcfBouton": "Bon de commande ({n})",
+  "@bcfBouton": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bcfCree": "Bon de commande créé",
+  "imprimerBcf": "Imprimer le bon de commande",
+  "bonCommandeFournisseur": "Bon de commande",
+  "annulerAchat": "Annuler cette ligne",
+  "achatAnnule": "Ligne annulée",
+  "manqueMatiereTexte": "Manque matière : {numero} · {designation} — {machine} ({ouvrier}) depuis {heure}",
+  "@manqueMatiereTexte": {
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      },
+      "designation": {
+        "type": "String"
+      },
+      "machine": {
+        "type": "String"
+      },
+      "ouvrier": {
+        "type": "String"
+      },
+      "heure": {
+        "type": "String"
+      }
+    }
+  },
+  "resteARecevoir": "reste à recevoir {q}",
+  "@resteARecevoir": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "recuConforme": "Reçu conforme",
+  "recuNonConforme": "Refusé (non conforme)",
+  "nonConformeAide": "Le fournisseur doit la remplacer : elle reste à recevoir.",
+  "resteAttendu": "Encore attendu : {q}",
+  "@resteAttendu": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "numeroCoulee": "N° de coulée",
+  "numeroCertificat": "N° de certificat matière",
+  "lancerPartielTitre": "Lancer avec la matière reçue",
+  "lancerPartielAide": "Une partie seulement part en Fabrication ; les autres pièces s’affectent dès que le reste de la matière est reçu.",
+  "piecesALancer": "Pièces à lancer maintenant",
+  "piecesEnAttenteMatiere": "{n} pièce(s) attendront la matière",
+  "@piecesEnAttenteMatiere": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lancer": "Lancer",
+  "plusDActions": "Plus d’actions",
+  "lanceePartiellement": "Lancée : {n} / {total} (matière attendue)",
+  "@lanceePartiellement": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tuileAchatsRetard": "Achats à relancer",
+  "histAchatBesoin": "Besoin à acheter noté",
+  "histAchatCommande": "Commandé au fournisseur",
+  "histAchatReception": "Matière reçue",
+  "histAchatReceptionNonConforme": "Matière reçue non conforme",
+  "histAchatAnnule": "Ligne d’achat annulée",
+  "histBcfCree": "Bon de commande fournisseur créé",
+  "histLancementComplet": "Toute la matière est là : toutes les pièces sont lancées",
+  "tuileAideAchatsRetard": "Livraisons fournisseur en retard et machines arrêtées pour manque matière",
+  "reparation": "Réparation",
+  "reparationAide": "Réparation / modification d’une pièce du client",
+  "reparationAideDetail": "Pièce apportée par le client : pas d’achat de matière. Ajoutez une photo de la pièce avec le bouton Plan.",
+  "etatReception": "État à la réception"
 }

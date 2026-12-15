@@ -119,8 +119,9 @@ class FluxRepository {
 
   Future<Piece> piece(String id) => (db.select(db.pieces)..where((p) => p.id.equals(id))).getSingle();
 
+  /// Pas d'achat de matière : matière fournie par le client, ou réparation d'une pièce du client.
   Future<bool> _matiereClient(Piece p) async =>
-      (await (db.select(db.commandes)..where((c) => c.id.equals(p.commandeId))).getSingle()).matiereClient;
+      p.reparation || (await (db.select(db.commandes)..where((c) => c.id.equals(p.commandeId))).getSingle()).matiereClient;
 
   /// Étape suivante de la pièce (null si elle est à la dernière).
   Future<String?> suivante(Piece p) async {
@@ -151,9 +152,11 @@ class FluxRepository {
   Future<void> _verifierSortie(Piece p, {bool sansTemps = false}) async {
     switch (EtapeCode.depuisCode(p.etapeActuelle)) {
       case EtapeCode.achats:
-        if (!await _matiereClient(p)) {
+        // Lancée avec une partie de la matière reçue (A3) : la limite suffit.
+        if (!await _matiereClient(p) && p.quantiteLancee == null) {
           final achat = await (db.select(db.achats)
-                ..where((a) => a.pieceId.equals(p.id) & a.statut.equals('valide') & a.supprime.equals(false))
+                ..where((a) =>
+                    a.pieceId.equals(p.id) & a.statut.equals('valide') & a.supprime.equals(false) & a.nature.equals('outillage').not())
                 ..limit(1))
               .getSingleOrNull();
           if (achat == null) throw const FluxException(ErreurFlux.achatObligatoire);

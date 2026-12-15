@@ -4257,4 +4257,197 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get actionSousTraitanceAnnulee => 'Envoi en sous-traitance annulé';
+
+  @override
+  String commandesFournisseurTitre(int n) {
+    return 'Commandes fournisseur en cours ($n)';
+  }
+
+  @override
+  String get aucuneCommandeFournisseur =>
+      'Aucune commande en attente de livraison.';
+
+  @override
+  String get besoinAAcheter => 'Besoin à acheter (outillage…)';
+
+  @override
+  String get besoinExemple => 'ex. Plaquette CNMG 120408, foret Ø8,5';
+
+  @override
+  String get besoinNote => 'Besoin noté aux Achats';
+
+  @override
+  String get outillage => 'Outillage';
+
+  @override
+  String get aCommander => 'À commander';
+
+  @override
+  String get commander => 'Commander';
+
+  @override
+  String get commanderAuFournisseur => 'Commander au fournisseur';
+
+  @override
+  String get commanderTitre => 'Commande au fournisseur';
+
+  @override
+  String get commandeEnvoyee => 'Commande enregistrée';
+
+  @override
+  String get quantiteCommandee => 'Quantité commandée';
+
+  @override
+  String get dateLivraisonPrevue => 'Livraison promise le';
+
+  @override
+  String recuSur(String q) {
+    return 'reçu $q';
+  }
+
+  @override
+  String prevuLe(String d) {
+    return 'prévu le $d';
+  }
+
+  @override
+  String get livraisonEnRetard => 'EN RETARD';
+
+  @override
+  String nonConformeTexte(String q, String motif) {
+    return '$q non conforme : $motif';
+  }
+
+  @override
+  String get bcfAide =>
+      'Cochez des lignes d’un même fournisseur pour faire un bon de commande';
+
+  @override
+  String get bcfUnSeulFournisseur => 'Un bon de commande = un seul fournisseur';
+
+  @override
+  String bcfBouton(int n) {
+    return 'Bon de commande ($n)';
+  }
+
+  @override
+  String get bcfCree => 'Bon de commande créé';
+
+  @override
+  String get imprimerBcf => 'Imprimer le bon de commande';
+
+  @override
+  String get bonCommandeFournisseur => 'Bon de commande';
+
+  @override
+  String get annulerAchat => 'Annuler cette ligne';
+
+  @override
+  String get achatAnnule => 'Ligne annulée';
+
+  @override
+  String manqueMatiereTexte(
+    String numero,
+    String designation,
+    String machine,
+    String ouvrier,
+    String heure,
+  ) {
+    return 'Manque matière : $numero · $designation — $machine ($ouvrier) depuis $heure';
+  }
+
+  @override
+  String resteARecevoir(String q) {
+    return 'reste à recevoir $q';
+  }
+
+  @override
+  String get recuConforme => 'Reçu conforme';
+
+  @override
+  String get recuNonConforme => 'Refusé (non conforme)';
+
+  @override
+  String get nonConformeAide =>
+      'Le fournisseur doit la remplacer : elle reste à recevoir.';
+
+  @override
+  String resteAttendu(String q) {
+    return 'Encore attendu : $q';
+  }
+
+  @override
+  String get numeroCoulee => 'N° de coulée';
+
+  @override
+  String get numeroCertificat => 'N° de certificat matière';
+
+  @override
+  String get lancerPartielTitre => 'Lancer avec la matière reçue';
+
+  @override
+  String get lancerPartielAide =>
+      'Une partie seulement part en Fabrication ; les autres pièces s’affectent dès que le reste de la matière est reçu.';
+
+  @override
+  String get piecesALancer => 'Pièces à lancer maintenant';
+
+  @override
+  String piecesEnAttenteMatiere(int n) {
+    return '$n pièce(s) attendront la matière';
+  }
+
+  @override
+  String get lancer => 'Lancer';
+
+  @override
+  String get plusDActions => 'Plus d’actions';
+
+  @override
+  String lanceePartiellement(int n, int total) {
+    return 'Lancée : $n / $total (matière attendue)';
+  }
+
+  @override
+  String get tuileAchatsRetard => 'Achats à relancer';
+
+  @override
+  String get histAchatBesoin => 'Besoin à acheter noté';
+
+  @override
+  String get histAchatCommande => 'Commandé au fournisseur';
+
+  @override
+  String get histAchatReception => 'Matière reçue';
+
+  @override
+  String get histAchatReceptionNonConforme => 'Matière reçue non conforme';
+
+  @override
+  String get histAchatAnnule => 'Ligne d’achat annulée';
+
+  @override
+  String get histBcfCree => 'Bon de commande fournisseur créé';
+
+  @override
+  String get histLancementComplet =>
+      'Toute la matière est là : toutes les pièces sont lancées';
+
+  @override
+  String get tuileAideAchatsRetard =>
+      'Livraisons fournisseur en retard et machines arrêtées pour manque matière';
+
+  @override
+  String get reparation => 'Réparation';
+
+  @override
+  String get reparationAide =>
+      'Réparation / modification d’une pièce du client';
+
+  @override
+  String get reparationAideDetail =>
+      'Pièce apportée par le client : pas d’achat de matière. Ajoutez une photo de la pièce avec le bouton Plan.';
+
+  @override
+  String get etatReception => 'État à la réception';
 }

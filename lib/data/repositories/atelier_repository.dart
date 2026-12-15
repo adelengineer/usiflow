@@ -68,7 +68,11 @@ class PieceAAffecter {
 
   /// Quantité visée par l'opération en cours (pièce + à refaire, ou à retoucher).
   int get quantiteVisee =>
-      rejetee ? (piece.quantite - piece.quantiteAcceptee).clamp(0, piece.quantite) : piece.quantite + piece.quantiteARefaire;
+      rejetee ? (piece.quantite - piece.quantiteAcceptee).clamp(0, piece.quantite) : quantiteLancee(piece);
+
+  /// Lancée avec une partie de la matière (A3) : seules ces pièces peuvent partir sur
+  /// les machines ; les autres attendent la matière.
+  static int quantiteLancee(Piece p) => (p.quantiteLancee ?? p.quantite) + p.quantiteARefaire;
 
   /// L'opération précédente demande un contrôle (« contrôle après ») pas encore fait :
   /// celle-ci attend (pas de travail en flux).
@@ -459,7 +463,7 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
       rejetMotifCode: r.readNullable<String>('rejet_motif_code'),
       rejetTexte: r.readNullable<String>('rejet_texte'),
       reste: calculerReste(
-        quantitePiece: rejetee ? piece.quantite : piece.quantite + piece.quantiteARefaire,
+        quantitePiece: rejetee ? piece.quantite : PieceAAffecter.quantiteLancee(piece),
         quantiteAcceptee: piece.quantiteAcceptee,
         retouche: rejetee,
         engageNormal: r.read<int>('engage_normal'),

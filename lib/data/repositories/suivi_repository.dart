@@ -39,7 +39,7 @@ class SuiviRepository {
     final f = '%${filtre.trim().toLowerCase()}%';
     return db.customSelect(
       '''
-SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, c.delai AS delai, c.matiere_client AS mc
+SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, c.delai AS delai, (c.matiere_client OR p.reparation) AS mc
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 WHERE p.supprime = 0 AND (?1 OR p.statut = 'active') AND (?2 IS NULL OR p.etape_actuelle = ?2)
   AND (lower(IFNULL(p.numero, '')) LIKE ?3 OR lower(p.designation) LIKE ?3 OR lower(cl.societe) LIKE ?3 OR lower(IFNULL(p.reference, '')) LIKE ?3)
@@ -79,7 +79,7 @@ WHERE h.piece_id = ?1 ORDER BY h.horodatage DESC''',
     final seuil = horloge.maintenant().add(Duration(days: joursAvant)).toIso8601String();
     return db.customSelect(
       '''
-SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, c.delai AS delai, c.matiere_client AS mc
+SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, c.delai AS delai, (c.matiere_client OR p.reparation) AS mc
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 WHERE p.supprime = 0 AND p.statut = 'active' AND c.delai < ?1
   AND p.etape_actuelle NOT IN ('livraison','paiement','archive')

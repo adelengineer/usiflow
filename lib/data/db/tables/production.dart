@@ -124,6 +124,11 @@ class Pieces extends Table with ColonnesSync {
   /// la fabrication ne vise que ce nombre ; null = toute la quantité.
   IntColumn get quantiteLancee => integer().nullable()();
 
+  /// v12 — Réparation / modification d'une pièce apportée par le client (sans plan
+  /// souvent) : pas d'achat de matière ; état noté à la réception.
+  BoolColumn get reparation => boolean().withDefault(const Constant(false))();
+  TextColumn get etatReception => text().nullable()();
+
   /// Prix final en DA, écrit par une personne (la méthode ne fait que proposer).
   RealColumn get prixFinal => real().nullable()();
 
@@ -363,6 +368,7 @@ class Achats extends Table with ColonnesSync {
 }
 
 /// v11 — Bon de commande fournisseur : plusieurs lignes d'achat chez un même fournisseur.
+@DataClassName('CommandeFournisseur')
 class CommandesFournisseur extends Table with ColonnesSync {
   @override
   String get tableName => 'commande_fournisseur';
