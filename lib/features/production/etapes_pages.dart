@@ -16,7 +16,9 @@ import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/machines_tab.dart';
 import 'commandes_page.dart';
+import '../../data/repositories/stock_repository.dart';
 import 'commun_production.dart';
+import 'stock_page.dart';
 import 'journee_page.dart' show formatDuree;
 import 'plan_widgets.dart';
 
@@ -413,6 +415,10 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
   final _focusFournisseur = FocusNode();
   late String _unite = AchatPropose.longueurDuBrut(widget.p.piece.brut) != null ? 'm' : 'kg';
   var _provenance = ProvenanceMatiere.achat;
+
+  /// Article du magasin d'où sort la matière (null = non suivi au magasin).
+  String? _article;
+  bool _articleChoisi = false;
   List<String> _fournisseurs = const [];
 
   bool get _avecAchat => _provenance != ProvenanceMatiere.stock;
@@ -489,6 +495,42 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
       );
     }
 
+    // Articles du magasin : ceux de la matière de la pièce d'abord ; le premier qui en a est proposé.
+    final articles = [...ref.watch(articlesStockProvider(false)).value ?? const <ArticleStockDetail>[]]
+      ..sort((a, b) {
+        int rang(ArticleStockDetail x) => (x.article.matiereId == widget.p.piece.matiereId ? 0 : 2) + (x.disponible > 0 ? 0 : 1);
+        return rang(a) - rang(b);
+      });
+    if (!_articleChoisi && articles.isNotEmpty) {
+      final propose = articles.first;
+      if (propose.disponible > 0 && (widget.p.piece.matiereId == null || propose.article.matiereId == widget.p.piece.matiereId)) {
+        _article = propose.article.id;
+      }
+      _articleChoisi = true;
+    }
+    final article = articles.where((a) => a.article.id == _article).firstOrNull;
+    final choixArticle = Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: DropdownButtonFormField<String?>(
+        key: const Key('achat-article-stock'),
+        initialValue: _article,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: l.articleStock, prefixIcon: const Icon(Icons.warehouse_outlined, size: 20)),
+        items: [
+          DropdownMenuItem<String?>(value: null, child: Text(l.articleNonSuivi)),
+          for (final a in articles)
+            DropdownMenuItem<String?>(
+              value: a.article.id,
+              enabled: a.disponible > 0,
+              child: Text('${a.libelle} · ${l.disponibleStock(quantiteStock(l, a.disponible, a.article.unite))}', overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: (v) => setState(() {
+          _article = v;
+          _articleChoisi = true;
+        }),
+      ),
+    );
     final champStock = Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(children: [
@@ -498,8 +540,16 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
             controller: _qteStock,
             inputFormatters: nombres,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(labelText: '${l.quantiteStock} *', prefixIcon: const Icon(Icons.inventory_2_outlined, size: 20)),
-            validator: quantiteObligatoire,
+            decoration: InputDecoration(
+              labelText: '${l.quantiteStock} *',
+              prefixIcon: const Icon(Icons.inventory_2_outlined, size: 20),
+              suffixText: article == null ? null : libelleUnite(l, article.article.unite),
+            ),
+            validator: (v) {
+              final e = quantiteObligatoire(v);
+              if (e != null || article == null) return e;
+              return lire(v!)! > article.disponible + 1e-9 ? l.erreurStockInsuffisant : null;
+            },
           ),
         ),
         const SizedBox(width: 12),
@@ -559,7 +609,7 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
                 ),
               ]),
               proposition(),
-              if (_avecStock) champStock,
+              if (_avecStock) ...[choixArticle, champStock],
               if (_avecAchat) ...[
                 champAchat,
                 const SizedBox(height: 12),
@@ -622,6 +672,7 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
                     fournisseur: _avecAchat ? _fournisseur.text : null,
                     prix: _avecAchat ? lire(_prix.text) : null,
                     prixStock: _avecStock ? lire(_prixStock.text) : null,
+                    articleStockId: _avecStock ? _article : null,
                     acteur: ref.read(acteurProvider),
                   ),
               pieceId: widget.p.piece.id, numero: widget.p.numero,

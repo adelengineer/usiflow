@@ -3196,7 +3196,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get operationsSuivantesAide =>
-      'العمليات التالية تُسند بعد انتهاء هذه العملية.';
+      'تُكلَّف العملية التالية بمجرد أن تكون كل كمية هذه العملية على آلات: يمكنها العمل في نفس الوقت (كل قطعة تنتهي تمر إلى الآلة التالية).';
 
   @override
   String get decisionRetouche => 'إعادة التشغيل';
@@ -3445,4 +3445,161 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unite => 'الوحدة';
+
+  @override
+  String get erreurStockInsuffisant => 'الكمية في المخزن غير كافية.';
+
+  @override
+  String get erreurOperationPrecedente =>
+      'العملية السابقة لم تُكلَّف بكل كميتها بعد.';
+
+  @override
+  String get erreurStockDimension => 'أدخل المقاس (مثلاً Ø50، Plat 40×10).';
+
+  @override
+  String get erreurStockDoublon =>
+      'هذه المادة موجودة مسبقاً: أضف الكمية بـ « Entrée ».';
+
+  @override
+  String get erreurStockInactif => 'المادة معطّلة.';
+
+  @override
+  String get navStock => 'المخزن (Stock)';
+
+  @override
+  String get sousTitreStock =>
+      'المادة في المخزن: المخزون الأولي، بقايا وفضلات الطلبيات';
+
+  @override
+  String get visiteStock =>
+      'مادة المخزن = نوع مادة بمقاس معيّن (C45 · Ø50). الكمية = مجموع الدخول والخروج.\n« Entrée »: المخزون الأولي، بقايا طلبية سابقة، شراء للمخزن.\nفي Achats، « Du stock » يُخرج مادة القطعة؛ والتراجع يُرجعها.\n« Inventaire »: أدخل ما تعدّه، ويُسجَّل الفرق.';
+
+  @override
+  String get aucunArticleStock =>
+      'لا توجد مواد في المخزن. أضف موادك: قضبان، بقايا الطلبيات السابقة، فضلات.';
+
+  @override
+  String get nouvelArticle => 'مادة جديدة';
+
+  @override
+  String get modifierArticle => 'تعديل المادة';
+
+  @override
+  String get dimension => 'المقاس';
+
+  @override
+  String get dimensionAide => 'مثلاً Ø50، Plat 40×10، Tube 60×5، Tôle ép. 10';
+
+  @override
+  String get emplacement => 'المكان';
+
+  @override
+  String get disponible => 'المتوفر';
+
+  @override
+  String get stockEntree => 'إدخال';
+
+  @override
+  String get stockSortie => 'إخراج';
+
+  @override
+  String get stockInventaire => 'جرد';
+
+  @override
+  String get stockMouvements => 'الحركات';
+
+  @override
+  String get quantiteComptee => 'الكمية المعدودة';
+
+  @override
+  String ecartInventaire(String ecart) {
+    return 'تم تسجيل الفرق: $ecart';
+  }
+
+  @override
+  String get aucunEcart => 'لا فرق: لا شيء للتصحيح.';
+
+  @override
+  String get origine => 'المصدر';
+
+  @override
+  String get origineInitial => 'مخزون أولي';
+
+  @override
+  String get origineReste => 'بقايا / فضلات طلبية';
+
+  @override
+  String get origineAchat => 'مشترى للمخزن';
+
+  @override
+  String get originePiece => 'خروج لقطعة';
+
+  @override
+  String get origineInventaire => 'جرد';
+
+  @override
+  String get origineAnnulation => 'إرجاع (إلغاء)';
+
+  @override
+  String get origineManuel => 'أخرى';
+
+  @override
+  String get afficherInactifs => 'إظهار المواد المعطّلة';
+
+  @override
+  String get rechercherStock => 'المادة، المقاس، المكان…';
+
+  @override
+  String get articleStock => 'مادة من المخزن';
+
+  @override
+  String get articleNonSuivi => 'غير متابعة في المخزن';
+
+  @override
+  String disponibleStock(String q) {
+    return 'المتوفر: $q';
+  }
+
+  @override
+  String get mettreResteEnStock => 'البقايا → المخزن';
+
+  @override
+  String resteDeLaPiece(String numero) {
+    return 'بقايا $numero';
+  }
+
+  @override
+  String get articleExistantOuNouveau => 'المادة (أو أنشئها في شاشة Stock)';
+
+  @override
+  String enFluxPretes(int n, int total, String op) {
+    return 'تدفق: $n / $total جاهزة ($op)';
+  }
+
+  @override
+  String get enFluxAide =>
+      'يمكن بدء هذه العملية بينما السابقة مستمرة: كل قطعة تنتهي تمر إلى هنا.';
+
+  @override
+  String get pretesSuivanteBouton => 'قطع جاهزة للعملية التالية';
+
+  @override
+  String get combienPretes => 'كم قطعة أنجزت حتى الآن (جاهزة للعملية التالية)؟';
+
+  @override
+  String pretesSignalees(int n) {
+    return '$n جاهزة للتالية';
+  }
+
+  @override
+  String get pretesEnvoyees => 'تم: الآلة التالية ترى هذه القطع.';
+
+  @override
+  String get actionPretesSuivante => 'قطع جاهزة للعملية التالية';
+
+  @override
+  String get actionStockEntree => 'إدخال للمخزن';
+
+  @override
+  String get actionStockSortie => 'إخراج من المخزن';
 }

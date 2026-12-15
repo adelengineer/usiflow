@@ -25,6 +25,10 @@ class PieceAAffecter {
     this.rejetTexte,
     this.reste = 0,
     this.affectationsActives = 0,
+    this.rang = 1,
+    this.premiere = true,
+    this.operationPrecedente,
+    this.pretesPrecedente,
   });
   final Piece piece;
   final String societe;
@@ -60,6 +64,40 @@ class PieceAAffecter {
 
   /// Une partie est déjà sur une machine, le reste attend.
   bool get partielle => reste < quantiteVisee;
+
+  /// Position de l'opération dans la gamme (1 = Op. 1).
+  final int rang;
+
+  /// Première opération pas terminée de la pièce (sinon : opération suivante en flux).
+  final bool premiere;
+
+  /// Travail en flux : l'opération précédente n'est pas finie ; ses pièces déjà faites
+  /// ([pretesPrecedente]) peuvent passer sur cette opération. null = pas en flux.
+  final String? operationPrecedente;
+  final int? pretesPrecedente;
+  bool get enFlux => pretesPrecedente != null;
+
+  PieceAAffecter copieAvec({required bool premiere}) => PieceAAffecter(
+        piece: piece,
+        societe: societe,
+        delai: delai,
+        rejetee: rejetee,
+        operationId: operationId,
+        operation: operation,
+        typeMachine: typeMachine,
+        nbOperations: nbOperations,
+        operationsFaites: operationsFaites,
+        rejetQuantite: rejetQuantite,
+        rejetMotifLibelle: rejetMotifLibelle,
+        rejetMotifCode: rejetMotifCode,
+        rejetTexte: rejetTexte,
+        reste: reste,
+        affectationsActives: affectationsActives,
+        rang: rang,
+        premiere: premiere,
+        operationPrecedente: operationPrecedente,
+        pretesPrecedente: pretesPrecedente,
+      );
 }
 
 /// Une ligne de file d'attente (machine ou ouvrier).
@@ -79,6 +117,12 @@ class TravailEnFile {
     this.dernierHorodatage,
     this.motifPauseId,
     this.quantiteCommande = 0,
+    this.rang = 1,
+    this.nbOperations = 1,
+    this.aSuivante = false,
+    this.pretesSignalees,
+    this.operationPrecedente,
+    this.pretesPrecedente,
   });
   final Affectation affectation;
   final String pieceId;
@@ -100,6 +144,20 @@ class TravailEnFile {
   /// Motif de la pause en cours.
   final String? motifPauseId;
   final int quantiteCommande;
+
+  /// Position de l'opération dans la gamme et nombre d'opérations.
+  final int rang;
+  final int nbOperations;
+
+  /// Une opération suit celle-ci : l'ouvrier peut signaler « X prêtes » pendant le travail.
+  final bool aSuivante;
+
+  /// Dernier « X prêtes pour l'opération suivante » signalé sur ce travail.
+  final int? pretesSignalees;
+
+  /// Travail en flux : pièces déjà faites par l'opération précédente (pas encore finie).
+  final String? operationPrecedente;
+  final int? pretesPrecedente;
 
   bool get enPause => dernierPointage == 'pause';
   bool get enCours => dernierPointage == 'debut' || dernierPointage == 'reprise';
@@ -128,9 +186,16 @@ class AtelierRepository {
   final FluxRepository flux;
   final Horloge horloge;
 
-  static const _selectTravail = '''
+  static final _selectTravail = '''
 SELECT a.*, p.id AS piece_id, IFNULL(p.numero, '—') AS numero, p.designation, p.priorite, p.brut, p.quantite AS qte_cmd,
   o.description AS operation, c.delai AS delai, m.nom AS machine_nom, u.nom AS ouvrier_nom,
+  (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0 AND o2.ordre <= o.ordre) AS op_rang,
+  (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0) AS nb_ops,
+  EXISTS (SELECT 1 FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0 AND o2.ordre > o.ordre) AS a_suivante,
+  (SELECT t.quantite FROM transfert_operation t WHERE t.affectation_id = a.id AND t.supprime = 0 ORDER BY t.date DESC, t.created_at DESC LIMIT 1) AS signale,
+  ${_sqlPrecedente('statut')} AS prev_statut,
+  ${_sqlPrecedente('description')} AS prev_desc,
+  ${sqlFaitOperation(_sqlPrecedente('id'))} AS prev_fait,
   (SELECT pt.type FROM pointage pt WHERE pt.affectation_id = a.id AND pt.supprime = 0 ORDER BY pt.horodatage DESC LIMIT 1) AS dernier,
   (SELECT pt.horodatage FROM pointage pt WHERE pt.affectation_id = a.id AND pt.supprime = 0 ORDER BY pt.horodatage DESC LIMIT 1) AS dernier_h,
   (SELECT pt.motif_pause_id FROM pointage pt WHERE pt.affectation_id = a.id AND pt.supprime = 0 ORDER BY pt.horodatage DESC LIMIT 1) AS dernier_motif
@@ -160,7 +225,18 @@ WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours')''';
     },
     motifPauseId: r.readNullable<String>('dernier_motif'),
     quantiteCommande: r.read<int>('qte_cmd'),
+    rang: r.read<int>('op_rang'),
+    nbOperations: r.read<int>('nb_ops'),
+    aSuivante: r.read<bool>('a_suivante'),
+    pretesSignalees: r.readNullable<int>('signale'),
+    operationPrecedente: _enFlux(r) ? r.readNullable<String>('prev_desc') : null,
+    pretesPrecedente: _enFlux(r) ? r.read<int>('prev_fait') : null,
   );
+
+  static bool _enFlux(QueryRow r) {
+    final s = r.readNullable<String>('prev_statut');
+    return s != null && s != 'terminee';
+  }
 
   Set<ResultSetImplementation<dynamic, dynamic>> get _tables => {
     db.affectations,
@@ -170,18 +246,36 @@ WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours')''';
     db.machines,
     db.utilisateurs,
     db.pointages,
+    db.transfertsOperation,
   };
 
   // ---------------------------------------------------------------- À affecter
-  /// Pièces en Fabrication et, pour chacune, la quantité de l'opération en cours
-  /// qui n'a encore AUCUNE machine (multi-affectation : 500 = 250 sur Tour 1 + 250
-  /// sur Tour 2, en même temps). Une seule requête sert à la liste et aux contrôles
-  /// d'[affecter] / [fin], pour que l'écran et les règles disent la même chose.
+  /// Quantité FAITE d'une opération (hors retouche) : affectations terminées → quantité
+  /// de leur FIN ; en cours → dernier « X prêtes » signalé par l'ouvrier (travail en flux).
+  static String sqlFaitOperation(String op) => '''
+(SELECT IFNULL(SUM(CASE WHEN af.statut = 'terminee'
+    THEN IFNULL((SELECT SUM(pt.quantite_faite) FROM pointage pt WHERE pt.affectation_id = af.id AND pt.type = 'fin' AND pt.supprime = 0), 0)
+    ELSE IFNULL((SELECT t.quantite FROM transfert_operation t WHERE t.affectation_id = af.id AND t.supprime = 0 ORDER BY t.date DESC, t.created_at DESC LIMIT 1), 0) END), 0)
+  FROM affectation af WHERE af.operation_id = $op AND af.supprime = 0 AND af.retouche = 0 AND af.statut <> 'retiree')''';
+
+  /// Opération précédente de `o` dans la gamme (même pièce), ou NULL.
+  static String _sqlPrecedente(String colonne) =>
+      '(SELECT o2.$colonne FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0 AND o2.ordre < o.ordre ORDER BY o2.ordre DESC LIMIT 1)';
+
+  /// Une ligne par (pièce en Fabrication, opération pas terminée) — ou une ligne sans
+  /// opération si la gamme est vide — avec la quantité qui n'a encore AUCUNE machine :
+  ///
+  /// - partage (500 = 250 Tour 1 + 250 Tour 2, en même temps) ;
+  /// - flux (Op.20 sur la machine B pendant que la machine A fait encore Op.10) :
+  ///   l'opération suivante devient affectable dès que la précédente a toute sa quantité
+  ///   sur des machines ; « prêtes » = ce que A a déjà fait.
   ///
   /// - quantité engagée (normal)   = Σ quantités en file / en cours (hors retouche)
   ///                                 + Σ quantités FAITES des affectations terminées
   /// - quantité engagée (retouche) = Σ quantités des affectations de retouche créées
   ///                                 depuis le dernier contrôle
+  ///
+  /// Une seule requête sert à la liste et aux contrôles d'[affecter] / [fin].
   static String _sqlAAffecter(String filtre) => '''
 SELECT x.*,
   (SELECT IFNULL(SUM(a.quantite), 0) FROM affectation a
@@ -193,7 +287,8 @@ SELECT x.*,
      WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.retouche = 1 AND a.statut IN ('en_file','en_cours','terminee')
        AND (x.ctl_date IS NULL OR julianday(a.created_at) >= julianday(x.ctl_date))) AS engage_retouche,
   (SELECT COUNT(*) FROM affectation a
-     WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours')) AS nb_actives
+     WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours')) AS nb_actives,
+  ${sqlFaitOperation('x.prev_id')} AS prev_fait
 FROM (
 SELECT p.*, cl.societe AS societe, c.delai AS delai,
   (SELECT ct.resultat FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS dernier_controle,
@@ -202,24 +297,37 @@ SELECT p.*, cl.societe AS societe, c.delai AS delai,
   (SELECT ct.motif_texte FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS rejet_texte,
   (SELECT m.libelle FROM controle ct JOIN motif m ON m.id = ct.motif_id WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS rejet_motif_lib,
   (SELECT m.code FROM controle ct JOIN motif m ON m.id = ct.motif_id WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS rejet_motif_code,
-  (SELECT o.id FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 'terminee' ORDER BY o.ordre LIMIT 1) AS op_id,
-  (SELECT o.description FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 'terminee' ORDER BY o.ordre LIMIT 1) AS op,
-  (SELECT o.type_machine FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 'terminee' ORDER BY o.ordre LIMIT 1) AS op_type,
-  (SELECT COUNT(*) FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0) AS nb_ops,
-  (SELECT COUNT(*) FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut = 'terminee') AS ops_faites
+  o.id AS op_id, o.description AS op, o.type_machine AS op_type, IFNULL(o.ordre, 0) AS op_ordre,
+  (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = p.id AND o2.supprime = 0 AND o2.ordre <= o.ordre) AS op_rang,
+  ${_sqlPrecedente('id')} AS prev_id,
+  ${_sqlPrecedente('statut')} AS prev_statut,
+  ${_sqlPrecedente('description')} AS prev_desc,
+  (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = p.id AND o2.supprime = 0) AS nb_ops,
+  (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = p.id AND o2.supprime = 0 AND o2.statut = 'terminee') AS ops_faites
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
+LEFT JOIN operation o ON o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 'terminee'
 WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication' $filtre
-  AND (NOT EXISTS (SELECT 1 FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0)
-       OR EXISTS (SELECT 1 FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 'terminee'))
+  AND (o.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM operation ox WHERE ox.piece_id = p.id AND ox.supprime = 0))
 ) x
-ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, x.delai''';
+ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, x.delai, x.id, x.op_ordre''';
 
-  Set<ResultSetImplementation<dynamic, dynamic>> get _tablesAAffecter =>
-      {db.pieces, db.commandes, db.clients, db.operations, db.affectations, db.controles, db.motifs, db.pointages};
+  Set<ResultSetImplementation<dynamic, dynamic>> get _tablesAAffecter => {
+    db.pieces,
+    db.commandes,
+    db.clients,
+    db.operations,
+    db.affectations,
+    db.controles,
+    db.motifs,
+    db.pointages,
+    db.transfertsOperation,
+  };
 
   PieceAAffecter _pieceAAffecter(QueryRow r) {
     final piece = db.pieces.map(r.data);
     final rejetee = r.readNullable<String>('dernier_controle') == 'non_conforme';
+    final prevId = r.readNullable<String>('prev_id');
+    final enFlux = prevId != null && r.readNullable<String>('prev_statut') != 'terminee';
     return PieceAAffecter(
       piece: piece,
       societe: r.read<String>('societe'),
@@ -230,6 +338,7 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
       typeMachine: r.readNullable<String>('op_type'),
       nbOperations: r.read<int>('nb_ops'),
       operationsFaites: r.read<int>('ops_faites'),
+      rang: r.read<int>('op_rang'),
       rejetQuantite: r.readNullable<int>('rejet_qte') ?? 0,
       rejetMotifLibelle: r.readNullable<String>('rejet_motif_lib'),
       rejetMotifCode: r.readNullable<String>('rejet_motif_code'),
@@ -242,6 +351,8 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
         engageRetouche: r.read<int>('engage_retouche'),
       ),
       affectationsActives: r.read<int>('nb_actives'),
+      operationPrecedente: enFlux ? r.readNullable<String>('prev_desc') : null,
+      pretesPrecedente: enFlux ? r.read<int>('prev_fait') : null,
     );
   }
 
@@ -258,18 +369,47 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
     return r < 0 ? 0 : r;
   }
 
-  /// Pièces dont une partie au moins attend encore une machine.
+  /// Opérations AFFECTABLES (calcul pur, testé) : pour chaque pièce, la première
+  /// opération pas terminée, puis chaque suivante dès que la précédente a toute sa
+  /// quantité sur des machines (travail en flux). [lignes] : dans l'ordre pièce puis gamme.
+  static List<PieceAAffecter> affectables(List<PieceAAffecter> lignes) {
+    final res = <PieceAAffecter>[];
+    String? piece;
+    var ouverte = false;
+    for (final l in lignes) {
+      if (l.piece.id != piece) {
+        piece = l.piece.id;
+        ouverte = true;
+        res.add(l.copieAvec(premiere: true));
+      } else if (ouverte) {
+        res.add(l.copieAvec(premiere: false));
+      }
+      // La suivante ne s'ouvre que si celle-ci n'attend plus de machine.
+      if (l.reste > 0) ouverte = false;
+    }
+    return res;
+  }
+
+  /// Pièces (et opérations) dont une partie au moins attend encore une machine.
   Stream<List<PieceAAffecter>> surveillerAAffecter() => db
       .customSelect(_sqlAAffecter(''), readsFrom: _tablesAAffecter)
       .watch()
-      .map((rows) => [for (final r in rows) _pieceAAffecter(r)].where((p) => p.reste > 0).toList());
+      .map((rows) => affectables([for (final r in rows) _pieceAAffecter(r)]).where((p) => p.reste > 0).toList());
 
-  /// Situation « à affecter » d'une pièce (null si elle n'est pas en Fabrication).
-  Future<PieceAAffecter?> aAffecter(String pieceId) async {
-    final r = await db
+  /// Situation « à affecter » d'une pièce pour [operationId] (sinon sa première opération
+  /// affectable). null si la pièce n'est pas en Fabrication ou l'opération pas affectable.
+  Future<PieceAAffecter?> aAffecter(String pieceId, {String? operationId}) async {
+    final rows = await db
         .customSelect(_sqlAAffecter('AND p.id = ?1'), variables: [Variable.withString(pieceId)], readsFrom: _tablesAAffecter)
-        .getSingleOrNull();
-    return r == null ? null : _pieceAAffecter(r);
+        .get();
+    final toutes = [for (final r in rows) _pieceAAffecter(r)];
+    final ouvertes = affectables(toutes);
+    if (operationId == null) return ouvertes.firstOrNull;
+    final ligne = ouvertes.where((x) => x.operationId == operationId).firstOrNull;
+    if (ligne == null && toutes.any((x) => x.operationId == operationId)) {
+      throw const FluxException(ErreurFlux.operationPrecedenteNonAffectee);
+    }
+    return ligne;
   }
 
   Stream<List<FileMachine>> surveillerFiles() {
@@ -311,6 +451,7 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
     required String ouvrierId,
     int? quantite,
     bool enPremier = false,
+    String? operationId,
     required Acteur acteur,
   }) => db.transaction(() async {
     final now = horloge.maintenant();
@@ -323,14 +464,23 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
     final p = await flux.piece(pieceId);
     if (quantite != null && quantite <= 0) throw const FluxException(ErreurFlux.quantiteInvalide);
     // Ce qui n'a pas encore de machine : on peut partager (250 + 250), jamais dépasser.
-    final situation = await aAffecter(pieceId);
-    final reste = situation?.reste ?? p.quantite;
+    // Travail en flux : [operationId] peut être l'opération SUIVANTE (Op.20 sur la machine B
+    // pendant que A fait Op.10), si la précédente a déjà toute sa quantité sur des machines.
+    final ops = await flux.operations(pieceId);
+    if (operationId != null) {
+      final o = ops.where((o) => o.id == operationId).firstOrNull;
+      if (o == null || o.statut == 'terminee') throw const FluxException(ErreurFlux.affectationTerminee);
+    }
+    final situation = await aAffecter(pieceId, operationId: operationId);
+    final reste = situation?.reste ?? (operationId == null ? p.quantite : 0);
     if (reste <= 0) throw const FluxException(ErreurFlux.dejaAffectee);
     if (quantite != null && quantite > reste) throw const FluxException(ErreurFlux.depasseReste);
 
-    // Prochaine opération ; gamme vide → une opération « Usinage » est créée.
-    final ops = await flux.operations(pieceId);
-    var op = ops.where((o) => o.statut != 'terminee').firstOrNull;
+    // Opération visée ; sinon la prochaine ; gamme vide → une opération « Usinage » est créée.
+    var op = operationId != null
+        ? ops.firstWhere((o) => o.id == operationId)
+        : (situation?.operationId == null ? null : ops.where((o) => o.id == situation!.operationId).firstOrNull) ??
+            ops.where((o) => o.statut != 'terminee').firstOrNull;
     if (op == null && ops.isEmpty) {
       final id =
           (await db
@@ -408,12 +558,13 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
     required String pieceId,
     required List<LigneAffectation> lignes,
     bool enPremier = false,
+    String? operationId,
     required Acteur acteur,
   }) => db.transaction(() async {
     if (lignes.isEmpty || lignes.any((x) => x.quantite <= 0)) throw const FluxException(ErreurFlux.quantiteInvalide);
     final machines = {for (final x in lignes) x.machineId};
     if (machines.length != lignes.length) throw const FluxException(ErreurFlux.machineEnDouble);
-    final reste = (await aAffecter(pieceId))?.reste ?? (await flux.piece(pieceId)).quantite;
+    final reste = (await aAffecter(pieceId, operationId: operationId))?.reste ?? (operationId == null ? (await flux.piece(pieceId)).quantite : 0);
     final total = lignes.fold<int>(0, (t, x) => t + x.quantite);
     if (total > reste) throw const FluxException(ErreurFlux.depasseReste);
     return [
@@ -424,6 +575,7 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
           ouvrierId: x.ouvrierId,
           quantite: x.quantite,
           enPremier: enPremier,
+          operationId: operationId,
           acteur: acteur,
         ),
     ];
@@ -589,11 +741,15 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
         // Opération finie quand plus aucune machine n'y travaille ET que tout est fait
         // (partage : la dernière machine qui finit la termine). Retouche : quand toute
         // la quantité à retoucher a eu sa machine.
-        final resteRetouche = a.retouche ? ((await aAffecter(p.id))?.reste ?? 0) : 0;
-        if (restantes.read<int>('n') == 0 && (a.retouche ? resteRetouche <= 0 : qOp >= p.quantite)) {
-          await (db.update(db.operations)..where((o) => o.id.equals(op.id))).write(
-            OperationsCompanion(statut: const Value('terminee'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
-          );
+        if (a.retouche) {
+          final resteRetouche = (await aAffecter(p.id))?.reste ?? 0;
+          if (restantes.read<int>('n') == 0 && resteRetouche <= 0) {
+            await (db.update(db.operations)..where((o) => o.id.equals(op.id))).write(
+              OperationsCompanion(statut: const Value('terminee'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+            );
+          }
+        } else {
+          await _terminerOperationsFinies(p, acteur);
         }
         final ops = await flux.operations(op.pieceId);
         final estDerniere = ops.isNotEmpty && ops.last.id == op.id;
@@ -615,6 +771,58 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
           await flux.avancer(p.id, acteur: acteur);
         }
       });
+
+  /// Termine, dans l'ordre de la gamme, chaque opération qui n'a plus de machine au
+  /// travail et dont toute la quantité est faite. En flux, Op.20 peut avoir fini ses
+  /// pièces avant que Op.10 soit terminée : elle se termine avec (ou après) Op.10.
+  Future<void> _terminerOperationsFinies(Piece p, Acteur acteur) async {
+    final now = horloge.maintenant();
+    for (final o in await flux.operations(p.id)) {
+      if (o.statut == 'terminee') continue;
+      final r = await db
+          .customSelect(
+            "SELECT (SELECT COUNT(*) FROM affectation WHERE operation_id = ?1 AND supprime = 0 AND statut IN ('en_file','en_cours')) AS n, "
+            "(SELECT IFNULL(SUM(pt.quantite_faite), 0) FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id "
+            "WHERE af.operation_id = ?1 AND af.retouche = 0 AND pt.type = 'fin' AND pt.supprime = 0) AS q",
+            variables: [Variable.withString(o.id)],
+          )
+          .getSingle();
+      if (r.read<int>('n') > 0 || r.read<int>('q') < p.quantite) return;
+      await (db.update(db.operations)..where((x) => x.id.equals(o.id))).write(
+        OperationsCompanion(statut: const Value('terminee'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+      );
+    }
+  }
+
+  /// Travail en flux : « [quantite] pièces faites jusqu'ici, prêtes pour l'opération
+  /// suivante » (total, pas un ajout : 4 puis 7 = 7 prêtes), signalé PENDANT le travail
+  /// (téléphone ou PC). La machine de l'opération suivante voit ces pièces arriver.
+  Future<void> signalerPretes(String affectationId, {required int quantite, required Acteur acteur}) => db.transaction(() async {
+    final a = await _affectation(affectationId);
+    if (a.statut != 'en_cours') throw const FluxException(ErreurFlux.pasEnCours);
+    if (quantite < 0 || quantite > a.quantite) throw const FluxException(ErreurFlux.quantiteInvalide);
+    final now = horloge.maintenant();
+    await db.into(db.transfertsOperation).insert(
+          TransfertsOperationCompanion.insert(
+            affectationId: a.id,
+            ouvrierId: Value(acteur.utilisateurId ?? a.ouvrierId),
+            quantite: quantite,
+            date: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            appareilOrigine: Value(acteur.appareilId),
+          ),
+        );
+    final op = await (db.select(db.operations)..where((o) => o.id.equals(a.operationId))).getSingle();
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'affectation',
+      entiteId: a.id,
+      pieceId: op.pieceId,
+      action: 'pretes_suivante',
+      details: {'quantite': quantite, 'operation': op.description},
+    );
+  });
 
   /// Saisie d'une fiche suiveuse papier (PC) : Début et Fin écrits par l'ouvrier.
   Future<void> saisirFiche(

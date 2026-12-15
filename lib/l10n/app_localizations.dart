@@ -5728,7 +5728,7 @@ abstract class AppLocalizations {
   /// No description provided for @operationsSuivantesAide.
   ///
   /// In fr, this message translates to:
-  /// **'Les opérations suivantes s\'affectent quand celle-ci est terminée.'**
+  /// **'L’opération suivante s’affecte dès que celle-ci a toute sa quantité sur des machines : elle peut tourner en même temps (chaque pièce finie passe à la machine suivante).'**
   String get operationsSuivantesAide;
 
   /// No description provided for @decisionRetouche.
@@ -6144,6 +6144,288 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Unité'**
   String get unite;
+
+  /// No description provided for @erreurStockInsuffisant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas assez en stock pour cette quantité.'**
+  String get erreurStockInsuffisant;
+
+  /// No description provided for @erreurOperationPrecedente.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’opération précédente n’a pas encore toute sa quantité sur des machines.'**
+  String get erreurOperationPrecedente;
+
+  /// No description provided for @erreurStockDimension.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la dimension (ex. Ø50, Plat 40×10).'**
+  String get erreurStockDimension;
+
+  /// No description provided for @erreurStockDoublon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet article existe déjà : ajoutez la quantité avec « Entrée ».'**
+  String get erreurStockDoublon;
+
+  /// No description provided for @erreurStockInactif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article désactivé.'**
+  String get erreurStockInactif;
+
+  /// No description provided for @navStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock'**
+  String get navStock;
+
+  /// No description provided for @sousTitreStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière en magasin : stock de départ, restes et chutes des commandes'**
+  String get sousTitreStock;
+
+  /// No description provided for @visiteStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un article = une matière à une dimension (C45 · Ø50). La quantité = somme des entrées et sorties.\n« Entrée » : stock de départ, reste d’une commande précédente, achat pour le stock.\nAux Achats, « Du stock » fait sortir la matière de la pièce ; un retour arrière la remet.\n« Inventaire » : saisissez ce que vous comptez, l’écart est enregistré.'**
+  String get visiteStock;
+
+  /// No description provided for @aucunArticleStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun article en stock. Ajoutez votre matière : barres, restes des commandes précédentes, chutes.'**
+  String get aucunArticleStock;
+
+  /// No description provided for @nouvelArticle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel article'**
+  String get nouvelArticle;
+
+  /// No description provided for @modifierArticle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l’article'**
+  String get modifierArticle;
+
+  /// No description provided for @dimension.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dimension'**
+  String get dimension;
+
+  /// No description provided for @dimensionAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Ø50, Plat 40×10, Tube 60×5, Tôle ép. 10'**
+  String get dimensionAide;
+
+  /// No description provided for @emplacement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Emplacement'**
+  String get emplacement;
+
+  /// No description provided for @disponible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get disponible;
+
+  /// No description provided for @stockEntree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrée'**
+  String get stockEntree;
+
+  /// No description provided for @stockSortie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortie'**
+  String get stockSortie;
+
+  /// No description provided for @stockInventaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inventaire'**
+  String get stockInventaire;
+
+  /// No description provided for @stockMouvements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mouvements'**
+  String get stockMouvements;
+
+  /// No description provided for @quantiteComptee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité comptée'**
+  String get quantiteComptee;
+
+  /// No description provided for @ecartInventaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écart enregistré : {ecart}'**
+  String ecartInventaire(String ecart);
+
+  /// No description provided for @aucunEcart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun écart : rien à corriger.'**
+  String get aucunEcart;
+
+  /// No description provided for @origine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Origine'**
+  String get origine;
+
+  /// No description provided for @origineInitial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock de départ'**
+  String get origineInitial;
+
+  /// No description provided for @origineReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste / chute d’une commande'**
+  String get origineReste;
+
+  /// No description provided for @origineAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acheté pour le stock'**
+  String get origineAchat;
+
+  /// No description provided for @originePiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortie pour une pièce'**
+  String get originePiece;
+
+  /// No description provided for @origineInventaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inventaire'**
+  String get origineInventaire;
+
+  /// No description provided for @origineAnnulation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour (annulation)'**
+  String get origineAnnulation;
+
+  /// No description provided for @origineManuel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get origineManuel;
+
+  /// No description provided for @afficherInactifs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher les articles désactivés'**
+  String get afficherInactifs;
+
+  /// No description provided for @rechercherStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière, dimension, emplacement…'**
+  String get rechercherStock;
+
+  /// No description provided for @articleStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article du magasin'**
+  String get articleStock;
+
+  /// No description provided for @articleNonSuivi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non suivi au magasin'**
+  String get articleNonSuivi;
+
+  /// No description provided for @disponibleStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible : {q}'**
+  String disponibleStock(String q);
+
+  /// No description provided for @mettreResteEnStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste → stock'**
+  String get mettreResteEnStock;
+
+  /// No description provided for @resteDeLaPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste de {numero}'**
+  String resteDeLaPiece(String numero);
+
+  /// No description provided for @articleExistantOuNouveau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article (ou créez-en un dans l’écran Stock)'**
+  String get articleExistantOuNouveau;
+
+  /// No description provided for @enFluxPretes.
+  ///
+  /// In fr, this message translates to:
+  /// **'En flux : {n} / {total} prêtes ({op})'**
+  String enFluxPretes(int n, int total, String op);
+
+  /// No description provided for @enFluxAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette opération peut commencer pendant que la précédente continue : chaque pièce finie passe ici.'**
+  String get enFluxAide;
+
+  /// No description provided for @pretesSuivanteBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces prêtes pour l’op. suivante'**
+  String get pretesSuivanteBouton;
+
+  /// No description provided for @combienPretes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de pièces faites jusqu’ici (prêtes pour l’opération suivante) ?'**
+  String get combienPretes;
+
+  /// No description provided for @pretesSignalees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} prêtes pour la suite'**
+  String pretesSignalees(int n);
+
+  /// No description provided for @pretesEnvoyees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalé : la machine suivante voit ces pièces.'**
+  String get pretesEnvoyees;
+
+  /// No description provided for @actionPretesSuivante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces prêtes pour l’opération suivante'**
+  String get actionPretesSuivante;
+
+  /// No description provided for @actionStockEntree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrée en stock'**
+  String get actionStockEntree;
+
+  /// No description provided for @actionStockSortie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortie de stock'**
+  String get actionStockSortie;
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import '../../core/util/horloge.dart';
 import '../../domain/etapes.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
+import 'stock_repository.dart';
 
 enum ErreurFlux {
   etapeIntrouvable,
@@ -28,6 +29,8 @@ enum ErreurFlux {
   depasseReste,
   machineEnDouble,
   provenanceInvalide,
+  stockInsuffisant,
+  operationPrecedenteNonAffectee,
 }
 
 class FluxException implements Exception {
@@ -48,6 +51,9 @@ class FluxRepository {
   final AppDatabase db;
   final HistoriqueRepository historique;
   final Horloge horloge;
+
+  /// Magasin : sorties de matière pour les pièces (Achats → « Du stock »).
+  late final stock = StockRepository(db, historique, horloge: horloge);
 
   /// Codes des étapes UTILISÉES, dans l'ordre de l'atelier.
   Future<List<String>> etapesActives() async {
@@ -166,7 +172,10 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
           );
         }
         if (prec == EtapeCode.achats.name) {
-          // On revient à Achats : l'achat confirmé par erreur est annulé (jamais supprimé).
+          // On revient à Achats : l'achat confirmé par erreur est annulé (jamais supprimé),
+          // et la matière prise du magasin y retourne.
+          final valides = await (db.select(db.achats)..where((a) => a.pieceId.equals(p.id) & a.statut.equals('valide'))).get();
+          await stock.annulerSortiesAchats([for (final a in valides) a.id], acteur: acteur);
           await (db.update(db.achats)..where((a) => a.pieceId.equals(p.id) & a.statut.equals('valide'))).write(AchatsCompanion(
             statut: const Value('annule'),
             updatedAt: Value(now),
@@ -282,6 +291,7 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
     String? fournisseur,
     double? prix,
     double? prixStock,
+    String? articleStockId,
     required Acteur acteur,
   }) =>
       db.transaction(() async {
@@ -291,21 +301,34 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
         if (quantite == 0 && quantiteStock == 0) throw const FluxException(ErreurFlux.provenanceInvalide);
         final now = horloge.maintenant();
         final p = await piece(pieceId);
-        Future<void> ligne(String origine, double q, double? valeur, String? f) => db.into(db.achats).insert(AchatsCompanion.insert(
+        // Article du magasin : la ligne prend son unité, et la quantité sort du stock.
+        final article = articleStockId == null || quantiteStock == 0 ? null : await stock.article(articleStockId);
+        Future<String> ligne(String origine, double q, double? valeur, String? f, String u) async =>
+            (await db.into(db.achats).insertReturning(AchatsCompanion.insert(
               pieceId: Value(pieceId),
               matiereId: Value(p.matiereId),
               fournisseur: Value(f == null || f.trim().isEmpty ? null : f.trim()),
               quantite: q,
-              unite: Value(unite),
+              unite: Value(u),
               prix: Value(valeur),
               dateReception: Value(now),
               origine: Value(origine),
               createdAt: Value(now),
               updatedAt: Value(now),
               appareilOrigine: Value(acteur.appareilId),
-            ));
-        if (quantiteStock > 0) await ligne('stock', quantiteStock, prixStock, null);
-        if (quantite > 0) await ligne('achat', quantite, prix, fournisseur);
+            )))
+                .id;
+        if (quantiteStock > 0) {
+          final id = await ligne('stock', quantiteStock, prixStock, null, article?.article.unite ?? unite);
+          if (article != null) {
+            try {
+              await stock.sortie(article.article.id, quantite: quantiteStock, origine: 'piece', pieceId: pieceId, achatId: id, acteur: acteur);
+            } on StockException catch (e) {
+              throw FluxException(e.erreur == ErreurStock.insuffisant ? ErreurFlux.stockInsuffisant : ErreurFlux.quantiteInvalide);
+            }
+          }
+        }
+        if (quantite > 0) await ligne('achat', quantite, prix, fournisseur, unite);
         await (db.update(db.pieces)..where((x) => x.id.equals(pieceId)))
             .write(PiecesCompanion(matiereDisponible: const Value(true), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
         await avancer(pieceId, acteur: acteur, details: {

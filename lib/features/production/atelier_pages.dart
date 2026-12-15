@@ -94,8 +94,10 @@ class _CarteAAffecter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final numero = p.piece.numero ?? '—';
+    // Une pièce peut avoir deux lignes (Op.10 reste + Op.20 en flux) : clés distinctes.
+    final suffixe = p.premiere ? p.piece.id : '${p.piece.id}-${p.operationId}';
     final tuile = ListTile(
-      key: Key('a-affecter-${p.piece.id}'),
+      key: Key('a-affecter-$suffixe'),
       title: Wrap(
         spacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -120,6 +122,13 @@ class _CarteAAffecter extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             if (p.rejetee) Etiquette(l.rejetee, fond: AppColors.statutRejeteFond, couleur: AppColors.statutRejete),
+            if (p.enFlux)
+              Etiquette(
+                l.enFluxPretes(p.pretesPrecedente!, p.quantiteVisee, p.operationPrecedente ?? ''),
+                icone: Icons.double_arrow,
+                fond: AppColors.succesFond,
+                couleur: AppColors.vert,
+              ),
             if (p.partielle) Etiquette(l.dejaSurMachines(p.affectationsActives), icone: Icons.call_split, couleur: AppColors.bleuAcier),
             if (p.rejetee && motifRejet(l, p) != null)
               Text(motifRejet(l, p)!, style: const TextStyle(fontSize: 12, color: AppColors.statutRejete)),
@@ -139,7 +148,7 @@ class _CarteAAffecter extends ConsumerWidget {
         ),
       ),
       trailing: FilledButton.tonal(
-        key: Key('affecter-${p.piece.id}'),
+        key: Key('affecter-$suffixe'),
         onPressed: () => showDialog<void>(
           context: context,
           builder: (_) => AffecterDialog(p: p),
@@ -180,7 +189,7 @@ String? motifRejet(AppLocalizations l, PieceAAffecter p) {
 /// « Op. 1/2 · Tournage » quand la gamme a plusieurs opérations.
 String libelleOperation(AppLocalizations l, PieceAAffecter p) {
   final nom = p.operation.isEmpty ? l.operationParDefaut : p.operation;
-  return p.nbOperations > 1 ? l.operationNumero(p.operationsFaites + 1, p.nbOperations, nom) : nom;
+  return p.nbOperations > 1 ? l.operationNumero(p.rang, p.nbOperations, nom) : nom;
 }
 
 /// Une machine déjà choisie dans un partage (avant validation).
@@ -318,7 +327,15 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(libelleOperation(l, widget.p), style: const TextStyle(fontWeight: FontWeight.w600)),
-            if (widget.p.nbOperations - widget.p.operationsFaites > 1)
+            if (widget.p.enFlux)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Bandeau(
+                  '${l.enFluxPretes(widget.p.pretesPrecedente!, widget.p.quantiteVisee, widget.p.operationPrecedente ?? '')}\n${l.enFluxAide}',
+                  icone: Icons.double_arrow,
+                ),
+              ),
+            if (widget.p.nbOperations > widget.p.rang)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(l.operationsSuivantesAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
@@ -485,6 +502,7 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                         ? [
                             await repo.affecter(
                               pieceId: widget.p.piece.id,
+                              operationId: widget.p.operationId,
                               machineId: lignes.first.machineId,
                               ouvrierId: lignes.first.ouvrierId,
                               quantite: lignes.first.quantite,
@@ -492,7 +510,13 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                               acteur: acteur,
                             ),
                           ]
-                        : await repo.affecterPlusieurs(pieceId: widget.p.piece.id, lignes: lignes, enPremier: _enPremier, acteur: acteur),
+                        : await repo.affecterPlusieurs(
+                            pieceId: widget.p.piece.id,
+                            operationId: widget.p.operationId,
+                            lignes: lignes,
+                            enPremier: _enPremier,
+                            acteur: acteur,
+                          ),
                     succes: l.affectationFaite,
                   );
                   if (!ok || !context.mounted) return;
@@ -635,6 +659,8 @@ class _ColonneMachine extends ConsumerWidget {
                                 subtitle: Text(
                                   '${t.operation} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}'
                                   '${!t.affectation.retouche && t.affectation.quantite < t.quantiteCommande ? ' / ${t.quantiteCommande}' : ''}\n$etat'
+                                  '${t.pretesPrecedente != null ? ' · ${l.enFluxPretes(t.pretesPrecedente!, t.quantiteCommande, t.operationPrecedente ?? '')}' : ''}'
+                                  '${t.pretesSignalees != null ? ' · ${l.pretesSignalees(t.pretesSignalees!)}' : ''}'
                                   '${t.affectation.retouche ? ' · ${l.retouche}' : ''}',
                                   style: TextStyle(fontSize: 12, color: couleur == AppColors.texteSecondaire ? null : couleur),
                                 ),
@@ -653,6 +679,9 @@ class _ColonneMachine extends ConsumerWidget {
                                         await repo.retirer(t.affectation.id, acteur: acteur);
                                       case 'imprimer':
                                         if (context.mounted) await imprimerFiches(context, ref, [t]);
+                                      case 'pretes':
+                                        final q = await demanderPretes(context, t);
+                                        if (q != null) await repo.signalerPretes(t.affectation.id, quantite: q, acteur: acteur);
                                     }
                                   }),
                                   itemBuilder: (_) => [
@@ -661,6 +690,8 @@ class _ColonneMachine extends ConsumerWidget {
                                     PopupMenuItem(value: 'monter', child: Text(l.monter)),
                                     PopupMenuItem(value: 'descendre', child: Text(l.descendre)),
                                     if (!t.enCours) PopupMenuItem(value: 'retirer', child: Text(l.retirerDeLaFile)),
+                                    if (t.affectation.statut == 'en_cours' && t.aSuivante)
+                                      PopupMenuItem(value: 'pretes', child: Text(l.pretesSuivanteBouton)),
                                   ],
                                 ),
                               ),
@@ -675,6 +706,38 @@ class _ColonneMachine extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// PC : « X pièces faites, prêtes pour l'opération suivante » (pour un ouvrier sans téléphone).
+Future<int?> demanderPretes(BuildContext context, TravailEnFile t) {
+  final c = TextEditingController(text: '${t.pretesSignalees ?? 0}');
+  return showDialog<int>(
+    context: context,
+    builder: (context) {
+      final l = context.l10n;
+      return AlertDialog(
+        title: Text('${t.numero} · ${t.operation}'),
+        content: SizedBox(
+          width: 400,
+          child: TextField(
+            key: const Key('pretes-quantite'),
+            controller: c,
+            autofocus: true,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(labelText: l.combienPretes, helperText: '≤ ${t.affectation.quantite}', helperMaxLines: 2),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+          FilledButton(
+            key: const Key('pretes-valider'),
+            onPressed: () => Navigator.of(context).pop(int.tryParse(c.text)),
+            child: Text(l.actionConfirmer),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 // ======================================================================= Notifications

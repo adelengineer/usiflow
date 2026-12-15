@@ -7,6 +7,7 @@ import '../../data/db/database.dart';
 import '../../data/repositories/encaissements_repository.dart';
 import '../../data/repositories/journee_repository.dart';
 import '../../data/repositories/performance_repository.dart';
+import '../../data/repositories/stock_repository.dart';
 import '../../data/repositories/commandes_repository.dart';
 import '../../data/repositories/flux_repository.dart';
 import '../../data/repositories/listes_repository.dart';
@@ -16,7 +17,9 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
+import 'commandes_page.dart' show peutConfirmer;
 import 'plan_widgets.dart';
+import 'stock_page.dart';
 import '../../core/util/delais.dart';
 
 String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
@@ -40,6 +43,16 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.depasseReste => l.erreurQuantiteSansMachine,
   ErreurFlux.machineEnDouble => l.erreurMachineEnDouble,
   ErreurFlux.provenanceInvalide => l.erreurProvenance,
+  ErreurFlux.stockInsuffisant => l.erreurStockInsuffisant,
+  ErreurFlux.operationPrecedenteNonAffectee => l.erreurOperationPrecedente,
+};
+
+String messageErreurStock(AppLocalizations l, ErreurStock e) => switch (e) {
+  ErreurStock.dimensionVide => l.erreurStockDimension,
+  ErreurStock.doublon => l.erreurStockDoublon,
+  ErreurStock.quantiteInvalide => l.erreurQuantite,
+  ErreurStock.insuffisant => l.erreurStockInsuffisant,
+  ErreurStock.articleInactif => l.erreurStockInactif,
 };
 
 String messageErreurCommande(AppLocalizations l, ErreurCommande e) => switch (e) {
@@ -83,6 +96,8 @@ Future<bool> executer(BuildContext context, Future<void> Function() action, {Str
         ErreurEncaissement.blSansPrix => l.erreurBlSansPrix,
       }, erreur: true);
     }
+  } on StockException catch (e) {
+    if (context.mounted) afficherMessage(context, messageErreurStock(l, e.erreur), erreur: true);
   } on JourneeException catch (e) {
     if (context.mounted) {
       afficherMessage(context, switch (e.erreur) {
@@ -372,6 +387,18 @@ class FichePiece extends ConsumerWidget {
       title: Row(
         children: [
           Expanded(child: Text('${p.numero} · ${p.piece.designation}')),
+          if (peutConfirmer(ref, EtapeCode.achats) && !p.matiereClient) ...[
+            TextButton.icon(
+              key: Key('reste-stock-${p.piece.id}'),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => ResteEnStockDialog(pieceId: p.piece.id, numero: p.numero, matiereId: p.piece.matiereId),
+              ),
+              icon: const Icon(Icons.warehouse_outlined, size: 18),
+              label: Text(l.mettreResteEnStock),
+            ),
+            const SizedBox(width: 6),
+          ],
           BoutonPlan(pieceId: p.piece.id, ajout: true),
           const SizedBox(width: 10),
           EtiquetteEtape(p.piece.etapeActuelle),
@@ -464,6 +491,9 @@ class FichePiece extends ConsumerWidget {
       'affectation' => l.actionAffectation,
       'affectation_retouche' => l.actionAffectationRetouche,
       'fin' => l.actionFinPointage,
+      'pretes_suivante' => l.actionPretesSuivante,
+      'stock_entree' => l.actionStockEntree,
+      'stock_sortie' => l.actionStockSortie,
       'controle_conforme' => l.actionControleConforme,
       'controle_rejet' => l.actionControleRejet,
       'livraison' => l.actionLivraison,

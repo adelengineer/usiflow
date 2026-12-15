@@ -375,6 +375,20 @@ class _CarteTravail extends ConsumerWidget {
               const SizedBox(height: 6),
               Etiquette(l.retouche, fond: AppColors.erreurFond, couleur: AppColors.rouge),
             ],
+            // Travail en flux : combien de pièces la machine précédente a déjà passées.
+            if (t.pretesPrecedente != null) ...[
+              const SizedBox(height: 6),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Etiquette(
+                  l.enFluxPretes(t.pretesPrecedente!, t.quantiteCommande, t.operationPrecedente ?? ''),
+                  key: const Key('flux-pretes'),
+                  icone: Icons.double_arrow,
+                  fond: AppColors.succesFond,
+                  couleur: AppColors.vert,
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             Row(
               children: [
@@ -415,6 +429,31 @@ class _CarteTravail extends ConsumerWidget {
                 if (motif == null || !context.mounted) return;
                 await executer(context, () => repo.pause(t.affectation.id, motifId: motif, acteur: acteur));
               }),
+            // Opération suivante sur une autre machine : passer les pièces faites sans attendre la FIN.
+            if ((t.enCours || t.enPause) && t.aSuivante) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 56,
+                child: OutlinedButton.icon(
+                  key: const Key('bouton-pretes'),
+                  style: OutlinedButton.styleFrom(textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                  onPressed: () async {
+                    final q = await _demanderQuantite(
+                      context,
+                      t.affectation.quantite,
+                      initial: t.pretesSignalees ?? 0,
+                      titre: l.combienPretes,
+                    );
+                    if (q == null || !context.mounted) return;
+                    await executer(context, () => repo.signalerPretes(t.affectation.id, quantite: q, acteur: acteur), succes: l.pretesEnvoyees);
+                  },
+                  icon: const Icon(Icons.double_arrow),
+                  label: Text(
+                    t.pretesSignalees == null ? l.pretesSuivanteBouton : '${l.pretesSuivanteBouton} · ${t.pretesSignalees}',
+                  ),
+                ),
+              ),
+            ],
             if (t.enCours || t.enPause) ...[
               const SizedBox(height: 12),
               gros(l.finBouton, Icons.stop_rounded, AppColors.bleuNuit, const Key('bouton-fin'), () async {
@@ -476,22 +515,26 @@ Future<String?> _choisirMotifPause(BuildContext context, WidgetRef ref) => showM
   ),
 );
 
-Future<int?> _demanderQuantite(BuildContext context, int defaut) => showDialog<int>(
+Future<int?> _demanderQuantite(BuildContext context, int defaut, {int? initial, String? titre}) => showDialog<int>(
   context: context,
-  builder: (_) => _DialogQuantite(defaut: defaut),
+  builder: (_) => _DialogQuantite(defaut: defaut, initial: initial, titre: titre),
 );
 
 /// Quantité faite : gros boutons − / + (gants), champ numérique au centre.
 class _DialogQuantite extends StatefulWidget {
-  const _DialogQuantite({required this.defaut});
+  const _DialogQuantite({required this.defaut, this.initial, this.titre});
+
+  /// Maximum (quantité affectée) ; valeur de départ = [initial] sinon ce maximum.
   final int defaut;
+  final int? initial;
+  final String? titre;
 
   @override
   State<_DialogQuantite> createState() => _DialogQuantiteState();
 }
 
 class _DialogQuantiteState extends State<_DialogQuantite> {
-  late final _c = TextEditingController(text: '${widget.defaut}');
+  late final _c = TextEditingController(text: '${widget.initial ?? widget.defaut}');
 
   @override
   void dispose() {
@@ -507,7 +550,7 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
-      title: Text(l.combienFaites),
+      title: Text(widget.titre ?? l.combienFaites),
       content: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

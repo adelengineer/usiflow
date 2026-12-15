@@ -25,6 +25,7 @@ const List<String> tablesSynchronisees = [
   'client',
   'client_contact',
   'matiere',
+  'article_stock',
   'etape',
   'motif',
   'niveau_priorite',
@@ -41,10 +42,12 @@ const List<String> tablesSynchronisees = [
   'operation',
   'affectation',
   'pointage',
+  'transfert_operation',
   'presence',
   'controle',
   'mesure',
   'achat',
+  'mouvement_stock',
   'sous_traitance',
   'fiche_imprimee',
   'commentaire',
@@ -77,6 +80,7 @@ const List<String> tablesReferenceTelephone = [
   'operation',
   'affectation',
   'pointage',
+  'transfert_operation',
   'presence',
 ];
 
@@ -88,6 +92,7 @@ const List<String> tablesReferenceTelephone = [
   // Production
   ArticlesClient, Plans, Commandes, Pieces, Lots, Operations, Affectations, Pointages, Controles,
   Mesures, Achats, SousTraitances, FichesImprimees, Commentaires, Presences,
+  ArticlesStock, MouvementsStock, TransfertsOperation,
   // Commercial
   Tarifications, Livraisons, LivraisonLignes, Factures, Paiements, RetoursClient, DevisEntetes, DevisLignes,
   // Système
@@ -105,7 +110,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -149,6 +154,20 @@ class AppDatabase extends _$AppDatabase {
             final cols = await customSelect('PRAGMA table_info(achat)').get();
             if (!cols.any((c) => c.read<String>('name') == 'origine')) {
               await m.addColumn(achats, achats.origine);
+            }
+          }
+          // v8 : magasin (articles + mouvements) et travail en flux entre opérations.
+          if (from < 8) {
+            await m.createTable(articlesStock);
+            await m.createTable(mouvementsStock);
+            await m.createTable(transfertsOperation);
+            for (final i in [
+              'CREATE INDEX IF NOT EXISTS idx_article_stock_matiere ON article_stock (matiere_id)',
+              'CREATE INDEX IF NOT EXISTS idx_mouvement_stock_article ON mouvement_stock (article_id, date)',
+              'CREATE INDEX IF NOT EXISTS idx_mouvement_stock_achat ON mouvement_stock (achat_id)',
+              'CREATE INDEX IF NOT EXISTS idx_transfert_affectation ON transfert_operation (affectation_id, date)',
+            ]) {
+              await customStatement(i);
             }
           }
           // Toujours : déclencheurs recréés avec les nouvelles colonnes.

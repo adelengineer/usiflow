@@ -337,4 +337,88 @@ void main() {
     expect(find.textContaining('× 3 / 5'), findsOneWidget, reason: 'file de Tour CN 1');
     await fermer(tester, c.db);
   });
+
+  testWidgets('PC : écran Stock (reste d’une commande), puis Achats « Du stock » fait sortir la matière', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    final a = _Atelier(c!);
+    await tester.runAsync(() async {
+      await a.preparer();
+      final resp = Acteur(utilisateurId: a.admin, appareilId: 'pc-1');
+      await a.flux.avancer(a.piece, acteur: resp); // → ingénieur
+      await a.flux.avancer(a.piece, acteur: resp); // → achats
+    });
+    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await _connecterAdmin(tester);
+
+    await _aller(tester, 'stock');
+    expect(find.textContaining('Aucun article en stock'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('stock-nouvel-article')));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('article-dimension')), 'Ø45');
+    await tester.enterText(find.byKey(const Key('article-quantite')), '2,5');
+    await tester.tap(find.byKey(const Key('article-enregistrer')));
+    await stabiliser(tester);
+    final article = (await tester.runAsync(() => c.db.select(c.db.articlesStock).get()))!.single;
+    expect(find.byKey(Key('article-dispo-${article.id}')), findsOneWidget);
+    expect(find.text('\u20662,5 m\u2069'), findsOneWidget);
+
+    // Achats : « Du stock », l'article est proposé, 1 m sort du magasin.
+    await _aller(tester, 'achats');
+    await tester.tap(find.byKey(Key('acheter-${a.piece}')));
+    await stabiliser(tester);
+    await tester.tap(find.text('Du stock'));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('achat-quantite-stock')), '3');
+    await tester.tap(find.byKey(const Key('achat-valider')));
+    await stabiliser(tester);
+    expect(find.text('Pas assez en stock pour cette quantité.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('achat-quantite-stock')), '1');
+    await tester.tap(find.byKey(const Key('achat-valider')));
+    await stabiliser(tester);
+    expect(await tester.runAsync(a.etape), 'fabrication');
+    expect(await tester.runAsync(() => a.flux.stock.disponible(article.id)), 1.5);
+    await fermer(tester, c.db);
+  });
+
+  testWidgets('téléphone : « pièces prêtes pour l’op. suivante » pendant le travail', (tester) async {
+    final c = await tester.runAsync(() => Contexte.creer());
+    final a = _Atelier(c!);
+    late String affectation;
+    await tester.runAsync(() async {
+      await a.preparer();
+      final resp = Acteur(utilisateurId: a.admin, appareilId: 'pc-1');
+      await a.flux.definirPreparation(a.piece,
+          operations: const [(description: 'Tournage', typeMachine: 'Tour CN'), (description: 'Fraisage', typeMachine: null)], acteur: resp);
+      await a.flux.avancer(a.piece, acteur: resp);
+      await a.flux.avancer(a.piece, acteur: resp);
+      await a.flux.confirmerAchat(a.piece, quantite: 3, acteur: resp);
+      affectation = await a.atelier.affecter(pieceId: a.piece, machineId: a.tour, ouvrierId: a.karim, acteur: resp);
+    });
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'tel-1', mode: ModeAppareil.telephone, hoteServeur: '127.0.0.1', portServeur: 1, jeton: 'j'),
+      taille: const Size(390, 844),
+    );
+    await tester.tap(find.byKey(Key('carte-${a.karim}')));
+    await stabiliser(tester);
+    for (final ch in '2468'.split('')) {
+      await tester.tap(find.byKey(Key('pin-$ch')));
+      await tester.pump();
+    }
+    await stabiliser(tester);
+    expect(find.byKey(const Key('bouton-pretes')), findsNothing, reason: 'pas encore commencé');
+    await tester.tap(find.byKey(const Key('bouton-debut')));
+    await stabiliser(tester);
+    await tester.ensureVisible(find.byKey(const Key('bouton-pretes')));
+    await tester.tap(find.byKey(const Key('bouton-pretes')));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('fin-quantite')), '3');
+    await tester.tap(find.byKey(const Key('fin-valider')));
+    await stabiliser(tester);
+    final t = (await tester.runAsync(() => c.db.select(c.db.transfertsOperation).get()))!.single;
+    expect((t.affectationId, t.quantite), (affectation, 3));
+    expect(find.textContaining('Pièces prêtes pour l’op. suivante · 3'), findsOneWidget);
+    await fermer(tester, c.db);
+  });
 }
