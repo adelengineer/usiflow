@@ -56,7 +56,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.25';
+const versionApplication = '0.3.26';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -474,3 +474,4 @@ final sauvegardesListeProvider = FutureProvider<List<FichierSauvegarde>>((ref) a
   final s = await ref.watch(sauvegardeServiceProvider.future);
   return s == null ? const [] : s.lister();
 });
+final notificationsRepoProvider = Provider((ref) => ref.watch(atelierRepoProvider).notifications);

@@ -15,6 +15,7 @@ import '../../providers.dart';
 import '../commun/bandeau_reseau.dart';
 import '../commun/widgets.dart';
 import '../production/commun_production.dart';
+import '../production/messages_atelier.dart';
 import '../production/plan_widgets.dart';
 import '../setup/scanner_qr_page.dart';
 import '../../core/util/delais.dart';
@@ -230,9 +231,29 @@ class _MonTravail extends ConsumerWidget {
     final bientot = travaux
         .where((t) => !delaiDepasse(t.delai, maintenant) && t.delai.isBefore(maintenant.add(const Duration(days: AppConfig.alerteDelaiJours))))
         .length;
+    final messages = ref.watch(messagesOuvrierProvider(id)).value ?? const [];
+    final dernier = ref.watch(dernierTermineProvider(id)).value;
+    final releves = ref.watch(relevesPossiblesProvider(id)).value ?? const <TravailEnFile>[];
+    final notifs = ref.read(notificationsRepoProvider);
+    final acteur = ref.read(acteurProvider);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // Messages du bureau (réponse, plan modifié, 1ère pièce validée…) : « J'ai vu ».
+        for (final m in messages)
+          CarteMessage(
+            key: Key('message-tel-${m.n.id}'),
+            m: m,
+            grand: true,
+            actions: [
+              FilledButton(
+                key: Key('jai-vu-${m.n.id}'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                onPressed: () => executer(context, () => notifs.marquerLu(m.n.id, acteur: acteur)),
+                child: Text(l.jaiVu),
+              ),
+            ],
+          ),
         if (enRetard + bientot > 0)
           Container(
             key: const Key('alerte-retard-telephone'),
@@ -289,6 +310,21 @@ class _MonTravail extends ConsumerWidget {
           )
         else
           _CarteTravail(t: travaux.first),
+        // FIN appuyé par erreur : reprendre le dernier travail (tant que le contrôle n'a rien décidé).
+        if (dernier != null) ...[
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('fin-par-erreur'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52), alignment: AlignmentDirectional.centerStart),
+            onPressed: () => executer(
+              context,
+              () => ref.read(atelierRepoProvider).annulerFin(dernier.affectation.id, acteur: acteur),
+              succes: l.finAnnulee,
+            ),
+            icon: const Icon(Icons.undo),
+            label: Text('${l.finParErreur} · ${dernier.numero} (${dernier.operation})', overflow: TextOverflow.ellipsis),
+          ),
+        ],
         if (travaux.length > 1) ...[
           const SizedBox(height: 20),
           Text(
@@ -303,6 +339,36 @@ class _MonTravail extends ConsumerWidget {
                 title: Text('${t.numero} · ${t.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text('${t.operation} · ${t.machineNom}'),
                 trailing: t.enPause ? Etiquette(l.enPause, fond: AppColors.statutPauseFond, couleur: AppColors.statutPause) : null,
+              ),
+            ),
+        ],
+        // Relève d'équipe : travail en cours d'un collègue sur une de mes machines.
+        if (releves.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          Text(
+            l.releveTitre,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1),
+          ),
+          const SizedBox(height: 8),
+          for (final t in releves)
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                title: Text('${t.machineNom} · ${t.numero}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text('${t.designation} · ${t.operation} · ${t.ouvrierNom ?? '—'}'),
+                trailing: FilledButton.tonal(
+                  key: Key('releve-${t.affectation.id}'),
+                  onPressed: () async {
+                    final q = await _demanderQuantite(context, t.affectation.quantite, initial: 0, titre: l.releveCombien);
+                    if (q == null || !context.mounted) return;
+                    await executer(
+                      context,
+                      () => ref.read(atelierRepoProvider).prendreReleve(t.affectation.id, quantiteFaitePrecedent: q, acteur: acteur),
+                      succes: l.relevePrise,
+                    );
+                  },
+                  child: Text(l.prendreReleve),
+                ),
               ),
             ),
         ],
@@ -340,7 +406,9 @@ class _CarteTravail extends ConsumerWidget {
         ),
       ),
     );
-    final (etat, couleurEtat) = t.enCours
+    final (etat, couleurEtat) = t.enReglage
+        ? (l.enReglage, AppColors.bleuAcier)
+        : t.enCours
         ? (l.enCours, AppColors.vert)
         : t.enPause
         ? (l.enPause, AppColors.orange)
@@ -389,6 +457,37 @@ class _CarteTravail extends ConsumerWidget {
                 ),
               ),
             ],
+            // Contrôle de la 1ère pièce.
+            if (t.premiereEnAttente || t.affectation.premiereStatut == 'refusee' || (t.premiereAFaire && t.enCours)) ...[
+              const SizedBox(height: 8),
+              Container(
+                key: const Key('bandeau-premiere'),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: t.affectation.premiereStatut == 'refusee' && !t.premiereEnAttente ? AppColors.erreurFond : AppColors.infoFond,
+                  borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      t.premiereEnAttente ? Icons.hourglass_top : Icons.fact_check_outlined,
+                      color: t.affectation.premiereStatut == 'refusee' && !t.premiereEnAttente ? AppColors.rouge : AppColors.bleuAcier,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        t.premiereEnAttente
+                            ? l.premiereAttenteTexte
+                            : t.affectation.premiereStatut == 'refusee'
+                            ? l.premiereRefuseeTexte
+                            : l.premiereAFaireTexte,
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             Row(
               children: [
@@ -407,7 +506,22 @@ class _CarteTravail extends ConsumerWidget {
             const SizedBox(height: 12),
             BoutonPlan(pieceId: t.pieceId, grand: true),
             const SizedBox(height: 12),
-            if (!t.enCours && !t.enPause)
+            if (!t.enCours && !t.enPause) ...[
+              // Réglage (montage, outils, programme) : temps compté à part, avant la série.
+              SizedBox(
+                height: 56,
+                child: OutlinedButton.icon(
+                  key: const Key('bouton-reglage'),
+                  style: OutlinedButton.styleFrom(textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  onPressed: () {
+                    HapticFeedback.mediumImpact();
+                    executer(context, () => repo.reglage(t.affectation.id, acteur: acteur), succes: l.reglageAide);
+                  },
+                  icon: const Icon(Icons.build_outlined),
+                  label: Text(l.reglageBouton),
+                ),
+              ),
+              const SizedBox(height: 12),
               gros(
                 l.debutBouton,
                 Icons.play_arrow_rounded,
@@ -415,7 +529,42 @@ class _CarteTravail extends ConsumerWidget {
                 const Key('bouton-debut'),
                 () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur), succes: l.travailCommence),
               ),
-            if (t.enPause)
+              TextButton.icon(
+                key: const Key('oublie-debut'),
+                onPressed: () async {
+                  final h = await _demanderHeure(context);
+                  if (h == null || !context.mounted) return;
+                  await executer(
+                    context,
+                    () => repo.debut(t.affectation.id, acteur: acteur, horodatage: h, declare: true),
+                    succes: l.heureDeclaree,
+                  );
+                },
+                icon: const Icon(Icons.history),
+                label: Text(l.jaiOublieDebut),
+              ),
+            ],
+            if (t.enReglage) ...[
+              gros(
+                l.debutSerieBouton,
+                Icons.play_arrow_rounded,
+                AppColors.vert,
+                const Key('bouton-debut-serie'),
+                () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur), succes: l.travailCommence),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (t.premiereAFaire && t.enCours && !t.premiereEnAttente) ...[
+              gros(
+                l.premierePreteBouton,
+                Icons.fact_check_outlined,
+                AppColors.bleuAcier,
+                const Key('bouton-premiere'),
+                () => executer(context, () => repo.premierePrete(t.affectation.id, acteur: acteur), succes: l.premiereEnvoyee),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (t.enPause && !t.premiereEnAttente)
               gros(
                 l.repriseBouton,
                 Icons.play_arrow_rounded,
@@ -457,11 +606,14 @@ class _CarteTravail extends ConsumerWidget {
             if (t.enCours || t.enPause) ...[
               const SizedBox(height: 12),
               gros(l.finBouton, Icons.stop_rounded, AppColors.bleuNuit, const Key('bouton-fin'), () async {
-                final q = await _demanderQuantite(context, t.affectation.quantite);
-                if (q == null || !context.mounted) return;
+                final r = await showDialog<_ResultatFin>(
+                  context: context,
+                  builder: (_) => _DialogQuantite(defaut: t.affectation.quantite, avecRebut: true),
+                );
+                if (r == null || !context.mounted) return;
                 final ok = await executer(
                   context,
-                  () => repo.fin(t.affectation.id, quantite: q, acteur: acteur),
+                  () => repo.fin(t.affectation.id, quantite: r.bonnes, rebut: r.rebut, motifRebut: r.motif, acteur: acteur),
                   succes: l.travailTermine,
                 );
                 if (ok) {
@@ -471,6 +623,23 @@ class _CarteTravail extends ConsumerWidget {
                 }
               }),
             ],
+            // Plan faux, cote impossible, matière différente… : le bureau est prévenu.
+            const SizedBox(height: 8),
+            TextButton.icon(
+              key: const Key('signaler-probleme'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.rouge, minimumSize: const Size(0, 48)),
+              onPressed: () async {
+                final texte = await demanderTexte(context, titre: l.signalerProbleme, aide: l.problemeAide);
+                if (texte == null || texte.trim().isEmpty || !context.mounted) return;
+                await executer(
+                  context,
+                  () => repo.signalerProbleme(t.affectation.id, texte: texte, acteur: acteur),
+                  succes: l.problemeEnvoye,
+                );
+              },
+              icon: const Icon(Icons.report_problem_outlined),
+              label: Text(l.signalerProbleme),
+            ),
           ],
         ),
       ),
@@ -515,19 +684,39 @@ Future<String?> _choisirMotifPause(BuildContext context, WidgetRef ref) => showM
   ),
 );
 
-Future<int?> _demanderQuantite(BuildContext context, int defaut, {int? initial, String? titre}) => showDialog<int>(
-  context: context,
-  builder: (_) => _DialogQuantite(defaut: defaut, initial: initial, titre: titre),
-);
+Future<int?> _demanderQuantite(BuildContext context, int defaut, {int? initial, String? titre}) async {
+  final r = await showDialog<_ResultatFin>(
+    context: context,
+    builder: (_) => _DialogQuantite(defaut: defaut, initial: initial, titre: titre),
+  );
+  return r?.bonnes;
+}
+
+/// Heure réelle de début (« J'ai oublié DÉBUT ») : aujourd'hui, au plus tard maintenant.
+Future<DateTime?> _demanderHeure(BuildContext context) async {
+  final maintenant = DateTime.now();
+  final t = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay.fromDateTime(maintenant.subtract(const Duration(minutes: 30))),
+    helpText: context.l10n.jaiOublieDebut,
+  );
+  if (t == null) return null;
+  return DateTime(maintenant.year, maintenant.month, maintenant.day, t.hour, t.minute).toUtc();
+}
+
+typedef _ResultatFin = ({int bonnes, int rebut, String? motif});
 
 /// Quantité faite : gros boutons − / + (gants), champ numérique au centre.
 class _DialogQuantite extends StatefulWidget {
-  const _DialogQuantite({required this.defaut, this.initial, this.titre});
+  const _DialogQuantite({required this.defaut, this.initial, this.titre, this.avecRebut = false});
 
   /// Maximum (quantité affectée) ; valeur de départ = [initial] sinon ce maximum.
   final int defaut;
   final int? initial;
   final String? titre;
+
+  /// FIN : en plus des pièces bonnes, les pièces ratées sur la machine (et pourquoi).
+  final bool avecRebut;
 
   @override
   State<_DialogQuantite> createState() => _DialogQuantiteState();
@@ -535,23 +724,27 @@ class _DialogQuantite extends StatefulWidget {
 
 class _DialogQuantiteState extends State<_DialogQuantite> {
   late final _c = TextEditingController(text: '${widget.initial ?? widget.defaut}');
+  final _rebut = TextEditingController(text: '0');
+  final _motif = TextEditingController();
 
   @override
   void dispose() {
     _c.dispose();
+    _rebut.dispose();
+    _motif.dispose();
     super.dispose();
   }
 
+  int get _nbRebut => int.tryParse(_rebut.text) ?? 0;
+
   // Quantité affectée = maximum (une faute de frappe ne doit pas donner 22423 pièces).
   void _changer(int d) => setState(() => _c.text = '${((int.tryParse(_c.text) ?? 0) + d).clamp(0, widget.defaut)}');
-  bool get _tropGrand => (int.tryParse(_c.text) ?? 0) > widget.defaut;
+  bool get _tropGrand => (int.tryParse(_c.text) ?? 0) + _nbRebut > widget.defaut;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return AlertDialog(
-      title: Text(widget.titre ?? l.combienFaites),
-      content: Row(
+    final ligne = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton.filledTonal(tooltip: context.l10n.moinsUn, iconSize: 32, onPressed: () => _changer(-1), icon: const Icon(Icons.remove)),
@@ -572,12 +765,58 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
           const SizedBox(width: 12),
           IconButton.filledTonal(tooltip: context.l10n.plusUn, iconSize: 32, onPressed: () => _changer(1), icon: const Icon(Icons.add)),
         ],
-      ),
+      );
+    return AlertDialog(
+      title: Text(widget.titre ?? l.combienFaites),
+      content: !widget.avecRebut
+          ? ligne
+          : SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l.piecesBonnes, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  ligne,
+                  const SizedBox(height: 16),
+                  Text(l.piecesRatees, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.rouge)),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    width: 120,
+                    child: TextField(
+                      key: const Key('fin-rebut'),
+                      controller: _rebut,
+                      textAlign: TextAlign.center,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.rouge),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  if (_nbRebut > 0) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: 300,
+                      child: TextField(
+                        key: const Key('fin-motif-rebut'),
+                        controller: _motif,
+                        decoration: InputDecoration(labelText: l.motifRebutLabel),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
         FilledButton(
           key: const Key('fin-valider'),
-          onPressed: _tropGrand ? null : () => Navigator.of(context).pop(int.tryParse(_c.text) ?? 0),
+          onPressed: _tropGrand
+              ? null
+              : () => Navigator.of(context).pop<_ResultatFin>((
+                  bonnes: int.tryParse(_c.text) ?? 0,
+                  rebut: widget.avecRebut ? _nbRebut : 0,
+                  motif: _motif.text.trim().isEmpty ? null : _motif.text.trim(),
+                )),
           child: Text(l.actionConfirmer),
         ),
       ],

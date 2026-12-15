@@ -19,10 +19,13 @@ class PieceALivrer {
 }
 
 class BonLivraison {
-  const BonLivraison({required this.livraison, required this.societe, required this.lignes});
+  const BonLivraison({required this.livraison, required this.societe, required this.lignes, this.derogations = const {}});
   final Livraison livraison;
   final String societe;
   final List<({String numero, String designation, int quantite, double? prixUnitaire})> lignes;
+
+  /// Pièces acceptées sous dérogation client (par numéro de pièce) : mention sur le BL.
+  final Map<String, ({int n, String qui})> derogations;
 
   /// Montant du BL en DA (lignes avec prix seulement).
   double get montant => lignes.fold(0, (s, l) => s + (l.prixUnitaire ?? 0) * l.quantite);
@@ -71,11 +74,17 @@ WHERE l.supprime = 0 ORDER BY l.date DESC LIMIT ?1''',
           final l = db.livraisons.map(r.data);
           final lignes = await db.customSelect(
             '''
-SELECT IFNULL(p.numero, '—') AS numero, p.designation, ll.quantite, ll.prix_unitaire
+SELECT IFNULL(p.numero, '—') AS numero, p.designation, ll.quantite, ll.prix_unitaire,
+  (SELECT SUM(c.quantite_rejetee) FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 AND c.resultat = 'derogation') AS derog,
+  (SELECT group_concat(DISTINCT c.derogation_accord) FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 AND c.resultat = 'derogation') AS derog_qui
 FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id = ?1 AND ll.supprime = 0''',
             variables: [Variable.withString(l.id)],
           ).get();
-          bons.add(BonLivraison(livraison: l, societe: r.read<String>('societe'), lignes: [
+          bons.add(BonLivraison(livraison: l, societe: r.read<String>('societe'), derogations: {
+            for (final x in lignes)
+              if ((x.readNullable<int>('derog') ?? 0) > 0)
+                x.read<String>('numero'): (n: x.read<int>('derog'), qui: x.readNullable<String>('derog_qui') ?? ''),
+          }, lignes: [
             for (final x in lignes)
               (
                 numero: x.read<String>('numero'),

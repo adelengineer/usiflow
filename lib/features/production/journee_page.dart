@@ -11,6 +11,7 @@ import '../../data/repositories/performance_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../impression/impression.dart';
+import 'pointages_a_verifier.dart';
 
 /// Données de l'écran « Journée » pour un jour local (date sans heure).
 typedef DonneesJournee = ({List<PresenceJour> presences, ArretsDuJour arrets, List<TrsMachine> trs});
@@ -146,10 +147,11 @@ class _Contenu extends StatelessWidget {
       final arrets = _CarteArrets(a: d.arrets);
       final trs = _CarteTrs(trs: d.trs, jours: joursTrs, onJours: onJoursTrs);
       if (c.maxWidth < 900) {
-        return ListView(children: [presence, const SizedBox(height: 12), arrets, const SizedBox(height: 12), trs, const SizedBox(height: 24)]);
+        return ListView(children: [const CartePointagesAVerifier(), presence, const SizedBox(height: 12), arrets, const SizedBox(height: 12), trs, const SizedBox(height: 24)]);
       }
       return SingleChildScrollView(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const CartePointagesAVerifier(),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(flex: 2, child: presence),
             const SizedBox(width: 16),

@@ -509,6 +509,21 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
       .watch()
       .map((rows) => [for (final r in rows) _travail(r)]);
 
+  /// Dernier travail terminé par [ouvrierId] depuis moins de 4 h (bouton « FIN par erreur ? Reprendre »).
+  Stream<TravailEnFile?> surveillerDernierTermine(String ouvrierId) {
+    final depuis = horloge.maintenant().toUtc().subtract(const Duration(hours: 4)).toIso8601String();
+    return db
+        .customSelect(
+          "${_selectTravail.replaceFirst("a.statut IN ('en_file', 'en_cours')", "a.statut = 'terminee'")} "
+          'AND a.ouvrier_id = ?1 AND julianday(a.updated_at) >= julianday(?2) '
+          "AND p.etape_actuelle IN ('fabrication', 'controle') ORDER BY a.updated_at DESC LIMIT 1",
+          variables: [Variable.withString(ouvrierId), Variable.withString(depuis)],
+          readsFrom: _tables,
+        )
+        .watch()
+        .map((rows) => rows.isEmpty ? null : _travail(rows.first));
+  }
+
   // ---------------------------------------------------------------- Affecter
   /// Met la pièce dans la file d'une machine, pour un ouvrier habilité.
   Future<String> affecter({

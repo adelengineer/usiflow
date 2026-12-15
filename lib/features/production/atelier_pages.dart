@@ -13,8 +13,10 @@ import '../commun/disposition.dart';
 import '../commun/widgets.dart';
 import '../impression/impression.dart';
 import '../settings/machines_tab.dart';
+import 'atelier_actions.dart';
 import 'commun_production.dart';
 import 'machine_en_direct.dart';
+import 'messages_atelier.dart';
 import 'etapes_pages.dart';
 
 final aAffecterProvider = StreamProvider<List<PieceAAffecter>>((ref) => ref.watch(atelierRepoProvider).surveillerAAffecter());
@@ -605,6 +607,14 @@ class _ColonneMachine extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      if (f.travaux.any((t) => t.dernierPointage == null))
+                        IconButton(
+                          key: Key('deplacer-file-${f.machine.id}'),
+                          tooltip: l.deplacerFile,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => deplacerFileMachine(context, f),
+                          icon: const Icon(Icons.drive_file_move_outline, size: 20),
+                        ),
                       if (f.travaux.isNotEmpty)
                         IconButton(
                           tooltip: l.imprimerFiles,
@@ -679,6 +689,10 @@ class _ColonneMachine extends ConsumerWidget {
                                         await repo.retirer(t.affectation.id, acteur: acteur);
                                       case 'imprimer':
                                         if (context.mounted) await imprimerFiches(context, ref, [t]);
+                                      case 'interrompre':
+                                        if (context.mounted) await interrompreTravail(context, ref, t);
+                                      case 'transferer':
+                                        if (context.mounted) await transfererTravail(context, t);
                                       case 'pretes':
                                         final q = await demanderPretes(context, t);
                                         if (q != null) await repo.signalerPretes(t.affectation.id, quantite: q, acteur: acteur);
@@ -689,6 +703,9 @@ class _ColonneMachine extends ConsumerWidget {
                                     PopupMenuItem(value: 'premier', child: Text(l.enPremier)),
                                     PopupMenuItem(value: 'monter', child: Text(l.monter)),
                                     PopupMenuItem(value: 'descendre', child: Text(l.descendre)),
+                                    PopupMenuItem(value: 'transferer', child: Text(l.transferer)),
+                                    if (t.dernierPointage != null)
+                                      PopupMenuItem(value: 'interrompre', child: Text(l.interrompreUrgence)),
                                     if (!t.enCours) PopupMenuItem(value: 'retirer', child: Text(l.retirerDeLaFile)),
                                     if (t.affectation.statut == 'en_cours' && t.aSuivante)
                                       PopupMenuItem(value: 'pretes', child: Text(l.pretesSuivanteBouton)),
@@ -742,11 +759,41 @@ Future<int?> demanderPretes(BuildContext context, TravailEnFile t) {
 
 // ======================================================================= Notifications
 /// Notifications du répartiteur : pièces rejetées au contrôle, à réaffecter.
-class NotificationsPage extends StatelessWidget {
+/// En plus : les messages de l'atelier (problèmes signalés, 1ères pièces, rebuts machine…).
+class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const AffectationPage(rejeteesSeulement: true);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final n = ref.watch(messagesBureauProvider).value?.length ?? 0;
+    return PanneauxRedimensionnables(
+      cle: 'notifications.messages',
+      premier: Card(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(l.messagesAtelier, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+                  ),
+                  Pastille(n),
+                ],
+              ),
+            ),
+            const Divider(),
+            const Expanded(
+              child: SingleChildScrollView(padding: EdgeInsets.all(12), child: MessagesAtelierBureau()),
+            ),
+          ],
+        ),
+      ),
+      second: const AffectationPage(rejeteesSeulement: true),
+    );
+  }
 }
 
 // ======================================================================= Saisie fiche papier
@@ -944,10 +991,15 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
   TimeOfDay? _debut;
   TimeOfDay? _fin;
   late final _qte = TextEditingController(text: '${widget.t.affectation.quantite}');
+  final _rebut = TextEditingController(text: '0');
+  final _motifRebut = TextEditingController();
+  bool _perdue = false;
 
   @override
   void dispose() {
     _qte.dispose();
+    _rebut.dispose();
+    _motifRebut.dispose();
     super.dispose();
   }
 
@@ -969,6 +1021,7 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
     );
     return AlertDialog(
       title: Text('${l.saisirFiche} · ${widget.t.numero}'),
+      scrollable: true,
       content: SizedBox(
         width: 460,
         child: Column(
@@ -1005,6 +1058,37 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
                 errorText: (int.tryParse(_qte.text) ?? 0) > widget.t.affectation.quantite ? l.erreurQuantiteFaite(widget.t.affectation.quantite) : null,
               ),
             ),
+            const SizedBox(height: 10),
+            Row(children: [
+              SizedBox(
+                width: 150,
+                child: TextField(
+                  key: const Key('fiche-rebut'),
+                  controller: _rebut,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(labelText: l.piecesRatees, isDense: true),
+                ),
+              ),
+              const SizedBox(width: 10),
+              if ((int.tryParse(_rebut.text) ?? 0) > 0)
+                Expanded(
+                  child: TextField(
+                    key: const Key('fiche-motif-rebut'),
+                    controller: _motifRebut,
+                    decoration: InputDecoration(labelText: l.motifRebutLabel, isDense: true),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 6),
+            CheckboxListTile(
+              key: const Key('fiche-perdue'),
+              contentPadding: EdgeInsets.zero,
+              value: _perdue,
+              onChanged: (v) => setState(() => _perdue = v ?? false),
+              title: Text(l.fichePerdue),
+              subtitle: Text(l.fichePerdueAide),
+            ),
           ],
         ),
       ),
@@ -1024,6 +1108,9 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
                           debut: _a(_debut!),
                           fin: _a(_fin!),
                           quantite: int.tryParse(_qte.text) ?? 0,
+                          rebut: int.tryParse(_rebut.text) ?? 0,
+                          motifRebut: _motifRebut.text.trim().isEmpty ? null : _motifRebut.text.trim(),
+                          fichePerdue: _perdue,
                           acteur: ref.read(acteurProvider),
                         ),
                     succes: l.ficheSaisie,

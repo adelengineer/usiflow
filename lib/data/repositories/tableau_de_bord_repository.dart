@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
 import '../db/database.dart';
+import 'flux_repository.dart';
 import '../../core/util/delais.dart';
 
 /// Compteurs de l'écran « À faire maintenant ».
@@ -13,6 +14,9 @@ class CompteursAFaire {
     this.tempsAVerifier = 0,
     this.matiereNonAchetee = 0,
     this.fichesNonRendues = 0,
+    this.messages = 0,
+    this.pointagesAVerifier = 0,
+    this.controlesAtelier = 0,
   });
   final int aAffecter;
   final int rejetees;
@@ -20,6 +24,15 @@ class CompteursAFaire {
   final int tempsAVerifier;
   final int matiereNonAchetee;
   final int fichesNonRendues;
+
+  /// Pointages hors horaires ou déclarés de mémoire (écran Journée).
+  final int pointagesAVerifier;
+
+  /// Messages de l'atelier à lire / problèmes ouverts.
+  final int messages;
+
+  /// 1ères pièces à valider + contrôles après une opération.
+  final int controlesAtelier;
 }
 
 /// Requêtes du tableau de bord, limitées aux pièces ACTIVES (index sur statut et étape).
@@ -47,12 +60,16 @@ SELECT
   (SELECT COUNT(*) FROM piece p JOIN commande c ON c.id = p.commande_id
      WHERE p.supprime = 0 AND p.statut = 'active' AND c.delai < ?1
        AND p.etape_actuelle NOT IN ('livraison','paiement','archive')) AS en_retard,
-  (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.temps_non_saisi = 1)
-   + (SELECT COUNT(*) FROM pointage pt WHERE pt.supprime = 0 AND pt.a_verifier = 1) AS temps_a_verifier,
+  (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.temps_non_saisi = 1) AS temps_a_verifier,
+  (SELECT COUNT(*) FROM pointage pt WHERE pt.supprime = 0 AND pt.a_verifier = 1) AS pointages_a_verifier,
   (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'achats') AS matiere,
-  (SELECT COUNT(*) FROM fiche_imprimee f WHERE f.supprime = 0 AND f.statut = 'en_attente') AS fiches''',
+  (SELECT COUNT(*) FROM fiche_imprimee f WHERE f.supprime = 0 AND f.statut = 'en_attente') AS fiches,
+  (SELECT COUNT(*) FROM notification n WHERE n.supprime = 0 AND n.destinataire_id IS NULL
+     AND ((n.type = 'probleme' AND n.statut = 'ouvert') OR (n.type <> 'probleme' AND n.lu = 0))) AS messages,
+  (SELECT COUNT(*) FROM affectation a WHERE a.supprime = 0 AND a.premiere_statut = 'attente' AND a.statut IN ('en_file','en_cours'))
+   + (SELECT COUNT(*) ${FluxRepository.sqlFromControlesIntermediaires}) AS controles_atelier''',
       variables: [Variable.withString(maintenant)],
-      readsFrom: {db.pieces, db.commandes, db.operations, db.affectations, db.controles, db.pointages, db.fichesImprimees},
+      readsFrom: {db.pieces, db.commandes, db.operations, db.affectations, db.controles, db.pointages, db.fichesImprimees, db.notificationsAtelier},
     ).watchSingle().map((r) => CompteursAFaire(
           aAffecter: r.read<int>('a_affecter'),
           rejetees: r.read<int>('rejetees'),
@@ -60,6 +77,9 @@ SELECT
           tempsAVerifier: r.read<int>('temps_a_verifier'),
           matiereNonAchetee: r.read<int>('matiere'),
           fichesNonRendues: r.read<int>('fiches'),
+          messages: r.read<int>('messages'),
+          pointagesAVerifier: r.read<int>('pointages_a_verifier'),
+          controlesAtelier: r.read<int>('controles_atelier'),
         ));
   }
 

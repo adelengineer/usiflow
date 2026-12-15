@@ -233,6 +233,73 @@ void main() {
     await fermer(tester, c.db);
   });
 
+  testWidgets('PC : 1ère pièce validée, problème de l’atelier répondu, contrôle final sous dérogation', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    final a = _Atelier(c!);
+    late String aff;
+    await tester.runAsync(() async {
+      await a.preparer();
+      final resp = Acteur(utilisateurId: a.admin, appareilId: 'pc-1');
+      final ouvrier = Acteur(utilisateurId: a.karim, appareilId: 'tel-1');
+      await a.flux.avancer(a.piece, acteur: resp);
+      await a.flux.definirPreparation(
+        a.piece,
+        operations: const [(description: 'Tournage', typeMachine: 'Tour CN')],
+        options: const [OptionsOperation(controlePremiere: true)],
+        acteur: resp,
+      );
+      await a.flux.avancer(a.piece, acteur: resp);
+      await a.flux.confirmerAchat(a.piece, quantite: 3, acteur: resp);
+      aff = await a.atelier.affecter(pieceId: a.piece, machineId: a.tour, ouvrierId: a.karim, acteur: resp);
+      await a.atelier.debut(aff, acteur: ouvrier);
+      await a.atelier.premierePrete(aff, acteur: ouvrier);
+      await a.atelier.signalerProbleme(aff, texte: 'Cote 12 illisible', acteur: ouvrier);
+    });
+    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await _connecterAdmin(tester);
+
+    await _aller(tester, 'controle');
+    expect(find.byKey(const Key('controles-atelier')), findsOneWidget);
+    await tester.tap(find.byKey(Key('premiere-valider-$aff')));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('controles-atelier')), findsNothing);
+    final statut = await tester.runAsync(() async => (await c.db.select(c.db.affectations).get()).single.premiereStatut);
+    expect(statut, 'validee');
+
+    await _aller(tester, 'notifications');
+    expect(find.text('Cote 12 illisible'), findsOneWidget);
+    await tester.tap(_cleCommencantPar('repondre-'));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('texte-saisie')), 'Voir indice B');
+    await tester.tap(find.byKey(const Key('texte-valider')));
+    await stabiliser(tester);
+    expect(find.text('Cote 12 illisible'), findsNothing);
+    final reponses = await tester.runAsync(() async =>
+        [for (final n in await c.db.select(c.db.notificationsAtelier).get()) if (n.type == 'reponse') '${n.destinataireId} ${n.texte}']);
+    expect(reponses, ['${a.karim} Voir indice B']);
+
+    // L'ouvrier finit (autre appareil), puis contrôle final : 1 hors tolérance acceptée par le client.
+    await _dansLApp(tester, () async {
+      final ouvrier = Acteur(utilisateurId: a.karim, appareilId: 'tel-1');
+      await a.atelier.debut(aff, acteur: ouvrier);
+      await a.atelier.fin(aff, quantite: 5, acteur: ouvrier);
+    });
+    await _aller(tester, 'controle');
+    await tester.tap(find.byKey(Key('controler-${a.piece}')));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('controle-rejet')), '1');
+    await stabiliser(tester);
+    await tester.tap(_cleCommencantPar('rejet-').first);
+    await tester.tap(find.byKey(const Key('decision-derogation')));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('derogation-accord')), 'M. Haddad');
+    await tester.tap(find.byKey(const Key('controle-valider')));
+    await stabiliser(tester);
+    final p = await tester.runAsync(() => a.flux.piece(a.piece));
+    expect(p!.quantiteAcceptee, 5);
+    await fermer(tester, c.db);
+  });
+
   testWidgets('téléphone : DÉBUT → PAUSE (motif) → REPRISE → FIN → la pièce part au Contrôle', (tester) async {
     final c = await tester.runAsync(() => Contexte.creer());
     final a = _Atelier(c!);
@@ -282,6 +349,99 @@ void main() {
     expect(await tester.runAsync(a.etape), 'controle');
     final types = await tester.runAsync(() async => [for (final p in await c.db.select(c.db.pointages).get()) p.type]);
     expect(types, unorderedEquals(['debut', 'pause', 'reprise', 'fin']));
+    await fermer(tester, c.db);
+  });
+
+  testWidgets('téléphone : RÉGLAGE → DÉBUT SÉRIE → 1ère pièce validée → FIN avec rebut → FIN par erreur', (tester) async {
+    final c = await tester.runAsync(() => Contexte.creer());
+    final a = _Atelier(c!);
+    late Acteur r;
+    await tester.runAsync(() async {
+      await a.preparer();
+      r = Acteur(utilisateurId: a.admin, appareilId: 'pc-1');
+      await a.flux.avancer(a.piece, acteur: r);
+      await a.flux.definirPreparation(
+        a.piece,
+        operations: const [(description: 'Tournage', typeMachine: 'Tour CN')],
+        options: const [OptionsOperation(controlePremiere: true)],
+        acteur: r,
+      );
+      await a.flux.avancer(a.piece, acteur: r);
+      await a.flux.confirmerAchat(a.piece, quantite: 3, acteur: r);
+      await a.atelier.affecter(pieceId: a.piece, machineId: a.tour, ouvrierId: a.karim, acteur: r);
+    });
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'tel-1', mode: ModeAppareil.telephone, hoteServeur: '127.0.0.1', portServeur: 1, jeton: 'j'),
+      taille: const Size(390, 844),
+    );
+    await tester.tap(find.byKey(Key('carte-${a.karim}')));
+    await stabiliser(tester);
+    for (final ch in '2468'.split('')) {
+      await tester.tap(find.byKey(Key('pin-$ch')));
+      await tester.pump();
+    }
+    await stabiliser(tester);
+
+    await tester.tap(find.byKey(const Key('bouton-reglage')));
+    await stabiliser(tester);
+    expect(find.text('Réglage en cours'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('bouton-debut-serie')));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('bandeau-premiere')), findsOneWidget);
+
+    // FIN refusée tant que la 1ère pièce n'est pas validée.
+    await tester.ensureVisible(find.byKey(const Key('bouton-fin')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('bouton-fin')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('fin-valider')));
+    await stabiliser(tester);
+    expect(await tester.runAsync(a.etape), 'fabrication');
+
+    await tester.ensureVisible(find.byKey(const Key('bouton-premiere')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('bouton-premiere')));
+    await stabiliser(tester);
+    expect(find.text('1ère pièce au contrôle : attendez la réponse.'), findsWidgets);
+    expect(find.byKey(const Key('bouton-reprise')), findsNothing);
+
+    // Le contrôleur valide depuis le PC : l'ouvrier reçoit le message.
+    final aff = await tester.runAsync(() async => (await c.db.select(c.db.affectations).get()).single.id);
+    await _dansLApp(tester, () => a.atelier.validerPremiere(aff!, conforme: true, acteur: r));
+    expect(find.text('1ère pièce validée : continuez la série'), findsOneWidget);
+    await tester.ensureVisible(_cleCommencantPar('jai-vu-'));
+    await stabiliser(tester);
+    await tester.tap(_cleCommencantPar('jai-vu-'));
+    await stabiliser(tester);
+    expect(find.text('1ère pièce validée : continuez la série'), findsNothing);
+
+    await tester.ensureVisible(find.byKey(const Key('bouton-reprise')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('bouton-reprise')));
+    await stabiliser(tester);
+    await tester.ensureVisible(find.byKey(const Key('bouton-fin')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('bouton-fin')));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('fin-quantite')), '4');
+    await tester.enterText(find.byKey(const Key('fin-rebut')), '1');
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('fin-motif-rebut')), 'outil cassé');
+    await tester.tap(find.byKey(const Key('fin-valider')));
+    await stabiliser(tester);
+    final fin = await tester.runAsync(() async => (await c.db.select(c.db.pointages).get()).where((p) => p.type == 'fin').single);
+    expect(fin!.quantiteFaite, 4);
+    expect(fin.quantiteRebut, 1);
+    expect(fin.motifRebut, 'outil cassé');
+
+    // FIN appuyé par erreur : le travail revient.
+    await tester.ensureVisible(find.byKey(const Key('fin-par-erreur')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('fin-par-erreur')));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('bouton-fin')), findsOneWidget);
     await fermer(tester, c.db);
   });
 
@@ -411,6 +571,7 @@ void main() {
     await tester.tap(find.byKey(const Key('bouton-debut')));
     await stabiliser(tester);
     await tester.ensureVisible(find.byKey(const Key('bouton-pretes')));
+    await stabiliser(tester);
     await tester.tap(find.byKey(const Key('bouton-pretes')));
     await stabiliser(tester);
     await tester.enterText(find.byKey(const Key('fin-quantite')), '3');

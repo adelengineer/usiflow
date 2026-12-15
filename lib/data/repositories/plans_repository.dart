@@ -6,6 +6,7 @@ import '../../core/util/horloge.dart';
 import '../../core/util/ids.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
+import 'notifications_repository.dart';
 
 enum ErreurPlan { formatNonSupporte, fichierVide, fichierTropGros, pieceInconnue }
 
@@ -142,6 +143,15 @@ class PlansRepository {
         action: cao ? 'fichier_cao_ajoute' : (ancien == null ? 'plan_ajoute' : 'plan_remplace'),
         details: {'planId': plan.id, 'indice': plan.indice, 'nom': nomFichier},
       );
+      // Nouvel indice : les ouvriers qui ont la pièce dans leur file sont prévenus.
+      if (!cao && ancien != null) {
+        await NotificationsRepository(db, historique, horloge: horloge).envoyerAuxOuvriersDeLaPiece(
+          pieceId,
+          TypeNotification.planModifie,
+          texte: '${ancien.indice} → ${plan.indice}',
+          acteur: acteur,
+        );
+      }
       return plan;
     });
   }

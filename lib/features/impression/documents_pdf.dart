@@ -317,7 +317,10 @@ class DocumentsPdf {
             for (final x in b.lignes)
               {
                 'numero': x.numero,
-                'designation': x.designation,
+                'designation': switch (b.derogations[x.numero]) {
+                  null => x.designation,
+                  final d => '${x.designation}\n${l.sousDerogation(d.n, d.qui)}',
+                },
                 'quantite': '${x.quantite}',
                 'prixUnitaire': x.prixUnitaire == null ? '' : montant.format(x.prixUnitaire),
                 'montant': x.prixUnitaire == null ? '' : montant.format(x.prixUnitaire! * x.quantite),

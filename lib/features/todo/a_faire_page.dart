@@ -29,13 +29,16 @@ class AFairePage extends ConsumerWidget {
       (l.tuileTempsAVerifier, l.tuileAideTempsAVerifier, c.tempsAVerifier, const Color(0xFF9A3412), Section.controle),
       (l.tuileMatiereNonAchetee, l.tuileAideMatiereNonAchetee, c.matiereNonAchetee, AppColors.neutreTexte, Section.achats),
       (l.tuileFichesNonRendues, l.tuileAideFichesNonRendues, c.fichesNonRendues, AppColors.alerteTexte, Section.saisie),
+      (l.pointagesAVerifier, l.pointagesAVerifierAide, c.pointagesAVerifier, AppColors.orange, Section.journee),
+      (l.tuileMessages, l.tuileAideMessages, c.messages, AppColors.rouge, Section.notifications),
+      (l.tuileControlesAtelier, l.tuileAideControlesAtelier, c.controlesAtelier, AppColors.bleuAcier, Section.controle),
     ];
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
       children: [
         LayoutBuilder(
           builder: (context, box) {
-            final colonnes = (box.maxWidth / 190).floor().clamp(1, 6);
+            final colonnes = (box.maxWidth / 190).floor().clamp(1, 5);
             final largeur = (box.maxWidth - (colonnes - 1) * 12) / colonnes;
             return Wrap(
               spacing: 12,
@@ -150,7 +153,7 @@ class _Tuile extends StatelessWidget {
             ),
             Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
-            // Hauteur fixe de 2 lignes : les six tuiles restent alignées.
+            // Hauteur fixe de 2 lignes : les tuiles restent alignées.
             SizedBox(
               height: 32,
               child: Text(aide, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),

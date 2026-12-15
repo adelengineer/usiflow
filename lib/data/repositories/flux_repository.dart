@@ -614,10 +614,8 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
       });
 
   /// Opérations terminées qui attendent leur contrôle intermédiaire.
-  Stream<List<ControleIntermediaireAFaire>> surveillerControlesIntermediaires() => db.customSelect(
-        '''
-SELECT o.*, IFNULL(p.numero, '—') AS numero, p.designation, p.quantite + p.quantite_a_refaire AS qte,
-  (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0 AND o2.ordre <= o.ordre) AS rang
+  /// FROM … WHERE des opérations terminées qui attendent leur contrôle intermédiaire.
+  static const sqlFromControlesIntermediaires = '''
 FROM operation o JOIN piece p ON p.id = o.piece_id
 WHERE o.supprime = 0 AND o.controle_apres = 1 AND o.statut = 'terminee' AND p.supprime = 0 AND p.statut = 'active'
   AND p.etape_actuelle = 'fabrication'
@@ -627,7 +625,13 @@ WHERE o.supprime = 0 AND o.controle_apres = 1 AND o.statut = 'terminee' AND p.su
       AND julianday(c.date) >= IFNULL((SELECT MAX(julianday(pt.horodatage)) FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id
           WHERE af.operation_id = o.id AND pt.type = 'fin' AND pt.supprime = 0), 0))
   AND NOT EXISTS (SELECT 1 FROM affectation a WHERE a.operation_id = o.id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours'))
-ORDER BY o.updated_at''',
+''';
+
+  Stream<List<ControleIntermediaireAFaire>> surveillerControlesIntermediaires() => db.customSelect(
+        '''
+SELECT o.*, IFNULL(p.numero, '—') AS numero, p.designation, p.quantite + p.quantite_a_refaire AS qte,
+  (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0 AND o2.ordre <= o.ordre) AS rang
+${sqlFromControlesIntermediaires}ORDER BY o.updated_at''',
         readsFrom: {db.operations, db.pieces, db.controles, db.affectations, db.pointages},
       ).watch().map((rows) => [
             for (final r in rows)
