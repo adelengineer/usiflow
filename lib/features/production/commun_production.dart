@@ -12,6 +12,7 @@ import '../../data/repositories/commandes_repository.dart';
 import '../../data/repositories/flux_repository.dart';
 import '../../data/repositories/listes_repository.dart';
 import '../../data/repositories/suivi_repository.dart';
+import '../../domain/natures_operation.dart';
 import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
@@ -51,6 +52,8 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.dejaControlee => l.erreurDejaControlee,
   ErreurFlux.machineIdentique => l.erreurMachineIdentique,
   ErreurFlux.accordObligatoire => l.erreurAccordObligatoire,
+  ErreurFlux.operationExterne => l.erreurOperationExterne,
+  ErreurFlux.fournisseurObligatoire => l.erreurFournisseurObligatoire,
 };
 
 String messageErreurStock(AppLocalizations l, ErreurStock e) => switch (e) {
@@ -521,6 +524,9 @@ class FichePiece extends ConsumerWidget {
       'controle_derogation' => l.actionControleDerogation,
       'controle_rebut' => l.actionControleRebut,
       'controle_passe_100' => l.actionControle100,
+      'sous_traitance_envoi' => l.actionSousTraitanceEnvoi,
+      'sous_traitance_reception' => l.actionSousTraitanceReception,
+      'sous_traitance_annulee' => l.actionSousTraitanceAnnulee,
       'retrait' => l.retirerDeLaFile,
       final a when a.startsWith('controle_intermediaire_') => l.actionControleIntermediaire,
       _ => h.action,
@@ -567,3 +573,21 @@ class ListeVide extends StatelessWidget {
     ),
   );
 }
+
+/// Libellé d'un type d'opération (types de base traduits, types de l'atelier tels quels).
+String libelleNature(AppLocalizations l, String code, [List<NatureOperation> natures = const []]) => switch (code) {
+  'usinage' => l.natureUsinage,
+  'traitement_thermique' => l.natureTraitementThermique,
+  'traitement_surface' => l.natureTraitementSurface,
+  'rectification' => l.natureRectification,
+  'soudure' => l.natureSoudure,
+  'peinture' => l.naturePeinture,
+  'montage' => l.natureMontage,
+  'autre' => l.natureAutre,
+  _ => natures.where((n) => n.code == code).firstOrNull?.libelle ?? code,
+};
+
+/// Types d'opération de l'atelier (Paramètres → Types d'opération).
+final naturesOperationProvider = StreamProvider<List<NatureOperation>>(
+  (ref) => ref.watch(parametresRepoProvider).surveiller<Object?>(NaturesOperation.cle).map(NaturesOperation.depuisJson),
+);

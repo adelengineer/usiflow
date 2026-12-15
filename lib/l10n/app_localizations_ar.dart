@@ -4028,4 +4028,182 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get actionControleIntermediaire => 'مراقبة بعد عملية';
+
+  @override
+  String get natureUsinage => 'تشغيل (Usinage)';
+
+  @override
+  String get natureTraitementThermique =>
+      'معالجة حرارية (Traitement thermique)';
+
+  @override
+  String get natureTraitementSurface => 'معالجة السطح (Traitement de surface)';
+
+  @override
+  String get natureRectification => 'تجليخ (Rectification)';
+
+  @override
+  String get natureSoudure => 'لحام (Soudure)';
+
+  @override
+  String get naturePeinture => 'طلاء (Peinture)';
+
+  @override
+  String get natureMontage => 'تركيب (Montage)';
+
+  @override
+  String get natureAutre => 'أخرى';
+
+  @override
+  String get natureLabel => 'نوع العملية';
+
+  @override
+  String get dansAtelier => 'في الورشة';
+
+  @override
+  String get chezSousTraitant => 'Sous-traitance (خارج الورشة)';
+
+  @override
+  String get sousTraitantLabel => 'المناول (Sous-traitant)';
+
+  @override
+  String get ongletNaturesOperation => 'أنواع العمليات';
+
+  @override
+  String get naturesAide =>
+      'تشغيل، معالجة حرارية، معالجة السطح… حدّد لكل نوع إن كان يُنجز في الورشة أو خارجها افتراضياً (يمكن تغييره في كل gamme).';
+
+  @override
+  String get ajouterNature => 'إضافة نوع';
+
+  @override
+  String get nouvelleNatureTitre => 'نوع عملية جديد';
+
+  @override
+  String get dehorsParDefaut => 'خارج الورشة افتراضياً';
+
+  @override
+  String get sousTraitantHabituel => 'المناول المعتاد';
+
+  @override
+  String get naturesEnregistrees => 'تم حفظ أنواع العمليات.';
+
+  @override
+  String get navSousTraitance => 'Sous-traitance';
+
+  @override
+  String get sousTitreSousTraitance =>
+      'العمليات المنجزة خارج الورشة: الإرسال، الرجوع، التأخير';
+
+  @override
+  String get visiteSousTraitance =>
+      'على اليسار: القطع الجاهزة للإرسال إلى مناول (معالجة حرارية، زنك…).\nإرسال: الكمية، المناول، تاريخ الرجوع المتوقع.\nعلى اليمين: الدفعات الموجودة في الخارج؛ بالأحمر إذا تأخر الرجوع.\nاستلام: القطع الجيدة والمرفوضة؛ المرفوضة تُعاد.';
+
+  @override
+  String aEnvoyerTitre(int n) {
+    return 'للإرسال ($n)';
+  }
+
+  @override
+  String chezSousTraitantsTitre(int n) {
+    return 'عند المناولين ($n)';
+  }
+
+  @override
+  String get rienAEnvoyer => 'لا توجد قطع للإرسال.';
+
+  @override
+  String get aucunEnvoi => 'لا توجد دفعات عند المناولين.';
+
+  @override
+  String get envoyer => 'إرسال';
+
+  @override
+  String get envoyerTitre => 'إرسال إلى المناول';
+
+  @override
+  String get retourPrevu => 'الرجوع المتوقع';
+
+  @override
+  String get numeroBon => 'رقم الوصل (اختياري)';
+
+  @override
+  String get coutDa => 'التكلفة (دج)';
+
+  @override
+  String envoyablesTexte(int n) {
+    return '$n قطعة جاهزة للإرسال';
+  }
+
+  @override
+  String get envoiFait => 'تم إرسال الدفعة.';
+
+  @override
+  String get reception => 'استلام';
+
+  @override
+  String get receptionTitre => 'رجوع من عند المناول';
+
+  @override
+  String get recuesBonnes => 'المستلمة الجيدة';
+
+  @override
+  String get refuseesARenvoyer => 'المرفوضة (تُعاد)';
+
+  @override
+  String get defautConstate => 'العيب الملاحظ';
+
+  @override
+  String get receptionFaite => 'تم تسجيل الاستلام.';
+
+  @override
+  String resteChezSousTraitant(int n) {
+    return 'الباقي ($n) يبقى عند المناول.';
+  }
+
+  @override
+  String get annulerEnvoi => 'إلغاء الإرسال';
+
+  @override
+  String get envoiAnnule => 'أُلغي الإرسال.';
+
+  @override
+  String get retourEnRetard => 'الرجوع متأخر';
+
+  @override
+  String partiLe(String d) {
+    return 'أُرسل يوم $d';
+  }
+
+  @override
+  String retourLe(String d) {
+    return 'الرجوع المتوقع يوم $d';
+  }
+
+  @override
+  String get erreurOperationExterne =>
+      'هذه العملية تُنجز عند مناول: أرسلها من شاشة Sous-traitance.';
+
+  @override
+  String get erreurFournisseurObligatoire => 'اذكر المناول.';
+
+  @override
+  String get tuileSousTraitance => 'Sous-traitance';
+
+  @override
+  String get tuileAideSousTraitance => 'دفعات للإرسال أو رجوع متأخر';
+
+  @override
+  String etiquetteSousTraitance(String f) {
+    return 'Sous-traitance · $f';
+  }
+
+  @override
+  String get actionSousTraitanceEnvoi => 'أُرسلت إلى المناول';
+
+  @override
+  String get actionSousTraitanceReception => 'رجعت من عند المناول';
+
+  @override
+  String get actionSousTraitanceAnnulee => 'أُلغي الإرسال إلى المناول';
 }

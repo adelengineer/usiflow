@@ -1,0 +1,369 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../data/repositories/atelier_repository.dart';
+import '../../l10n/l10n.dart';
+import '../../providers.dart';
+import '../commun/disposition.dart';
+import '../commun/widgets.dart';
+import 'commun_production.dart';
+
+final aEnvoyerProvider = StreamProvider<List<PieceAAffecter>>((ref) => ref.watch(atelierRepoProvider).surveillerAEnvoyer());
+final envoisSousTraitanceProvider = StreamProvider<List<EnvoiSousTraitance>>((ref) => ref.watch(atelierRepoProvider).surveillerEnvois());
+final _sousTraitantsProvider = FutureProvider<List<String>>((ref) {
+  ref.watch(envoisSousTraitanceProvider);
+  return ref.watch(atelierRepoProvider).sousTraitantsConnus();
+});
+
+/// Sous-traitance : opérations faites dehors (traitement thermique, zingage…).
+/// À gauche ce qui peut partir, à droite les lots chez les sous-traitants.
+class SousTraitancePage extends ConsumerWidget {
+  const SousTraitancePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final aEnvoyer = ref.watch(aEnvoyerProvider).value ?? const <PieceAAffecter>[];
+    final envois = ref.watch(envoisSousTraitanceProvider).value ?? const <EnvoiSousTraitance>[];
+    final natures = ref.watch(naturesOperationProvider).value ?? const [];
+    final maintenant = ref.watch(horlogeProvider).maintenant();
+    final locale = Localizations.localeOf(context).languageCode;
+    final jour = DateFormat('dd/MM/yyyy', locale);
+    Widget titre(String t) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+          child: Text(t, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
+        );
+    return PanneauxRedimensionnables(
+      cle: 'sous-traitance.liste',
+      defaut: 460,
+      premier: Card(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          titre(l.aEnvoyerTitre(aEnvoyer.length)),
+          const Divider(),
+          Expanded(
+            child: aEnvoyer.isEmpty
+                ? ListeVide(l.rienAEnvoyer, icone: Icons.outbound_outlined)
+                : ListView.separated(
+                    itemCount: aEnvoyer.length,
+                    separatorBuilder: (_, _) => const Divider(),
+                    itemBuilder: (context, i) {
+                      final p = aEnvoyer[i];
+                      return ListTile(
+                        key: Key('a-envoyer-${p.operationId}'),
+                        title: Text('${p.piece.numero ?? '—'} · ${p.piece.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text([
+                          '${p.rang}. ${p.operation} (${libelleNature(l, p.nature, natures)})',
+                          p.societe,
+                          if ((p.fournisseurPrevu ?? '').isNotEmpty) p.fournisseurPrevu!,
+                          l.envoyablesTexte(p.envoyables),
+                        ].join(' · ')),
+                        trailing: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                          TexteDelai(p.delai),
+                          FilledButton.tonalIcon(
+                            key: Key('envoyer-${p.operationId}'),
+                            onPressed: () => showDialog<void>(context: context, builder: (_) => _EnvoiDialog(p: p)),
+                            icon: const Icon(Icons.outbound_outlined),
+                            label: Text(l.envoyer),
+                          ),
+                        ]),
+                      );
+                    },
+                  ),
+          ),
+        ]),
+      ),
+      second: Card(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          titre(l.chezSousTraitantsTitre(envois.length)),
+          const Divider(),
+          Expanded(
+            child: envois.isEmpty
+                ? ListeVide(l.aucunEnvoi, icone: Icons.local_shipping_outlined)
+                : ListView.separated(
+                    itemCount: envois.length,
+                    separatorBuilder: (_, _) => const Divider(),
+                    itemBuilder: (context, i) {
+                      final e = envois[i];
+                      final retard = e.enRetard(maintenant);
+                      return ListTile(
+                        key: Key('envoi-${e.envoi.id}'),
+                        leading: Icon(retard ? Icons.warning_amber_rounded : Icons.local_shipping_outlined,
+                            color: retard ? AppColors.rouge : AppColors.bleuAcier),
+                        title: Text('${e.envoi.fournisseur} · ${e.numero} · ${e.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text(
+                          [
+                            '${e.operation} · × ${e.envoi.quantite}',
+                            l.partiLe(ltr(jour.format(e.envoi.dateSortie.toLocal()))),
+                            if (e.envoi.retourPrevu != null) l.retourLe(ltr(jour.format(e.envoi.retourPrevu!.toLocal()))),
+                            if (retard) l.retourEnRetard,
+                            if (e.envoi.numeroBon != null) e.envoi.numeroBon!,
+                          ].join(' · '),
+                          style: TextStyle(color: retard ? AppColors.rouge : null),
+                        ),
+                        trailing: Wrap(spacing: 8, children: [
+                          IconButton(
+                            key: Key('annuler-envoi-${e.envoi.id}'),
+                            tooltip: l.annulerEnvoi,
+                            onPressed: () async {
+                              final m = await demanderTexte(context, titre: l.annulerEnvoi, aide: l.motifObligatoireAide);
+                              if (m == null || !context.mounted) return;
+                              await executer(
+                                context,
+                                () => ref.read(atelierRepoProvider).annulerEnvoi(e.envoi.id, motif: m, acteur: ref.read(acteurProvider)),
+                                succes: l.envoiAnnule,
+                              );
+                            },
+                            icon: const Icon(Icons.undo),
+                          ),
+                          FilledButton.icon(
+                            key: Key('recevoir-${e.envoi.id}'),
+                            onPressed: () => showDialog<void>(context: context, builder: (_) => _ReceptionDialog(e: e)),
+                            icon: const Icon(Icons.move_to_inbox_outlined),
+                            label: Text(l.reception),
+                          ),
+                        ]),
+                      );
+                    },
+                  ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _EnvoiDialog extends ConsumerStatefulWidget {
+  const _EnvoiDialog({required this.p});
+  final PieceAAffecter p;
+  @override
+  ConsumerState<_EnvoiDialog> createState() => _EnvoiDialogState();
+}
+
+class _EnvoiDialogState extends ConsumerState<_EnvoiDialog> {
+  late final _fournisseur = TextEditingController(text: widget.p.fournisseurPrevu ?? '');
+  late final _qte = TextEditingController(text: '${widget.p.envoyables}');
+  final _bon = TextEditingController();
+  final _cout = TextEditingController();
+  DateTime? _retour;
+
+  @override
+  void dispose() {
+    for (final c in [_fournisseur, _qte, _bon, _cout]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = widget.p;
+    final connus = ref.watch(_sousTraitantsProvider).value ?? const <String>[];
+    final q = int.tryParse(_qte.text) ?? 0;
+    final locale = Localizations.localeOf(context).languageCode;
+    return AlertDialog(
+      title: Text('${l.envoyerTitre} · ${p.piece.numero ?? '—'}'),
+      scrollable: true,
+      content: SizedBox(
+        width: 460,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('${p.piece.designation} · ${p.rang}. ${p.operation}'),
+          const SizedBox(height: 12),
+          Autocomplete<String>(
+            initialValue: TextEditingValue(text: _fournisseur.text),
+            optionsBuilder: (v) => connus.where((f) => f.toLowerCase().contains(v.text.toLowerCase())),
+            onSelected: (f) => _fournisseur.text = f,
+            fieldViewBuilder: (context, c, focus, _) => TextField(
+              key: const Key('envoi-fournisseur'),
+              controller: c,
+              focusNode: focus,
+              onChanged: (v) => _fournisseur.text = v,
+              decoration: InputDecoration(labelText: l.sousTraitantLabel),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('envoi-quantite'),
+            controller: _qte,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: l.quantite,
+              helperText: l.envoyablesTexte(p.envoyables),
+              errorText: q > p.envoyables ? '≤ ${p.envoyables}' : null,
+            ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('envoi-retour'),
+            onPressed: () async {
+              final now = DateTime.now();
+              final d = await showDatePicker(
+                context: context,
+                initialDate: _retour ?? now.add(const Duration(days: 7)),
+                firstDate: DateTime(now.year, now.month, now.day),
+                lastDate: now.add(const Duration(days: 365)),
+              );
+              if (d != null) setState(() => _retour = d);
+            },
+            icon: const Icon(Icons.event),
+            label: Text(_retour == null ? l.retourPrevu : '${l.retourPrevu} : ${DateFormat.yMMMEd(locale).format(_retour!)}'),
+          ),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: TextField(controller: _bon, decoration: InputDecoration(labelText: l.numeroBon))),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 150,
+              child: TextField(
+                controller: _cout,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                decoration: InputDecoration(labelText: l.coutDa),
+              ),
+            ),
+          ]),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('envoi-valider'),
+          onPressed: q <= 0 || q > p.envoyables
+              ? null
+              : () async {
+                  final ok = await executer(
+                    context,
+                    () => ref.read(atelierRepoProvider).envoyerSousTraitance(
+                          pieceId: p.piece.id,
+                          operationId: p.operationId!,
+                          fournisseur: _fournisseur.text,
+                          quantite: q,
+                          // Fin de journée locale : « en retard » le lendemain seulement.
+                          retourPrevu: _retour == null ? null : DateTime(_retour!.year, _retour!.month, _retour!.day, 12).toUtc(),
+                          numeroBon: _bon.text,
+                          cout: double.tryParse(_cout.text.replaceAll(',', '.')),
+                          acteur: ref.read(acteurProvider),
+                        ),
+                    succes: l.envoiFait,
+                  );
+                  if (ok && context.mounted) Navigator.of(context).pop();
+                },
+          child: Text(l.envoyer),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReceptionDialog extends ConsumerStatefulWidget {
+  const _ReceptionDialog({required this.e});
+  final EnvoiSousTraitance e;
+  @override
+  ConsumerState<_ReceptionDialog> createState() => _ReceptionDialogState();
+}
+
+class _ReceptionDialogState extends ConsumerState<_ReceptionDialog> {
+  late final _bonnes = TextEditingController(text: '${widget.e.envoi.quantite}');
+  final _refusees = TextEditingController(text: '0');
+  final _motif = TextEditingController();
+  late final _cout = TextEditingController(text: widget.e.envoi.cout == null ? '' : '${widget.e.envoi.cout}');
+
+  @override
+  void dispose() {
+    for (final c in [_bonnes, _refusees, _motif, _cout]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final e = widget.e;
+    final b = int.tryParse(_bonnes.text) ?? 0;
+    final r = int.tryParse(_refusees.text) ?? 0;
+    final total = e.envoi.quantite;
+    final valide = b + r > 0 && b + r <= total && (r == 0 || _motif.text.trim().isNotEmpty);
+    final chiffres = [FilteringTextInputFormatter.digitsOnly];
+    return AlertDialog(
+      title: Text('${l.receptionTitre} · ${e.envoi.fournisseur}'),
+      scrollable: true,
+      content: SizedBox(
+        width: 460,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('${e.numero} · ${e.designation} · ${e.operation} · × $total'),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(
+              child: TextField(
+                key: const Key('reception-bonnes'),
+                controller: _bonnes,
+                inputFormatters: chiffres,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(labelText: l.recuesBonnes),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextField(
+                key: const Key('reception-refusees'),
+                controller: _refusees,
+                inputFormatters: chiffres,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(labelText: l.refuseesARenvoyer),
+              ),
+            ),
+          ]),
+          if (b + r > total) Padding(padding: const EdgeInsets.only(top: 6), child: Bandeau.erreur('≤ $total')),
+          if (b + r < total && b + r > 0)
+            Padding(padding: const EdgeInsets.only(top: 6), child: Bandeau.alerte(l.resteChezSousTraitant(total - b - r))),
+          if (r > 0) ...[
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('reception-motif'),
+              controller: _motif,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(labelText: l.defautConstate),
+            ),
+          ],
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('reception-cout'),
+            controller: _cout,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+            decoration: InputDecoration(labelText: l.coutDa),
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('reception-valider'),
+          onPressed: !valide
+              ? null
+              : () async {
+                  final ok = await executer(
+                    context,
+                    () => ref.read(atelierRepoProvider).recevoirSousTraitance(
+                          e.envoi.id,
+                          bonnes: b,
+                          refusees: r,
+                          motifRefus: _motif.text,
+                          cout: double.tryParse(_cout.text.replaceAll(',', '.')),
+                          acteur: ref.read(acteurProvider),
+                        ),
+                    succes: l.receptionFaite,
+                  );
+                  if (ok && context.mounted) Navigator.of(context).pop();
+                },
+          child: Text(l.reception),
+        ),
+      ],
+    );
+  }
+}

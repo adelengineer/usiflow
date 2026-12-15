@@ -300,6 +300,46 @@ void main() {
     await fermer(tester, c.db);
   });
 
+  testWidgets('PC : zingage chez un sous-traitant — envoi puis réception, la pièce part au Contrôle', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    final a = _Atelier(c!);
+    await tester.runAsync(() async {
+      await a.preparer();
+      final resp = Acteur(utilisateurId: a.admin, appareilId: 'pc-1');
+      await a.flux.avancer(a.piece, acteur: resp);
+      await a.flux.definirPreparation(
+        a.piece,
+        operations: const [(description: 'Tournage', typeMachine: 'Tour CN'), (description: 'Zingage', typeMachine: null)],
+        options: const [OptionsOperation(), OptionsOperation(nature: 'traitement_surface', externe: true, fournisseur: 'Galva Blida')],
+        acteur: resp,
+      );
+      await a.flux.avancer(a.piece, acteur: resp);
+      await a.flux.confirmerAchat(a.piece, quantite: 3, acteur: resp);
+      final aff = await a.atelier.affecter(pieceId: a.piece, machineId: a.tour, ouvrierId: a.karim, acteur: resp);
+      await a.atelier.debut(aff, acteur: resp);
+      await a.atelier.fin(aff, quantite: 5, acteur: resp);
+    });
+    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await _connecterAdmin(tester);
+
+    await _aller(tester, 'sous-traitance');
+    expect(find.text('À envoyer (1)'), findsOneWidget);
+    await tester.tap(_cleCommencantPar('envoyer-'));
+    await stabiliser(tester);
+    expect(find.text('Galva Blida'), findsWidgets);
+    await tester.tap(find.byKey(const Key('envoi-valider')));
+    await stabiliser(tester);
+    expect(find.text('Chez les sous-traitants (1)'), findsOneWidget);
+
+    await tester.tap(_cleCommencantPar('recevoir-'));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('reception-valider')));
+    await stabiliser(tester);
+    expect(find.text('Chez les sous-traitants (0)'), findsOneWidget);
+    expect(await tester.runAsync(a.etape), 'controle');
+    await fermer(tester, c.db);
+  });
+
   testWidgets('téléphone : DÉBUT → PAUSE (motif) → REPRISE → FIN → la pièce part au Contrôle', (tester) async {
     final c = await tester.runAsync(() => Contexte.creer());
     final a = _Atelier(c!);

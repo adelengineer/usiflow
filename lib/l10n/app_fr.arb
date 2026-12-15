@@ -2145,5 +2145,107 @@
   "actionControleDerogation": "Contrôle : accepté sous dérogation",
   "actionControleRebut": "Contrôle : rebut",
   "actionControle100": "Contrôle passé à 100 %",
-  "actionControleIntermediaire": "Contrôle après une opération"
+  "actionControleIntermediaire": "Contrôle après une opération",
+  "natureUsinage": "Usinage",
+  "natureTraitementThermique": "Traitement thermique",
+  "natureTraitementSurface": "Traitement de surface",
+  "natureRectification": "Rectification",
+  "natureSoudure": "Soudure",
+  "naturePeinture": "Peinture",
+  "natureMontage": "Montage",
+  "natureAutre": "Autre",
+  "natureLabel": "Type d’opération",
+  "dansAtelier": "Atelier",
+  "chezSousTraitant": "Sous-traitance",
+  "sousTraitantLabel": "Sous-traitant",
+  "ongletNaturesOperation": "Types d’opération",
+  "naturesAide": "Usinage, traitement thermique, traitement de surface… Choisissez pour chaque type s’il est fait dans l’atelier ou dehors par défaut (modifiable sur chaque gamme).",
+  "ajouterNature": "Ajouter un type",
+  "nouvelleNatureTitre": "Nouveau type d’opération",
+  "dehorsParDefaut": "Dehors par défaut",
+  "sousTraitantHabituel": "Sous-traitant habituel",
+  "naturesEnregistrees": "Types d’opération enregistrés.",
+  "navSousTraitance": "Sous-traitance",
+  "sousTitreSousTraitance": "Opérations faites dehors : envoi, retour, retards",
+  "visiteSousTraitance": "À gauche : les pièces prêtes à partir chez un sous-traitant (traitement thermique, zingage…).\nEnvoyer : quantité, sous-traitant, date de retour prévue.\nÀ droite : les lots dehors ; en rouge, le retour est en retard.\nRéception : pièces bonnes et refusées ; les refusées sont à renvoyer.",
+  "aEnvoyerTitre": "À envoyer ({n})",
+  "@aEnvoyerTitre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chezSousTraitantsTitre": "Chez les sous-traitants ({n})",
+  "@chezSousTraitantsTitre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rienAEnvoyer": "Aucune pièce à envoyer.",
+  "aucunEnvoi": "Aucun lot chez un sous-traitant.",
+  "envoyer": "Envoyer",
+  "envoyerTitre": "Envoyer chez le sous-traitant",
+  "retourPrevu": "Retour prévu",
+  "numeroBon": "N° de bon (facultatif)",
+  "coutDa": "Coût (DA)",
+  "envoyablesTexte": "{n} pièces prêtes à partir",
+  "@envoyablesTexte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "envoiFait": "Lot envoyé.",
+  "reception": "Réception",
+  "receptionTitre": "Retour du sous-traitant",
+  "recuesBonnes": "Reçues bonnes",
+  "refuseesARenvoyer": "Refusées (à renvoyer)",
+  "defautConstate": "Défaut constaté",
+  "receptionFaite": "Réception enregistrée.",
+  "resteChezSousTraitant": "Le reste ({n}) reste chez le sous-traitant.",
+  "@resteChezSousTraitant": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "annulerEnvoi": "Annuler l’envoi",
+  "envoiAnnule": "Envoi annulé.",
+  "retourEnRetard": "Retour en retard",
+  "partiLe": "parti le {d}",
+  "@partiLe": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "retourLe": "retour prévu le {d}",
+  "@retourLe": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "erreurOperationExterne": "Cette opération est faite chez un sous-traitant : envoyez-la depuis l’écran Sous-traitance.",
+  "erreurFournisseurObligatoire": "Indiquez le sous-traitant.",
+  "tuileSousTraitance": "Sous-traitance",
+  "tuileAideSousTraitance": "Lots à envoyer ou retours en retard",
+  "etiquetteSousTraitance": "Sous-traitance · {f}",
+  "@etiquetteSousTraitance": {
+    "placeholders": {
+      "f": {
+        "type": "String"
+      }
+    }
+  },
+  "actionSousTraitanceEnvoi": "Envoyée en sous-traitance",
+  "actionSousTraitanceReception": "Retour de sous-traitance",
+  "actionSousTraitanceAnnulee": "Envoi en sous-traitance annulé"
 }

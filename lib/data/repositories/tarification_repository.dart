@@ -211,7 +211,7 @@ WHERE o.piece_id = ?1 AND pt.supprime = 0 ORDER BY m.nom, pt.affectation_id, pt.
       variables: [Variable.withString(pieceId)],
     ).getSingle();
     final achats = await (db.select(db.achats)..where((a) => a.pieceId.equals(pieceId) & a.statut.equals('valide') & a.supprime.equals(false))).get();
-    final ext = await (db.select(db.sousTraitances)..where((s) => s.pieceId.equals(pieceId) & s.supprime.equals(false))).get();
+    final ext = await (db.select(db.sousTraitances)..where((s) => s.pieceId.equals(pieceId) & s.supprime.equals(false) & s.statut.equals('annule').not())).get();
     return PropositionPrix.calculer(
       methode: m.methode,
       temps: await tempsParMachine(pieceId),

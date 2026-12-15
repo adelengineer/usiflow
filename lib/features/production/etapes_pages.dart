@@ -9,6 +9,7 @@ import '../../data/repositories/listes_repository.dart';
 import '../../data/repositories/suivi_repository.dart';
 import '../../data/repositories/tarification_repository.dart';
 import '../../domain/achat_propose.dart';
+import '../../domain/natures_operation.dart';
 import '../../domain/etapes.dart';
 import '../../domain/permissions.dart';
 import '../../l10n/l10n.dart';
@@ -166,9 +167,18 @@ class PreparationPage extends ConsumerWidget {
 }
 
 class _LigneOp {
-  _LigneOp([String d = '', this.type, double? minutes, this.premiere = false, this.controleApres = false])
-    : description = TextEditingController(text: d),
-      minutes = TextEditingController(text: minutes == null ? '' : _texteMinutes(minutes));
+  _LigneOp([
+    String d = '',
+    this.type,
+    double? minutes,
+    this.premiere = false,
+    this.controleApres = false,
+    this.nature = 'usinage',
+    this.externe = false,
+    String? fournisseur,
+  ]) : description = TextEditingController(text: d),
+       minutes = TextEditingController(text: minutes == null ? '' : _texteMinutes(minutes)),
+       fournisseur = TextEditingController(text: fournisseur ?? '');
   final TextEditingController description;
 
   /// Temps estimé par pièce (minutes, décimales acceptées : 2,5).
@@ -179,10 +189,16 @@ class _LigneOp {
   bool premiere;
   bool controleApres;
 
+  /// Type d'opération et où elle est faite (atelier / sous-traitant).
+  String nature;
+  bool externe;
+  final TextEditingController fournisseur;
+
   double? get minutesValeur => double.tryParse(minutes.text.trim().replaceAll(',', '.'));
   void dispose() {
     description.dispose();
     minutes.dispose();
+    fournisseur.dispose();
   }
 
   static String _texteMinutes(double m) => m == m.roundToDouble() ? '${m.round()}' : '$m';
@@ -211,7 +227,7 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
       if (!mounted) return;
       setState(() {
         _verrouillees.addAll(ops.where((o) => o.statut != 'a_faire'));
-        _ops.addAll([for (final o in ops.where((o) => o.statut == 'a_faire')) _LigneOp(o.description, o.typeMachine, o.minutesEstimees, o.controlePremiere, o.controleApres)]);
+        _ops.addAll([for (final o in ops.where((o) => o.statut == 'a_faire')) _LigneOp(o.description, o.typeMachine, o.minutesEstimees, o.controlePremiere, o.controleApres, o.nature, o.externe, o.fournisseur)]);
         if (_ops.isEmpty && _verrouillees.isEmpty) _ops.add(_LigneOp());
         _charge = true;
       });
@@ -232,6 +248,7 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
     final l = context.l10n;
     final types = {for (final m in ref.watch(machinesActivesProvider).value ?? const []) m.machine.type}.toList()..sort();
     final matieres = ref.watch(matieresActivesProvider).value ?? const <Matiere>[];
+    final natures = ref.watch(naturesOperationProvider).value ?? NaturesOperation.depuisJson(null);
     return AlertDialog(
       title: Text('${l.gamme} · ${widget.p.numero} ${widget.p.piece.designation}'),
       content: SizedBox(
@@ -287,8 +304,9 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
                       ),
                     for (var i = 0; i < _ops.length; i++)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Row(
                           children: [
                             SizedBox(
                               width: 28,
@@ -353,6 +371,62 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
                             ),
                           ],
                         ),
+                        // Type d'opération + où elle est faite (atelier ou sous-traitant).
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 28, top: 6),
+                          child: Row(children: [
+                            SizedBox(
+                              width: 220,
+                              child: DropdownButtonFormField<String>(
+                                key: Key('gamme-nature-$i'),
+                                initialValue: natures.any((n) => n.code == _ops[i].nature) ? _ops[i].nature : NaturesOperation.usinage,
+                                isDense: true,
+                                isExpanded: true,
+                                decoration: InputDecoration(labelText: l.natureLabel, isDense: true),
+                                items: [
+                                  for (final n in natures.where((n) => n.actif || n.code == _ops[i].nature))
+                                    DropdownMenuItem(value: n.code, child: Text(libelleNature(l, n.code, natures), overflow: TextOverflow.ellipsis)),
+                                ],
+                                onChanged: (v) => setState(() {
+                                  final ancienne = natures.where((n) => n.code == _ops[i].nature).firstOrNull;
+                                  final n = natures.firstWhere((x) => x.code == v);
+                                  final o = _ops[i];
+                                  // Description vide ou égale à l'ancien type : on met le nouveau.
+                                  if (o.description.text.trim().isEmpty ||
+                                      (ancienne != null && o.description.text.trim() == libelleNature(l, ancienne.code, natures))) {
+                                    o.description.text = n.code == NaturesOperation.usinage ? '' : libelleNature(l, n.code, natures);
+                                  }
+                                  o.nature = n.code;
+                                  o.externe = n.externe;
+                                  if (n.externe && o.fournisseur.text.trim().isEmpty) o.fournisseur.text = n.fournisseur ?? '';
+                                }),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            SegmentedButton<bool>(
+                              key: Key('gamme-externe-$i'),
+                              showSelectedIcon: false,
+                              style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                              segments: [
+                                ButtonSegment(value: false, icon: const Icon(Icons.home_work_outlined, size: 18), label: Text(l.dansAtelier)),
+                                ButtonSegment(value: true, icon: const Icon(Icons.local_shipping_outlined, size: 18), label: Text(l.chezSousTraitant)),
+                              ],
+                              selected: {_ops[i].externe},
+                              onSelectionChanged: (v) => setState(() => _ops[i].externe = v.first),
+                            ),
+                            if (_ops[i].externe) ...[
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: TextField(
+                                  key: Key('gamme-fournisseur-$i'),
+                                  controller: _ops[i].fournisseur,
+                                  decoration: InputDecoration(labelText: l.sousTraitantLabel, isDense: true),
+                                ),
+                              ),
+                            ],
+                          ]),
+                        ),
+                        ]),
                       ),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -382,7 +456,16 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
                           widget.p.piece.id,
                           operations: [for (final o in _ops) (description: o.description.text, typeMachine: o.type)],
                           minutesEstimees: [for (final o in _ops) o.minutesValeur],
-                          options: [for (final o in _ops) OptionsOperation(controlePremiere: o.premiere, controleApres: o.controleApres)],
+                          options: [
+                            for (final o in _ops)
+                              OptionsOperation(
+                                controlePremiere: o.premiere,
+                                controleApres: o.controleApres,
+                                nature: o.nature,
+                                externe: o.externe,
+                                fournisseur: o.fournisseur.text,
+                              ),
+                          ],
                           brut: _brut.text,
                           matiereId: _matiere,
                           acteur: ref.read(acteurProvider),

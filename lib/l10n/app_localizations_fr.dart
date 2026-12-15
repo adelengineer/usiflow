@@ -4080,4 +4080,181 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get actionControleIntermediaire => 'Contrôle après une opération';
+
+  @override
+  String get natureUsinage => 'Usinage';
+
+  @override
+  String get natureTraitementThermique => 'Traitement thermique';
+
+  @override
+  String get natureTraitementSurface => 'Traitement de surface';
+
+  @override
+  String get natureRectification => 'Rectification';
+
+  @override
+  String get natureSoudure => 'Soudure';
+
+  @override
+  String get naturePeinture => 'Peinture';
+
+  @override
+  String get natureMontage => 'Montage';
+
+  @override
+  String get natureAutre => 'Autre';
+
+  @override
+  String get natureLabel => 'Type d’opération';
+
+  @override
+  String get dansAtelier => 'Atelier';
+
+  @override
+  String get chezSousTraitant => 'Sous-traitance';
+
+  @override
+  String get sousTraitantLabel => 'Sous-traitant';
+
+  @override
+  String get ongletNaturesOperation => 'Types d’opération';
+
+  @override
+  String get naturesAide =>
+      'Usinage, traitement thermique, traitement de surface… Choisissez pour chaque type s’il est fait dans l’atelier ou dehors par défaut (modifiable sur chaque gamme).';
+
+  @override
+  String get ajouterNature => 'Ajouter un type';
+
+  @override
+  String get nouvelleNatureTitre => 'Nouveau type d’opération';
+
+  @override
+  String get dehorsParDefaut => 'Dehors par défaut';
+
+  @override
+  String get sousTraitantHabituel => 'Sous-traitant habituel';
+
+  @override
+  String get naturesEnregistrees => 'Types d’opération enregistrés.';
+
+  @override
+  String get navSousTraitance => 'Sous-traitance';
+
+  @override
+  String get sousTitreSousTraitance =>
+      'Opérations faites dehors : envoi, retour, retards';
+
+  @override
+  String get visiteSousTraitance =>
+      'À gauche : les pièces prêtes à partir chez un sous-traitant (traitement thermique, zingage…).\nEnvoyer : quantité, sous-traitant, date de retour prévue.\nÀ droite : les lots dehors ; en rouge, le retour est en retard.\nRéception : pièces bonnes et refusées ; les refusées sont à renvoyer.';
+
+  @override
+  String aEnvoyerTitre(int n) {
+    return 'À envoyer ($n)';
+  }
+
+  @override
+  String chezSousTraitantsTitre(int n) {
+    return 'Chez les sous-traitants ($n)';
+  }
+
+  @override
+  String get rienAEnvoyer => 'Aucune pièce à envoyer.';
+
+  @override
+  String get aucunEnvoi => 'Aucun lot chez un sous-traitant.';
+
+  @override
+  String get envoyer => 'Envoyer';
+
+  @override
+  String get envoyerTitre => 'Envoyer chez le sous-traitant';
+
+  @override
+  String get retourPrevu => 'Retour prévu';
+
+  @override
+  String get numeroBon => 'N° de bon (facultatif)';
+
+  @override
+  String get coutDa => 'Coût (DA)';
+
+  @override
+  String envoyablesTexte(int n) {
+    return '$n pièces prêtes à partir';
+  }
+
+  @override
+  String get envoiFait => 'Lot envoyé.';
+
+  @override
+  String get reception => 'Réception';
+
+  @override
+  String get receptionTitre => 'Retour du sous-traitant';
+
+  @override
+  String get recuesBonnes => 'Reçues bonnes';
+
+  @override
+  String get refuseesARenvoyer => 'Refusées (à renvoyer)';
+
+  @override
+  String get defautConstate => 'Défaut constaté';
+
+  @override
+  String get receptionFaite => 'Réception enregistrée.';
+
+  @override
+  String resteChezSousTraitant(int n) {
+    return 'Le reste ($n) reste chez le sous-traitant.';
+  }
+
+  @override
+  String get annulerEnvoi => 'Annuler l’envoi';
+
+  @override
+  String get envoiAnnule => 'Envoi annulé.';
+
+  @override
+  String get retourEnRetard => 'Retour en retard';
+
+  @override
+  String partiLe(String d) {
+    return 'parti le $d';
+  }
+
+  @override
+  String retourLe(String d) {
+    return 'retour prévu le $d';
+  }
+
+  @override
+  String get erreurOperationExterne =>
+      'Cette opération est faite chez un sous-traitant : envoyez-la depuis l’écran Sous-traitance.';
+
+  @override
+  String get erreurFournisseurObligatoire => 'Indiquez le sous-traitant.';
+
+  @override
+  String get tuileSousTraitance => 'Sous-traitance';
+
+  @override
+  String get tuileAideSousTraitance => 'Lots à envoyer ou retours en retard';
+
+  @override
+  String etiquetteSousTraitance(String f) {
+    return 'Sous-traitance · $f';
+  }
+
+  @override
+  String get actionSousTraitanceEnvoi => 'Envoyée en sous-traitance';
+
+  @override
+  String get actionSousTraitanceReception => 'Retour de sous-traitance';
+
+  @override
+  String get actionSousTraitanceAnnulee => 'Envoi en sous-traitance annulé';
 }

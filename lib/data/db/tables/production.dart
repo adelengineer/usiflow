@@ -166,6 +166,17 @@ class Operations extends Table with ColonnesSync {
 
   /// v9 — Contrôle après cette opération (avant la suivante), ex. après tournage.
   BoolColumn get controleApres => boolean().withDefault(const Constant(false))();
+
+  /// v10 — Nature : `usinage`, `traitement_thermique`, `traitement_surface`… ou un
+  /// type ajouté par l'atelier (Paramètres → Types d'opération).
+  TextColumn get nature => text().withDefault(const Constant('usinage'))();
+
+  /// v10 — Faite hors de l'atelier, chez un sous-traitant (pas de machine, pas
+  /// d'ouvrier) : envoi puis réception dans l'écran Sous-traitance.
+  BoolColumn get externe => boolean().withDefault(const Constant(false))();
+
+  /// v10 — Sous-traitant prévu (proposé à l'envoi).
+  TextColumn get fournisseur => text().nullable()();
 }
 
 /// Affectation : (opération, lot) → machine + ouvrier + rang dans la file.
@@ -328,6 +339,7 @@ class Achats extends Table with ColonnesSync {
 }
 
 /// Hors atelier : traitement thermique, zingage… chez un sous-traitant.
+@TableIndex(name: 'idx_sous_traitance_op', columns: {#operationId, #statut})
 class SousTraitances extends Table with ColonnesSync {
   @override
   String get tableName => 'sous_traitance';
@@ -341,6 +353,22 @@ class SousTraitances extends Table with ColonnesSync {
 
   /// Coût en DA (entre dans les frais externes).
   RealColumn get cout => real().nullable()();
+
+  /// v10 — Opération de la gamme faite chez le sous-traitant (un envoi par lot :
+  /// 100 pièces peuvent partir en 2 fois).
+  TextColumn get operationId => text().nullable().references(Operations, #id)();
+
+  /// v10 — Pièces envoyées, reçues bonnes, reçues refusées (à renvoyer).
+  IntColumn get quantite => integer().withDefault(const Constant(0))();
+  IntColumn get quantiteRecue => integer().withDefault(const Constant(0))();
+  IntColumn get quantiteRejetee => integer().withDefault(const Constant(0))();
+  TextColumn get motifRejet => text().nullable()();
+
+  /// v10 — `envoye`, `recu`, `annule`.
+  TextColumn get statut => text().withDefault(const Constant('envoye'))();
+
+  /// v10 — N° du bon d'envoi (BE-AAAA-NNNNN) ou du bon du sous-traitant.
+  TextColumn get numeroBon => text().nullable()();
 }
 
 /// Fiche suiveuse papier imprimée, à saisir ensuite sur le PC.

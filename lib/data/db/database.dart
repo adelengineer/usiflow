@@ -112,7 +112,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -201,6 +201,28 @@ class AppDatabase extends _$AppDatabase {
                 await into(motifs).insert(MotifsCompanion.insert(type: 'pause', code: const Value('attente_ingenieur'), ordre: const Value(6)));
               }
             }
+          }
+          if (from < 10) {
+            Future<void> colonne(TableInfo<Table, dynamic> t, GeneratedColumn<Object> c) async {
+              final cols = await customSelect('PRAGMA table_info(${t.actualTableName})').get();
+              if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(t, c);
+            }
+
+            await colonne(operations, operations.nature);
+            await colonne(operations, operations.externe);
+            await colonne(operations, operations.fournisseur);
+            for (final c in [
+              sousTraitances.operationId,
+              sousTraitances.quantite,
+              sousTraitances.quantiteRecue,
+              sousTraitances.quantiteRejetee,
+              sousTraitances.motifRejet,
+              sousTraitances.statut,
+              sousTraitances.numeroBon,
+            ]) {
+              await colonne(sousTraitances, c);
+            }
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_sous_traitance_op ON sous_traitance (operation_id, statut)');
           }
           // Toujours : déclencheurs recréés avec les nouvelles colonnes.
           await installerDeclencheursRevision();

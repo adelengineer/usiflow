@@ -7218,6 +7218,324 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Contrôle après une opération'**
   String get actionControleIntermediaire;
+
+  /// No description provided for @natureUsinage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Usinage'**
+  String get natureUsinage;
+
+  /// No description provided for @natureTraitementThermique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traitement thermique'**
+  String get natureTraitementThermique;
+
+  /// No description provided for @natureTraitementSurface.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traitement de surface'**
+  String get natureTraitementSurface;
+
+  /// No description provided for @natureRectification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rectification'**
+  String get natureRectification;
+
+  /// No description provided for @natureSoudure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soudure'**
+  String get natureSoudure;
+
+  /// No description provided for @naturePeinture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Peinture'**
+  String get naturePeinture;
+
+  /// No description provided for @natureMontage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montage'**
+  String get natureMontage;
+
+  /// No description provided for @natureAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get natureAutre;
+
+  /// No description provided for @natureLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type d’opération'**
+  String get natureLabel;
+
+  /// No description provided for @dansAtelier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Atelier'**
+  String get dansAtelier;
+
+  /// No description provided for @chezSousTraitant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-traitance'**
+  String get chezSousTraitant;
+
+  /// No description provided for @sousTraitantLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-traitant'**
+  String get sousTraitantLabel;
+
+  /// No description provided for @ongletNaturesOperation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Types d’opération'**
+  String get ongletNaturesOperation;
+
+  /// No description provided for @naturesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Usinage, traitement thermique, traitement de surface… Choisissez pour chaque type s’il est fait dans l’atelier ou dehors par défaut (modifiable sur chaque gamme).'**
+  String get naturesAide;
+
+  /// No description provided for @ajouterNature.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un type'**
+  String get ajouterNature;
+
+  /// No description provided for @nouvelleNatureTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau type d’opération'**
+  String get nouvelleNatureTitre;
+
+  /// No description provided for @dehorsParDefaut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dehors par défaut'**
+  String get dehorsParDefaut;
+
+  /// No description provided for @sousTraitantHabituel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-traitant habituel'**
+  String get sousTraitantHabituel;
+
+  /// No description provided for @naturesEnregistrees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Types d’opération enregistrés.'**
+  String get naturesEnregistrees;
+
+  /// No description provided for @navSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-traitance'**
+  String get navSousTraitance;
+
+  /// No description provided for @sousTitreSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opérations faites dehors : envoi, retour, retards'**
+  String get sousTitreSousTraitance;
+
+  /// No description provided for @visiteSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'À gauche : les pièces prêtes à partir chez un sous-traitant (traitement thermique, zingage…).\nEnvoyer : quantité, sous-traitant, date de retour prévue.\nÀ droite : les lots dehors ; en rouge, le retour est en retard.\nRéception : pièces bonnes et refusées ; les refusées sont à renvoyer.'**
+  String get visiteSousTraitance;
+
+  /// No description provided for @aEnvoyerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'À envoyer ({n})'**
+  String aEnvoyerTitre(int n);
+
+  /// No description provided for @chezSousTraitantsTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez les sous-traitants ({n})'**
+  String chezSousTraitantsTitre(int n);
+
+  /// No description provided for @rienAEnvoyer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pièce à envoyer.'**
+  String get rienAEnvoyer;
+
+  /// No description provided for @aucunEnvoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun lot chez un sous-traitant.'**
+  String get aucunEnvoi;
+
+  /// No description provided for @envoyer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get envoyer;
+
+  /// No description provided for @envoyerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer chez le sous-traitant'**
+  String get envoyerTitre;
+
+  /// No description provided for @retourPrevu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour prévu'**
+  String get retourPrevu;
+
+  /// No description provided for @numeroBon.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de bon (facultatif)'**
+  String get numeroBon;
+
+  /// No description provided for @coutDa.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût (DA)'**
+  String get coutDa;
+
+  /// No description provided for @envoyablesTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} pièces prêtes à partir'**
+  String envoyablesTexte(int n);
+
+  /// No description provided for @envoiFait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lot envoyé.'**
+  String get envoiFait;
+
+  /// No description provided for @reception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception'**
+  String get reception;
+
+  /// No description provided for @receptionTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour du sous-traitant'**
+  String get receptionTitre;
+
+  /// No description provided for @recuesBonnes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçues bonnes'**
+  String get recuesBonnes;
+
+  /// No description provided for @refuseesARenvoyer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusées (à renvoyer)'**
+  String get refuseesARenvoyer;
+
+  /// No description provided for @defautConstate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défaut constaté'**
+  String get defautConstate;
+
+  /// No description provided for @receptionFaite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception enregistrée.'**
+  String get receptionFaite;
+
+  /// No description provided for @resteChezSousTraitant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le reste ({n}) reste chez le sous-traitant.'**
+  String resteChezSousTraitant(int n);
+
+  /// No description provided for @annulerEnvoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l’envoi'**
+  String get annulerEnvoi;
+
+  /// No description provided for @envoiAnnule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi annulé.'**
+  String get envoiAnnule;
+
+  /// No description provided for @retourEnRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour en retard'**
+  String get retourEnRetard;
+
+  /// No description provided for @partiLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'parti le {d}'**
+  String partiLe(String d);
+
+  /// No description provided for @retourLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'retour prévu le {d}'**
+  String retourLe(String d);
+
+  /// No description provided for @erreurOperationExterne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette opération est faite chez un sous-traitant : envoyez-la depuis l’écran Sous-traitance.'**
+  String get erreurOperationExterne;
+
+  /// No description provided for @erreurFournisseurObligatoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le sous-traitant.'**
+  String get erreurFournisseurObligatoire;
+
+  /// No description provided for @tuileSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-traitance'**
+  String get tuileSousTraitance;
+
+  /// No description provided for @tuileAideSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lots à envoyer ou retours en retard'**
+  String get tuileAideSousTraitance;
+
+  /// No description provided for @etiquetteSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-traitance · {f}'**
+  String etiquetteSousTraitance(String f);
+
+  /// No description provided for @actionSousTraitanceEnvoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyée en sous-traitance'**
+  String get actionSousTraitanceEnvoi;
+
+  /// No description provided for @actionSousTraitanceReception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour de sous-traitance'**
+  String get actionSousTraitanceReception;
+
+  /// No description provided for @actionSousTraitanceAnnulee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi en sous-traitance annulé'**
+  String get actionSousTraitanceAnnulee;
 }
 
 class _AppLocalizationsDelegate

@@ -16,6 +16,7 @@ class CompteursAFaire {
     this.fichesNonRendues = 0,
     this.messages = 0,
     this.pointagesAVerifier = 0,
+    this.sousTraitance = 0,
     this.controlesAtelier = 0,
   });
   final int aAffecter;
@@ -27,6 +28,9 @@ class CompteursAFaire {
 
   /// Pointages hors horaires ou déclarés de mémoire (écran Journée).
   final int pointagesAVerifier;
+
+  /// Lots à envoyer chez un sous-traitant + retours en retard.
+  final int sousTraitance;
 
   /// Messages de l'atelier à lire / problèmes ouverts.
   final int messages;
@@ -50,7 +54,9 @@ SELECT
   -- En Fabrication, sans aucune affectation en file ou en cours
   (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication'
      AND NOT EXISTS (SELECT 1 FROM operation o JOIN affectation a ON a.operation_id = o.id
-                     WHERE o.piece_id = p.id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours'))) AS a_affecter,
+                     WHERE o.piece_id = p.id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours'))
+     AND NOT EXISTS (SELECT 1 FROM operation oe WHERE oe.piece_id = p.id AND oe.supprime = 0 AND oe.externe = 1
+       AND oe.ordre = (SELECT MIN(o3.ordre) FROM operation o3 WHERE o3.piece_id = p.id AND o3.supprime = 0 AND o3.statut <> 'terminee'))) AS a_affecter,
   -- Dernier contrôle non conforme, pas encore réaffectée
   (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active'
      AND (SELECT c.resultat FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 AND c.type = 'final' ORDER BY c.date DESC LIMIT 1) = 'non_conforme'
@@ -64,12 +70,19 @@ SELECT
   (SELECT COUNT(*) FROM pointage pt WHERE pt.supprime = 0 AND pt.a_verifier = 1) AS pointages_a_verifier,
   (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'achats') AS matiere,
   (SELECT COUNT(*) FROM fiche_imprimee f WHERE f.supprime = 0 AND f.statut = 'en_attente') AS fiches,
+  -- Sous-traitance : opération externe en cours sans aucun lot parti, + retours en retard
+  (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication'
+     AND EXISTS (SELECT 1 FROM operation oe WHERE oe.piece_id = p.id AND oe.supprime = 0 AND oe.externe = 1
+       AND oe.ordre = (SELECT MIN(o3.ordre) FROM operation o3 WHERE o3.piece_id = p.id AND o3.supprime = 0 AND o3.statut <> 'terminee'))
+     AND NOT EXISTS (SELECT 1 FROM sous_traitance st WHERE st.piece_id = p.id AND st.supprime = 0 AND st.statut = 'envoye'))
+   + (SELECT COUNT(*) FROM sous_traitance st WHERE st.supprime = 0 AND st.statut = 'envoye' AND st.retour_prevu IS NOT NULL
+       AND julianday(st.retour_prevu) < julianday(?1)) AS sous_traitance,
   (SELECT COUNT(*) FROM notification n WHERE n.supprime = 0 AND n.destinataire_id IS NULL
      AND ((n.type = 'probleme' AND n.statut = 'ouvert') OR (n.type <> 'probleme' AND n.lu = 0))) AS messages,
   (SELECT COUNT(*) FROM affectation a WHERE a.supprime = 0 AND a.premiere_statut = 'attente' AND a.statut IN ('en_file','en_cours'))
    + (SELECT COUNT(*) ${FluxRepository.sqlFromControlesIntermediaires}) AS controles_atelier''',
       variables: [Variable.withString(maintenant)],
-      readsFrom: {db.pieces, db.commandes, db.operations, db.affectations, db.controles, db.pointages, db.fichesImprimees, db.notificationsAtelier},
+      readsFrom: {db.pieces, db.commandes, db.operations, db.affectations, db.controles, db.pointages, db.fichesImprimees, db.notificationsAtelier, db.sousTraitances},
     ).watchSingle().map((r) => CompteursAFaire(
           aAffecter: r.read<int>('a_affecter'),
           rejetees: r.read<int>('rejetees'),
@@ -79,6 +92,7 @@ SELECT
           fichesNonRendues: r.read<int>('fiches'),
           messages: r.read<int>('messages'),
           pointagesAVerifier: r.read<int>('pointages_a_verifier'),
+          sousTraitance: r.read<int>('sous_traitance'),
           controlesAtelier: r.read<int>('controles_atelier'),
         ));
   }

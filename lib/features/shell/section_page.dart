@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../production/atelier_pages.dart';
+import '../production/sous_traitance_page.dart';
 import '../production/commandes_page.dart';
 import '../production/devis_page.dart';
 import '../production/etapes_pages.dart';
@@ -113,6 +114,7 @@ class _SectionPageState extends ConsumerState<SectionPage> {
         Section.preparation => const PreparationPage(),
         Section.affectation => const AffectationPage(),
         Section.saisie => const SaisiePage(),
+        Section.sousTraitance => const SousTraitancePage(),
         Section.journee => const JourneePage(),
         Section.achats => const AchatsPage(),
         Section.stock => const StockPage(),

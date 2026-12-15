@@ -38,11 +38,30 @@ enum ErreurFlux {
   dejaControlee,
   machineIdentique,
   accordObligatoire,
+
+  /// Opération faite chez un sous-traitant : elle part par l'écran Sous-traitance.
+  operationExterne,
+
+  /// Sous-traitant obligatoire pour un envoi.
+  fournisseurObligatoire,
 }
 
 /// Options d'une opération de la gamme.
 class OptionsOperation {
-  const OptionsOperation({this.controlePremiere = false, this.controleApres = false});
+  const OptionsOperation({
+    this.controlePremiere = false,
+    this.controleApres = false,
+    this.nature = 'usinage',
+    this.externe = false,
+    this.fournisseur,
+  });
+
+  /// Nature de l'opération (usinage, traitement thermique…), voir NaturesOperation.
+  final String nature;
+
+  /// Faite chez un sous-traitant ([fournisseur] prévu).
+  final bool externe;
+  final String? fournisseur;
 
   /// Contrôle de la 1ère pièce avant la série.
   final bool controlePremiere;
@@ -286,6 +305,9 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
                 minutesEstimees: Value(estime != null && estime > 0 ? estime : null),
                 controlePremiere: Value(opt.controlePremiere),
                 controleApres: Value(opt.controleApres),
+                nature: Value(opt.nature),
+                externe: Value(opt.externe),
+                fournisseur: Value(opt.externe && (opt.fournisseur?.trim().isNotEmpty ?? false) ? opt.fournisseur!.trim() : null),
                 createdAt: Value(now),
                 updatedAt: Value(now),
                 appareilOrigine: Value(acteur.appareilId),

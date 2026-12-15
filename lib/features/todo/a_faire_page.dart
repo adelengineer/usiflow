@@ -30,6 +30,7 @@ class AFairePage extends ConsumerWidget {
       (l.tuileMatiereNonAchetee, l.tuileAideMatiereNonAchetee, c.matiereNonAchetee, AppColors.neutreTexte, Section.achats),
       (l.tuileFichesNonRendues, l.tuileAideFichesNonRendues, c.fichesNonRendues, AppColors.alerteTexte, Section.saisie),
       (l.pointagesAVerifier, l.pointagesAVerifierAide, c.pointagesAVerifier, AppColors.orange, Section.journee),
+      (l.tuileSousTraitance, l.tuileAideSousTraitance, c.sousTraitance, AppColors.orange, Section.sousTraitance),
       (l.tuileMessages, l.tuileAideMessages, c.messages, AppColors.rouge, Section.notifications),
       (l.tuileControlesAtelier, l.tuileAideControlesAtelier, c.controlesAtelier, AppColors.bleuAcier, Section.controle),
     ];

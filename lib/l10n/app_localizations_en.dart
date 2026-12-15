@@ -4060,4 +4060,181 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionControleIntermediaire => 'Check after an operation';
+
+  @override
+  String get natureUsinage => 'Machining';
+
+  @override
+  String get natureTraitementThermique => 'Heat treatment';
+
+  @override
+  String get natureTraitementSurface => 'Surface treatment';
+
+  @override
+  String get natureRectification => 'Grinding';
+
+  @override
+  String get natureSoudure => 'Welding';
+
+  @override
+  String get naturePeinture => 'Painting';
+
+  @override
+  String get natureMontage => 'Assembly';
+
+  @override
+  String get natureAutre => 'Other';
+
+  @override
+  String get natureLabel => 'Operation type';
+
+  @override
+  String get dansAtelier => 'In-house';
+
+  @override
+  String get chezSousTraitant => 'Subcontracted';
+
+  @override
+  String get sousTraitantLabel => 'Subcontractor';
+
+  @override
+  String get ongletNaturesOperation => 'Operation types';
+
+  @override
+  String get naturesAide =>
+      'Machining, heat treatment, surface treatment… For each type choose whether it is done in-house or outside by default (can be changed on each routing).';
+
+  @override
+  String get ajouterNature => 'Add a type';
+
+  @override
+  String get nouvelleNatureTitre => 'New operation type';
+
+  @override
+  String get dehorsParDefaut => 'Outside by default';
+
+  @override
+  String get sousTraitantHabituel => 'Usual subcontractor';
+
+  @override
+  String get naturesEnregistrees => 'Operation types saved.';
+
+  @override
+  String get navSousTraitance => 'Subcontracting';
+
+  @override
+  String get sousTitreSousTraitance =>
+      'Operations done outside: sending, return, delays';
+
+  @override
+  String get visiteSousTraitance =>
+      'Left: parts ready to go to a subcontractor (heat treatment, zinc plating…).\nSend: quantity, subcontractor, expected return date.\nRight: batches outside; red when the return is late.\nReceive: good and refused parts; refused ones are to be sent again.';
+
+  @override
+  String aEnvoyerTitre(int n) {
+    return 'To send ($n)';
+  }
+
+  @override
+  String chezSousTraitantsTitre(int n) {
+    return 'At subcontractors ($n)';
+  }
+
+  @override
+  String get rienAEnvoyer => 'No parts to send.';
+
+  @override
+  String get aucunEnvoi => 'No batch at a subcontractor.';
+
+  @override
+  String get envoyer => 'Send';
+
+  @override
+  String get envoyerTitre => 'Send to the subcontractor';
+
+  @override
+  String get retourPrevu => 'Expected return';
+
+  @override
+  String get numeroBon => 'Note number (optional)';
+
+  @override
+  String get coutDa => 'Cost (DZD)';
+
+  @override
+  String envoyablesTexte(int n) {
+    return '$n parts ready to go';
+  }
+
+  @override
+  String get envoiFait => 'Batch sent.';
+
+  @override
+  String get reception => 'Receive';
+
+  @override
+  String get receptionTitre => 'Return from the subcontractor';
+
+  @override
+  String get recuesBonnes => 'Received good';
+
+  @override
+  String get refuseesARenvoyer => 'Refused (to send again)';
+
+  @override
+  String get defautConstate => 'Defect found';
+
+  @override
+  String get receptionFaite => 'Receipt recorded.';
+
+  @override
+  String resteChezSousTraitant(int n) {
+    return 'The rest ($n) stays at the subcontractor.';
+  }
+
+  @override
+  String get annulerEnvoi => 'Cancel the sending';
+
+  @override
+  String get envoiAnnule => 'Sending cancelled.';
+
+  @override
+  String get retourEnRetard => 'Return is late';
+
+  @override
+  String partiLe(String d) {
+    return 'sent on $d';
+  }
+
+  @override
+  String retourLe(String d) {
+    return 'expected back on $d';
+  }
+
+  @override
+  String get erreurOperationExterne =>
+      'This operation is done by a subcontractor: send it from the Subcontracting screen.';
+
+  @override
+  String get erreurFournisseurObligatoire => 'Enter the subcontractor.';
+
+  @override
+  String get tuileSousTraitance => 'Subcontracting';
+
+  @override
+  String get tuileAideSousTraitance => 'Batches to send or late returns';
+
+  @override
+  String etiquetteSousTraitance(String f) {
+    return 'Subcontracted · $f';
+  }
+
+  @override
+  String get actionSousTraitanceEnvoi => 'Sent to subcontractor';
+
+  @override
+  String get actionSousTraitanceReception => 'Back from subcontractor';
+
+  @override
+  String get actionSousTraitanceAnnulee => 'Subcontracting cancelled';
 }

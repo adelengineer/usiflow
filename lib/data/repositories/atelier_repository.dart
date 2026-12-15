@@ -33,6 +33,9 @@ class PieceAAffecter {
     this.operationPrecedente,
     this.pretesPrecedente,
     this.bloqueControle = false,
+    this.externe = false,
+    this.fournisseurPrevu,
+    this.nature = 'usinage',
   });
   final Piece piece;
   final String societe;
@@ -86,6 +89,19 @@ class PieceAAffecter {
   final int? pretesPrecedente;
   bool get enFlux => pretesPrecedente != null;
 
+  /// Opération chez un sous-traitant : elle part par l'écran Sous-traitance, pas sur une machine.
+  final bool externe;
+  final String? fournisseurPrevu;
+  final String nature;
+
+  /// Sous-traitance : pièces qu'on peut envoyer maintenant (en flux : celles que
+  /// l'opération précédente a déjà faites).
+  int get envoyables {
+    if (!enFlux) return reste;
+    final dejaPartis = quantiteVisee - reste;
+    return (pretesPrecedente! - dejaPartis).clamp(0, reste);
+  }
+
   PieceAAffecter copieAvec({required bool premiere}) => PieceAAffecter(
         piece: piece,
         societe: societe,
@@ -107,6 +123,9 @@ class PieceAAffecter {
         operationPrecedente: operationPrecedente,
         pretesPrecedente: pretesPrecedente,
         bloqueControle: bloqueControle,
+        externe: externe,
+        fournisseurPrevu: fournisseurPrevu,
+        nature: nature,
       );
 }
 
@@ -219,6 +238,34 @@ class PointageAVerifier {
   final DateTime? precedent;
 }
 
+/// Lot chez un sous-traitant, avec sa pièce.
+class EnvoiSousTraitance {
+  const EnvoiSousTraitance({
+    required this.envoi,
+    required this.numero,
+    required this.designation,
+    required this.operation,
+    required this.nature,
+    required this.societe,
+    required this.delai,
+  });
+  final SousTraitance envoi;
+  final String numero;
+  final String designation;
+  final String operation;
+  final String nature;
+  final String societe;
+  final DateTime delai;
+
+  /// Retour prévu dépassé (jour local fini).
+  bool enRetard(DateTime maintenant) {
+    final r = envoi.retourPrevu?.toLocal();
+    if (r == null) return false;
+    final m = maintenant.toLocal();
+    return DateTime(r.year, r.month, r.day).isBefore(DateTime(m.year, m.month, m.day));
+  }
+}
+
 class FileMachine {
   const FileMachine(this.machine, this.travaux);
   final Machine machine;
@@ -297,6 +344,7 @@ WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours')''';
     db.utilisateurs,
     db.pointages,
     db.transfertsOperation,
+    db.sousTraitances,
   };
 
   // ---------------------------------------------------------------- À affecter
@@ -306,7 +354,8 @@ WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours')''';
 (SELECT IFNULL(SUM(CASE WHEN af.statut = 'terminee'
     THEN IFNULL((SELECT SUM(pt.quantite_faite) FROM pointage pt WHERE pt.affectation_id = af.id AND pt.type = 'fin' AND pt.supprime = 0), 0)
     ELSE IFNULL((SELECT t.quantite FROM transfert_operation t WHERE t.affectation_id = af.id AND t.supprime = 0 ORDER BY t.date DESC, t.created_at DESC LIMIT 1), 0) END), 0)
-  FROM affectation af WHERE af.operation_id = $op AND af.supprime = 0 AND af.retouche = 0 AND af.statut <> 'retiree')''';
+  FROM affectation af WHERE af.operation_id = $op AND af.supprime = 0 AND af.retouche = 0 AND af.statut <> 'retiree')
+ + (SELECT IFNULL(SUM(st.quantite_recue), 0) FROM sous_traitance st WHERE st.operation_id = $op AND st.supprime = 0 AND st.statut = 'recu')''';
 
   /// Opération précédente de `o` dans la gamme (même pièce), ou NULL.
   static String _sqlPrecedente(String colonne) =>
@@ -332,7 +381,9 @@ SELECT x.*,
      WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.retouche = 0 AND a.statut IN ('en_file','en_cours'))
   + (SELECT IFNULL(SUM(pt.quantite_faite), 0) FROM pointage pt JOIN affectation a ON a.id = pt.affectation_id
      WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.retouche = 0 AND a.statut = 'terminee'
-       AND pt.type = 'fin' AND pt.supprime = 0) AS engage_normal,
+       AND pt.type = 'fin' AND pt.supprime = 0)
+  + (SELECT IFNULL(SUM(st.quantite - st.quantite_rejetee), 0) FROM sous_traitance st
+     WHERE st.operation_id = x.op_id AND st.supprime = 0 AND st.statut <> 'annule') AS engage_normal,
   (SELECT IFNULL(SUM(a.quantite), 0) FROM affectation a
      WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.retouche = 1 AND a.statut IN ('en_file','en_cours','terminee')
        AND (x.ctl_date IS NULL OR julianday(a.created_at) >= julianday(x.ctl_date))) AS engage_retouche,
@@ -348,6 +399,7 @@ SELECT p.*, cl.societe AS societe, c.delai AS delai,
   (SELECT m.libelle FROM controle ct JOIN motif m ON m.id = ct.motif_id WHERE ct.piece_id = p.id AND ct.supprime = 0 AND ct.type = 'final' ORDER BY ct.date DESC LIMIT 1) AS rejet_motif_lib,
   (SELECT m.code FROM controle ct JOIN motif m ON m.id = ct.motif_id WHERE ct.piece_id = p.id AND ct.supprime = 0 AND ct.type = 'final' ORDER BY ct.date DESC LIMIT 1) AS rejet_motif_code,
   o.id AS op_id, o.description AS op, o.type_machine AS op_type, IFNULL(o.ordre, 0) AS op_ordre,
+  IFNULL(o.externe, 0) AS op_externe, o.fournisseur AS op_fournisseur, IFNULL(o.nature, 'usinage') AS op_nature,
   (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = p.id AND o2.supprime = 0 AND o2.ordre <= o.ordre) AS op_rang,
   ${_sqlPrecedente('id')} AS prev_id,
   ${_sqlPrecedente('statut')} AS prev_statut,
@@ -383,6 +435,7 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
     db.motifs,
     db.pointages,
     db.transfertsOperation,
+    db.sousTraitances,
   };
 
   PieceAAffecter _pieceAAffecter(QueryRow r) {
@@ -416,6 +469,9 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
       operationPrecedente: enFlux ? r.readNullable<String>('prev_desc') : null,
       pretesPrecedente: enFlux ? r.read<int>('prev_fait') : null,
       bloqueControle: (r.readNullable<int>('bloque') ?? 0) == 1,
+      externe: r.read<int>('op_externe') == 1,
+      fournisseurPrevu: r.readNullable<String>('op_fournisseur'),
+      nature: r.read<String>('op_nature'),
     );
   }
 
@@ -435,7 +491,16 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
   /// Opérations AFFECTABLES (calcul pur, testé) : pour chaque pièce, la première
   /// opération pas terminée, puis chaque suivante dès que la précédente a toute sa
   /// quantité sur des machines (travail en flux). [lignes] : dans l'ordre pièce puis gamme.
-  static List<PieceAAffecter> affectables(List<PieceAAffecter> lignes) {
+  static List<PieceAAffecter> affectables(List<PieceAAffecter> lignes) =>
+      [for (final l in ouvertes(lignes)) if (!l.externe || l.rejetee) l];
+
+  /// Opérations sous-traitées qu'on peut envoyer maintenant (même règle d'ouverture).
+  static List<PieceAAffecter> aEnvoyer(List<PieceAAffecter> lignes) =>
+      [for (final l in ouvertes(lignes)) if (l.externe && !l.rejetee && l.envoyables > 0) l];
+
+  /// Opérations OUVERTES (atelier et sous-traitance) : la première pas terminée de
+  /// chaque pièce, puis chaque suivante dès que la précédente est toute engagée.
+  static List<PieceAAffecter> ouvertes(List<PieceAAffecter> lignes) {
     final res = <PieceAAffecter>[];
     String? piece;
     var ouverte = false;
@@ -472,6 +537,9 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
     final ouvertes = affectables(toutes);
     if (operationId == null) return ouvertes.firstOrNull;
     final ligne = ouvertes.where((x) => x.operationId == operationId).firstOrNull;
+    if (toutes.any((x) => x.operationId == operationId && x.externe && !x.rejetee)) {
+      throw const FluxException(ErreurFlux.operationExterne);
+    }
     if (ligne == null && toutes.any((x) => x.operationId == operationId)) {
       throw const FluxException(ErreurFlux.operationPrecedenteNonAffectee);
     }
@@ -522,6 +590,205 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
         )
         .watch()
         .map((rows) => rows.isEmpty ? null : _travail(rows.first));
+  }
+
+  // ---------------------------------------------------------------- Sous-traitance
+  /// Opérations sous-traitées prêtes à partir (pièces envoyables > 0).
+  Stream<List<PieceAAffecter>> surveillerAEnvoyer() => db
+      .customSelect(_sqlAAffecter(''), readsFrom: _tablesAAffecter)
+      .watch()
+      .map((rows) => aEnvoyer([for (final r in rows) _pieceAAffecter(r)]));
+
+  /// Lots chez les sous-traitants (pas encore reçus), le retour prévu le plus proche d'abord.
+  Stream<List<EnvoiSousTraitance>> surveillerEnvois() => db
+      .customSelect(
+        """
+SELECT st.*, IFNULL(p.numero, '—') AS numero, p.designation, o.description AS op, IFNULL(o.nature, 'usinage') AS nature,
+  cl.societe AS societe, c.delai AS delai
+FROM sous_traitance st
+JOIN piece p ON p.id = st.piece_id JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
+LEFT JOIN operation o ON o.id = st.operation_id
+WHERE st.supprime = 0 AND st.statut = 'envoye'
+ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, st.date_sortie""",
+        readsFrom: {db.sousTraitances, db.pieces, db.commandes, db.clients, db.operations},
+      )
+      .watch()
+      .map((rows) => [
+            for (final r in rows)
+              EnvoiSousTraitance(
+                envoi: db.sousTraitances.map(r.data),
+                numero: r.read<String>('numero'),
+                designation: r.read<String>('designation'),
+                operation: r.readNullable<String>('op') ?? '',
+                nature: r.read<String>('nature'),
+                societe: r.read<String>('societe'),
+                delai: DateTime.parse(r.read<String>('delai')),
+              ),
+          ]);
+
+  /// Sous-traitants déjà utilisés (pour l'autocomplétion), du plus fréquent au moins fréquent.
+  Future<List<String>> sousTraitantsConnus() async => [
+        for (final r in await db
+            .customSelect(
+              'SELECT fournisseur AS f FROM ('
+              'SELECT fournisseur FROM sous_traitance WHERE supprime = 0 '
+              'UNION ALL SELECT fournisseur FROM operation WHERE supprime = 0 AND fournisseur IS NOT NULL) '
+              "WHERE TRIM(fournisseur) <> '' GROUP BY LOWER(TRIM(fournisseur)) ORDER BY COUNT(*) DESC LIMIT 50",
+            )
+            .get())
+          r.read<String>('f').trim(),
+      ];
+
+  /// Envoie [quantite] pièces de l'opération [operationId] chez [fournisseur].
+  Future<String> envoyerSousTraitance({
+    required String pieceId,
+    required String operationId,
+    required String fournisseur,
+    required int quantite,
+    DateTime? retourPrevu,
+    String? numeroBon,
+    double? cout,
+    required Acteur acteur,
+  }) => db.transaction(() async {
+    if (fournisseur.trim().isEmpty) throw const FluxException(ErreurFlux.fournisseurObligatoire);
+    final rows = await db
+        .customSelect(_sqlAAffecter('AND p.id = ?1'), variables: [Variable.withString(pieceId)], readsFrom: _tablesAAffecter)
+        .get();
+    final ligne = aEnvoyer([for (final r in rows) _pieceAAffecter(r)]).where((x) => x.operationId == operationId).firstOrNull;
+    if (ligne == null) throw const FluxException(ErreurFlux.operationPrecedenteNonAffectee);
+    if (quantite <= 0 || quantite > ligne.envoyables) throw const FluxException(ErreurFlux.depasseReste);
+    final now = horloge.maintenant();
+    final op = await (db.select(db.operations)..where((o) => o.id.equals(operationId))).getSingle();
+    final id = await db.into(db.sousTraitances).insertReturning(
+          SousTraitancesCompanion.insert(
+            pieceId: pieceId,
+            operationId: Value(operationId),
+            fournisseur: fournisseur.trim(),
+            objet: Value(op.description),
+            quantite: Value(quantite),
+            dateSortie: now,
+            retourPrevu: Value(retourPrevu),
+            numeroBon: Value(numeroBon == null || numeroBon.trim().isEmpty ? null : numeroBon.trim()),
+            cout: Value(cout),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            appareilOrigine: Value(acteur.appareilId),
+          ),
+        );
+    if (op.statut == 'a_faire') {
+      await (db.update(db.operations)..where((o) => o.id.equals(op.id))).write(
+        OperationsCompanion(statut: const Value('en_cours'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+      );
+    }
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'sous_traitance',
+      entiteId: id.id,
+      pieceId: pieceId,
+      action: 'sous_traitance_envoi',
+      details: {'fournisseur': fournisseur.trim(), 'quantite': quantite, 'operation': op.description},
+    );
+    return id.id;
+  });
+
+  /// Réception d'un lot : [bonnes] reviennent conformes, [refusees] (défaut du
+  /// sous-traitant) sont à renvoyer. Le reste encore chez lui reste « envoyé ».
+  Future<void> recevoirSousTraitance(
+    String envoiId, {
+    required int bonnes,
+    int refusees = 0,
+    String? motifRefus,
+    double? cout,
+    DateTime? date,
+    required Acteur acteur,
+  }) => db.transaction(() async {
+    final e = await (db.select(db.sousTraitances)..where((x) => x.id.equals(envoiId))).getSingle();
+    if (e.statut != 'envoye') throw const FluxException(ErreurFlux.affectationTerminee);
+    if (bonnes < 0 || refusees < 0 || bonnes + refusees == 0 || bonnes + refusees > e.quantite) {
+      throw const FluxException(ErreurFlux.quantiteInvalide);
+    }
+    if (refusees > 0 && (motifRefus == null || motifRefus.trim().isEmpty)) throw const FluxException(ErreurFlux.motifObligatoire);
+    final now = horloge.maintenant();
+    final reste = e.quantite - bonnes - refusees;
+    await (db.update(db.sousTraitances)..where((x) => x.id.equals(e.id))).write(
+      SousTraitancesCompanion(
+        statut: const Value('recu'),
+        quantite: Value(bonnes + refusees),
+        quantiteRecue: Value(bonnes),
+        quantiteRejetee: Value(refusees),
+        motifRejet: Value(refusees > 0 ? motifRefus!.trim() : null),
+        cout: Value(cout ?? e.cout),
+        dateRetour: Value(date ?? now),
+        updatedAt: Value(now),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
+    if (reste > 0) {
+      // Retour partiel : le reste est toujours chez le sous-traitant.
+      await db.into(db.sousTraitances).insert(
+            SousTraitancesCompanion.insert(
+              pieceId: e.pieceId,
+              operationId: Value(e.operationId),
+              fournisseur: e.fournisseur,
+              objet: Value(e.objet),
+              quantite: Value(reste),
+              dateSortie: e.dateSortie,
+              retourPrevu: Value(e.retourPrevu),
+              numeroBon: Value(e.numeroBon),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(acteur.appareilId),
+            ),
+          );
+    }
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'sous_traitance',
+      entiteId: e.id,
+      pieceId: e.pieceId,
+      action: 'sous_traitance_reception',
+      motif: refusees > 0 ? motifRefus!.trim() : null,
+      details: {'bonnes': bonnes, if (refusees > 0) 'refusees': refusees, if (reste > 0) 'reste_chez_fournisseur': reste},
+    );
+    await _apresSousTraitance(e.pieceId, e.operationId, acteur);
+  });
+
+  /// Annule un envoi (saisi par erreur, ou pièces revenues sans traitement).
+  Future<void> annulerEnvoi(String envoiId, {required String motif, required Acteur acteur}) => db.transaction(() async {
+    if (motif.trim().isEmpty) throw const FluxException(ErreurFlux.motifObligatoire);
+    final e = await (db.select(db.sousTraitances)..where((x) => x.id.equals(envoiId))).getSingle();
+    if (e.statut != 'envoye') throw const FluxException(ErreurFlux.affectationTerminee);
+    final now = horloge.maintenant();
+    await (db.update(db.sousTraitances)..where((x) => x.id.equals(e.id))).write(
+      SousTraitancesCompanion(statut: const Value('annule'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+    );
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'sous_traitance',
+      entiteId: e.id,
+      pieceId: e.pieceId,
+      action: 'sous_traitance_annulee',
+      motif: motif.trim(),
+    );
+  });
+
+  /// Après une réception : opérations finies, quantité faite, passage au Contrôle.
+  Future<void> _apresSousTraitance(String pieceId, String? operationId, Acteur acteur) async {
+    final p = await flux.piece(pieceId);
+    await _terminerOperationsFinies(p, acteur);
+    final ops = await flux.operations(pieceId);
+    if (operationId != null && ops.isNotEmpty && ops.last.id == operationId) {
+      await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(
+        PiecesCompanion(
+          quantiteFaite: Value(await _faiteOperation(operationId)),
+          updatedAt: Value(horloge.maintenant()),
+          appareilOrigine: Value(acteur.appareilId),
+        ),
+      );
+    }
+    if (ops.every((o) => o.statut == 'terminee') && p.etapeActuelle == EtapeCode.fabrication.name) {
+      await flux.avancer(pieceId, acteur: acteur);
+    }
   }
 
   // ---------------------------------------------------------------- Affecter
@@ -981,7 +1248,9 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
   /// Quantité BONNE faite sur une opération (FIN des affectations normales).
   Future<int> _faiteOperation(String operationId) async => (await db
           .customSelect(
-            "SELECT IFNULL(SUM(pt.quantite_faite), 0) AS q FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id "
+            "SELECT IFNULL(SUM(pt.quantite_faite), 0) "
+            "+ (SELECT IFNULL(SUM(st.quantite_recue), 0) FROM sous_traitance st WHERE st.operation_id = ?1 AND st.supprime = 0 AND st.statut = 'recu') AS q "
+            "FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id "
             "WHERE af.operation_id = ?1 AND af.retouche = 0 AND pt.type = 'fin' AND pt.supprime = 0",
             variables: [Variable.withString(operationId)],
           )
