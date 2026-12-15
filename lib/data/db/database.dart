@@ -48,6 +48,7 @@ const List<String> tablesSynchronisees = [
   'controle',
   'mesure',
   'achat',
+  'commande_fournisseur',
   'mouvement_stock',
   'sous_traitance',
   'fiche_imprimee',
@@ -94,7 +95,7 @@ const List<String> tablesReferenceTelephone = [
   // Production
   ArticlesClient, Plans, Commandes, Pieces, Lots, Operations, Affectations, Pointages, Controles,
   Mesures, Achats, SousTraitances, FichesImprimees, Commentaires, Presences,
-  ArticlesStock, MouvementsStock, TransfertsOperation, NotificationsAtelier,
+  ArticlesStock, MouvementsStock, TransfertsOperation, NotificationsAtelier, CommandesFournisseur,
   // Commercial
   Tarifications, Livraisons, LivraisonLignes, Factures, Paiements, RetoursClient, DevisEntetes, DevisLignes,
   // Système
@@ -112,7 +113,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -223,6 +224,28 @@ class AppDatabase extends _$AppDatabase {
               await colonne(sousTraitances, c);
             }
             await customStatement('CREATE INDEX IF NOT EXISTS idx_sous_traitance_op ON sous_traitance (operation_id, statut)');
+          }
+          if (from < 11) {
+            Future<void> colonne(TableInfo<Table, dynamic> t, GeneratedColumn<Object> c) async {
+              final cols = await customSelect('PRAGMA table_info(${t.actualTableName})').get();
+              if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(t, c);
+            }
+
+            await colonne(pieces, pieces.quantiteLancee);
+            for (final c in [
+              achats.nature,
+              achats.designation,
+              achats.dateLivraisonPrevue,
+              achats.quantiteRecue,
+              achats.quantiteNonConforme,
+              achats.motifNonConforme,
+              achats.numeroCoulee,
+              achats.numeroCertificat,
+              achats.commandeFournisseurId,
+            ]) {
+              await colonne(achats, c);
+            }
+            await m.createTable(commandesFournisseur);
           }
           // Toujours : déclencheurs recréés avec les nouvelles colonnes.
           await installerDeclencheursRevision();

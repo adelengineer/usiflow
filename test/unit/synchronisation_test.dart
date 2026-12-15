@@ -328,6 +328,16 @@ void main() {
       expect(pieceSrv.quantiteFaite, 4);
       expect((await s.db.select(s.db.pointages).get()).length, 2);
       expect(syncT.etat.rejets, 0);
+
+      // v9 : FIN appuyé par erreur sur le téléphone, puis problème signalé → le Serveur suit.
+      await atelierT.annulerFin(af, acteur: acteurT);
+      await atelierT.signalerProbleme(af, texte: 'Cote 12 illisible', acteur: acteurT);
+      await syncT.synchroniser();
+      expect(syncT.etat.rejets, 0);
+      expect((await flux.piece(pieceLocale.id)).etapeActuelle, 'fabrication');
+      final finSrv = (await s.db.select(s.db.pointages).get()).where((p) => p.type == 'fin').single;
+      expect(finSrv.supprime, isTrue, reason: 'pointage annulé, jamais effacé');
+      expect((await s.db.select(s.db.notificationsAtelier).get()).map((n) => n.texte), contains('Cote 12 illisible'));
       await syncP.arreter();
       await syncT.arreter();
       await poste.close();

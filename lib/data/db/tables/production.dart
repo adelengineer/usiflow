@@ -120,6 +120,10 @@ class Pieces extends Table with ColonnesSync {
   /// retour client) : la fabrication vise quantite + quantiteARefaire.
   IntColumn get quantiteARefaire => integer().withDefault(const Constant(0))();
 
+  /// v11 — Lancée avec une partie de la matière seulement (elle arrive par lots) :
+  /// la fabrication ne vise que ce nombre ; null = toute la quantité.
+  IntColumn get quantiteLancee => integer().nullable()();
+
   /// Prix final en DA, écrit par une personne (la méthode ne fait que proposer).
   RealColumn get prixFinal => real().nullable()();
 
@@ -336,6 +340,40 @@ class Achats extends Table with ColonnesSync {
   /// (prise dans le magasin de l'atelier ; [prix] = valeur du stock utilisé, optionnelle).
   /// Une pièce peut avoir les deux : 2 m du stock + 1 m acheté.
   TextColumn get origine => text().withDefault(const Constant('achat'))();
+
+  /// v11 — `matiere` ou `outillage` (outil, montage spécial à acheter pour la pièce).
+  TextColumn get nature => text().withDefault(const Constant('matiere'))();
+
+  /// v11 — Ce qu'il faut acheter (outillage : « Foret Ø6,8 carbure »).
+  TextColumn get designation => text().nullable()();
+
+  /// v11 — Commandé chez le fournisseur (statut `commande`) : date promise, puis
+  /// réceptions (bonnes / non conformes avec motif). `besoin` = à commander.
+  DateTimeColumn get dateLivraisonPrevue => dateTime().nullable()();
+  RealColumn get quantiteRecue => real().withDefault(const Constant(0))();
+  RealColumn get quantiteNonConforme => real().withDefault(const Constant(0))();
+  TextColumn get motifNonConforme => text().nullable()();
+
+  /// v11 — Traçabilité : N° de coulée et N° du certificat matière (3.1).
+  TextColumn get numeroCoulee => text().nullable()();
+  TextColumn get numeroCertificat => text().nullable()();
+
+  /// v11 — Bon de commande fournisseur (BCF-AAAA-NNNNN) qui regroupe la ligne.
+  TextColumn get commandeFournisseurId => text().nullable()();
+}
+
+/// v11 — Bon de commande fournisseur : plusieurs lignes d'achat chez un même fournisseur.
+class CommandesFournisseur extends Table with ColonnesSync {
+  @override
+  String get tableName => 'commande_fournisseur';
+
+  TextColumn get numero => text()();
+  TextColumn get fournisseur => text()();
+  DateTimeColumn get date => dateTime()();
+  TextColumn get note => text().nullable()();
+
+  /// `envoyee`, `annulee`.
+  TextColumn get statut => text().withDefault(const Constant('envoyee'))();
 }
 
 /// Hors atelier : traitement thermique, zingage… chez un sous-traitant.

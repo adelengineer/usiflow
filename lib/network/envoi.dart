@@ -24,7 +24,13 @@ abstract final class ReglesEnvoi {
     'utilisateur', 'historique', 'pointage', 'transfert_operation', 'presence', 'commentaire', 'preference_utilisateur',
     // Effets du pointage (Début / Fin) sur l'affectation, l'opération et la pièce.
     'affectation', 'operation', 'piece',
+    // Messages atelier ↔ bureau (problème signalé, 1ère pièce, « J'ai vu »…).
+    'notification',
   };
+
+  /// Lignes qu'un TÉLÉPHONE peut créer dans une table à colonnes limitées : la relève
+  /// d'équipe crée l'affectation du reste au nom du nouvel ouvrier.
+  static const insertionTelephone = {'affectation'};
 
   /// Colonnes modifiables depuis un appareil pour certaines tables (le reste
   /// — mots de passe, PIN, droits — ne se modifie que sur le Serveur).
@@ -34,7 +40,7 @@ abstract final class ReglesEnvoi {
 
   /// Colonnes qu'un TÉLÉPHONE peut modifier sur les tables de production.
   static const colonnesLimiteesTelephone = {
-    'affectation': {'statut', 'updated_at', 'appareil_origine'},
+    'affectation': {'statut', 'premiere_statut', 'rang_file', 'updated_at', 'appareil_origine'},
     'operation': {'statut', 'updated_at', 'appareil_origine'},
     'piece': {'etape_actuelle', 'quantite_faite', 'statut', 'updated_at', 'appareil_origine'},
   };
@@ -43,6 +49,13 @@ abstract final class ReglesEnvoi {
       colonnesLimitees[table] ?? (typeAppareil == 'telephone' ? colonnesLimiteesTelephone[table] : null);
 
   static const tablesAjoutSeulement = {'historique', 'pointage', 'transfert_operation', 'mouvement_stock'};
+
+  /// Dans une table « ajout seulement », les seules colonnes qu'on peut encore changer :
+  /// un pointage corrigé ou annulé (FIN par erreur) est marqué `supprime` — jamais effacé
+  /// — et un pointage vérifié perd `a_verifier`.
+  static const colonnesModifiablesAjoutSeulement = {
+    'pointage': {'supprime', 'a_verifier', 'corrige_par_id', 'updated_at', 'appareil_origine'},
+  };
 
   static bool tableAutorisee(String table, String typeAppareil) {
     if (!tablesSynchronisees.contains(table) || tablesServeurSeul.contains(table)) return false;
@@ -161,16 +174,25 @@ class RecepteurEnvois {
     final existante = await db.customSelect('SELECT * FROM $t WHERE id = ?', variables: [Variable.withString(id)]).getSingleOrNull();
     final limitees = ReglesEnvoi.colonnesPermises(t, typeAppareil);
 
+    var permises = limitees;
     if (existante != null) {
-      if (ReglesEnvoi.tablesAjoutSeulement.contains(t)) return null; // déjà reçue : rien à faire
-      if (!_plusRecente(l.donnees['updated_at'], existante.data['updated_at'])) return existante.data;
+      if (ReglesEnvoi.tablesAjoutSeulement.contains(t)) {
+        // Déjà reçue : seules quelques colonnes peuvent encore changer (pointage annulé…).
+        final modifiables = ReglesEnvoi.colonnesModifiablesAjoutSeulement[t];
+        if (modifiables == null || !_plusRecente(l.donnees['updated_at'], existante.data['updated_at'])) return null;
+        permises = modifiables;
+      } else if (!_plusRecente(l.donnees['updated_at'], existante.data['updated_at'])) {
+        return existante.data;
+      }
     } else if (limitees != null) {
-      throw const _Introuvable(); // un appareil ne crée pas de compte
+      // Un appareil ne crée pas de compte ; un téléphone crée seulement l'affectation d'une relève.
+      if (!(typeAppareil == 'telephone' && ReglesEnvoi.insertionTelephone.contains(t))) throw const _Introuvable();
+      permises = null;
     }
 
     final donnees = {
       for (final e in l.donnees.entries)
-        if (e.key != 'rev' && (limitees == null || limitees.contains(e.key) || e.key == 'id')) e.key: e.value,
+        if (e.key != 'rev' && (permises == null || permises.contains(e.key) || e.key == 'id')) e.key: e.value,
     };
     donnees['appareil_origine'] ??= appareilId;
     if (existante == null) {
