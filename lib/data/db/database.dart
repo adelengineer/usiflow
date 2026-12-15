@@ -113,7 +113,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -252,6 +252,24 @@ class AppDatabase extends _$AppDatabase {
             for (final c in [pieces.reparation, pieces.etatReception]) {
               if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(pieces, c);
             }
+          }
+          if (from < 13) {
+            Future<void> colonnes(TableInfo<Table, dynamic> t, List<GeneratedColumn<Object>> cs) async {
+              final cols = await customSelect('PRAGMA table_info(${t.actualTableName})').get();
+              for (final c in cs) {
+                if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(t, c);
+              }
+            }
+
+            await colonnes(commandes, [commandes.bcClient, commandes.bcClientFichier, commandes.ouverte]);
+            await colonnes(pieces, [pieces.delai, pieces.prixConvenu]);
+            await colonnes(devisEntetes, [
+              devisEntetes.version,
+              devisEntetes.remplaceId,
+              devisEntetes.motifRefus,
+              devisEntetes.motifRefusTexte,
+              devisEntetes.derniereRelance,
+            ]);
           }
           // Toujours : déclencheurs recréés avec les nouvelles colonnes.
           await installerDeclencheursRevision();

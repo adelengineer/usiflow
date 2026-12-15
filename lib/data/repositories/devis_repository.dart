@@ -113,9 +113,21 @@ class DevisDetail {
   final List<DevisLigne> lignes;
   double get totalHt => lignes.fold(0, (t, l) => t + l.prixUnitaire * l.quantite);
   String get numeroAffiche => devis.numero ?? '—';
+
+  /// D2 — validité dépassée sans réponse (jour local fini).
+  bool expire(DateTime maintenant) {
+    if (devis.statut != 'envoye') return false;
+    final fin = devis.date.toLocal().add(Duration(days: devis.validiteJours));
+    final m = maintenant.toLocal();
+    return DateTime(fin.year, fin.month, fin.day).isBefore(DateTime(m.year, m.month, m.day));
+  }
+
+  /// D2 — envoyé, sans réponse depuis [jours] jours (depuis l'envoi ou la dernière relance).
+  bool aRelancer(DateTime maintenant, int jours) =>
+      devis.statut == 'envoye' && !(devis.derniereRelance ?? devis.date).add(Duration(days: jours)).isAfter(maintenant);
 }
 
-enum ErreurDevis { sansClient, sansLigne, ligneInvalide, dejaConverti }
+enum ErreurDevis { sansClient, sansLigne, ligneInvalide, dejaConverti, motifRefusObligatoire, pasModifiable }
 
 class DevisException implements Exception {
   const DevisException(this.erreur);
@@ -134,7 +146,14 @@ class DevisRepository {
   final Horloge horloge;
   final SequencesRepository sequences;
 
-  static const statuts = ['brouillon', 'envoye', 'accepte', 'refuse'];
+  static const statuts = ['brouillon', 'envoye', 'accepte', 'refuse', 'remplace'];
+
+  /// D5 — pourquoi le client refuse (+ texte libre).
+  static const motifsRefus = ['prix', 'delai', 'concurrent', 'projet_annule', 'sans_reponse', 'autre'];
+
+  /// D2 — relance proposée après N jours sans réponse (Paramètres).
+  static const cleJoursRelance = 'devis_relance_jours';
+  static const joursRelanceDefaut = 7;
 
   /// Dernières pièces terminées de même désignation (même client d'abord), avec leurs temps réels.
   Future<List<ReferenceDevis>> references(String designation, {String? clientId, int limite = 5}) async {
@@ -261,16 +280,35 @@ LIMIT 400''',
     await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: devisId, action: 'devis_$statut');
   }
 
-  /// Devis accepté → commande (mêmes lignes), délai choisi.
-  Future<String> convertirEnCommande(String devisId, {required DateTime delai, required bool surServeur, required Acteur acteur}) =>
+  /// Devis accepté → commande, délai choisi. D3 : [quantites] = lignes retenues par le
+  /// client (id de ligne → quantité ; absente ou 0 = refusée) ; null = tout.
+  /// D4 : le prix du devis devient le prix convenu de chaque pièce.
+  Future<String> convertirEnCommande(
+    String devisId, {
+    required DateTime delai,
+    Map<String, int>? quantites,
+    String? bcClient,
+    required bool surServeur,
+    required Acteur acteur,
+  }) =>
       db.transaction(() async {
         final d = await detail(devisId);
         if (d.devis.commandeId != null) throw const DevisException(ErreurDevis.dejaConverti);
+        if (d.devis.statut == 'remplace' || d.devis.statut == 'refuse') throw const DevisException(ErreurDevis.pasModifiable);
+        final retenues = [
+          for (final l in d.lignes)
+            if (quantites == null || (quantites[l.id] ?? 0) > 0) (ligne: l, quantite: quantites?[l.id] ?? l.quantite),
+        ];
+        if (retenues.isEmpty) throw const DevisException(ErreurDevis.sansLigne);
         final cmd = await CommandesRepository(db, historique, horloge: horloge).creer(
           SaisieCommande(
             clientId: d.devis.clientId,
             delai: delai,
-            lignes: [for (final l in d.lignes) SaisieLigne(designation: l.designation, reference: l.reference, quantite: l.quantite)],
+            bcClient: bcClient,
+            lignes: [
+              for (final r in retenues)
+                SaisieLigne(designation: r.ligne.designation, reference: r.ligne.reference, quantite: r.quantite, prixConvenu: r.ligne.prixUnitaire),
+            ],
           ),
           acteur: acteur,
           surServeur: surServeur,
@@ -281,6 +319,95 @@ LIMIT 400''',
         await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: devisId, action: 'devis_converti', details: {'commande': cmd});
         return cmd;
       });
+
+  /// D1 — Nouvelle version : copie modifiable (DEV-…-v2), l'ancienne reste « remplacée ».
+  Future<String> nouvelleVersion(String devisId, {required Acteur acteur}) => db.transaction(() async {
+        final d = await detail(devisId);
+        if (d.devis.commandeId != null || d.devis.statut == 'remplace') throw const DevisException(ErreurDevis.pasModifiable);
+        final now = horloge.maintenant();
+        final version = d.devis.version + 1;
+        final base = d.devis.numero?.replaceFirst(RegExp(r'-v\d+$'), '');
+        final id = (await db.into(db.devisEntetes).insertReturning(DevisEntetesCompanion.insert(
+          numero: Value(base == null ? null : '$base-v$version'),
+          clientId: d.devis.clientId,
+          date: now,
+          validiteJours: Value(d.devis.validiteJours),
+          note: Value(d.devis.note),
+          version: Value(version),
+          remplaceId: Value(d.devis.id),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+          appareilOrigine: Value(acteur.appareilId),
+        )))
+            .id;
+        for (final l in d.lignes) {
+          await db.into(db.devisLignes).insert(DevisLignesCompanion.insert(
+                devisId: id,
+                ordre: l.ordre,
+                designation: l.designation,
+                reference: Value(l.reference),
+                quantite: l.quantite,
+                minutesParPiece: Value(l.minutesParPiece),
+                coutTempsParPiece: Value(l.coutTempsParPiece),
+                matiereParPiece: Value(l.matiereParPiece),
+                margePct: Value(l.margePct),
+                prixUnitaire: l.prixUnitaire,
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                appareilOrigine: Value(acteur.appareilId),
+              ));
+        }
+        await (db.update(db.devisEntetes)..where((x) => x.id.equals(devisId)))
+            .write(DevisEntetesCompanion(statut: const Value('remplace'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
+        await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: id, action: 'devis_version', details: {'version': version, 'remplace': d.numeroAffiche});
+        return id;
+      });
+
+  /// Modifier une ligne d'un devis en brouillon (nouvelle version : quantité, prix, délai…).
+  Future<void> modifierLigne(String ligneId, {int? quantite, double? prixUnitaire, required Acteur acteur}) async {
+    final l = await (db.select(db.devisLignes)..where((x) => x.id.equals(ligneId))).getSingle();
+    final d = await (db.select(db.devisEntetes)..where((x) => x.id.equals(l.devisId))).getSingle();
+    if (d.statut != 'brouillon') throw const DevisException(ErreurDevis.pasModifiable);
+    if ((quantite ?? 1) <= 0 || (prixUnitaire ?? 0) < 0) throw const DevisException(ErreurDevis.ligneInvalide);
+    await (db.update(db.devisLignes)..where((x) => x.id.equals(ligneId))).write(DevisLignesCompanion(
+      quantite: quantite == null ? const Value.absent() : Value(quantite),
+      prixUnitaire: prixUnitaire == null ? const Value.absent() : Value(prixUnitaire),
+      updatedAt: Value(horloge.maintenant()),
+      appareilOrigine: Value(acteur.appareilId),
+    ));
+  }
+
+  /// D5 — Refus du client : motif obligatoire (liste) + texte libre.
+  Future<void> refuser(String devisId, {required String motif, String? texte, required Acteur acteur}) async {
+    if (!motifsRefus.contains(motif) || (motif == 'autre' && (texte ?? '').trim().isEmpty)) {
+      throw const DevisException(ErreurDevis.motifRefusObligatoire);
+    }
+    final now = horloge.maintenant();
+    await (db.update(db.devisEntetes)..where((d) => d.id.equals(devisId))).write(DevisEntetesCompanion(
+      statut: const Value('refuse'),
+      motifRefus: Value(motif),
+      motifRefusTexte: Value((texte ?? '').trim().isEmpty ? null : texte!.trim()),
+      updatedAt: Value(now),
+      appareilOrigine: Value(acteur.appareilId),
+    ));
+    await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: devisId, action: 'devis_refuse', motif: motif, details: {'texte': texte?.trim()});
+  }
+
+  /// D2 — Le client a été relancé (la prochaine relance est proposée N jours après).
+  Future<void> relancer(String devisId, {required Acteur acteur}) async {
+    final now = horloge.maintenant();
+    await (db.update(db.devisEntetes)..where((d) => d.id.equals(devisId)))
+        .write(DevisEntetesCompanion(derniereRelance: Value(now), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
+    await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: devisId, action: 'devis_relance');
+  }
+
+  /// D5 — Pourquoi on perd des devis : nombre de refus par motif.
+  Future<Map<String, int>> refusParMotif() async => {
+        for (final r in await db.customSelect(
+          "SELECT motif_refus AS m, COUNT(*) AS n FROM devis WHERE supprime = 0 AND statut = 'refuse' AND motif_refus IS NOT NULL GROUP BY motif_refus",
+        ).get())
+          r.read<String>('m'): r.read<int>('n'),
+      };
 
   Future<DevisDetail> detail(String devisId) async {
     final d = await (db.select(db.devisEntetes)..where((x) => x.id.equals(devisId))).getSingle();

@@ -4426,4 +4426,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get etatReception => 'Condition on receipt';
+
+  @override
+  String get erreurTravailEnCours =>
+      'A machine is working on this part: finish or interrupt first.';
+
+  @override
+  String get erreurSousLeDejaFait =>
+      'Less than what is already done or in progress.';
+
+  @override
+  String get erreurPieceTropAvancee =>
+      'Part too far along for this change (inspected, delivered or cancelled).';
+
+  @override
+  String get prixConvenu => 'Agreed price (per part)';
+
+  @override
+  String prixConvenuGain(String cout, String ecart) {
+    return 'Real cost $cout per part: gain $ecart per part';
+  }
+
+  @override
+  String prixConvenuPerte(String cout, String ecart) {
+    return 'Real cost $cout per part: LOSS $ecart per part';
+  }
 }

@@ -2388,5 +2388,31 @@
   "reparation": "Réparation",
   "reparationAide": "Réparation / modification d’une pièce du client",
   "reparationAideDetail": "Pièce apportée par le client : pas d’achat de matière. Ajoutez une photo de la pièce avec le bouton Plan.",
-  "etatReception": "État à la réception"
+  "etatReception": "État à la réception",
+  "erreurTravailEnCours": "Une machine travaille sur cette pièce : terminez ou interrompez d’abord.",
+  "erreurSousLeDejaFait": "Moins que ce qui est déjà fait ou en cours.",
+  "erreurPieceTropAvancee": "Pièce trop avancée pour ce changement (contrôlée, livrée ou annulée).",
+  "prixConvenu": "Prix convenu (par pièce)",
+  "prixConvenuGain": "Coût réel {cout} par pièce : gain {ecart} par pièce",
+  "@prixConvenuGain": {
+    "placeholders": {
+      "cout": {
+        "type": "String"
+      },
+      "ecart": {
+        "type": "String"
+      }
+    }
+  },
+  "prixConvenuPerte": "Coût réel {cout} par pièce : PERTE {ecart} par pièce",
+  "@prixConvenuPerte": {
+    "placeholders": {
+      "cout": {
+        "type": "String"
+      },
+      "ecart": {
+        "type": "String"
+      }
+    }
+  }
 }

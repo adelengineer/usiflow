@@ -287,7 +287,7 @@ class AtelierRepository {
 
   static final _selectTravail = '''
 SELECT a.*, p.id AS piece_id, IFNULL(p.numero, '—') AS numero, p.designation, p.priorite, p.brut, p.quantite AS qte_cmd,
-  o.description AS operation, o.controle_premiere AS op_premiere, c.delai AS delai, m.nom AS machine_nom, u.nom AS ouvrier_nom,
+  o.description AS operation, o.controle_premiere AS op_premiere, IFNULL(p.delai, c.delai) AS delai_eff, m.nom AS machine_nom, u.nom AS ouvrier_nom,
   (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0 AND o2.ordre <= o.ordre) AS op_rang,
   (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0) AS nb_ops,
   EXISTS (SELECT 1 FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0 AND o2.ordre > o.ordre) AS a_suivante,
@@ -313,7 +313,7 @@ WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours')''';
     designation: r.read<String>('designation'),
     operation: r.read<String>('operation'),
     priorite: r.read<String>('priorite'),
-    delai: DateTime.parse(r.read<String>('delai')),
+    delai: DateTime.parse(r.read<String>('delai_eff')),
     machineNom: r.read<String>('machine_nom'),
     ouvrierNom: r.readNullable<String>('ouvrier_nom'),
     brut: r.readNullable<String>('brut'),
@@ -395,7 +395,7 @@ SELECT x.*,
      WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours')) AS nb_actives,
   ${sqlFaitOperation('x.prev_id')} AS prev_fait
 FROM (
-SELECT p.*, cl.societe AS societe, c.delai AS delai,
+SELECT p.*, cl.societe AS societe, IFNULL(p.delai, c.delai) AS delai_eff,
   (SELECT ct.resultat FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 AND ct.type = 'final' ORDER BY ct.date DESC LIMIT 1) AS dernier_controle,
   (SELECT ct.date FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 AND ct.type = 'final' ORDER BY ct.date DESC LIMIT 1) AS ctl_date,
   (SELECT ct.quantite_rejetee FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 AND ct.type = 'final' ORDER BY ct.date DESC LIMIT 1) AS rejet_qte,
@@ -416,7 +416,7 @@ LEFT JOIN operation o ON o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 't
 WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication' $filtre
   AND (o.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM operation ox WHERE ox.piece_id = p.id AND ox.supprime = 0))
 ) x
-ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, x.delai, x.id, x.op_ordre''';
+ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, x.delai_eff, x.id, x.op_ordre''';
 
   /// 1 si l'opération précédente de `o` demande un contrôle après elle et que ce
   /// contrôle (conforme, après sa dernière FIN) n'est pas fait.
@@ -450,7 +450,7 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
     return PieceAAffecter(
       piece: piece,
       societe: r.read<String>('societe'),
-      delai: DateTime.parse(r.read<String>('delai')),
+      delai: DateTime.parse(r.read<String>('delai_eff')),
       rejetee: rejetee,
       operationId: r.readNullable<String>('op_id'),
       operation: r.readNullable<String>('op') ?? '',
@@ -608,7 +608,7 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
       .customSelect(
         """
 SELECT st.*, IFNULL(p.numero, '—') AS numero, p.designation, o.description AS op, IFNULL(o.nature, 'usinage') AS nature,
-  cl.societe AS societe, c.delai AS delai
+  cl.societe AS societe, IFNULL(p.delai, c.delai) AS delai_eff
 FROM sous_traitance st
 JOIN piece p ON p.id = st.piece_id JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 LEFT JOIN operation o ON o.id = st.operation_id
@@ -626,7 +626,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
                 operation: r.readNullable<String>('op') ?? '',
                 nature: r.read<String>('nature'),
                 societe: r.read<String>('societe'),
-                delai: DateTime.parse(r.read<String>('delai')),
+                delai: DateTime.parse(r.read<String>('delai_eff')),
               ),
           ]);
 
@@ -775,6 +775,13 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
       motif: motif.trim(),
     );
   });
+
+  /// Après un changement de quantité (commande modifiée, annulée) : opérations finies,
+  /// quantité faite, passage au Contrôle si tout est fait.
+  Future<void> recalculerFabrication(String pieceId, {required Acteur acteur}) async {
+    final ops = await flux.operations(pieceId);
+    await _apresSousTraitance(pieceId, ops.isEmpty ? null : ops.last.id, acteur);
+  }
 
   /// Après une réception : opérations finies, quantité faite, passage au Contrôle.
   Future<void> _apresSousTraitance(String pieceId, String? operationId, Acteur acteur) async {

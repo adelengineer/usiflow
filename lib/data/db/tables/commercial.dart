@@ -129,6 +129,17 @@ class DevisEntetes extends Table with ColonnesSync {
 
   /// Commande créée depuis ce devis accepté.
   TextColumn get commandeId => text().nullable().references(Commandes, #id)();
+
+  /// v13 — D1 : version (DEV-…-v2) et devis remplacé ; l'ancien passe en `remplace`.
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  TextColumn get remplaceId => text().nullable()();
+
+  /// v13 — D5 : pourquoi le client a refusé (code de la liste + texte libre).
+  TextColumn get motifRefus => text().nullable()();
+  TextColumn get motifRefusTexte => text().nullable()();
+
+  /// v13 — D2 : dernière relance du client.
+  DateTimeColumn get derniereRelance => dateTime().nullable()();
 }
 
 @DataClassName('DevisLigne')

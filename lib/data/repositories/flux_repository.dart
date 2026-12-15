@@ -44,6 +44,15 @@ enum ErreurFlux {
 
   /// Sous-traitant obligatoire pour un envoi.
   fournisseurObligatoire,
+
+  /// v13 — une machine travaille sur la pièce : terminer ou interrompre d'abord.
+  travailEnCours,
+
+  /// v13 — moins que ce qui est déjà fait ou en cours.
+  sousLeDejaFait,
+
+  /// v13 — la pièce est trop avancée pour ce changement (livrée, payée…).
+  pieceTropAvancee,
 }
 
 /// Options d'une opération de la gamme.

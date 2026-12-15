@@ -4450,4 +4450,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get etatReception => 'État à la réception';
+
+  @override
+  String get erreurTravailEnCours =>
+      'Une machine travaille sur cette pièce : terminez ou interrompez d’abord.';
+
+  @override
+  String get erreurSousLeDejaFait =>
+      'Moins que ce qui est déjà fait ou en cours.';
+
+  @override
+  String get erreurPieceTropAvancee =>
+      'Pièce trop avancée pour ce changement (contrôlée, livrée ou annulée).';
+
+  @override
+  String get prixConvenu => 'Prix convenu (par pièce)';
+
+  @override
+  String prixConvenuGain(String cout, String ecart) {
+    return 'Coût réel $cout par pièce : gain $ecart par pièce';
+  }
+
+  @override
+  String prixConvenuPerte(String cout, String ecart) {
+    return 'Coût réel $cout par pièce : PERTE $ecart par pièce';
+  }
 }

@@ -68,7 +68,7 @@ SELECT
                      WHERE o.piece_id = p.id AND a.retouche = 1 AND a.supprime = 0 AND a.statut IN ('en_file','en_cours'))) AS rejetees,
   -- Délai dépassé et pas encore livrée
   (SELECT COUNT(*) FROM piece p JOIN commande c ON c.id = p.commande_id
-     WHERE p.supprime = 0 AND p.statut = 'active' AND c.delai < ?1
+     WHERE p.supprime = 0 AND p.statut = 'active' AND IFNULL(p.delai, c.delai) < ?1
        AND p.etape_actuelle NOT IN ('livraison','paiement','archive')) AS en_retard,
   (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.temps_non_saisi = 1) AS temps_a_verifier,
   (SELECT COUNT(*) FROM pointage pt WHERE pt.supprime = 0 AND pt.a_verifier = 1) AS pointages_a_verifier,

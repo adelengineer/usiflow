@@ -18,6 +18,8 @@ class SaisieLigne {
     this.articleClientId,
     this.reparation = false,
     this.etatReception,
+    this.delai,
+    this.prixConvenu,
   });
   final String designation;
   final String? reference;
@@ -36,6 +38,12 @@ class SaisieLigne {
 
   /// État de la pièce du client à la réception (rayures, cote usée…).
   final String? etatReception;
+
+  /// C4 — délai propre à la ligne (null = celui de la commande).
+  final DateTime? delai;
+
+  /// D4 — prix unitaire convenu (devis accepté).
+  final double? prixConvenu;
 }
 
 class SaisieCommande {
@@ -46,7 +54,15 @@ class SaisieCommande {
     this.dateCommande,
     this.matiereClient = false,
     required this.lignes,
+    this.bcClient,
+    this.ouverte = false,
   });
+
+  /// C3 — N° du bon de commande du client (peut venir plus tard).
+  final String? bcClient;
+
+  /// C8 — commande ouverte : les lignes sont les tranches (même article, délais différents).
+  final bool ouverte;
   final String clientId;
   final String? contactId;
   final DateTime delai;
@@ -182,6 +198,8 @@ class CommandesRepository {
           dateCommande: date,
           delai: s.delai,
           matiereClient: Value(s.matiereClient),
+          bcClient: Value(s.bcClient?.trim().isEmpty ?? true ? null : s.bcClient!.trim()),
+          ouverte: Value(s.ouverte),
           numeroProvisoire: Value(provisoire),
           creeParId: Value(acteur.utilisateurId),
           createdAt: Value(now),
@@ -210,6 +228,8 @@ class CommandesRepository {
                 modeControle: Value(l.modeControle),
                 reparation: Value(l.reparation),
                 etatReception: Value(l.etatReception?.trim().isEmpty ?? true ? null : l.etatReception!.trim()),
+                delai: Value(l.delai),
+                prixConvenu: Value(l.prixConvenu),
                 createdAt: Value(now),
                 updatedAt: Value(now),
                 appareilOrigine: Value(acteur.appareilId),

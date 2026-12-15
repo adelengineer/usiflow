@@ -74,6 +74,15 @@ class Commandes extends Table with ColonnesSync {
   TextColumn get statut => text().withDefault(const Constant('active'))();
   TextColumn get motifAnnulation => text().nullable()();
   TextColumn get creeParId => text().nullable().references(Utilisateurs, #id)();
+
+  /// v13 — C3 : N° du bon de commande du client (arrive souvent après l'appel) et son
+  /// fichier (PDF / photo, chemin relatif au dossier Plans). Imprimé sur le BL et la facture.
+  TextColumn get bcClient => text().nullable()();
+  TextColumn get bcClientFichier => text().nullable()();
+
+  /// v13 — C8 : commande ouverte (cadre) : une quantité totale livrée par tranches,
+  /// chaque tranche est une ligne avec son propre délai.
+  BoolColumn get ouverte => boolean().withDefault(const Constant(false))();
 }
 
 @TableIndex(name: 'idx_piece_etape', columns: {#etapeActuelle})
@@ -128,6 +137,12 @@ class Pieces extends Table with ColonnesSync {
   /// souvent) : pas d'achat de matière ; état noté à la réception.
   BoolColumn get reparation => boolean().withDefault(const Constant(false))();
   TextColumn get etatReception => text().nullable()();
+
+  /// v13 — C4 : délai propre à la ligne (null = délai de la commande).
+  DateTimeColumn get delai => dateTime().nullable()();
+
+  /// v13 — D4 / R3 : prix unitaire convenu (devis accepté, prix fixe) : proposé en premier en Tarification.
+  RealColumn get prixConvenu => real().nullable()();
 
   /// Prix final en DA, écrit par une personne (la méthode ne fait que proposer).
   RealColumn get prixFinal => real().nullable()();

@@ -54,6 +54,9 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.accordObligatoire => l.erreurAccordObligatoire,
   ErreurFlux.operationExterne => l.erreurOperationExterne,
   ErreurFlux.fournisseurObligatoire => l.erreurFournisseurObligatoire,
+  ErreurFlux.travailEnCours => l.erreurTravailEnCours,
+  ErreurFlux.sousLeDejaFait => l.erreurSousLeDejaFait,
+  ErreurFlux.pieceTropAvancee => l.erreurPieceTropAvancee,
 };
 
 String messageErreurStock(AppLocalizations l, ErreurStock e) => switch (e) {

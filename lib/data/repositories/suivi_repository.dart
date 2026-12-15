@@ -39,11 +39,11 @@ class SuiviRepository {
     final f = '%${filtre.trim().toLowerCase()}%';
     return db.customSelect(
       '''
-SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, c.delai AS delai, (c.matiere_client OR p.reparation) AS mc
+SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, IFNULL(p.delai, c.delai) AS delai_eff, (c.matiere_client OR p.reparation) AS mc
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 WHERE p.supprime = 0 AND (?1 OR p.statut = 'active') AND (?2 IS NULL OR p.etape_actuelle = ?2)
   AND (lower(IFNULL(p.numero, '')) LIKE ?3 OR lower(p.designation) LIKE ?3 OR lower(cl.societe) LIKE ?3 OR lower(IFNULL(p.reference, '')) LIKE ?3)
-ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, c.delai, p.numero
+ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, IFNULL(p.delai, c.delai), p.numero
 LIMIT ?4''',
       variables: [Variable.withBool(inclureArchives), Variable<String>(etape), Variable.withString(f), Variable.withInt(limite)],
       readsFrom: {db.pieces, db.commandes, db.clients},
@@ -53,7 +53,7 @@ LIMIT ?4''',
               piece: db.pieces.map(r.data),
               societe: r.read<String>('societe'),
               commandeNumero: r.read<String>('cmd'),
-              delai: DateTime.parse(r.read<String>('delai')),
+              delai: DateTime.parse(r.read<String>('delai_eff')),
               matiereClient: r.read<bool>('mc'),
             ),
         ]);
@@ -79,11 +79,11 @@ WHERE h.piece_id = ?1 ORDER BY h.horodatage DESC''',
     final seuil = horloge.maintenant().add(Duration(days: joursAvant)).toIso8601String();
     return db.customSelect(
       '''
-SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, c.delai AS delai, (c.matiere_client OR p.reparation) AS mc
+SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, IFNULL(p.delai, c.delai) AS delai_eff, (c.matiere_client OR p.reparation) AS mc
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
-WHERE p.supprime = 0 AND p.statut = 'active' AND c.delai < ?1
+WHERE p.supprime = 0 AND p.statut = 'active' AND IFNULL(p.delai, c.delai) < ?1
   AND p.etape_actuelle NOT IN ('livraison','paiement','archive')
-ORDER BY c.delai, p.numero
+ORDER BY IFNULL(p.delai, c.delai), p.numero
 LIMIT ?2''',
       variables: [Variable.withString(seuil), Variable.withInt(limite)],
       readsFrom: {db.pieces, db.commandes, db.clients},
@@ -93,7 +93,7 @@ LIMIT ?2''',
               piece: db.pieces.map(r.data),
               societe: r.read<String>('societe'),
               commandeNumero: r.read<String>('cmd'),
-              delai: DateTime.parse(r.read<String>('delai')),
+              delai: DateTime.parse(r.read<String>('delai_eff')),
               matiereClient: r.read<bool>('mc'),
             ),
         ]);

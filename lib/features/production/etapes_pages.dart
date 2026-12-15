@@ -1399,9 +1399,15 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
     final prop = ref.watch(_propositionProvider(widget.p.piece.id));
     final temps = ref.watch(tempsPieceProvider(widget.p.piece.id)).value;
     final pr = prop.value;
+    final convenu = widget.p.piece.prixConvenu;
     if (!_prerempli && prop.hasValue) {
       _prerempli = true;
-      if (pr != null && pr.cout > 0) _prix.text = pr.unitaire.toStringAsFixed(2);
+      // D4 / R3 : le prix convenu (devis accepté, prix fixe) passe avant le calcul.
+      if (convenu != null) {
+        _prix.text = convenu.toStringAsFixed(2);
+      } else if (pr != null && pr.cout > 0) {
+        _prix.text = pr.unitaire.toStringAsFixed(2);
+      }
     }
     Widget ligne(String a, String b, {bool gras = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -1451,6 +1457,22 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
                     ManqueTarif.prixMatiere => l.manquePrixMatiere,
                   }),
                 ),
+            ],
+            if (convenu != null) ...[
+              const Divider(),
+              ligne(l.prixConvenu, montantDa(context, convenu), gras: true),
+              if (pr != null && pr.cout > 0 && pr.quantite > 0)
+                Builder(builder: (context) {
+                  final coutUnitaire = pr.cout / pr.quantite;
+                  final ecart = convenu - coutUnitaire;
+                  return Padding(
+                    key: const Key('ecart-prix-convenu'),
+                    padding: const EdgeInsets.only(top: 6),
+                    child: ecart >= 0
+                        ? Bandeau.succes(l.prixConvenuGain(montantDa(context, coutUnitaire), montantDa(context, ecart)))
+                        : Bandeau.erreur(l.prixConvenuPerte(montantDa(context, coutUnitaire), montantDa(context, -ecart))),
+                  );
+                }),
             ],
             const SizedBox(height: 14),
             TextField(

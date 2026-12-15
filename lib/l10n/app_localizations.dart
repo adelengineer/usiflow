@@ -7860,6 +7860,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'État à la réception'**
   String get etatReception;
+
+  /// No description provided for @erreurTravailEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une machine travaille sur cette pièce : terminez ou interrompez d’abord.'**
+  String get erreurTravailEnCours;
+
+  /// No description provided for @erreurSousLeDejaFait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moins que ce qui est déjà fait ou en cours.'**
+  String get erreurSousLeDejaFait;
+
+  /// No description provided for @erreurPieceTropAvancee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce trop avancée pour ce changement (contrôlée, livrée ou annulée).'**
+  String get erreurPieceTropAvancee;
+
+  /// No description provided for @prixConvenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix convenu (par pièce)'**
+  String get prixConvenu;
+
+  /// No description provided for @prixConvenuGain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût réel {cout} par pièce : gain {ecart} par pièce'**
+  String prixConvenuGain(String cout, String ecart);
+
+  /// No description provided for @prixConvenuPerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût réel {cout} par pièce : PERTE {ecart} par pièce'**
+  String prixConvenuPerte(String cout, String ecart);
 }
 
 class _AppLocalizationsDelegate

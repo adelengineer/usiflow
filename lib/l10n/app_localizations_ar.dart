@@ -4394,4 +4394,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get etatReception => 'حالة القطعة عند الاستلام';
+
+  @override
+  String get erreurTravailEnCours =>
+      'آلة تعمل على هذه القطعة: أنهِ أو أوقف العمل أولا.';
+
+  @override
+  String get erreurSousLeDejaFait => 'أقل مما أُنجز أو قيد الإنجاز.';
+
+  @override
+  String get erreurPieceTropAvancee =>
+      'القطعة متقدمة جدا لهذا التغيير (مراقَبة، مسلَّمة أو ملغاة).';
+
+  @override
+  String get prixConvenu => 'السعر المتفق عليه (للقطعة)';
+
+  @override
+  String prixConvenuGain(String cout, String ecart) {
+    return 'الكلفة الحقيقية $cout للقطعة: ربح $ecart للقطعة';
+  }
+
+  @override
+  String prixConvenuPerte(String cout, String ecart) {
+    return 'الكلفة الحقيقية $cout للقطعة: خسارة $ecart للقطعة';
+  }
 }

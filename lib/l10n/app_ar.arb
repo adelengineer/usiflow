@@ -1292,5 +1292,11 @@
   "reparation": "إصلاح",
   "reparationAide": "إصلاح / تعديل قطعة الزبون",
   "reparationAideDetail": "قطعة جلبها الزبون: لا شراء للمادة. أضف صورة القطعة بزر Plan.",
-  "etatReception": "حالة القطعة عند الاستلام"
+  "etatReception": "حالة القطعة عند الاستلام",
+  "erreurTravailEnCours": "آلة تعمل على هذه القطعة: أنهِ أو أوقف العمل أولا.",
+  "erreurSousLeDejaFait": "أقل مما أُنجز أو قيد الإنجاز.",
+  "erreurPieceTropAvancee": "القطعة متقدمة جدا لهذا التغيير (مراقَبة، مسلَّمة أو ملغاة).",
+  "prixConvenu": "السعر المتفق عليه (للقطعة)",
+  "prixConvenuGain": "الكلفة الحقيقية {cout} للقطعة: ربح {ecart} للقطعة",
+  "prixConvenuPerte": "الكلفة الحقيقية {cout} للقطعة: خسارة {ecart} للقطعة"
 }

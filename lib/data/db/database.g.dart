@@ -12509,6 +12509,43 @@ class $CommandesTable extends Commandes
       'REFERENCES utilisateur (id)',
     ),
   );
+  static const VerificationMeta _bcClientMeta = const VerificationMeta(
+    'bcClient',
+  );
+  @override
+  late final GeneratedColumn<String> bcClient = GeneratedColumn<String>(
+    'bc_client',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bcClientFichierMeta = const VerificationMeta(
+    'bcClientFichier',
+  );
+  @override
+  late final GeneratedColumn<String> bcClientFichier = GeneratedColumn<String>(
+    'bc_client_fichier',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ouverteMeta = const VerificationMeta(
+    'ouverte',
+  );
+  @override
+  late final GeneratedColumn<bool> ouverte = GeneratedColumn<bool>(
+    'ouverte',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ouverte" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -12527,6 +12564,9 @@ class $CommandesTable extends Commandes
     statut,
     motifAnnulation,
     creeParId,
+    bcClient,
+    bcClientFichier,
+    ouverte,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -12654,6 +12694,27 @@ class $CommandesTable extends Commandes
         creeParId.isAcceptableOrUnknown(data['cree_par_id']!, _creeParIdMeta),
       );
     }
+    if (data.containsKey('bc_client')) {
+      context.handle(
+        _bcClientMeta,
+        bcClient.isAcceptableOrUnknown(data['bc_client']!, _bcClientMeta),
+      );
+    }
+    if (data.containsKey('bc_client_fichier')) {
+      context.handle(
+        _bcClientFichierMeta,
+        bcClientFichier.isAcceptableOrUnknown(
+          data['bc_client_fichier']!,
+          _bcClientFichierMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ouverte')) {
+      context.handle(
+        _ouverteMeta,
+        ouverte.isAcceptableOrUnknown(data['ouverte']!, _ouverteMeta),
+      );
+    }
     return context;
   }
 
@@ -12727,6 +12788,18 @@ class $CommandesTable extends Commandes
         DriftSqlType.string,
         data['${effectivePrefix}cree_par_id'],
       ),
+      bcClient: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bc_client'],
+      ),
+      bcClientFichier: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bc_client_fichier'],
+      ),
+      ouverte: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ouverte'],
+      )!,
     );
   }
 
@@ -12761,6 +12834,15 @@ class Commande extends DataClass implements Insertable<Commande> {
   final String statut;
   final String? motifAnnulation;
   final String? creeParId;
+
+  /// v13 — C3 : N° du bon de commande du client (arrive souvent après l'appel) et son
+  /// fichier (PDF / photo, chemin relatif au dossier Plans). Imprimé sur le BL et la facture.
+  final String? bcClient;
+  final String? bcClientFichier;
+
+  /// v13 — C8 : commande ouverte (cadre) : une quantité totale livrée par tranches,
+  /// chaque tranche est une ligne avec son propre délai.
+  final bool ouverte;
   const Commande({
     required this.id,
     required this.createdAt,
@@ -12778,6 +12860,9 @@ class Commande extends DataClass implements Insertable<Commande> {
     required this.statut,
     this.motifAnnulation,
     this.creeParId,
+    this.bcClient,
+    this.bcClientFichier,
+    required this.ouverte,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -12810,6 +12895,13 @@ class Commande extends DataClass implements Insertable<Commande> {
     if (!nullToAbsent || creeParId != null) {
       map['cree_par_id'] = Variable<String>(creeParId);
     }
+    if (!nullToAbsent || bcClient != null) {
+      map['bc_client'] = Variable<String>(bcClient);
+    }
+    if (!nullToAbsent || bcClientFichier != null) {
+      map['bc_client_fichier'] = Variable<String>(bcClientFichier);
+    }
+    map['ouverte'] = Variable<bool>(ouverte);
     return map;
   }
 
@@ -12843,6 +12935,13 @@ class Commande extends DataClass implements Insertable<Commande> {
       creeParId: creeParId == null && nullToAbsent
           ? const Value.absent()
           : Value(creeParId),
+      bcClient: bcClient == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bcClient),
+      bcClientFichier: bcClientFichier == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bcClientFichier),
+      ouverte: Value(ouverte),
     );
   }
 
@@ -12868,6 +12967,9 @@ class Commande extends DataClass implements Insertable<Commande> {
       statut: serializer.fromJson<String>(json['statut']),
       motifAnnulation: serializer.fromJson<String?>(json['motifAnnulation']),
       creeParId: serializer.fromJson<String?>(json['creeParId']),
+      bcClient: serializer.fromJson<String?>(json['bcClient']),
+      bcClientFichier: serializer.fromJson<String?>(json['bcClientFichier']),
+      ouverte: serializer.fromJson<bool>(json['ouverte']),
     );
   }
   @override
@@ -12890,6 +12992,9 @@ class Commande extends DataClass implements Insertable<Commande> {
       'statut': serializer.toJson<String>(statut),
       'motifAnnulation': serializer.toJson<String?>(motifAnnulation),
       'creeParId': serializer.toJson<String?>(creeParId),
+      'bcClient': serializer.toJson<String?>(bcClient),
+      'bcClientFichier': serializer.toJson<String?>(bcClientFichier),
+      'ouverte': serializer.toJson<bool>(ouverte),
     };
   }
 
@@ -12910,6 +13015,9 @@ class Commande extends DataClass implements Insertable<Commande> {
     String? statut,
     Value<String?> motifAnnulation = const Value.absent(),
     Value<String?> creeParId = const Value.absent(),
+    Value<String?> bcClient = const Value.absent(),
+    Value<String?> bcClientFichier = const Value.absent(),
+    bool? ouverte,
   }) => Commande(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -12933,6 +13041,11 @@ class Commande extends DataClass implements Insertable<Commande> {
         ? motifAnnulation.value
         : this.motifAnnulation,
     creeParId: creeParId.present ? creeParId.value : this.creeParId,
+    bcClient: bcClient.present ? bcClient.value : this.bcClient,
+    bcClientFichier: bcClientFichier.present
+        ? bcClientFichier.value
+        : this.bcClientFichier,
+    ouverte: ouverte ?? this.ouverte,
   );
   Commande copyWithCompanion(CommandesCompanion data) {
     return Commande(
@@ -12962,6 +13075,11 @@ class Commande extends DataClass implements Insertable<Commande> {
           ? data.motifAnnulation.value
           : this.motifAnnulation,
       creeParId: data.creeParId.present ? data.creeParId.value : this.creeParId,
+      bcClient: data.bcClient.present ? data.bcClient.value : this.bcClient,
+      bcClientFichier: data.bcClientFichier.present
+          ? data.bcClientFichier.value
+          : this.bcClientFichier,
+      ouverte: data.ouverte.present ? data.ouverte.value : this.ouverte,
     );
   }
 
@@ -12983,7 +13101,10 @@ class Commande extends DataClass implements Insertable<Commande> {
           ..write('matiereClient: $matiereClient, ')
           ..write('statut: $statut, ')
           ..write('motifAnnulation: $motifAnnulation, ')
-          ..write('creeParId: $creeParId')
+          ..write('creeParId: $creeParId, ')
+          ..write('bcClient: $bcClient, ')
+          ..write('bcClientFichier: $bcClientFichier, ')
+          ..write('ouverte: $ouverte')
           ..write(')'))
         .toString();
   }
@@ -13006,6 +13127,9 @@ class Commande extends DataClass implements Insertable<Commande> {
     statut,
     motifAnnulation,
     creeParId,
+    bcClient,
+    bcClientFichier,
+    ouverte,
   );
   @override
   bool operator ==(Object other) =>
@@ -13026,7 +13150,10 @@ class Commande extends DataClass implements Insertable<Commande> {
           other.matiereClient == this.matiereClient &&
           other.statut == this.statut &&
           other.motifAnnulation == this.motifAnnulation &&
-          other.creeParId == this.creeParId);
+          other.creeParId == this.creeParId &&
+          other.bcClient == this.bcClient &&
+          other.bcClientFichier == this.bcClientFichier &&
+          other.ouverte == this.ouverte);
 }
 
 class CommandesCompanion extends UpdateCompanion<Commande> {
@@ -13046,6 +13173,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
   final Value<String> statut;
   final Value<String?> motifAnnulation;
   final Value<String?> creeParId;
+  final Value<String?> bcClient;
+  final Value<String?> bcClientFichier;
+  final Value<bool> ouverte;
   final Value<int> rowid;
   const CommandesCompanion({
     this.id = const Value.absent(),
@@ -13064,6 +13194,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     this.statut = const Value.absent(),
     this.motifAnnulation = const Value.absent(),
     this.creeParId = const Value.absent(),
+    this.bcClient = const Value.absent(),
+    this.bcClientFichier = const Value.absent(),
+    this.ouverte = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CommandesCompanion.insert({
@@ -13083,6 +13216,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     this.statut = const Value.absent(),
     this.motifAnnulation = const Value.absent(),
     this.creeParId = const Value.absent(),
+    this.bcClient = const Value.absent(),
+    this.bcClientFichier = const Value.absent(),
+    this.ouverte = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : clientId = Value(clientId),
        dateCommande = Value(dateCommande),
@@ -13104,6 +13240,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     Expression<String>? statut,
     Expression<String>? motifAnnulation,
     Expression<String>? creeParId,
+    Expression<String>? bcClient,
+    Expression<String>? bcClientFichier,
+    Expression<bool>? ouverte,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -13123,6 +13262,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
       if (statut != null) 'statut': statut,
       if (motifAnnulation != null) 'motif_annulation': motifAnnulation,
       if (creeParId != null) 'cree_par_id': creeParId,
+      if (bcClient != null) 'bc_client': bcClient,
+      if (bcClientFichier != null) 'bc_client_fichier': bcClientFichier,
+      if (ouverte != null) 'ouverte': ouverte,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -13144,6 +13286,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     Value<String>? statut,
     Value<String?>? motifAnnulation,
     Value<String?>? creeParId,
+    Value<String?>? bcClient,
+    Value<String?>? bcClientFichier,
+    Value<bool>? ouverte,
     Value<int>? rowid,
   }) {
     return CommandesCompanion(
@@ -13163,6 +13308,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
       statut: statut ?? this.statut,
       motifAnnulation: motifAnnulation ?? this.motifAnnulation,
       creeParId: creeParId ?? this.creeParId,
+      bcClient: bcClient ?? this.bcClient,
+      bcClientFichier: bcClientFichier ?? this.bcClientFichier,
+      ouverte: ouverte ?? this.ouverte,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -13218,6 +13366,15 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     if (creeParId.present) {
       map['cree_par_id'] = Variable<String>(creeParId.value);
     }
+    if (bcClient.present) {
+      map['bc_client'] = Variable<String>(bcClient.value);
+    }
+    if (bcClientFichier.present) {
+      map['bc_client_fichier'] = Variable<String>(bcClientFichier.value);
+    }
+    if (ouverte.present) {
+      map['ouverte'] = Variable<bool>(ouverte.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -13243,6 +13400,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
           ..write('statut: $statut, ')
           ..write('motifAnnulation: $motifAnnulation, ')
           ..write('creeParId: $creeParId, ')
+          ..write('bcClient: $bcClient, ')
+          ..write('bcClientFichier: $bcClientFichier, ')
+          ..write('ouverte: $ouverte, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -13601,6 +13761,26 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _delaiMeta = const VerificationMeta('delai');
+  @override
+  late final GeneratedColumn<DateTime> delai = GeneratedColumn<DateTime>(
+    'delai',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _prixConvenuMeta = const VerificationMeta(
+    'prixConvenu',
+  );
+  @override
+  late final GeneratedColumn<double> prixConvenu = GeneratedColumn<double>(
+    'prix_convenu',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _prixFinalMeta = const VerificationMeta(
     'prixFinal',
   );
@@ -13653,6 +13833,8 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     quantiteLancee,
     reparation,
     etatReception,
+    delai,
+    prixConvenu,
     prixFinal,
     statut,
   ];
@@ -13889,6 +14071,21 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
         ),
       );
     }
+    if (data.containsKey('delai')) {
+      context.handle(
+        _delaiMeta,
+        delai.isAcceptableOrUnknown(data['delai']!, _delaiMeta),
+      );
+    }
+    if (data.containsKey('prix_convenu')) {
+      context.handle(
+        _prixConvenuMeta,
+        prixConvenu.isAcceptableOrUnknown(
+          data['prix_convenu']!,
+          _prixConvenuMeta,
+        ),
+      );
+    }
     if (data.containsKey('prix_final')) {
       context.handle(
         _prixFinalMeta,
@@ -14026,6 +14223,14 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
         DriftSqlType.string,
         data['${effectivePrefix}etat_reception'],
       ),
+      delai: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}delai'],
+      ),
+      prixConvenu: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}prix_convenu'],
+      ),
       prixFinal: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}prix_final'],
@@ -14095,6 +14300,12 @@ class Piece extends DataClass implements Insertable<Piece> {
   final bool reparation;
   final String? etatReception;
 
+  /// v13 — C4 : délai propre à la ligne (null = délai de la commande).
+  final DateTime? delai;
+
+  /// v13 — D4 / R3 : prix unitaire convenu (devis accepté, prix fixe) : proposé en premier en Tarification.
+  final double? prixConvenu;
+
   /// Prix final en DA, écrit par une personne (la méthode ne fait que proposer).
   final double? prixFinal;
 
@@ -14130,6 +14341,8 @@ class Piece extends DataClass implements Insertable<Piece> {
     this.quantiteLancee,
     required this.reparation,
     this.etatReception,
+    this.delai,
+    this.prixConvenu,
     this.prixFinal,
     required this.statut,
   });
@@ -14184,6 +14397,12 @@ class Piece extends DataClass implements Insertable<Piece> {
     map['reparation'] = Variable<bool>(reparation);
     if (!nullToAbsent || etatReception != null) {
       map['etat_reception'] = Variable<String>(etatReception);
+    }
+    if (!nullToAbsent || delai != null) {
+      map['delai'] = Variable<DateTime>(delai);
+    }
+    if (!nullToAbsent || prixConvenu != null) {
+      map['prix_convenu'] = Variable<double>(prixConvenu);
     }
     if (!nullToAbsent || prixFinal != null) {
       map['prix_final'] = Variable<double>(prixFinal);
@@ -14241,6 +14460,12 @@ class Piece extends DataClass implements Insertable<Piece> {
       etatReception: etatReception == null && nullToAbsent
           ? const Value.absent()
           : Value(etatReception),
+      delai: delai == null && nullToAbsent
+          ? const Value.absent()
+          : Value(delai),
+      prixConvenu: prixConvenu == null && nullToAbsent
+          ? const Value.absent()
+          : Value(prixConvenu),
       prixFinal: prixFinal == null && nullToAbsent
           ? const Value.absent()
           : Value(prixFinal),
@@ -14283,6 +14508,8 @@ class Piece extends DataClass implements Insertable<Piece> {
       quantiteLancee: serializer.fromJson<int?>(json['quantiteLancee']),
       reparation: serializer.fromJson<bool>(json['reparation']),
       etatReception: serializer.fromJson<String?>(json['etatReception']),
+      delai: serializer.fromJson<DateTime?>(json['delai']),
+      prixConvenu: serializer.fromJson<double?>(json['prixConvenu']),
       prixFinal: serializer.fromJson<double?>(json['prixFinal']),
       statut: serializer.fromJson<String>(json['statut']),
     );
@@ -14320,6 +14547,8 @@ class Piece extends DataClass implements Insertable<Piece> {
       'quantiteLancee': serializer.toJson<int?>(quantiteLancee),
       'reparation': serializer.toJson<bool>(reparation),
       'etatReception': serializer.toJson<String?>(etatReception),
+      'delai': serializer.toJson<DateTime?>(delai),
+      'prixConvenu': serializer.toJson<double?>(prixConvenu),
       'prixFinal': serializer.toJson<double?>(prixFinal),
       'statut': serializer.toJson<String>(statut),
     };
@@ -14355,6 +14584,8 @@ class Piece extends DataClass implements Insertable<Piece> {
     Value<int?> quantiteLancee = const Value.absent(),
     bool? reparation,
     Value<String?> etatReception = const Value.absent(),
+    Value<DateTime?> delai = const Value.absent(),
+    Value<double?> prixConvenu = const Value.absent(),
     Value<double?> prixFinal = const Value.absent(),
     String? statut,
   }) => Piece(
@@ -14395,6 +14626,8 @@ class Piece extends DataClass implements Insertable<Piece> {
     etatReception: etatReception.present
         ? etatReception.value
         : this.etatReception,
+    delai: delai.present ? delai.value : this.delai,
+    prixConvenu: prixConvenu.present ? prixConvenu.value : this.prixConvenu,
     prixFinal: prixFinal.present ? prixFinal.value : this.prixFinal,
     statut: statut ?? this.statut,
   );
@@ -14461,6 +14694,10 @@ class Piece extends DataClass implements Insertable<Piece> {
       etatReception: data.etatReception.present
           ? data.etatReception.value
           : this.etatReception,
+      delai: data.delai.present ? data.delai.value : this.delai,
+      prixConvenu: data.prixConvenu.present
+          ? data.prixConvenu.value
+          : this.prixConvenu,
       prixFinal: data.prixFinal.present ? data.prixFinal.value : this.prixFinal,
       statut: data.statut.present ? data.statut.value : this.statut,
     );
@@ -14498,6 +14735,8 @@ class Piece extends DataClass implements Insertable<Piece> {
           ..write('quantiteLancee: $quantiteLancee, ')
           ..write('reparation: $reparation, ')
           ..write('etatReception: $etatReception, ')
+          ..write('delai: $delai, ')
+          ..write('prixConvenu: $prixConvenu, ')
           ..write('prixFinal: $prixFinal, ')
           ..write('statut: $statut')
           ..write(')'))
@@ -14535,6 +14774,8 @@ class Piece extends DataClass implements Insertable<Piece> {
     quantiteLancee,
     reparation,
     etatReception,
+    delai,
+    prixConvenu,
     prixFinal,
     statut,
   ]);
@@ -14571,6 +14812,8 @@ class Piece extends DataClass implements Insertable<Piece> {
           other.quantiteLancee == this.quantiteLancee &&
           other.reparation == this.reparation &&
           other.etatReception == this.etatReception &&
+          other.delai == this.delai &&
+          other.prixConvenu == this.prixConvenu &&
           other.prixFinal == this.prixFinal &&
           other.statut == this.statut);
 }
@@ -14605,6 +14848,8 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
   final Value<int?> quantiteLancee;
   final Value<bool> reparation;
   final Value<String?> etatReception;
+  final Value<DateTime?> delai;
+  final Value<double?> prixConvenu;
   final Value<double?> prixFinal;
   final Value<String> statut;
   final Value<int> rowid;
@@ -14638,6 +14883,8 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     this.quantiteLancee = const Value.absent(),
     this.reparation = const Value.absent(),
     this.etatReception = const Value.absent(),
+    this.delai = const Value.absent(),
+    this.prixConvenu = const Value.absent(),
     this.prixFinal = const Value.absent(),
     this.statut = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -14672,6 +14919,8 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     this.quantiteLancee = const Value.absent(),
     this.reparation = const Value.absent(),
     this.etatReception = const Value.absent(),
+    this.delai = const Value.absent(),
+    this.prixConvenu = const Value.absent(),
     this.prixFinal = const Value.absent(),
     this.statut = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -14709,6 +14958,8 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     Expression<int>? quantiteLancee,
     Expression<bool>? reparation,
     Expression<String>? etatReception,
+    Expression<DateTime>? delai,
+    Expression<double>? prixConvenu,
     Expression<double>? prixFinal,
     Expression<String>? statut,
     Expression<int>? rowid,
@@ -14743,6 +14994,8 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
       if (quantiteLancee != null) 'quantite_lancee': quantiteLancee,
       if (reparation != null) 'reparation': reparation,
       if (etatReception != null) 'etat_reception': etatReception,
+      if (delai != null) 'delai': delai,
+      if (prixConvenu != null) 'prix_convenu': prixConvenu,
       if (prixFinal != null) 'prix_final': prixFinal,
       if (statut != null) 'statut': statut,
       if (rowid != null) 'rowid': rowid,
@@ -14779,6 +15032,8 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     Value<int?>? quantiteLancee,
     Value<bool>? reparation,
     Value<String?>? etatReception,
+    Value<DateTime?>? delai,
+    Value<double?>? prixConvenu,
     Value<double?>? prixFinal,
     Value<String>? statut,
     Value<int>? rowid,
@@ -14813,6 +15068,8 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
       quantiteLancee: quantiteLancee ?? this.quantiteLancee,
       reparation: reparation ?? this.reparation,
       etatReception: etatReception ?? this.etatReception,
+      delai: delai ?? this.delai,
+      prixConvenu: prixConvenu ?? this.prixConvenu,
       prixFinal: prixFinal ?? this.prixFinal,
       statut: statut ?? this.statut,
       rowid: rowid ?? this.rowid,
@@ -14909,6 +15166,12 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     if (etatReception.present) {
       map['etat_reception'] = Variable<String>(etatReception.value);
     }
+    if (delai.present) {
+      map['delai'] = Variable<DateTime>(delai.value);
+    }
+    if (prixConvenu.present) {
+      map['prix_convenu'] = Variable<double>(prixConvenu.value);
+    }
     if (prixFinal.present) {
       map['prix_final'] = Variable<double>(prixFinal.value);
     }
@@ -14953,6 +15216,8 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
           ..write('quantiteLancee: $quantiteLancee, ')
           ..write('reparation: $reparation, ')
           ..write('etatReception: $etatReception, ')
+          ..write('delai: $delai, ')
+          ..write('prixConvenu: $prixConvenu, ')
           ..write('prixFinal: $prixFinal, ')
           ..write('statut: $statut, ')
           ..write('rowid: $rowid')
@@ -33546,6 +33811,63 @@ class $DevisEntetesTable extends DevisEntetes
       'REFERENCES commande (id)',
     ),
   );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _remplaceIdMeta = const VerificationMeta(
+    'remplaceId',
+  );
+  @override
+  late final GeneratedColumn<String> remplaceId = GeneratedColumn<String>(
+    'remplace_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _motifRefusMeta = const VerificationMeta(
+    'motifRefus',
+  );
+  @override
+  late final GeneratedColumn<String> motifRefus = GeneratedColumn<String>(
+    'motif_refus',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _motifRefusTexteMeta = const VerificationMeta(
+    'motifRefusTexte',
+  );
+  @override
+  late final GeneratedColumn<String> motifRefusTexte = GeneratedColumn<String>(
+    'motif_refus_texte',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _derniereRelanceMeta = const VerificationMeta(
+    'derniereRelance',
+  );
+  @override
+  late final GeneratedColumn<DateTime> derniereRelance =
+      GeneratedColumn<DateTime>(
+        'derniere_relance',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -33561,6 +33883,11 @@ class $DevisEntetesTable extends DevisEntetes
     statut,
     note,
     commandeId,
+    version,
+    remplaceId,
+    motifRefus,
+    motifRefusTexte,
+    derniereRelance,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -33659,6 +33986,42 @@ class $DevisEntetesTable extends DevisEntetes
         commandeId.isAcceptableOrUnknown(data['commande_id']!, _commandeIdMeta),
       );
     }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('remplace_id')) {
+      context.handle(
+        _remplaceIdMeta,
+        remplaceId.isAcceptableOrUnknown(data['remplace_id']!, _remplaceIdMeta),
+      );
+    }
+    if (data.containsKey('motif_refus')) {
+      context.handle(
+        _motifRefusMeta,
+        motifRefus.isAcceptableOrUnknown(data['motif_refus']!, _motifRefusMeta),
+      );
+    }
+    if (data.containsKey('motif_refus_texte')) {
+      context.handle(
+        _motifRefusTexteMeta,
+        motifRefusTexte.isAcceptableOrUnknown(
+          data['motif_refus_texte']!,
+          _motifRefusTexteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('derniere_relance')) {
+      context.handle(
+        _derniereRelanceMeta,
+        derniereRelance.isAcceptableOrUnknown(
+          data['derniere_relance']!,
+          _derniereRelanceMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -33720,6 +34083,26 @@ class $DevisEntetesTable extends DevisEntetes
         DriftSqlType.string,
         data['${effectivePrefix}commande_id'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      remplaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remplace_id'],
+      ),
+      motifRefus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}motif_refus'],
+      ),
+      motifRefusTexte: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}motif_refus_texte'],
+      ),
+      derniereRelance: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}derniere_relance'],
+      ),
     );
   }
 
@@ -33749,6 +34132,17 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
 
   /// Commande créée depuis ce devis accepté.
   final String? commandeId;
+
+  /// v13 — D1 : version (DEV-…-v2) et devis remplacé ; l'ancien passe en `remplace`.
+  final int version;
+  final String? remplaceId;
+
+  /// v13 — D5 : pourquoi le client a refusé (code de la liste + texte libre).
+  final String? motifRefus;
+  final String? motifRefusTexte;
+
+  /// v13 — D2 : dernière relance du client.
+  final DateTime? derniereRelance;
   const DevisEntete({
     required this.id,
     required this.createdAt,
@@ -33763,6 +34157,11 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     required this.statut,
     this.note,
     this.commandeId,
+    required this.version,
+    this.remplaceId,
+    this.motifRefus,
+    this.motifRefusTexte,
+    this.derniereRelance,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -33788,6 +34187,19 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     if (!nullToAbsent || commandeId != null) {
       map['commande_id'] = Variable<String>(commandeId);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || remplaceId != null) {
+      map['remplace_id'] = Variable<String>(remplaceId);
+    }
+    if (!nullToAbsent || motifRefus != null) {
+      map['motif_refus'] = Variable<String>(motifRefus);
+    }
+    if (!nullToAbsent || motifRefusTexte != null) {
+      map['motif_refus_texte'] = Variable<String>(motifRefusTexte);
+    }
+    if (!nullToAbsent || derniereRelance != null) {
+      map['derniere_relance'] = Variable<DateTime>(derniereRelance);
+    }
     return map;
   }
 
@@ -33812,6 +34224,19 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
       commandeId: commandeId == null && nullToAbsent
           ? const Value.absent()
           : Value(commandeId),
+      version: Value(version),
+      remplaceId: remplaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remplaceId),
+      motifRefus: motifRefus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(motifRefus),
+      motifRefusTexte: motifRefusTexte == null && nullToAbsent
+          ? const Value.absent()
+          : Value(motifRefusTexte),
+      derniereRelance: derniereRelance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(derniereRelance),
     );
   }
 
@@ -33834,6 +34259,11 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
       statut: serializer.fromJson<String>(json['statut']),
       note: serializer.fromJson<String?>(json['note']),
       commandeId: serializer.fromJson<String?>(json['commandeId']),
+      version: serializer.fromJson<int>(json['version']),
+      remplaceId: serializer.fromJson<String?>(json['remplaceId']),
+      motifRefus: serializer.fromJson<String?>(json['motifRefus']),
+      motifRefusTexte: serializer.fromJson<String?>(json['motifRefusTexte']),
+      derniereRelance: serializer.fromJson<DateTime?>(json['derniereRelance']),
     );
   }
   @override
@@ -33853,6 +34283,11 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
       'statut': serializer.toJson<String>(statut),
       'note': serializer.toJson<String?>(note),
       'commandeId': serializer.toJson<String?>(commandeId),
+      'version': serializer.toJson<int>(version),
+      'remplaceId': serializer.toJson<String?>(remplaceId),
+      'motifRefus': serializer.toJson<String?>(motifRefus),
+      'motifRefusTexte': serializer.toJson<String?>(motifRefusTexte),
+      'derniereRelance': serializer.toJson<DateTime?>(derniereRelance),
     };
   }
 
@@ -33870,6 +34305,11 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     String? statut,
     Value<String?> note = const Value.absent(),
     Value<String?> commandeId = const Value.absent(),
+    int? version,
+    Value<String?> remplaceId = const Value.absent(),
+    Value<String?> motifRefus = const Value.absent(),
+    Value<String?> motifRefusTexte = const Value.absent(),
+    Value<DateTime?> derniereRelance = const Value.absent(),
   }) => DevisEntete(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -33886,6 +34326,15 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     statut: statut ?? this.statut,
     note: note.present ? note.value : this.note,
     commandeId: commandeId.present ? commandeId.value : this.commandeId,
+    version: version ?? this.version,
+    remplaceId: remplaceId.present ? remplaceId.value : this.remplaceId,
+    motifRefus: motifRefus.present ? motifRefus.value : this.motifRefus,
+    motifRefusTexte: motifRefusTexte.present
+        ? motifRefusTexte.value
+        : this.motifRefusTexte,
+    derniereRelance: derniereRelance.present
+        ? derniereRelance.value
+        : this.derniereRelance,
   );
   DevisEntete copyWithCompanion(DevisEntetesCompanion data) {
     return DevisEntete(
@@ -33908,6 +34357,19 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
       commandeId: data.commandeId.present
           ? data.commandeId.value
           : this.commandeId,
+      version: data.version.present ? data.version.value : this.version,
+      remplaceId: data.remplaceId.present
+          ? data.remplaceId.value
+          : this.remplaceId,
+      motifRefus: data.motifRefus.present
+          ? data.motifRefus.value
+          : this.motifRefus,
+      motifRefusTexte: data.motifRefusTexte.present
+          ? data.motifRefusTexte.value
+          : this.motifRefusTexte,
+      derniereRelance: data.derniereRelance.present
+          ? data.derniereRelance.value
+          : this.derniereRelance,
     );
   }
 
@@ -33926,7 +34388,12 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
           ..write('validiteJours: $validiteJours, ')
           ..write('statut: $statut, ')
           ..write('note: $note, ')
-          ..write('commandeId: $commandeId')
+          ..write('commandeId: $commandeId, ')
+          ..write('version: $version, ')
+          ..write('remplaceId: $remplaceId, ')
+          ..write('motifRefus: $motifRefus, ')
+          ..write('motifRefusTexte: $motifRefusTexte, ')
+          ..write('derniereRelance: $derniereRelance')
           ..write(')'))
         .toString();
   }
@@ -33946,6 +34413,11 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     statut,
     note,
     commandeId,
+    version,
+    remplaceId,
+    motifRefus,
+    motifRefusTexte,
+    derniereRelance,
   );
   @override
   bool operator ==(Object other) =>
@@ -33963,7 +34435,12 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
           other.validiteJours == this.validiteJours &&
           other.statut == this.statut &&
           other.note == this.note &&
-          other.commandeId == this.commandeId);
+          other.commandeId == this.commandeId &&
+          other.version == this.version &&
+          other.remplaceId == this.remplaceId &&
+          other.motifRefus == this.motifRefus &&
+          other.motifRefusTexte == this.motifRefusTexte &&
+          other.derniereRelance == this.derniereRelance);
 }
 
 class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
@@ -33980,6 +34457,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
   final Value<String> statut;
   final Value<String?> note;
   final Value<String?> commandeId;
+  final Value<int> version;
+  final Value<String?> remplaceId;
+  final Value<String?> motifRefus;
+  final Value<String?> motifRefusTexte;
+  final Value<DateTime?> derniereRelance;
   final Value<int> rowid;
   const DevisEntetesCompanion({
     this.id = const Value.absent(),
@@ -33995,6 +34477,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
     this.statut = const Value.absent(),
     this.note = const Value.absent(),
     this.commandeId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.remplaceId = const Value.absent(),
+    this.motifRefus = const Value.absent(),
+    this.motifRefusTexte = const Value.absent(),
+    this.derniereRelance = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DevisEntetesCompanion.insert({
@@ -34011,6 +34498,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
     this.statut = const Value.absent(),
     this.note = const Value.absent(),
     this.commandeId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.remplaceId = const Value.absent(),
+    this.motifRefus = const Value.absent(),
+    this.motifRefusTexte = const Value.absent(),
+    this.derniereRelance = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : clientId = Value(clientId),
        date = Value(date);
@@ -34028,6 +34520,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
     Expression<String>? statut,
     Expression<String>? note,
     Expression<String>? commandeId,
+    Expression<int>? version,
+    Expression<String>? remplaceId,
+    Expression<String>? motifRefus,
+    Expression<String>? motifRefusTexte,
+    Expression<DateTime>? derniereRelance,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -34044,6 +34541,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
       if (statut != null) 'statut': statut,
       if (note != null) 'note': note,
       if (commandeId != null) 'commande_id': commandeId,
+      if (version != null) 'version': version,
+      if (remplaceId != null) 'remplace_id': remplaceId,
+      if (motifRefus != null) 'motif_refus': motifRefus,
+      if (motifRefusTexte != null) 'motif_refus_texte': motifRefusTexte,
+      if (derniereRelance != null) 'derniere_relance': derniereRelance,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -34062,6 +34564,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
     Value<String>? statut,
     Value<String?>? note,
     Value<String?>? commandeId,
+    Value<int>? version,
+    Value<String?>? remplaceId,
+    Value<String?>? motifRefus,
+    Value<String?>? motifRefusTexte,
+    Value<DateTime?>? derniereRelance,
     Value<int>? rowid,
   }) {
     return DevisEntetesCompanion(
@@ -34078,6 +34585,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
       statut: statut ?? this.statut,
       note: note ?? this.note,
       commandeId: commandeId ?? this.commandeId,
+      version: version ?? this.version,
+      remplaceId: remplaceId ?? this.remplaceId,
+      motifRefus: motifRefus ?? this.motifRefus,
+      motifRefusTexte: motifRefusTexte ?? this.motifRefusTexte,
+      derniereRelance: derniereRelance ?? this.derniereRelance,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -34124,6 +34636,21 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
     if (commandeId.present) {
       map['commande_id'] = Variable<String>(commandeId.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (remplaceId.present) {
+      map['remplace_id'] = Variable<String>(remplaceId.value);
+    }
+    if (motifRefus.present) {
+      map['motif_refus'] = Variable<String>(motifRefus.value);
+    }
+    if (motifRefusTexte.present) {
+      map['motif_refus_texte'] = Variable<String>(motifRefusTexte.value);
+    }
+    if (derniereRelance.present) {
+      map['derniere_relance'] = Variable<DateTime>(derniereRelance.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -34146,6 +34673,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
           ..write('statut: $statut, ')
           ..write('note: $note, ')
           ..write('commandeId: $commandeId, ')
+          ..write('version: $version, ')
+          ..write('remplaceId: $remplaceId, ')
+          ..write('motifRefus: $motifRefus, ')
+          ..write('motifRefusTexte: $motifRefusTexte, ')
+          ..write('derniereRelance: $derniereRelance, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();

@@ -1292,5 +1292,11 @@
   "reparation": "Repair",
   "reparationAide": "Repair / modify a customer part",
   "reparationAideDetail": "Part brought by the customer: no material purchase. Add a photo of the part with the Plan button.",
-  "etatReception": "Condition on receipt"
+  "etatReception": "Condition on receipt",
+  "erreurTravailEnCours": "A machine is working on this part: finish or interrupt first.",
+  "erreurSousLeDejaFait": "Less than what is already done or in progress.",
+  "erreurPieceTropAvancee": "Part too far along for this change (inspected, delivered or cancelled).",
+  "prixConvenu": "Agreed price (per part)",
+  "prixConvenuGain": "Real cost {cout} per part: gain {ecart} per part",
+  "prixConvenuPerte": "Real cost {cout} per part: LOSS {ecart} per part"
 }

@@ -86,6 +86,7 @@ class ExemplesImpression {
           date: _t,
           validiteJours: 30,
           statut: 'brouillon',
+          version: 1,
         ),
         societe: 'Client Exemple SARL',
         lignes: [
