@@ -72,11 +72,8 @@ class LigneEnvoyee {
 
   Map<String, Object?> toJson() => {'seq': seq, 'table': table, 'donnees': donnees};
 
-  factory LigneEnvoyee.fromJson(Map<String, dynamic> j) => LigneEnvoyee(
-        seq: j['seq'] as int,
-        table: j['table'] as String,
-        donnees: Map<String, Object?>.from(j['donnees'] as Map),
-      );
+  factory LigneEnvoyee.fromJson(Map<String, dynamic> j) =>
+      LigneEnvoyee(seq: j['seq'] as int, table: j['table'] as String, donnees: Map<String, Object?>.from(j['donnees'] as Map));
 }
 
 enum RaisonRejet { tableInterdite, colonneInconnue, contrainte, introuvable }
@@ -100,22 +97,23 @@ class ResultatEnvoi {
   int get traitees => acceptees.length + rejetees.length;
 
   Map<String, Object?> toJson() => {
-        'acceptees': acceptees,
-        'rejetees': [for (final r in rejetees) {'seq': r.seq, 'raison': r.raison.name}],
-        'versionsServeur': versionsServeur,
-      };
+    'acceptees': acceptees,
+    'rejetees': [
+      for (final r in rejetees) {'seq': r.seq, 'raison': r.raison.name},
+    ],
+    'versionsServeur': versionsServeur,
+  };
 
   factory ResultatEnvoi.fromJson(Map<String, dynamic> j) => ResultatEnvoi(
-        acceptees: [for (final s in j['acceptees'] as List) s as int],
-        rejetees: [
-          for (final r in j['rejetees'] as List)
-            RejetEnvoi((r as Map)['seq'] as int, RaisonRejet.values.byName(r['raison'] as String)),
-        ],
-        versionsServeur: {
-          for (final e in (j['versionsServeur'] as Map<String, dynamic>).entries)
-            e.key: [for (final r in e.value as List) Map<String, Object?>.from(r as Map)],
-        },
-      );
+    acceptees: [for (final s in j['acceptees'] as List) s as int],
+    rejetees: [
+      for (final r in j['rejetees'] as List) RejetEnvoi((r as Map)['seq'] as int, RaisonRejet.values.byName(r['raison'] as String)),
+    ],
+    versionsServeur: {
+      for (final e in (j['versionsServeur'] as Map<String, dynamic>).entries)
+        e.key: [for (final r in e.value as List) Map<String, Object?>.from(r as Map)],
+    },
+  );
 }
 
 /// Côté Serveur : applique les lignes reçues d'un appareil.
@@ -124,15 +122,16 @@ class RecepteurEnvois {
   final AppDatabase db;
   final _colonnes = <String, Set<String>>{};
 
-  Future<Set<String>> _colonnesDe(String table) async => _colonnes[table] ??=
-      {for (final r in await db.customSelect('PRAGMA table_info($table)').get()) r.read<String>('name')};
+  Future<Set<String>> _colonnesDe(String table) async =>
+      _colonnes[table] ??= {for (final r in await db.customSelect('PRAGMA table_info($table)').get()) r.read<String>('name')};
 
   Future<ResultatEnvoi> appliquer(List<LigneEnvoyee> lignes, {required String appareilId, required String typeAppareil}) async {
     final acceptees = <int>[];
     final rejetees = <RejetEnvoi>[];
     final versions = <String, List<Map<String, Object?>>>{};
     // Parents avant enfants (clés étrangères actives sur le Serveur).
-    final triees = [...lignes]..sort((a, b) {
+    final triees = [...lignes]
+      ..sort((a, b) {
         final c = tablesSynchronisees.indexOf(a.table).compareTo(tablesSynchronisees.indexOf(b.table));
         return c != 0 ? c : a.seq.compareTo(b.seq);
       });
@@ -198,17 +197,16 @@ class RecepteurEnvois {
     if (existante == null) {
       donnees['rev'] = 0; // la rev est donnée par le déclencheur du Serveur
       final cols = donnees.keys.toList();
-      await db.customStatement(
-        'INSERT INTO $t (${cols.join(', ')}) VALUES (${List.filled(cols.length, '?').join(', ')})',
-        [for (final c in cols) donnees[c]],
-      );
+      await db.customStatement('INSERT INTO $t (${cols.join(', ')}) VALUES (${List.filled(cols.length, '?').join(', ')})', [
+        for (final c in cols) donnees[c],
+      ]);
     } else {
       final cols = donnees.keys.where((c) => c != 'id' && c != 'created_at').toList();
       if (cols.isEmpty) return null;
-      await db.customStatement(
-        'UPDATE $t SET ${cols.map((c) => '$c = ?').join(', ')} WHERE id = ?',
-        [for (final c in cols) donnees[c], id],
-      );
+      await db.customStatement('UPDATE $t SET ${cols.map((c) => '$c = ?').join(', ')} WHERE id = ?', [
+        for (final c in cols) donnees[c],
+        id,
+      ]);
     }
     return null;
   }
@@ -238,14 +236,17 @@ class FileEnvoi {
 
   /// Prochain lot : la version ACTUELLE de chaque ligne en attente.
   Future<List<LigneEnvoyee>> lot(int limite) async {
-    final entrees = await (db.select(db.syncFileAttente)
-          ..orderBy([(f) => OrderingTerm.asc(f.seq)])
-          ..limit(limite))
-        .get();
+    final entrees =
+        await (db.select(db.syncFileAttente)
+              ..orderBy([(f) => OrderingTerm.asc(f.seq)])
+              ..limit(limite))
+            .get();
     final lignes = <LigneEnvoyee>[];
     final disparues = <int>[];
     for (final e in entrees) {
-      final r = await db.customSelect('SELECT * FROM ${e.nomTable} WHERE id = ?', variables: [Variable.withString(e.ligneId)]).getSingleOrNull();
+      final r = await db
+          .customSelect('SELECT * FROM ${e.nomTable} WHERE id = ?', variables: [Variable.withString(e.ligneId)])
+          .getSingleOrNull();
       if (r == null) {
         disparues.add(e.seq);
       } else {
@@ -259,11 +260,11 @@ class FileEnvoi {
   /// Retire les entrées traitées (une ligne modifiée entre-temps a un nouveau
   /// `seq` et reste donc dans la file) ; compte les rejets.
   Future<void> acquitter(ResultatEnvoi r) => db.transaction(() async {
-        final faits = [...r.acceptees, for (final x in r.rejetees) x.seq];
-        if (faits.isNotEmpty) await (db.delete(db.syncFileAttente)..where((f) => f.seq.isIn(faits))).go();
-        if (r.rejetees.isNotEmpty) {
-          final avant = int.tryParse(await db.lireEtat('rejets_envoi') ?? '0') ?? 0;
-          await db.ecrireEtat('rejets_envoi', '${avant + r.rejetees.length}');
-        }
-      });
+    final faits = [...r.acceptees, for (final x in r.rejetees) x.seq];
+    if (faits.isNotEmpty) await (db.delete(db.syncFileAttente)..where((f) => f.seq.isIn(faits))).go();
+    if (r.rejetees.isNotEmpty) {
+      final avant = int.tryParse(await db.lireEtat('rejets_envoi') ?? '0') ?? 0;
+      await db.ecrireEtat('rejets_envoi', '${avant + r.rejetees.length}');
+    }
+  });
 }

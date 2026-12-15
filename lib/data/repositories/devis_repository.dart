@@ -67,8 +67,7 @@ class SuggestionDevis {
   final double? matiereParPiece;
   final double margePct;
 
-  double? get prixUnitaire =>
-      coutTempsParPiece == null ? null : (coutTempsParPiece! + (matiereParPiece ?? 0)) * (1 + margePct / 100);
+  double? get prixUnitaire => coutTempsParPiece == null ? null : (coutTempsParPiece! + (matiereParPiece ?? 0)) * (1 + margePct / 100);
 
   /// Calcul pur (testé) à partir des références.
   static SuggestionDevis depuis(List<ReferenceDevis> refs, {required double margePct}) {
@@ -139,8 +138,8 @@ class DevisException implements Exception {
 /// Devis à partir des temps réels (V4 du cahier des charges).
 class DevisRepository {
   DevisRepository(this.db, this.historique, {Horloge? horloge})
-      : horloge = horloge ?? const HorlogeSysteme(),
-        sequences = SequencesRepository(db, horloge: horloge);
+    : horloge = horloge ?? const HorlogeSysteme(),
+      sequences = SequencesRepository(db, horloge: horloge);
   final AppDatabase db;
   final HistoriqueRepository historique;
   final Horloge horloge;
@@ -159,16 +158,18 @@ class DevisRepository {
   Future<List<ReferenceDevis>> references(String designation, {String? clientId, int limite = 5}) async {
     final cle = ClientsRepository.normaliser(designation);
     if (cle.isEmpty) return const [];
-    final rows = await db.customSelect(
-      '''
+    final rows = await db
+        .customSelect(
+          '''
 SELECT p.id, IFNULL(p.numero, '—') AS numero, p.designation, p.quantite_faite AS qf, cl.societe, c.date_commande AS d, c.client_id AS cid
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 WHERE p.supprime = 0 AND p.quantite_faite > 0
 ORDER BY CASE WHEN c.client_id = ?1 THEN 0 ELSE 1 END, c.date_commande DESC
 LIMIT 400''',
-      variables: [Variable<String>(clientId)],
-      readsFrom: {db.pieces, db.commandes, db.clients},
-    ).get();
+          variables: [Variable<String>(clientId)],
+          readsFrom: {db.pieces, db.commandes, db.clients},
+        )
+        .get();
     final tarif = TarificationRepository(db, historique, horloge: horloge);
     final res = <ReferenceDevis>[];
     for (final r in rows) {
@@ -177,19 +178,23 @@ LIMIT 400''',
       final temps = await tarif.tempsParMachine(id);
       final minutes = temps.fold<double>(0, (t, x) => t + x.minutes);
       if (minutes <= 0) continue;
-      final achats = await (db.select(db.achats)..where((a) => a.pieceId.equals(id) & a.statut.equals('valide') & a.supprime.equals(false))).get();
-      res.add(ReferenceDevis(
-        pieceId: id,
-        numero: r.read<String>('numero'),
-        designation: r.read<String>('designation'),
-        societe: r.read<String>('societe'),
-        date: DateTime.parse(r.read<String>('d')),
-        quantite: r.read<int>('qf'),
-        minutes: minutes,
-        coutTemps: temps.fold<double>(0, (t, x) => t + (x.tauxHoraire == null ? 0 : x.minutes / 60 * x.tauxHoraire!)),
-        matiere: achats.fold<double>(0, (t, a) => t + (a.prix ?? 0)),
-        tauxManquant: temps.any((x) => x.tauxHoraire == null && x.minutes > 0),
-      ));
+      final achats = await (db.select(
+        db.achats,
+      )..where((a) => a.pieceId.equals(id) & a.statut.equals('valide') & a.supprime.equals(false))).get();
+      res.add(
+        ReferenceDevis(
+          pieceId: id,
+          numero: r.read<String>('numero'),
+          designation: r.read<String>('designation'),
+          societe: r.read<String>('societe'),
+          date: DateTime.parse(r.read<String>('d')),
+          quantite: r.read<int>('qf'),
+          minutes: minutes,
+          coutTemps: temps.fold<double>(0, (t, x) => t + (x.tauxHoraire == null ? 0 : x.minutes / 60 * x.tauxHoraire!)),
+          matiere: achats.fold<double>(0, (t, a) => t + (a.prix ?? 0)),
+          tauxManquant: temps.any((x) => x.tauxHoraire == null && x.minutes > 0),
+        ),
+      );
       if (res.length >= limite) break;
     }
     return res;
@@ -198,8 +203,10 @@ LIMIT 400''',
   Future<SuggestionDevis> suggerer(String designation, {required String clientId}) async {
     final client = await (db.select(db.clients)..where((c) => c.id.equals(clientId))).getSingleOrNull();
     final methode = await TarificationRepository(db, historique, horloge: horloge).methodeActive();
-    return SuggestionDevis.depuis(await references(designation, clientId: clientId),
-        margePct: client?.margePct ?? methode?.methode.margePct ?? 0);
+    return SuggestionDevis.depuis(
+      await references(designation, clientId: clientId),
+      margePct: client?.margePct ?? methode?.methode.margePct ?? 0,
+    );
   }
 
   Future<String> _prefixe() async {
@@ -220,63 +227,74 @@ LIMIT 400''',
     String? note,
     required bool surServeur,
     required Acteur acteur,
-  }) =>
-      db.transaction(() async {
-        if (clientId.isEmpty) throw const DevisException(ErreurDevis.sansClient);
-        if (lignes.isEmpty) throw const DevisException(ErreurDevis.sansLigne);
-        for (final l in lignes) {
-          if (l.designation.trim().isEmpty || l.quantite <= 0 || l.prixUnitaire < 0) throw const DevisException(ErreurDevis.ligneInvalide);
-        }
-        final now = horloge.maintenant();
-        final id = (await db.into(db.devisEntetes).insertReturning(DevisEntetesCompanion.insert(
-          numero: Value(surServeur ? await _numero(now) : null),
-          clientId: clientId,
-          date: now,
-          validiteJours: Value(validiteJours),
-          note: Value(note == null || note.trim().isEmpty ? null : note.trim()),
-          createdAt: Value(now),
-          updatedAt: Value(now),
-          appareilOrigine: Value(acteur.appareilId),
-        )))
+  }) => db.transaction(() async {
+    if (clientId.isEmpty) throw const DevisException(ErreurDevis.sansClient);
+    if (lignes.isEmpty) throw const DevisException(ErreurDevis.sansLigne);
+    for (final l in lignes) {
+      if (l.designation.trim().isEmpty || l.quantite <= 0 || l.prixUnitaire < 0) throw const DevisException(ErreurDevis.ligneInvalide);
+    }
+    final now = horloge.maintenant();
+    final id =
+        (await db
+                .into(db.devisEntetes)
+                .insertReturning(
+                  DevisEntetesCompanion.insert(
+                    numero: Value(surServeur ? await _numero(now) : null),
+                    clientId: clientId,
+                    date: now,
+                    validiteJours: Value(validiteJours),
+                    note: Value(note == null || note.trim().isEmpty ? null : note.trim()),
+                    createdAt: Value(now),
+                    updatedAt: Value(now),
+                    appareilOrigine: Value(acteur.appareilId),
+                  ),
+                ))
             .id;
-        for (var i = 0; i < lignes.length; i++) {
-          final l = lignes[i];
-          await db.into(db.devisLignes).insert(DevisLignesCompanion.insert(
-                devisId: id,
-                ordre: i + 1,
-                designation: l.designation.trim(),
-                reference: Value(l.reference == null || l.reference!.trim().isEmpty ? null : l.reference!.trim()),
-                quantite: l.quantite,
-                minutesParPiece: Value(l.minutesParPiece),
-                coutTempsParPiece: Value(l.coutTempsParPiece),
-                matiereParPiece: Value(l.matiereParPiece),
-                margePct: Value(l.margePct),
-                prixUnitaire: l.prixUnitaire,
-                createdAt: Value(now),
-                updatedAt: Value(now),
-                appareilOrigine: Value(acteur.appareilId),
-              ));
-        }
-        await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: id, action: 'devis_cree', details: {'lignes': lignes.length});
-        return id;
-      });
+    for (var i = 0; i < lignes.length; i++) {
+      final l = lignes[i];
+      await db
+          .into(db.devisLignes)
+          .insert(
+            DevisLignesCompanion.insert(
+              devisId: id,
+              ordre: i + 1,
+              designation: l.designation.trim(),
+              reference: Value(l.reference == null || l.reference!.trim().isEmpty ? null : l.reference!.trim()),
+              quantite: l.quantite,
+              minutesParPiece: Value(l.minutesParPiece),
+              coutTempsParPiece: Value(l.coutTempsParPiece),
+              matiereParPiece: Value(l.matiereParPiece),
+              margePct: Value(l.margePct),
+              prixUnitaire: l.prixUnitaire,
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(acteur.appareilId),
+            ),
+          );
+    }
+    await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: id, action: 'devis_cree', details: {'lignes': lignes.length});
+    return id;
+  });
 
   /// Numéros des devis faits hors ligne (appelé sur le Serveur comme pour les commandes).
   Future<void> completer() => db.transaction(() async {
-        final sans = await (db.select(db.devisEntetes)
+    final sans =
+        await (db.select(db.devisEntetes)
               ..where((d) => d.numero.isNull() & d.supprime.equals(false))
               ..orderBy([(d) => OrderingTerm.asc(d.createdAt)]))
             .get();
-        for (final d in sans) {
-          await (db.update(db.devisEntetes)..where((x) => x.id.equals(d.id)))
-              .write(DevisEntetesCompanion(numero: Value(await _numero(d.date)), updatedAt: Value(horloge.maintenant())));
-        }
-      });
+    for (final d in sans) {
+      await (db.update(db.devisEntetes)..where((x) => x.id.equals(d.id))).write(
+        DevisEntetesCompanion(numero: Value(await _numero(d.date)), updatedAt: Value(horloge.maintenant())),
+      );
+    }
+  });
 
   Future<void> changerStatut(String devisId, String statut, {required Acteur acteur}) async {
     final now = horloge.maintenant();
-    await (db.update(db.devisEntetes)..where((d) => d.id.equals(devisId)))
-        .write(DevisEntetesCompanion(statut: Value(statut), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
+    await (db.update(db.devisEntetes)..where((d) => d.id.equals(devisId))).write(
+      DevisEntetesCompanion(statut: Value(statut), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+    );
     await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: devisId, action: 'devis_$statut');
   }
 
@@ -290,78 +308,104 @@ LIMIT 400''',
     String? bcClient,
     required bool surServeur,
     required Acteur acteur,
-  }) =>
-      db.transaction(() async {
-        final d = await detail(devisId);
-        if (d.devis.commandeId != null) throw const DevisException(ErreurDevis.dejaConverti);
-        if (d.devis.statut == 'remplace' || d.devis.statut == 'refuse') throw const DevisException(ErreurDevis.pasModifiable);
-        final retenues = [
-          for (final l in d.lignes)
-            if (quantites == null || (quantites[l.id] ?? 0) > 0) (ligne: l, quantite: quantites?[l.id] ?? l.quantite),
-        ];
-        if (retenues.isEmpty) throw const DevisException(ErreurDevis.sansLigne);
-        final cmd = await CommandesRepository(db, historique, horloge: horloge).creer(
-          SaisieCommande(
-            clientId: d.devis.clientId,
-            delai: delai,
-            bcClient: bcClient,
-            lignes: [
-              for (final r in retenues)
-                SaisieLigne(designation: r.ligne.designation, reference: r.ligne.reference, quantite: r.quantite, prixConvenu: r.ligne.prixUnitaire),
-            ],
-          ),
-          acteur: acteur,
-          surServeur: surServeur,
-        );
-        final now = horloge.maintenant();
-        await (db.update(db.devisEntetes)..where((x) => x.id.equals(devisId))).write(DevisEntetesCompanion(
-            statut: const Value('accepte'), commandeId: Value(cmd), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
-        await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: devisId, action: 'devis_converti', details: {'commande': cmd});
-        return cmd;
-      });
+  }) => db.transaction(() async {
+    final d = await detail(devisId);
+    if (d.devis.commandeId != null) throw const DevisException(ErreurDevis.dejaConverti);
+    if (d.devis.statut == 'remplace' || d.devis.statut == 'refuse') throw const DevisException(ErreurDevis.pasModifiable);
+    final retenues = [
+      for (final l in d.lignes)
+        if (quantites == null || (quantites[l.id] ?? 0) > 0) (ligne: l, quantite: quantites?[l.id] ?? l.quantite),
+    ];
+    if (retenues.isEmpty) throw const DevisException(ErreurDevis.sansLigne);
+    final cmd = await CommandesRepository(db, historique, horloge: horloge).creer(
+      SaisieCommande(
+        clientId: d.devis.clientId,
+        delai: delai,
+        bcClient: bcClient,
+        lignes: [
+          for (final r in retenues)
+            SaisieLigne(
+              designation: r.ligne.designation,
+              reference: r.ligne.reference,
+              quantite: r.quantite,
+              prixConvenu: r.ligne.prixUnitaire,
+            ),
+        ],
+      ),
+      acteur: acteur,
+      surServeur: surServeur,
+    );
+    final now = horloge.maintenant();
+    await (db.update(db.devisEntetes)..where((x) => x.id.equals(devisId))).write(
+      DevisEntetesCompanion(
+        statut: const Value('accepte'),
+        commandeId: Value(cmd),
+        updatedAt: Value(now),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
+    await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: devisId, action: 'devis_converti', details: {'commande': cmd});
+    return cmd;
+  });
 
   /// D1 — Nouvelle version : copie modifiable (DEV-…-v2), l'ancienne reste « remplacée ».
   Future<String> nouvelleVersion(String devisId, {required Acteur acteur}) => db.transaction(() async {
-        final d = await detail(devisId);
-        if (d.devis.commandeId != null || d.devis.statut == 'remplace') throw const DevisException(ErreurDevis.pasModifiable);
-        final now = horloge.maintenant();
-        final version = d.devis.version + 1;
-        final base = d.devis.numero?.replaceFirst(RegExp(r'-v\d+$'), '');
-        final id = (await db.into(db.devisEntetes).insertReturning(DevisEntetesCompanion.insert(
-          numero: Value(base == null ? null : '$base-v$version'),
-          clientId: d.devis.clientId,
-          date: now,
-          validiteJours: Value(d.devis.validiteJours),
-          note: Value(d.devis.note),
-          version: Value(version),
-          remplaceId: Value(d.devis.id),
-          createdAt: Value(now),
-          updatedAt: Value(now),
-          appareilOrigine: Value(acteur.appareilId),
-        )))
+    final d = await detail(devisId);
+    if (d.devis.commandeId != null || d.devis.statut == 'remplace') throw const DevisException(ErreurDevis.pasModifiable);
+    final now = horloge.maintenant();
+    final version = d.devis.version + 1;
+    final base = d.devis.numero?.replaceFirst(RegExp(r'-v\d+$'), '');
+    final id =
+        (await db
+                .into(db.devisEntetes)
+                .insertReturning(
+                  DevisEntetesCompanion.insert(
+                    numero: Value(base == null ? null : '$base-v$version'),
+                    clientId: d.devis.clientId,
+                    date: now,
+                    validiteJours: Value(d.devis.validiteJours),
+                    note: Value(d.devis.note),
+                    version: Value(version),
+                    remplaceId: Value(d.devis.id),
+                    createdAt: Value(now),
+                    updatedAt: Value(now),
+                    appareilOrigine: Value(acteur.appareilId),
+                  ),
+                ))
             .id;
-        for (final l in d.lignes) {
-          await db.into(db.devisLignes).insert(DevisLignesCompanion.insert(
-                devisId: id,
-                ordre: l.ordre,
-                designation: l.designation,
-                reference: Value(l.reference),
-                quantite: l.quantite,
-                minutesParPiece: Value(l.minutesParPiece),
-                coutTempsParPiece: Value(l.coutTempsParPiece),
-                matiereParPiece: Value(l.matiereParPiece),
-                margePct: Value(l.margePct),
-                prixUnitaire: l.prixUnitaire,
-                createdAt: Value(now),
-                updatedAt: Value(now),
-                appareilOrigine: Value(acteur.appareilId),
-              ));
-        }
-        await (db.update(db.devisEntetes)..where((x) => x.id.equals(devisId)))
-            .write(DevisEntetesCompanion(statut: const Value('remplace'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
-        await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: id, action: 'devis_version', details: {'version': version, 'remplace': d.numeroAffiche});
-        return id;
-      });
+    for (final l in d.lignes) {
+      await db
+          .into(db.devisLignes)
+          .insert(
+            DevisLignesCompanion.insert(
+              devisId: id,
+              ordre: l.ordre,
+              designation: l.designation,
+              reference: Value(l.reference),
+              quantite: l.quantite,
+              minutesParPiece: Value(l.minutesParPiece),
+              coutTempsParPiece: Value(l.coutTempsParPiece),
+              matiereParPiece: Value(l.matiereParPiece),
+              margePct: Value(l.margePct),
+              prixUnitaire: l.prixUnitaire,
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(acteur.appareilId),
+            ),
+          );
+    }
+    await (db.update(db.devisEntetes)..where((x) => x.id.equals(devisId))).write(
+      DevisEntetesCompanion(statut: const Value('remplace'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+    );
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'devis',
+      entiteId: id,
+      action: 'devis_version',
+      details: {'version': version, 'remplace': d.numeroAffiche},
+    );
+    return id;
+  });
 
   /// Modifier une ligne d'un devis en brouillon (nouvelle version : quantité, prix, délai…).
   Future<void> modifierLigne(String ligneId, {int? quantite, double? prixUnitaire, required Acteur acteur}) async {
@@ -369,12 +413,14 @@ LIMIT 400''',
     final d = await (db.select(db.devisEntetes)..where((x) => x.id.equals(l.devisId))).getSingle();
     if (d.statut != 'brouillon') throw const DevisException(ErreurDevis.pasModifiable);
     if ((quantite ?? 1) <= 0 || (prixUnitaire ?? 0) < 0) throw const DevisException(ErreurDevis.ligneInvalide);
-    await (db.update(db.devisLignes)..where((x) => x.id.equals(ligneId))).write(DevisLignesCompanion(
-      quantite: quantite == null ? const Value.absent() : Value(quantite),
-      prixUnitaire: prixUnitaire == null ? const Value.absent() : Value(prixUnitaire),
-      updatedAt: Value(horloge.maintenant()),
-      appareilOrigine: Value(acteur.appareilId),
-    ));
+    await (db.update(db.devisLignes)..where((x) => x.id.equals(ligneId))).write(
+      DevisLignesCompanion(
+        quantite: quantite == null ? const Value.absent() : Value(quantite),
+        prixUnitaire: prixUnitaire == null ? const Value.absent() : Value(prixUnitaire),
+        updatedAt: Value(horloge.maintenant()),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
   }
 
   /// D5 — Refus du client : motif obligatoire (liste) + texte libre.
@@ -383,60 +429,84 @@ LIMIT 400''',
       throw const DevisException(ErreurDevis.motifRefusObligatoire);
     }
     final now = horloge.maintenant();
-    await (db.update(db.devisEntetes)..where((d) => d.id.equals(devisId))).write(DevisEntetesCompanion(
-      statut: const Value('refuse'),
-      motifRefus: Value(motif),
-      motifRefusTexte: Value((texte ?? '').trim().isEmpty ? null : texte!.trim()),
-      updatedAt: Value(now),
-      appareilOrigine: Value(acteur.appareilId),
-    ));
-    await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: devisId, action: 'devis_refuse', motif: motif, details: {'texte': texte?.trim()});
+    await (db.update(db.devisEntetes)..where((d) => d.id.equals(devisId))).write(
+      DevisEntetesCompanion(
+        statut: const Value('refuse'),
+        motifRefus: Value(motif),
+        motifRefusTexte: Value((texte ?? '').trim().isEmpty ? null : texte!.trim()),
+        updatedAt: Value(now),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'devis',
+      entiteId: devisId,
+      action: 'devis_refuse',
+      motif: motif,
+      details: {'texte': texte?.trim()},
+    );
   }
 
   /// D2 — Le client a été relancé (la prochaine relance est proposée N jours après).
   Future<void> relancer(String devisId, {required Acteur acteur}) async {
     final now = horloge.maintenant();
-    await (db.update(db.devisEntetes)..where((d) => d.id.equals(devisId)))
-        .write(DevisEntetesCompanion(derniereRelance: Value(now), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
+    await (db.update(db.devisEntetes)..where((d) => d.id.equals(devisId))).write(
+      DevisEntetesCompanion(derniereRelance: Value(now), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+    );
     await historique.journaliser(acteur: acteur, entite: 'devis', entiteId: devisId, action: 'devis_relance');
   }
 
   /// D5 — Pourquoi on perd des devis : nombre de refus par motif.
   Future<Map<String, int>> refusParMotif() async => {
-        for (final r in await db.customSelect(
-          "SELECT motif_refus AS m, COUNT(*) AS n FROM devis WHERE supprime = 0 AND statut = 'refuse' AND motif_refus IS NOT NULL GROUP BY motif_refus",
-        ).get())
-          r.read<String>('m'): r.read<int>('n'),
-      };
+    for (final r
+        in await db
+            .customSelect(
+              "SELECT motif_refus AS m, COUNT(*) AS n FROM devis WHERE supprime = 0 AND statut = 'refuse' AND motif_refus IS NOT NULL GROUP BY motif_refus",
+            )
+            .get())
+      r.read<String>('m'): r.read<int>('n'),
+  };
 
   Future<DevisDetail> detail(String devisId) async {
     final d = await (db.select(db.devisEntetes)..where((x) => x.id.equals(devisId))).getSingle();
     final c = await (db.select(db.clients)..where((x) => x.id.equals(d.clientId))).getSingle();
-    final lignes = await (db.select(db.devisLignes)
-          ..where((l) => l.devisId.equals(devisId) & l.supprime.equals(false))
-          ..orderBy([(l) => OrderingTerm.asc(l.ordre)]))
-        .get();
+    final lignes =
+        await (db.select(db.devisLignes)
+              ..where((l) => l.devisId.equals(devisId) & l.supprime.equals(false))
+              ..orderBy([(l) => OrderingTerm.asc(l.ordre)]))
+            .get();
     return DevisDetail(devis: d, societe: c.societe, lignes: lignes);
   }
 
-  Stream<List<DevisDetail>> surveiller({int limite = 300}) => (db.select(db.devisEntetes)
-        ..where((d) => d.supprime.equals(false))
-        ..orderBy([(d) => OrderingTerm.desc(d.date)])
-        ..limit(limite))
-      .watch()
-      .asyncMap((ds) async {
-        if (ds.isEmpty) return const <DevisDetail>[];
-        final ids = ds.map((d) => d.id).toList();
-        final lignes = await (db.select(db.devisLignes)
-              ..where((l) => l.devisId.isIn(ids) & l.supprime.equals(false))
-              ..orderBy([(l) => OrderingTerm.asc(l.ordre)]))
-            .get();
-        final clients = {
-          for (final c in await (db.select(db.clients)..where((c) => c.id.isIn(ds.map((d) => d.clientId).toSet().toList()))).get()) c.id: c.societe,
-        };
-        return [
-          for (final d in ds)
-            DevisDetail(devis: d, societe: clients[d.clientId] ?? '?', lignes: [for (final l in lignes) if (l.devisId == d.id) l]),
-        ];
-      });
+  Stream<List<DevisDetail>> surveiller({int limite = 300}) =>
+      (db.select(db.devisEntetes)
+            ..where((d) => d.supprime.equals(false))
+            ..orderBy([(d) => OrderingTerm.desc(d.date)])
+            ..limit(limite))
+          .watch()
+          .asyncMap((ds) async {
+            if (ds.isEmpty) return const <DevisDetail>[];
+            final ids = ds.map((d) => d.id).toList();
+            final lignes =
+                await (db.select(db.devisLignes)
+                      ..where((l) => l.devisId.isIn(ids) & l.supprime.equals(false))
+                      ..orderBy([(l) => OrderingTerm.asc(l.ordre)]))
+                    .get();
+            final clients = {
+              for (final c in await (db.select(db.clients)..where((c) => c.id.isIn(ds.map((d) => d.clientId).toSet().toList()))).get())
+                c.id: c.societe,
+            };
+            return [
+              for (final d in ds)
+                DevisDetail(
+                  devis: d,
+                  societe: clients[d.clientId] ?? '?',
+                  lignes: [
+                    for (final l in lignes)
+                      if (l.devisId == d.id) l,
+                  ],
+                ),
+            ];
+          });
 }

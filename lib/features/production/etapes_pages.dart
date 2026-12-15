@@ -231,6 +231,7 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
   final _ops = <_LigneOp>[];
   final _verrouillees = <Operation>[];
   bool _charge = false;
+  late final DateTime _ouverteA = ref.read(horlogeProvider).maintenant();
 
   @override
   void initState() {
@@ -490,6 +491,8 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
           onPressed: !_charge
               ? null
               : () async {
+                  if (!await verifierModifConcurrente(context, ref, pieceIds: [widget.p.piece.id], ouverteA: _ouverteA)) return;
+                  if (!context.mounted) return;
                   final ok = await executer(
                     context,
                     () => ref
@@ -1372,7 +1375,19 @@ class TarificationPage extends ConsumerWidget {
   }
 }
 
-final _propositionProvider = FutureProvider.family<PropositionPrix?, String>((ref, id) => ref.watch(tarificationRepoProvider).proposer(id));
+/// Clé : pièce, retouche facturée (R2), frais divers (R4) encodés « libellé\tmontant » par ligne.
+final _propositionProvider = FutureProvider.family<PropositionPrix?, (String, bool, String)>(
+  (ref, k) => ref
+      .watch(tarificationRepoProvider)
+      .proposer(
+        k.$1,
+        facturerRetouche: k.$2,
+        fraisDivers: [
+          for (final x in k.$3.split('\n'))
+            if (x.contains('\t')) (libelle: x.split('\t').first, montant: double.tryParse(x.split('\t').last) ?? 0),
+        ],
+      ),
+);
 
 /// Prix par pièce : proposé par la méthode de l'atelier (détail affiché), décidé par une personne.
 class PrixDialog extends ConsumerStatefulWidget {
@@ -1386,28 +1401,45 @@ class PrixDialog extends ConsumerStatefulWidget {
 class _PrixDialogState extends ConsumerState<PrixDialog> {
   final _prix = TextEditingController();
   bool _prerempli = false;
+  bool _retouche = false;
+  String? _dernierPropose;
+  final _frais = <(TextEditingController, TextEditingController)>[];
 
   @override
   void dispose() {
     _prix.dispose();
+    for (final (a, b) in _frais) {
+      a.dispose();
+      b.dispose();
+    }
     super.dispose();
   }
+
+  String get _cleFrais => [
+    for (final (a, b) in _frais)
+      if ((double.tryParse(b.text.trim().replaceAll(',', '.')) ?? 0) > 0)
+        '${a.text.trim().isEmpty ? '—' : a.text.trim().replaceAll('\t', ' ').replaceAll('\n', ' ')}\t${double.parse(b.text.trim().replaceAll(',', '.'))}',
+  ].join('\n');
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final prop = ref.watch(_propositionProvider(widget.p.piece.id));
+    final prop = ref.watch(_propositionProvider((widget.p.piece.id, _retouche, _cleFrais)));
     final temps = ref.watch(tempsPieceProvider(widget.p.piece.id)).value;
-    final pr = prop.value;
+    final pr = prop.value ?? prop.unwrapPrevious().value;
     final convenu = widget.p.piece.prixConvenu;
     if (!_prerempli && prop.hasValue) {
       _prerempli = true;
       // D4 / R3 : le prix convenu (devis accepté, prix fixe) passe avant le calcul.
       if (convenu != null) {
         _prix.text = convenu.toStringAsFixed(2);
-      } else if (pr != null && pr.cout > 0) {
-        _prix.text = pr.unitaire.toStringAsFixed(2);
+      } else if (pr != null && pr.cout + pr.totalFraisDivers > 0) {
+        _prix.text = _dernierPropose = pr.unitaire.toStringAsFixed(2);
       }
+    } else if (prop.hasValue && convenu == null && pr != null && _dernierPropose != null && _prix.text == _dernierPropose) {
+      // Retouche facturée / frais divers changés : le prix proposé suit (s'il n'a pas été retapé).
+      final n = pr.unitaire.toStringAsFixed(2);
+      if (n != _dernierPropose) _prix.text = _dernierPropose = n;
     }
     Widget ligne(String a, String b, {bool gras = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -1443,9 +1475,64 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
                     style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
                   ),
                 ),
+              if (pr.minutesRetouche > 0)
+                SwitchListTile(
+                  key: const Key('facturer-retouche'),
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: _retouche,
+                  onChanged: (v) => setState(() => _retouche = v),
+                  title: Text(l.facturerRetouche(pr.minutesRetouche.toStringAsFixed(0))),
+                  subtitle: Text(l.facturerRetoucheAide, style: const TextStyle(fontSize: 11)),
+                ),
               ligne(l.elementMatiere, montantDa(context, pr.coutMatiere)),
               ligne(l.elementExterieur, montantDa(context, pr.fraisExterieurs)),
-              ligne(l.margeLibelle(pr.margePct.toStringAsFixed(1)), montantDa(context, pr.total - pr.cout)),
+              ligne(l.margeLibelle(pr.margePct.toStringAsFixed(1)), montantDa(context, pr.total - pr.cout - pr.totalFraisDivers)),
+              for (final (i, (a, b)) in _frais.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          key: Key('frais-libelle-$i'),
+                          controller: a,
+                          decoration: InputDecoration(isDense: true, labelText: l.fraisDiversLibelle),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 120,
+                        child: TextField(
+                          key: Key('frais-montant-$i'),
+                          controller: b,
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                          decoration: const InputDecoration(isDense: true, suffixText: 'DA'),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l.actionSupprimer,
+                        icon: const Icon(Icons.close, size: 18),
+                        onPressed: () => setState(() {
+                          final x = _frais.removeAt(i);
+                          x.$1.dispose();
+                          x.$2.dispose();
+                        }),
+                      ),
+                    ],
+                  ),
+                ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('ajouter-frais'),
+                  onPressed: () => setState(() => _frais.add((TextEditingController(), TextEditingController()))),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: Text(l.ajouterFraisDivers),
+                ),
+              ),
               ligne(l.totalPieces(pr.quantite), montantDa(context, pr.total), gras: true),
               ligne(l.prixPropose, montantDa(context, pr.unitaire), gras: true),
               for (final m in pr.manques)
@@ -1462,17 +1549,19 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
               const Divider(),
               ligne(l.prixConvenu, montantDa(context, convenu), gras: true),
               if (pr != null && pr.cout > 0 && pr.quantite > 0)
-                Builder(builder: (context) {
-                  final coutUnitaire = pr.cout / pr.quantite;
-                  final ecart = convenu - coutUnitaire;
-                  return Padding(
-                    key: const Key('ecart-prix-convenu'),
-                    padding: const EdgeInsets.only(top: 6),
-                    child: ecart >= 0
-                        ? Bandeau.succes(l.prixConvenuGain(montantDa(context, coutUnitaire), montantDa(context, ecart)))
-                        : Bandeau.erreur(l.prixConvenuPerte(montantDa(context, coutUnitaire), montantDa(context, -ecart))),
-                  );
-                }),
+                Builder(
+                  builder: (context) {
+                    final coutUnitaire = pr.cout / pr.quantite;
+                    final ecart = convenu - coutUnitaire;
+                    return Padding(
+                      key: const Key('ecart-prix-convenu'),
+                      padding: const EdgeInsets.only(top: 6),
+                      child: ecart >= 0
+                          ? Bandeau.succes(l.prixConvenuGain(montantDa(context, coutUnitaire), montantDa(context, ecart)))
+                          : Bandeau.erreur(l.prixConvenuPerte(montantDa(context, coutUnitaire), montantDa(context, -ecart))),
+                    );
+                  },
+                ),
             ],
             const SizedBox(height: 14),
             TextField(

@@ -20,10 +20,10 @@ enum ModeAppareil {
 
   /// Code stocké dans `appareil.type`.
   String get typeAppareil => switch (this) {
-        serveur => 'serveur',
-        posteClient => 'poste_client',
-        telephone => 'telephone',
-      };
+    serveur => 'serveur',
+    posteClient => 'poste_client',
+    telephone => 'telephone',
+  };
 }
 
 /// Configuration locale de l'appareil (hors base : connue avant d'ouvrir la base).
@@ -66,39 +66,38 @@ class ConfigAppareil {
     String? nomAppareil,
     String? langue,
     String? dernierUtilisateurId,
-  }) =>
-      ConfigAppareil(
-        appareilId: appareilId,
-        mode: mode ?? this.mode,
-        hoteServeur: hoteServeur ?? this.hoteServeur,
-        portServeur: portServeur ?? this.portServeur,
-        jeton: jeton ?? this.jeton,
-        nomAppareil: nomAppareil ?? this.nomAppareil,
-        langue: langue ?? this.langue,
-        dernierUtilisateurId: dernierUtilisateurId ?? this.dernierUtilisateurId,
-      );
+  }) => ConfigAppareil(
+    appareilId: appareilId,
+    mode: mode ?? this.mode,
+    hoteServeur: hoteServeur ?? this.hoteServeur,
+    portServeur: portServeur ?? this.portServeur,
+    jeton: jeton ?? this.jeton,
+    nomAppareil: nomAppareil ?? this.nomAppareil,
+    langue: langue ?? this.langue,
+    dernierUtilisateurId: dernierUtilisateurId ?? this.dernierUtilisateurId,
+  );
 
   Map<String, Object?> toJson() => {
-        'appareilId': appareilId,
-        'mode': mode?.name,
-        'hoteServeur': hoteServeur,
-        'portServeur': portServeur,
-        'jeton': jeton,
-        'nomAppareil': nomAppareil,
-        'langue': langue,
-        'dernierUtilisateurId': dernierUtilisateurId,
-      };
+    'appareilId': appareilId,
+    'mode': mode?.name,
+    'hoteServeur': hoteServeur,
+    'portServeur': portServeur,
+    'jeton': jeton,
+    'nomAppareil': nomAppareil,
+    'langue': langue,
+    'dernierUtilisateurId': dernierUtilisateurId,
+  };
 
   factory ConfigAppareil.fromJson(Map<String, Object?> j) => ConfigAppareil(
-        appareilId: j['appareilId'] as String,
-        mode: ModeAppareil.values.where((m) => m.name == j['mode']).firstOrNull,
-        hoteServeur: j['hoteServeur'] as String?,
-        portServeur: (j['portServeur'] as int?) ?? AppConfig.portServeur,
-        jeton: j['jeton'] as String?,
-        nomAppareil: j['nomAppareil'] as String?,
-        langue: j['langue'] as String?,
-        dernierUtilisateurId: j['dernierUtilisateurId'] as String?,
-      );
+    appareilId: j['appareilId'] as String,
+    mode: ModeAppareil.values.where((m) => m.name == j['mode']).firstOrNull,
+    hoteServeur: j['hoteServeur'] as String?,
+    portServeur: (j['portServeur'] as int?) ?? AppConfig.portServeur,
+    jeton: j['jeton'] as String?,
+    nomAppareil: j['nomAppareil'] as String?,
+    langue: j['langue'] as String?,
+    dernierUtilisateurId: j['dernierUtilisateurId'] as String?,
+  );
 }
 
 /// Lecture/écriture de la configuration de l'appareil.

@@ -67,8 +67,7 @@ class PieceAAffecter {
   final int affectationsActives;
 
   /// Quantité visée par l'opération en cours (pièce + à refaire, ou à retoucher).
-  int get quantiteVisee =>
-      rejetee ? (piece.quantite - piece.quantiteAcceptee).clamp(0, piece.quantite) : quantiteLancee(piece);
+  int get quantiteVisee => rejetee ? (piece.quantite - piece.quantiteAcceptee).clamp(0, piece.quantite) : quantiteLancee(piece);
 
   /// Lancée avec une partie de la matière (A3) : seules ces pièces peuvent partir sur
   /// les machines ; les autres attendent la matière.
@@ -107,30 +106,30 @@ class PieceAAffecter {
   }
 
   PieceAAffecter copieAvec({required bool premiere}) => PieceAAffecter(
-        piece: piece,
-        societe: societe,
-        delai: delai,
-        rejetee: rejetee,
-        operationId: operationId,
-        operation: operation,
-        typeMachine: typeMachine,
-        nbOperations: nbOperations,
-        operationsFaites: operationsFaites,
-        rejetQuantite: rejetQuantite,
-        rejetMotifLibelle: rejetMotifLibelle,
-        rejetMotifCode: rejetMotifCode,
-        rejetTexte: rejetTexte,
-        reste: reste,
-        affectationsActives: affectationsActives,
-        rang: rang,
-        premiere: premiere,
-        operationPrecedente: operationPrecedente,
-        pretesPrecedente: pretesPrecedente,
-        bloqueControle: bloqueControle,
-        externe: externe,
-        fournisseurPrevu: fournisseurPrevu,
-        nature: nature,
-      );
+    piece: piece,
+    societe: societe,
+    delai: delai,
+    rejetee: rejetee,
+    operationId: operationId,
+    operation: operation,
+    typeMachine: typeMachine,
+    nbOperations: nbOperations,
+    operationsFaites: operationsFaites,
+    rejetQuantite: rejetQuantite,
+    rejetMotifLibelle: rejetMotifLibelle,
+    rejetMotifCode: rejetMotifCode,
+    rejetTexte: rejetTexte,
+    reste: reste,
+    affectationsActives: affectationsActives,
+    rang: rang,
+    premiere: premiere,
+    operationPrecedente: operationPrecedente,
+    pretesPrecedente: pretesPrecedente,
+    bloqueControle: bloqueControle,
+    externe: externe,
+    fournisseurPrevu: fournisseurPrevu,
+    nature: nature,
+  );
 }
 
 /// Une ligne de file d'attente (machine ou ouvrier).
@@ -285,7 +284,8 @@ class AtelierRepository {
   final FluxRepository flux;
   final Horloge horloge;
 
-  static final _selectTravail = '''
+  static final _selectTravail =
+      '''
 SELECT a.*, p.id AS piece_id, IFNULL(p.numero, '—') AS numero, p.designation, p.priorite, p.brut, p.quantite AS qte_cmd,
   o.description AS operation, o.controle_premiere AS op_premiere, IFNULL(p.delai, c.delai) AS delai_eff, m.nom AS machine_nom, u.nom AS ouvrier_nom,
   (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0 AND o2.ordre <= o.ordre) AS op_rang,
@@ -354,7 +354,8 @@ WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours')''';
   // ---------------------------------------------------------------- À affecter
   /// Quantité FAITE d'une opération (hors retouche) : affectations terminées → quantité
   /// de leur FIN ; en cours → dernier « X prêtes » signalé par l'ouvrier (travail en flux).
-  static String sqlFaitOperation(String op) => '''
+  static String sqlFaitOperation(String op) =>
+      '''
 (SELECT IFNULL(SUM(CASE WHEN af.statut = 'terminee'
     THEN IFNULL((SELECT SUM(pt.quantite_faite) FROM pointage pt WHERE pt.affectation_id = af.id AND pt.type = 'fin' AND pt.supprime = 0), 0)
     ELSE IFNULL((SELECT t.quantite FROM transfert_operation t WHERE t.affectation_id = af.id AND t.supprime = 0 ORDER BY t.date DESC, t.created_at DESC LIMIT 1), 0) END), 0)
@@ -379,7 +380,8 @@ WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours')''';
   ///                                 depuis le dernier contrôle
   ///
   /// Une seule requête sert à la liste et aux contrôles d'[affecter] / [fin].
-  static String _sqlAAffecter(String filtre) => '''
+  static String _sqlAAffecter(String filtre) =>
+      '''
 SELECT x.*,
   (SELECT IFNULL(SUM(a.quantite), 0) FROM affectation a
      WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.retouche = 0 AND a.statut IN ('en_file','en_cours'))
@@ -495,12 +497,16 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
   /// Opérations AFFECTABLES (calcul pur, testé) : pour chaque pièce, la première
   /// opération pas terminée, puis chaque suivante dès que la précédente a toute sa
   /// quantité sur des machines (travail en flux). [lignes] : dans l'ordre pièce puis gamme.
-  static List<PieceAAffecter> affectables(List<PieceAAffecter> lignes) =>
-      [for (final l in ouvertes(lignes)) if (!l.externe || l.rejetee) l];
+  static List<PieceAAffecter> affectables(List<PieceAAffecter> lignes) => [
+    for (final l in ouvertes(lignes))
+      if (!l.externe || l.rejetee) l,
+  ];
 
   /// Opérations sous-traitées qu'on peut envoyer maintenant (même règle d'ouverture).
-  static List<PieceAAffecter> aEnvoyer(List<PieceAAffecter> lignes) =>
-      [for (final l in ouvertes(lignes)) if (l.externe && !l.rejetee && l.envoyables > 0) l];
+  static List<PieceAAffecter> aEnvoyer(List<PieceAAffecter> lignes) => [
+    for (final l in ouvertes(lignes))
+      if (l.externe && !l.rejetee && l.envoyables > 0) l,
+  ];
 
   /// Opérations OUVERTES (atelier et sous-traitance) : la première pas terminée de
   /// chaque pièce, puis chaque suivante dès que la précédente est toute engagée.
@@ -617,22 +623,25 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
         readsFrom: {db.sousTraitances, db.pieces, db.commandes, db.clients, db.operations},
       )
       .watch()
-      .map((rows) => [
-            for (final r in rows)
-              EnvoiSousTraitance(
-                envoi: db.sousTraitances.map(r.data),
-                numero: r.read<String>('numero'),
-                designation: r.read<String>('designation'),
-                operation: r.readNullable<String>('op') ?? '',
-                nature: r.read<String>('nature'),
-                societe: r.read<String>('societe'),
-                delai: DateTime.parse(r.read<String>('delai_eff')),
-              ),
-          ]);
+      .map(
+        (rows) => [
+          for (final r in rows)
+            EnvoiSousTraitance(
+              envoi: db.sousTraitances.map(r.data),
+              numero: r.read<String>('numero'),
+              designation: r.read<String>('designation'),
+              operation: r.readNullable<String>('op') ?? '',
+              nature: r.read<String>('nature'),
+              societe: r.read<String>('societe'),
+              delai: DateTime.parse(r.read<String>('delai_eff')),
+            ),
+        ],
+      );
 
   /// Sous-traitants déjà utilisés (pour l'autocomplétion), du plus fréquent au moins fréquent.
   Future<List<String>> sousTraitantsConnus() async => [
-        for (final r in await db
+    for (final r
+        in await db
             .customSelect(
               'SELECT fournisseur AS f FROM ('
               'SELECT fournisseur FROM sous_traitance WHERE supprime = 0 '
@@ -640,8 +649,8 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
               "WHERE TRIM(fournisseur) <> '' GROUP BY LOWER(TRIM(fournisseur)) ORDER BY COUNT(*) DESC LIMIT 50",
             )
             .get())
-          r.read<String>('f').trim(),
-      ];
+      r.read<String>('f').trim(),
+  ];
 
   /// Envoie [quantite] pièces de l'opération [operationId] chez [fournisseur].
   Future<String> envoyerSousTraitance({
@@ -663,7 +672,9 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     if (quantite <= 0 || quantite > ligne.envoyables) throw const FluxException(ErreurFlux.depasseReste);
     final now = horloge.maintenant();
     final op = await (db.select(db.operations)..where((o) => o.id.equals(operationId))).getSingle();
-    final id = await db.into(db.sousTraitances).insertReturning(
+    final id = await db
+        .into(db.sousTraitances)
+        .insertReturning(
           SousTraitancesCompanion.insert(
             pieceId: pieceId,
             operationId: Value(operationId),
@@ -729,7 +740,9 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     );
     if (reste > 0) {
       // Retour partiel : le reste est toujours chez le sous-traitant.
-      await db.into(db.sousTraitances).insert(
+      await db
+          .into(db.sousTraitances)
+          .insert(
             SousTraitancesCompanion.insert(
               pieceId: e.pieceId,
               operationId: Value(e.operationId),
@@ -839,7 +852,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     var op = operationId != null
         ? ops.firstWhere((o) => o.id == operationId)
         : (situation?.operationId == null ? null : ops.where((o) => o.id == situation!.operationId).firstOrNull) ??
-            ops.where((o) => o.statut != 'terminee').firstOrNull;
+              ops.where((o) => o.statut != 'terminee').firstOrNull;
     if (op == null && ops.isEmpty) {
       final id =
           (await db
@@ -923,7 +936,8 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     if (lignes.isEmpty || lignes.any((x) => x.quantite <= 0)) throw const FluxException(ErreurFlux.quantiteInvalide);
     final machines = {for (final x in lignes) x.machineId};
     if (machines.length != lignes.length) throw const FluxException(ErreurFlux.machineEnDouble);
-    final reste = (await aAffecter(pieceId, operationId: operationId))?.reste ?? (operationId == null ? (await flux.piece(pieceId)).quantite : 0);
+    final reste =
+        (await aAffecter(pieceId, operationId: operationId))?.reste ?? (operationId == null ? (await flux.piece(pieceId)).quantite : 0);
     final total = lignes.fold<int>(0, (t, x) => t + x.quantite);
     if (total > reste) throw const FluxException(ErreurFlux.depasseReste);
     return [
@@ -1099,50 +1113,45 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
   /// DÉBUT : l'ouvrier commence la série (la pièce passe « en cours » sur sa machine).
   /// Après une PAUSE : REPRISE. [declare] : l'ouvrier a oublié DÉBUT et donne l'heure
   /// où il a vraiment commencé (« J'ai commencé à … ») → « à vérifier ».
-  Future<void> debut(
-    String affectationId, {
-    required Acteur acteur,
-    DateTime? horodatage,
-    bool saisie = false,
-    bool declare = false,
-  }) => db.transaction(() async {
-    final a = await _affectation(affectationId);
-    if (a.statut == 'terminee' || a.statut == 'retiree') throw const FluxException(ErreurFlux.affectationTerminee);
-    final d = await _dernier(affectationId);
-    if (d == 'debut' || d == 'reprise') throw const FluxException(ErreurFlux.dejaEnCours);
-    // 1ère pièce envoyée au contrôle : on attend la réponse avant de continuer.
-    if (a.premiereStatut == 'attente') throw const FluxException(ErreurFlux.premiereEnAttente);
-    final now = horloge.maintenant();
-    if (declare) {
-      // Heure déclarée : pas dans le futur, pas avant le dernier pointage, au plus 16 h avant.
-      final dernierH = await db
-          .customSelect(
-            'SELECT MAX(horodatage) AS h FROM pointage WHERE affectation_id = ?1 AND supprime = 0',
-            variables: [Variable.withString(affectationId)],
-          )
-          .getSingle();
-      final apres = switch (dernierH.readNullable<String>('h')) {
-        null => null,
-        final x => DateTime.parse(x),
-      };
-      if (horodatage == null ||
-          horodatage.isAfter(now) ||
-          now.difference(horodatage) > const Duration(hours: 16) ||
-          (apres != null && horodatage.isBefore(apres))) {
-        throw const FluxException(ErreurFlux.horodatageInvalide);
-      }
-    }
-    await _pointer(
-      a,
-      d == 'pause' ? 'reprise' : 'debut',
-      acteur,
-      horodatage: horodatage,
-      saisie: saisie,
-      aVerifier: declare,
-      note: declare ? 'heure_declaree' : null,
-    );
-    await _marquerEnCours(a, acteur, saisie: saisie);
-  });
+  Future<void> debut(String affectationId, {required Acteur acteur, DateTime? horodatage, bool saisie = false, bool declare = false}) =>
+      db.transaction(() async {
+        final a = await _affectation(affectationId);
+        if (a.statut == 'terminee' || a.statut == 'retiree') throw const FluxException(ErreurFlux.affectationTerminee);
+        final d = await _dernier(affectationId);
+        if (d == 'debut' || d == 'reprise') throw const FluxException(ErreurFlux.dejaEnCours);
+        // 1ère pièce envoyée au contrôle : on attend la réponse avant de continuer.
+        if (a.premiereStatut == 'attente') throw const FluxException(ErreurFlux.premiereEnAttente);
+        final now = horloge.maintenant();
+        if (declare) {
+          // Heure déclarée : pas dans le futur, pas avant le dernier pointage, au plus 16 h avant.
+          final dernierH = await db
+              .customSelect(
+                'SELECT MAX(horodatage) AS h FROM pointage WHERE affectation_id = ?1 AND supprime = 0',
+                variables: [Variable.withString(affectationId)],
+              )
+              .getSingle();
+          final apres = switch (dernierH.readNullable<String>('h')) {
+            null => null,
+            final x => DateTime.parse(x),
+          };
+          if (horodatage == null ||
+              horodatage.isAfter(now) ||
+              now.difference(horodatage) > const Duration(hours: 16) ||
+              (apres != null && horodatage.isBefore(apres))) {
+            throw const FluxException(ErreurFlux.horodatageInvalide);
+          }
+        }
+        await _pointer(
+          a,
+          d == 'pause' ? 'reprise' : 'debut',
+          acteur,
+          horodatage: horodatage,
+          saisie: saisie,
+          aVerifier: declare,
+          note: declare ? 'heure_declaree' : null,
+        );
+        await _marquerEnCours(a, acteur, saisie: saisie);
+      });
 
   /// PAUSE avec motif (panne, manque matière, réglage…) : sert plus tard au TRS.
   Future<void> pause(String affectationId, {required String motifId, required Acteur acteur}) => db.transaction(() async {
@@ -1238,7 +1247,12 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
       entiteId: a.id,
       pieceId: p.id,
       action: 'fin',
-      details: {'quantite': quantite, 'operation': op.description, if (rebut > 0) 'rebut': rebut, if (rebut > 0 && motifRebut != null) 'motif_rebut': motifRebut},
+      details: {
+        'quantite': quantite,
+        'operation': op.description,
+        if (rebut > 0) 'rebut': rebut,
+        if (rebut > 0 && motifRebut != null) 'motif_rebut': motifRebut,
+      },
     );
     if (rebut > 0) {
       // Le bureau prévoit la matière des pièces ratées (elles reviennent dans « À affecter »).
@@ -1257,16 +1271,17 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
   });
 
   /// Quantité BONNE faite sur une opération (FIN des affectations normales).
-  Future<int> _faiteOperation(String operationId) async => (await db
-          .customSelect(
-            "SELECT IFNULL(SUM(pt.quantite_faite), 0) "
-            "+ (SELECT IFNULL(SUM(st.quantite_recue), 0) FROM sous_traitance st WHERE st.operation_id = ?1 AND st.supprime = 0 AND st.statut = 'recu') AS q "
-            "FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id "
-            "WHERE af.operation_id = ?1 AND af.retouche = 0 AND pt.type = 'fin' AND pt.supprime = 0",
-            variables: [Variable.withString(operationId)],
-          )
-          .getSingle())
-      .read<int>('q');
+  Future<int> _faiteOperation(String operationId) async =>
+      (await db
+              .customSelect(
+                "SELECT IFNULL(SUM(pt.quantite_faite), 0) "
+                "+ (SELECT IFNULL(SUM(st.quantite_recue), 0) FROM sous_traitance st WHERE st.operation_id = ?1 AND st.supprime = 0 AND st.statut = 'recu') AS q "
+                "FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id "
+                "WHERE af.operation_id = ?1 AND af.retouche = 0 AND pt.type = 'fin' AND pt.supprime = 0",
+                variables: [Variable.withString(operationId)],
+              )
+              .getSingle())
+          .read<int>('q');
 
   /// Termine, dans l'ordre de la gamme, chaque opération qui n'a plus de machine au
   /// travail et dont toute la quantité (+ à refaire) est faite. En flux, Op.20 peut avoir
@@ -1297,7 +1312,9 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     if (a.statut != 'en_cours') throw const FluxException(ErreurFlux.pasEnCours);
     if (quantite < 0 || quantite > a.quantite) throw const FluxException(ErreurFlux.quantiteInvalide);
     final now = horloge.maintenant();
-    await db.into(db.transfertsOperation).insert(
+    await db
+        .into(db.transfertsOperation)
+        .insert(
           TransfertsOperationCompanion.insert(
             affectationId: a.id,
             ouvrierId: Value(acteur.utilisateurId ?? a.ouvrierId),
@@ -1401,7 +1418,11 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     final ops = await flux.operations(p.id);
     if (ops.isNotEmpty && ops.last.id == op.id && !a.retouche) {
       await (db.update(db.pieces)..where((x) => x.id.equals(p.id))).write(
-        PiecesCompanion(quantiteFaite: Value(await _faiteOperation(op.id)), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+        PiecesCompanion(
+          quantiteFaite: Value(await _faiteOperation(op.id)),
+          updatedAt: Value(now),
+          appareilOrigine: Value(acteur.appareilId),
+        ),
       );
     }
     if (p.etapeActuelle == EtapeCode.controle.name) {
@@ -1501,11 +1522,9 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
       );
     }
     // La demande au bureau est traitée.
-    await (db.update(
-      db.notificationsAtelier,
-    )..where((n) => n.affectationId.equals(a.id) & n.type.equals(TypeNotification.premiere) & n.lu.equals(false))).write(
-      NotificationsAtelierCompanion(lu: const Value(true), statut: const Value('traite'), updatedAt: Value(now)),
-    );
+    await (db.update(db.notificationsAtelier)
+          ..where((n) => n.affectationId.equals(a.id) & n.type.equals(TypeNotification.premiere) & n.lu.equals(false)))
+        .write(NotificationsAtelierCompanion(lu: const Value(true), statut: const Value('traite'), updatedAt: Value(now)));
     await historique.journaliser(
       acteur: acteur,
       entite: 'affectation',
@@ -1807,10 +1826,7 @@ ORDER BY pt.horodatage DESC LIMIT 300''';
 
   /// Pointages hors horaires (« à vérifier »).
   Stream<List<PointageAVerifier>> surveillerAVerifier() => db
-      .customSelect(
-        _sqlAVerifier,
-        readsFrom: {db.pointages, db.affectations, db.operations, db.pieces, db.machines, db.utilisateurs},
-      )
+      .customSelect(_sqlAVerifier, readsFrom: {db.pointages, db.affectations, db.operations, db.pieces, db.machines, db.utilisateurs})
       .watch()
       .map(
         (rows) => [
@@ -1909,15 +1925,7 @@ ORDER BY pt.horodatage DESC LIMIT 300''';
     if (horodatage.isAfter(horloge.maintenant()) || (h != null && !horodatage.isAfter(DateTime.parse(h)))) {
       throw const FluxException(ErreurFlux.horodatageInvalide);
     }
-    await fin(
-      affectationId,
-      quantite: quantite,
-      acteur: acteur,
-      horodatage: horodatage,
-      saisie: true,
-      note: 'fin_oubliee',
-      source: 'pc',
-    );
+    await fin(affectationId, quantite: quantite, acteur: acteur, horodatage: horodatage, saisie: true, note: 'fin_oubliee', source: 'pc');
   }
 
   // ---------------------------------------------------------------- Fiches papier

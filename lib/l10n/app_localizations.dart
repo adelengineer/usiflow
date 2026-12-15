@@ -63,8 +63,7 @@ import 'app_localizations_fr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -72,8 +71,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,18 +82,13 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('ar'),
-    Locale('en'),
-    Locale('fr'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('ar'), Locale('en'), Locale('fr')];
 
   /// No description provided for @appName.
   ///
@@ -7691,13 +7684,7 @@ abstract class AppLocalizations {
   ///
   /// In fr, this message translates to:
   /// **'Manque matière : {numero} · {designation} — {machine} ({ouvrier}) depuis {heure}'**
-  String manqueMatiereTexte(
-    String numero,
-    String designation,
-    String machine,
-    String ouvrier,
-    String heure,
-  );
+  String manqueMatiereTexte(String numero, String designation, String machine, String ouvrier, String heure);
 
   /// No description provided for @resteARecevoir.
   ///
@@ -8262,10 +8249,507 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'N° BC client'**
   String get histBcClient;
+
+  /// No description provided for @droitLivrerSansPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer sans prix (prix fixé plus tard)'**
+  String get droitLivrerSansPrix;
+
+  /// No description provided for @acompte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acompte'**
+  String get acompte;
+
+  /// No description provided for @acompteAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent reçu avant la livraison. Il devient du crédit client, déduit automatiquement de ses prochains BL.'**
+  String get acompteAide;
+
+  /// No description provided for @acompteEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acompte de {montant} enregistré'**
+  String acompteEnregistre(String montant);
+
+  /// No description provided for @ajouterFraisDivers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter des frais divers (transport, emballage…)'**
+  String get ajouterFraisDivers;
+
+  /// No description provided for @fraisDiversLibelle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais divers'**
+  String get fraisDiversLibelle;
+
+  /// No description provided for @facturerRetouche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facturer la retouche ({min} min)'**
+  String facturerRetouche(String min);
+
+  /// No description provided for @facturerRetoucheAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par défaut, le temps de retouche n’est pas facturé au client (erreur de l’atelier).'**
+  String get facturerRetoucheAide;
+
+  /// No description provided for @annulerBl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le BL'**
+  String get annulerBl;
+
+  /// No description provided for @annulerBlAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le numéro reste, marqué « annulé ». Les pièces redeviennent « à livrer ». Sa facture est annulée aussi. Si des paiements existent, annulez-les d’abord.'**
+  String get annulerBlAide;
+
+  /// No description provided for @blAnnule.
+  ///
+  /// In fr, this message translates to:
+  /// **'ANNULÉ'**
+  String get blAnnule;
+
+  /// No description provided for @blAnnuleOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'{bl} annulé'**
+  String blAnnuleOk(String bl);
+
+  /// No description provided for @aucunClientARelancer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun client ne doit d’argent'**
+  String get aucunClientARelancer;
+
+  /// No description provided for @chequeEcheance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance'**
+  String get chequeEcheance;
+
+  /// No description provided for @chequeEncaisse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissé'**
+  String get chequeEncaisse;
+
+  /// No description provided for @chequeNonEncaisse.
+  ///
+  /// In fr, this message translates to:
+  /// **'chèque pas encore encaissé'**
+  String get chequeNonEncaisse;
+
+  /// No description provided for @chequeRejete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejeté'**
+  String get chequeRejete;
+
+  /// No description provided for @chequesEnAttente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chèques à passer à la banque ({n})'**
+  String chequesEnAttente(int n);
+
+  /// No description provided for @commandeFacultative.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande (facultatif)'**
+  String get commandeFacultative;
+
+  /// No description provided for @credit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crédit'**
+  String get credit;
+
+  /// No description provided for @debit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débit'**
+  String get debit;
+
+  /// No description provided for @solde.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde'**
+  String get solde;
+
+  /// No description provided for @soldeDu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde dû'**
+  String get soldeDu;
+
+  /// No description provided for @soldeInitial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde au début'**
+  String get soldeInitial;
+
+  /// No description provided for @decisionRetour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décision'**
+  String get decisionRetour;
+
+  /// No description provided for @encaissementGlobal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissement global'**
+  String get encaissementGlobal;
+
+  /// No description provided for @encaissementGlobalAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un seul versement pour plusieurs BL : il règle les plus anciens d’abord. Ce qui dépasse devient du crédit client.'**
+  String get encaissementGlobalAide;
+
+  /// No description provided for @versementReparti.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réparti sur {n} BL ; crédit client : {credit}'**
+  String versementReparti(int n, String credit);
+
+  /// No description provided for @enregistrerQuandMeme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer quand même'**
+  String get enregistrerQuandMeme;
+
+  /// No description provided for @modifConcurrenteTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifiée entre-temps'**
+  String get modifConcurrenteTitre;
+
+  /// No description provided for @modifConcurrenteTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{qui} a modifié cette pièce à {heure}, pendant que cette fenêtre était ouverte. Vos changements peuvent remplacer les siens.'**
+  String modifConcurrenteTexte(String qui, String heure);
+
+  /// No description provided for @erreurBlDejaFacture.
+  ///
+  /// In fr, this message translates to:
+  /// **'BL déjà facturé : la remise ne peut plus changer.'**
+  String get erreurBlDejaFacture;
+
+  /// No description provided for @erreurBlDejaPaye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des paiements existent sur ce BL : annulez-les d’abord.'**
+  String get erreurBlDejaPaye;
+
+  /// No description provided for @erreurBlPrixManquant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une ligne du BL n’a pas encore de prix : fixez-le en Tarification avant la facture.'**
+  String get erreurBlPrixManquant;
+
+  /// No description provided for @erreurLivraisonSansPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce sans prix : il faut le droit « Livrer sans prix » (demandez au responsable).'**
+  String get erreurLivraisonSansPrix;
+
+  /// No description provided for @erreurPasUnCheque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce paiement n’est pas un chèque en attente.'**
+  String get erreurPasUnCheque;
+
+  /// No description provided for @erreurRemise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise invalide (négative, plus grande que le BL ou que ce qui reste après les paiements).'**
+  String get erreurRemise;
+
+  /// No description provided for @erreurRienARegler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à régler sur ce BL.'**
+  String get erreurRienARegler;
+
+  /// No description provided for @licenceCopierDemandeTransfert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier la demande de transfert'**
+  String get licenceCopierDemandeTransfert;
+
+  /// No description provided for @licenceTransfertTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence d’un autre PC'**
+  String get licenceTransfertTitre;
+
+  /// No description provided for @licenceTransfertAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les données viennent d’un autre PC (changement de PC, restauration). Envoyez la demande de transfert à l’éditeur : il renvoie une clé pour ce PC, même date de fin. Installez-la ci-dessous.'**
+  String get licenceTransfertAide;
+
+  /// No description provided for @licenceTransfertAlerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence d’un autre PC : encore {n} jour(s) pour la transférer'**
+  String licenceTransfertAlerte(int n);
+
+  /// No description provided for @licenceBandeauTransfert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence à transférer : {n} j'**
+  String licenceBandeauTransfert(int n);
+
+  /// No description provided for @modeAvoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avoir'**
+  String get modeAvoir;
+
+  /// No description provided for @modeCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crédit client'**
+  String get modeCredit;
+
+  /// No description provided for @modePerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passé en perte'**
+  String get modePerte;
+
+  /// No description provided for @montantAvoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant de l’avoir'**
+  String get montantAvoir;
+
+  /// No description provided for @ongletClientsARelancer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clients à relancer'**
+  String get ongletClientsARelancer;
+
+  /// No description provided for @passerEnPerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créance irrécouvrable'**
+  String get passerEnPerte;
+
+  /// No description provided for @passerEnPerteAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client ne paiera pas les {montant} restants : ils sont passés en perte, le BL est clos et ses pièces archivées. Hors des totaux encaissés.'**
+  String passerEnPerteAide(String montant);
+
+  /// No description provided for @piece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce'**
+  String get piece;
+
+  /// No description provided for @quantiteRevenue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité revenue'**
+  String get quantiteRevenue;
+
+  /// No description provided for @surLivrees.
+  ///
+  /// In fr, this message translates to:
+  /// **'sur {n} livrée(s) dans ce BL'**
+  String surLivrees(int n);
+
+  /// No description provided for @recuLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'reçu le'**
+  String get recuLe;
+
+  /// No description provided for @releveCompte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevé de compte'**
+  String get releveCompte;
+
+  /// No description provided for @remise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise'**
+  String get remise;
+
+  /// No description provided for @remiseAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'0 = pas de remise. Elle apparaît sur le BL et la facture.'**
+  String get remiseAide;
+
+  /// No description provided for @remiseBl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise sur le BL'**
+  String get remiseBl;
+
+  /// No description provided for @remiseEnregistree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise enregistrée'**
+  String get remiseEnregistree;
+
+  /// No description provided for @resteDu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste dû'**
+  String get resteDu;
+
+  /// No description provided for @retourAvoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avoir (rien n’est refait)'**
+  String get retourAvoir;
+
+  /// No description provided for @retourAvoirAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant est déduit de ce que le client doit ; le surplus devient du crédit.'**
+  String get retourAvoirAide;
+
+  /// No description provided for @retourClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour client'**
+  String get retourClient;
+
+  /// No description provided for @retourEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour client enregistré'**
+  String get retourEnregistre;
+
+  /// No description provided for @retourRefabrication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refaire les pièces'**
+  String get retourRefabrication;
+
+  /// No description provided for @retourRefabricationAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refaites depuis la 1ère opération, puis relivrées sans nouvelle facture.'**
+  String get retourRefabricationAide;
+
+  /// No description provided for @retourRetouche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retoucher'**
+  String get retourRetouche;
+
+  /// No description provided for @retourRetoucheAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour en Fabrication (comme un rejet au contrôle), puis contrôle et relivraison sans nouvelle facture.'**
+  String get retourRetoucheAide;
+
+  /// No description provided for @relivreesSansFacture.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} à relivrer sans facture'**
+  String relivreesSansFacture(int n);
+
+  /// No description provided for @sansPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'sans prix'**
+  String get sansPrix;
+
+  /// No description provided for @sansPrixAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix sera fixé plus tard en Tarification ; il sera reporté sur ce BL avant la facture.'**
+  String get sansPrixAide;
+
+  /// No description provided for @total.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @totalBrut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total brut'**
+  String get totalBrut;
+
+  /// No description provided for @tranche0a30.
+  ///
+  /// In fr, this message translates to:
+  /// **'0–30 j'**
+  String get tranche0a30;
+
+  /// No description provided for @tranche31a60.
+  ///
+  /// In fr, this message translates to:
+  /// **'31–60 j'**
+  String get tranche31a60;
+
+  /// No description provided for @tranche61a90.
+  ///
+  /// In fr, this message translates to:
+  /// **'61–90 j'**
+  String get tranche61a90;
+
+  /// No description provided for @trancheplus90.
+  ///
+  /// In fr, this message translates to:
+  /// **'> 90 j'**
+  String get trancheplus90;
+
+  /// No description provided for @utiliserCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser le crédit ({montant})'**
+  String utiliserCredit(String montant);
+
+  /// No description provided for @chequesAEncaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chèques à encaisser'**
+  String get chequesAEncaisser;
+
+  /// No description provided for @tuileAideChequesEchus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chèques arrivés à échéance : passez-les à la banque, puis « Encaissé » ou « Rejeté ».'**
+  String get tuileAideChequesEchus;
+
+  /// No description provided for @histBlAnnule.
+  ///
+  /// In fr, this message translates to:
+  /// **'BL annulé'**
+  String get histBlAnnule;
+
+  /// No description provided for @histChequeEncaisse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chèque encaissé'**
+  String get histChequeEncaisse;
+
+  /// No description provided for @histChequeRejete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chèque rejeté'**
+  String get histChequeRejete;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -8274,8 +8758,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en', 'fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

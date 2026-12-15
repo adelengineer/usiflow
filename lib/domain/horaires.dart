@@ -51,7 +51,9 @@ class HorairesTravail {
       finMinutes: lireHeure(j['fin']) ?? defaut.finMinutes,
       pauseDebutMinutes: lireHeure(j['pause_debut']),
       pauseFinMinutes: lireHeure(j['pause_fin']),
-      joursRepos: {for (final x in (j['repos'] as List? ?? const [DateTime.friday])) (x as num).toInt()},
+      joursRepos: {
+        for (final x in (j['repos'] as List? ?? const [DateTime.friday])) (x as num).toInt(),
+      },
       toleranceMinutes: (j['tolerance'] as num?)?.toInt() ?? defaut.toleranceMinutes,
     );
   }

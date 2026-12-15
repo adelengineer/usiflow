@@ -41,6 +41,7 @@ class AFairePage extends ConsumerWidget {
       (l.tuileMessages, l.tuileAideMessages, c.messages, AppColors.rouge, Section.notifications),
       (l.tuileControlesAtelier, l.tuileAideControlesAtelier, c.controlesAtelier, AppColors.bleuAcier, Section.controle),
       (l.tuileDevisARelancer, l.tuileAideDevisARelancer, devisARelancer, AppColors.orange, Section.devis),
+      (l.chequesAEncaisser, l.tuileAideChequesEchus, c.chequesEchus, AppColors.vert, Section.livraison),
     ];
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
@@ -70,15 +71,22 @@ class AFairePage extends ConsumerWidget {
           },
         ),
         const SizedBox(height: 24),
-        Row(children: [
-          Expanded(child: Text(l.machines, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit))),
-          OutlinedButton.icon(
-            key: const Key('ouvrir-ecran-atelier'),
-            onPressed: () => context.push(Routes.ecranAtelier),
-            icon: const Icon(Icons.tv),
-            label: Text(l.ecranAtelier),
-          ),
-        ]),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l.machines,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+              ),
+            ),
+            OutlinedButton.icon(
+              key: const Key('ouvrir-ecran-atelier'),
+              onPressed: () => context.push(Routes.ecranAtelier),
+              icon: const Icon(Icons.tv),
+              label: Text(l.ecranAtelier),
+            ),
+          ],
+        ),
         const SizedBox(height: 10),
         if (machines.isEmpty)
           Card(
@@ -104,7 +112,13 @@ class AFairePage extends ConsumerWidget {
               return Wrap(
                 spacing: 12,
                 runSpacing: 12,
-                children: [for (final f in machines) SizedBox(width: largeur, child: CarteMachineEnDirect(f: f))],
+                children: [
+                  for (final f in machines)
+                    SizedBox(
+                      width: largeur,
+                      child: CarteMachineEnDirect(f: f),
+                    ),
+                ],
               );
             },
           ),
@@ -160,12 +174,22 @@ class _Tuile extends StatelessWidget {
                 style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: couleur),
               ),
             ),
-            Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(
+              titre,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 2),
             // Hauteur fixe de 2 lignes : les tuiles restent alignées.
             SizedBox(
               height: 32,
-              child: Text(aide, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+              child: Text(
+                aide,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
+              ),
             ),
           ],
         ),

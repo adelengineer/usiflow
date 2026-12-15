@@ -37,11 +37,11 @@ Future<PolicesPdf> chargerPolicesPdf() async {
 
 /// Langue d'impression du document : celle du modèle, sinon celle de l'utilisateur.
 AppLocalizations localisationDocument(AppLocalizations utilisateur, ModeleImpression m) => switch (m.langue) {
-      LangueDocument.utilisateur => utilisateur,
-      LangueDocument.fr => lookupAppLocalizations(const Locale('fr')),
-      LangueDocument.ar => lookupAppLocalizations(const Locale('ar')),
-      LangueDocument.en => lookupAppLocalizations(const Locale('en')),
-    };
+  LangueDocument.utilisateur => utilisateur,
+  LangueDocument.fr => lookupAppLocalizations(const Locale('fr')),
+  LangueDocument.ar => lookupAppLocalizations(const Locale('ar')),
+  LangueDocument.en => lookupAppLocalizations(const Locale('en')),
+};
 
 /// Générateur de PDF avec les réglages d'impression de l'atelier (Paramètres → Impression).
 Future<DocumentsPdf> documentsPdf(ParametresRepository parametres, AppLocalizations l, TypeDocument type) async {
@@ -85,58 +85,74 @@ class _ApercuPdf extends StatelessWidget {
       child: SizedBox(
         width: (taille.width * 0.8).clamp(480, 1100),
         height: taille.height * 0.9,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
-            child: Row(children: [
-              Expanded(child: Text(nom, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)),
-              OutlinedButton.icon(
-                key: const Key('apercu-enregistrer'),
-                onPressed: () async {
-                  try {
-                    final uri = await FilePicker.saveFile(fileName: _fichier, bytes: octets, mimeType: 'application/pdf', dialogTitle: l.enregistrerPdf);
-                    if (uri != null && context.mounted) afficherMessage(context, l.pdfEnregistre);
-                  } on Object catch (e) {
-                    if (context.mounted) afficherMessage(context, l.erreurImpression('$e'), erreur: true);
-                  }
-                },
-                icon: const Icon(Icons.save_alt),
-                label: Text(l.enregistrerPdf),
-              ),
-              const SizedBox(width: 8),
-              FilledButton.icon(
-                key: const Key('apercu-imprimer'),
-                onPressed: () async {
-                  final ok = await Printing.layoutPdf(onLayout: (_) async => octets, name: nom);
-                  if (ok && context.mounted) Navigator.of(context).pop(true);
-                },
-                icon: const Icon(Icons.print),
-                label: Text(l.imprimer),
-              ),
-              const SizedBox(width: 4),
-              IconButton(
-                key: const Key('apercu-fermer'),
-                tooltip: l.fermer,
-                onPressed: () => Navigator.of(context).pop(false),
-                icon: const Icon(Icons.close),
-              ),
-            ]),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: _sousTest
-                ? Center(child: Text(nom))
-                : PdfPreview(
-                    build: (_) async => octets,
-                    useActions: false,
-                    canChangePageFormat: false,
-                    canChangeOrientation: false,
-                    canDebug: false,
-                    dynamicLayout: false,
-                    pdfFileName: _fichier,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      nom,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-          ),
-        ]),
+                  OutlinedButton.icon(
+                    key: const Key('apercu-enregistrer'),
+                    onPressed: () async {
+                      try {
+                        final uri = await FilePicker.saveFile(
+                          fileName: _fichier,
+                          bytes: octets,
+                          mimeType: 'application/pdf',
+                          dialogTitle: l.enregistrerPdf,
+                        );
+                        if (uri != null && context.mounted) afficherMessage(context, l.pdfEnregistre);
+                      } on Object catch (e) {
+                        if (context.mounted) afficherMessage(context, l.erreurImpression('$e'), erreur: true);
+                      }
+                    },
+                    icon: const Icon(Icons.save_alt),
+                    label: Text(l.enregistrerPdf),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                    key: const Key('apercu-imprimer'),
+                    onPressed: () async {
+                      final ok = await Printing.layoutPdf(onLayout: (_) async => octets, name: nom);
+                      if (ok && context.mounted) Navigator.of(context).pop(true);
+                    },
+                    icon: const Icon(Icons.print),
+                    label: Text(l.imprimer),
+                  ),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    key: const Key('apercu-fermer'),
+                    tooltip: l.fermer,
+                    onPressed: () => Navigator.of(context).pop(false),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: _sousTest
+                  ? Center(child: Text(nom))
+                  : PdfPreview(
+                      build: (_) async => octets,
+                      useActions: false,
+                      canChangePageFormat: false,
+                      canChangeOrientation: false,
+                      canDebug: false,
+                      dynamicLayout: false,
+                      pdfFileName: _fichier,
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -190,6 +206,28 @@ Future<void> imprimerFacture(BuildContext context, WidgetRef ref, Facture f, Bon
   }
 }
 
+/// Y6 — relevé de compte d'un client sur une période.
+Future<void> imprimerReleve(
+  BuildContext context,
+  WidgetRef ref,
+  String clientId, {
+  required DateTime du,
+  required DateTime au,
+  required String Function(String) libelleMode,
+}) async {
+  final l = context.l10n;
+  try {
+    final docs = await _documents(context, ref, TypeDocument.facture);
+    final db = ref.read(databaseProvider);
+    final client = await (db.select(db.clients)..where((c) => c.id.equals(clientId))).getSingle();
+    final r = await ref.read(encaissementsRepoProvider).releve(clientId, du: du, au: au);
+    final octets = await docs.releveClient(r, client: client, libelleMode: libelleMode);
+    if (context.mounted) await apercuPdf(context, octets, '${l.releveCompte} ${client.societe}');
+  } catch (e) {
+    if (context.mounted) afficherMessage(context, l.erreurImpression('$e'), erreur: true);
+  }
+}
+
 Future<void> imprimerDevis(BuildContext context, WidgetRef ref, DevisDetail d) async {
   final l = context.l10n;
   try {
@@ -222,7 +260,8 @@ Future<Uint8List> pdfRapportSemaine({
 Future<String> enregistrerRapportSemaine(Directory dossierExport, DateTime lundiSemaine, Uint8List octets) async {
   final d = Directory('${dossierExport.path}${Platform.pathSeparator}Rapports');
   await d.create(recursive: true);
-  final nom = 'Rapport semaine ${lundiSemaine.year}-${lundiSemaine.month.toString().padLeft(2, '0')}-${lundiSemaine.day.toString().padLeft(2, '0')}.pdf';
+  final nom =
+      'Rapport semaine ${lundiSemaine.year}-${lundiSemaine.month.toString().padLeft(2, '0')}-${lundiSemaine.day.toString().padLeft(2, '0')}.pdf';
   final f = File('${d.path}${Platform.pathSeparator}$nom');
   final tmp = File('${f.path}.tmp');
   await tmp.writeAsBytes(octets, flush: true);

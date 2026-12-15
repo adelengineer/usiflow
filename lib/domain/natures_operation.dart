@@ -33,12 +33,12 @@ class NatureOperation {
       );
 
   Map<String, Object?> toJson() => {
-        'code': code,
-        if (libelle != null) 'libelle': libelle,
-        'externe': externe,
-        if (fournisseur != null) 'fournisseur': fournisseur,
-        'actif': actif,
-      };
+    'code': code,
+    if (libelle != null) 'libelle': libelle,
+    'externe': externe,
+    if (fournisseur != null) 'fournisseur': fournisseur,
+    'actif': actif,
+  };
 
   static NatureOperation? depuisJson(Object? j) {
     if (j is! Map || j['code'] is! String) return null;

@@ -44,7 +44,11 @@ void main() {
     final commandes = CommandesRepository(c.db, c.historique, horloge: c.horloge);
     Future<String> piece(String client, String nom) async {
       final id = await commandes.creer(
-        SaisieCommande(clientId: client, delai: DateTime.utc(2026, 12, 20), lignes: [SaisieLigne(designation: nom, quantite: 10)]),
+        SaisieCommande(
+          clientId: client,
+          delai: DateTime.utc(2026, 12, 20),
+          lignes: [SaisieLigne(designation: nom, quantite: 10)],
+        ),
         acteur: resp,
         surServeur: true,
       );
@@ -59,12 +63,26 @@ void main() {
     await plans.ajouter(pieceId: axe, nomFichier: 'Axe 3D.step', contenu: Uint8List.fromList(utf8.encode('ISO-10303')), acteur: resp);
 
     // Prix, BL et paiement.
-    await (c.db.update(c.db.pieces)..where((p) => p.id.equals(axe))).write(const PiecesCompanion(prixFinal: Value(1800), quantiteLivree: Value(10)));
-    final bl = await c.db.into(c.db.livraisons).insertReturning(
-        LivraisonsCompanion.insert(numeroBl: 'BL-2026-00001', clientId: sonelgaz, date: DateTime.utc(2026, 12, 15)));
-    await c.db.into(c.db.livraisonLignes).insert(LivraisonLignesCompanion.insert(livraisonId: bl.id, pieceId: axe, quantite: 10, prixUnitaire: const Value(1800)));
-    await c.db.into(c.db.paiements).insert(
-        PaiementsCompanion.insert(clientId: sonelgaz, livraisonId: Value(bl.id), montant: 18000, date: DateTime.utc(2026, 12, 18), mode: 'CCP'));
+    await (c.db.update(
+      c.db.pieces,
+    )..where((p) => p.id.equals(axe))).write(const PiecesCompanion(prixFinal: Value(1800), quantiteLivree: Value(10)));
+    final bl = await c.db
+        .into(c.db.livraisons)
+        .insertReturning(LivraisonsCompanion.insert(numeroBl: 'BL-2026-00001', clientId: sonelgaz, date: DateTime.utc(2026, 12, 15)));
+    await c.db
+        .into(c.db.livraisonLignes)
+        .insert(LivraisonLignesCompanion.insert(livraisonId: bl.id, pieceId: axe, quantite: 10, prixUnitaire: const Value(1800)));
+    await c.db
+        .into(c.db.paiements)
+        .insert(
+          PaiementsCompanion.insert(
+            clientId: sonelgaz,
+            livraisonId: Value(bl.id),
+            montant: 18000,
+            date: DateTime.utc(2026, 12, 18),
+            mode: 'CCP',
+          ),
+        );
 
     final sortie = Directory('${tmp.path}/Export');
     final r = await ExportExcelService(c.db, dossier: sortie, dossierPlans: dossierPlans, horloge: c.horloge).exporter();
@@ -81,8 +99,10 @@ void main() {
     expect(cmd, contains('<v>46374</v>'), reason: 'payé le 18/12/2026 (série Excel)');
     expect(cmd, contains('Plan indice A'));
     expect(liens(xlsx, 1), contains('Target="Fichiers/'));
-    expect(Directory('${sortie.path}/Sonelgaz Blida/Fichiers').listSync().map((f) => f.path.split('/').last),
-        containsAll([startsWith('CMD-2026-00001-01 - Axe Ø40 - Plan indice A'), contains('Axe 3D.step')]));
+    expect(
+      Directory('${sortie.path}/Sonelgaz Blida/Fichiers').listSync().map((f) => f.path.split('/').last),
+      containsAll([startsWith('CMD-2026-00001-01 - Axe Ø40 - Plan indice A'), contains('Axe 3D.step')]),
+    );
     expect(feuille(xlsx, 3), contains('CCP'));
     expect(File('${sortie.path}/Cosider/Cosider - Commandes.xlsx').existsSync(), isTrue);
 

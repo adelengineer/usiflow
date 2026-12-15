@@ -22,7 +22,14 @@ class Contexte {
     historique = HistoriqueRepository(db, horloge: horloge);
     roles = RolesRepository(db, historique, horloge: horloge);
     utilisateurs = UtilisateursRepository(db, historique, roles, hachage: const Hachage.rapide(), horloge: horloge);
-    auth = AuthService(db: db, utilisateurs: utilisateurs, roles: roles, historique: historique, hachage: const Hachage.rapide(), horloge: horloge);
+    auth = AuthService(
+      db: db,
+      utilisateurs: utilisateurs,
+      roles: roles,
+      historique: historique,
+      hachage: const Hachage.rapide(),
+      horloge: horloge,
+    );
   }
 
   final AppDatabase db;
@@ -34,17 +41,22 @@ class Contexte {
 
   static Future<Contexte> creer({bool serveur = true}) async => Contexte(await baseDeTest(serveur: serveur));
 
-  Future<String> roleId(String modele) async =>
-      (await (db.select(db.roles)..where((r) => r.modele.equals(modele))).getSingle()).id;
+  Future<String> roleId(String modele) async => (await (db.select(db.roles)..where((r) => r.modele.equals(modele))).getSingle()).id;
 
   /// Crée le responsable « admin / secret123 » (PIN 1234).
   Future<String> creerAdmin({String identifiant = 'admin'}) async => utilisateurs.creer(
-        SaisieUtilisateur(nom: 'Adel Responsable', identifiant: identifiant, motDePasse: 'secret123', pin: '1234', roleIds: {await roleId('responsable')}),
-        acteur: Acteur.systeme,
-      );
+    SaisieUtilisateur(
+      nom: 'Adel Responsable',
+      identifiant: identifiant,
+      motDePasse: 'secret123',
+      pin: '1234',
+      roleIds: {await roleId('responsable')},
+    ),
+    acteur: Acteur.systeme,
+  );
 
   Future<String> creerOuvrier(String nom, {String pin = '4321'}) async => utilisateurs.creer(
-        SaisieUtilisateur(nom: nom, pin: pin, roleIds: {await roleId('ouvrier')}),
-        acteur: Acteur.systeme,
-      );
+    SaisieUtilisateur(nom: nom, pin: pin, roleIds: {await roleId('ouvrier')}),
+    acteur: Acteur.systeme,
+  );
 }

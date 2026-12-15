@@ -42,6 +42,10 @@ class Livraisons extends Table with ColonnesSync {
   /// `valide` ou `annule` (un BL n'est jamais supprimé).
   TextColumn get statut => text().withDefault(const Constant('valide'))();
   TextColumn get motifAnnulation => text().nullable()();
+
+  /// v14 — R1 : remise sur le BL (DA, HT) et sa raison.
+  RealColumn get remise => real().nullable()();
+  TextColumn get remiseMotif => text().nullable()();
 }
 
 @TableIndex(name: 'idx_livraison_ligne_l', columns: {#livraisonId})
@@ -93,6 +97,16 @@ class Paiements extends Table with ColonnesSync {
   TextColumn get mode => text()();
   TextColumn get note => text().nullable()();
   TextColumn get statut => text().withDefault(const Constant('valide'))();
+
+  /// v14 — Y2 : acompte reçu sur une commande (pas encore de BL).
+  TextColumn get commandeId => text().nullable()();
+
+  /// v14 — Y4 : chèque : date d'échéance et état `recu` → `encaisse` ou `rejete`.
+  DateTimeColumn get echeance => dateTime().nullable()();
+  TextColumn get chequeStatut => text().nullable()();
+
+  /// v14 — Y3 : paiements d'un même encaissement réparti sur plusieurs BL.
+  TextColumn get groupeId => text().nullable()();
 }
 
 /// Retour client lié au BL d'origine.
@@ -107,6 +121,10 @@ class RetoursClient extends Table with ColonnesSync {
 
   /// `retouche`, `refabrication`, `avoir`.
   TextColumn get decision => text().nullable()();
+
+  /// v14 — L2 : date du retour et montant de l'avoir (DA) s'il y en a un.
+  DateTimeColumn get date => dateTime().nullable()();
+  RealColumn get montantAvoir => real().nullable()();
 }
 
 /// Devis (v6) : prix proposé à un client AVANT la commande, à partir des temps

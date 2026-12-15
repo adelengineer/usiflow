@@ -22,9 +22,8 @@ class _ModePageState extends ConsumerState<ModePage> {
   bool _enCours = false;
 
   /// Sur Windows : Serveur ou Poste client. Sur Android : téléphone (fixé au démarrage).
-  List<ModeAppareil> get _modes => Platform.isAndroid || Platform.isIOS
-      ? const [ModeAppareil.telephone]
-      : const [ModeAppareil.serveur, ModeAppareil.posteClient];
+  List<ModeAppareil> get _modes =>
+      Platform.isAndroid || Platform.isIOS ? const [ModeAppareil.telephone] : const [ModeAppareil.serveur, ModeAppareil.posteClient];
 
   Future<void> _valider() async {
     final c = _choix;
@@ -42,31 +41,27 @@ class _ModePageState extends ConsumerState<ModePage> {
         actuelle: config.langue ?? 'fr',
         onChoisir: (c) => ref.read(configAppareilProvider.notifier).definirLangue(c),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        TitrePage(l.modeTitre, sousTitre: l.modeSousTitre),
-        const SizedBox(height: 20),
-        for (final m in _modes) ...[
-          _CarteMode(
-            mode: m,
-            choisi: _choix == m,
-            onTap: () => setState(() => _choix = m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TitrePage(l.modeTitre, sousTitre: l.modeSousTitre),
+          const SizedBox(height: 20),
+          for (final m in _modes) ...[
+            _CarteMode(mode: m, choisi: _choix == m, onTap: () => setState(() => _choix = m)),
+            const SizedBox(height: 12),
+          ],
+          if (_modes.contains(ModeAppareil.serveur)) ...[Bandeau.alerte(l.modeUnSeulServeur), const SizedBox(height: 16)],
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.icon(
+              key: const Key('mode-continuer'),
+              onPressed: _choix == null || _enCours ? null : _valider,
+              icon: const Icon(Icons.arrow_forward),
+              label: Text(l.actionContinuer),
+            ),
           ),
-          const SizedBox(height: 12),
         ],
-        if (_modes.contains(ModeAppareil.serveur)) ...[
-          Bandeau.alerte(l.modeUnSeulServeur),
-          const SizedBox(height: 16),
-        ],
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: FilledButton.icon(
-            key: const Key('mode-continuer'),
-            onPressed: _choix == null || _enCours ? null : _valider,
-            icon: const Icon(Icons.arrow_forward),
-            label: Text(l.actionContinuer),
-          ),
-        ),
-      ]),
+      ),
     );
   }
 }
@@ -97,27 +92,38 @@ class _CarteMode extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: choisi ? AppColors.bleuAcier : AppColors.infoFond,
-                borderRadius: BorderRadius.circular(AppSizes.rayon),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: choisi ? AppColors.bleuAcier : AppColors.infoFond,
+                  borderRadius: BorderRadius.circular(AppSizes.rayon),
+                ),
+                child: Icon(icone, color: choisi ? Colors.white : AppColors.bleuAcier),
               ),
-              child: Icon(icone, color: choisi ? Colors.white : AppColors.bleuAcier),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(titre, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-                const SizedBox(height: 4),
-                Text(desc, style: const TextStyle(fontSize: 13, color: AppColors.texteSecondaire, height: 1.4)),
-              ]),
-            ),
-            Icon(choisi ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: choisi ? AppColors.bleuAcier : AppColors.bordureChamp),
-          ]),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      titre,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(desc, style: const TextStyle(fontSize: 13, color: AppColors.texteSecondaire, height: 1.4)),
+                  ],
+                ),
+              ),
+              Icon(
+                choisi ? Icons.radio_button_checked : Icons.radio_button_off,
+                color: choisi ? AppColors.bleuAcier : AppColors.bordureChamp,
+              ),
+            ],
+          ),
         ),
       ),
     );

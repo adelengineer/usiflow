@@ -9,6 +9,7 @@ import '../../data/db/database.dart';
 import '../../data/repositories/achats_repository.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/devis_repository.dart';
+import '../../data/repositories/encaissements_repository.dart';
 import '../../data/repositories/livraisons_repository.dart';
 import '../../data/repositories/parametres_repository.dart';
 import '../../data/repositories/rapport_repository.dart';
@@ -447,8 +448,9 @@ class DocumentsPdf {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     _info(s, l.date, _date(b.livraison.date)),
+                    if (b.annule) _info(s, l.blAnnule, b.livraison.motifAnnulation ?? ''),
                     if (b.livraison.recuPar != null && b.livraison.recuPar!.isNotEmpty) _info(s, l.recuPar, b.livraison.recuPar!),
-              if (b.bcClients.isNotEmpty) _info(s, l.bcClient, b.bcClients.join(', ')),
+                    if (b.bcClients.isNotEmpty) _info(s, l.bcClient, b.bcClients.join(', ')),
                   ],
                 ),
               ),
@@ -473,6 +475,13 @@ class DocumentsPdf {
                 'montant': x.prixUnitaire == null ? '' : montant.format(x.prixUnitaire! * x.quantite),
               },
           ], exclues: avecPrix ? const {} : const {'prixUnitaire', 'montant'}),
+          if (avecPrix && (b.livraison.remise ?? 0) > 0) ...[
+            _total(s, '${l.totalBrut} : ${montant.format(b.brut)} DA'),
+            _total(
+              s,
+              '${l.remise}${b.livraison.remiseMotif == null ? '' : ' (${b.livraison.remiseMotif})'} : − ${montant.format(b.livraison.remise)} DA',
+            ),
+          ],
           if (avecPrix && b.montant > 0) _total(s, '${l.totalHt} : ${montant.format(b.montant)} DA'),
           ..._mentions(s, s.m.mentionsEffectives),
           _signatures(s, droite: l.signatureClient),
@@ -562,6 +571,7 @@ class DocumentsPdf {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [
+                if ((b.livraison.remise ?? 0) > 0) ...[ligneTotal(l.totalBrut, b.brut), ligneTotal(l.remise, -b.livraison.remise!)],
                 ligneTotal(l.totalHt, f.montantHt),
                 if (tva != null) ligneTotal('${l.tva} ${montant.format(tva)} %', f.montantTtc - f.montantHt),
                 ligneTotal(tva != null ? l.totalTtc : l.netAPayer, f.montantTtc, gras: timbre == null),
@@ -585,6 +595,61 @@ class DocumentsPdf {
             pw.Text('RIB : ${atelier.valeurs['rib']}', style: pw.TextStyle(fontSize: s.fs(9))),
           ],
           ..._mentions(s, s.m.mentionsEffectives ?? mentions),
+          _signatures(s),
+        ],
+      ),
+    );
+    return doc.save();
+  }
+
+  // ------------------------------------------------------------------ Relevé de compte client (Y6)
+  /// Relevé : solde au début, BL / factures (débit), paiements (crédit), solde après chaque ligne.
+  /// Mise en page du modèle « Facture ».
+  Future<Uint8List> releveClient(ReleveClient r, {required Client client, required String Function(String) libelleMode}) {
+    final s = _Style(reglages.modele(TypeDocument.facture));
+    final titre = l.releveCompte;
+    final doc = _document('$titre ${client.societe}');
+    final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
+    var solde = r.soldeInitial;
+    final lignes = <List<String>>[
+      [_date(r.du), l.soldeInitial, '', '', '', montant.format(r.soldeInitial)],
+      for (final x in r.lignes)
+        () {
+          solde += x.debit - x.credit;
+          return [
+            _date(x.date),
+            x.debit > 0 ? x.libelle : libelleMode(x.libelle),
+            x.reference,
+            x.debit > 0 ? montant.format(x.debit) : '',
+            x.credit > 0 ? montant.format(x.credit) : '',
+            montant.format(solde),
+          ];
+        }(),
+    ];
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: s.format,
+        margin: s.marges,
+        textDirection: _sens,
+        footer: (ctx) => _pied(s, ctx),
+        build: (_) => [
+          _entete(s, titre, '${_date(r.du)} → ${_date(r.au)}', fiscal: true),
+          pw.SizedBox(height: 18),
+          _blocClient(s, client, identifiants: [('NIF', client.nif), ('RC', client.rc)]),
+          pw.SizedBox(height: 18),
+          pw.TableHelper.fromTextArray(
+            headers: _ordre([l.date, l.libelle, l.reference, l.debit, l.credit, l.solde]),
+            data: [for (final x in lignes) _ordre(x)],
+            cellAlignments: {
+              for (final (i, id) in _ordre(['d', 'l', 'r', 'n', 'n', 'n']).indexed)
+                i: id == 'n' ? pw.Alignment.centerRight : (l.localeName == 'ar' ? pw.Alignment.centerRight : pw.Alignment.centerLeft),
+            },
+            headerStyle: pw.TextStyle(fontSize: s.fs(9), fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+            headerDecoration: pw.BoxDecoration(color: s.couleur),
+            cellStyle: pw.TextStyle(fontSize: s.fs(9)),
+            border: pw.TableBorder.all(color: _bordure, width: 0.6),
+          ),
+          _total(s, '${l.soldeDu} : ${montant.format(r.solde)} DA'),
           _signatures(s),
         ],
       ),

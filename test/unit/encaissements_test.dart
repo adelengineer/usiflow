@@ -28,14 +28,24 @@ void main() {
     client = await ClientsRepository(c.db, c.historique, horloge: c.horloge).creer(const SaisieClient(societe: 'Sonelgaz'), acteur: acteur);
     final cmds = CommandesRepository(c.db, c.historique, horloge: c.horloge);
     final cmd = await cmds.creer(
-      SaisieCommande(clientId: client, delai: DateTime.utc(2027, 1, 20), lignes: const [SaisieLigne(designation: 'Axe', quantite: 10)]),
+      SaisieCommande(
+        clientId: client,
+        delai: DateTime.utc(2027, 1, 20),
+        lignes: const [SaisieLigne(designation: 'Axe', quantite: 10)],
+      ),
       acteur: acteur,
       surServeur: true,
     );
     piece = (await cmds.pieces(cmd)).single.id;
     // Pièce acceptée au contrôle et tarifée 1 000 DA : à l'étape Livraison.
     await (c.db.update(c.db.pieces)..where((p) => p.id.equals(piece))).write(
-        const PiecesCompanion(etapeActuelle: Value('livraison'), quantiteAcceptee: Value(10), quantiteFaite: Value(10), prixFinal: Value(1000)));
+      const PiecesCompanion(
+        etapeActuelle: Value('livraison'),
+        quantiteAcceptee: Value(10),
+        quantiteFaite: Value(10),
+        prixFinal: Value(1000),
+      ),
+    );
   });
   tearDown(() => c.db.close());
 
@@ -49,10 +59,14 @@ void main() {
     expect([for (final b in bls) b.montant], [4000, 6000]);
 
     // Trop payé → refusé ; montant nul → refusé.
-    expect(() => enc.enregistrer(livraisonId: bls[1].livraison.id, montant: 7000, mode: 'especes', acteur: acteur),
-        throwsA(isA<EncaissementException>().having((e) => e.erreur, 'erreur', ErreurEncaissement.depasseReste)));
-    expect(() => enc.enregistrer(livraisonId: bls[1].livraison.id, montant: 0, mode: 'especes', acteur: acteur),
-        throwsA(isA<EncaissementException>()));
+    expect(
+      () => enc.enregistrer(livraisonId: bls[1].livraison.id, montant: 7000, mode: 'especes', acteur: acteur),
+      throwsA(isA<EncaissementException>().having((e) => e.erreur, 'erreur', ErreurEncaissement.depasseReste)),
+    );
+    expect(
+      () => enc.enregistrer(livraisonId: bls[1].livraison.id, montant: 0, mode: 'especes', acteur: acteur),
+      throwsA(isA<EncaissementException>()),
+    );
 
     await enc.enregistrer(livraisonId: bls[1].livraison.id, montant: 6000, mode: 'ccp', acteur: acteur);
     expect(await etape(), 'paiement', reason: 'le premier BL n\'est pas payé');
@@ -81,8 +95,9 @@ void main() {
 
     // Avec TVA 19 % sur un nouveau BL.
     await ParametresRepository(c.db, horloge: c.horloge).ecrire(EncaissementsRepository.cleTva, 19);
-    await (c.db.update(c.db.pieces)..where((p) => p.id.equals(piece)))
-        .write(const PiecesCompanion(etapeActuelle: Value('livraison'), quantiteAcceptee: Value(20), quantite: Value(20)));
+    await (c.db.update(c.db.pieces)..where((p) => p.id.equals(piece))).write(
+      const PiecesCompanion(etapeActuelle: Value('livraison'), quantiteAcceptee: Value(20), quantite: Value(20)),
+    );
     await livraisons.creerBl(clientId: client, quantites: {piece: 10}, surServeur: true, acteur: acteur);
     final bl2 = (await (c.db.select(c.db.livraisons)..where((l) => l.numeroBl.equals('BL-2026-00002'))).getSingle()).id;
     final f = await enc.facturer(bl2, surServeur: true, acteur: acteur);

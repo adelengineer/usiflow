@@ -30,7 +30,10 @@ class SeedInitial {
     await db.batch((b) {
       var ordre = 1;
       for (final e in EtapeCode.values) {
-        b.insert(db.etapes, EtapesCompanion.insert(code: e.name, ordre: ordre++, obligatoire: Value(e.verrouillee || e != EtapeCode.achats)));
+        b.insert(
+          db.etapes,
+          EtapesCompanion.insert(code: e.name, ordre: ordre++, obligatoire: Value(e.verrouillee || e != EtapeCode.achats)),
+        );
       }
       for (final m in ModeleRole.values) {
         b.insert(
@@ -59,7 +62,10 @@ class SeedInitial {
       b.insert(db.parametres, ParametresCompanion.insert(cle: 'prefixe_commande', valeur: jsonEncode(AppConfig.prefixeCommande)));
       b.insert(db.parametres, ParametresCompanion.insert(cle: 'prefixe_bl', valeur: jsonEncode(AppConfig.prefixeBonLivraison)));
       b.insert(db.parametres, ParametresCompanion.insert(cle: 'prefixe_facture', valeur: jsonEncode(AppConfig.prefixeFacture)));
-      b.insert(db.parametres, ParametresCompanion.insert(cle: 'sauvegardes_conservees', valeur: jsonEncode(AppConfig.sauvegardesConservees)));
+      b.insert(
+        db.parametres,
+        ParametresCompanion.insert(cle: 'sauvegardes_conservees', valeur: jsonEncode(AppConfig.sauvegardesConservees)),
+      );
     });
   }
 }

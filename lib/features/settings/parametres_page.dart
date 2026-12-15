@@ -59,33 +59,51 @@ class ParametresPage extends ConsumerWidget {
       (l.ongletLicence, Icons.verified_outlined, const LicenceTab()),
     ];
     final actif = ref.watch(ongletParametresProvider).clamp(0, onglets.length - 1);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (!modifiable) ...[Bandeau.alerte(referentiel ? l.modificationPartielleSurPoste : l.modificationSurServeur), const SizedBox(height: 10)],
-      Expanded(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(
-            width: 190,
-            child: Card(
-              child: ListView(padding: const EdgeInsets.symmetric(vertical: 6), children: [
-                for (final (i, o) in onglets.indexed)
-                  ListTile(
-                    key: Key('onglet-${o.$1}'),
-                    dense: true,
-                    selected: i == actif,
-                    selectedTileColor: AppColors.infoFond,
-                    selectedColor: AppColors.bleuNuit,
-                    leading: Icon(o.$2, size: 20),
-                    title: Text(o.$1, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontWeight: i == actif ? FontWeight.w700 : FontWeight.w500)),
-                    onTap: () => ref.read(ongletParametresProvider.notifier).choisir(i),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!modifiable) ...[
+          Bandeau.alerte(referentiel ? l.modificationPartielleSurPoste : l.modificationSurServeur),
+          const SizedBox(height: 10),
+        ],
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: 190,
+                child: Card(
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    children: [
+                      for (final (i, o) in onglets.indexed)
+                        ListTile(
+                          key: Key('onglet-${o.$1}'),
+                          dense: true,
+                          selected: i == actif,
+                          selectedTileColor: AppColors.infoFond,
+                          selectedColor: AppColors.bleuNuit,
+                          leading: Icon(o.$2, size: 20),
+                          title: Text(
+                            o.$1,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontWeight: i == actif ? FontWeight.w700 : FontWeight.w500),
+                          ),
+                          onTap: () => ref.read(ongletParametresProvider.notifier).choisir(i),
+                        ),
+                    ],
                   ),
-              ]),
-            ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: KeyedSubtree(key: ValueKey('parametres-$actif'), child: onglets[actif].$3),
+              ),
+            ],
           ),
-          const SizedBox(width: 14),
-          Expanded(child: KeyedSubtree(key: ValueKey('parametres-$actif'), child: onglets[actif].$3)),
-        ]),
-      ),
-    ]);
+        ),
+      ],
+    );
   }
 }

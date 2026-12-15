@@ -2489,5 +2489,178 @@
   "histCommandeAnnulee": "Commande annulée",
   "histPieceAnnulee": "Ligne annulée",
   "histLigneAjoutee": "Ligne ajoutée",
-  "histBcClient": "N° BC client"
+  "histBcClient": "N° BC client",
+  "droitLivrerSansPrix": "Livrer sans prix (prix fixé plus tard)",
+  "acompte": "Acompte",
+  "acompteAide": "Argent reçu avant la livraison. Il devient du crédit client, déduit automatiquement de ses prochains BL.",
+  "acompteEnregistre": "Acompte de {montant} enregistré",
+  "@acompteEnregistre": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "ajouterFraisDivers": "Ajouter des frais divers (transport, emballage…)",
+  "fraisDiversLibelle": "Frais divers",
+  "facturerRetouche": "Facturer la retouche ({min} min)",
+  "@facturerRetouche": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "facturerRetoucheAide": "Par défaut, le temps de retouche n’est pas facturé au client (erreur de l’atelier).",
+  "annulerBl": "Annuler le BL",
+  "annulerBlAide": "Le numéro reste, marqué « annulé ». Les pièces redeviennent « à livrer ». Sa facture est annulée aussi. Si des paiements existent, annulez-les d’abord.",
+  "blAnnule": "ANNULÉ",
+  "blAnnuleOk": "{bl} annulé",
+  "@blAnnuleOk": {
+    "placeholders": {
+      "bl": {
+        "type": "String"
+      }
+    }
+  },
+  "aucunClientARelancer": "Aucun client ne doit d’argent",
+  "chequeEcheance": "Échéance",
+  "chequeEncaisse": "Encaissé",
+  "chequeNonEncaisse": "chèque pas encore encaissé",
+  "chequeRejete": "Rejeté",
+  "chequesEnAttente": "Chèques à passer à la banque ({n})",
+  "@chequesEnAttente": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "commandeFacultative": "Commande (facultatif)",
+  "credit": "Crédit",
+  "debit": "Débit",
+  "solde": "Solde",
+  "soldeDu": "Solde dû",
+  "soldeInitial": "Solde au début",
+  "decisionRetour": "Décision",
+  "encaissementGlobal": "Encaissement global",
+  "encaissementGlobalAide": "Un seul versement pour plusieurs BL : il règle les plus anciens d’abord. Ce qui dépasse devient du crédit client.",
+  "versementReparti": "Réparti sur {n} BL ; crédit client : {credit}",
+  "@versementReparti": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "enregistrerQuandMeme": "Enregistrer quand même",
+  "modifConcurrenteTitre": "Modifiée entre-temps",
+  "modifConcurrenteTexte": "{qui} a modifié cette pièce à {heure}, pendant que cette fenêtre était ouverte. Vos changements peuvent remplacer les siens.",
+  "@modifConcurrenteTexte": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      },
+      "heure": {
+        "type": "String"
+      }
+    }
+  },
+  "erreurBlDejaFacture": "BL déjà facturé : la remise ne peut plus changer.",
+  "erreurBlDejaPaye": "Des paiements existent sur ce BL : annulez-les d’abord.",
+  "erreurBlPrixManquant": "Une ligne du BL n’a pas encore de prix : fixez-le en Tarification avant la facture.",
+  "erreurLivraisonSansPrix": "Pièce sans prix : il faut le droit « Livrer sans prix » (demandez au responsable).",
+  "erreurPasUnCheque": "Ce paiement n’est pas un chèque en attente.",
+  "erreurRemise": "Remise invalide (négative, plus grande que le BL ou que ce qui reste après les paiements).",
+  "erreurRienARegler": "Rien à régler sur ce BL.",
+  "licenceCopierDemandeTransfert": "Copier la demande de transfert",
+  "licenceTransfertTitre": "Licence d’un autre PC",
+  "licenceTransfertAide": "Les données viennent d’un autre PC (changement de PC, restauration). Envoyez la demande de transfert à l’éditeur : il renvoie une clé pour ce PC, même date de fin. Installez-la ci-dessous.",
+  "licenceTransfertAlerte": "Licence d’un autre PC : encore {n} jour(s) pour la transférer",
+  "@licenceTransfertAlerte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "licenceBandeauTransfert": "Licence à transférer : {n} j",
+  "@licenceBandeauTransfert": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "modeAvoir": "Avoir",
+  "modeCredit": "Crédit client",
+  "modePerte": "Passé en perte",
+  "montantAvoir": "Montant de l’avoir",
+  "ongletClientsARelancer": "Clients à relancer",
+  "passerEnPerte": "Créance irrécouvrable",
+  "passerEnPerteAide": "Le client ne paiera pas les {montant} restants : ils sont passés en perte, le BL est clos et ses pièces archivées. Hors des totaux encaissés.",
+  "@passerEnPerteAide": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "piece": "Pièce",
+  "quantiteRevenue": "Quantité revenue",
+  "surLivrees": "sur {n} livrée(s) dans ce BL",
+  "@surLivrees": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recuLe": "reçu le",
+  "releveCompte": "Relevé de compte",
+  "remise": "Remise",
+  "remiseAide": "0 = pas de remise. Elle apparaît sur le BL et la facture.",
+  "remiseBl": "Remise sur le BL",
+  "remiseEnregistree": "Remise enregistrée",
+  "resteDu": "Reste dû",
+  "retourAvoir": "Avoir (rien n’est refait)",
+  "retourAvoirAide": "Le montant est déduit de ce que le client doit ; le surplus devient du crédit.",
+  "retourClient": "Retour client",
+  "retourEnregistre": "Retour client enregistré",
+  "retourRefabrication": "Refaire les pièces",
+  "retourRefabricationAide": "Refaites depuis la 1ère opération, puis relivrées sans nouvelle facture.",
+  "retourRetouche": "Retoucher",
+  "retourRetoucheAide": "Retour en Fabrication (comme un rejet au contrôle), puis contrôle et relivraison sans nouvelle facture.",
+  "relivreesSansFacture": "{n} à relivrer sans facture",
+  "@relivreesSansFacture": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sansPrix": "sans prix",
+  "sansPrixAide": "Le prix sera fixé plus tard en Tarification ; il sera reporté sur ce BL avant la facture.",
+  "total": "Total",
+  "totalBrut": "Total brut",
+  "tranche0a30": "0–30 j",
+  "tranche31a60": "31–60 j",
+  "tranche61a90": "61–90 j",
+  "trancheplus90": "> 90 j",
+  "utiliserCredit": "Utiliser le crédit ({montant})",
+  "@utiliserCredit": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "chequesAEncaisser": "Chèques à encaisser",
+  "tuileAideChequesEchus": "Chèques arrivés à échéance : passez-les à la banque, puis « Encaissé » ou « Rejeté ».",
+  "histBlAnnule": "BL annulé",
+  "histChequeEncaisse": "Chèque encaissé",
+  "histChequeRejete": "Chèque rejeté"
 }

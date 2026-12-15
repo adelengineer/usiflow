@@ -40,12 +40,23 @@ void main() {
       livraisons = LivraisonsRepository(c.db, c.historique, flux, horloge: c.horloge);
       resp = Acteur(utilisateurId: await c.creerAdmin(), appareilId: 'pc');
       karim = await c.creerOuvrier('Karim');
-      clientId = await ClientsRepository(c.db, c.historique, horloge: c.horloge).creer(const SaisieClient(societe: 'Sonelgaz'), acteur: resp);
-      tour = await MachinesRepository(c.db, c.historique, horloge: c.horloge)
-          .creer(SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}), acteur: resp);
+      clientId = await ClientsRepository(
+        c.db,
+        c.historique,
+        horloge: c.horloge,
+      ).creer(const SaisieClient(societe: 'Sonelgaz'), acteur: resp);
+      tour = await MachinesRepository(c.db, c.historique, horloge: c.horloge).creer(
+        SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}),
+        acteur: resp,
+      );
       final cmds = CommandesRepository(c.db, c.historique, horloge: c.horloge);
       final cmd = await cmds.creer(
-        SaisieCommande(clientId: clientId, delai: DateTime.utc(2026, 12, 20), matiereClient: true, lignes: const [SaisieLigne(designation: 'Axe', quantite: 6)]),
+        SaisieCommande(
+          clientId: clientId,
+          delai: DateTime.utc(2026, 12, 20),
+          matiereClient: true,
+          lignes: const [SaisieLigne(designation: 'Axe', quantite: 6)],
+        ),
         acteur: resp,
         surServeur: true,
       );

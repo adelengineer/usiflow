@@ -144,6 +144,10 @@ class Pieces extends Table with ColonnesSync {
   /// v13 — D4 / R3 : prix unitaire convenu (devis accepté, prix fixe) : proposé en premier en Tarification.
   RealColumn get prixConvenu => real().nullable()();
 
+  /// v14 — L2 : pièces revenues du client et refaites / retouchées : relivrées sans
+  /// être facturées une 2e fois (ligne de BL à 0 DA).
+  IntColumn get quantiteSansFacture => integer().withDefault(const Constant(0))();
+
   /// Prix final en DA, écrit par une personne (la méthode ne fait que proposer).
   RealColumn get prixFinal => real().nullable()();
 

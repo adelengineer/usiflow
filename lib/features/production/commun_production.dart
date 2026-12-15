@@ -58,7 +58,46 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.travailEnCours => l.erreurTravailEnCours,
   ErreurFlux.sousLeDejaFait => l.erreurSousLeDejaFait,
   ErreurFlux.pieceTropAvancee => l.erreurPieceTropAvancee,
+  ErreurFlux.blDejaPaye => l.erreurBlDejaPaye,
+  ErreurFlux.blDejaFacture => l.erreurBlDejaFacture,
+  ErreurFlux.remiseInvalide => l.erreurRemise,
+  ErreurFlux.blAnnule => l.erreurBlAnnule,
+  ErreurFlux.livraisonSansPrix => l.erreurLivraisonSansPrix,
 };
+
+/// X3 — avant d'enregistrer une fenêtre ouverte à [ouverteA] : si quelqu'un d'autre a
+/// changé ces pièces entre-temps, on prévient (« modifiée par X à 10:42 ») et on demande.
+Future<bool> verifierModifConcurrente(
+  BuildContext context,
+  WidgetRef ref, {
+  List<String> pieceIds = const [],
+  String? entiteId,
+  required DateTime ouverteA,
+}) async {
+  final m = await ref
+      .read(historiqueRepoProvider)
+      .modifieeDepuis(pieceIds: pieceIds, entiteId: entiteId, depuis: ouverteA, moi: ref.read(acteurProvider));
+  if (m == null || !context.mounted) return m == null;
+  final l = context.l10n;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      key: const Key('modif-concurrente'),
+      icon: const Icon(Icons.group_outlined, color: AppColors.orange),
+      title: Text(l.modifConcurrenteTitre),
+      content: Text(l.modifConcurrenteTexte(m.qui, DateFormat.Hm().format(m.quand))),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('modif-concurrente-ok'),
+          onPressed: () => Navigator.of(c).pop(true),
+          child: Text(l.enregistrerQuandMeme),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
 
 String messageErreurStock(AppLocalizations l, ErreurStock e) => switch (e) {
   ErreurStock.dimensionVide => l.erreurStockDimension,
@@ -78,8 +117,13 @@ String messageErreurCommande(AppLocalizations l, ErreurCommande e) => switch (e)
 
 /// Exécute une action métier et affiche l'erreur traduite si elle est refusée.
 /// Exécute une action qui fait avancer une pièce, puis dit où elle est partie (« CMD-… → Achats »).
-Future<bool> executerAvance(BuildContext context, WidgetRef ref, Future<void> Function() action,
-    {required String pieceId, required String numero}) async {
+Future<bool> executerAvance(
+  BuildContext context,
+  WidgetRef ref,
+  Future<void> Function() action, {
+  required String pieceId,
+  required String numero,
+}) async {
   final ok = await executer(context, action);
   if (!ok || !context.mounted) return ok;
   final l = context.l10n;
@@ -107,6 +151,10 @@ Future<bool> executer(BuildContext context, Future<void> Function() action, {Str
         ErreurEncaissement.blAnnule => l.erreurBlAnnule,
         ErreurEncaissement.factureServeurSeul => l.erreurFactureServeur,
         ErreurEncaissement.blSansPrix => l.erreurBlSansPrix,
+        ErreurEncaissement.prixManquant => l.erreurBlPrixManquant,
+        ErreurEncaissement.pasUnCheque => l.erreurPasUnCheque,
+        ErreurEncaissement.motifObligatoire => l.erreurMotifObligatoire,
+        ErreurEncaissement.rienARegler => l.erreurRienARegler,
       }, erreur: true);
     }
   } on DevisException catch (e) {
@@ -356,8 +404,12 @@ class LignePiece extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(p.societe, style: const TextStyle(fontSize: 12)),
-            TexteDelai(p.delai, actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle)),
-            if (p.piece.priorite != 'normale' && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle)) EtiquettePriorite(p.piece.priorite),
+            TexteDelai(
+              p.delai,
+              actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle),
+            ),
+            if (p.piece.priorite != 'normale' && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle))
+              EtiquettePriorite(p.piece.priorite),
             if (p.piece.reparation)
               Tooltip(
                 message: p.piece.etatReception ?? '',
@@ -399,9 +451,7 @@ Future<void> ouvrirFichePiece(BuildContext context, PieceSuivi p) => showDialog<
 final _historiqueProvider = StreamProvider.family<List<EvenementPiece>, String>(
   (ref, id) => ref.watch(suiviRepoProvider).surveillerHistorique(id),
 );
-final _matiereProvider = StreamProvider.family<List<Achat>, String>(
-  (ref, id) => ref.watch(suiviRepoProvider).surveillerMatierePiece(id),
-);
+final _matiereProvider = StreamProvider.family<List<Achat>, String>((ref, id) => ref.watch(suiviRepoProvider).surveillerMatierePiece(id));
 final _tempsProvider = FutureProvider.family<EstimeReel, String>((ref, id) => ref.watch(performanceRepoProvider).estimeReel(id));
 
 class FichePiece extends ConsumerWidget {
@@ -415,7 +465,12 @@ class FichePiece extends ConsumerWidget {
     final evts = ref.watch(_historiqueProvider(p.piece.id)).value ?? const [];
     final temps = ref.watch(_tempsProvider(p.piece.id)).value;
     final matiere = ref.watch(_matiereProvider(p.piece.id)).value ?? const <Achat>[];
-    String unite(String u) => switch (u) { 'kg' => l.uniteKg, 'm' => l.uniteM, 'piece' => l.unitePiece, _ => u };
+    String unite(String u) => switch (u) {
+      'kg' => l.uniteKg,
+      'm' => l.uniteM,
+      'piece' => l.unitePiece,
+      _ => u,
+    };
     String qte(Achat a) => '${a.quantite.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',')} ${unite(a.unite)}';
     final format = DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_Hm();
     return AlertDialog(
@@ -565,6 +620,15 @@ class FichePiece extends ConsumerWidget {
       'piece_annulee' => l.histPieceAnnulee,
       'ligne_ajoutee' => l.histLigneAjoutee,
       'bc_client' => l.histBcClient,
+      'retour_client' => l.retourClient,
+      'remise' => l.remiseBl,
+      'bl_annule' => l.histBlAnnule,
+      'creance_perte' => l.passerEnPerte,
+      'cheque_encaisse' => l.histChequeEncaisse,
+      'cheque_rejete' => l.histChequeRejete,
+      'credit_impute' => l.modeCredit,
+      'acompte' => l.acompte,
+      'avoir' => l.modeAvoir,
       'retrait' => l.retirerDeLaFile,
       final a when a.startsWith('controle_intermediaire_') => l.actionControleIntermediaire,
       _ => h.action,
@@ -584,7 +648,10 @@ class _Info extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(libelle, style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire)),
-      Text(valeur, style: TextStyle(fontWeight: FontWeight.w700, color: couleur)),
+      Text(
+        valeur,
+        style: TextStyle(fontWeight: FontWeight.w700, color: couleur),
+      ),
     ],
   );
 }

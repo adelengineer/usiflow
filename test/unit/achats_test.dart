@@ -33,15 +33,21 @@ void main() {
     karim = await c.creerOuvrier('Karim');
     ouvrier = Acteur(utilisateurId: karim, appareilId: 'tel');
     clientId = await ClientsRepository(c.db, c.historique, horloge: c.horloge).creer(const SaisieClient(societe: 'Cosider'), acteur: resp);
-    tour = await MachinesRepository(c.db, c.historique, horloge: c.horloge)
-        .creer(SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}), acteur: resp);
+    tour = await MachinesRepository(c.db, c.historique, horloge: c.horloge).creer(
+      SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}),
+      acteur: resp,
+    );
   });
   tearDown(() => c.db.close());
 
   /// Pièce arrivée aux Achats (gamme : une opération de tournage).
   Future<String> pieceAuxAchats({int quantite = 10}) async {
     final id = await commandes.creer(
-      SaisieCommande(clientId: clientId, delai: DateTime.utc(2026, 12, 20), lignes: [SaisieLigne(designation: 'Bague', quantite: quantite)]),
+      SaisieCommande(
+        clientId: clientId,
+        delai: DateTime.utc(2026, 12, 20),
+        lignes: [SaisieLigne(designation: 'Bague', quantite: quantite)],
+      ),
       acteur: resp,
       surServeur: true,
     );
@@ -57,7 +63,14 @@ void main() {
   test('commande avec date promise, en retard, réception partielle puis complète → Fabrication', () async {
     final p = await pieceAuxAchats();
     final a = await achats.commander(
-        pieceId: p, quantite: 20, unite: 'kg', fournisseur: 'Métal Blida', prix: 9000, dateLivraisonPrevue: DateTime(2026, 12, 13), acteur: resp);
+      pieceId: p,
+      quantite: 20,
+      unite: 'kg',
+      fournisseur: 'Métal Blida',
+      prix: 9000,
+      dateLivraisonPrevue: DateTime(2026, 12, 13),
+      acteur: resp,
+    );
     var enCours = await achats.surveillerEnCours().first;
     expect(enCours.single.enRetard(c.horloge.maintenant()), isTrue);
     expect(enCours.single.resteARecevoir, 20);
@@ -108,7 +121,14 @@ void main() {
 
   test('besoin d’outillage, BCF groupé par fournisseur, annulation avec motif', () async {
     final p = await pieceAuxAchats();
-    final b = await achats.creerBesoin(pieceId: p, nature: 'outillage', designation: 'Plaquette CNMG 120408', quantite: 10, unite: 'u', acteur: resp);
+    final b = await achats.creerBesoin(
+      pieceId: p,
+      nature: 'outillage',
+      designation: 'Plaquette CNMG 120408',
+      quantite: 10,
+      unite: 'u',
+      acteur: resp,
+    );
     final m = await achats.commander(pieceId: p, quantite: 20, fournisseur: 'Outils Pro', acteur: resp);
     await achats.commander(besoinId: b, quantite: 10, unite: 'u', fournisseur: 'outils pro ', prix: 12000, acteur: resp);
     final autre = await achats.commander(pieceId: p, quantite: 1, fournisseur: 'Autre', acteur: resp);
@@ -144,7 +164,9 @@ void main() {
       SaisieCommande(
         clientId: clientId,
         delai: DateTime.utc(2026, 12, 20),
-        lignes: [const SaisieLigne(designation: 'Arbre de pompe', quantite: 1, reparation: true, etatReception: 'Portée Ø40 usée, filetage abîmé')],
+        lignes: [
+          const SaisieLigne(designation: 'Arbre de pompe', quantite: 1, reparation: true, etatReception: 'Portée Ø40 usée, filetage abîmé'),
+        ],
       ),
       acteur: resp,
       surServeur: true,

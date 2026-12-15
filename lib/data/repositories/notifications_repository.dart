@@ -55,7 +55,9 @@ class NotificationsRepository {
     required Acteur acteur,
   }) async {
     final now = horloge.maintenant();
-    return (await db.into(db.notificationsAtelier).insertReturning(
+    return (await db
+            .into(db.notificationsAtelier)
+            .insertReturning(
               NotificationsAtelierCompanion.insert(
                 type: type,
                 destinataireId: Value(destinataireId),
@@ -75,11 +77,13 @@ class NotificationsRepository {
 
   /// Ouvriers qui ont la pièce dans leur file (en file ou en cours).
   Future<Set<String>> ouvriersDeLaPiece(String pieceId) async {
-    final r = await db.customSelect(
-      "SELECT DISTINCT a.ouvrier_id AS o FROM affectation a JOIN operation op ON op.id = a.operation_id "
-      "WHERE op.piece_id = ?1 AND a.supprime = 0 AND a.statut IN ('en_file','en_cours') AND a.ouvrier_id IS NOT NULL",
-      variables: [Variable.withString(pieceId)],
-    ).get();
+    final r = await db
+        .customSelect(
+          "SELECT DISTINCT a.ouvrier_id AS o FROM affectation a JOIN operation op ON op.id = a.operation_id "
+          "WHERE op.piece_id = ?1 AND a.supprime = 0 AND a.statut IN ('en_file','en_cours') AND a.ouvrier_id IS NOT NULL",
+          variables: [Variable.withString(pieceId)],
+        )
+        .get();
     return {for (final x in r) x.read<String>('o')};
   }
 
@@ -93,7 +97,11 @@ class NotificationsRepository {
 
   Future<void> marquerLu(String id, {required Acteur acteur}) async {
     await (db.update(db.notificationsAtelier)..where((x) => x.id.equals(id))).write(
-      NotificationsAtelierCompanion(lu: const Value(true), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+      NotificationsAtelierCompanion(
+        lu: const Value(true),
+        updatedAt: Value(horloge.maintenant()),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
     );
   }
 

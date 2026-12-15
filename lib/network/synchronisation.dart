@@ -18,40 +18,37 @@ class ApplicateurRevisions {
   final AppDatabase db;
 
   Future<void> appliquer(PageRevisions page) => db.transaction(() async {
-        await appliquerLignes(page.tables, respecterFile: true);
-        await db.ecrireEtat('derniere_rev_recue', '${page.jusqua}');
-      });
+    await appliquerLignes(page.tables, respecterFile: true);
+    await db.ecrireEtat('derniere_rev_recue', '${page.jusqua}');
+  });
 
   /// Écrit des lignes venues du Serveur sans les remettre dans la file d'envoi.
-  Future<void> appliquerLignes(Map<String, List<Map<String, Object?>>> tables, {bool respecterFile = true}) =>
-      db.transaction(() async {
-        await db.ecrireEtat('application_distante', '1');
-        try {
-          for (final t in tablesSynchronisees) {
-            final lignes = tables[t];
-            if (lignes == null) continue;
-            final enAttente = !respecterFile
-                ? const <String>{}
-                : {
-                    for (final r in await db
+  Future<void> appliquerLignes(Map<String, List<Map<String, Object?>>> tables, {bool respecterFile = true}) => db.transaction(() async {
+    await db.ecrireEtat('application_distante', '1');
+    try {
+      for (final t in tablesSynchronisees) {
+        final lignes = tables[t];
+        if (lignes == null) continue;
+        final enAttente = !respecterFile
+            ? const <String>{}
+            : {
+                for (final r
+                    in await db
                         .customSelect('SELECT ligne_id FROM sync_file_attente WHERE nom_table = ?', variables: [Variable.withString(t)])
                         .get())
-                      r.read<String>('ligne_id'),
-                  };
-            for (final l in lignes) {
-              if (enAttente.contains(l['id'])) continue;
-              final cols = l.keys.toList();
-              final marques = List.filled(cols.length, '?').join(', ');
-              await db.customStatement(
-                'INSERT OR REPLACE INTO $t (${cols.join(', ')}) VALUES ($marques)',
-                [for (final c in cols) l[c]],
-              );
-            }
-          }
-        } finally {
-          await db.ecrireEtat('application_distante', '0');
+                  r.read<String>('ligne_id'),
+              };
+        for (final l in lignes) {
+          if (enAttente.contains(l['id'])) continue;
+          final cols = l.keys.toList();
+          final marques = List.filled(cols.length, '?').join(', ');
+          await db.customStatement('INSERT OR REPLACE INTO $t (${cols.join(', ')}) VALUES ($marques)', [for (final c in cols) l[c]]);
         }
-      });
+      }
+    } finally {
+      await db.ecrireEtat('application_distante', '0');
+    }
+  });
 }
 
 enum EtatConnexion { inconnu, connecte, horsLigne, refuse }
@@ -155,17 +152,21 @@ class ServiceSynchronisation {
         await db.ecrireEtat('ecart_horloge_ms', '${ecart.inMilliseconds}');
         if (r.page.complet) break;
       }
-      _emettre(_dernier.copyWith(
-        connexion: EtatConnexion.connecte,
-        derniereSynchro: horloge.maintenant(),
-        enAttente: await file.taille(),
-        rejets: int.tryParse(await db.lireEtat('rejets_envoi') ?? '0') ?? 0,
-      ));
+      _emettre(
+        _dernier.copyWith(
+          connexion: EtatConnexion.connecte,
+          derniereSynchro: horloge.maintenant(),
+          enAttente: await file.taille(),
+          rejets: int.tryParse(await db.lireEtat('rejets_envoi') ?? '0') ?? 0,
+        ),
+      );
     } on ReseauException catch (e) {
-      _emettre(_dernier.copyWith(
-        connexion: e.erreur == ErreurReseau.nonAutorise ? EtatConnexion.refuse : EtatConnexion.horsLigne,
-        enAttente: await file.taille(),
-      ));
+      _emettre(
+        _dernier.copyWith(
+          connexion: e.erreur == ErreurReseau.nonAutorise ? EtatConnexion.refuse : EtatConnexion.horsLigne,
+          enAttente: await file.taille(),
+        ),
+      );
       if (e.erreur == ErreurReseau.nonAutorise) rethrow;
     } finally {
       _enCours = false;

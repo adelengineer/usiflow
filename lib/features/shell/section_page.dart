@@ -34,27 +34,39 @@ Future<void> montrerVisite(BuildContext context, Section section) {
       title: Text('${section.titre(l)} · ${l.visiteTitre}'),
       content: SizedBox(
         width: 520,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          for (var i = 0; i < conseils.length; i++)
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: Duration(milliseconds: 250 + 150 * i),
-              curve: Curves.easeOut,
-              builder: (_, v, child) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 10 * (1 - v)), child: child)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  CircleAvatar(
-                    radius: 13,
-                    backgroundColor: couleur,
-                    child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < conseils.length; i++)
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: Duration(milliseconds: 250 + 150 * i),
+                curve: Curves.easeOut,
+                builder: (_, v, child) => Opacity(
+                  opacity: v,
+                  child: Transform.translate(offset: Offset(0, 10 * (1 - v)), child: child),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CircleAvatar(
+                        radius: 13,
+                        backgroundColor: couleur,
+                        child: Text(
+                          '${i + 1}',
+                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(conseils[i], style: const TextStyle(height: 1.35))),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(conseils[i], style: const TextStyle(height: 1.35))),
-                ]),
+                ),
               ),
-            ),
-        ]),
+          ],
+        ),
       ),
       actions: [
         FilledButton(
@@ -128,19 +140,25 @@ class _SectionPageState extends ConsumerState<SectionPage> {
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: TitrePage(section.titre(l), sousTitre: section.sousTitre(l))),
-          IconButton(
-            key: const Key('visite-revoir'),
-            tooltip: l.visiteRevoir,
-            onPressed: () => montrerVisite(context, section),
-            icon: const Icon(Icons.help_outline, color: AppColors.texteSecondaire),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: TitrePage(section.titre(l), sousTitre: section.sousTitre(l))),
+              IconButton(
+                key: const Key('visite-revoir'),
+                tooltip: l.visiteRevoir,
+                onPressed: () => montrerVisite(context, section),
+                icon: const Icon(Icons.help_outline, color: AppColors.texteSecondaire),
+              ),
+            ],
           ),
-        ]),
-        const SizedBox(height: 16),
-        Expanded(child: contenu),
-      ]),
+          const SizedBox(height: 16),
+          Expanded(child: contenu),
+        ],
+      ),
     );
   }
 }

@@ -132,6 +132,7 @@ class _ModifierCommandeDialogState extends ConsumerState<ModifierCommandeDialog>
   final _motif = TextEditingController();
   List<_LigneModif>? _lignes;
   late DateTime _delai = widget.c.commande.delai;
+  late final DateTime _ouverteA = ref.read(horlogeProvider).maintenant();
 
   @override
   void dispose() {
@@ -286,6 +287,16 @@ class _ModifierCommandeDialogState extends ConsumerState<ModifierCommandeDialog>
           onPressed: _motif.text.trim().isEmpty || erreurs.isNotEmpty || _lignes == null
               ? null
               : () async {
+                  if (!await verifierModifConcurrente(
+                    context,
+                    ref,
+                    pieceIds: [for (final x in lignes) x.p.id],
+                    entiteId: widget.c.commande.id,
+                    ouverteA: _ouverteA,
+                  )) {
+                    return;
+                  }
+                  if (!context.mounted) return;
                   final ch = ref.read(changementsCommandeRepoProvider);
                   final acteur = ref.read(acteurProvider);
                   final ok = await executer(context, () async {

@@ -27,7 +27,19 @@ final _badgesProvider = StreamProvider<Map<Section, int>>((ref) {
       .surveillerCompteurs()
       .map(
         (c) => {
-          Section.todo: c.aAffecter + c.rejetees + c.enRetard + c.tempsAVerifier + c.matiereNonAchetee + c.fichesNonRendues + c.messages + c.controlesAtelier + c.pointagesAVerifier + c.sousTraitance + c.achatsAlertes,
+          Section.todo:
+              c.aAffecter +
+              c.rejetees +
+              c.enRetard +
+              c.tempsAVerifier +
+              c.matiereNonAchetee +
+              c.fichesNonRendues +
+              c.messages +
+              c.controlesAtelier +
+              c.pointagesAVerifier +
+              c.sousTraitance +
+              c.achatsAlertes +
+              c.chequesEchus,
           Section.affectation: c.aAffecter,
           Section.achats: c.matiereNonAchetee + c.achatsAlertes,
           Section.saisie: c.fichesNonRendues,
@@ -97,8 +109,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
             drawer: compact ? Drawer(width: AppSizes.largeurBarreLaterale, child: barre) : null,
             body: Row(
               children: [
-                if (!compact)
-                  SizedBox(width: repliee ? largeurMenuReplie : AppSizes.largeurBarreLaterale, child: barre),
+                if (!compact) SizedBox(width: repliee ? largeurMenuReplie : AppSizes.largeurBarreLaterale, child: barre),
                 Expanded(
                   child: Column(
                     children: [
@@ -108,7 +119,11 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
                           children: [
                             if (compact)
                               Builder(
-                                builder: (c) => IconButton(tooltip: l.ouvrirMenu, onPressed: () => Scaffold.of(c).openDrawer(), icon: const Icon(Icons.menu)),
+                                builder: (c) => IconButton(
+                                  tooltip: l.ouvrirMenu,
+                                  onPressed: () => Scaffold.of(c).openDrawer(),
+                                  icon: const Icon(Icons.menu),
+                                ),
                               ),
                             Expanded(child: _ChampRecherche(focusNode: _focusRecherche)),
                             const SizedBox(width: 10),
@@ -191,10 +206,15 @@ class _BarreLaterale extends ConsumerWidget {
       icon: Icon(repliee ? Icons.keyboard_double_arrow_right : Icons.keyboard_double_arrow_left, size: 20),
     );
     final enTete = repliee
-        ? Column(children: [
-            Tooltip(message: session.utilisateur.nom, child: LogoUsiFlow(taille: 32, badge: iconeMetier(session.permissions))),
-            if (Scaffold.maybeOf(context)?.hasDrawer != true) basculer,
-          ])
+        ? Column(
+            children: [
+              Tooltip(
+                message: session.utilisateur.nom,
+                child: LogoUsiFlow(taille: 32, badge: iconeMetier(session.permissions)),
+              ),
+              if (Scaffold.maybeOf(context)?.hasDrawer != true) basculer,
+            ],
+          )
         : Row(
             children: [
               Tooltip(
@@ -244,7 +264,12 @@ class _BarreLaterale extends ConsumerWidget {
                           child: Text(
                             g.titre(l).toUpperCase(),
                             key: Key('groupe-${g.name}'),
-                            style: const TextStyle(color: Color(0x99B9C6D6), fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                            style: const TextStyle(
+                              color: Color(0x99B9C6D6),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
+                            ),
                           ),
                         ),
                       for (final s in g.sections)
@@ -302,7 +327,10 @@ class _Cloche extends ConsumerWidget {
         isLabelVisible: n > 0,
         backgroundColor: AppColors.rejete,
         label: Text('$n'),
-        child: Icon(n > 0 ? Icons.notifications_active : Icons.notifications_outlined, color: n > 0 ? AppColors.rejete : AppColors.texteSecondaire),
+        child: Icon(
+          n > 0 ? Icons.notifications_active : Icons.notifications_outlined,
+          color: n > 0 ? AppColors.rejete : AppColors.texteSecondaire,
+        ),
       ),
     );
   }
@@ -375,8 +403,16 @@ class _ElementNavState extends State<_ElementNav> {
     if (!widget.actif) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || Scrollable.maybeOf(context) == null) return;
-      Scrollable.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd, duration: const Duration(milliseconds: 150));
-      Scrollable.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart, duration: const Duration(milliseconds: 150));
+      Scrollable.ensureVisible(
+        context,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        duration: const Duration(milliseconds: 150),
+      );
+      Scrollable.ensureVisible(
+        context,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        duration: const Duration(milliseconds: 150),
+      );
     });
   }
 
@@ -439,7 +475,10 @@ class _ElementNavState extends State<_ElementNav> {
                             titre,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: actif ? Colors.white : AppColors.navTexte, fontWeight: actif ? FontWeight.w700 : FontWeight.w500),
+                            style: TextStyle(
+                              color: actif ? Colors.white : AppColors.navTexte,
+                              fontWeight: actif ? FontWeight.w700 : FontWeight.w500,
+                            ),
                           ),
                         ),
                         if (badge > 0) Pastille(badge, couleur: AppColors.badge),
@@ -479,7 +518,13 @@ class _EtatReseau extends ConsumerWidget {
     if (repliee) {
       return Tooltip(
         message: texte,
-        child: Center(child: Container(width: 10, height: 10, decoration: BoxDecoration(color: point, shape: BoxShape.circle))),
+        child: Center(
+          child: Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(color: point, shape: BoxShape.circle),
+          ),
+        ),
       );
     }
     return Padding(

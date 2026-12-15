@@ -26,20 +26,22 @@ Future<void> lancer(
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      databaseProvider.overrideWithValue(db),
-      stockageConfigProvider.overrideWithValue(StockageConfigMemoire(config)),
-      configInitialeProvider.overrideWithValue(config),
-      adminExisteInitialProvider.overrideWithValue(adminExiste),
-      hachageProvider.overrideWithValue(const Hachage.rapide()),
-      serveurLocalProvider.overrideWith((ref) async => StatutServeur.demarre),
-      adressesLocalesProvider.overrideWith((ref) async => ['192.168.1.10']),
-      visiteGuideeAutoProvider.overrideWithValue(false),
-      ...extra,
-    ],
-    child: const UsiFlowApp(),
-  ));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        stockageConfigProvider.overrideWithValue(StockageConfigMemoire(config)),
+        configInitialeProvider.overrideWithValue(config),
+        adminExisteInitialProvider.overrideWithValue(adminExiste),
+        hachageProvider.overrideWithValue(const Hachage.rapide()),
+        serveurLocalProvider.overrideWith((ref) async => StatutServeur.demarre),
+        adressesLocalesProvider.overrideWith((ref) async => ['192.168.1.10']),
+        visiteGuideeAutoProvider.overrideWithValue(false),
+        ...extra,
+      ],
+      child: const UsiFlowApp(),
+    ),
+  );
   await stabiliser(tester);
 }
 
@@ -90,7 +92,12 @@ void main() {
   testWidgets('connexion PC, langue arabe en RTL, déconnexion', (tester) async {
     final c = await tester.runAsync(Contexte.creer);
     await tester.runAsync(() => c!.creerAdmin());
-    await lancer(tester, c!.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c!.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
 
     await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
     await tester.enterText(find.byKey(const Key('login-mdp')), 'faux');
@@ -120,12 +127,13 @@ void main() {
   testWidgets('licence expirée : bandeau rouge, nouvelle commande et nouveau devis bloqués', (tester) async {
     final c = await tester.runAsync(Contexte.creer);
     await tester.runAsync(() => c!.creerAdmin());
-    await lancer(tester, c!.db,
-        config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
-        adminExiste: true,
-        extra: [
-          etatLicenceProvider.overrideWith((ref) => Stream.value(const EtatLicence(statut: StatutLicence.expiree, joursRestants: -9))),
-        ]);
+    await lancer(
+      tester,
+      c!.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+      extra: [etatLicenceProvider.overrideWith((ref) => Stream.value(const EtatLicence(statut: StatutLicence.expiree, joursRestants: -9)))],
+    );
     await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
     await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
     await tester.tap(find.byKey(const Key('login-valider')));
@@ -153,7 +161,12 @@ void main() {
   testWidgets('Paramètres : créer un ouvrier avec PIN', (tester) async {
     final c = await tester.runAsync(Contexte.creer);
     await tester.runAsync(() => c!.creerAdmin());
-    await lancer(tester, c!.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c!.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
     await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
     await tester.tap(find.byKey(const Key('login-valider')));
@@ -179,7 +192,12 @@ void main() {
     final c = await tester.runAsync(Contexte.creer);
     await tester.runAsync(() => c!.creerAdmin());
     final karim = await tester.runAsync(() => c!.creerOuvrier('Karim B.'));
-    await lancer(tester, c!.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c!.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
     await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
     await tester.tap(find.byKey(const Key('login-valider')));
@@ -213,7 +231,12 @@ void main() {
   testWidgets('Paramètres : client avec contact, puis Étapes et Motifs', (tester) async {
     final c = await tester.runAsync(Contexte.creer);
     await tester.runAsync(() => c!.creerAdmin());
-    await lancer(tester, c!.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c!.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
     await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
     await tester.tap(find.byKey(const Key('login-valider')));

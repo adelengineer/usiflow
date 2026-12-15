@@ -8,20 +8,24 @@ void main() {
     tester.view.physicalSize = const Size(1000, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: DefilementHorizontal(children: [
-          for (var i = 0; i < 30; i++) SizedBox(width: 260, child: Center(child: Text('Machine $i'))),
-        ]),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DefilementHorizontal(
+            children: [for (var i = 0; i < 30; i++) SizedBox(width: 260, child: Center(child: Text('Machine $i')))],
+          ),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     expect(find.text('Machine 29'), findsNothing);
     double offset() => tester.widget<ListView>(find.byKey(const Key('defilement-horizontal'))).controller!.offset;
 
     // Boutons ◀ ▶ en haut, au-dessus des colonnes (jamais sur les cartes du bas).
-    expect(tester.getBottomLeft(find.byKey(const Key('defiler-suivant'))).dy,
-        lessThanOrEqualTo(tester.getTopLeft(find.byKey(const Key('defilement-horizontal'))).dy));
+    expect(
+      tester.getBottomLeft(find.byKey(const Key('defiler-suivant'))).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byKey(const Key('defilement-horizontal'))).dy),
+    );
     await tester.tap(find.byKey(const Key('defiler-suivant')));
     await tester.pumpAndSettle();
     expect(offset(), greaterThan(700));

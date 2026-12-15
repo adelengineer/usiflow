@@ -34,8 +34,14 @@ void main() {
     ouvrier = Acteur(utilisateurId: karim, appareilId: 'tel');
     clientId = await ClientsRepository(c.db, c.historique, horloge: c.horloge).creer(const SaisieClient(societe: 'Sonelgaz'), acteur: resp);
     final machines = MachinesRepository(c.db, c.historique, horloge: c.horloge);
-    tour = await machines.creer(SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}), acteur: resp);
-    four = await machines.creer(SaisieMachine(nom: 'Four', type: 'Four', ouvrierIds: {karim}), acteur: resp);
+    tour = await machines.creer(
+      SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}),
+      acteur: resp,
+    );
+    four = await machines.creer(
+      SaisieMachine(nom: 'Four', type: 'Four', ouvrierIds: {karim}),
+      acteur: resp,
+    );
   });
   tearDown(() => c.db.close());
 
@@ -160,7 +166,12 @@ void main() {
 
   test('dernière opération dehors : la réception envoie la pièce au Contrôle ; refus sans motif interdit ; annulation', () async {
     final id = await commandes.creer(
-      SaisieCommande(clientId: clientId, delai: DateTime.utc(2026, 12, 20), matiereClient: true, lignes: const [SaisieLigne(designation: 'Bride', quantite: 5)]),
+      SaisieCommande(
+        clientId: clientId,
+        delai: DateTime.utc(2026, 12, 20),
+        matiereClient: true,
+        lignes: const [SaisieLigne(designation: 'Bride', quantite: 5)],
+      ),
       acteur: resp,
       surServeur: true,
     );
@@ -168,7 +179,10 @@ void main() {
     await flux.definirPreparation(
       p,
       operations: const [(description: 'Tournage', typeMachine: 'Tour CN'), (description: 'Zingage', typeMachine: null)],
-      options: const [OptionsOperation(), OptionsOperation(nature: 'traitement_surface', externe: true)],
+      options: const [
+        OptionsOperation(),
+        OptionsOperation(nature: 'traitement_surface', externe: true),
+      ],
       acteur: resp,
     );
     await flux.avancer(p, acteur: resp);

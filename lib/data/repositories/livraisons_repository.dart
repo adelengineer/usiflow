@@ -4,6 +4,7 @@ import '../../core/util/horloge.dart';
 import '../../domain/etapes.dart';
 import '../db/database.dart';
 import 'commandes_repository.dart';
+import 'encaissements_repository.dart';
 import 'flux_repository.dart';
 import 'historique_repository.dart';
 
@@ -19,10 +20,17 @@ class PieceALivrer {
 }
 
 class BonLivraison {
-  const BonLivraison({required this.livraison, required this.societe, required this.lignes, this.derogations = const {}, this.tracabilite = const {}, this.bcClients = const []});
+  const BonLivraison({
+    required this.livraison,
+    required this.societe,
+    required this.lignes,
+    this.derogations = const {},
+    this.tracabilite = const {},
+    this.bcClients = const [],
+  });
   final Livraison livraison;
   final String societe;
-  final List<({String numero, String designation, int quantite, double? prixUnitaire})> lignes;
+  final List<({String pieceId, String numero, String designation, int quantite, double? prixUnitaire})> lignes;
 
   /// Pièces acceptées sous dérogation client (par numéro de pièce) : mention sur le BL.
   final Map<String, ({int n, String qui})> derogations;
@@ -33,15 +41,28 @@ class BonLivraison {
   /// C3 — N° des bons de commande du client des lignes livrées.
   final List<String> bcClients;
 
-  /// Montant du BL en DA (lignes avec prix seulement).
-  double get montant => lignes.fold(0, (s, l) => s + (l.prixUnitaire ?? 0) * l.quantite);
+  /// Montant du BL en DA (lignes avec prix seulement), remise (R1) déduite.
+  double get montant => brut - (livraison.remise ?? 0);
+
+  /// Σ lignes avant remise (DA).
+  double get brut => lignes.fold(0, (s, l) => s + (l.prixUnitaire ?? 0) * l.quantite);
+
+  /// L3 — au moins une ligne sans prix (prix fixé plus tard en Tarification).
+  bool get sansPrix => lignes.any((l) => l.prixUnitaire == null);
+  bool get annule => livraison.statut == 'annule';
 }
 
 /// Livraison : bons de livraison (partiels possibles), numérotés par le Serveur.
+/// Décision sur des pièces renvoyées par le client (L2).
+enum DecisionRetour { retouche, refabrication, avoir }
+
 class LivraisonsRepository {
   LivraisonsRepository(this.db, this.historique, this.flux, {Horloge? horloge})
-      : horloge = horloge ?? const HorlogeSysteme(),
-        numerotation = NumerotationServeur(db, horloge: horloge);
+    : horloge = horloge ?? const HorlogeSysteme(),
+      numerotation = NumerotationServeur(db, horloge: horloge),
+      encaissements = EncaissementsRepository(db, historique, flux, horloge: horloge);
+
+  final EncaissementsRepository encaissements;
 
   final AppDatabase db;
   final HistoriqueRepository historique;
@@ -49,7 +70,8 @@ class LivraisonsRepository {
   final Horloge horloge;
   final NumerotationServeur numerotation;
 
-  Stream<List<PieceALivrer>> surveillerALivrer() => db.customSelect(
+  Stream<List<PieceALivrer>> surveillerALivrer() => db
+      .customSelect(
         '''
 SELECT p.*, c.client_id AS client_id, cl.societe AS societe, IFNULL(c.numero, c.numero_provisoire) AS cmd
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
@@ -58,61 +80,82 @@ WHERE p.supprime = 0 AND p.statut = 'active' AND p.quantite_acceptee > p.quantit
   AND p.etape_actuelle IN ('livraison', 'fabrication', 'controle', 'tarification')
 ORDER BY cl.societe, p.numero''',
         readsFrom: {db.pieces, db.commandes, db.clients},
-      ).watch().map((rows) => [
-            for (final r in rows)
-              PieceALivrer(
-                piece: db.pieces.map(r.data),
-                clientId: r.read<String>('client_id'),
-                societe: r.read<String>('societe'),
-                commandeNumero: r.readNullable<String>('cmd') ?? '—',
-              ),
-          ]);
+      )
+      .watch()
+      .map(
+        (rows) => [
+          for (final r in rows)
+            PieceALivrer(
+              piece: db.pieces.map(r.data),
+              clientId: r.read<String>('client_id'),
+              societe: r.read<String>('societe'),
+              commandeNumero: r.readNullable<String>('cmd') ?? '—',
+            ),
+        ],
+      );
 
-  Stream<List<BonLivraison>> surveillerBons({int limite = 100}) => db.customSelect(
+  Stream<List<BonLivraison>> surveillerBons({int limite = 100}) => db
+      .customSelect(
         '''
 SELECT l.*, cl.societe AS societe FROM livraison l JOIN client cl ON cl.id = l.client_id
 WHERE l.supprime = 0 ORDER BY l.date DESC LIMIT ?1''',
         variables: [Variable.withInt(limite)],
         readsFrom: {db.livraisons, db.clients, db.livraisonLignes, db.achats, db.commandes},
-      ).watch().asyncMap((rows) async {
+      )
+      .watch()
+      .asyncMap((rows) async {
         final bons = <BonLivraison>[];
         for (final r in rows) {
           final l = db.livraisons.map(r.data);
-          final lignes = await db.customSelect(
-            '''
-SELECT IFNULL(p.numero, '—') AS numero, p.designation, ll.quantite, ll.prix_unitaire,
+          final lignes = await db
+              .customSelect(
+                '''
+SELECT ll.piece_id AS pid, IFNULL(p.numero, '—') AS numero, p.designation, ll.quantite, ll.prix_unitaire,
   (SELECT SUM(c.quantite_rejetee) FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 AND c.resultat = 'derogation') AS derog,
   (SELECT group_concat(DISTINCT c.derogation_accord) FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 AND c.resultat = 'derogation') AS derog_qui,
   (SELECT group_concat(DISTINCT a.numero_coulee) FROM achat a WHERE a.piece_id = p.id AND a.supprime = 0 AND a.statut <> 'annule' AND a.numero_coulee IS NOT NULL) AS coulees,
   (SELECT group_concat(DISTINCT a.numero_certificat) FROM achat a WHERE a.piece_id = p.id AND a.supprime = 0 AND a.statut <> 'annule' AND a.numero_certificat IS NOT NULL) AS certificats
 FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id = ?1 AND ll.supprime = 0''',
-            variables: [Variable.withString(l.id)],
-          ).get();
-          final bc = await db.customSelect(
-            'SELECT DISTINCT c.bc_client AS bc FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id JOIN commande c ON c.id = p.commande_id '
-            'WHERE ll.livraison_id = ?1 AND ll.supprime = 0 AND c.bc_client IS NOT NULL ORDER BY c.bc_client',
-            variables: [Variable.withString(l.id)],
-          ).get();
-          bons.add(BonLivraison(livraison: l, societe: r.read<String>('societe'), bcClients: [for (final x in bc) x.read<String>('bc')], derogations: {
-            for (final x in lignes)
-              if ((x.readNullable<int>('derog') ?? 0) > 0)
-                x.read<String>('numero'): (n: x.read<int>('derog'), qui: x.readNullable<String>('derog_qui') ?? ''),
-          }, tracabilite: {
-            for (final x in lignes)
-              if (x.readNullable<String>('coulees') != null || x.readNullable<String>('certificats') != null)
-                x.read<String>('numero'): (
-                  coulees: x.readNullable<String>('coulees')?.replaceAll(',', ', '),
-                  certificats: x.readNullable<String>('certificats')?.replaceAll(',', ', '),
-                ),
-          }, lignes: [
-            for (final x in lignes)
-              (
-                numero: x.read<String>('numero'),
-                designation: x.read<String>('designation'),
-                quantite: x.read<int>('quantite'),
-                prixUnitaire: x.readNullable<double>('prix_unitaire'),
-              ),
-          ]));
+                variables: [Variable.withString(l.id)],
+              )
+              .get();
+          final bc = await db
+              .customSelect(
+                'SELECT DISTINCT c.bc_client AS bc FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id JOIN commande c ON c.id = p.commande_id '
+                'WHERE ll.livraison_id = ?1 AND ll.supprime = 0 AND c.bc_client IS NOT NULL ORDER BY c.bc_client',
+                variables: [Variable.withString(l.id)],
+              )
+              .get();
+          bons.add(
+            BonLivraison(
+              livraison: l,
+              societe: r.read<String>('societe'),
+              bcClients: [for (final x in bc) x.read<String>('bc')],
+              derogations: {
+                for (final x in lignes)
+                  if ((x.readNullable<int>('derog') ?? 0) > 0)
+                    x.read<String>('numero'): (n: x.read<int>('derog'), qui: x.readNullable<String>('derog_qui') ?? ''),
+              },
+              tracabilite: {
+                for (final x in lignes)
+                  if (x.readNullable<String>('coulees') != null || x.readNullable<String>('certificats') != null)
+                    x.read<String>('numero'): (
+                      coulees: x.readNullable<String>('coulees')?.replaceAll(',', ', '),
+                      certificats: x.readNullable<String>('certificats')?.replaceAll(',', ', '),
+                    ),
+              },
+              lignes: [
+                for (final x in lignes)
+                  (
+                    pieceId: x.read<String>('pid'),
+                    numero: x.read<String>('numero'),
+                    designation: x.read<String>('designation'),
+                    quantite: x.read<int>('quantite'),
+                    prixUnitaire: x.readNullable<double>('prix_unitaire'),
+                  ),
+              ],
+            ),
+          );
         }
         return bons;
       });
@@ -123,50 +166,307 @@ FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id
     required Map<String, int> quantites,
     String? recuPar,
     required bool surServeur,
+
+    /// L3 — droit « Livrer sans prix » : pièces pas encore tarifées acceptées.
+    bool sansPrixAutorise = true,
     required Acteur acteur,
-  }) =>
-      db.transaction(() async {
-        if (!surServeur) throw const FluxException(ErreurFlux.livraisonServeurSeul);
-        final lignes = {for (final e in quantites.entries) if (e.value > 0) e.key: e.value};
-        if (lignes.isEmpty) throw const FluxException(ErreurFlux.rienALivrer);
-        final now = horloge.maintenant();
-        final pieces = <Piece>[];
-        for (final e in lignes.entries) {
-          final p = await flux.piece(e.key);
-          if (e.value > p.quantiteAcceptee - p.quantiteLivree) throw const FluxException(ErreurFlux.quantiteInvalide);
-          pieces.add(p);
-        }
-        final numero = await numerotation.prochainBl();
-        final id = (await db.into(db.livraisons).insertReturning(LivraisonsCompanion.insert(
-          numeroBl: numero,
-          clientId: clientId,
-          date: now,
-          recuPar: Value(recuPar?.trim().isEmpty ?? true ? null : recuPar!.trim()),
-          createdAt: Value(now),
+  }) => db.transaction(() async {
+    if (!surServeur) throw const FluxException(ErreurFlux.livraisonServeurSeul);
+    final lignes = {
+      for (final e in quantites.entries)
+        if (e.value > 0) e.key: e.value,
+    };
+    if (lignes.isEmpty) throw const FluxException(ErreurFlux.rienALivrer);
+    final now = horloge.maintenant();
+    final pieces = <Piece>[];
+    for (final e in lignes.entries) {
+      final p = await flux.piece(e.key);
+      if (e.value > p.quantiteAcceptee - p.quantiteLivree) throw const FluxException(ErreurFlux.quantiteInvalide);
+      // Les pièces relivrées après un retour client (sans facture) n'ont pas besoin de prix.
+      if (p.prixFinal == null && e.value > p.quantiteSansFacture && !sansPrixAutorise) {
+        throw const FluxException(ErreurFlux.livraisonSansPrix);
+      }
+      pieces.add(p);
+    }
+    final numero = await numerotation.prochainBl();
+    final id =
+        (await db
+                .into(db.livraisons)
+                .insertReturning(
+                  LivraisonsCompanion.insert(
+                    numeroBl: numero,
+                    clientId: clientId,
+                    date: now,
+                    recuPar: Value(recuPar?.trim().isEmpty ?? true ? null : recuPar!.trim()),
+                    createdAt: Value(now),
+                    updatedAt: Value(now),
+                    appareilOrigine: Value(acteur.appareilId),
+                  ),
+                ))
+            .id;
+    for (final p in pieces) {
+      final q = lignes[p.id]!;
+      // L2 — pièces revenues du client et refaites : relivrées à 0 DA (déjà facturées une fois).
+      final gratuites = q < p.quantiteSansFacture ? q : p.quantiteSansFacture;
+      Future<void> ligne(int n, double? prix) => db
+          .into(db.livraisonLignes)
+          .insert(
+            LivraisonLignesCompanion.insert(
+              livraisonId: id,
+              pieceId: p.id,
+              quantite: n,
+              prixUnitaire: Value(prix),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(acteur.appareilId),
+            ),
+          );
+      if (q - gratuites > 0) await ligne(q - gratuites, p.prixFinal);
+      if (gratuites > 0) await ligne(gratuites, 0);
+      final livree = p.quantiteLivree + q;
+      await (db.update(db.pieces)..where((x) => x.id.equals(p.id))).write(
+        PiecesCompanion(
+          quantiteLivree: Value(livree),
+          quantiteSansFacture: Value(p.quantiteSansFacture - gratuites),
           updatedAt: Value(now),
           appareilOrigine: Value(acteur.appareilId),
-        )))
-            .id;
-        for (final p in pieces) {
-          final q = lignes[p.id]!;
-          await db.into(db.livraisonLignes).insert(LivraisonLignesCompanion.insert(
-                livraisonId: id,
-                pieceId: p.id,
-                quantite: q,
-                prixUnitaire: Value(p.prixFinal),
-                createdAt: Value(now),
-                updatedAt: Value(now),
-                appareilOrigine: Value(acteur.appareilId),
-              ));
-          final livree = p.quantiteLivree + q;
-          await (db.update(db.pieces)..where((x) => x.id.equals(p.id)))
-              .write(PiecesCompanion(quantiteLivree: Value(livree), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
-          await historique.journaliser(
-              acteur: acteur, entite: 'piece', entiteId: p.id, pieceId: p.id, action: 'livraison', details: {'bl': numero, 'quantite': q});
-          if (livree >= p.quantite - await flux.quantiteRebut(p.id) && p.etapeActuelle == EtapeCode.livraison.name) {
-            await flux.avancer(p.id, acteur: acteur, details: {'bl': numero});
-          }
-        }
-        return numero;
+        ),
+      );
+      await historique.journaliser(
+        acteur: acteur,
+        entite: 'piece',
+        entiteId: p.id,
+        pieceId: p.id,
+        action: 'livraison',
+        details: {'bl': numero, 'quantite': q},
+      );
+      if (livree >= p.quantite - await flux.quantiteRebut(p.id) && p.etapeActuelle == EtapeCode.livraison.name) {
+        await flux.avancer(p.id, acteur: acteur, details: {'bl': numero});
+      }
+    }
+    // Y2 — acompte / avoir du client utilisé tout de suite ; BL déjà soldé → Archive.
+    await encaissements.imputerCredit(id, acteur: acteur);
+    await encaissements.archiverSiSolde(id, acteur: acteur);
+    return numero;
+  });
+
+  Future<Livraison> _bl(String id) => (db.select(db.livraisons)..where((x) => x.id.equals(id))).getSingle();
+
+  // ------------------------------------------------------------ R1 remise
+  /// Remise sur le BL, en DA ([montant]) ou en % du total des lignes ([pct]), avec sa raison.
+  /// 0 = plus de remise. Impossible une fois le BL facturé.
+  Future<void> appliquerRemise(String livraisonId, {double? montant, double? pct, required String motif, required Acteur acteur}) =>
+      db.transaction(() async {
+        final l = await _bl(livraisonId);
+        if (l.statut != 'valide') throw const FluxException(ErreurFlux.blAnnule);
+        if (await encaissements.factureDuBl(livraisonId) != null) throw const FluxException(ErreurFlux.blDejaFacture);
+        final brut = await encaissements.montantBl(livraisonId) + (l.remise ?? 0);
+        final r = pct != null ? brut * pct / 100 : (montant ?? 0);
+        if (r < 0 || r.isNaN || r > brut + 0.005) throw const FluxException(ErreurFlux.remiseInvalide);
+        if (r > 0 && motif.trim().isEmpty) throw const FluxException(ErreurFlux.motifObligatoire);
+        final remise = double.parse(r.toStringAsFixed(2));
+        // Pas moins que ce qui est déjà payé.
+        if (brut - remise < await encaissements.payeBl(livraisonId) - 0.5) throw const FluxException(ErreurFlux.remiseInvalide);
+        final now = horloge.maintenant();
+        await (db.update(db.livraisons)..where((x) => x.id.equals(livraisonId))).write(
+          LivraisonsCompanion(
+            remise: Value(remise == 0 ? null : remise),
+            remiseMotif: Value(remise == 0 ? null : motif.trim()),
+            updatedAt: Value(now),
+            appareilOrigine: Value(acteur.appareilId),
+          ),
+        );
+        await historique.journaliser(
+          acteur: acteur,
+          entite: 'livraison',
+          entiteId: livraisonId,
+          action: 'remise',
+          motif: motif.trim().isEmpty ? null : motif.trim(),
+          details: {'bl': l.numeroBl, 'remise': remise, 'pct': ?pct},
+        );
+        await encaissements.archiverSiSolde(livraisonId, acteur: acteur);
       });
+
+  // ------------------------------------------------------------ L1 annuler le BL
+  /// BL fait par erreur : annulé avec motif (le numéro reste, marqué annulé) ; les pièces
+  /// redeviennent « à livrer ». Impossible s'il y a des paiements : les annuler d'abord.
+  /// Sa facture éventuelle est annulée aussi (son numéro reste).
+  Future<void> annulerBl(String livraisonId, {required String motif, required Acteur acteur}) => db.transaction(() async {
+    if (motif.trim().isEmpty) throw const FluxException(ErreurFlux.motifObligatoire);
+    final l = await _bl(livraisonId);
+    if (l.statut != 'valide') throw const FluxException(ErreurFlux.blAnnule);
+    final paye = await db
+        .customSelect(
+          "SELECT 1 FROM paiement WHERE livraison_id = ?1 AND supprime = 0 AND statut = 'valide' LIMIT 1",
+          variables: [Variable.withString(livraisonId)],
+        )
+        .getSingleOrNull();
+    if (paye != null) throw const FluxException(ErreurFlux.blDejaPaye);
+    final now = horloge.maintenant();
+    await (db.update(db.livraisons)..where((x) => x.id.equals(livraisonId))).write(
+      LivraisonsCompanion(
+        statut: const Value('annule'),
+        motifAnnulation: Value(motif.trim()),
+        updatedAt: Value(now),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
+    await (db.update(db.factures)..where((f) => f.livraisonId.equals(livraisonId) & f.statut.equals('valide'))).write(
+      FacturesCompanion(statut: const Value('annule'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+    );
+    final lignes = await (db.select(db.livraisonLignes)..where((x) => x.livraisonId.equals(livraisonId) & x.supprime.equals(false))).get();
+    final parPiece = <String, ({int q, int gratuites})>{};
+    for (final x in lignes) {
+      final e = parPiece[x.pieceId] ?? (q: 0, gratuites: 0);
+      parPiece[x.pieceId] = (q: e.q + x.quantite, gratuites: e.gratuites + (x.prixUnitaire == 0 ? x.quantite : 0));
+    }
+    for (final e in parPiece.entries) {
+      final p = await flux.piece(e.key);
+      await (db.update(db.pieces)..where((x) => x.id.equals(p.id))).write(
+        PiecesCompanion(
+          quantiteLivree: Value((p.quantiteLivree - e.value.q).clamp(0, p.quantiteLivree)),
+          quantiteSansFacture: Value(p.quantiteSansFacture + e.value.gratuites),
+          updatedAt: Value(now),
+          appareilOrigine: Value(acteur.appareilId),
+        ),
+      );
+      // Déjà partie au Paiement ou à l'Archive : retour en Livraison.
+      if (const ['paiement', 'archive'].contains(p.etapeActuelle)) {
+        await flux.revenirA(p.id, EtapeCode.livraison.name, acteur: acteur, motif: motif.trim(), details: {'bl_annule': l.numeroBl});
+      }
+    }
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'livraison',
+      entiteId: livraisonId,
+      action: 'bl_annule',
+      motif: motif.trim(),
+      details: {'bl': l.numeroBl},
+    );
+  });
+
+  // ------------------------------------------------------------ L2 / Z1 retour client
+  /// Pièces renvoyées par le client (lié au BL d'origine), avec motif et décision :
+  /// - [DecisionRetour.retouche] : retour en Fabrication pour retouche, puis contrôle et
+  ///   relivraison SANS nouvelle facture ;
+  /// - [DecisionRetour.refabrication] : refaites depuis la 1ère opération, relivrées sans facture ;
+  /// - [DecisionRetour.avoir] : rien n'est refait ; [montantAvoir] DA déduits de ce que le
+  ///   client doit (le surplus devient du crédit client).
+  /// Une pièce archivée est rouverte (Z1).
+  Future<String> enregistrerRetour({
+    required String livraisonId,
+    required String pieceId,
+    required int quantite,
+    required String motif,
+    required DecisionRetour decision,
+    double? montantAvoir,
+    required Acteur acteur,
+  }) => db.transaction(() async {
+    if (motif.trim().isEmpty) throw const FluxException(ErreurFlux.motifObligatoire);
+    final l = await _bl(livraisonId);
+    if (l.statut != 'valide') throw const FluxException(ErreurFlux.blAnnule);
+    final livre =
+        (await db
+                .customSelect(
+                  'SELECT IFNULL(SUM(quantite), 0) AS q FROM livraison_ligne WHERE livraison_id = ?1 AND piece_id = ?2 AND supprime = 0',
+                  variables: [Variable.withString(livraisonId), Variable.withString(pieceId)],
+                )
+                .getSingle())
+            .read<int>('q');
+    final dejaRevenu =
+        (await db
+                .customSelect(
+                  'SELECT IFNULL(SUM(quantite), 0) AS q FROM retour_client WHERE livraison_id = ?1 AND piece_id = ?2 AND supprime = 0',
+                  variables: [Variable.withString(livraisonId), Variable.withString(pieceId)],
+                )
+                .getSingle())
+            .read<int>('q');
+    if (quantite <= 0 || quantite > livre - dejaRevenu) throw const FluxException(ErreurFlux.quantiteInvalide);
+    if (decision == DecisionRetour.avoir && (montantAvoir == null || montantAvoir <= 0)) {
+      throw const FluxException(ErreurFlux.quantiteInvalide);
+    }
+    final now = horloge.maintenant();
+    final m = motif.trim();
+    final id =
+        (await db
+                .into(db.retoursClient)
+                .insertReturning(
+                  RetoursClientCompanion.insert(
+                    livraisonId: livraisonId,
+                    pieceId: pieceId,
+                    quantite: quantite,
+                    motif: m,
+                    decision: Value(decision.name),
+                    date: Value(now),
+                    montantAvoir: Value(decision == DecisionRetour.avoir ? montantAvoir : null),
+                    createdAt: Value(now),
+                    updatedAt: Value(now),
+                    appareilOrigine: Value(acteur.appareilId),
+                  ),
+                ))
+            .id;
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'piece',
+      entiteId: pieceId,
+      pieceId: pieceId,
+      action: 'retour_client',
+      motif: m,
+      details: {'bl': l.numeroBl, 'quantite': quantite, 'decision': decision.name, 'avoir': ?montantAvoir},
+    );
+    if (decision == DecisionRetour.avoir) {
+      await encaissements.donnerAvoir(livraisonId, montant: montantAvoir!, motif: m, acteur: acteur);
+      return id;
+    }
+    // Les pièces reviennent : plus acceptées ni livrées ; relivrées sans facture.
+    final p = await flux.piece(pieceId);
+    await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(
+      PiecesCompanion(
+        quantiteAcceptee: Value((p.quantiteAcceptee - quantite).clamp(0, p.quantite)),
+        quantiteLivree: Value((p.quantiteLivree - quantite).clamp(0, p.quantite)),
+        quantiteSansFacture: Value(p.quantiteSansFacture + quantite),
+        updatedAt: Value(now),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
+    if (decision == DecisionRetour.refabrication) {
+      await flux.ajouterARefaire(pieceId, quantite, acteur: acteur, motif: 'retour_client');
+    } else {
+      // Retouche : comme un rejet au contrôle final (la dernière opération est rouverte).
+      await db
+          .into(db.controles)
+          .insert(
+            ControlesCompanion.insert(
+              pieceId: pieceId,
+              controleurId: acteur.utilisateurId ?? '',
+              resultat: 'non_conforme',
+              motifTexte: Value('Retour client ${l.numeroBl} : $m'),
+              quantiteControlee: quantite,
+              quantiteRejetee: Value(quantite),
+              mode: '100',
+              date: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(acteur.appareilId),
+            ),
+          );
+      final ops = await flux.operations(pieceId);
+      if (ops.isNotEmpty) {
+        await (db.update(db.operations)..where((o) => o.id.equals(ops.last.id))).write(
+          OperationsCompanion(statut: const Value('en_cours'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+        );
+      }
+      await flux.revenirEnFabrication(
+        pieceId,
+        acteur: acteur,
+        motif: 'retour_client',
+        details: {'retour_client': quantite, 'bl': l.numeroBl},
+      );
+    }
+    return id;
+  });
+
+  /// Retours enregistrés sur un BL.
+  Future<List<RetoursClientData>> retours(String livraisonId) =>
+      (db.select(db.retoursClient)..where((r) => r.livraisonId.equals(livraisonId) & r.supprime.equals(false))).get();
 }

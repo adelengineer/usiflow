@@ -15,10 +15,12 @@ import '../../core/util/delais.dart';
 /// Clé `parametre` : nombre de jours avant le délai pour l'alerte « bientôt ».
 const cleAlerteDelaiJours = 'alerte_delai_jours';
 
-final joursAlerteDelaiProvider = StreamProvider<int>((ref) => ref
-    .watch(parametresRepoProvider)
-    .surveiller<Object>(cleAlerteDelaiJours)
-    .map((v) => v is int ? v : (v is num ? v.toInt() : AppConfig.alerteDelaiJours)));
+final joursAlerteDelaiProvider = StreamProvider<int>(
+  (ref) => ref
+      .watch(parametresRepoProvider)
+      .surveiller<Object>(cleAlerteDelaiJours)
+      .map((v) => v is int ? v : (v is num ? v.toInt() : AppConfig.alerteDelaiJours)),
+);
 
 /// Recalcule « maintenant » toutes les 10 minutes (une pièce devient en retard sans aucune écriture).
 final _ticAlertesProvider = StreamProvider<int>((ref) => Stream.periodic(const Duration(minutes: 10), (i) => i + 1));
@@ -83,7 +85,10 @@ class _BoutonAlertesDelaiState extends ConsumerState<BoutonAlertesDelai> with Si
         child: ActionChip(
           key: const Key('alertes-delai'),
           avatar: Icon(Icons.warning_amber_rounded, color: couleur, size: 18),
-          label: Text(texte, style: TextStyle(color: couleur, fontWeight: FontWeight.w700)),
+          label: Text(
+            texte,
+            style: TextStyle(color: couleur, fontWeight: FontWeight.w700),
+          ),
           backgroundColor: fond,
           side: BorderSide(color: couleur.withValues(alpha: 0.4)),
           onPressed: () => showDialog<void>(context: context, builder: (_) => const _DialogAlertes()),
@@ -102,22 +107,30 @@ class _DialogAlertes extends ConsumerWidget {
     final jours = ref.watch(joursAlerteDelaiProvider).value ?? AppConfig.alerteDelaiJours;
     final etapes = ref.watch(etapesParCodeProvider);
     final (retard, bientot) = separerAlertes(liste, ref.watch(horlogeProvider).maintenant());
-    Widget section(String titre, List<PieceSuivi> ps, Color couleur) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 4),
-            child: Text(titre, style: TextStyle(fontWeight: FontWeight.w700, color: couleur)),
+    Widget section(String titre, List<PieceSuivi> ps, Color couleur) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 4),
+          child: Text(
+            titre,
+            style: TextStyle(fontWeight: FontWeight.w700, color: couleur),
           ),
-          for (final p in ps)
-            LignePiece(p: p, sousTitre: Text('${p.societe} · ${nomEtape(l, etapes, p.piece.etapeActuelle)}')),
-        ]);
+        ),
+        for (final p in ps) LignePiece(p: p, sousTitre: Text('${p.societe} · ${nomEtape(l, etapes, p.piece.etapeActuelle)}')),
+      ],
+    );
     return AlertDialog(
       title: Text(l.alertesDelaiTitre),
       content: SizedBox(
         width: 620,
-        child: ListView(shrinkWrap: true, children: [
-          if (retard.isNotEmpty) section(l.enRetardCompte(retard.length), retard, AppColors.rouge),
-          if (bientot.isNotEmpty) section(l.bientotTitre(jours), bientot, AppColors.orange),
-        ]),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            if (retard.isNotEmpty) section(l.enRetardCompte(retard.length), retard, AppColors.rouge),
+            if (bientot.isNotEmpty) section(l.bientotTitre(jours), bientot, AppColors.orange),
+          ],
+        ),
       ),
       actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer))],
     );

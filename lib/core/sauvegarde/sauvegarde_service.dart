@@ -26,8 +26,7 @@ class FichierSauvegarde {
 ///   chaque numéro émis, pour qu'après la restauration d'une vieille sauvegarde on ne
 ///   réutilise JAMAIS un numéro de commande ou de BL déjà donné.
 class SauvegardeService {
-  SauvegardeService(this.db, {required this.dossier, this.conserver = 14, Horloge? horloge})
-      : horloge = horloge ?? const HorlogeSysteme();
+  SauvegardeService(this.db, {required this.dossier, this.conserver = 14, Horloge? horloge}) : horloge = horloge ?? const HorlogeSysteme();
 
   final AppDatabase db;
   final Directory dossier;
@@ -162,11 +161,21 @@ class SauvegardeService {
       if (annee == null) continue;
       final s = await (db.select(db.sequences)..where((x) => x.serie.equals(serie) & x.annee.equals(annee))).getSingleOrNull();
       if (s == null) {
-        await db.into(db.sequences).insert(
-            SequencesCompanion.insert(serie: serie, annee: annee, dernierNumero: Value(e.value), createdAt: Value(now), updatedAt: Value(now)));
+        await db
+            .into(db.sequences)
+            .insert(
+              SequencesCompanion.insert(
+                serie: serie,
+                annee: annee,
+                dernierNumero: Value(e.value),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+              ),
+            );
       } else if (s.dernierNumero < e.value) {
-        await (db.update(db.sequences)..where((x) => x.id.equals(s.id)))
-            .write(SequencesCompanion(dernierNumero: Value(e.value), updatedAt: Value(now)));
+        await (db.update(
+          db.sequences,
+        )..where((x) => x.id.equals(s.id))).write(SequencesCompanion(dernierNumero: Value(e.value), updatedAt: Value(now)));
       }
     }
   }

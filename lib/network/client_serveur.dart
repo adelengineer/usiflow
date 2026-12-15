@@ -25,13 +25,13 @@ class InfoServeur {
   final DateTime heure;
 
   factory InfoServeur.fromJson(Map<String, dynamic> j) => InfoServeur(
-        nomAtelier: j['nomAtelier'] as String? ?? '',
-        versionProtocole: j['versionProtocole'] as int,
-        versionSchema: j['versionSchema'] as int,
-        versionApp: j['versionApp'] as String? ?? '',
-        serveurId: j['serveurId'] as String,
-        heure: DateTime.parse(j['heure'] as String),
-      );
+    nomAtelier: j['nomAtelier'] as String? ?? '',
+    versionProtocole: j['versionProtocole'] as int,
+    versionSchema: j['versionSchema'] as int,
+    versionApp: j['versionApp'] as String? ?? '',
+    serveurId: j['serveurId'] as String,
+    heure: DateTime.parse(j['heure'] as String),
+  );
 }
 
 enum ErreurReseau { injoignable, codeInvalide, versionIncompatible, nonAutorise, reponseInvalide }
@@ -46,8 +46,7 @@ class ReseauException implements Exception {
 
 /// Client HTTP vers le Serveur de l'atelier.
 class ClientServeur {
-  ClientServeur({required this.hote, this.port = AppConfig.portServeur, http.Client? client})
-      : _client = client ?? http.Client();
+  ClientServeur({required this.hote, this.port = AppConfig.portServeur, http.Client? client}) : _client = client ?? http.Client();
 
   final String hote;
   final int port;
@@ -79,19 +78,21 @@ class ClientServeur {
     required int versionSchema,
     required String versionApp,
   }) async {
-    final j = await _envoyer(() => _client.post(
-          _uri(Protocole.appairage),
-          headers: {HttpHeaders.contentTypeHeader: 'application/json'},
-          body: jsonEncode({
-            'code': code,
-            'appareilId': appareilId,
-            'type': type,
-            'nom': nom,
-            'versionProtocole': AppConfig.versionProtocole,
-            'versionSchema': versionSchema,
-            'versionApp': versionApp,
-          }),
-        ));
+    final j = await _envoyer(
+      () => _client.post(
+        _uri(Protocole.appairage),
+        headers: {HttpHeaders.contentTypeHeader: 'application/json'},
+        body: jsonEncode({
+          'code': code,
+          'appareilId': appareilId,
+          'type': type,
+          'nom': nom,
+          'versionProtocole': AppConfig.versionProtocole,
+          'versionSchema': versionSchema,
+          'versionApp': versionApp,
+        }),
+      ),
+    );
     return j['jeton'] as String;
   }
 
@@ -101,11 +102,12 @@ class ClientServeur {
     required String jeton,
     required String versionApp,
   }) async {
-    final j = await _envoyer(() => _client.get(_uri(Protocole.tirer, {'depuis': '$depuis'}), headers: {
-          Protocole.enteteAppareil: appareilId,
-          HttpHeaders.authorizationHeader: 'Bearer $jeton',
-          'x-version-app': versionApp,
-        }));
+    final j = await _envoyer(
+      () => _client.get(
+        _uri(Protocole.tirer, {'depuis': '$depuis'}),
+        headers: {Protocole.enteteAppareil: appareilId, HttpHeaders.authorizationHeader: 'Bearer $jeton', 'x-version-app': versionApp},
+      ),
+    );
     return (page: PageRevisions.fromJson(j), heureServeur: DateTime.parse(j['heureServeur'] as String));
   }
 
@@ -115,16 +117,20 @@ class ClientServeur {
     required String jeton,
     required String versionApp,
   }) async {
-    final j = await _envoyer(() => _client.post(
-          _uri(Protocole.pousser),
-          headers: {
-            Protocole.enteteAppareil: appareilId,
-            HttpHeaders.authorizationHeader: 'Bearer $jeton',
-            HttpHeaders.contentTypeHeader: 'application/json',
-            'x-version-app': versionApp,
-          },
-          body: jsonEncode({'lignes': [for (final l in lignes) l.toJson()]}),
-        ));
+    final j = await _envoyer(
+      () => _client.post(
+        _uri(Protocole.pousser),
+        headers: {
+          Protocole.enteteAppareil: appareilId,
+          HttpHeaders.authorizationHeader: 'Bearer $jeton',
+          HttpHeaders.contentTypeHeader: 'application/json',
+          'x-version-app': versionApp,
+        },
+        body: jsonEncode({
+          'lignes': [for (final l in lignes) l.toJson()],
+        }),
+      ),
+    );
     return ResultatEnvoi.fromJson(j);
   }
 
@@ -132,10 +138,12 @@ class ClientServeur {
   Future<List<int>> telechargerPlan({required String planId, required String appareilId, required String jeton}) async {
     final http.Response r;
     try {
-      r = await _client.get(_uri('${Protocole.plans}/$planId'), headers: {
-        Protocole.enteteAppareil: appareilId,
-        HttpHeaders.authorizationHeader: 'Bearer $jeton',
-      }).timeout(AppConfig.delaiTelechargement);
+      r = await _client
+          .get(
+            _uri('${Protocole.plans}/$planId'),
+            headers: {Protocole.enteteAppareil: appareilId, HttpHeaders.authorizationHeader: 'Bearer $jeton'},
+          )
+          .timeout(AppConfig.delaiTelechargement);
     } on Exception catch (e) {
       throw ReseauException(ErreurReseau.injoignable, '$e');
     }

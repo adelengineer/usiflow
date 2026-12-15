@@ -31,7 +31,10 @@ class RappelCopieExterne extends ConsumerWidget {
           backgroundColor: AppColors.alerteFond,
           side: BorderSide(color: AppColors.orange.withValues(alpha: 0.5)),
           avatar: const Icon(Icons.usb, color: AppColors.orange, size: 18),
-          label: Text(l.rappelCopieExterne, style: const TextStyle(color: AppColors.alerteTexte, fontWeight: FontWeight.w600)),
+          label: Text(
+            l.rappelCopieExterne,
+            style: const TextStyle(color: AppColors.alerteTexte, fontWeight: FontWeight.w600),
+          ),
           onPressed: onOuvrir,
         ),
       ),

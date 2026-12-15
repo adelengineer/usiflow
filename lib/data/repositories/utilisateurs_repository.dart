@@ -68,8 +68,8 @@ enum ResultatRetrait { supprime, archive }
 /// * impossible de retirer le dernier responsable actif (§ 7 Sécurité).
 class UtilisateursRepository {
   UtilisateursRepository(this.db, this.historique, this.roles, {Hachage? hachage, Horloge? horloge})
-      : hachage = hachage ?? const Hachage(),
-        horloge = horloge ?? const HorlogeSysteme();
+    : hachage = hachage ?? const Hachage(),
+      horloge = horloge ?? const HorlogeSysteme();
 
   final AppDatabase db;
   final HistoriqueRepository historique;
@@ -80,13 +80,16 @@ class UtilisateursRepository {
   static String normaliserIdentifiant(String s) => s.trim().toLowerCase();
 
   Stream<List<UtilisateurDetail>> surveiller({bool inclureArchives = false}) {
-    final q = db.select(db.utilisateurs).join([
-      leftOuterJoin(db.utilisateurRoles,
-          db.utilisateurRoles.utilisateurId.equalsExp(db.utilisateurs.id) & db.utilisateurRoles.supprime.equals(false)),
-      leftOuterJoin(db.roles, db.roles.id.equalsExp(db.utilisateurRoles.roleId)),
-    ])
-      ..where(db.utilisateurs.supprime.equals(false) & (inclureArchives ? const Constant(true) : db.utilisateurs.actif.equals(true)))
-      ..orderBy([OrderingTerm.desc(db.utilisateurs.actif), OrderingTerm.asc(db.utilisateurs.nom)]);
+    final q =
+        db.select(db.utilisateurs).join([
+            leftOuterJoin(
+              db.utilisateurRoles,
+              db.utilisateurRoles.utilisateurId.equalsExp(db.utilisateurs.id) & db.utilisateurRoles.supprime.equals(false),
+            ),
+            leftOuterJoin(db.roles, db.roles.id.equalsExp(db.utilisateurRoles.roleId)),
+          ])
+          ..where(db.utilisateurs.supprime.equals(false) & (inclureArchives ? const Constant(true) : db.utilisateurs.actif.equals(true)))
+          ..orderBy([OrderingTerm.desc(db.utilisateurs.actif), OrderingTerm.asc(db.utilisateurs.nom)]);
     return q.watch().map(_regrouper);
   }
 
@@ -111,25 +114,26 @@ class UtilisateursRepository {
 
   Future<UtilisateurDetail?> detail(String id) async {
     final rows = await (db.select(db.utilisateurs).join([
-      leftOuterJoin(db.utilisateurRoles,
-          db.utilisateurRoles.utilisateurId.equalsExp(db.utilisateurs.id) & db.utilisateurRoles.supprime.equals(false)),
+      leftOuterJoin(
+        db.utilisateurRoles,
+        db.utilisateurRoles.utilisateurId.equalsExp(db.utilisateurs.id) & db.utilisateurRoles.supprime.equals(false),
+      ),
       leftOuterJoin(db.roles, db.roles.id.equalsExp(db.utilisateurRoles.roleId)),
-    ])
-          ..where(db.utilisateurs.id.equals(id)))
-        .get();
+    ])..where(db.utilisateurs.id.equals(id))).get();
     final l = _regrouper(rows);
     return l.isEmpty ? null : l.first;
   }
 
-  Future<Utilisateur?> parIdentifiant(String identifiant) => (db.select(db.utilisateurs)
-        ..where((u) => u.identifiant.equals(normaliserIdentifiant(identifiant)) & u.supprime.equals(false)))
-      .getSingleOrNull();
+  Future<Utilisateur?> parIdentifiant(String identifiant) => (db.select(
+    db.utilisateurs,
+  )..where((u) => u.identifiant.equals(normaliserIdentifiant(identifiant)) & u.supprime.equals(false))).getSingleOrNull();
 
   /// Utilisateurs proposés sur l'écran PIN du téléphone (actifs, avec PIN).
-  Future<List<Utilisateur>> avecPin() => (db.select(db.utilisateurs)
-        ..where((u) => u.pinHash.isNotNull() & u.actif.equals(true) & u.supprime.equals(false))
-        ..orderBy([(u) => OrderingTerm.asc(u.nom)]))
-      .get();
+  Future<List<Utilisateur>> avecPin() =>
+      (db.select(db.utilisateurs)
+            ..where((u) => u.pinHash.isNotNull() & u.actif.equals(true) & u.supprime.equals(false))
+            ..orderBy([(u) => OrderingTerm.asc(u.nom)]))
+          .get();
 
   Future<bool> existeAdministrateur() async => (await _adminsActifs()).isNotEmpty;
 
@@ -145,16 +149,18 @@ class UtilisateursRepository {
 
   /// Ids des utilisateurs actifs qui ont au moins un rôle administrateur.
   Future<Set<String>> _adminsActifs() async {
-    final rows = await (db.select(db.utilisateurs).join([
-      innerJoin(db.utilisateurRoles, db.utilisateurRoles.utilisateurId.equalsExp(db.utilisateurs.id)),
-      innerJoin(db.roles, db.roles.id.equalsExp(db.utilisateurRoles.roleId)),
-    ])
-          ..where(db.utilisateurs.actif.equals(true) &
-              db.utilisateurs.supprime.equals(false) &
-              db.utilisateurRoles.supprime.equals(false) &
-              db.roles.supprime.equals(false) &
-              db.roles.actif.equals(true)))
-        .get();
+    final rows =
+        await (db.select(db.utilisateurs).join([
+              innerJoin(db.utilisateurRoles, db.utilisateurRoles.utilisateurId.equalsExp(db.utilisateurs.id)),
+              innerJoin(db.roles, db.roles.id.equalsExp(db.utilisateurRoles.roleId)),
+            ])..where(
+              db.utilisateurs.actif.equals(true) &
+                  db.utilisateurs.supprime.equals(false) &
+                  db.utilisateurRoles.supprime.equals(false) &
+                  db.roles.supprime.equals(false) &
+                  db.roles.actif.equals(true),
+            ))
+            .get();
     return {
       for (final r in rows)
         if (r.readTable(db.roles).systeme || Permissions.fromJson(r.readTable(db.roles).permissions).estAdmin)
@@ -194,23 +200,31 @@ class UtilisateursRepository {
     final pin = (s.pin?.isNotEmpty ?? false) ? await hachage.hacherPin(s.pin!) : null;
     return db.transaction(() async {
       final now = horloge.maintenant();
-      final u = await db.into(db.utilisateurs).insertReturning(UtilisateursCompanion.insert(
-            nom: s.nom.trim(),
-            identifiant: Value(s.identifiant == null || s.identifiant!.trim().isEmpty ? null : normaliserIdentifiant(s.identifiant!)),
-            motDePasseHash: Value(mdp),
-            pinHash: Value(pin),
-            fonction: Value(_vide(s.fonction)),
-            langue: Value(s.langue),
-            fichePapierDefaut: Value(s.fichePapierDefaut),
-            createdAt: Value(now),
-            updatedAt: Value(now),
-            appareilOrigine: Value(acteur.appareilId),
-          ));
+      final u = await db
+          .into(db.utilisateurs)
+          .insertReturning(
+            UtilisateursCompanion.insert(
+              nom: s.nom.trim(),
+              identifiant: Value(s.identifiant == null || s.identifiant!.trim().isEmpty ? null : normaliserIdentifiant(s.identifiant!)),
+              motDePasseHash: Value(mdp),
+              pinHash: Value(pin),
+              fonction: Value(_vide(s.fonction)),
+              langue: Value(s.langue),
+              fichePapierDefaut: Value(s.fichePapierDefaut),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(acteur.appareilId),
+            ),
+          );
       await _ecrireRoles(u.id, s.roleIds, acteur, now);
-      await historique.journaliser(acteur: acteur, entite: 'utilisateur', entiteId: u.id, action: 'creation', type: 'creation', details: {
-        'nom': u.nom,
-        'roles': s.roleIds.toList(),
-      });
+      await historique.journaliser(
+        acteur: acteur,
+        entite: 'utilisateur',
+        entiteId: u.id,
+        action: 'creation',
+        type: 'creation',
+        details: {'nom': u.nom, 'roles': s.roleIds.toList()},
+      );
       return u.id;
     });
   }
@@ -227,27 +241,35 @@ class UtilisateursRepository {
     final pin = (s.pin?.isNotEmpty ?? false) ? await hachage.hacherPin(s.pin!) : null;
     await db.transaction(() async {
       final now = horloge.maintenant();
-      await (db.update(db.utilisateurs)..where((u) => u.id.equals(id))).write(UtilisateursCompanion(
-            nom: Value(s.nom.trim()),
-            identifiant: Value(s.identifiant == null || s.identifiant!.trim().isEmpty ? null : normaliserIdentifiant(s.identifiant!)),
-            motDePasseHash: mdp == null ? const Value.absent() : Value(mdp),
-            pinHash: pin == null ? const Value.absent() : Value(pin),
-            fonction: Value(_vide(s.fonction)),
-            langue: Value(s.langue),
-            fichePapierDefaut: Value(s.fichePapierDefaut),
-            // Un secret réinitialisé par le responsable lève aussi le verrouillage.
-            echecsConnexion: (mdp != null || pin != null) ? const Value(0) : const Value.absent(),
-            verrouilleJusqua: (mdp != null || pin != null) ? const Value(null) : const Value.absent(),
-            updatedAt: Value(now),
-            appareilOrigine: Value(acteur.appareilId),
-          ));
+      await (db.update(db.utilisateurs)..where((u) => u.id.equals(id))).write(
+        UtilisateursCompanion(
+          nom: Value(s.nom.trim()),
+          identifiant: Value(s.identifiant == null || s.identifiant!.trim().isEmpty ? null : normaliserIdentifiant(s.identifiant!)),
+          motDePasseHash: mdp == null ? const Value.absent() : Value(mdp),
+          pinHash: pin == null ? const Value.absent() : Value(pin),
+          fonction: Value(_vide(s.fonction)),
+          langue: Value(s.langue),
+          fichePapierDefaut: Value(s.fichePapierDefaut),
+          // Un secret réinitialisé par le responsable lève aussi le verrouillage.
+          echecsConnexion: (mdp != null || pin != null) ? const Value(0) : const Value.absent(),
+          verrouilleJusqua: (mdp != null || pin != null) ? const Value(null) : const Value.absent(),
+          updatedAt: Value(now),
+          appareilOrigine: Value(acteur.appareilId),
+        ),
+      );
       await _ecrireRoles(id, s.roleIds, acteur, now);
-      await historique.journaliser(acteur: acteur, entite: 'utilisateur', entiteId: id, action: 'modification', details: {
-        'nom': s.nom.trim(),
-        'roles': s.roleIds.toList(),
-        if (mdp != null) 'mot_de_passe': 'reinitialise',
-        if (pin != null) 'pin': 'reinitialise',
-      });
+      await historique.journaliser(
+        acteur: acteur,
+        entite: 'utilisateur',
+        entiteId: id,
+        action: 'modification',
+        details: {
+          'nom': s.nom.trim(),
+          'roles': s.roleIds.toList(),
+          if (mdp != null) 'mot_de_passe': 'reinitialise',
+          if (pin != null) 'pin': 'reinitialise',
+        },
+      );
     });
   }
 
@@ -257,22 +279,24 @@ class UtilisateursRepository {
     for (final l in actuels) {
       final garder = roleIds.contains(l.roleId);
       if (l.supprime == garder) {
-        await (db.update(db.utilisateurRoles)..where((x) => x.id.equals(l.id))).write(UtilisateurRolesCompanion(
-              supprime: Value(!garder),
-              updatedAt: Value(now),
-              appareilOrigine: Value(acteur.appareilId),
-            ));
+        await (db.update(db.utilisateurRoles)..where((x) => x.id.equals(l.id))).write(
+          UtilisateurRolesCompanion(supprime: Value(!garder), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+        );
       }
     }
     final existants = actuels.map((l) => l.roleId).toSet();
     for (final r in roleIds.difference(existants)) {
-      await db.into(db.utilisateurRoles).insert(UtilisateurRolesCompanion.insert(
-            utilisateurId: userId,
-            roleId: r,
-            createdAt: Value(now),
-            updatedAt: Value(now),
-            appareilOrigine: Value(acteur.appareilId),
-          ));
+      await db
+          .into(db.utilisateurRoles)
+          .insert(
+            UtilisateurRolesCompanion.insert(
+              utilisateurId: userId,
+              roleId: r,
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(acteur.appareilId),
+            ),
+          );
     }
   }
 
@@ -284,39 +308,40 @@ class UtilisateursRepository {
     final aTravaille = await historique.utilisateurATravaille(id);
     final now = horloge.maintenant();
     await db.transaction(() async {
-      await (db.update(db.utilisateurs)..where((u) => u.id.equals(id))).write(UtilisateursCompanion(
-            actif: const Value(false),
-            // Suppression : marque de suppression propagée aux appareils, secrets effacés.
-            supprime: Value(!aTravaille),
-            pinHash: aTravaille ? const Value.absent() : const Value(null),
-            motDePasseHash: aTravaille ? const Value.absent() : const Value(null),
-            identifiant: aTravaille ? const Value.absent() : const Value(null),
-            updatedAt: Value(now),
-            appareilOrigine: Value(acteur.appareilId),
-          ));
-      await historique.journaliser(
-          acteur: acteur, entite: 'utilisateur', entiteId: id, action: aTravaille ? 'archivage' : 'suppression');
+      await (db.update(db.utilisateurs)..where((u) => u.id.equals(id))).write(
+        UtilisateursCompanion(
+          actif: const Value(false),
+          // Suppression : marque de suppression propagée aux appareils, secrets effacés.
+          supprime: Value(!aTravaille),
+          pinHash: aTravaille ? const Value.absent() : const Value(null),
+          motDePasseHash: aTravaille ? const Value.absent() : const Value(null),
+          identifiant: aTravaille ? const Value.absent() : const Value(null),
+          updatedAt: Value(now),
+          appareilOrigine: Value(acteur.appareilId),
+        ),
+      );
+      await historique.journaliser(acteur: acteur, entite: 'utilisateur', entiteId: id, action: aTravaille ? 'archivage' : 'suppression');
     });
     return aTravaille ? ResultatRetrait.archive : ResultatRetrait.supprime;
   }
 
   Future<void> reactiver(String id, {required Acteur acteur}) async {
-    await (db.update(db.utilisateurs)..where((u) => u.id.equals(id))).write(UtilisateursCompanion(
-          actif: const Value(true),
-          echecsConnexion: const Value(0),
-          verrouilleJusqua: const Value(null),
-          updatedAt: Value(horloge.maintenant()),
-          appareilOrigine: Value(acteur.appareilId),
-        ));
+    await (db.update(db.utilisateurs)..where((u) => u.id.equals(id))).write(
+      UtilisateursCompanion(
+        actif: const Value(true),
+        echecsConnexion: const Value(0),
+        verrouilleJusqua: const Value(null),
+        updatedAt: Value(horloge.maintenant()),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
     await historique.journaliser(acteur: acteur, entite: 'utilisateur', entiteId: id, action: 'reactivation');
   }
 
   /// Change la langue de l'interface d'un utilisateur (choix personnel).
-  Future<void> changerLangue(String id, String langue) =>
-      (db.update(db.utilisateurs)..where((u) => u.id.equals(id))).write(UtilisateursCompanion(
-            langue: Value(langue),
-            updatedAt: Value(horloge.maintenant()),
-          ));
+  Future<void> changerLangue(String id, String langue) => (db.update(
+    db.utilisateurs,
+  )..where((u) => u.id.equals(id))).write(UtilisateursCompanion(langue: Value(langue), updatedAt: Value(horloge.maintenant())));
 
   static String? _vide(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();
 }

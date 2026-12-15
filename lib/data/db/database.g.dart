@@ -18,9 +18,7 @@ class $RolesTable extends Roles with TableInfo<$RolesTable, Role> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -30,9 +28,7 @@ class $RolesTable extends Roles with TableInfo<$RolesTable, Role> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -52,9 +48,7 @@ class $RolesTable extends Roles with TableInfo<$RolesTable, Role> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -63,9 +57,7 @@ class $RolesTable extends Roles with TableInfo<$RolesTable, Role> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -73,9 +65,7 @@ class $RolesTable extends Roles with TableInfo<$RolesTable, Role> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _nomMeta = const VerificationMeta('nom');
@@ -96,9 +86,7 @@ class $RolesTable extends Roles with TableInfo<$RolesTable, Role> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _permissionsMeta = const VerificationMeta(
-    'permissions',
-  );
+  static const VerificationMeta _permissionsMeta = const VerificationMeta('permissions');
   @override
   late final GeneratedColumn<String> permissions = GeneratedColumn<String>(
     'permissions',
@@ -108,9 +96,7 @@ class $RolesTable extends Roles with TableInfo<$RolesTable, Role> {
     requiredDuringInsert: false,
     defaultValue: const Constant('{}'),
   );
-  static const VerificationMeta _systemeMeta = const VerificationMeta(
-    'systeme',
-  );
+  static const VerificationMeta _systemeMeta = const VerificationMeta('systeme');
   @override
   late final GeneratedColumn<bool> systeme = GeneratedColumn<bool>(
     'systeme',
@@ -118,9 +104,7 @@ class $RolesTable extends Roles with TableInfo<$RolesTable, Role> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("systeme" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("systeme" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _actifMeta = const VerificationMeta('actif');
@@ -131,9 +115,7 @@ class $RolesTable extends Roles with TableInfo<$RolesTable, Role> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("actif" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("actif" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
@@ -156,80 +138,41 @@ class $RolesTable extends Roles with TableInfo<$RolesTable, Role> {
   String get actualTableName => $name;
   static const String $name = 'role';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Role> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Role> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('nom')) {
-      context.handle(
-        _nomMeta,
-        nom.isAcceptableOrUnknown(data['nom']!, _nomMeta),
-      );
+      context.handle(_nomMeta, nom.isAcceptableOrUnknown(data['nom']!, _nomMeta));
     }
     if (data.containsKey('modele')) {
-      context.handle(
-        _modeleMeta,
-        modele.isAcceptableOrUnknown(data['modele']!, _modeleMeta),
-      );
+      context.handle(_modeleMeta, modele.isAcceptableOrUnknown(data['modele']!, _modeleMeta));
     }
     if (data.containsKey('permissions')) {
-      context.handle(
-        _permissionsMeta,
-        permissions.isAcceptableOrUnknown(
-          data['permissions']!,
-          _permissionsMeta,
-        ),
-      );
+      context.handle(_permissionsMeta, permissions.isAcceptableOrUnknown(data['permissions']!, _permissionsMeta));
     }
     if (data.containsKey('systeme')) {
-      context.handle(
-        _systemeMeta,
-        systeme.isAcceptableOrUnknown(data['systeme']!, _systemeMeta),
-      );
+      context.handle(_systemeMeta, systeme.isAcceptableOrUnknown(data['systeme']!, _systemeMeta));
     }
     if (data.containsKey('actif')) {
-      context.handle(
-        _actifMeta,
-        actif.isAcceptableOrUnknown(data['actif']!, _actifMeta),
-      );
+      context.handle(_actifMeta, actif.isAcceptableOrUnknown(data['actif']!, _actifMeta));
     }
     return context;
   }
@@ -240,50 +183,17 @@ class $RolesTable extends Roles with TableInfo<$RolesTable, Role> {
   Role map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Role(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      nom: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nom'],
-      ),
-      modele: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}modele'],
-      ),
-      permissions: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}permissions'],
-      )!,
-      systeme: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}systeme'],
-      )!,
-      actif: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}actif'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      nom: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nom']),
+      modele: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}modele']),
+      permissions: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}permissions'])!,
+      systeme: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}systeme'])!,
+      actif: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}actif'])!,
     );
   }
 
@@ -355,24 +265,17 @@ class Role extends DataClass implements Insertable<Role> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       nom: nom == null && nullToAbsent ? const Value.absent() : Value(nom),
-      modele: modele == null && nullToAbsent
-          ? const Value.absent()
-          : Value(modele),
+      modele: modele == null && nullToAbsent ? const Value.absent() : Value(modele),
       permissions: Value(permissions),
       systeme: Value(systeme),
       actif: Value(actif),
     );
   }
 
-  factory Role.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Role.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Role(
       id: serializer.fromJson<String>(json['id']),
@@ -423,9 +326,7 @@ class Role extends DataClass implements Insertable<Role> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     nom: nom.present ? nom.value : this.nom,
     modele: modele.present ? modele.value : this.modele,
@@ -439,15 +340,11 @@ class Role extends DataClass implements Insertable<Role> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       nom: data.nom.present ? data.nom.value : this.nom,
       modele: data.modele.present ? data.modele.value : this.modele,
-      permissions: data.permissions.present
-          ? data.permissions.value
-          : this.permissions,
+      permissions: data.permissions.present ? data.permissions.value : this.permissions,
       systeme: data.systeme.present ? data.systeme.value : this.systeme,
       actif: data.actif.present ? data.actif.value : this.actif,
     );
@@ -472,19 +369,7 @@ class Role extends DataClass implements Insertable<Role> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    nom,
-    modele,
-    permissions,
-    systeme,
-    actif,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, nom, modele, permissions, systeme, actif);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -665,8 +550,7 @@ class RolesCompanion extends UpdateCompanion<Role> {
   }
 }
 
-class $UtilisateursTable extends Utilisateurs
-    with TableInfo<$UtilisateursTable, Utilisateur> {
+class $UtilisateursTable extends Utilisateurs with TableInfo<$UtilisateursTable, Utilisateur> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -681,9 +565,7 @@ class $UtilisateursTable extends Utilisateurs
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -693,9 +575,7 @@ class $UtilisateursTable extends Utilisateurs
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -715,9 +595,7 @@ class $UtilisateursTable extends Utilisateurs
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -726,9 +604,7 @@ class $UtilisateursTable extends Utilisateurs
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -736,9 +612,7 @@ class $UtilisateursTable extends Utilisateurs
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _nomMeta = const VerificationMeta('nom');
@@ -747,16 +621,11 @@ class $UtilisateursTable extends Utilisateurs
     'nom',
     aliasedName,
     false,
-    additionalChecks: GeneratedColumn.checkTextLength(
-      minTextLength: 1,
-      maxTextLength: 120,
-    ),
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 1, maxTextLength: 120),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _identifiantMeta = const VerificationMeta(
-    'identifiant',
-  );
+  static const VerificationMeta _identifiantMeta = const VerificationMeta('identifiant');
   @override
   late final GeneratedColumn<String> identifiant = GeneratedColumn<String>(
     'identifiant',
@@ -766,9 +635,7 @@ class $UtilisateursTable extends Utilisateurs
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _pinHashMeta = const VerificationMeta(
-    'pinHash',
-  );
+  static const VerificationMeta _pinHashMeta = const VerificationMeta('pinHash');
   @override
   late final GeneratedColumn<String> pinHash = GeneratedColumn<String>(
     'pin_hash',
@@ -777,9 +644,7 @@ class $UtilisateursTable extends Utilisateurs
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _motDePasseHashMeta = const VerificationMeta(
-    'motDePasseHash',
-  );
+  static const VerificationMeta _motDePasseHashMeta = const VerificationMeta('motDePasseHash');
   @override
   late final GeneratedColumn<String> motDePasseHash = GeneratedColumn<String>(
     'mot_de_passe_hash',
@@ -788,9 +653,7 @@ class $UtilisateursTable extends Utilisateurs
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _fonctionMeta = const VerificationMeta(
-    'fonction',
-  );
+  static const VerificationMeta _fonctionMeta = const VerificationMeta('fonction');
   @override
   late final GeneratedColumn<String> fonction = GeneratedColumn<String>(
     'fonction',
@@ -818,9 +681,7 @@ class $UtilisateursTable extends Utilisateurs
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _fichePapierDefautMeta = const VerificationMeta(
-    'fichePapierDefaut',
-  );
+  static const VerificationMeta _fichePapierDefautMeta = const VerificationMeta('fichePapierDefaut');
   @override
   late final GeneratedColumn<bool> fichePapierDefaut = GeneratedColumn<bool>(
     'fiche_papier_defaut',
@@ -828,9 +689,7 @@ class $UtilisateursTable extends Utilisateurs
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("fiche_papier_defaut" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("fiche_papier_defaut" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _actifMeta = const VerificationMeta('actif');
@@ -841,14 +700,10 @@ class $UtilisateursTable extends Utilisateurs
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("actif" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("actif" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _echecsConnexionMeta = const VerificationMeta(
-    'echecsConnexion',
-  );
+  static const VerificationMeta _echecsConnexionMeta = const VerificationMeta('echecsConnexion');
   @override
   late final GeneratedColumn<int> echecsConnexion = GeneratedColumn<int>(
     'echecs_connexion',
@@ -858,30 +713,24 @@ class $UtilisateursTable extends Utilisateurs
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _verrouilleJusquaMeta = const VerificationMeta(
-    'verrouilleJusqua',
-  );
+  static const VerificationMeta _verrouilleJusquaMeta = const VerificationMeta('verrouilleJusqua');
   @override
-  late final GeneratedColumn<DateTime> verrouilleJusqua =
-      GeneratedColumn<DateTime>(
-        'verrouille_jusqua',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _derniereConnexionMeta = const VerificationMeta(
-    'derniereConnexion',
+  late final GeneratedColumn<DateTime> verrouilleJusqua = GeneratedColumn<DateTime>(
+    'verrouille_jusqua',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
   );
+  static const VerificationMeta _derniereConnexionMeta = const VerificationMeta('derniereConnexion');
   @override
-  late final GeneratedColumn<DateTime> derniereConnexion =
-      GeneratedColumn<DateTime>(
-        'derniere_connexion',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
+  late final GeneratedColumn<DateTime> derniereConnexion = GeneratedColumn<DateTime>(
+    'derniere_connexion',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -909,139 +758,64 @@ class $UtilisateursTable extends Utilisateurs
   String get actualTableName => $name;
   static const String $name = 'utilisateur';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Utilisateur> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Utilisateur> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('nom')) {
-      context.handle(
-        _nomMeta,
-        nom.isAcceptableOrUnknown(data['nom']!, _nomMeta),
-      );
+      context.handle(_nomMeta, nom.isAcceptableOrUnknown(data['nom']!, _nomMeta));
     } else if (isInserting) {
       context.missing(_nomMeta);
     }
     if (data.containsKey('identifiant')) {
-      context.handle(
-        _identifiantMeta,
-        identifiant.isAcceptableOrUnknown(
-          data['identifiant']!,
-          _identifiantMeta,
-        ),
-      );
+      context.handle(_identifiantMeta, identifiant.isAcceptableOrUnknown(data['identifiant']!, _identifiantMeta));
     }
     if (data.containsKey('pin_hash')) {
-      context.handle(
-        _pinHashMeta,
-        pinHash.isAcceptableOrUnknown(data['pin_hash']!, _pinHashMeta),
-      );
+      context.handle(_pinHashMeta, pinHash.isAcceptableOrUnknown(data['pin_hash']!, _pinHashMeta));
     }
     if (data.containsKey('mot_de_passe_hash')) {
-      context.handle(
-        _motDePasseHashMeta,
-        motDePasseHash.isAcceptableOrUnknown(
-          data['mot_de_passe_hash']!,
-          _motDePasseHashMeta,
-        ),
-      );
+      context.handle(_motDePasseHashMeta, motDePasseHash.isAcceptableOrUnknown(data['mot_de_passe_hash']!, _motDePasseHashMeta));
     }
     if (data.containsKey('fonction')) {
-      context.handle(
-        _fonctionMeta,
-        fonction.isAcceptableOrUnknown(data['fonction']!, _fonctionMeta),
-      );
+      context.handle(_fonctionMeta, fonction.isAcceptableOrUnknown(data['fonction']!, _fonctionMeta));
     }
     if (data.containsKey('langue')) {
-      context.handle(
-        _langueMeta,
-        langue.isAcceptableOrUnknown(data['langue']!, _langueMeta),
-      );
+      context.handle(_langueMeta, langue.isAcceptableOrUnknown(data['langue']!, _langueMeta));
     }
     if (data.containsKey('photo')) {
-      context.handle(
-        _photoMeta,
-        photo.isAcceptableOrUnknown(data['photo']!, _photoMeta),
-      );
+      context.handle(_photoMeta, photo.isAcceptableOrUnknown(data['photo']!, _photoMeta));
     }
     if (data.containsKey('fiche_papier_defaut')) {
-      context.handle(
-        _fichePapierDefautMeta,
-        fichePapierDefaut.isAcceptableOrUnknown(
-          data['fiche_papier_defaut']!,
-          _fichePapierDefautMeta,
-        ),
-      );
+      context.handle(_fichePapierDefautMeta, fichePapierDefaut.isAcceptableOrUnknown(data['fiche_papier_defaut']!, _fichePapierDefautMeta));
     }
     if (data.containsKey('actif')) {
-      context.handle(
-        _actifMeta,
-        actif.isAcceptableOrUnknown(data['actif']!, _actifMeta),
-      );
+      context.handle(_actifMeta, actif.isAcceptableOrUnknown(data['actif']!, _actifMeta));
     }
     if (data.containsKey('echecs_connexion')) {
-      context.handle(
-        _echecsConnexionMeta,
-        echecsConnexion.isAcceptableOrUnknown(
-          data['echecs_connexion']!,
-          _echecsConnexionMeta,
-        ),
-      );
+      context.handle(_echecsConnexionMeta, echecsConnexion.isAcceptableOrUnknown(data['echecs_connexion']!, _echecsConnexionMeta));
     }
     if (data.containsKey('verrouille_jusqua')) {
-      context.handle(
-        _verrouilleJusquaMeta,
-        verrouilleJusqua.isAcceptableOrUnknown(
-          data['verrouille_jusqua']!,
-          _verrouilleJusquaMeta,
-        ),
-      );
+      context.handle(_verrouilleJusquaMeta, verrouilleJusqua.isAcceptableOrUnknown(data['verrouille_jusqua']!, _verrouilleJusquaMeta));
     }
     if (data.containsKey('derniere_connexion')) {
-      context.handle(
-        _derniereConnexionMeta,
-        derniereConnexion.isAcceptableOrUnknown(
-          data['derniere_connexion']!,
-          _derniereConnexionMeta,
-        ),
-      );
+      context.handle(_derniereConnexionMeta, derniereConnexion.isAcceptableOrUnknown(data['derniere_connexion']!, _derniereConnexionMeta));
     }
     return context;
   }
@@ -1052,78 +826,24 @@ class $UtilisateursTable extends Utilisateurs
   Utilisateur map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Utilisateur(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      nom: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nom'],
-      )!,
-      identifiant: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}identifiant'],
-      ),
-      pinHash: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pin_hash'],
-      ),
-      motDePasseHash: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}mot_de_passe_hash'],
-      ),
-      fonction: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}fonction'],
-      ),
-      langue: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}langue'],
-      )!,
-      photo: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}photo'],
-      ),
-      fichePapierDefaut: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}fiche_papier_defaut'],
-      )!,
-      actif: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}actif'],
-      )!,
-      echecsConnexion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}echecs_connexion'],
-      )!,
-      verrouilleJusqua: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}verrouille_jusqua'],
-      ),
-      derniereConnexion: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}derniere_connexion'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      nom: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nom'])!,
+      identifiant: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}identifiant']),
+      pinHash: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}pin_hash']),
+      motDePasseHash: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}mot_de_passe_hash']),
+      fonction: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}fonction']),
+      langue: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}langue'])!,
+      photo: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}photo']),
+      fichePapierDefaut: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}fiche_papier_defaut'])!,
+      actif: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}actif'])!,
+      echecsConnexion: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}echecs_connexion'])!,
+      verrouilleJusqua: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}verrouille_jusqua']),
+      derniereConnexion: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}derniere_connexion']),
     );
   }
 
@@ -1226,43 +946,24 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       nom: Value(nom),
-      identifiant: identifiant == null && nullToAbsent
-          ? const Value.absent()
-          : Value(identifiant),
-      pinHash: pinHash == null && nullToAbsent
-          ? const Value.absent()
-          : Value(pinHash),
-      motDePasseHash: motDePasseHash == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motDePasseHash),
-      fonction: fonction == null && nullToAbsent
-          ? const Value.absent()
-          : Value(fonction),
+      identifiant: identifiant == null && nullToAbsent ? const Value.absent() : Value(identifiant),
+      pinHash: pinHash == null && nullToAbsent ? const Value.absent() : Value(pinHash),
+      motDePasseHash: motDePasseHash == null && nullToAbsent ? const Value.absent() : Value(motDePasseHash),
+      fonction: fonction == null && nullToAbsent ? const Value.absent() : Value(fonction),
       langue: Value(langue),
-      photo: photo == null && nullToAbsent
-          ? const Value.absent()
-          : Value(photo),
+      photo: photo == null && nullToAbsent ? const Value.absent() : Value(photo),
       fichePapierDefaut: Value(fichePapierDefaut),
       actif: Value(actif),
       echecsConnexion: Value(echecsConnexion),
-      verrouilleJusqua: verrouilleJusqua == null && nullToAbsent
-          ? const Value.absent()
-          : Value(verrouilleJusqua),
-      derniereConnexion: derniereConnexion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(derniereConnexion),
+      verrouilleJusqua: verrouilleJusqua == null && nullToAbsent ? const Value.absent() : Value(verrouilleJusqua),
+      derniereConnexion: derniereConnexion == null && nullToAbsent ? const Value.absent() : Value(derniereConnexion),
     );
   }
 
-  factory Utilisateur.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Utilisateur.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Utilisateur(
       id: serializer.fromJson<String>(json['id']),
@@ -1281,12 +982,8 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
       fichePapierDefaut: serializer.fromJson<bool>(json['fichePapierDefaut']),
       actif: serializer.fromJson<bool>(json['actif']),
       echecsConnexion: serializer.fromJson<int>(json['echecsConnexion']),
-      verrouilleJusqua: serializer.fromJson<DateTime?>(
-        json['verrouilleJusqua'],
-      ),
-      derniereConnexion: serializer.fromJson<DateTime?>(
-        json['derniereConnexion'],
-      ),
+      verrouilleJusqua: serializer.fromJson<DateTime?>(json['verrouilleJusqua']),
+      derniereConnexion: serializer.fromJson<DateTime?>(json['derniereConnexion']),
     );
   }
   @override
@@ -1338,28 +1035,20 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     nom: nom ?? this.nom,
     identifiant: identifiant.present ? identifiant.value : this.identifiant,
     pinHash: pinHash.present ? pinHash.value : this.pinHash,
-    motDePasseHash: motDePasseHash.present
-        ? motDePasseHash.value
-        : this.motDePasseHash,
+    motDePasseHash: motDePasseHash.present ? motDePasseHash.value : this.motDePasseHash,
     fonction: fonction.present ? fonction.value : this.fonction,
     langue: langue ?? this.langue,
     photo: photo.present ? photo.value : this.photo,
     fichePapierDefaut: fichePapierDefaut ?? this.fichePapierDefaut,
     actif: actif ?? this.actif,
     echecsConnexion: echecsConnexion ?? this.echecsConnexion,
-    verrouilleJusqua: verrouilleJusqua.present
-        ? verrouilleJusqua.value
-        : this.verrouilleJusqua,
-    derniereConnexion: derniereConnexion.present
-        ? derniereConnexion.value
-        : this.derniereConnexion,
+    verrouilleJusqua: verrouilleJusqua.present ? verrouilleJusqua.value : this.verrouilleJusqua,
+    derniereConnexion: derniereConnexion.present ? derniereConnexion.value : this.derniereConnexion,
   );
   Utilisateur copyWithCompanion(UtilisateursCompanion data) {
     return Utilisateur(
@@ -1367,34 +1056,20 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       nom: data.nom.present ? data.nom.value : this.nom,
-      identifiant: data.identifiant.present
-          ? data.identifiant.value
-          : this.identifiant,
+      identifiant: data.identifiant.present ? data.identifiant.value : this.identifiant,
       pinHash: data.pinHash.present ? data.pinHash.value : this.pinHash,
-      motDePasseHash: data.motDePasseHash.present
-          ? data.motDePasseHash.value
-          : this.motDePasseHash,
+      motDePasseHash: data.motDePasseHash.present ? data.motDePasseHash.value : this.motDePasseHash,
       fonction: data.fonction.present ? data.fonction.value : this.fonction,
       langue: data.langue.present ? data.langue.value : this.langue,
       photo: data.photo.present ? data.photo.value : this.photo,
-      fichePapierDefaut: data.fichePapierDefaut.present
-          ? data.fichePapierDefaut.value
-          : this.fichePapierDefaut,
+      fichePapierDefaut: data.fichePapierDefaut.present ? data.fichePapierDefaut.value : this.fichePapierDefaut,
       actif: data.actif.present ? data.actif.value : this.actif,
-      echecsConnexion: data.echecsConnexion.present
-          ? data.echecsConnexion.value
-          : this.echecsConnexion,
-      verrouilleJusqua: data.verrouilleJusqua.present
-          ? data.verrouilleJusqua.value
-          : this.verrouilleJusqua,
-      derniereConnexion: data.derniereConnexion.present
-          ? data.derniereConnexion.value
-          : this.derniereConnexion,
+      echecsConnexion: data.echecsConnexion.present ? data.echecsConnexion.value : this.echecsConnexion,
+      verrouilleJusqua: data.verrouilleJusqua.present ? data.verrouilleJusqua.value : this.verrouilleJusqua,
+      derniereConnexion: data.derniereConnexion.present ? data.derniereConnexion.value : this.derniereConnexion,
     );
   }
 
@@ -1708,8 +1383,7 @@ class UtilisateursCompanion extends UpdateCompanion<Utilisateur> {
   }
 }
 
-class $UtilisateurRolesTable extends UtilisateurRoles
-    with TableInfo<$UtilisateurRolesTable, UtilisateurRole> {
+class $UtilisateurRolesTable extends UtilisateurRoles with TableInfo<$UtilisateurRolesTable, UtilisateurRole> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1724,9 +1398,7 @@ class $UtilisateurRolesTable extends UtilisateurRoles
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -1736,9 +1408,7 @@ class $UtilisateurRolesTable extends UtilisateurRoles
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -1758,9 +1428,7 @@ class $UtilisateurRolesTable extends UtilisateurRoles
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -1769,9 +1437,7 @@ class $UtilisateurRolesTable extends UtilisateurRoles
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -1779,14 +1445,10 @@ class $UtilisateurRolesTable extends UtilisateurRoles
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta(
-    'utilisateurId',
-  );
+  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta('utilisateurId');
   @override
   late final GeneratedColumn<String> utilisateurId = GeneratedColumn<String>(
     'utilisateur_id',
@@ -1794,9 +1456,7 @@ class $UtilisateurRolesTable extends UtilisateurRoles
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
   static const VerificationMeta _roleIdMeta = const VerificationMeta('roleId');
   @override
@@ -1806,85 +1466,44 @@ class $UtilisateurRolesTable extends UtilisateurRoles
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES role (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES role (id)'),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    utilisateurId,
-    roleId,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, utilisateurId, roleId];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'utilisateur_role';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<UtilisateurRole> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<UtilisateurRole> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('utilisateur_id')) {
-      context.handle(
-        _utilisateurIdMeta,
-        utilisateurId.isAcceptableOrUnknown(
-          data['utilisateur_id']!,
-          _utilisateurIdMeta,
-        ),
-      );
+      context.handle(_utilisateurIdMeta, utilisateurId.isAcceptableOrUnknown(data['utilisateur_id']!, _utilisateurIdMeta));
     } else if (isInserting) {
       context.missing(_utilisateurIdMeta);
     }
     if (data.containsKey('role_id')) {
-      context.handle(
-        _roleIdMeta,
-        roleId.isAcceptableOrUnknown(data['role_id']!, _roleIdMeta),
-      );
+      context.handle(_roleIdMeta, roleId.isAcceptableOrUnknown(data['role_id']!, _roleIdMeta));
     } else if (isInserting) {
       context.missing(_roleIdMeta);
     }
@@ -1901,38 +1520,14 @@ class $UtilisateurRolesTable extends UtilisateurRoles
   UtilisateurRole map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return UtilisateurRole(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      utilisateurId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}utilisateur_id'],
-      )!,
-      roleId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}role_id'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      utilisateurId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}utilisateur_id'])!,
+      roleId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}role_id'])!,
     );
   }
 
@@ -1983,19 +1578,14 @@ class UtilisateurRole extends DataClass implements Insertable<UtilisateurRole> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       utilisateurId: Value(utilisateurId),
       roleId: Value(roleId),
     );
   }
 
-  factory UtilisateurRole.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory UtilisateurRole.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UtilisateurRole(
       id: serializer.fromJson<String>(json['id']),
@@ -2037,9 +1627,7 @@ class UtilisateurRole extends DataClass implements Insertable<UtilisateurRole> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     utilisateurId: utilisateurId ?? this.utilisateurId,
     roleId: roleId ?? this.roleId,
@@ -2050,13 +1638,9 @@ class UtilisateurRole extends DataClass implements Insertable<UtilisateurRole> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
-      utilisateurId: data.utilisateurId.present
-          ? data.utilisateurId.value
-          : this.utilisateurId,
+      utilisateurId: data.utilisateurId.present ? data.utilisateurId.value : this.utilisateurId,
       roleId: data.roleId.present ? data.roleId.value : this.roleId,
     );
   }
@@ -2077,16 +1661,7 @@ class UtilisateurRole extends DataClass implements Insertable<UtilisateurRole> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    utilisateurId,
-    roleId,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, utilisateurId, roleId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2247,9 +1822,7 @@ class $MachinesTable extends Machines with TableInfo<$MachinesTable, Machine> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -2259,9 +1832,7 @@ class $MachinesTable extends Machines with TableInfo<$MachinesTable, Machine> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -2281,9 +1852,7 @@ class $MachinesTable extends Machines with TableInfo<$MachinesTable, Machine> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -2292,9 +1861,7 @@ class $MachinesTable extends Machines with TableInfo<$MachinesTable, Machine> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -2302,9 +1869,7 @@ class $MachinesTable extends Machines with TableInfo<$MachinesTable, Machine> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _nomMeta = const VerificationMeta('nom');
@@ -2313,10 +1878,7 @@ class $MachinesTable extends Machines with TableInfo<$MachinesTable, Machine> {
     'nom',
     aliasedName,
     false,
-    additionalChecks: GeneratedColumn.checkTextLength(
-      minTextLength: 1,
-      maxTextLength: 120,
-    ),
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 1, maxTextLength: 120),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
@@ -2329,9 +1891,7 @@ class $MachinesTable extends Machines with TableInfo<$MachinesTable, Machine> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _commandeNumMeta = const VerificationMeta(
-    'commandeNum',
-  );
+  static const VerificationMeta _commandeNumMeta = const VerificationMeta('commandeNum');
   @override
   late final GeneratedColumn<String> commandeNum = GeneratedColumn<String>(
     'commande_num',
@@ -2340,9 +1900,7 @@ class $MachinesTable extends Machines with TableInfo<$MachinesTable, Machine> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _tauxHoraireMeta = const VerificationMeta(
-    'tauxHoraire',
-  );
+  static const VerificationMeta _tauxHoraireMeta = const VerificationMeta('tauxHoraire');
   @override
   late final GeneratedColumn<double> tauxHoraire = GeneratedColumn<double>(
     'taux_horaire',
@@ -2369,9 +1927,7 @@ class $MachinesTable extends Machines with TableInfo<$MachinesTable, Machine> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("actif" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("actif" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
@@ -2395,93 +1951,48 @@ class $MachinesTable extends Machines with TableInfo<$MachinesTable, Machine> {
   String get actualTableName => $name;
   static const String $name = 'machine';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Machine> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Machine> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('nom')) {
-      context.handle(
-        _nomMeta,
-        nom.isAcceptableOrUnknown(data['nom']!, _nomMeta),
-      );
+      context.handle(_nomMeta, nom.isAcceptableOrUnknown(data['nom']!, _nomMeta));
     } else if (isInserting) {
       context.missing(_nomMeta);
     }
     if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
+      context.handle(_typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
     if (data.containsKey('commande_num')) {
-      context.handle(
-        _commandeNumMeta,
-        commandeNum.isAcceptableOrUnknown(
-          data['commande_num']!,
-          _commandeNumMeta,
-        ),
-      );
+      context.handle(_commandeNumMeta, commandeNum.isAcceptableOrUnknown(data['commande_num']!, _commandeNumMeta));
     }
     if (data.containsKey('taux_horaire')) {
-      context.handle(
-        _tauxHoraireMeta,
-        tauxHoraire.isAcceptableOrUnknown(
-          data['taux_horaire']!,
-          _tauxHoraireMeta,
-        ),
-      );
+      context.handle(_tauxHoraireMeta, tauxHoraire.isAcceptableOrUnknown(data['taux_horaire']!, _tauxHoraireMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     if (data.containsKey('actif')) {
-      context.handle(
-        _actifMeta,
-        actif.isAcceptableOrUnknown(data['actif']!, _actifMeta),
-      );
+      context.handle(_actifMeta, actif.isAcceptableOrUnknown(data['actif']!, _actifMeta));
     }
     return context;
   }
@@ -2492,54 +2003,18 @@ class $MachinesTable extends Machines with TableInfo<$MachinesTable, Machine> {
   Machine map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Machine(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      nom: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nom'],
-      )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
-      commandeNum: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}commande_num'],
-      ),
-      tauxHoraire: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}taux_horaire'],
-      ),
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
-      actif: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}actif'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      nom: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nom'])!,
+      type: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      commandeNum: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}commande_num']),
+      tauxHoraire: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}taux_horaire']),
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
+      actif: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}actif'])!,
     );
   }
 
@@ -2614,27 +2089,18 @@ class Machine extends DataClass implements Insertable<Machine> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       nom: Value(nom),
       type: Value(type),
-      commandeNum: commandeNum == null && nullToAbsent
-          ? const Value.absent()
-          : Value(commandeNum),
-      tauxHoraire: tauxHoraire == null && nullToAbsent
-          ? const Value.absent()
-          : Value(tauxHoraire),
+      commandeNum: commandeNum == null && nullToAbsent ? const Value.absent() : Value(commandeNum),
+      tauxHoraire: tauxHoraire == null && nullToAbsent ? const Value.absent() : Value(tauxHoraire),
       statut: Value(statut),
       actif: Value(actif),
     );
   }
 
-  factory Machine.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Machine.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Machine(
       id: serializer.fromJson<String>(json['id']),
@@ -2688,9 +2154,7 @@ class Machine extends DataClass implements Insertable<Machine> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     nom: nom ?? this.nom,
     type: type ?? this.type,
@@ -2705,18 +2169,12 @@ class Machine extends DataClass implements Insertable<Machine> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       nom: data.nom.present ? data.nom.value : this.nom,
       type: data.type.present ? data.type.value : this.type,
-      commandeNum: data.commandeNum.present
-          ? data.commandeNum.value
-          : this.commandeNum,
-      tauxHoraire: data.tauxHoraire.present
-          ? data.tauxHoraire.value
-          : this.tauxHoraire,
+      commandeNum: data.commandeNum.present ? data.commandeNum.value : this.commandeNum,
+      tauxHoraire: data.tauxHoraire.present ? data.tauxHoraire.value : this.tauxHoraire,
       statut: data.statut.present ? data.statut.value : this.statut,
       actif: data.actif.present ? data.actif.value : this.actif,
     );
@@ -2742,20 +2200,8 @@ class Machine extends DataClass implements Insertable<Machine> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    nom,
-    type,
-    commandeNum,
-    tauxHoraire,
-    statut,
-    actif,
-  );
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, nom, type, commandeNum, tauxHoraire, statut, actif);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2949,8 +2395,7 @@ class MachinesCompanion extends UpdateCompanion<Machine> {
   }
 }
 
-class $UtilisateurMachinesTable extends UtilisateurMachines
-    with TableInfo<$UtilisateurMachinesTable, UtilisateurMachine> {
+class $UtilisateurMachinesTable extends UtilisateurMachines with TableInfo<$UtilisateurMachinesTable, UtilisateurMachine> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -2965,9 +2410,7 @@ class $UtilisateurMachinesTable extends UtilisateurMachines
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -2977,9 +2420,7 @@ class $UtilisateurMachinesTable extends UtilisateurMachines
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -2999,9 +2440,7 @@ class $UtilisateurMachinesTable extends UtilisateurMachines
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -3010,9 +2449,7 @@ class $UtilisateurMachinesTable extends UtilisateurMachines
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -3020,14 +2457,10 @@ class $UtilisateurMachinesTable extends UtilisateurMachines
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta(
-    'utilisateurId',
-  );
+  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta('utilisateurId');
   @override
   late final GeneratedColumn<String> utilisateurId = GeneratedColumn<String>(
     'utilisateur_id',
@@ -3035,13 +2468,9 @@ class $UtilisateurMachinesTable extends UtilisateurMachines
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
-  static const VerificationMeta _machineIdMeta = const VerificationMeta(
-    'machineId',
-  );
+  static const VerificationMeta _machineIdMeta = const VerificationMeta('machineId');
   @override
   late final GeneratedColumn<String> machineId = GeneratedColumn<String>(
     'machine_id',
@@ -3049,85 +2478,44 @@ class $UtilisateurMachinesTable extends UtilisateurMachines
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES machine (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES machine (id)'),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    utilisateurId,
-    machineId,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, utilisateurId, machineId];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'utilisateur_machine';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<UtilisateurMachine> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<UtilisateurMachine> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('utilisateur_id')) {
-      context.handle(
-        _utilisateurIdMeta,
-        utilisateurId.isAcceptableOrUnknown(
-          data['utilisateur_id']!,
-          _utilisateurIdMeta,
-        ),
-      );
+      context.handle(_utilisateurIdMeta, utilisateurId.isAcceptableOrUnknown(data['utilisateur_id']!, _utilisateurIdMeta));
     } else if (isInserting) {
       context.missing(_utilisateurIdMeta);
     }
     if (data.containsKey('machine_id')) {
-      context.handle(
-        _machineIdMeta,
-        machineId.isAcceptableOrUnknown(data['machine_id']!, _machineIdMeta),
-      );
+      context.handle(_machineIdMeta, machineId.isAcceptableOrUnknown(data['machine_id']!, _machineIdMeta));
     } else if (isInserting) {
       context.missing(_machineIdMeta);
     }
@@ -3144,38 +2532,14 @@ class $UtilisateurMachinesTable extends UtilisateurMachines
   UtilisateurMachine map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return UtilisateurMachine(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      utilisateurId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}utilisateur_id'],
-      )!,
-      machineId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}machine_id'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      utilisateurId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}utilisateur_id'])!,
+      machineId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}machine_id'])!,
     );
   }
 
@@ -3185,8 +2549,7 @@ class $UtilisateurMachinesTable extends UtilisateurMachines
   }
 }
 
-class UtilisateurMachine extends DataClass
-    implements Insertable<UtilisateurMachine> {
+class UtilisateurMachine extends DataClass implements Insertable<UtilisateurMachine> {
   final String id;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -3227,19 +2590,14 @@ class UtilisateurMachine extends DataClass
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       utilisateurId: Value(utilisateurId),
       machineId: Value(machineId),
     );
   }
 
-  factory UtilisateurMachine.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory UtilisateurMachine.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UtilisateurMachine(
       id: serializer.fromJson<String>(json['id']),
@@ -3281,9 +2639,7 @@ class UtilisateurMachine extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     utilisateurId: utilisateurId ?? this.utilisateurId,
     machineId: machineId ?? this.machineId,
@@ -3294,13 +2650,9 @@ class UtilisateurMachine extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
-      utilisateurId: data.utilisateurId.present
-          ? data.utilisateurId.value
-          : this.utilisateurId,
+      utilisateurId: data.utilisateurId.present ? data.utilisateurId.value : this.utilisateurId,
       machineId: data.machineId.present ? data.machineId.value : this.machineId,
     );
   }
@@ -3321,16 +2673,7 @@ class UtilisateurMachine extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    utilisateurId,
-    machineId,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, utilisateurId, machineId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3491,9 +2834,7 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -3503,9 +2844,7 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -3525,9 +2864,7 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -3536,9 +2873,7 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -3546,14 +2881,10 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _societeMeta = const VerificationMeta(
-    'societe',
-  );
+  static const VerificationMeta _societeMeta = const VerificationMeta('societe');
   @override
   late final GeneratedColumn<String> societe = GeneratedColumn<String>(
     'societe',
@@ -3562,21 +2893,16 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _societeNormaliseeMeta = const VerificationMeta(
-    'societeNormalisee',
-  );
+  static const VerificationMeta _societeNormaliseeMeta = const VerificationMeta('societeNormalisee');
   @override
-  late final GeneratedColumn<String> societeNormalisee =
-      GeneratedColumn<String>(
-        'societe_normalisee',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      );
-  static const VerificationMeta _telephoneMeta = const VerificationMeta(
-    'telephone',
+  late final GeneratedColumn<String> societeNormalisee = GeneratedColumn<String>(
+    'societe_normalisee',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
+  static const VerificationMeta _telephoneMeta = const VerificationMeta('telephone');
   @override
   late final GeneratedColumn<String> telephone = GeneratedColumn<String>(
     'telephone',
@@ -3585,9 +2911,7 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _adresseMeta = const VerificationMeta(
-    'adresse',
-  );
+  static const VerificationMeta _adresseMeta = const VerificationMeta('adresse');
   @override
   late final GeneratedColumn<String> adresse = GeneratedColumn<String>(
     'adresse',
@@ -3623,21 +2947,16 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _articleImpositionMeta = const VerificationMeta(
-    'articleImposition',
-  );
+  static const VerificationMeta _articleImpositionMeta = const VerificationMeta('articleImposition');
   @override
-  late final GeneratedColumn<String> articleImposition =
-      GeneratedColumn<String>(
-        'article_imposition',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _margePctMeta = const VerificationMeta(
-    'margePct',
+  late final GeneratedColumn<String> articleImposition = GeneratedColumn<String>(
+    'article_imposition',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
+  static const VerificationMeta _margePctMeta = const VerificationMeta('margePct');
   @override
   late final GeneratedColumn<double> margePct = GeneratedColumn<double>(
     'marge_pct',
@@ -3646,9 +2965,7 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _fusionneDansMeta = const VerificationMeta(
-    'fusionneDans',
-  );
+  static const VerificationMeta _fusionneDansMeta = const VerificationMeta('fusionneDans');
   @override
   late final GeneratedColumn<String> fusionneDans = GeneratedColumn<String>(
     'fusionne_dans',
@@ -3665,9 +2982,7 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("actif" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("actif" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
@@ -3696,123 +3011,63 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
   String get actualTableName => $name;
   static const String $name = 'client';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Client> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Client> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('societe')) {
-      context.handle(
-        _societeMeta,
-        societe.isAcceptableOrUnknown(data['societe']!, _societeMeta),
-      );
+      context.handle(_societeMeta, societe.isAcceptableOrUnknown(data['societe']!, _societeMeta));
     } else if (isInserting) {
       context.missing(_societeMeta);
     }
     if (data.containsKey('societe_normalisee')) {
-      context.handle(
-        _societeNormaliseeMeta,
-        societeNormalisee.isAcceptableOrUnknown(
-          data['societe_normalisee']!,
-          _societeNormaliseeMeta,
-        ),
-      );
+      context.handle(_societeNormaliseeMeta, societeNormalisee.isAcceptableOrUnknown(data['societe_normalisee']!, _societeNormaliseeMeta));
     } else if (isInserting) {
       context.missing(_societeNormaliseeMeta);
     }
     if (data.containsKey('telephone')) {
-      context.handle(
-        _telephoneMeta,
-        telephone.isAcceptableOrUnknown(data['telephone']!, _telephoneMeta),
-      );
+      context.handle(_telephoneMeta, telephone.isAcceptableOrUnknown(data['telephone']!, _telephoneMeta));
     }
     if (data.containsKey('adresse')) {
-      context.handle(
-        _adresseMeta,
-        adresse.isAcceptableOrUnknown(data['adresse']!, _adresseMeta),
-      );
+      context.handle(_adresseMeta, adresse.isAcceptableOrUnknown(data['adresse']!, _adresseMeta));
     }
     if (data.containsKey('nif')) {
-      context.handle(
-        _nifMeta,
-        nif.isAcceptableOrUnknown(data['nif']!, _nifMeta),
-      );
+      context.handle(_nifMeta, nif.isAcceptableOrUnknown(data['nif']!, _nifMeta));
     }
     if (data.containsKey('rc')) {
       context.handle(_rcMeta, rc.isAcceptableOrUnknown(data['rc']!, _rcMeta));
     }
     if (data.containsKey('nis')) {
-      context.handle(
-        _nisMeta,
-        nis.isAcceptableOrUnknown(data['nis']!, _nisMeta),
-      );
+      context.handle(_nisMeta, nis.isAcceptableOrUnknown(data['nis']!, _nisMeta));
     }
     if (data.containsKey('article_imposition')) {
-      context.handle(
-        _articleImpositionMeta,
-        articleImposition.isAcceptableOrUnknown(
-          data['article_imposition']!,
-          _articleImpositionMeta,
-        ),
-      );
+      context.handle(_articleImpositionMeta, articleImposition.isAcceptableOrUnknown(data['article_imposition']!, _articleImpositionMeta));
     }
     if (data.containsKey('marge_pct')) {
-      context.handle(
-        _margePctMeta,
-        margePct.isAcceptableOrUnknown(data['marge_pct']!, _margePctMeta),
-      );
+      context.handle(_margePctMeta, margePct.isAcceptableOrUnknown(data['marge_pct']!, _margePctMeta));
     }
     if (data.containsKey('fusionne_dans')) {
-      context.handle(
-        _fusionneDansMeta,
-        fusionneDans.isAcceptableOrUnknown(
-          data['fusionne_dans']!,
-          _fusionneDansMeta,
-        ),
-      );
+      context.handle(_fusionneDansMeta, fusionneDans.isAcceptableOrUnknown(data['fusionne_dans']!, _fusionneDansMeta));
     }
     if (data.containsKey('actif')) {
-      context.handle(
-        _actifMeta,
-        actif.isAcceptableOrUnknown(data['actif']!, _actifMeta),
-      );
+      context.handle(_actifMeta, actif.isAcceptableOrUnknown(data['actif']!, _actifMeta));
     }
     return context;
   }
@@ -3823,74 +3078,23 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
   Client map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Client(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      societe: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}societe'],
-      )!,
-      societeNormalisee: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}societe_normalisee'],
-      )!,
-      telephone: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}telephone'],
-      ),
-      adresse: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}adresse'],
-      ),
-      nif: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nif'],
-      ),
-      rc: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}rc'],
-      ),
-      nis: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nis'],
-      ),
-      articleImposition: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}article_imposition'],
-      ),
-      margePct: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}marge_pct'],
-      ),
-      fusionneDans: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}fusionne_dans'],
-      ),
-      actif: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}actif'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      societe: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}societe'])!,
+      societeNormalisee: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}societe_normalisee'])!,
+      telephone: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}telephone']),
+      adresse: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}adresse']),
+      nif: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nif']),
+      rc: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}rc']),
+      nis: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nis']),
+      articleImposition: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}article_imposition']),
+      margePct: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}marge_pct']),
+      fusionneDans: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}fusionne_dans']),
+      actif: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}actif'])!,
     );
   }
 
@@ -3990,38 +3194,23 @@ class Client extends DataClass implements Insertable<Client> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       societe: Value(societe),
       societeNormalisee: Value(societeNormalisee),
-      telephone: telephone == null && nullToAbsent
-          ? const Value.absent()
-          : Value(telephone),
-      adresse: adresse == null && nullToAbsent
-          ? const Value.absent()
-          : Value(adresse),
+      telephone: telephone == null && nullToAbsent ? const Value.absent() : Value(telephone),
+      adresse: adresse == null && nullToAbsent ? const Value.absent() : Value(adresse),
       nif: nif == null && nullToAbsent ? const Value.absent() : Value(nif),
       rc: rc == null && nullToAbsent ? const Value.absent() : Value(rc),
       nis: nis == null && nullToAbsent ? const Value.absent() : Value(nis),
-      articleImposition: articleImposition == null && nullToAbsent
-          ? const Value.absent()
-          : Value(articleImposition),
-      margePct: margePct == null && nullToAbsent
-          ? const Value.absent()
-          : Value(margePct),
-      fusionneDans: fusionneDans == null && nullToAbsent
-          ? const Value.absent()
-          : Value(fusionneDans),
+      articleImposition: articleImposition == null && nullToAbsent ? const Value.absent() : Value(articleImposition),
+      margePct: margePct == null && nullToAbsent ? const Value.absent() : Value(margePct),
+      fusionneDans: fusionneDans == null && nullToAbsent ? const Value.absent() : Value(fusionneDans),
       actif: Value(actif),
     );
   }
 
-  factory Client.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Client.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Client(
       id: serializer.fromJson<String>(json['id']),
@@ -4037,9 +3226,7 @@ class Client extends DataClass implements Insertable<Client> {
       nif: serializer.fromJson<String?>(json['nif']),
       rc: serializer.fromJson<String?>(json['rc']),
       nis: serializer.fromJson<String?>(json['nis']),
-      articleImposition: serializer.fromJson<String?>(
-        json['articleImposition'],
-      ),
+      articleImposition: serializer.fromJson<String?>(json['articleImposition']),
       margePct: serializer.fromJson<double?>(json['margePct']),
       fusionneDans: serializer.fromJson<String?>(json['fusionneDans']),
       actif: serializer.fromJson<bool>(json['actif']),
@@ -4092,9 +3279,7 @@ class Client extends DataClass implements Insertable<Client> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     societe: societe ?? this.societe,
     societeNormalisee: societeNormalisee ?? this.societeNormalisee,
@@ -4103,9 +3288,7 @@ class Client extends DataClass implements Insertable<Client> {
     nif: nif.present ? nif.value : this.nif,
     rc: rc.present ? rc.value : this.rc,
     nis: nis.present ? nis.value : this.nis,
-    articleImposition: articleImposition.present
-        ? articleImposition.value
-        : this.articleImposition,
+    articleImposition: articleImposition.present ? articleImposition.value : this.articleImposition,
     margePct: margePct.present ? margePct.value : this.margePct,
     fusionneDans: fusionneDans.present ? fusionneDans.value : this.fusionneDans,
     actif: actif ?? this.actif,
@@ -4116,26 +3299,18 @@ class Client extends DataClass implements Insertable<Client> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       societe: data.societe.present ? data.societe.value : this.societe,
-      societeNormalisee: data.societeNormalisee.present
-          ? data.societeNormalisee.value
-          : this.societeNormalisee,
+      societeNormalisee: data.societeNormalisee.present ? data.societeNormalisee.value : this.societeNormalisee,
       telephone: data.telephone.present ? data.telephone.value : this.telephone,
       adresse: data.adresse.present ? data.adresse.value : this.adresse,
       nif: data.nif.present ? data.nif.value : this.nif,
       rc: data.rc.present ? data.rc.value : this.rc,
       nis: data.nis.present ? data.nis.value : this.nis,
-      articleImposition: data.articleImposition.present
-          ? data.articleImposition.value
-          : this.articleImposition,
+      articleImposition: data.articleImposition.present ? data.articleImposition.value : this.articleImposition,
       margePct: data.margePct.present ? data.margePct.value : this.margePct,
-      fusionneDans: data.fusionneDans.present
-          ? data.fusionneDans.value
-          : this.fusionneDans,
+      fusionneDans: data.fusionneDans.present ? data.fusionneDans.value : this.fusionneDans,
       actif: data.actif.present ? data.actif.value : this.actif,
     );
   }
@@ -4437,8 +3612,7 @@ class ClientsCompanion extends UpdateCompanion<Client> {
   }
 }
 
-class $ClientContactsTable extends ClientContacts
-    with TableInfo<$ClientContactsTable, ClientContact> {
+class $ClientContactsTable extends ClientContacts with TableInfo<$ClientContactsTable, ClientContact> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -4453,9 +3627,7 @@ class $ClientContactsTable extends ClientContacts
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -4465,9 +3637,7 @@ class $ClientContactsTable extends ClientContacts
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -4487,9 +3657,7 @@ class $ClientContactsTable extends ClientContacts
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -4498,9 +3666,7 @@ class $ClientContactsTable extends ClientContacts
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -4508,14 +3674,10 @@ class $ClientContactsTable extends ClientContacts
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _clientIdMeta = const VerificationMeta(
-    'clientId',
-  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta('clientId');
   @override
   late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
     'client_id',
@@ -4523,9 +3685,7 @@ class $ClientContactsTable extends ClientContacts
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES client (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES client (id)'),
   );
   static const VerificationMeta _nomMeta = const VerificationMeta('nom');
   @override
@@ -4536,9 +3696,7 @@ class $ClientContactsTable extends ClientContacts
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _telephoneMeta = const VerificationMeta(
-    'telephone',
-  );
+  static const VerificationMeta _telephoneMeta = const VerificationMeta('telephone');
   @override
   late final GeneratedColumn<String> telephone = GeneratedColumn<String>(
     'telephone',
@@ -4564,106 +3722,56 @@ class $ClientContactsTable extends ClientContacts
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("actif" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("actif" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    clientId,
-    nom,
-    telephone,
-    email,
-    actif,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, clientId, nom, telephone, email, actif];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'client_contact';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<ClientContact> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<ClientContact> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('client_id')) {
-      context.handle(
-        _clientIdMeta,
-        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
-      );
+      context.handle(_clientIdMeta, clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta));
     } else if (isInserting) {
       context.missing(_clientIdMeta);
     }
     if (data.containsKey('nom')) {
-      context.handle(
-        _nomMeta,
-        nom.isAcceptableOrUnknown(data['nom']!, _nomMeta),
-      );
+      context.handle(_nomMeta, nom.isAcceptableOrUnknown(data['nom']!, _nomMeta));
     } else if (isInserting) {
       context.missing(_nomMeta);
     }
     if (data.containsKey('telephone')) {
-      context.handle(
-        _telephoneMeta,
-        telephone.isAcceptableOrUnknown(data['telephone']!, _telephoneMeta),
-      );
+      context.handle(_telephoneMeta, telephone.isAcceptableOrUnknown(data['telephone']!, _telephoneMeta));
     }
     if (data.containsKey('email')) {
-      context.handle(
-        _emailMeta,
-        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
-      );
+      context.handle(_emailMeta, email.isAcceptableOrUnknown(data['email']!, _emailMeta));
     }
     if (data.containsKey('actif')) {
-      context.handle(
-        _actifMeta,
-        actif.isAcceptableOrUnknown(data['actif']!, _actifMeta),
-      );
+      context.handle(_actifMeta, actif.isAcceptableOrUnknown(data['actif']!, _actifMeta));
     }
     return context;
   }
@@ -4674,50 +3782,17 @@ class $ClientContactsTable extends ClientContacts
   ClientContact map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ClientContact(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      clientId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_id'],
-      )!,
-      nom: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nom'],
-      )!,
-      telephone: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}telephone'],
-      ),
-      email: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}email'],
-      ),
-      actif: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}actif'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      clientId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_id'])!,
+      nom: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nom'])!,
+      telephone: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}telephone']),
+      email: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}email']),
+      actif: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}actif'])!,
     );
   }
 
@@ -4781,26 +3856,17 @@ class ClientContact extends DataClass implements Insertable<ClientContact> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       clientId: Value(clientId),
       nom: Value(nom),
-      telephone: telephone == null && nullToAbsent
-          ? const Value.absent()
-          : Value(telephone),
-      email: email == null && nullToAbsent
-          ? const Value.absent()
-          : Value(email),
+      telephone: telephone == null && nullToAbsent ? const Value.absent() : Value(telephone),
+      email: email == null && nullToAbsent ? const Value.absent() : Value(email),
       actif: Value(actif),
     );
   }
 
-  factory ClientContact.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory ClientContact.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ClientContact(
       id: serializer.fromJson<String>(json['id']),
@@ -4851,9 +3917,7 @@ class ClientContact extends DataClass implements Insertable<ClientContact> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     clientId: clientId ?? this.clientId,
     nom: nom ?? this.nom,
@@ -4867,9 +3931,7 @@ class ClientContact extends DataClass implements Insertable<ClientContact> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       clientId: data.clientId.present ? data.clientId.value : this.clientId,
       nom: data.nom.present ? data.nom.value : this.nom,
@@ -4898,19 +3960,7 @@ class ClientContact extends DataClass implements Insertable<ClientContact> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    clientId,
-    nom,
-    telephone,
-    email,
-    actif,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, clientId, nom, telephone, email, actif);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5107,9 +4157,7 @@ class $MatieresTable extends Matieres with TableInfo<$MatieresTable, Matiere> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -5119,9 +4167,7 @@ class $MatieresTable extends Matieres with TableInfo<$MatieresTable, Matiere> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -5141,9 +4187,7 @@ class $MatieresTable extends Matieres with TableInfo<$MatieresTable, Matiere> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -5152,9 +4196,7 @@ class $MatieresTable extends Matieres with TableInfo<$MatieresTable, Matiere> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -5162,9 +4204,7 @@ class $MatieresTable extends Matieres with TableInfo<$MatieresTable, Matiere> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _nomMeta = const VerificationMeta('nom');
@@ -5185,9 +4225,7 @@ class $MatieresTable extends Matieres with TableInfo<$MatieresTable, Matiere> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _prixUnitaireMeta = const VerificationMeta(
-    'prixUnitaire',
-  );
+  static const VerificationMeta _prixUnitaireMeta = const VerificationMeta('prixUnitaire');
   @override
   late final GeneratedColumn<double> prixUnitaire = GeneratedColumn<double>(
     'prix_unitaire',
@@ -5214,107 +4252,54 @@ class $MatieresTable extends Matieres with TableInfo<$MatieresTable, Matiere> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("actif" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("actif" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    nom,
-    forme,
-    prixUnitaire,
-    unite,
-    actif,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, nom, forme, prixUnitaire, unite, actif];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'matiere';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Matiere> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Matiere> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('nom')) {
-      context.handle(
-        _nomMeta,
-        nom.isAcceptableOrUnknown(data['nom']!, _nomMeta),
-      );
+      context.handle(_nomMeta, nom.isAcceptableOrUnknown(data['nom']!, _nomMeta));
     } else if (isInserting) {
       context.missing(_nomMeta);
     }
     if (data.containsKey('forme')) {
-      context.handle(
-        _formeMeta,
-        forme.isAcceptableOrUnknown(data['forme']!, _formeMeta),
-      );
+      context.handle(_formeMeta, forme.isAcceptableOrUnknown(data['forme']!, _formeMeta));
     }
     if (data.containsKey('prix_unitaire')) {
-      context.handle(
-        _prixUnitaireMeta,
-        prixUnitaire.isAcceptableOrUnknown(
-          data['prix_unitaire']!,
-          _prixUnitaireMeta,
-        ),
-      );
+      context.handle(_prixUnitaireMeta, prixUnitaire.isAcceptableOrUnknown(data['prix_unitaire']!, _prixUnitaireMeta));
     }
     if (data.containsKey('unite')) {
-      context.handle(
-        _uniteMeta,
-        unite.isAcceptableOrUnknown(data['unite']!, _uniteMeta),
-      );
+      context.handle(_uniteMeta, unite.isAcceptableOrUnknown(data['unite']!, _uniteMeta));
     }
     if (data.containsKey('actif')) {
-      context.handle(
-        _actifMeta,
-        actif.isAcceptableOrUnknown(data['actif']!, _actifMeta),
-      );
+      context.handle(_actifMeta, actif.isAcceptableOrUnknown(data['actif']!, _actifMeta));
     }
     return context;
   }
@@ -5325,50 +4310,17 @@ class $MatieresTable extends Matieres with TableInfo<$MatieresTable, Matiere> {
   Matiere map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Matiere(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      nom: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nom'],
-      )!,
-      forme: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}forme'],
-      ),
-      prixUnitaire: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}prix_unitaire'],
-      ),
-      unite: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}unite'],
-      )!,
-      actif: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}actif'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      nom: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nom'])!,
+      forme: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}forme']),
+      prixUnitaire: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}prix_unitaire']),
+      unite: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unite'])!,
+      actif: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}actif'])!,
     );
   }
 
@@ -5438,26 +4390,17 @@ class Matiere extends DataClass implements Insertable<Matiere> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       nom: Value(nom),
-      forme: forme == null && nullToAbsent
-          ? const Value.absent()
-          : Value(forme),
-      prixUnitaire: prixUnitaire == null && nullToAbsent
-          ? const Value.absent()
-          : Value(prixUnitaire),
+      forme: forme == null && nullToAbsent ? const Value.absent() : Value(forme),
+      prixUnitaire: prixUnitaire == null && nullToAbsent ? const Value.absent() : Value(prixUnitaire),
       unite: Value(unite),
       actif: Value(actif),
     );
   }
 
-  factory Matiere.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Matiere.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Matiere(
       id: serializer.fromJson<String>(json['id']),
@@ -5508,9 +4451,7 @@ class Matiere extends DataClass implements Insertable<Matiere> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     nom: nom ?? this.nom,
     forme: forme.present ? forme.value : this.forme,
@@ -5524,15 +4465,11 @@ class Matiere extends DataClass implements Insertable<Matiere> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       nom: data.nom.present ? data.nom.value : this.nom,
       forme: data.forme.present ? data.forme.value : this.forme,
-      prixUnitaire: data.prixUnitaire.present
-          ? data.prixUnitaire.value
-          : this.prixUnitaire,
+      prixUnitaire: data.prixUnitaire.present ? data.prixUnitaire.value : this.prixUnitaire,
       unite: data.unite.present ? data.unite.value : this.unite,
       actif: data.actif.present ? data.actif.value : this.actif,
     );
@@ -5557,19 +4494,7 @@ class Matiere extends DataClass implements Insertable<Matiere> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    nom,
-    forme,
-    prixUnitaire,
-    unite,
-    actif,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, nom, forme, prixUnitaire, unite, actif);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5765,9 +4690,7 @@ class $EtapesTable extends Etapes with TableInfo<$EtapesTable, Etape> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -5777,9 +4700,7 @@ class $EtapesTable extends Etapes with TableInfo<$EtapesTable, Etape> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -5799,9 +4720,7 @@ class $EtapesTable extends Etapes with TableInfo<$EtapesTable, Etape> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -5810,9 +4729,7 @@ class $EtapesTable extends Etapes with TableInfo<$EtapesTable, Etape> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -5820,9 +4737,7 @@ class $EtapesTable extends Etapes with TableInfo<$EtapesTable, Etape> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _codeMeta = const VerificationMeta('code');
@@ -5853,24 +4768,17 @@ class $EtapesTable extends Etapes with TableInfo<$EtapesTable, Etape> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _roleResponsableIdMeta = const VerificationMeta(
-    'roleResponsableId',
-  );
+  static const VerificationMeta _roleResponsableIdMeta = const VerificationMeta('roleResponsableId');
   @override
-  late final GeneratedColumn<String> roleResponsableId =
-      GeneratedColumn<String>(
-        'role_responsable_id',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES role (id)',
-        ),
-      );
-  static const VerificationMeta _obligatoireMeta = const VerificationMeta(
-    'obligatoire',
+  late final GeneratedColumn<String> roleResponsableId = GeneratedColumn<String>(
+    'role_responsable_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES role (id)'),
   );
+  static const VerificationMeta _obligatoireMeta = const VerificationMeta('obligatoire');
   @override
   late final GeneratedColumn<bool> obligatoire = GeneratedColumn<bool>(
     'obligatoire',
@@ -5878,14 +4786,10 @@ class $EtapesTable extends Etapes with TableInfo<$EtapesTable, Etape> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("obligatoire" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("obligatoire" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _visibleMeta = const VerificationMeta(
-    'visible',
-  );
+  static const VerificationMeta _visibleMeta = const VerificationMeta('visible');
   @override
   late final GeneratedColumn<bool> visible = GeneratedColumn<bool>(
     'visible',
@@ -5893,9 +4797,7 @@ class $EtapesTable extends Etapes with TableInfo<$EtapesTable, Etape> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("visible" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("visible" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
@@ -5919,93 +4821,48 @@ class $EtapesTable extends Etapes with TableInfo<$EtapesTable, Etape> {
   String get actualTableName => $name;
   static const String $name = 'etape';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Etape> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Etape> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('code')) {
-      context.handle(
-        _codeMeta,
-        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
-      );
+      context.handle(_codeMeta, code.isAcceptableOrUnknown(data['code']!, _codeMeta));
     } else if (isInserting) {
       context.missing(_codeMeta);
     }
     if (data.containsKey('nom')) {
-      context.handle(
-        _nomMeta,
-        nom.isAcceptableOrUnknown(data['nom']!, _nomMeta),
-      );
+      context.handle(_nomMeta, nom.isAcceptableOrUnknown(data['nom']!, _nomMeta));
     }
     if (data.containsKey('ordre')) {
-      context.handle(
-        _ordreMeta,
-        ordre.isAcceptableOrUnknown(data['ordre']!, _ordreMeta),
-      );
+      context.handle(_ordreMeta, ordre.isAcceptableOrUnknown(data['ordre']!, _ordreMeta));
     } else if (isInserting) {
       context.missing(_ordreMeta);
     }
     if (data.containsKey('role_responsable_id')) {
-      context.handle(
-        _roleResponsableIdMeta,
-        roleResponsableId.isAcceptableOrUnknown(
-          data['role_responsable_id']!,
-          _roleResponsableIdMeta,
-        ),
-      );
+      context.handle(_roleResponsableIdMeta, roleResponsableId.isAcceptableOrUnknown(data['role_responsable_id']!, _roleResponsableIdMeta));
     }
     if (data.containsKey('obligatoire')) {
-      context.handle(
-        _obligatoireMeta,
-        obligatoire.isAcceptableOrUnknown(
-          data['obligatoire']!,
-          _obligatoireMeta,
-        ),
-      );
+      context.handle(_obligatoireMeta, obligatoire.isAcceptableOrUnknown(data['obligatoire']!, _obligatoireMeta));
     }
     if (data.containsKey('visible')) {
-      context.handle(
-        _visibleMeta,
-        visible.isAcceptableOrUnknown(data['visible']!, _visibleMeta),
-      );
+      context.handle(_visibleMeta, visible.isAcceptableOrUnknown(data['visible']!, _visibleMeta));
     }
     return context;
   }
@@ -6016,54 +4873,18 @@ class $EtapesTable extends Etapes with TableInfo<$EtapesTable, Etape> {
   Etape map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Etape(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      code: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}code'],
-      )!,
-      nom: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nom'],
-      ),
-      ordre: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}ordre'],
-      )!,
-      roleResponsableId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}role_responsable_id'],
-      ),
-      obligatoire: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}obligatoire'],
-      )!,
-      visible: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}visible'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      code: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}code'])!,
+      nom: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nom']),
+      ordre: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ordre'])!,
+      roleResponsableId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}role_responsable_id']),
+      obligatoire: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}obligatoire'])!,
+      visible: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}visible'])!,
     );
   }
 
@@ -6134,25 +4955,18 @@ class Etape extends DataClass implements Insertable<Etape> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       code: Value(code),
       nom: nom == null && nullToAbsent ? const Value.absent() : Value(nom),
       ordre: Value(ordre),
-      roleResponsableId: roleResponsableId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(roleResponsableId),
+      roleResponsableId: roleResponsableId == null && nullToAbsent ? const Value.absent() : Value(roleResponsableId),
       obligatoire: Value(obligatoire),
       visible: Value(visible),
     );
   }
 
-  factory Etape.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Etape.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Etape(
       id: serializer.fromJson<String>(json['id']),
@@ -6164,9 +4978,7 @@ class Etape extends DataClass implements Insertable<Etape> {
       code: serializer.fromJson<String>(json['code']),
       nom: serializer.fromJson<String?>(json['nom']),
       ordre: serializer.fromJson<int>(json['ordre']),
-      roleResponsableId: serializer.fromJson<String?>(
-        json['roleResponsableId'],
-      ),
+      roleResponsableId: serializer.fromJson<String?>(json['roleResponsableId']),
       obligatoire: serializer.fromJson<bool>(json['obligatoire']),
       visible: serializer.fromJson<bool>(json['visible']),
     );
@@ -6208,16 +5020,12 @@ class Etape extends DataClass implements Insertable<Etape> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     code: code ?? this.code,
     nom: nom.present ? nom.value : this.nom,
     ordre: ordre ?? this.ordre,
-    roleResponsableId: roleResponsableId.present
-        ? roleResponsableId.value
-        : this.roleResponsableId,
+    roleResponsableId: roleResponsableId.present ? roleResponsableId.value : this.roleResponsableId,
     obligatoire: obligatoire ?? this.obligatoire,
     visible: visible ?? this.visible,
   );
@@ -6227,19 +5035,13 @@ class Etape extends DataClass implements Insertable<Etape> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       code: data.code.present ? data.code.value : this.code,
       nom: data.nom.present ? data.nom.value : this.nom,
       ordre: data.ordre.present ? data.ordre.value : this.ordre,
-      roleResponsableId: data.roleResponsableId.present
-          ? data.roleResponsableId.value
-          : this.roleResponsableId,
-      obligatoire: data.obligatoire.present
-          ? data.obligatoire.value
-          : this.obligatoire,
+      roleResponsableId: data.roleResponsableId.present ? data.roleResponsableId.value : this.roleResponsableId,
+      obligatoire: data.obligatoire.present ? data.obligatoire.value : this.obligatoire,
       visible: data.visible.present ? data.visible.value : this.visible,
     );
   }
@@ -6264,20 +5066,8 @@ class Etape extends DataClass implements Insertable<Etape> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    code,
-    nom,
-    ordre,
-    roleResponsableId,
-    obligatoire,
-    visible,
-  );
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, code, nom, ordre, roleResponsableId, obligatoire, visible);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6486,9 +5276,7 @@ class $MotifsTable extends Motifs with TableInfo<$MotifsTable, Motif> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -6498,9 +5286,7 @@ class $MotifsTable extends Motifs with TableInfo<$MotifsTable, Motif> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -6520,9 +5306,7 @@ class $MotifsTable extends Motifs with TableInfo<$MotifsTable, Motif> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -6531,9 +5315,7 @@ class $MotifsTable extends Motifs with TableInfo<$MotifsTable, Motif> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -6541,9 +5323,7 @@ class $MotifsTable extends Motifs with TableInfo<$MotifsTable, Motif> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
@@ -6564,9 +5344,7 @@ class $MotifsTable extends Motifs with TableInfo<$MotifsTable, Motif> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _libelleMeta = const VerificationMeta(
-    'libelle',
-  );
+  static const VerificationMeta _libelleMeta = const VerificationMeta('libelle');
   @override
   late final GeneratedColumn<String> libelle = GeneratedColumn<String>(
     'libelle',
@@ -6593,104 +5371,54 @@ class $MotifsTable extends Motifs with TableInfo<$MotifsTable, Motif> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("actif" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("actif" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    type,
-    code,
-    libelle,
-    ordre,
-    actif,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, type, code, libelle, ordre, actif];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'motif';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Motif> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Motif> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
+      context.handle(_typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
     if (data.containsKey('code')) {
-      context.handle(
-        _codeMeta,
-        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
-      );
+      context.handle(_codeMeta, code.isAcceptableOrUnknown(data['code']!, _codeMeta));
     }
     if (data.containsKey('libelle')) {
-      context.handle(
-        _libelleMeta,
-        libelle.isAcceptableOrUnknown(data['libelle']!, _libelleMeta),
-      );
+      context.handle(_libelleMeta, libelle.isAcceptableOrUnknown(data['libelle']!, _libelleMeta));
     }
     if (data.containsKey('ordre')) {
-      context.handle(
-        _ordreMeta,
-        ordre.isAcceptableOrUnknown(data['ordre']!, _ordreMeta),
-      );
+      context.handle(_ordreMeta, ordre.isAcceptableOrUnknown(data['ordre']!, _ordreMeta));
     }
     if (data.containsKey('actif')) {
-      context.handle(
-        _actifMeta,
-        actif.isAcceptableOrUnknown(data['actif']!, _actifMeta),
-      );
+      context.handle(_actifMeta, actif.isAcceptableOrUnknown(data['actif']!, _actifMeta));
     }
     return context;
   }
@@ -6701,50 +5429,17 @@ class $MotifsTable extends Motifs with TableInfo<$MotifsTable, Motif> {
   Motif map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Motif(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
-      code: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}code'],
-      ),
-      libelle: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}libelle'],
-      ),
-      ordre: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}ordre'],
-      )!,
-      actif: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}actif'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      type: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      code: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}code']),
+      libelle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}libelle']),
+      ordre: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ordre'])!,
+      actif: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}actif'])!,
     );
   }
 
@@ -6814,24 +5509,17 @@ class Motif extends DataClass implements Insertable<Motif> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       type: Value(type),
       code: code == null && nullToAbsent ? const Value.absent() : Value(code),
-      libelle: libelle == null && nullToAbsent
-          ? const Value.absent()
-          : Value(libelle),
+      libelle: libelle == null && nullToAbsent ? const Value.absent() : Value(libelle),
       ordre: Value(ordre),
       actif: Value(actif),
     );
   }
 
-  factory Motif.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Motif.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Motif(
       id: serializer.fromJson<String>(json['id']),
@@ -6882,9 +5570,7 @@ class Motif extends DataClass implements Insertable<Motif> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     type: type ?? this.type,
     code: code.present ? code.value : this.code,
@@ -6898,9 +5584,7 @@ class Motif extends DataClass implements Insertable<Motif> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       type: data.type.present ? data.type.value : this.type,
       code: data.code.present ? data.code.value : this.code,
@@ -6929,19 +5613,7 @@ class Motif extends DataClass implements Insertable<Motif> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    type,
-    code,
-    libelle,
-    ordre,
-    actif,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, type, code, libelle, ordre, actif);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7122,8 +5794,7 @@ class MotifsCompanion extends UpdateCompanion<Motif> {
   }
 }
 
-class $NiveauxPrioriteTable extends NiveauxPriorite
-    with TableInfo<$NiveauxPrioriteTable, NiveauxPrioriteData> {
+class $NiveauxPrioriteTable extends NiveauxPriorite with TableInfo<$NiveauxPrioriteTable, NiveauxPrioriteData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -7138,9 +5809,7 @@ class $NiveauxPrioriteTable extends NiveauxPriorite
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -7150,9 +5819,7 @@ class $NiveauxPrioriteTable extends NiveauxPriorite
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -7172,9 +5839,7 @@ class $NiveauxPrioriteTable extends NiveauxPriorite
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -7183,9 +5848,7 @@ class $NiveauxPrioriteTable extends NiveauxPriorite
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -7193,9 +5856,7 @@ class $NiveauxPrioriteTable extends NiveauxPriorite
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _codeMeta = const VerificationMeta('code');
@@ -7208,9 +5869,7 @@ class $NiveauxPrioriteTable extends NiveauxPriorite
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _libelleMeta = const VerificationMeta(
-    'libelle',
-  );
+  static const VerificationMeta _libelleMeta = const VerificationMeta('libelle');
   @override
   late final GeneratedColumn<String> libelle = GeneratedColumn<String>(
     'libelle',
@@ -7236,99 +5895,53 @@ class $NiveauxPrioriteTable extends NiveauxPriorite
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("actif" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("actif" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    code,
-    libelle,
-    rang,
-    actif,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, code, libelle, rang, actif];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'niveau_priorite';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<NiveauxPrioriteData> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<NiveauxPrioriteData> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('code')) {
-      context.handle(
-        _codeMeta,
-        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
-      );
+      context.handle(_codeMeta, code.isAcceptableOrUnknown(data['code']!, _codeMeta));
     } else if (isInserting) {
       context.missing(_codeMeta);
     }
     if (data.containsKey('libelle')) {
-      context.handle(
-        _libelleMeta,
-        libelle.isAcceptableOrUnknown(data['libelle']!, _libelleMeta),
-      );
+      context.handle(_libelleMeta, libelle.isAcceptableOrUnknown(data['libelle']!, _libelleMeta));
     }
     if (data.containsKey('rang')) {
-      context.handle(
-        _rangMeta,
-        rang.isAcceptableOrUnknown(data['rang']!, _rangMeta),
-      );
+      context.handle(_rangMeta, rang.isAcceptableOrUnknown(data['rang']!, _rangMeta));
     } else if (isInserting) {
       context.missing(_rangMeta);
     }
     if (data.containsKey('actif')) {
-      context.handle(
-        _actifMeta,
-        actif.isAcceptableOrUnknown(data['actif']!, _actifMeta),
-      );
+      context.handle(_actifMeta, actif.isAcceptableOrUnknown(data['actif']!, _actifMeta));
     }
     return context;
   }
@@ -7339,46 +5952,16 @@ class $NiveauxPrioriteTable extends NiveauxPriorite
   NiveauxPrioriteData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return NiveauxPrioriteData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      code: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}code'],
-      )!,
-      libelle: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}libelle'],
-      ),
-      rang: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rang'],
-      )!,
-      actif: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}actif'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      code: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}code'])!,
+      libelle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}libelle']),
+      rang: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rang'])!,
+      actif: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}actif'])!,
     );
   }
 
@@ -7388,8 +5971,7 @@ class $NiveauxPrioriteTable extends NiveauxPriorite
   }
 }
 
-class NiveauxPrioriteData extends DataClass
-    implements Insertable<NiveauxPrioriteData> {
+class NiveauxPrioriteData extends DataClass implements Insertable<NiveauxPrioriteData> {
   final String id;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -7440,23 +6022,16 @@ class NiveauxPrioriteData extends DataClass
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       code: Value(code),
-      libelle: libelle == null && nullToAbsent
-          ? const Value.absent()
-          : Value(libelle),
+      libelle: libelle == null && nullToAbsent ? const Value.absent() : Value(libelle),
       rang: Value(rang),
       actif: Value(actif),
     );
   }
 
-  factory NiveauxPrioriteData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory NiveauxPrioriteData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return NiveauxPrioriteData(
       id: serializer.fromJson<String>(json['id']),
@@ -7504,9 +6079,7 @@ class NiveauxPrioriteData extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     code: code ?? this.code,
     libelle: libelle.present ? libelle.value : this.libelle,
@@ -7519,9 +6092,7 @@ class NiveauxPrioriteData extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       code: data.code.present ? data.code.value : this.code,
       libelle: data.libelle.present ? data.libelle.value : this.libelle,
@@ -7548,18 +6119,7 @@ class NiveauxPrioriteData extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    code,
-    libelle,
-    rang,
-    actif,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, code, libelle, rang, actif);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7729,8 +6289,7 @@ class NiveauxPrioriteCompanion extends UpdateCompanion<NiveauxPrioriteData> {
   }
 }
 
-class $ParametresTable extends Parametres
-    with TableInfo<$ParametresTable, Parametre> {
+class $ParametresTable extends Parametres with TableInfo<$ParametresTable, Parametre> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -7745,9 +6304,7 @@ class $ParametresTable extends Parametres
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -7757,9 +6314,7 @@ class $ParametresTable extends Parametres
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -7779,9 +6334,7 @@ class $ParametresTable extends Parametres
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -7790,9 +6343,7 @@ class $ParametresTable extends Parametres
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -7800,9 +6351,7 @@ class $ParametresTable extends Parametres
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _cleMeta = const VerificationMeta('cle');
@@ -7825,77 +6374,41 @@ class $ParametresTable extends Parametres
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    cle,
-    valeur,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, cle, valeur];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'parametre';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Parametre> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Parametre> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('cle')) {
-      context.handle(
-        _cleMeta,
-        cle.isAcceptableOrUnknown(data['cle']!, _cleMeta),
-      );
+      context.handle(_cleMeta, cle.isAcceptableOrUnknown(data['cle']!, _cleMeta));
     } else if (isInserting) {
       context.missing(_cleMeta);
     }
     if (data.containsKey('valeur')) {
-      context.handle(
-        _valeurMeta,
-        valeur.isAcceptableOrUnknown(data['valeur']!, _valeurMeta),
-      );
+      context.handle(_valeurMeta, valeur.isAcceptableOrUnknown(data['valeur']!, _valeurMeta));
     } else if (isInserting) {
       context.missing(_valeurMeta);
     }
@@ -7908,38 +6421,14 @@ class $ParametresTable extends Parametres
   Parametre map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Parametre(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      cle: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}cle'],
-      )!,
-      valeur: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}valeur'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      cle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cle'])!,
+      valeur: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}valeur'])!,
     );
   }
 
@@ -7990,19 +6479,14 @@ class Parametre extends DataClass implements Insertable<Parametre> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       cle: Value(cle),
       valeur: Value(valeur),
     );
   }
 
-  factory Parametre.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Parametre.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Parametre(
       id: serializer.fromJson<String>(json['id']),
@@ -8044,9 +6528,7 @@ class Parametre extends DataClass implements Insertable<Parametre> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     cle: cle ?? this.cle,
     valeur: valeur ?? this.valeur,
@@ -8057,9 +6539,7 @@ class Parametre extends DataClass implements Insertable<Parametre> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       cle: data.cle.present ? data.cle.value : this.cle,
       valeur: data.valeur.present ? data.valeur.value : this.valeur,
@@ -8082,16 +6562,7 @@ class Parametre extends DataClass implements Insertable<Parametre> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    cle,
-    valeur,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, cle, valeur);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -8237,8 +6708,7 @@ class ParametresCompanion extends UpdateCompanion<Parametre> {
   }
 }
 
-class $PreferencesUtilisateurTable extends PreferencesUtilisateur
-    with TableInfo<$PreferencesUtilisateurTable, PreferencesUtilisateurData> {
+class $PreferencesUtilisateurTable extends PreferencesUtilisateur with TableInfo<$PreferencesUtilisateurTable, PreferencesUtilisateurData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -8253,9 +6723,7 @@ class $PreferencesUtilisateurTable extends PreferencesUtilisateur
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -8265,9 +6733,7 @@ class $PreferencesUtilisateurTable extends PreferencesUtilisateur
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -8287,9 +6753,7 @@ class $PreferencesUtilisateurTable extends PreferencesUtilisateur
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -8298,9 +6762,7 @@ class $PreferencesUtilisateurTable extends PreferencesUtilisateur
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -8308,14 +6770,10 @@ class $PreferencesUtilisateurTable extends PreferencesUtilisateur
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta(
-    'utilisateurId',
-  );
+  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta('utilisateurId');
   @override
   late final GeneratedColumn<String> utilisateurId = GeneratedColumn<String>(
     'utilisateur_id',
@@ -8323,9 +6781,7 @@ class $PreferencesUtilisateurTable extends PreferencesUtilisateur
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
   static const VerificationMeta _cleMeta = const VerificationMeta('cle');
   @override
@@ -8346,89 +6802,46 @@ class $PreferencesUtilisateurTable extends PreferencesUtilisateur
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    utilisateurId,
-    cle,
-    valeur,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, utilisateurId, cle, valeur];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'preference_utilisateur';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<PreferencesUtilisateurData> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<PreferencesUtilisateurData> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('utilisateur_id')) {
-      context.handle(
-        _utilisateurIdMeta,
-        utilisateurId.isAcceptableOrUnknown(
-          data['utilisateur_id']!,
-          _utilisateurIdMeta,
-        ),
-      );
+      context.handle(_utilisateurIdMeta, utilisateurId.isAcceptableOrUnknown(data['utilisateur_id']!, _utilisateurIdMeta));
     } else if (isInserting) {
       context.missing(_utilisateurIdMeta);
     }
     if (data.containsKey('cle')) {
-      context.handle(
-        _cleMeta,
-        cle.isAcceptableOrUnknown(data['cle']!, _cleMeta),
-      );
+      context.handle(_cleMeta, cle.isAcceptableOrUnknown(data['cle']!, _cleMeta));
     } else if (isInserting) {
       context.missing(_cleMeta);
     }
     if (data.containsKey('valeur')) {
-      context.handle(
-        _valeurMeta,
-        valeur.isAcceptableOrUnknown(data['valeur']!, _valeurMeta),
-      );
+      context.handle(_valeurMeta, valeur.isAcceptableOrUnknown(data['valeur']!, _valeurMeta));
     } else if (isInserting) {
       context.missing(_valeurMeta);
     }
@@ -8442,48 +6855,18 @@ class $PreferencesUtilisateurTable extends PreferencesUtilisateur
     {utilisateurId, cle},
   ];
   @override
-  PreferencesUtilisateurData map(
-    Map<String, dynamic> data, {
-    String? tablePrefix,
-  }) {
+  PreferencesUtilisateurData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PreferencesUtilisateurData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      utilisateurId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}utilisateur_id'],
-      )!,
-      cle: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}cle'],
-      )!,
-      valeur: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}valeur'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      utilisateurId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}utilisateur_id'])!,
+      cle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cle'])!,
+      valeur: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}valeur'])!,
     );
   }
 
@@ -8493,8 +6876,7 @@ class $PreferencesUtilisateurTable extends PreferencesUtilisateur
   }
 }
 
-class PreferencesUtilisateurData extends DataClass
-    implements Insertable<PreferencesUtilisateurData> {
+class PreferencesUtilisateurData extends DataClass implements Insertable<PreferencesUtilisateurData> {
   final String id;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -8538,9 +6920,7 @@ class PreferencesUtilisateurData extends DataClass
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       utilisateurId: Value(utilisateurId),
       cle: Value(cle),
@@ -8548,10 +6928,7 @@ class PreferencesUtilisateurData extends DataClass
     );
   }
 
-  factory PreferencesUtilisateurData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory PreferencesUtilisateurData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PreferencesUtilisateurData(
       id: serializer.fromJson<String>(json['id']),
@@ -8596,29 +6973,21 @@ class PreferencesUtilisateurData extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     utilisateurId: utilisateurId ?? this.utilisateurId,
     cle: cle ?? this.cle,
     valeur: valeur ?? this.valeur,
   );
-  PreferencesUtilisateurData copyWithCompanion(
-    PreferencesUtilisateurCompanion data,
-  ) {
+  PreferencesUtilisateurData copyWithCompanion(PreferencesUtilisateurCompanion data) {
     return PreferencesUtilisateurData(
       id: data.id.present ? data.id.value : this.id,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
-      utilisateurId: data.utilisateurId.present
-          ? data.utilisateurId.value
-          : this.utilisateurId,
+      utilisateurId: data.utilisateurId.present ? data.utilisateurId.value : this.utilisateurId,
       cle: data.cle.present ? data.cle.value : this.cle,
       valeur: data.valeur.present ? data.valeur.value : this.valeur,
     );
@@ -8641,17 +7010,7 @@ class PreferencesUtilisateurData extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    utilisateurId,
-    cle,
-    valeur,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, utilisateurId, cle, valeur);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -8667,8 +7026,7 @@ class PreferencesUtilisateurData extends DataClass
           other.valeur == this.valeur);
 }
 
-class PreferencesUtilisateurCompanion
-    extends UpdateCompanion<PreferencesUtilisateurData> {
+class PreferencesUtilisateurCompanion extends UpdateCompanion<PreferencesUtilisateurData> {
   final Value<String> id;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -8811,8 +7169,7 @@ class PreferencesUtilisateurCompanion
   }
 }
 
-class $AppareilsTable extends Appareils
-    with TableInfo<$AppareilsTable, Appareil> {
+class $AppareilsTable extends Appareils with TableInfo<$AppareilsTable, Appareil> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -8827,9 +7184,7 @@ class $AppareilsTable extends Appareils
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -8839,9 +7194,7 @@ class $AppareilsTable extends Appareils
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -8861,9 +7214,7 @@ class $AppareilsTable extends Appareils
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -8872,9 +7223,7 @@ class $AppareilsTable extends Appareils
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -8882,9 +7231,7 @@ class $AppareilsTable extends Appareils
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
@@ -8905,9 +7252,7 @@ class $AppareilsTable extends Appareils
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta(
-    'utilisateurId',
-  );
+  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta('utilisateurId');
   @override
   late final GeneratedColumn<String> utilisateurId = GeneratedColumn<String>(
     'utilisateur_id',
@@ -8915,13 +7260,9 @@ class $AppareilsTable extends Appareils
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
-  static const VerificationMeta _jetonHashMeta = const VerificationMeta(
-    'jetonHash',
-  );
+  static const VerificationMeta _jetonHashMeta = const VerificationMeta('jetonHash');
   @override
   late final GeneratedColumn<String> jetonHash = GeneratedColumn<String>(
     'jeton_hash',
@@ -8930,9 +7271,7 @@ class $AppareilsTable extends Appareils
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _versionAppMeta = const VerificationMeta(
-    'versionApp',
-  );
+  static const VerificationMeta _versionAppMeta = const VerificationMeta('versionApp');
   @override
   late final GeneratedColumn<String> versionApp = GeneratedColumn<String>(
     'version_app',
@@ -8941,18 +7280,15 @@ class $AppareilsTable extends Appareils
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _derniereSynchroMeta = const VerificationMeta(
-    'derniereSynchro',
-  );
+  static const VerificationMeta _derniereSynchroMeta = const VerificationMeta('derniereSynchro');
   @override
-  late final GeneratedColumn<DateTime> derniereSynchro =
-      GeneratedColumn<DateTime>(
-        'derniere_synchro',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
+  late final GeneratedColumn<DateTime> derniereSynchro = GeneratedColumn<DateTime>(
+    'derniere_synchro',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _actifMeta = const VerificationMeta('actif');
   @override
   late final GeneratedColumn<bool> actif = GeneratedColumn<bool>(
@@ -8961,9 +7297,7 @@ class $AppareilsTable extends Appareils
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("actif" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("actif" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
@@ -8988,99 +7322,51 @@ class $AppareilsTable extends Appareils
   String get actualTableName => $name;
   static const String $name = 'appareil';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Appareil> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Appareil> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
+      context.handle(_typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
     if (data.containsKey('nom')) {
-      context.handle(
-        _nomMeta,
-        nom.isAcceptableOrUnknown(data['nom']!, _nomMeta),
-      );
+      context.handle(_nomMeta, nom.isAcceptableOrUnknown(data['nom']!, _nomMeta));
     } else if (isInserting) {
       context.missing(_nomMeta);
     }
     if (data.containsKey('utilisateur_id')) {
-      context.handle(
-        _utilisateurIdMeta,
-        utilisateurId.isAcceptableOrUnknown(
-          data['utilisateur_id']!,
-          _utilisateurIdMeta,
-        ),
-      );
+      context.handle(_utilisateurIdMeta, utilisateurId.isAcceptableOrUnknown(data['utilisateur_id']!, _utilisateurIdMeta));
     }
     if (data.containsKey('jeton_hash')) {
-      context.handle(
-        _jetonHashMeta,
-        jetonHash.isAcceptableOrUnknown(data['jeton_hash']!, _jetonHashMeta),
-      );
+      context.handle(_jetonHashMeta, jetonHash.isAcceptableOrUnknown(data['jeton_hash']!, _jetonHashMeta));
     }
     if (data.containsKey('version_app')) {
-      context.handle(
-        _versionAppMeta,
-        versionApp.isAcceptableOrUnknown(data['version_app']!, _versionAppMeta),
-      );
+      context.handle(_versionAppMeta, versionApp.isAcceptableOrUnknown(data['version_app']!, _versionAppMeta));
     }
     if (data.containsKey('derniere_synchro')) {
-      context.handle(
-        _derniereSynchroMeta,
-        derniereSynchro.isAcceptableOrUnknown(
-          data['derniere_synchro']!,
-          _derniereSynchroMeta,
-        ),
-      );
+      context.handle(_derniereSynchroMeta, derniereSynchro.isAcceptableOrUnknown(data['derniere_synchro']!, _derniereSynchroMeta));
     }
     if (data.containsKey('actif')) {
-      context.handle(
-        _actifMeta,
-        actif.isAcceptableOrUnknown(data['actif']!, _actifMeta),
-      );
+      context.handle(_actifMeta, actif.isAcceptableOrUnknown(data['actif']!, _actifMeta));
     }
     return context;
   }
@@ -9091,58 +7377,19 @@ class $AppareilsTable extends Appareils
   Appareil map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Appareil(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
-      nom: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nom'],
-      )!,
-      utilisateurId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}utilisateur_id'],
-      ),
-      jetonHash: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}jeton_hash'],
-      ),
-      versionApp: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}version_app'],
-      ),
-      derniereSynchro: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}derniere_synchro'],
-      ),
-      actif: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}actif'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      type: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      nom: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nom'])!,
+      utilisateurId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}utilisateur_id']),
+      jetonHash: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}jeton_hash']),
+      versionApp: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}version_app']),
+      derniereSynchro: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}derniere_synchro']),
+      actif: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}actif'])!,
     );
   }
 
@@ -9222,32 +7469,19 @@ class Appareil extends DataClass implements Insertable<Appareil> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       type: Value(type),
       nom: Value(nom),
-      utilisateurId: utilisateurId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(utilisateurId),
-      jetonHash: jetonHash == null && nullToAbsent
-          ? const Value.absent()
-          : Value(jetonHash),
-      versionApp: versionApp == null && nullToAbsent
-          ? const Value.absent()
-          : Value(versionApp),
-      derniereSynchro: derniereSynchro == null && nullToAbsent
-          ? const Value.absent()
-          : Value(derniereSynchro),
+      utilisateurId: utilisateurId == null && nullToAbsent ? const Value.absent() : Value(utilisateurId),
+      jetonHash: jetonHash == null && nullToAbsent ? const Value.absent() : Value(jetonHash),
+      versionApp: versionApp == null && nullToAbsent ? const Value.absent() : Value(versionApp),
+      derniereSynchro: derniereSynchro == null && nullToAbsent ? const Value.absent() : Value(derniereSynchro),
       actif: Value(actif),
     );
   }
 
-  factory Appareil.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Appareil.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Appareil(
       id: serializer.fromJson<String>(json['id']),
@@ -9304,20 +7538,14 @@ class Appareil extends DataClass implements Insertable<Appareil> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     type: type ?? this.type,
     nom: nom ?? this.nom,
-    utilisateurId: utilisateurId.present
-        ? utilisateurId.value
-        : this.utilisateurId,
+    utilisateurId: utilisateurId.present ? utilisateurId.value : this.utilisateurId,
     jetonHash: jetonHash.present ? jetonHash.value : this.jetonHash,
     versionApp: versionApp.present ? versionApp.value : this.versionApp,
-    derniereSynchro: derniereSynchro.present
-        ? derniereSynchro.value
-        : this.derniereSynchro,
+    derniereSynchro: derniereSynchro.present ? derniereSynchro.value : this.derniereSynchro,
     actif: actif ?? this.actif,
   );
   Appareil copyWithCompanion(AppareilsCompanion data) {
@@ -9326,22 +7554,14 @@ class Appareil extends DataClass implements Insertable<Appareil> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       type: data.type.present ? data.type.value : this.type,
       nom: data.nom.present ? data.nom.value : this.nom,
-      utilisateurId: data.utilisateurId.present
-          ? data.utilisateurId.value
-          : this.utilisateurId,
+      utilisateurId: data.utilisateurId.present ? data.utilisateurId.value : this.utilisateurId,
       jetonHash: data.jetonHash.present ? data.jetonHash.value : this.jetonHash,
-      versionApp: data.versionApp.present
-          ? data.versionApp.value
-          : this.versionApp,
-      derniereSynchro: data.derniereSynchro.present
-          ? data.derniereSynchro.value
-          : this.derniereSynchro,
+      versionApp: data.versionApp.present ? data.versionApp.value : this.versionApp,
+      derniereSynchro: data.derniereSynchro.present ? data.derniereSynchro.value : this.derniereSynchro,
       actif: data.actif.present ? data.actif.value : this.actif,
     );
   }
@@ -9587,8 +7807,7 @@ class AppareilsCompanion extends UpdateCompanion<Appareil> {
   }
 }
 
-class $SequencesTable extends Sequences
-    with TableInfo<$SequencesTable, Sequence> {
+class $SequencesTable extends Sequences with TableInfo<$SequencesTable, Sequence> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -9603,9 +7822,7 @@ class $SequencesTable extends Sequences
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -9615,9 +7832,7 @@ class $SequencesTable extends Sequences
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -9637,9 +7852,7 @@ class $SequencesTable extends Sequences
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -9648,9 +7861,7 @@ class $SequencesTable extends Sequences
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -9658,9 +7869,7 @@ class $SequencesTable extends Sequences
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _serieMeta = const VerificationMeta('serie');
@@ -9681,9 +7890,7 @@ class $SequencesTable extends Sequences
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _dernierNumeroMeta = const VerificationMeta(
-    'dernierNumero',
-  );
+  static const VerificationMeta _dernierNumeroMeta = const VerificationMeta('dernierNumero');
   @override
   late final GeneratedColumn<int> dernierNumero = GeneratedColumn<int>(
     'dernier_numero',
@@ -9694,89 +7901,46 @@ class $SequencesTable extends Sequences
     defaultValue: const Constant(0),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    serie,
-    annee,
-    dernierNumero,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, serie, annee, dernierNumero];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'sequence';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Sequence> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Sequence> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('serie')) {
-      context.handle(
-        _serieMeta,
-        serie.isAcceptableOrUnknown(data['serie']!, _serieMeta),
-      );
+      context.handle(_serieMeta, serie.isAcceptableOrUnknown(data['serie']!, _serieMeta));
     } else if (isInserting) {
       context.missing(_serieMeta);
     }
     if (data.containsKey('annee')) {
-      context.handle(
-        _anneeMeta,
-        annee.isAcceptableOrUnknown(data['annee']!, _anneeMeta),
-      );
+      context.handle(_anneeMeta, annee.isAcceptableOrUnknown(data['annee']!, _anneeMeta));
     } else if (isInserting) {
       context.missing(_anneeMeta);
     }
     if (data.containsKey('dernier_numero')) {
-      context.handle(
-        _dernierNumeroMeta,
-        dernierNumero.isAcceptableOrUnknown(
-          data['dernier_numero']!,
-          _dernierNumeroMeta,
-        ),
-      );
+      context.handle(_dernierNumeroMeta, dernierNumero.isAcceptableOrUnknown(data['dernier_numero']!, _dernierNumeroMeta));
     }
     return context;
   }
@@ -9791,42 +7955,15 @@ class $SequencesTable extends Sequences
   Sequence map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Sequence(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      serie: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}serie'],
-      )!,
-      annee: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}annee'],
-      )!,
-      dernierNumero: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}dernier_numero'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      serie: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}serie'])!,
+      annee: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}annee'])!,
+      dernierNumero: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}dernier_numero'])!,
     );
   }
 
@@ -9880,9 +8017,7 @@ class Sequence extends DataClass implements Insertable<Sequence> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       serie: Value(serie),
       annee: Value(annee),
@@ -9890,10 +8025,7 @@ class Sequence extends DataClass implements Insertable<Sequence> {
     );
   }
 
-  factory Sequence.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Sequence.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Sequence(
       id: serializer.fromJson<String>(json['id']),
@@ -9938,9 +8070,7 @@ class Sequence extends DataClass implements Insertable<Sequence> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     serie: serie ?? this.serie,
     annee: annee ?? this.annee,
@@ -9952,15 +8082,11 @@ class Sequence extends DataClass implements Insertable<Sequence> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       serie: data.serie.present ? data.serie.value : this.serie,
       annee: data.annee.present ? data.annee.value : this.annee,
-      dernierNumero: data.dernierNumero.present
-          ? data.dernierNumero.value
-          : this.dernierNumero,
+      dernierNumero: data.dernierNumero.present ? data.dernierNumero.value : this.dernierNumero,
     );
   }
 
@@ -9981,17 +8107,7 @@ class Sequence extends DataClass implements Insertable<Sequence> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    serie,
-    annee,
-    dernierNumero,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, serie, annee, dernierNumero);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -10149,8 +8265,7 @@ class SequencesCompanion extends UpdateCompanion<Sequence> {
   }
 }
 
-class $MethodesTarificationTable extends MethodesTarification
-    with TableInfo<$MethodesTarificationTable, MethodesTarificationData> {
+class $MethodesTarificationTable extends MethodesTarification with TableInfo<$MethodesTarificationTable, MethodesTarificationData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -10165,9 +8280,7 @@ class $MethodesTarificationTable extends MethodesTarification
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -10177,9 +8290,7 @@ class $MethodesTarificationTable extends MethodesTarification
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -10199,9 +8310,7 @@ class $MethodesTarificationTable extends MethodesTarification
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -10210,9 +8319,7 @@ class $MethodesTarificationTable extends MethodesTarification
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -10220,14 +8327,10 @@ class $MethodesTarificationTable extends MethodesTarification
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta(
-    'version',
-  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -10236,9 +8339,7 @@ class $MethodesTarificationTable extends MethodesTarification
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _definitionMeta = const VerificationMeta(
-    'definition',
-  );
+  static const VerificationMeta _definitionMeta = const VerificationMeta('definition');
   @override
   late final GeneratedColumn<String> definition = GeneratedColumn<String>(
     'definition',
@@ -10255,92 +8356,50 @@ class $MethodesTarificationTable extends MethodesTarification
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("active" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    version,
-    definition,
-    active,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, version, definition, active];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'methode_tarification';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<MethodesTarificationData> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<MethodesTarificationData> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('version')) {
-      context.handle(
-        _versionMeta,
-        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
-      );
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
     if (data.containsKey('definition')) {
-      context.handle(
-        _definitionMeta,
-        definition.isAcceptableOrUnknown(data['definition']!, _definitionMeta),
-      );
+      context.handle(_definitionMeta, definition.isAcceptableOrUnknown(data['definition']!, _definitionMeta));
     } else if (isInserting) {
       context.missing(_definitionMeta);
     }
     if (data.containsKey('active')) {
-      context.handle(
-        _activeMeta,
-        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
-      );
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
     }
     return context;
   }
@@ -10348,48 +8407,18 @@ class $MethodesTarificationTable extends MethodesTarification
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  MethodesTarificationData map(
-    Map<String, dynamic> data, {
-    String? tablePrefix,
-  }) {
+  MethodesTarificationData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MethodesTarificationData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      version: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}version'],
-      )!,
-      definition: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}definition'],
-      )!,
-      active: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}active'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      version: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      definition: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}definition'])!,
+      active: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}active'])!,
     );
   }
 
@@ -10399,8 +8428,7 @@ class $MethodesTarificationTable extends MethodesTarification
   }
 }
 
-class MethodesTarificationData extends DataClass
-    implements Insertable<MethodesTarificationData> {
+class MethodesTarificationData extends DataClass implements Insertable<MethodesTarificationData> {
   final String id;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -10446,9 +8474,7 @@ class MethodesTarificationData extends DataClass
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       version: Value(version),
       definition: Value(definition),
@@ -10456,10 +8482,7 @@ class MethodesTarificationData extends DataClass
     );
   }
 
-  factory MethodesTarificationData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory MethodesTarificationData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MethodesTarificationData(
       id: serializer.fromJson<String>(json['id']),
@@ -10504,30 +8527,22 @@ class MethodesTarificationData extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     version: version ?? this.version,
     definition: definition ?? this.definition,
     active: active ?? this.active,
   );
-  MethodesTarificationData copyWithCompanion(
-    MethodesTarificationCompanion data,
-  ) {
+  MethodesTarificationData copyWithCompanion(MethodesTarificationCompanion data) {
     return MethodesTarificationData(
       id: data.id.present ? data.id.value : this.id,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       version: data.version.present ? data.version.value : this.version,
-      definition: data.definition.present
-          ? data.definition.value
-          : this.definition,
+      definition: data.definition.present ? data.definition.value : this.definition,
       active: data.active.present ? data.active.value : this.active,
     );
   }
@@ -10549,17 +8564,7 @@ class MethodesTarificationData extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    version,
-    definition,
-    active,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, version, definition, active);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -10575,8 +8580,7 @@ class MethodesTarificationData extends DataClass
           other.active == this.active);
 }
 
-class MethodesTarificationCompanion
-    extends UpdateCompanion<MethodesTarificationData> {
+class MethodesTarificationCompanion extends UpdateCompanion<MethodesTarificationData> {
   final Value<String> id;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -10718,8 +8722,7 @@ class MethodesTarificationCompanion
   }
 }
 
-class $ArticlesClientTable extends ArticlesClient
-    with TableInfo<$ArticlesClientTable, ArticlesClientData> {
+class $ArticlesClientTable extends ArticlesClient with TableInfo<$ArticlesClientTable, ArticlesClientData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -10734,9 +8737,7 @@ class $ArticlesClientTable extends ArticlesClient
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -10746,9 +8747,7 @@ class $ArticlesClientTable extends ArticlesClient
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -10768,9 +8767,7 @@ class $ArticlesClientTable extends ArticlesClient
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -10779,9 +8776,7 @@ class $ArticlesClientTable extends ArticlesClient
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -10789,14 +8784,10 @@ class $ArticlesClientTable extends ArticlesClient
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _clientIdMeta = const VerificationMeta(
-    'clientId',
-  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta('clientId');
   @override
   late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
     'client_id',
@@ -10804,13 +8795,9 @@ class $ArticlesClientTable extends ArticlesClient
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES client (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES client (id)'),
   );
-  static const VerificationMeta _designationMeta = const VerificationMeta(
-    'designation',
-  );
+  static const VerificationMeta _designationMeta = const VerificationMeta('designation');
   @override
   late final GeneratedColumn<String> designation = GeneratedColumn<String>(
     'designation',
@@ -10819,9 +8806,7 @@ class $ArticlesClientTable extends ArticlesClient
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _referenceMeta = const VerificationMeta(
-    'reference',
-  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta('reference');
   @override
   late final GeneratedColumn<String> reference = GeneratedColumn<String>(
     'reference',
@@ -10830,9 +8815,7 @@ class $ArticlesClientTable extends ArticlesClient
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _matiereIdMeta = const VerificationMeta(
-    'matiereId',
-  );
+  static const VerificationMeta _matiereIdMeta = const VerificationMeta('matiereId');
   @override
   late final GeneratedColumn<String> matiereId = GeneratedColumn<String>(
     'matiere_id',
@@ -10840,9 +8823,7 @@ class $ArticlesClientTable extends ArticlesClient
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES matiere (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES matiere (id)'),
   );
   static const VerificationMeta _brutMeta = const VerificationMeta('brut');
   @override
@@ -10853,9 +8834,7 @@ class $ArticlesClientTable extends ArticlesClient
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _gammeTypeMeta = const VerificationMeta(
-    'gammeType',
-  );
+  static const VerificationMeta _gammeTypeMeta = const VerificationMeta('gammeType');
   @override
   late final GeneratedColumn<String> gammeType = GeneratedColumn<String>(
     'gamme_type',
@@ -10864,9 +8843,7 @@ class $ArticlesClientTable extends ArticlesClient
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _photoFichierMeta = const VerificationMeta(
-    'photoFichier',
-  );
+  static const VerificationMeta _photoFichierMeta = const VerificationMeta('photoFichier');
   @override
   late final GeneratedColumn<String> photoFichier = GeneratedColumn<String>(
     'photo_fichier',
@@ -10897,99 +8874,51 @@ class $ArticlesClientTable extends ArticlesClient
   String get actualTableName => $name;
   static const String $name = 'article_client';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<ArticlesClientData> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<ArticlesClientData> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('client_id')) {
-      context.handle(
-        _clientIdMeta,
-        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
-      );
+      context.handle(_clientIdMeta, clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta));
     } else if (isInserting) {
       context.missing(_clientIdMeta);
     }
     if (data.containsKey('designation')) {
-      context.handle(
-        _designationMeta,
-        designation.isAcceptableOrUnknown(
-          data['designation']!,
-          _designationMeta,
-        ),
-      );
+      context.handle(_designationMeta, designation.isAcceptableOrUnknown(data['designation']!, _designationMeta));
     } else if (isInserting) {
       context.missing(_designationMeta);
     }
     if (data.containsKey('reference')) {
-      context.handle(
-        _referenceMeta,
-        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
-      );
+      context.handle(_referenceMeta, reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta));
     }
     if (data.containsKey('matiere_id')) {
-      context.handle(
-        _matiereIdMeta,
-        matiereId.isAcceptableOrUnknown(data['matiere_id']!, _matiereIdMeta),
-      );
+      context.handle(_matiereIdMeta, matiereId.isAcceptableOrUnknown(data['matiere_id']!, _matiereIdMeta));
     }
     if (data.containsKey('brut')) {
-      context.handle(
-        _brutMeta,
-        brut.isAcceptableOrUnknown(data['brut']!, _brutMeta),
-      );
+      context.handle(_brutMeta, brut.isAcceptableOrUnknown(data['brut']!, _brutMeta));
     }
     if (data.containsKey('gamme_type')) {
-      context.handle(
-        _gammeTypeMeta,
-        gammeType.isAcceptableOrUnknown(data['gamme_type']!, _gammeTypeMeta),
-      );
+      context.handle(_gammeTypeMeta, gammeType.isAcceptableOrUnknown(data['gamme_type']!, _gammeTypeMeta));
     }
     if (data.containsKey('photo_fichier')) {
-      context.handle(
-        _photoFichierMeta,
-        photoFichier.isAcceptableOrUnknown(
-          data['photo_fichier']!,
-          _photoFichierMeta,
-        ),
-      );
+      context.handle(_photoFichierMeta, photoFichier.isAcceptableOrUnknown(data['photo_fichier']!, _photoFichierMeta));
     }
     return context;
   }
@@ -11000,58 +8929,19 @@ class $ArticlesClientTable extends ArticlesClient
   ArticlesClientData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ArticlesClientData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      clientId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_id'],
-      )!,
-      designation: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}designation'],
-      )!,
-      reference: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}reference'],
-      ),
-      matiereId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}matiere_id'],
-      ),
-      brut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}brut'],
-      ),
-      gammeType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}gamme_type'],
-      ),
-      photoFichier: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}photo_fichier'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      clientId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_id'])!,
+      designation: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}designation'])!,
+      reference: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}reference']),
+      matiereId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}matiere_id']),
+      brut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}brut']),
+      gammeType: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}gamme_type']),
+      photoFichier: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}photo_fichier']),
     );
   }
 
@@ -11061,8 +8951,7 @@ class $ArticlesClientTable extends ArticlesClient
   }
 }
 
-class ArticlesClientData extends DataClass
-    implements Insertable<ArticlesClientData> {
+class ArticlesClientData extends DataClass implements Insertable<ArticlesClientData> {
   final String id;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -11130,32 +9019,19 @@ class ArticlesClientData extends DataClass
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       clientId: Value(clientId),
       designation: Value(designation),
-      reference: reference == null && nullToAbsent
-          ? const Value.absent()
-          : Value(reference),
-      matiereId: matiereId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(matiereId),
+      reference: reference == null && nullToAbsent ? const Value.absent() : Value(reference),
+      matiereId: matiereId == null && nullToAbsent ? const Value.absent() : Value(matiereId),
       brut: brut == null && nullToAbsent ? const Value.absent() : Value(brut),
-      gammeType: gammeType == null && nullToAbsent
-          ? const Value.absent()
-          : Value(gammeType),
-      photoFichier: photoFichier == null && nullToAbsent
-          ? const Value.absent()
-          : Value(photoFichier),
+      gammeType: gammeType == null && nullToAbsent ? const Value.absent() : Value(gammeType),
+      photoFichier: photoFichier == null && nullToAbsent ? const Value.absent() : Value(photoFichier),
     );
   }
 
-  factory ArticlesClientData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory ArticlesClientData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ArticlesClientData(
       id: serializer.fromJson<String>(json['id']),
@@ -11212,9 +9088,7 @@ class ArticlesClientData extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     clientId: clientId ?? this.clientId,
     designation: designation ?? this.designation,
@@ -11230,21 +9104,15 @@ class ArticlesClientData extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       clientId: data.clientId.present ? data.clientId.value : this.clientId,
-      designation: data.designation.present
-          ? data.designation.value
-          : this.designation,
+      designation: data.designation.present ? data.designation.value : this.designation,
       reference: data.reference.present ? data.reference.value : this.reference,
       matiereId: data.matiereId.present ? data.matiereId.value : this.matiereId,
       brut: data.brut.present ? data.brut.value : this.brut,
       gammeType: data.gammeType.present ? data.gammeType.value : this.gammeType,
-      photoFichier: data.photoFichier.present
-          ? data.photoFichier.value
-          : this.photoFichier,
+      photoFichier: data.photoFichier.present ? data.photoFichier.value : this.photoFichier,
     );
   }
 
@@ -11504,9 +9372,7 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -11516,9 +9382,7 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -11538,9 +9402,7 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -11549,9 +9411,7 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -11559,14 +9419,10 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _articleClientIdMeta = const VerificationMeta(
-    'articleClientId',
-  );
+  static const VerificationMeta _articleClientIdMeta = const VerificationMeta('articleClientId');
   @override
   late final GeneratedColumn<String> articleClientId = GeneratedColumn<String>(
     'article_client_id',
@@ -11574,13 +9430,9 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES article_client (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES article_client (id)'),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -11589,9 +9441,7 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _nomOriginalMeta = const VerificationMeta(
-    'nomOriginal',
-  );
+  static const VerificationMeta _nomOriginalMeta = const VerificationMeta('nomOriginal');
   @override
   late final GeneratedColumn<String> nomOriginal = GeneratedColumn<String>(
     'nom_original',
@@ -11600,9 +9450,7 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _fichierMeta = const VerificationMeta(
-    'fichier',
-  );
+  static const VerificationMeta _fichierMeta = const VerificationMeta('fichier');
   @override
   late final GeneratedColumn<String> fichier = GeneratedColumn<String>(
     'fichier',
@@ -11611,9 +9459,7 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _typeFichierMeta = const VerificationMeta(
-    'typeFichier',
-  );
+  static const VerificationMeta _typeFichierMeta = const VerificationMeta('typeFichier');
   @override
   late final GeneratedColumn<String> typeFichier = GeneratedColumn<String>(
     'type_fichier',
@@ -11622,9 +9468,7 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _miniatureMeta = const VerificationMeta(
-    'miniature',
-  );
+  static const VerificationMeta _miniatureMeta = const VerificationMeta('miniature');
   @override
   late final GeneratedColumn<String> miniature = GeneratedColumn<String>(
     'miniature',
@@ -11675,108 +9519,54 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
   String get actualTableName => $name;
   static const String $name = 'plan';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Plan> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Plan> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('article_client_id')) {
-      context.handle(
-        _articleClientIdMeta,
-        articleClientId.isAcceptableOrUnknown(
-          data['article_client_id']!,
-          _articleClientIdMeta,
-        ),
-      );
+      context.handle(_articleClientIdMeta, articleClientId.isAcceptableOrUnknown(data['article_client_id']!, _articleClientIdMeta));
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     }
     if (data.containsKey('nom_original')) {
-      context.handle(
-        _nomOriginalMeta,
-        nomOriginal.isAcceptableOrUnknown(
-          data['nom_original']!,
-          _nomOriginalMeta,
-        ),
-      );
+      context.handle(_nomOriginalMeta, nomOriginal.isAcceptableOrUnknown(data['nom_original']!, _nomOriginalMeta));
     }
     if (data.containsKey('fichier')) {
-      context.handle(
-        _fichierMeta,
-        fichier.isAcceptableOrUnknown(data['fichier']!, _fichierMeta),
-      );
+      context.handle(_fichierMeta, fichier.isAcceptableOrUnknown(data['fichier']!, _fichierMeta));
     } else if (isInserting) {
       context.missing(_fichierMeta);
     }
     if (data.containsKey('type_fichier')) {
-      context.handle(
-        _typeFichierMeta,
-        typeFichier.isAcceptableOrUnknown(
-          data['type_fichier']!,
-          _typeFichierMeta,
-        ),
-      );
+      context.handle(_typeFichierMeta, typeFichier.isAcceptableOrUnknown(data['type_fichier']!, _typeFichierMeta));
     } else if (isInserting) {
       context.missing(_typeFichierMeta);
     }
     if (data.containsKey('miniature')) {
-      context.handle(
-        _miniatureMeta,
-        miniature.isAcceptableOrUnknown(data['miniature']!, _miniatureMeta),
-      );
+      context.handle(_miniatureMeta, miniature.isAcceptableOrUnknown(data['miniature']!, _miniatureMeta));
     }
     if (data.containsKey('indice')) {
-      context.handle(
-        _indiceMeta,
-        indice.isAcceptableOrUnknown(data['indice']!, _indiceMeta),
-      );
+      context.handle(_indiceMeta, indice.isAcceptableOrUnknown(data['indice']!, _indiceMeta));
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
@@ -11789,62 +9579,20 @@ class $PlansTable extends Plans with TableInfo<$PlansTable, Plan> {
   Plan map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Plan(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      articleClientId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}article_client_id'],
-      ),
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      ),
-      nomOriginal: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nom_original'],
-      ),
-      fichier: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}fichier'],
-      )!,
-      typeFichier: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type_fichier'],
-      )!,
-      miniature: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}miniature'],
-      ),
-      indice: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}indice'],
-      )!,
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      articleClientId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}article_client_id']),
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id']),
+      nomOriginal: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nom_original']),
+      fichier: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}fichier'])!,
+      typeFichier: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type_fichier'])!,
+      miniature: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}miniature']),
+      indice: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}indice'])!,
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
     );
   }
 
@@ -11930,33 +9678,20 @@ class Plan extends DataClass implements Insertable<Plan> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
-      articleClientId: articleClientId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(articleClientId),
-      pieceId: pieceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(pieceId),
-      nomOriginal: nomOriginal == null && nullToAbsent
-          ? const Value.absent()
-          : Value(nomOriginal),
+      articleClientId: articleClientId == null && nullToAbsent ? const Value.absent() : Value(articleClientId),
+      pieceId: pieceId == null && nullToAbsent ? const Value.absent() : Value(pieceId),
+      nomOriginal: nomOriginal == null && nullToAbsent ? const Value.absent() : Value(nomOriginal),
       fichier: Value(fichier),
       typeFichier: Value(typeFichier),
-      miniature: miniature == null && nullToAbsent
-          ? const Value.absent()
-          : Value(miniature),
+      miniature: miniature == null && nullToAbsent ? const Value.absent() : Value(miniature),
       indice: Value(indice),
       date: Value(date),
     );
   }
 
-  factory Plan.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Plan.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Plan(
       id: serializer.fromJson<String>(json['id']),
@@ -12016,13 +9751,9 @@ class Plan extends DataClass implements Insertable<Plan> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
-    articleClientId: articleClientId.present
-        ? articleClientId.value
-        : this.articleClientId,
+    articleClientId: articleClientId.present ? articleClientId.value : this.articleClientId,
     pieceId: pieceId.present ? pieceId.value : this.pieceId,
     nomOriginal: nomOriginal.present ? nomOriginal.value : this.nomOriginal,
     fichier: fichier ?? this.fichier,
@@ -12037,21 +9768,13 @@ class Plan extends DataClass implements Insertable<Plan> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
-      articleClientId: data.articleClientId.present
-          ? data.articleClientId.value
-          : this.articleClientId,
+      articleClientId: data.articleClientId.present ? data.articleClientId.value : this.articleClientId,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
-      nomOriginal: data.nomOriginal.present
-          ? data.nomOriginal.value
-          : this.nomOriginal,
+      nomOriginal: data.nomOriginal.present ? data.nomOriginal.value : this.nomOriginal,
       fichier: data.fichier.present ? data.fichier.value : this.fichier,
-      typeFichier: data.typeFichier.present
-          ? data.typeFichier.value
-          : this.typeFichier,
+      typeFichier: data.typeFichier.present ? data.typeFichier.value : this.typeFichier,
       miniature: data.miniature.present ? data.miniature.value : this.miniature,
       indice: data.indice.present ? data.indice.value : this.indice,
       date: data.date.present ? data.date.value : this.date,
@@ -12314,8 +10037,7 @@ class PlansCompanion extends UpdateCompanion<Plan> {
   }
 }
 
-class $CommandesTable extends Commandes
-    with TableInfo<$CommandesTable, Commande> {
+class $CommandesTable extends Commandes with TableInfo<$CommandesTable, Commande> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -12330,9 +10052,7 @@ class $CommandesTable extends Commandes
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -12342,9 +10062,7 @@ class $CommandesTable extends Commandes
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -12364,9 +10082,7 @@ class $CommandesTable extends Commandes
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -12375,9 +10091,7 @@ class $CommandesTable extends Commandes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -12385,9 +10099,7 @@ class $CommandesTable extends Commandes
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _numeroMeta = const VerificationMeta('numero');
@@ -12400,9 +10112,7 @@ class $CommandesTable extends Commandes
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _numeroProvisoireMeta = const VerificationMeta(
-    'numeroProvisoire',
-  );
+  static const VerificationMeta _numeroProvisoireMeta = const VerificationMeta('numeroProvisoire');
   @override
   late final GeneratedColumn<String> numeroProvisoire = GeneratedColumn<String>(
     'numero_provisoire',
@@ -12411,9 +10121,7 @@ class $CommandesTable extends Commandes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _clientIdMeta = const VerificationMeta(
-    'clientId',
-  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta('clientId');
   @override
   late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
     'client_id',
@@ -12421,13 +10129,9 @@ class $CommandesTable extends Commandes
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES client (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES client (id)'),
   );
-  static const VerificationMeta _contactIdMeta = const VerificationMeta(
-    'contactId',
-  );
+  static const VerificationMeta _contactIdMeta = const VerificationMeta('contactId');
   @override
   late final GeneratedColumn<String> contactId = GeneratedColumn<String>(
     'contact_id',
@@ -12435,13 +10139,9 @@ class $CommandesTable extends Commandes
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES client_contact (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES client_contact (id)'),
   );
-  static const VerificationMeta _dateCommandeMeta = const VerificationMeta(
-    'dateCommande',
-  );
+  static const VerificationMeta _dateCommandeMeta = const VerificationMeta('dateCommande');
   @override
   late final GeneratedColumn<DateTime> dateCommande = GeneratedColumn<DateTime>(
     'date_commande',
@@ -12459,9 +10159,7 @@ class $CommandesTable extends Commandes
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _matiereClientMeta = const VerificationMeta(
-    'matiereClient',
-  );
+  static const VerificationMeta _matiereClientMeta = const VerificationMeta('matiereClient');
   @override
   late final GeneratedColumn<bool> matiereClient = GeneratedColumn<bool>(
     'matiere_client',
@@ -12469,9 +10167,7 @@ class $CommandesTable extends Commandes
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("matiere_client" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("matiere_client" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _statutMeta = const VerificationMeta('statut');
@@ -12484,9 +10180,7 @@ class $CommandesTable extends Commandes
     requiredDuringInsert: false,
     defaultValue: const Constant('active'),
   );
-  static const VerificationMeta _motifAnnulationMeta = const VerificationMeta(
-    'motifAnnulation',
-  );
+  static const VerificationMeta _motifAnnulationMeta = const VerificationMeta('motifAnnulation');
   @override
   late final GeneratedColumn<String> motifAnnulation = GeneratedColumn<String>(
     'motif_annulation',
@@ -12495,9 +10189,7 @@ class $CommandesTable extends Commandes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _creeParIdMeta = const VerificationMeta(
-    'creeParId',
-  );
+  static const VerificationMeta _creeParIdMeta = const VerificationMeta('creeParId');
   @override
   late final GeneratedColumn<String> creeParId = GeneratedColumn<String>(
     'cree_par_id',
@@ -12505,13 +10197,9 @@ class $CommandesTable extends Commandes
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
-  static const VerificationMeta _bcClientMeta = const VerificationMeta(
-    'bcClient',
-  );
+  static const VerificationMeta _bcClientMeta = const VerificationMeta('bcClient');
   @override
   late final GeneratedColumn<String> bcClient = GeneratedColumn<String>(
     'bc_client',
@@ -12520,9 +10208,7 @@ class $CommandesTable extends Commandes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _bcClientFichierMeta = const VerificationMeta(
-    'bcClientFichier',
-  );
+  static const VerificationMeta _bcClientFichierMeta = const VerificationMeta('bcClientFichier');
   @override
   late final GeneratedColumn<String> bcClientFichier = GeneratedColumn<String>(
     'bc_client_fichier',
@@ -12531,9 +10217,7 @@ class $CommandesTable extends Commandes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _ouverteMeta = const VerificationMeta(
-    'ouverte',
-  );
+  static const VerificationMeta _ouverteMeta = const VerificationMeta('ouverte');
   @override
   late final GeneratedColumn<bool> ouverte = GeneratedColumn<bool>(
     'ouverte',
@@ -12541,9 +10225,7 @@ class $CommandesTable extends Commandes
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("ouverte" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("ouverte" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   @override
@@ -12574,146 +10256,71 @@ class $CommandesTable extends Commandes
   String get actualTableName => $name;
   static const String $name = 'commande';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Commande> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Commande> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('numero')) {
-      context.handle(
-        _numeroMeta,
-        numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta),
-      );
+      context.handle(_numeroMeta, numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta));
     }
     if (data.containsKey('numero_provisoire')) {
-      context.handle(
-        _numeroProvisoireMeta,
-        numeroProvisoire.isAcceptableOrUnknown(
-          data['numero_provisoire']!,
-          _numeroProvisoireMeta,
-        ),
-      );
+      context.handle(_numeroProvisoireMeta, numeroProvisoire.isAcceptableOrUnknown(data['numero_provisoire']!, _numeroProvisoireMeta));
     }
     if (data.containsKey('client_id')) {
-      context.handle(
-        _clientIdMeta,
-        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
-      );
+      context.handle(_clientIdMeta, clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta));
     } else if (isInserting) {
       context.missing(_clientIdMeta);
     }
     if (data.containsKey('contact_id')) {
-      context.handle(
-        _contactIdMeta,
-        contactId.isAcceptableOrUnknown(data['contact_id']!, _contactIdMeta),
-      );
+      context.handle(_contactIdMeta, contactId.isAcceptableOrUnknown(data['contact_id']!, _contactIdMeta));
     }
     if (data.containsKey('date_commande')) {
-      context.handle(
-        _dateCommandeMeta,
-        dateCommande.isAcceptableOrUnknown(
-          data['date_commande']!,
-          _dateCommandeMeta,
-        ),
-      );
+      context.handle(_dateCommandeMeta, dateCommande.isAcceptableOrUnknown(data['date_commande']!, _dateCommandeMeta));
     } else if (isInserting) {
       context.missing(_dateCommandeMeta);
     }
     if (data.containsKey('delai')) {
-      context.handle(
-        _delaiMeta,
-        delai.isAcceptableOrUnknown(data['delai']!, _delaiMeta),
-      );
+      context.handle(_delaiMeta, delai.isAcceptableOrUnknown(data['delai']!, _delaiMeta));
     } else if (isInserting) {
       context.missing(_delaiMeta);
     }
     if (data.containsKey('matiere_client')) {
-      context.handle(
-        _matiereClientMeta,
-        matiereClient.isAcceptableOrUnknown(
-          data['matiere_client']!,
-          _matiereClientMeta,
-        ),
-      );
+      context.handle(_matiereClientMeta, matiereClient.isAcceptableOrUnknown(data['matiere_client']!, _matiereClientMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     if (data.containsKey('motif_annulation')) {
-      context.handle(
-        _motifAnnulationMeta,
-        motifAnnulation.isAcceptableOrUnknown(
-          data['motif_annulation']!,
-          _motifAnnulationMeta,
-        ),
-      );
+      context.handle(_motifAnnulationMeta, motifAnnulation.isAcceptableOrUnknown(data['motif_annulation']!, _motifAnnulationMeta));
     }
     if (data.containsKey('cree_par_id')) {
-      context.handle(
-        _creeParIdMeta,
-        creeParId.isAcceptableOrUnknown(data['cree_par_id']!, _creeParIdMeta),
-      );
+      context.handle(_creeParIdMeta, creeParId.isAcceptableOrUnknown(data['cree_par_id']!, _creeParIdMeta));
     }
     if (data.containsKey('bc_client')) {
-      context.handle(
-        _bcClientMeta,
-        bcClient.isAcceptableOrUnknown(data['bc_client']!, _bcClientMeta),
-      );
+      context.handle(_bcClientMeta, bcClient.isAcceptableOrUnknown(data['bc_client']!, _bcClientMeta));
     }
     if (data.containsKey('bc_client_fichier')) {
-      context.handle(
-        _bcClientFichierMeta,
-        bcClientFichier.isAcceptableOrUnknown(
-          data['bc_client_fichier']!,
-          _bcClientFichierMeta,
-        ),
-      );
+      context.handle(_bcClientFichierMeta, bcClientFichier.isAcceptableOrUnknown(data['bc_client_fichier']!, _bcClientFichierMeta));
     }
     if (data.containsKey('ouverte')) {
-      context.handle(
-        _ouverteMeta,
-        ouverte.isAcceptableOrUnknown(data['ouverte']!, _ouverteMeta),
-      );
+      context.handle(_ouverteMeta, ouverte.isAcceptableOrUnknown(data['ouverte']!, _ouverteMeta));
     }
     return context;
   }
@@ -12724,82 +10331,25 @@ class $CommandesTable extends Commandes
   Commande map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Commande(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      numero: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}numero'],
-      ),
-      numeroProvisoire: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}numero_provisoire'],
-      ),
-      clientId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_id'],
-      )!,
-      contactId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}contact_id'],
-      ),
-      dateCommande: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date_commande'],
-      )!,
-      delai: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}delai'],
-      )!,
-      matiereClient: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}matiere_client'],
-      )!,
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
-      motifAnnulation: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif_annulation'],
-      ),
-      creeParId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}cree_par_id'],
-      ),
-      bcClient: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}bc_client'],
-      ),
-      bcClientFichier: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}bc_client_fichier'],
-      ),
-      ouverte: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}ouverte'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      numero: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}numero']),
+      numeroProvisoire: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}numero_provisoire']),
+      clientId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_id'])!,
+      contactId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}contact_id']),
+      dateCommande: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date_commande'])!,
+      delai: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}delai'])!,
+      matiereClient: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}matiere_client'])!,
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
+      motifAnnulation: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif_annulation']),
+      creeParId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cree_par_id']),
+      bcClient: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}bc_client']),
+      bcClientFichier: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}bc_client_fichier']),
+      ouverte: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}ouverte'])!,
     );
   }
 
@@ -12911,44 +10461,25 @@ class Commande extends DataClass implements Insertable<Commande> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
-      numero: numero == null && nullToAbsent
-          ? const Value.absent()
-          : Value(numero),
-      numeroProvisoire: numeroProvisoire == null && nullToAbsent
-          ? const Value.absent()
-          : Value(numeroProvisoire),
+      numero: numero == null && nullToAbsent ? const Value.absent() : Value(numero),
+      numeroProvisoire: numeroProvisoire == null && nullToAbsent ? const Value.absent() : Value(numeroProvisoire),
       clientId: Value(clientId),
-      contactId: contactId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(contactId),
+      contactId: contactId == null && nullToAbsent ? const Value.absent() : Value(contactId),
       dateCommande: Value(dateCommande),
       delai: Value(delai),
       matiereClient: Value(matiereClient),
       statut: Value(statut),
-      motifAnnulation: motifAnnulation == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motifAnnulation),
-      creeParId: creeParId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(creeParId),
-      bcClient: bcClient == null && nullToAbsent
-          ? const Value.absent()
-          : Value(bcClient),
-      bcClientFichier: bcClientFichier == null && nullToAbsent
-          ? const Value.absent()
-          : Value(bcClientFichier),
+      motifAnnulation: motifAnnulation == null && nullToAbsent ? const Value.absent() : Value(motifAnnulation),
+      creeParId: creeParId == null && nullToAbsent ? const Value.absent() : Value(creeParId),
+      bcClient: bcClient == null && nullToAbsent ? const Value.absent() : Value(bcClient),
+      bcClientFichier: bcClientFichier == null && nullToAbsent ? const Value.absent() : Value(bcClientFichier),
       ouverte: Value(ouverte),
     );
   }
 
-  factory Commande.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Commande.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Commande(
       id: serializer.fromJson<String>(json['id']),
@@ -13023,28 +10554,20 @@ class Commande extends DataClass implements Insertable<Commande> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     numero: numero.present ? numero.value : this.numero,
-    numeroProvisoire: numeroProvisoire.present
-        ? numeroProvisoire.value
-        : this.numeroProvisoire,
+    numeroProvisoire: numeroProvisoire.present ? numeroProvisoire.value : this.numeroProvisoire,
     clientId: clientId ?? this.clientId,
     contactId: contactId.present ? contactId.value : this.contactId,
     dateCommande: dateCommande ?? this.dateCommande,
     delai: delai ?? this.delai,
     matiereClient: matiereClient ?? this.matiereClient,
     statut: statut ?? this.statut,
-    motifAnnulation: motifAnnulation.present
-        ? motifAnnulation.value
-        : this.motifAnnulation,
+    motifAnnulation: motifAnnulation.present ? motifAnnulation.value : this.motifAnnulation,
     creeParId: creeParId.present ? creeParId.value : this.creeParId,
     bcClient: bcClient.present ? bcClient.value : this.bcClient,
-    bcClientFichier: bcClientFichier.present
-        ? bcClientFichier.value
-        : this.bcClientFichier,
+    bcClientFichier: bcClientFichier.present ? bcClientFichier.value : this.bcClientFichier,
     ouverte: ouverte ?? this.ouverte,
   );
   Commande copyWithCompanion(CommandesCompanion data) {
@@ -13053,32 +10576,20 @@ class Commande extends DataClass implements Insertable<Commande> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       numero: data.numero.present ? data.numero.value : this.numero,
-      numeroProvisoire: data.numeroProvisoire.present
-          ? data.numeroProvisoire.value
-          : this.numeroProvisoire,
+      numeroProvisoire: data.numeroProvisoire.present ? data.numeroProvisoire.value : this.numeroProvisoire,
       clientId: data.clientId.present ? data.clientId.value : this.clientId,
       contactId: data.contactId.present ? data.contactId.value : this.contactId,
-      dateCommande: data.dateCommande.present
-          ? data.dateCommande.value
-          : this.dateCommande,
+      dateCommande: data.dateCommande.present ? data.dateCommande.value : this.dateCommande,
       delai: data.delai.present ? data.delai.value : this.delai,
-      matiereClient: data.matiereClient.present
-          ? data.matiereClient.value
-          : this.matiereClient,
+      matiereClient: data.matiereClient.present ? data.matiereClient.value : this.matiereClient,
       statut: data.statut.present ? data.statut.value : this.statut,
-      motifAnnulation: data.motifAnnulation.present
-          ? data.motifAnnulation.value
-          : this.motifAnnulation,
+      motifAnnulation: data.motifAnnulation.present ? data.motifAnnulation.value : this.motifAnnulation,
       creeParId: data.creeParId.present ? data.creeParId.value : this.creeParId,
       bcClient: data.bcClient.present ? data.bcClient.value : this.bcClient,
-      bcClientFichier: data.bcClientFichier.present
-          ? data.bcClientFichier.value
-          : this.bcClientFichier,
+      bcClientFichier: data.bcClientFichier.present ? data.bcClientFichier.value : this.bcClientFichier,
       ouverte: data.ouverte.present ? data.ouverte.value : this.ouverte,
     );
   }
@@ -13424,9 +10935,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -13436,9 +10945,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -13458,9 +10965,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -13469,9 +10974,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -13479,9 +10982,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _numeroMeta = const VerificationMeta('numero');
@@ -13494,9 +10995,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _commandeIdMeta = const VerificationMeta(
-    'commandeId',
-  );
+  static const VerificationMeta _commandeIdMeta = const VerificationMeta('commandeId');
   @override
   late final GeneratedColumn<String> commandeId = GeneratedColumn<String>(
     'commande_id',
@@ -13504,9 +11003,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES commande (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES commande (id)'),
   );
   static const VerificationMeta _ligneMeta = const VerificationMeta('ligne');
   @override
@@ -13517,9 +11014,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _articleClientIdMeta = const VerificationMeta(
-    'articleClientId',
-  );
+  static const VerificationMeta _articleClientIdMeta = const VerificationMeta('articleClientId');
   @override
   late final GeneratedColumn<String> articleClientId = GeneratedColumn<String>(
     'article_client_id',
@@ -13527,13 +11022,9 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES article_client (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES article_client (id)'),
   );
-  static const VerificationMeta _designationMeta = const VerificationMeta(
-    'designation',
-  );
+  static const VerificationMeta _designationMeta = const VerificationMeta('designation');
   @override
   late final GeneratedColumn<String> designation = GeneratedColumn<String>(
     'designation',
@@ -13542,9 +11033,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _referenceMeta = const VerificationMeta(
-    'reference',
-  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta('reference');
   @override
   late final GeneratedColumn<String> reference = GeneratedColumn<String>(
     'reference',
@@ -13553,9 +11042,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _quantiteMeta = const VerificationMeta(
-    'quantite',
-  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta('quantite');
   @override
   late final GeneratedColumn<int> quantite = GeneratedColumn<int>(
     'quantite',
@@ -13564,9 +11051,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _etapeActuelleMeta = const VerificationMeta(
-    'etapeActuelle',
-  );
+  static const VerificationMeta _etapeActuelleMeta = const VerificationMeta('etapeActuelle');
   @override
   late final GeneratedColumn<String> etapeActuelle = GeneratedColumn<String>(
     'etape_actuelle',
@@ -13584,13 +11069,9 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES "plan" (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES "plan" (id)'),
   );
-  static const VerificationMeta _photoFichierMeta = const VerificationMeta(
-    'photoFichier',
-  );
+  static const VerificationMeta _photoFichierMeta = const VerificationMeta('photoFichier');
   @override
   late final GeneratedColumn<String> photoFichier = GeneratedColumn<String>(
     'photo_fichier',
@@ -13599,9 +11080,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _matiereIdMeta = const VerificationMeta(
-    'matiereId',
-  );
+  static const VerificationMeta _matiereIdMeta = const VerificationMeta('matiereId');
   @override
   late final GeneratedColumn<String> matiereId = GeneratedColumn<String>(
     'matiere_id',
@@ -13609,9 +11088,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES matiere (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES matiere (id)'),
   );
   static const VerificationMeta _brutMeta = const VerificationMeta('brut');
   @override
@@ -13622,9 +11099,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _matiereDisponibleMeta = const VerificationMeta(
-    'matiereDisponible',
-  );
+  static const VerificationMeta _matiereDisponibleMeta = const VerificationMeta('matiereDisponible');
   @override
   late final GeneratedColumn<bool> matiereDisponible = GeneratedColumn<bool>(
     'matiere_disponible',
@@ -13632,14 +11107,10 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("matiere_disponible" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("matiere_disponible" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _prioriteMeta = const VerificationMeta(
-    'priorite',
-  );
+  static const VerificationMeta _prioriteMeta = const VerificationMeta('priorite');
   @override
   late final GeneratedColumn<String> priorite = GeneratedColumn<String>(
     'priorite',
@@ -13649,9 +11120,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     requiredDuringInsert: false,
     defaultValue: const Constant('normale'),
   );
-  static const VerificationMeta _modeControleMeta = const VerificationMeta(
-    'modeControle',
-  );
+  static const VerificationMeta _modeControleMeta = const VerificationMeta('modeControle');
   @override
   late final GeneratedColumn<String> modeControle = GeneratedColumn<String>(
     'mode_controle',
@@ -13661,9 +11130,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     requiredDuringInsert: false,
     defaultValue: const Constant('100'),
   );
-  static const VerificationMeta _tempsNonSaisiMeta = const VerificationMeta(
-    'tempsNonSaisi',
-  );
+  static const VerificationMeta _tempsNonSaisiMeta = const VerificationMeta('tempsNonSaisi');
   @override
   late final GeneratedColumn<bool> tempsNonSaisi = GeneratedColumn<bool>(
     'temps_non_saisi',
@@ -13671,14 +11138,10 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("temps_non_saisi" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("temps_non_saisi" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _quantiteFaiteMeta = const VerificationMeta(
-    'quantiteFaite',
-  );
+  static const VerificationMeta _quantiteFaiteMeta = const VerificationMeta('quantiteFaite');
   @override
   late final GeneratedColumn<int> quantiteFaite = GeneratedColumn<int>(
     'quantite_faite',
@@ -13688,9 +11151,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _quantiteAccepteeMeta = const VerificationMeta(
-    'quantiteAcceptee',
-  );
+  static const VerificationMeta _quantiteAccepteeMeta = const VerificationMeta('quantiteAcceptee');
   @override
   late final GeneratedColumn<int> quantiteAcceptee = GeneratedColumn<int>(
     'quantite_acceptee',
@@ -13700,9 +11161,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _quantiteLivreeMeta = const VerificationMeta(
-    'quantiteLivree',
-  );
+  static const VerificationMeta _quantiteLivreeMeta = const VerificationMeta('quantiteLivree');
   @override
   late final GeneratedColumn<int> quantiteLivree = GeneratedColumn<int>(
     'quantite_livree',
@@ -13712,9 +11171,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _quantiteARefaireMeta = const VerificationMeta(
-    'quantiteARefaire',
-  );
+  static const VerificationMeta _quantiteARefaireMeta = const VerificationMeta('quantiteARefaire');
   @override
   late final GeneratedColumn<int> quantiteARefaire = GeneratedColumn<int>(
     'quantite_a_refaire',
@@ -13724,9 +11181,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _quantiteLanceeMeta = const VerificationMeta(
-    'quantiteLancee',
-  );
+  static const VerificationMeta _quantiteLanceeMeta = const VerificationMeta('quantiteLancee');
   @override
   late final GeneratedColumn<int> quantiteLancee = GeneratedColumn<int>(
     'quantite_lancee',
@@ -13735,9 +11190,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _reparationMeta = const VerificationMeta(
-    'reparation',
-  );
+  static const VerificationMeta _reparationMeta = const VerificationMeta('reparation');
   @override
   late final GeneratedColumn<bool> reparation = GeneratedColumn<bool>(
     'reparation',
@@ -13745,14 +11198,10 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("reparation" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("reparation" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _etatReceptionMeta = const VerificationMeta(
-    'etatReception',
-  );
+  static const VerificationMeta _etatReceptionMeta = const VerificationMeta('etatReception');
   @override
   late final GeneratedColumn<String> etatReception = GeneratedColumn<String>(
     'etat_reception',
@@ -13770,9 +11219,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _prixConvenuMeta = const VerificationMeta(
-    'prixConvenu',
-  );
+  static const VerificationMeta _prixConvenuMeta = const VerificationMeta('prixConvenu');
   @override
   late final GeneratedColumn<double> prixConvenu = GeneratedColumn<double>(
     'prix_convenu',
@@ -13781,9 +11228,17 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _prixFinalMeta = const VerificationMeta(
-    'prixFinal',
+  static const VerificationMeta _quantiteSansFactureMeta = const VerificationMeta('quantiteSansFacture');
+  @override
+  late final GeneratedColumn<int> quantiteSansFacture = GeneratedColumn<int>(
+    'quantite_sans_facture',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
   );
+  static const VerificationMeta _prixFinalMeta = const VerificationMeta('prixFinal');
   @override
   late final GeneratedColumn<double> prixFinal = GeneratedColumn<double>(
     'prix_final',
@@ -13835,6 +11290,7 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     etatReception,
     delai,
     prixConvenu,
+    quantiteSansFacture,
     prixFinal,
     statut,
   ];
@@ -13844,259 +11300,121 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
   String get actualTableName => $name;
   static const String $name = 'piece';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Piece> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Piece> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('numero')) {
-      context.handle(
-        _numeroMeta,
-        numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta),
-      );
+      context.handle(_numeroMeta, numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta));
     }
     if (data.containsKey('commande_id')) {
-      context.handle(
-        _commandeIdMeta,
-        commandeId.isAcceptableOrUnknown(data['commande_id']!, _commandeIdMeta),
-      );
+      context.handle(_commandeIdMeta, commandeId.isAcceptableOrUnknown(data['commande_id']!, _commandeIdMeta));
     } else if (isInserting) {
       context.missing(_commandeIdMeta);
     }
     if (data.containsKey('ligne')) {
-      context.handle(
-        _ligneMeta,
-        ligne.isAcceptableOrUnknown(data['ligne']!, _ligneMeta),
-      );
+      context.handle(_ligneMeta, ligne.isAcceptableOrUnknown(data['ligne']!, _ligneMeta));
     } else if (isInserting) {
       context.missing(_ligneMeta);
     }
     if (data.containsKey('article_client_id')) {
-      context.handle(
-        _articleClientIdMeta,
-        articleClientId.isAcceptableOrUnknown(
-          data['article_client_id']!,
-          _articleClientIdMeta,
-        ),
-      );
+      context.handle(_articleClientIdMeta, articleClientId.isAcceptableOrUnknown(data['article_client_id']!, _articleClientIdMeta));
     }
     if (data.containsKey('designation')) {
-      context.handle(
-        _designationMeta,
-        designation.isAcceptableOrUnknown(
-          data['designation']!,
-          _designationMeta,
-        ),
-      );
+      context.handle(_designationMeta, designation.isAcceptableOrUnknown(data['designation']!, _designationMeta));
     } else if (isInserting) {
       context.missing(_designationMeta);
     }
     if (data.containsKey('reference')) {
-      context.handle(
-        _referenceMeta,
-        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
-      );
+      context.handle(_referenceMeta, reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta));
     }
     if (data.containsKey('quantite')) {
-      context.handle(
-        _quantiteMeta,
-        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
-      );
+      context.handle(_quantiteMeta, quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta));
     } else if (isInserting) {
       context.missing(_quantiteMeta);
     }
     if (data.containsKey('etape_actuelle')) {
-      context.handle(
-        _etapeActuelleMeta,
-        etapeActuelle.isAcceptableOrUnknown(
-          data['etape_actuelle']!,
-          _etapeActuelleMeta,
-        ),
-      );
+      context.handle(_etapeActuelleMeta, etapeActuelle.isAcceptableOrUnknown(data['etape_actuelle']!, _etapeActuelleMeta));
     }
     if (data.containsKey('plan_id')) {
-      context.handle(
-        _planIdMeta,
-        planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta),
-      );
+      context.handle(_planIdMeta, planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta));
     }
     if (data.containsKey('photo_fichier')) {
-      context.handle(
-        _photoFichierMeta,
-        photoFichier.isAcceptableOrUnknown(
-          data['photo_fichier']!,
-          _photoFichierMeta,
-        ),
-      );
+      context.handle(_photoFichierMeta, photoFichier.isAcceptableOrUnknown(data['photo_fichier']!, _photoFichierMeta));
     }
     if (data.containsKey('matiere_id')) {
-      context.handle(
-        _matiereIdMeta,
-        matiereId.isAcceptableOrUnknown(data['matiere_id']!, _matiereIdMeta),
-      );
+      context.handle(_matiereIdMeta, matiereId.isAcceptableOrUnknown(data['matiere_id']!, _matiereIdMeta));
     }
     if (data.containsKey('brut')) {
-      context.handle(
-        _brutMeta,
-        brut.isAcceptableOrUnknown(data['brut']!, _brutMeta),
-      );
+      context.handle(_brutMeta, brut.isAcceptableOrUnknown(data['brut']!, _brutMeta));
     }
     if (data.containsKey('matiere_disponible')) {
-      context.handle(
-        _matiereDisponibleMeta,
-        matiereDisponible.isAcceptableOrUnknown(
-          data['matiere_disponible']!,
-          _matiereDisponibleMeta,
-        ),
-      );
+      context.handle(_matiereDisponibleMeta, matiereDisponible.isAcceptableOrUnknown(data['matiere_disponible']!, _matiereDisponibleMeta));
     }
     if (data.containsKey('priorite')) {
-      context.handle(
-        _prioriteMeta,
-        priorite.isAcceptableOrUnknown(data['priorite']!, _prioriteMeta),
-      );
+      context.handle(_prioriteMeta, priorite.isAcceptableOrUnknown(data['priorite']!, _prioriteMeta));
     }
     if (data.containsKey('mode_controle')) {
-      context.handle(
-        _modeControleMeta,
-        modeControle.isAcceptableOrUnknown(
-          data['mode_controle']!,
-          _modeControleMeta,
-        ),
-      );
+      context.handle(_modeControleMeta, modeControle.isAcceptableOrUnknown(data['mode_controle']!, _modeControleMeta));
     }
     if (data.containsKey('temps_non_saisi')) {
-      context.handle(
-        _tempsNonSaisiMeta,
-        tempsNonSaisi.isAcceptableOrUnknown(
-          data['temps_non_saisi']!,
-          _tempsNonSaisiMeta,
-        ),
-      );
+      context.handle(_tempsNonSaisiMeta, tempsNonSaisi.isAcceptableOrUnknown(data['temps_non_saisi']!, _tempsNonSaisiMeta));
     }
     if (data.containsKey('quantite_faite')) {
-      context.handle(
-        _quantiteFaiteMeta,
-        quantiteFaite.isAcceptableOrUnknown(
-          data['quantite_faite']!,
-          _quantiteFaiteMeta,
-        ),
-      );
+      context.handle(_quantiteFaiteMeta, quantiteFaite.isAcceptableOrUnknown(data['quantite_faite']!, _quantiteFaiteMeta));
     }
     if (data.containsKey('quantite_acceptee')) {
-      context.handle(
-        _quantiteAccepteeMeta,
-        quantiteAcceptee.isAcceptableOrUnknown(
-          data['quantite_acceptee']!,
-          _quantiteAccepteeMeta,
-        ),
-      );
+      context.handle(_quantiteAccepteeMeta, quantiteAcceptee.isAcceptableOrUnknown(data['quantite_acceptee']!, _quantiteAccepteeMeta));
     }
     if (data.containsKey('quantite_livree')) {
-      context.handle(
-        _quantiteLivreeMeta,
-        quantiteLivree.isAcceptableOrUnknown(
-          data['quantite_livree']!,
-          _quantiteLivreeMeta,
-        ),
-      );
+      context.handle(_quantiteLivreeMeta, quantiteLivree.isAcceptableOrUnknown(data['quantite_livree']!, _quantiteLivreeMeta));
     }
     if (data.containsKey('quantite_a_refaire')) {
-      context.handle(
-        _quantiteARefaireMeta,
-        quantiteARefaire.isAcceptableOrUnknown(
-          data['quantite_a_refaire']!,
-          _quantiteARefaireMeta,
-        ),
-      );
+      context.handle(_quantiteARefaireMeta, quantiteARefaire.isAcceptableOrUnknown(data['quantite_a_refaire']!, _quantiteARefaireMeta));
     }
     if (data.containsKey('quantite_lancee')) {
-      context.handle(
-        _quantiteLanceeMeta,
-        quantiteLancee.isAcceptableOrUnknown(
-          data['quantite_lancee']!,
-          _quantiteLanceeMeta,
-        ),
-      );
+      context.handle(_quantiteLanceeMeta, quantiteLancee.isAcceptableOrUnknown(data['quantite_lancee']!, _quantiteLanceeMeta));
     }
     if (data.containsKey('reparation')) {
-      context.handle(
-        _reparationMeta,
-        reparation.isAcceptableOrUnknown(data['reparation']!, _reparationMeta),
-      );
+      context.handle(_reparationMeta, reparation.isAcceptableOrUnknown(data['reparation']!, _reparationMeta));
     }
     if (data.containsKey('etat_reception')) {
-      context.handle(
-        _etatReceptionMeta,
-        etatReception.isAcceptableOrUnknown(
-          data['etat_reception']!,
-          _etatReceptionMeta,
-        ),
-      );
+      context.handle(_etatReceptionMeta, etatReception.isAcceptableOrUnknown(data['etat_reception']!, _etatReceptionMeta));
     }
     if (data.containsKey('delai')) {
-      context.handle(
-        _delaiMeta,
-        delai.isAcceptableOrUnknown(data['delai']!, _delaiMeta),
-      );
+      context.handle(_delaiMeta, delai.isAcceptableOrUnknown(data['delai']!, _delaiMeta));
     }
     if (data.containsKey('prix_convenu')) {
+      context.handle(_prixConvenuMeta, prixConvenu.isAcceptableOrUnknown(data['prix_convenu']!, _prixConvenuMeta));
+    }
+    if (data.containsKey('quantite_sans_facture')) {
       context.handle(
-        _prixConvenuMeta,
-        prixConvenu.isAcceptableOrUnknown(
-          data['prix_convenu']!,
-          _prixConvenuMeta,
-        ),
+        _quantiteSansFactureMeta,
+        quantiteSansFacture.isAcceptableOrUnknown(data['quantite_sans_facture']!, _quantiteSansFactureMeta),
       );
     }
     if (data.containsKey('prix_final')) {
-      context.handle(
-        _prixFinalMeta,
-        prixFinal.isAcceptableOrUnknown(data['prix_final']!, _prixFinalMeta),
-      );
+      context.handle(_prixFinalMeta, prixFinal.isAcceptableOrUnknown(data['prix_final']!, _prixFinalMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     return context;
   }
@@ -14107,138 +11425,40 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
   Piece map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Piece(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      numero: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}numero'],
-      ),
-      commandeId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}commande_id'],
-      )!,
-      ligne: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}ligne'],
-      )!,
-      articleClientId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}article_client_id'],
-      ),
-      designation: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}designation'],
-      )!,
-      reference: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}reference'],
-      ),
-      quantite: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite'],
-      )!,
-      etapeActuelle: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}etape_actuelle'],
-      )!,
-      planId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}plan_id'],
-      ),
-      photoFichier: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}photo_fichier'],
-      ),
-      matiereId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}matiere_id'],
-      ),
-      brut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}brut'],
-      ),
-      matiereDisponible: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}matiere_disponible'],
-      )!,
-      priorite: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}priorite'],
-      )!,
-      modeControle: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}mode_controle'],
-      )!,
-      tempsNonSaisi: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}temps_non_saisi'],
-      )!,
-      quantiteFaite: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite_faite'],
-      )!,
-      quantiteAcceptee: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite_acceptee'],
-      )!,
-      quantiteLivree: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite_livree'],
-      )!,
-      quantiteARefaire: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite_a_refaire'],
-      )!,
-      quantiteLancee: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite_lancee'],
-      ),
-      reparation: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}reparation'],
-      )!,
-      etatReception: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}etat_reception'],
-      ),
-      delai: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}delai'],
-      ),
-      prixConvenu: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}prix_convenu'],
-      ),
-      prixFinal: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}prix_final'],
-      ),
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      numero: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}numero']),
+      commandeId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}commande_id'])!,
+      ligne: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ligne'])!,
+      articleClientId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}article_client_id']),
+      designation: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}designation'])!,
+      reference: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}reference']),
+      quantite: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite'])!,
+      etapeActuelle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}etape_actuelle'])!,
+      planId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}plan_id']),
+      photoFichier: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}photo_fichier']),
+      matiereId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}matiere_id']),
+      brut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}brut']),
+      matiereDisponible: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}matiere_disponible'])!,
+      priorite: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}priorite'])!,
+      modeControle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}mode_controle'])!,
+      tempsNonSaisi: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}temps_non_saisi'])!,
+      quantiteFaite: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_faite'])!,
+      quantiteAcceptee: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_acceptee'])!,
+      quantiteLivree: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_livree'])!,
+      quantiteARefaire: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_a_refaire'])!,
+      quantiteLancee: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_lancee']),
+      reparation: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}reparation'])!,
+      etatReception: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}etat_reception']),
+      delai: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}delai']),
+      prixConvenu: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}prix_convenu']),
+      quantiteSansFacture: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_sans_facture'])!,
+      prixFinal: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}prix_final']),
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
     );
   }
 
@@ -14306,6 +11526,10 @@ class Piece extends DataClass implements Insertable<Piece> {
   /// v13 — D4 / R3 : prix unitaire convenu (devis accepté, prix fixe) : proposé en premier en Tarification.
   final double? prixConvenu;
 
+  /// v14 — L2 : pièces revenues du client et refaites / retouchées : relivrées sans
+  /// être facturées une 2e fois (ligne de BL à 0 DA).
+  final int quantiteSansFacture;
+
   /// Prix final en DA, écrit par une personne (la méthode ne fait que proposer).
   final double? prixFinal;
 
@@ -14343,6 +11567,7 @@ class Piece extends DataClass implements Insertable<Piece> {
     this.etatReception,
     this.delai,
     this.prixConvenu,
+    required this.quantiteSansFacture,
     this.prixFinal,
     required this.statut,
   });
@@ -14404,6 +11629,7 @@ class Piece extends DataClass implements Insertable<Piece> {
     if (!nullToAbsent || prixConvenu != null) {
       map['prix_convenu'] = Variable<double>(prixConvenu);
     }
+    map['quantite_sans_facture'] = Variable<int>(quantiteSansFacture);
     if (!nullToAbsent || prixFinal != null) {
       map['prix_final'] = Variable<double>(prixFinal);
     }
@@ -14417,33 +11643,19 @@ class Piece extends DataClass implements Insertable<Piece> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
-      numero: numero == null && nullToAbsent
-          ? const Value.absent()
-          : Value(numero),
+      numero: numero == null && nullToAbsent ? const Value.absent() : Value(numero),
       commandeId: Value(commandeId),
       ligne: Value(ligne),
-      articleClientId: articleClientId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(articleClientId),
+      articleClientId: articleClientId == null && nullToAbsent ? const Value.absent() : Value(articleClientId),
       designation: Value(designation),
-      reference: reference == null && nullToAbsent
-          ? const Value.absent()
-          : Value(reference),
+      reference: reference == null && nullToAbsent ? const Value.absent() : Value(reference),
       quantite: Value(quantite),
       etapeActuelle: Value(etapeActuelle),
-      planId: planId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(planId),
-      photoFichier: photoFichier == null && nullToAbsent
-          ? const Value.absent()
-          : Value(photoFichier),
-      matiereId: matiereId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(matiereId),
+      planId: planId == null && nullToAbsent ? const Value.absent() : Value(planId),
+      photoFichier: photoFichier == null && nullToAbsent ? const Value.absent() : Value(photoFichier),
+      matiereId: matiereId == null && nullToAbsent ? const Value.absent() : Value(matiereId),
       brut: brut == null && nullToAbsent ? const Value.absent() : Value(brut),
       matiereDisponible: Value(matiereDisponible),
       priorite: Value(priorite),
@@ -14453,30 +11665,18 @@ class Piece extends DataClass implements Insertable<Piece> {
       quantiteAcceptee: Value(quantiteAcceptee),
       quantiteLivree: Value(quantiteLivree),
       quantiteARefaire: Value(quantiteARefaire),
-      quantiteLancee: quantiteLancee == null && nullToAbsent
-          ? const Value.absent()
-          : Value(quantiteLancee),
+      quantiteLancee: quantiteLancee == null && nullToAbsent ? const Value.absent() : Value(quantiteLancee),
       reparation: Value(reparation),
-      etatReception: etatReception == null && nullToAbsent
-          ? const Value.absent()
-          : Value(etatReception),
-      delai: delai == null && nullToAbsent
-          ? const Value.absent()
-          : Value(delai),
-      prixConvenu: prixConvenu == null && nullToAbsent
-          ? const Value.absent()
-          : Value(prixConvenu),
-      prixFinal: prixFinal == null && nullToAbsent
-          ? const Value.absent()
-          : Value(prixFinal),
+      etatReception: etatReception == null && nullToAbsent ? const Value.absent() : Value(etatReception),
+      delai: delai == null && nullToAbsent ? const Value.absent() : Value(delai),
+      prixConvenu: prixConvenu == null && nullToAbsent ? const Value.absent() : Value(prixConvenu),
+      quantiteSansFacture: Value(quantiteSansFacture),
+      prixFinal: prixFinal == null && nullToAbsent ? const Value.absent() : Value(prixFinal),
       statut: Value(statut),
     );
   }
 
-  factory Piece.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Piece.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Piece(
       id: serializer.fromJson<String>(json['id']),
@@ -14510,6 +11710,7 @@ class Piece extends DataClass implements Insertable<Piece> {
       etatReception: serializer.fromJson<String?>(json['etatReception']),
       delai: serializer.fromJson<DateTime?>(json['delai']),
       prixConvenu: serializer.fromJson<double?>(json['prixConvenu']),
+      quantiteSansFacture: serializer.fromJson<int>(json['quantiteSansFacture']),
       prixFinal: serializer.fromJson<double?>(json['prixFinal']),
       statut: serializer.fromJson<String>(json['statut']),
     );
@@ -14549,6 +11750,7 @@ class Piece extends DataClass implements Insertable<Piece> {
       'etatReception': serializer.toJson<String?>(etatReception),
       'delai': serializer.toJson<DateTime?>(delai),
       'prixConvenu': serializer.toJson<double?>(prixConvenu),
+      'quantiteSansFacture': serializer.toJson<int>(quantiteSansFacture),
       'prixFinal': serializer.toJson<double?>(prixFinal),
       'statut': serializer.toJson<String>(statut),
     };
@@ -14586,6 +11788,7 @@ class Piece extends DataClass implements Insertable<Piece> {
     Value<String?> etatReception = const Value.absent(),
     Value<DateTime?> delai = const Value.absent(),
     Value<double?> prixConvenu = const Value.absent(),
+    int? quantiteSansFacture,
     Value<double?> prixFinal = const Value.absent(),
     String? statut,
   }) => Piece(
@@ -14593,16 +11796,12 @@ class Piece extends DataClass implements Insertable<Piece> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     numero: numero.present ? numero.value : this.numero,
     commandeId: commandeId ?? this.commandeId,
     ligne: ligne ?? this.ligne,
-    articleClientId: articleClientId.present
-        ? articleClientId.value
-        : this.articleClientId,
+    articleClientId: articleClientId.present ? articleClientId.value : this.articleClientId,
     designation: designation ?? this.designation,
     reference: reference.present ? reference.value : this.reference,
     quantite: quantite ?? this.quantite,
@@ -14619,15 +11818,12 @@ class Piece extends DataClass implements Insertable<Piece> {
     quantiteAcceptee: quantiteAcceptee ?? this.quantiteAcceptee,
     quantiteLivree: quantiteLivree ?? this.quantiteLivree,
     quantiteARefaire: quantiteARefaire ?? this.quantiteARefaire,
-    quantiteLancee: quantiteLancee.present
-        ? quantiteLancee.value
-        : this.quantiteLancee,
+    quantiteLancee: quantiteLancee.present ? quantiteLancee.value : this.quantiteLancee,
     reparation: reparation ?? this.reparation,
-    etatReception: etatReception.present
-        ? etatReception.value
-        : this.etatReception,
+    etatReception: etatReception.present ? etatReception.value : this.etatReception,
     delai: delai.present ? delai.value : this.delai,
     prixConvenu: prixConvenu.present ? prixConvenu.value : this.prixConvenu,
+    quantiteSansFacture: quantiteSansFacture ?? this.quantiteSansFacture,
     prixFinal: prixFinal.present ? prixFinal.value : this.prixFinal,
     statut: statut ?? this.statut,
   );
@@ -14637,67 +11833,34 @@ class Piece extends DataClass implements Insertable<Piece> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       numero: data.numero.present ? data.numero.value : this.numero,
-      commandeId: data.commandeId.present
-          ? data.commandeId.value
-          : this.commandeId,
+      commandeId: data.commandeId.present ? data.commandeId.value : this.commandeId,
       ligne: data.ligne.present ? data.ligne.value : this.ligne,
-      articleClientId: data.articleClientId.present
-          ? data.articleClientId.value
-          : this.articleClientId,
-      designation: data.designation.present
-          ? data.designation.value
-          : this.designation,
+      articleClientId: data.articleClientId.present ? data.articleClientId.value : this.articleClientId,
+      designation: data.designation.present ? data.designation.value : this.designation,
       reference: data.reference.present ? data.reference.value : this.reference,
       quantite: data.quantite.present ? data.quantite.value : this.quantite,
-      etapeActuelle: data.etapeActuelle.present
-          ? data.etapeActuelle.value
-          : this.etapeActuelle,
+      etapeActuelle: data.etapeActuelle.present ? data.etapeActuelle.value : this.etapeActuelle,
       planId: data.planId.present ? data.planId.value : this.planId,
-      photoFichier: data.photoFichier.present
-          ? data.photoFichier.value
-          : this.photoFichier,
+      photoFichier: data.photoFichier.present ? data.photoFichier.value : this.photoFichier,
       matiereId: data.matiereId.present ? data.matiereId.value : this.matiereId,
       brut: data.brut.present ? data.brut.value : this.brut,
-      matiereDisponible: data.matiereDisponible.present
-          ? data.matiereDisponible.value
-          : this.matiereDisponible,
+      matiereDisponible: data.matiereDisponible.present ? data.matiereDisponible.value : this.matiereDisponible,
       priorite: data.priorite.present ? data.priorite.value : this.priorite,
-      modeControle: data.modeControle.present
-          ? data.modeControle.value
-          : this.modeControle,
-      tempsNonSaisi: data.tempsNonSaisi.present
-          ? data.tempsNonSaisi.value
-          : this.tempsNonSaisi,
-      quantiteFaite: data.quantiteFaite.present
-          ? data.quantiteFaite.value
-          : this.quantiteFaite,
-      quantiteAcceptee: data.quantiteAcceptee.present
-          ? data.quantiteAcceptee.value
-          : this.quantiteAcceptee,
-      quantiteLivree: data.quantiteLivree.present
-          ? data.quantiteLivree.value
-          : this.quantiteLivree,
-      quantiteARefaire: data.quantiteARefaire.present
-          ? data.quantiteARefaire.value
-          : this.quantiteARefaire,
-      quantiteLancee: data.quantiteLancee.present
-          ? data.quantiteLancee.value
-          : this.quantiteLancee,
-      reparation: data.reparation.present
-          ? data.reparation.value
-          : this.reparation,
-      etatReception: data.etatReception.present
-          ? data.etatReception.value
-          : this.etatReception,
+      modeControle: data.modeControle.present ? data.modeControle.value : this.modeControle,
+      tempsNonSaisi: data.tempsNonSaisi.present ? data.tempsNonSaisi.value : this.tempsNonSaisi,
+      quantiteFaite: data.quantiteFaite.present ? data.quantiteFaite.value : this.quantiteFaite,
+      quantiteAcceptee: data.quantiteAcceptee.present ? data.quantiteAcceptee.value : this.quantiteAcceptee,
+      quantiteLivree: data.quantiteLivree.present ? data.quantiteLivree.value : this.quantiteLivree,
+      quantiteARefaire: data.quantiteARefaire.present ? data.quantiteARefaire.value : this.quantiteARefaire,
+      quantiteLancee: data.quantiteLancee.present ? data.quantiteLancee.value : this.quantiteLancee,
+      reparation: data.reparation.present ? data.reparation.value : this.reparation,
+      etatReception: data.etatReception.present ? data.etatReception.value : this.etatReception,
       delai: data.delai.present ? data.delai.value : this.delai,
-      prixConvenu: data.prixConvenu.present
-          ? data.prixConvenu.value
-          : this.prixConvenu,
+      prixConvenu: data.prixConvenu.present ? data.prixConvenu.value : this.prixConvenu,
+      quantiteSansFacture: data.quantiteSansFacture.present ? data.quantiteSansFacture.value : this.quantiteSansFacture,
       prixFinal: data.prixFinal.present ? data.prixFinal.value : this.prixFinal,
       statut: data.statut.present ? data.statut.value : this.statut,
     );
@@ -14737,6 +11900,7 @@ class Piece extends DataClass implements Insertable<Piece> {
           ..write('etatReception: $etatReception, ')
           ..write('delai: $delai, ')
           ..write('prixConvenu: $prixConvenu, ')
+          ..write('quantiteSansFacture: $quantiteSansFacture, ')
           ..write('prixFinal: $prixFinal, ')
           ..write('statut: $statut')
           ..write(')'))
@@ -14776,6 +11940,7 @@ class Piece extends DataClass implements Insertable<Piece> {
     etatReception,
     delai,
     prixConvenu,
+    quantiteSansFacture,
     prixFinal,
     statut,
   ]);
@@ -14814,6 +11979,7 @@ class Piece extends DataClass implements Insertable<Piece> {
           other.etatReception == this.etatReception &&
           other.delai == this.delai &&
           other.prixConvenu == this.prixConvenu &&
+          other.quantiteSansFacture == this.quantiteSansFacture &&
           other.prixFinal == this.prixFinal &&
           other.statut == this.statut);
 }
@@ -14850,6 +12016,7 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
   final Value<String?> etatReception;
   final Value<DateTime?> delai;
   final Value<double?> prixConvenu;
+  final Value<int> quantiteSansFacture;
   final Value<double?> prixFinal;
   final Value<String> statut;
   final Value<int> rowid;
@@ -14885,6 +12052,7 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     this.etatReception = const Value.absent(),
     this.delai = const Value.absent(),
     this.prixConvenu = const Value.absent(),
+    this.quantiteSansFacture = const Value.absent(),
     this.prixFinal = const Value.absent(),
     this.statut = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -14921,6 +12089,7 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     this.etatReception = const Value.absent(),
     this.delai = const Value.absent(),
     this.prixConvenu = const Value.absent(),
+    this.quantiteSansFacture = const Value.absent(),
     this.prixFinal = const Value.absent(),
     this.statut = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -14960,6 +12129,7 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     Expression<String>? etatReception,
     Expression<DateTime>? delai,
     Expression<double>? prixConvenu,
+    Expression<int>? quantiteSansFacture,
     Expression<double>? prixFinal,
     Expression<String>? statut,
     Expression<int>? rowid,
@@ -14996,6 +12166,7 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
       if (etatReception != null) 'etat_reception': etatReception,
       if (delai != null) 'delai': delai,
       if (prixConvenu != null) 'prix_convenu': prixConvenu,
+      if (quantiteSansFacture != null) 'quantite_sans_facture': quantiteSansFacture,
       if (prixFinal != null) 'prix_final': prixFinal,
       if (statut != null) 'statut': statut,
       if (rowid != null) 'rowid': rowid,
@@ -15034,6 +12205,7 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     Value<String?>? etatReception,
     Value<DateTime?>? delai,
     Value<double?>? prixConvenu,
+    Value<int>? quantiteSansFacture,
     Value<double?>? prixFinal,
     Value<String>? statut,
     Value<int>? rowid,
@@ -15070,6 +12242,7 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
       etatReception: etatReception ?? this.etatReception,
       delai: delai ?? this.delai,
       prixConvenu: prixConvenu ?? this.prixConvenu,
+      quantiteSansFacture: quantiteSansFacture ?? this.quantiteSansFacture,
       prixFinal: prixFinal ?? this.prixFinal,
       statut: statut ?? this.statut,
       rowid: rowid ?? this.rowid,
@@ -15172,6 +12345,9 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     if (prixConvenu.present) {
       map['prix_convenu'] = Variable<double>(prixConvenu.value);
     }
+    if (quantiteSansFacture.present) {
+      map['quantite_sans_facture'] = Variable<int>(quantiteSansFacture.value);
+    }
     if (prixFinal.present) {
       map['prix_final'] = Variable<double>(prixFinal.value);
     }
@@ -15218,6 +12394,7 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
           ..write('etatReception: $etatReception, ')
           ..write('delai: $delai, ')
           ..write('prixConvenu: $prixConvenu, ')
+          ..write('quantiteSansFacture: $quantiteSansFacture, ')
           ..write('prixFinal: $prixFinal, ')
           ..write('statut: $statut, ')
           ..write('rowid: $rowid')
@@ -15241,9 +12418,7 @@ class $LotsTable extends Lots with TableInfo<$LotsTable, Lot> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -15253,9 +12428,7 @@ class $LotsTable extends Lots with TableInfo<$LotsTable, Lot> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -15275,9 +12448,7 @@ class $LotsTable extends Lots with TableInfo<$LotsTable, Lot> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -15286,9 +12457,7 @@ class $LotsTable extends Lots with TableInfo<$LotsTable, Lot> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -15296,14 +12465,10 @@ class $LotsTable extends Lots with TableInfo<$LotsTable, Lot> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -15311,13 +12476,9 @@ class $LotsTable extends Lots with TableInfo<$LotsTable, Lot> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
-  static const VerificationMeta _quantiteMeta = const VerificationMeta(
-    'quantite',
-  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta('quantite');
   @override
   late final GeneratedColumn<int> quantite = GeneratedColumn<int>(
     'quantite',
@@ -15335,17 +12496,15 @@ class $LotsTable extends Lots with TableInfo<$LotsTable, Lot> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _operationActuelleIdMeta =
-      const VerificationMeta('operationActuelleId');
+  static const VerificationMeta _operationActuelleIdMeta = const VerificationMeta('operationActuelleId');
   @override
-  late final GeneratedColumn<String> operationActuelleId =
-      GeneratedColumn<String>(
-        'operation_actuelle_id',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
+  late final GeneratedColumn<String> operationActuelleId = GeneratedColumn<String>(
+    'operation_actuelle_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -15365,79 +12524,46 @@ class $LotsTable extends Lots with TableInfo<$LotsTable, Lot> {
   String get actualTableName => $name;
   static const String $name = 'lot';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Lot> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Lot> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     } else if (isInserting) {
       context.missing(_pieceIdMeta);
     }
     if (data.containsKey('quantite')) {
-      context.handle(
-        _quantiteMeta,
-        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
-      );
+      context.handle(_quantiteMeta, quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta));
     } else if (isInserting) {
       context.missing(_quantiteMeta);
     }
     if (data.containsKey('etape')) {
-      context.handle(
-        _etapeMeta,
-        etape.isAcceptableOrUnknown(data['etape']!, _etapeMeta),
-      );
+      context.handle(_etapeMeta, etape.isAcceptableOrUnknown(data['etape']!, _etapeMeta));
     } else if (isInserting) {
       context.missing(_etapeMeta);
     }
     if (data.containsKey('operation_actuelle_id')) {
       context.handle(
         _operationActuelleIdMeta,
-        operationActuelleId.isAcceptableOrUnknown(
-          data['operation_actuelle_id']!,
-          _operationActuelleIdMeta,
-        ),
+        operationActuelleId.isAcceptableOrUnknown(data['operation_actuelle_id']!, _operationActuelleIdMeta),
       );
     }
     return context;
@@ -15449,46 +12575,16 @@ class $LotsTable extends Lots with TableInfo<$LotsTable, Lot> {
   Lot map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Lot(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      )!,
-      quantite: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite'],
-      )!,
-      etape: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}etape'],
-      )!,
-      operationActuelleId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}operation_actuelle_id'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id'])!,
+      quantite: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite'])!,
+      etape: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}etape'])!,
+      operationActuelleId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}operation_actuelle_id']),
     );
   }
 
@@ -15547,23 +12643,16 @@ class Lot extends DataClass implements Insertable<Lot> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       pieceId: Value(pieceId),
       quantite: Value(quantite),
       etape: Value(etape),
-      operationActuelleId: operationActuelleId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(operationActuelleId),
+      operationActuelleId: operationActuelleId == null && nullToAbsent ? const Value.absent() : Value(operationActuelleId),
     );
   }
 
-  factory Lot.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Lot.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Lot(
       id: serializer.fromJson<String>(json['id']),
@@ -15575,9 +12664,7 @@ class Lot extends DataClass implements Insertable<Lot> {
       pieceId: serializer.fromJson<String>(json['pieceId']),
       quantite: serializer.fromJson<int>(json['quantite']),
       etape: serializer.fromJson<String>(json['etape']),
-      operationActuelleId: serializer.fromJson<String?>(
-        json['operationActuelleId'],
-      ),
+      operationActuelleId: serializer.fromJson<String?>(json['operationActuelleId']),
     );
   }
   @override
@@ -15613,16 +12700,12 @@ class Lot extends DataClass implements Insertable<Lot> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     pieceId: pieceId ?? this.pieceId,
     quantite: quantite ?? this.quantite,
     etape: etape ?? this.etape,
-    operationActuelleId: operationActuelleId.present
-        ? operationActuelleId.value
-        : this.operationActuelleId,
+    operationActuelleId: operationActuelleId.present ? operationActuelleId.value : this.operationActuelleId,
   );
   Lot copyWithCompanion(LotsCompanion data) {
     return Lot(
@@ -15630,16 +12713,12 @@ class Lot extends DataClass implements Insertable<Lot> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
       quantite: data.quantite.present ? data.quantite.value : this.quantite,
       etape: data.etape.present ? data.etape.value : this.etape,
-      operationActuelleId: data.operationActuelleId.present
-          ? data.operationActuelleId.value
-          : this.operationActuelleId,
+      operationActuelleId: data.operationActuelleId.present ? data.operationActuelleId.value : this.operationActuelleId,
     );
   }
 
@@ -15661,18 +12740,7 @@ class Lot extends DataClass implements Insertable<Lot> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    pieceId,
-    quantite,
-    etape,
-    operationActuelleId,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, pieceId, quantite, etape, operationActuelleId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -15752,8 +12820,7 @@ class LotsCompanion extends UpdateCompanion<Lot> {
       if (pieceId != null) 'piece_id': pieceId,
       if (quantite != null) 'quantite': quantite,
       if (etape != null) 'etape': etape,
-      if (operationActuelleId != null)
-        'operation_actuelle_id': operationActuelleId,
+      if (operationActuelleId != null) 'operation_actuelle_id': operationActuelleId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -15817,9 +12884,7 @@ class LotsCompanion extends UpdateCompanion<Lot> {
       map['etape'] = Variable<String>(etape.value);
     }
     if (operationActuelleId.present) {
-      map['operation_actuelle_id'] = Variable<String>(
-        operationActuelleId.value,
-      );
+      map['operation_actuelle_id'] = Variable<String>(operationActuelleId.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -15846,8 +12911,7 @@ class LotsCompanion extends UpdateCompanion<Lot> {
   }
 }
 
-class $OperationsTable extends Operations
-    with TableInfo<$OperationsTable, Operation> {
+class $OperationsTable extends Operations with TableInfo<$OperationsTable, Operation> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -15862,9 +12926,7 @@ class $OperationsTable extends Operations
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -15874,9 +12936,7 @@ class $OperationsTable extends Operations
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -15896,9 +12956,7 @@ class $OperationsTable extends Operations
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -15907,9 +12965,7 @@ class $OperationsTable extends Operations
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -15917,14 +12973,10 @@ class $OperationsTable extends Operations
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -15932,9 +12984,7 @@ class $OperationsTable extends Operations
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
   static const VerificationMeta _ordreMeta = const VerificationMeta('ordre');
   @override
@@ -15945,9 +12995,7 @@ class $OperationsTable extends Operations
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _descriptionMeta = const VerificationMeta(
-    'description',
-  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta('description');
   @override
   late final GeneratedColumn<String> description = GeneratedColumn<String>(
     'description',
@@ -15956,9 +13004,7 @@ class $OperationsTable extends Operations
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _typeMachineMeta = const VerificationMeta(
-    'typeMachine',
-  );
+  static const VerificationMeta _typeMachineMeta = const VerificationMeta('typeMachine');
   @override
   late final GeneratedColumn<String> typeMachine = GeneratedColumn<String>(
     'type_machine',
@@ -15967,9 +13013,7 @@ class $OperationsTable extends Operations
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _minutesEstimeesMeta = const VerificationMeta(
-    'minutesEstimees',
-  );
+  static const VerificationMeta _minutesEstimeesMeta = const VerificationMeta('minutesEstimees');
   @override
   late final GeneratedColumn<double> minutesEstimees = GeneratedColumn<double>(
     'minutes_estimees',
@@ -15988,9 +13032,7 @@ class $OperationsTable extends Operations
     requiredDuringInsert: false,
     defaultValue: const Constant('a_faire'),
   );
-  static const VerificationMeta _controlePremiereMeta = const VerificationMeta(
-    'controlePremiere',
-  );
+  static const VerificationMeta _controlePremiereMeta = const VerificationMeta('controlePremiere');
   @override
   late final GeneratedColumn<bool> controlePremiere = GeneratedColumn<bool>(
     'controle_premiere',
@@ -15998,14 +13040,10 @@ class $OperationsTable extends Operations
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("controle_premiere" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("controle_premiere" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _controleApresMeta = const VerificationMeta(
-    'controleApres',
-  );
+  static const VerificationMeta _controleApresMeta = const VerificationMeta('controleApres');
   @override
   late final GeneratedColumn<bool> controleApres = GeneratedColumn<bool>(
     'controle_apres',
@@ -16013,9 +13051,7 @@ class $OperationsTable extends Operations
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("controle_apres" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("controle_apres" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _natureMeta = const VerificationMeta('nature');
@@ -16028,9 +13064,7 @@ class $OperationsTable extends Operations
     requiredDuringInsert: false,
     defaultValue: const Constant('usinage'),
   );
-  static const VerificationMeta _externeMeta = const VerificationMeta(
-    'externe',
-  );
+  static const VerificationMeta _externeMeta = const VerificationMeta('externe');
   @override
   late final GeneratedColumn<bool> externe = GeneratedColumn<bool>(
     'externe',
@@ -16038,14 +13072,10 @@ class $OperationsTable extends Operations
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("externe" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("externe" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _fournisseurMeta = const VerificationMeta(
-    'fournisseur',
-  );
+  static const VerificationMeta _fournisseurMeta = const VerificationMeta('fournisseur');
   @override
   late final GeneratedColumn<String> fournisseur = GeneratedColumn<String>(
     'fournisseur',
@@ -16080,137 +13110,65 @@ class $OperationsTable extends Operations
   String get actualTableName => $name;
   static const String $name = 'operation';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Operation> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Operation> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     } else if (isInserting) {
       context.missing(_pieceIdMeta);
     }
     if (data.containsKey('ordre')) {
-      context.handle(
-        _ordreMeta,
-        ordre.isAcceptableOrUnknown(data['ordre']!, _ordreMeta),
-      );
+      context.handle(_ordreMeta, ordre.isAcceptableOrUnknown(data['ordre']!, _ordreMeta));
     } else if (isInserting) {
       context.missing(_ordreMeta);
     }
     if (data.containsKey('description')) {
-      context.handle(
-        _descriptionMeta,
-        description.isAcceptableOrUnknown(
-          data['description']!,
-          _descriptionMeta,
-        ),
-      );
+      context.handle(_descriptionMeta, description.isAcceptableOrUnknown(data['description']!, _descriptionMeta));
     } else if (isInserting) {
       context.missing(_descriptionMeta);
     }
     if (data.containsKey('type_machine')) {
-      context.handle(
-        _typeMachineMeta,
-        typeMachine.isAcceptableOrUnknown(
-          data['type_machine']!,
-          _typeMachineMeta,
-        ),
-      );
+      context.handle(_typeMachineMeta, typeMachine.isAcceptableOrUnknown(data['type_machine']!, _typeMachineMeta));
     }
     if (data.containsKey('minutes_estimees')) {
-      context.handle(
-        _minutesEstimeesMeta,
-        minutesEstimees.isAcceptableOrUnknown(
-          data['minutes_estimees']!,
-          _minutesEstimeesMeta,
-        ),
-      );
+      context.handle(_minutesEstimeesMeta, minutesEstimees.isAcceptableOrUnknown(data['minutes_estimees']!, _minutesEstimeesMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     if (data.containsKey('controle_premiere')) {
-      context.handle(
-        _controlePremiereMeta,
-        controlePremiere.isAcceptableOrUnknown(
-          data['controle_premiere']!,
-          _controlePremiereMeta,
-        ),
-      );
+      context.handle(_controlePremiereMeta, controlePremiere.isAcceptableOrUnknown(data['controle_premiere']!, _controlePremiereMeta));
     }
     if (data.containsKey('controle_apres')) {
-      context.handle(
-        _controleApresMeta,
-        controleApres.isAcceptableOrUnknown(
-          data['controle_apres']!,
-          _controleApresMeta,
-        ),
-      );
+      context.handle(_controleApresMeta, controleApres.isAcceptableOrUnknown(data['controle_apres']!, _controleApresMeta));
     }
     if (data.containsKey('nature')) {
-      context.handle(
-        _natureMeta,
-        nature.isAcceptableOrUnknown(data['nature']!, _natureMeta),
-      );
+      context.handle(_natureMeta, nature.isAcceptableOrUnknown(data['nature']!, _natureMeta));
     }
     if (data.containsKey('externe')) {
-      context.handle(
-        _externeMeta,
-        externe.isAcceptableOrUnknown(data['externe']!, _externeMeta),
-      );
+      context.handle(_externeMeta, externe.isAcceptableOrUnknown(data['externe']!, _externeMeta));
     }
     if (data.containsKey('fournisseur')) {
-      context.handle(
-        _fournisseurMeta,
-        fournisseur.isAcceptableOrUnknown(
-          data['fournisseur']!,
-          _fournisseurMeta,
-        ),
-      );
+      context.handle(_fournisseurMeta, fournisseur.isAcceptableOrUnknown(data['fournisseur']!, _fournisseurMeta));
     }
     return context;
   }
@@ -16221,74 +13179,23 @@ class $OperationsTable extends Operations
   Operation map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Operation(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      )!,
-      ordre: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}ordre'],
-      )!,
-      description: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}description'],
-      )!,
-      typeMachine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type_machine'],
-      ),
-      minutesEstimees: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}minutes_estimees'],
-      ),
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
-      controlePremiere: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}controle_premiere'],
-      )!,
-      controleApres: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}controle_apres'],
-      )!,
-      nature: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nature'],
-      )!,
-      externe: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}externe'],
-      )!,
-      fournisseur: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}fournisseur'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id'])!,
+      ordre: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ordre'])!,
+      description: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}description'])!,
+      typeMachine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type_machine']),
+      minutesEstimees: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}minutes_estimees']),
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
+      controlePremiere: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}controle_premiere'])!,
+      controleApres: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}controle_apres'])!,
+      nature: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nature'])!,
+      externe: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}externe'])!,
+      fournisseur: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}fournisseur']),
     );
   }
 
@@ -16392,34 +13299,23 @@ class Operation extends DataClass implements Insertable<Operation> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       pieceId: Value(pieceId),
       ordre: Value(ordre),
       description: Value(description),
-      typeMachine: typeMachine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(typeMachine),
-      minutesEstimees: minutesEstimees == null && nullToAbsent
-          ? const Value.absent()
-          : Value(minutesEstimees),
+      typeMachine: typeMachine == null && nullToAbsent ? const Value.absent() : Value(typeMachine),
+      minutesEstimees: minutesEstimees == null && nullToAbsent ? const Value.absent() : Value(minutesEstimees),
       statut: Value(statut),
       controlePremiere: Value(controlePremiere),
       controleApres: Value(controleApres),
       nature: Value(nature),
       externe: Value(externe),
-      fournisseur: fournisseur == null && nullToAbsent
-          ? const Value.absent()
-          : Value(fournisseur),
+      fournisseur: fournisseur == null && nullToAbsent ? const Value.absent() : Value(fournisseur),
     );
   }
 
-  factory Operation.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Operation.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Operation(
       id: serializer.fromJson<String>(json['id']),
@@ -16488,17 +13384,13 @@ class Operation extends DataClass implements Insertable<Operation> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     pieceId: pieceId ?? this.pieceId,
     ordre: ordre ?? this.ordre,
     description: description ?? this.description,
     typeMachine: typeMachine.present ? typeMachine.value : this.typeMachine,
-    minutesEstimees: minutesEstimees.present
-        ? minutesEstimees.value
-        : this.minutesEstimees,
+    minutesEstimees: minutesEstimees.present ? minutesEstimees.value : this.minutesEstimees,
     statut: statut ?? this.statut,
     controlePremiere: controlePremiere ?? this.controlePremiere,
     controleApres: controleApres ?? this.controleApres,
@@ -16512,33 +13404,19 @@ class Operation extends DataClass implements Insertable<Operation> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
       ordre: data.ordre.present ? data.ordre.value : this.ordre,
-      description: data.description.present
-          ? data.description.value
-          : this.description,
-      typeMachine: data.typeMachine.present
-          ? data.typeMachine.value
-          : this.typeMachine,
-      minutesEstimees: data.minutesEstimees.present
-          ? data.minutesEstimees.value
-          : this.minutesEstimees,
+      description: data.description.present ? data.description.value : this.description,
+      typeMachine: data.typeMachine.present ? data.typeMachine.value : this.typeMachine,
+      minutesEstimees: data.minutesEstimees.present ? data.minutesEstimees.value : this.minutesEstimees,
       statut: data.statut.present ? data.statut.value : this.statut,
-      controlePremiere: data.controlePremiere.present
-          ? data.controlePremiere.value
-          : this.controlePremiere,
-      controleApres: data.controleApres.present
-          ? data.controleApres.value
-          : this.controleApres,
+      controlePremiere: data.controlePremiere.present ? data.controlePremiere.value : this.controlePremiere,
+      controleApres: data.controleApres.present ? data.controleApres.value : this.controleApres,
       nature: data.nature.present ? data.nature.value : this.nature,
       externe: data.externe.present ? data.externe.value : this.externe,
-      fournisseur: data.fournisseur.present
-          ? data.fournisseur.value
-          : this.fournisseur,
+      fournisseur: data.fournisseur.present ? data.fournisseur.value : this.fournisseur,
     );
   }
 
@@ -16840,8 +13718,7 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
   }
 }
 
-class $AffectationsTable extends Affectations
-    with TableInfo<$AffectationsTable, Affectation> {
+class $AffectationsTable extends Affectations with TableInfo<$AffectationsTable, Affectation> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -16856,9 +13733,7 @@ class $AffectationsTable extends Affectations
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -16868,9 +13743,7 @@ class $AffectationsTable extends Affectations
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -16890,9 +13763,7 @@ class $AffectationsTable extends Affectations
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -16901,9 +13772,7 @@ class $AffectationsTable extends Affectations
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -16911,14 +13780,10 @@ class $AffectationsTable extends Affectations
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _operationIdMeta = const VerificationMeta(
-    'operationId',
-  );
+  static const VerificationMeta _operationIdMeta = const VerificationMeta('operationId');
   @override
   late final GeneratedColumn<String> operationId = GeneratedColumn<String>(
     'operation_id',
@@ -16926,9 +13791,7 @@ class $AffectationsTable extends Affectations
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES operation (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES operation (id)'),
   );
   static const VerificationMeta _lotIdMeta = const VerificationMeta('lotId');
   @override
@@ -16938,13 +13801,9 @@ class $AffectationsTable extends Affectations
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES lot (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES lot (id)'),
   );
-  static const VerificationMeta _machineIdMeta = const VerificationMeta(
-    'machineId',
-  );
+  static const VerificationMeta _machineIdMeta = const VerificationMeta('machineId');
   @override
   late final GeneratedColumn<String> machineId = GeneratedColumn<String>(
     'machine_id',
@@ -16952,13 +13811,9 @@ class $AffectationsTable extends Affectations
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES machine (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES machine (id)'),
   );
-  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta(
-    'ouvrierId',
-  );
+  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta('ouvrierId');
   @override
   late final GeneratedColumn<String> ouvrierId = GeneratedColumn<String>(
     'ouvrier_id',
@@ -16966,13 +13821,9 @@ class $AffectationsTable extends Affectations
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
-  static const VerificationMeta _quantiteMeta = const VerificationMeta(
-    'quantite',
-  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta('quantite');
   @override
   late final GeneratedColumn<int> quantite = GeneratedColumn<int>(
     'quantite',
@@ -16981,9 +13832,7 @@ class $AffectationsTable extends Affectations
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _rangFileMeta = const VerificationMeta(
-    'rangFile',
-  );
+  static const VerificationMeta _rangFileMeta = const VerificationMeta('rangFile');
   @override
   late final GeneratedColumn<int> rangFile = GeneratedColumn<int>(
     'rang_file',
@@ -17002,9 +13851,7 @@ class $AffectationsTable extends Affectations
     requiredDuringInsert: false,
     defaultValue: const Constant('en_file'),
   );
-  static const VerificationMeta _retoucheMeta = const VerificationMeta(
-    'retouche',
-  );
+  static const VerificationMeta _retoucheMeta = const VerificationMeta('retouche');
   @override
   late final GeneratedColumn<bool> retouche = GeneratedColumn<bool>(
     'retouche',
@@ -17012,14 +13859,10 @@ class $AffectationsTable extends Affectations
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("retouche" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("retouche" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _premiereStatutMeta = const VerificationMeta(
-    'premiereStatut',
-  );
+  static const VerificationMeta _premiereStatutMeta = const VerificationMeta('premiereStatut');
   @override
   late final GeneratedColumn<String> premiereStatut = GeneratedColumn<String>(
     'premiere_statut',
@@ -17052,115 +13895,61 @@ class $AffectationsTable extends Affectations
   String get actualTableName => $name;
   static const String $name = 'affectation';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Affectation> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Affectation> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('operation_id')) {
-      context.handle(
-        _operationIdMeta,
-        operationId.isAcceptableOrUnknown(
-          data['operation_id']!,
-          _operationIdMeta,
-        ),
-      );
+      context.handle(_operationIdMeta, operationId.isAcceptableOrUnknown(data['operation_id']!, _operationIdMeta));
     } else if (isInserting) {
       context.missing(_operationIdMeta);
     }
     if (data.containsKey('lot_id')) {
-      context.handle(
-        _lotIdMeta,
-        lotId.isAcceptableOrUnknown(data['lot_id']!, _lotIdMeta),
-      );
+      context.handle(_lotIdMeta, lotId.isAcceptableOrUnknown(data['lot_id']!, _lotIdMeta));
     }
     if (data.containsKey('machine_id')) {
-      context.handle(
-        _machineIdMeta,
-        machineId.isAcceptableOrUnknown(data['machine_id']!, _machineIdMeta),
-      );
+      context.handle(_machineIdMeta, machineId.isAcceptableOrUnknown(data['machine_id']!, _machineIdMeta));
     } else if (isInserting) {
       context.missing(_machineIdMeta);
     }
     if (data.containsKey('ouvrier_id')) {
-      context.handle(
-        _ouvrierIdMeta,
-        ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta),
-      );
+      context.handle(_ouvrierIdMeta, ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta));
     }
     if (data.containsKey('quantite')) {
-      context.handle(
-        _quantiteMeta,
-        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
-      );
+      context.handle(_quantiteMeta, quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta));
     } else if (isInserting) {
       context.missing(_quantiteMeta);
     }
     if (data.containsKey('rang_file')) {
-      context.handle(
-        _rangFileMeta,
-        rangFile.isAcceptableOrUnknown(data['rang_file']!, _rangFileMeta),
-      );
+      context.handle(_rangFileMeta, rangFile.isAcceptableOrUnknown(data['rang_file']!, _rangFileMeta));
     } else if (isInserting) {
       context.missing(_rangFileMeta);
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     if (data.containsKey('retouche')) {
-      context.handle(
-        _retoucheMeta,
-        retouche.isAcceptableOrUnknown(data['retouche']!, _retoucheMeta),
-      );
+      context.handle(_retoucheMeta, retouche.isAcceptableOrUnknown(data['retouche']!, _retoucheMeta));
     }
     if (data.containsKey('premiere_statut')) {
-      context.handle(
-        _premiereStatutMeta,
-        premiereStatut.isAcceptableOrUnknown(
-          data['premiere_statut']!,
-          _premiereStatutMeta,
-        ),
-      );
+      context.handle(_premiereStatutMeta, premiereStatut.isAcceptableOrUnknown(data['premiere_statut']!, _premiereStatutMeta));
     }
     return context;
   }
@@ -17171,66 +13960,21 @@ class $AffectationsTable extends Affectations
   Affectation map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Affectation(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      operationId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}operation_id'],
-      )!,
-      lotId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}lot_id'],
-      ),
-      machineId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}machine_id'],
-      )!,
-      ouvrierId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}ouvrier_id'],
-      ),
-      quantite: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite'],
-      )!,
-      rangFile: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rang_file'],
-      )!,
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
-      retouche: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}retouche'],
-      )!,
-      premiereStatut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}premiere_statut'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      operationId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}operation_id'])!,
+      lotId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}lot_id']),
+      machineId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}machine_id'])!,
+      ouvrierId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ouvrier_id']),
+      quantite: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite'])!,
+      rangFile: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rang_file'])!,
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
+      retouche: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}retouche'])!,
+      premiereStatut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}premiere_statut']),
     );
   }
 
@@ -17317,32 +14061,21 @@ class Affectation extends DataClass implements Insertable<Affectation> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       operationId: Value(operationId),
-      lotId: lotId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lotId),
+      lotId: lotId == null && nullToAbsent ? const Value.absent() : Value(lotId),
       machineId: Value(machineId),
-      ouvrierId: ouvrierId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(ouvrierId),
+      ouvrierId: ouvrierId == null && nullToAbsent ? const Value.absent() : Value(ouvrierId),
       quantite: Value(quantite),
       rangFile: Value(rangFile),
       statut: Value(statut),
       retouche: Value(retouche),
-      premiereStatut: premiereStatut == null && nullToAbsent
-          ? const Value.absent()
-          : Value(premiereStatut),
+      premiereStatut: premiereStatut == null && nullToAbsent ? const Value.absent() : Value(premiereStatut),
     );
   }
 
-  factory Affectation.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Affectation.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Affectation(
       id: serializer.fromJson<String>(json['id']),
@@ -17405,9 +14138,7 @@ class Affectation extends DataClass implements Insertable<Affectation> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     operationId: operationId ?? this.operationId,
     lotId: lotId.present ? lotId.value : this.lotId,
@@ -17417,9 +14148,7 @@ class Affectation extends DataClass implements Insertable<Affectation> {
     rangFile: rangFile ?? this.rangFile,
     statut: statut ?? this.statut,
     retouche: retouche ?? this.retouche,
-    premiereStatut: premiereStatut.present
-        ? premiereStatut.value
-        : this.premiereStatut,
+    premiereStatut: premiereStatut.present ? premiereStatut.value : this.premiereStatut,
   );
   Affectation copyWithCompanion(AffectationsCompanion data) {
     return Affectation(
@@ -17427,13 +14156,9 @@ class Affectation extends DataClass implements Insertable<Affectation> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
-      operationId: data.operationId.present
-          ? data.operationId.value
-          : this.operationId,
+      operationId: data.operationId.present ? data.operationId.value : this.operationId,
       lotId: data.lotId.present ? data.lotId.value : this.lotId,
       machineId: data.machineId.present ? data.machineId.value : this.machineId,
       ouvrierId: data.ouvrierId.present ? data.ouvrierId.value : this.ouvrierId,
@@ -17441,9 +14166,7 @@ class Affectation extends DataClass implements Insertable<Affectation> {
       rangFile: data.rangFile.present ? data.rangFile.value : this.rangFile,
       statut: data.statut.present ? data.statut.value : this.statut,
       retouche: data.retouche.present ? data.retouche.value : this.retouche,
-      premiereStatut: data.premiereStatut.present
-          ? data.premiereStatut.value
-          : this.premiereStatut,
+      premiereStatut: data.premiereStatut.present ? data.premiereStatut.value : this.premiereStatut,
     );
   }
 
@@ -17718,8 +14441,7 @@ class AffectationsCompanion extends UpdateCompanion<Affectation> {
   }
 }
 
-class $PointagesTable extends Pointages
-    with TableInfo<$PointagesTable, Pointage> {
+class $PointagesTable extends Pointages with TableInfo<$PointagesTable, Pointage> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -17734,9 +14456,7 @@ class $PointagesTable extends Pointages
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -17746,9 +14466,7 @@ class $PointagesTable extends Pointages
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -17768,9 +14486,7 @@ class $PointagesTable extends Pointages
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -17779,9 +14495,7 @@ class $PointagesTable extends Pointages
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -17789,14 +14503,10 @@ class $PointagesTable extends Pointages
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _affectationIdMeta = const VerificationMeta(
-    'affectationId',
-  );
+  static const VerificationMeta _affectationIdMeta = const VerificationMeta('affectationId');
   @override
   late final GeneratedColumn<String> affectationId = GeneratedColumn<String>(
     'affectation_id',
@@ -17804,13 +14514,9 @@ class $PointagesTable extends Pointages
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES affectation (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES affectation (id)'),
   );
-  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta(
-    'ouvrierId',
-  );
+  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta('ouvrierId');
   @override
   late final GeneratedColumn<String> ouvrierId = GeneratedColumn<String>(
     'ouvrier_id',
@@ -17818,9 +14524,7 @@ class $PointagesTable extends Pointages
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
@@ -17831,9 +14535,7 @@ class $PointagesTable extends Pointages
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _motifPauseIdMeta = const VerificationMeta(
-    'motifPauseId',
-  );
+  static const VerificationMeta _motifPauseIdMeta = const VerificationMeta('motifPauseId');
   @override
   late final GeneratedColumn<String> motifPauseId = GeneratedColumn<String>(
     'motif_pause_id',
@@ -17841,13 +14543,9 @@ class $PointagesTable extends Pointages
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES motif (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES motif (id)'),
   );
-  static const VerificationMeta _horodatageMeta = const VerificationMeta(
-    'horodatage',
-  );
+  static const VerificationMeta _horodatageMeta = const VerificationMeta('horodatage');
   @override
   late final GeneratedColumn<DateTime> horodatage = GeneratedColumn<DateTime>(
     'horodatage',
@@ -17856,9 +14554,7 @@ class $PointagesTable extends Pointages
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _quantiteFaiteMeta = const VerificationMeta(
-    'quantiteFaite',
-  );
+  static const VerificationMeta _quantiteFaiteMeta = const VerificationMeta('quantiteFaite');
   @override
   late final GeneratedColumn<int> quantiteFaite = GeneratedColumn<int>(
     'quantite_faite',
@@ -17876,9 +14572,7 @@ class $PointagesTable extends Pointages
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _corrigeLigneIdMeta = const VerificationMeta(
-    'corrigeLigneId',
-  );
+  static const VerificationMeta _corrigeLigneIdMeta = const VerificationMeta('corrigeLigneId');
   @override
   late final GeneratedColumn<String> corrigeLigneId = GeneratedColumn<String>(
     'corrige_ligne_id',
@@ -17887,9 +14581,7 @@ class $PointagesTable extends Pointages
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _corrigeParIdMeta = const VerificationMeta(
-    'corrigeParId',
-  );
+  static const VerificationMeta _corrigeParIdMeta = const VerificationMeta('corrigeParId');
   @override
   late final GeneratedColumn<String> corrigeParId = GeneratedColumn<String>(
     'corrige_par_id',
@@ -17897,9 +14589,7 @@ class $PointagesTable extends Pointages
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
   static const VerificationMeta _sourceMeta = const VerificationMeta('source');
   @override
@@ -17911,9 +14601,7 @@ class $PointagesTable extends Pointages
     requiredDuringInsert: false,
     defaultValue: const Constant('application'),
   );
-  static const VerificationMeta _saisiParIdMeta = const VerificationMeta(
-    'saisiParId',
-  );
+  static const VerificationMeta _saisiParIdMeta = const VerificationMeta('saisiParId');
   @override
   late final GeneratedColumn<String> saisiParId = GeneratedColumn<String>(
     'saisi_par_id',
@@ -17921,13 +14609,9 @@ class $PointagesTable extends Pointages
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
-  static const VerificationMeta _aVerifierMeta = const VerificationMeta(
-    'aVerifier',
-  );
+  static const VerificationMeta _aVerifierMeta = const VerificationMeta('aVerifier');
   @override
   late final GeneratedColumn<bool> aVerifier = GeneratedColumn<bool>(
     'a_verifier',
@@ -17935,14 +14619,10 @@ class $PointagesTable extends Pointages
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("a_verifier" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("a_verifier" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _quantiteRebutMeta = const VerificationMeta(
-    'quantiteRebut',
-  );
+  static const VerificationMeta _quantiteRebutMeta = const VerificationMeta('quantiteRebut');
   @override
   late final GeneratedColumn<int> quantiteRebut = GeneratedColumn<int>(
     'quantite_rebut',
@@ -17951,9 +14631,7 @@ class $PointagesTable extends Pointages
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _motifRebutMeta = const VerificationMeta(
-    'motifRebut',
-  );
+  static const VerificationMeta _motifRebutMeta = const VerificationMeta('motifRebut');
   @override
   late final GeneratedColumn<String> motifRebut = GeneratedColumn<String>(
     'motif_rebut',
@@ -17991,160 +14669,76 @@ class $PointagesTable extends Pointages
   String get actualTableName => $name;
   static const String $name = 'pointage';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Pointage> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Pointage> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('affectation_id')) {
-      context.handle(
-        _affectationIdMeta,
-        affectationId.isAcceptableOrUnknown(
-          data['affectation_id']!,
-          _affectationIdMeta,
-        ),
-      );
+      context.handle(_affectationIdMeta, affectationId.isAcceptableOrUnknown(data['affectation_id']!, _affectationIdMeta));
     } else if (isInserting) {
       context.missing(_affectationIdMeta);
     }
     if (data.containsKey('ouvrier_id')) {
-      context.handle(
-        _ouvrierIdMeta,
-        ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta),
-      );
+      context.handle(_ouvrierIdMeta, ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta));
     } else if (isInserting) {
       context.missing(_ouvrierIdMeta);
     }
     if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
+      context.handle(_typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
     if (data.containsKey('motif_pause_id')) {
-      context.handle(
-        _motifPauseIdMeta,
-        motifPauseId.isAcceptableOrUnknown(
-          data['motif_pause_id']!,
-          _motifPauseIdMeta,
-        ),
-      );
+      context.handle(_motifPauseIdMeta, motifPauseId.isAcceptableOrUnknown(data['motif_pause_id']!, _motifPauseIdMeta));
     }
     if (data.containsKey('horodatage')) {
-      context.handle(
-        _horodatageMeta,
-        horodatage.isAcceptableOrUnknown(data['horodatage']!, _horodatageMeta),
-      );
+      context.handle(_horodatageMeta, horodatage.isAcceptableOrUnknown(data['horodatage']!, _horodatageMeta));
     } else if (isInserting) {
       context.missing(_horodatageMeta);
     }
     if (data.containsKey('quantite_faite')) {
-      context.handle(
-        _quantiteFaiteMeta,
-        quantiteFaite.isAcceptableOrUnknown(
-          data['quantite_faite']!,
-          _quantiteFaiteMeta,
-        ),
-      );
+      context.handle(_quantiteFaiteMeta, quantiteFaite.isAcceptableOrUnknown(data['quantite_faite']!, _quantiteFaiteMeta));
     }
     if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
     }
     if (data.containsKey('corrige_ligne_id')) {
-      context.handle(
-        _corrigeLigneIdMeta,
-        corrigeLigneId.isAcceptableOrUnknown(
-          data['corrige_ligne_id']!,
-          _corrigeLigneIdMeta,
-        ),
-      );
+      context.handle(_corrigeLigneIdMeta, corrigeLigneId.isAcceptableOrUnknown(data['corrige_ligne_id']!, _corrigeLigneIdMeta));
     }
     if (data.containsKey('corrige_par_id')) {
-      context.handle(
-        _corrigeParIdMeta,
-        corrigeParId.isAcceptableOrUnknown(
-          data['corrige_par_id']!,
-          _corrigeParIdMeta,
-        ),
-      );
+      context.handle(_corrigeParIdMeta, corrigeParId.isAcceptableOrUnknown(data['corrige_par_id']!, _corrigeParIdMeta));
     }
     if (data.containsKey('source')) {
-      context.handle(
-        _sourceMeta,
-        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
-      );
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
     }
     if (data.containsKey('saisi_par_id')) {
-      context.handle(
-        _saisiParIdMeta,
-        saisiParId.isAcceptableOrUnknown(
-          data['saisi_par_id']!,
-          _saisiParIdMeta,
-        ),
-      );
+      context.handle(_saisiParIdMeta, saisiParId.isAcceptableOrUnknown(data['saisi_par_id']!, _saisiParIdMeta));
     }
     if (data.containsKey('a_verifier')) {
-      context.handle(
-        _aVerifierMeta,
-        aVerifier.isAcceptableOrUnknown(data['a_verifier']!, _aVerifierMeta),
-      );
+      context.handle(_aVerifierMeta, aVerifier.isAcceptableOrUnknown(data['a_verifier']!, _aVerifierMeta));
     }
     if (data.containsKey('quantite_rebut')) {
-      context.handle(
-        _quantiteRebutMeta,
-        quantiteRebut.isAcceptableOrUnknown(
-          data['quantite_rebut']!,
-          _quantiteRebutMeta,
-        ),
-      );
+      context.handle(_quantiteRebutMeta, quantiteRebut.isAcceptableOrUnknown(data['quantite_rebut']!, _quantiteRebutMeta));
     }
     if (data.containsKey('motif_rebut')) {
-      context.handle(
-        _motifRebutMeta,
-        motifRebut.isAcceptableOrUnknown(data['motif_rebut']!, _motifRebutMeta),
-      );
+      context.handle(_motifRebutMeta, motifRebut.isAcceptableOrUnknown(data['motif_rebut']!, _motifRebutMeta));
     }
     return context;
   }
@@ -18155,86 +14749,26 @@ class $PointagesTable extends Pointages
   Pointage map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Pointage(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      affectationId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}affectation_id'],
-      )!,
-      ouvrierId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}ouvrier_id'],
-      )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
-      motifPauseId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif_pause_id'],
-      ),
-      horodatage: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}horodatage'],
-      )!,
-      quantiteFaite: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite_faite'],
-      ),
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-      corrigeLigneId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}corrige_ligne_id'],
-      ),
-      corrigeParId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}corrige_par_id'],
-      ),
-      source: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source'],
-      )!,
-      saisiParId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}saisi_par_id'],
-      ),
-      aVerifier: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}a_verifier'],
-      )!,
-      quantiteRebut: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite_rebut'],
-      ),
-      motifRebut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif_rebut'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      affectationId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}affectation_id'])!,
+      ouvrierId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ouvrier_id'])!,
+      type: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      motifPauseId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif_pause_id']),
+      horodatage: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}horodatage'])!,
+      quantiteFaite: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_faite']),
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      corrigeLigneId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}corrige_ligne_id']),
+      corrigeParId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}corrige_par_id']),
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      saisiParId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}saisi_par_id']),
+      aVerifier: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}a_verifier'])!,
+      quantiteRebut: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_rebut']),
+      motifRebut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif_rebut']),
     );
   }
 
@@ -18350,45 +14884,26 @@ class Pointage extends DataClass implements Insertable<Pointage> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       affectationId: Value(affectationId),
       ouvrierId: Value(ouvrierId),
       type: Value(type),
-      motifPauseId: motifPauseId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motifPauseId),
+      motifPauseId: motifPauseId == null && nullToAbsent ? const Value.absent() : Value(motifPauseId),
       horodatage: Value(horodatage),
-      quantiteFaite: quantiteFaite == null && nullToAbsent
-          ? const Value.absent()
-          : Value(quantiteFaite),
+      quantiteFaite: quantiteFaite == null && nullToAbsent ? const Value.absent() : Value(quantiteFaite),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
-      corrigeLigneId: corrigeLigneId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(corrigeLigneId),
-      corrigeParId: corrigeParId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(corrigeParId),
+      corrigeLigneId: corrigeLigneId == null && nullToAbsent ? const Value.absent() : Value(corrigeLigneId),
+      corrigeParId: corrigeParId == null && nullToAbsent ? const Value.absent() : Value(corrigeParId),
       source: Value(source),
-      saisiParId: saisiParId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(saisiParId),
+      saisiParId: saisiParId == null && nullToAbsent ? const Value.absent() : Value(saisiParId),
       aVerifier: Value(aVerifier),
-      quantiteRebut: quantiteRebut == null && nullToAbsent
-          ? const Value.absent()
-          : Value(quantiteRebut),
-      motifRebut: motifRebut == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motifRebut),
+      quantiteRebut: quantiteRebut == null && nullToAbsent ? const Value.absent() : Value(quantiteRebut),
+      motifRebut: motifRebut == null && nullToAbsent ? const Value.absent() : Value(motifRebut),
     );
   }
 
-  factory Pointage.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Pointage.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Pointage(
       id: serializer.fromJson<String>(json['id']),
@@ -18466,29 +14981,21 @@ class Pointage extends DataClass implements Insertable<Pointage> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     affectationId: affectationId ?? this.affectationId,
     ouvrierId: ouvrierId ?? this.ouvrierId,
     type: type ?? this.type,
     motifPauseId: motifPauseId.present ? motifPauseId.value : this.motifPauseId,
     horodatage: horodatage ?? this.horodatage,
-    quantiteFaite: quantiteFaite.present
-        ? quantiteFaite.value
-        : this.quantiteFaite,
+    quantiteFaite: quantiteFaite.present ? quantiteFaite.value : this.quantiteFaite,
     note: note.present ? note.value : this.note,
-    corrigeLigneId: corrigeLigneId.present
-        ? corrigeLigneId.value
-        : this.corrigeLigneId,
+    corrigeLigneId: corrigeLigneId.present ? corrigeLigneId.value : this.corrigeLigneId,
     corrigeParId: corrigeParId.present ? corrigeParId.value : this.corrigeParId,
     source: source ?? this.source,
     saisiParId: saisiParId.present ? saisiParId.value : this.saisiParId,
     aVerifier: aVerifier ?? this.aVerifier,
-    quantiteRebut: quantiteRebut.present
-        ? quantiteRebut.value
-        : this.quantiteRebut,
+    quantiteRebut: quantiteRebut.present ? quantiteRebut.value : this.quantiteRebut,
     motifRebut: motifRebut.present ? motifRebut.value : this.motifRebut,
   );
   Pointage copyWithCompanion(PointagesCompanion data) {
@@ -18497,42 +15004,22 @@ class Pointage extends DataClass implements Insertable<Pointage> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
-      affectationId: data.affectationId.present
-          ? data.affectationId.value
-          : this.affectationId,
+      affectationId: data.affectationId.present ? data.affectationId.value : this.affectationId,
       ouvrierId: data.ouvrierId.present ? data.ouvrierId.value : this.ouvrierId,
       type: data.type.present ? data.type.value : this.type,
-      motifPauseId: data.motifPauseId.present
-          ? data.motifPauseId.value
-          : this.motifPauseId,
-      horodatage: data.horodatage.present
-          ? data.horodatage.value
-          : this.horodatage,
-      quantiteFaite: data.quantiteFaite.present
-          ? data.quantiteFaite.value
-          : this.quantiteFaite,
+      motifPauseId: data.motifPauseId.present ? data.motifPauseId.value : this.motifPauseId,
+      horodatage: data.horodatage.present ? data.horodatage.value : this.horodatage,
+      quantiteFaite: data.quantiteFaite.present ? data.quantiteFaite.value : this.quantiteFaite,
       note: data.note.present ? data.note.value : this.note,
-      corrigeLigneId: data.corrigeLigneId.present
-          ? data.corrigeLigneId.value
-          : this.corrigeLigneId,
-      corrigeParId: data.corrigeParId.present
-          ? data.corrigeParId.value
-          : this.corrigeParId,
+      corrigeLigneId: data.corrigeLigneId.present ? data.corrigeLigneId.value : this.corrigeLigneId,
+      corrigeParId: data.corrigeParId.present ? data.corrigeParId.value : this.corrigeParId,
       source: data.source.present ? data.source.value : this.source,
-      saisiParId: data.saisiParId.present
-          ? data.saisiParId.value
-          : this.saisiParId,
+      saisiParId: data.saisiParId.present ? data.saisiParId.value : this.saisiParId,
       aVerifier: data.aVerifier.present ? data.aVerifier.value : this.aVerifier,
-      quantiteRebut: data.quantiteRebut.present
-          ? data.quantiteRebut.value
-          : this.quantiteRebut,
-      motifRebut: data.motifRebut.present
-          ? data.motifRebut.value
-          : this.motifRebut,
+      quantiteRebut: data.quantiteRebut.present ? data.quantiteRebut.value : this.quantiteRebut,
+      motifRebut: data.motifRebut.present ? data.motifRebut.value : this.motifRebut,
     );
   }
 
@@ -18877,8 +15364,7 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
   }
 }
 
-class $ControlesTable extends Controles
-    with TableInfo<$ControlesTable, Controle> {
+class $ControlesTable extends Controles with TableInfo<$ControlesTable, Controle> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -18893,9 +15379,7 @@ class $ControlesTable extends Controles
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -18905,9 +15389,7 @@ class $ControlesTable extends Controles
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -18927,9 +15409,7 @@ class $ControlesTable extends Controles
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -18938,9 +15418,7 @@ class $ControlesTable extends Controles
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -18948,14 +15426,10 @@ class $ControlesTable extends Controles
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -18963,9 +15437,7 @@ class $ControlesTable extends Controles
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
   static const VerificationMeta _lotIdMeta = const VerificationMeta('lotId');
   @override
@@ -18975,13 +15447,9 @@ class $ControlesTable extends Controles
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES lot (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES lot (id)'),
   );
-  static const VerificationMeta _controleurIdMeta = const VerificationMeta(
-    'controleurId',
-  );
+  static const VerificationMeta _controleurIdMeta = const VerificationMeta('controleurId');
   @override
   late final GeneratedColumn<String> controleurId = GeneratedColumn<String>(
     'controleur_id',
@@ -18989,13 +15457,9 @@ class $ControlesTable extends Controles
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
-  static const VerificationMeta _resultatMeta = const VerificationMeta(
-    'resultat',
-  );
+  static const VerificationMeta _resultatMeta = const VerificationMeta('resultat');
   @override
   late final GeneratedColumn<String> resultat = GeneratedColumn<String>(
     'resultat',
@@ -19004,9 +15468,7 @@ class $ControlesTable extends Controles
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _motifIdMeta = const VerificationMeta(
-    'motifId',
-  );
+  static const VerificationMeta _motifIdMeta = const VerificationMeta('motifId');
   @override
   late final GeneratedColumn<String> motifId = GeneratedColumn<String>(
     'motif_id',
@@ -19014,13 +15476,9 @@ class $ControlesTable extends Controles
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES motif (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES motif (id)'),
   );
-  static const VerificationMeta _motifTexteMeta = const VerificationMeta(
-    'motifTexte',
-  );
+  static const VerificationMeta _motifTexteMeta = const VerificationMeta('motifTexte');
   @override
   late final GeneratedColumn<String> motifTexte = GeneratedColumn<String>(
     'motif_texte',
@@ -19029,9 +15487,7 @@ class $ControlesTable extends Controles
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _quantiteControleeMeta = const VerificationMeta(
-    'quantiteControlee',
-  );
+  static const VerificationMeta _quantiteControleeMeta = const VerificationMeta('quantiteControlee');
   @override
   late final GeneratedColumn<int> quantiteControlee = GeneratedColumn<int>(
     'quantite_controlee',
@@ -19040,9 +15496,7 @@ class $ControlesTable extends Controles
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _quantiteRejeteeMeta = const VerificationMeta(
-    'quantiteRejetee',
-  );
+  static const VerificationMeta _quantiteRejeteeMeta = const VerificationMeta('quantiteRejetee');
   @override
   late final GeneratedColumn<int> quantiteRejetee = GeneratedColumn<int>(
     'quantite_rejetee',
@@ -19061,9 +15515,7 @@ class $ControlesTable extends Controles
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _photoDefautMeta = const VerificationMeta(
-    'photoDefaut',
-  );
+  static const VerificationMeta _photoDefautMeta = const VerificationMeta('photoDefaut');
   @override
   late final GeneratedColumn<String> photoDefaut = GeneratedColumn<String>(
     'photo_defaut',
@@ -19091,9 +15543,7 @@ class $ControlesTable extends Controles
     requiredDuringInsert: false,
     defaultValue: const Constant('final'),
   );
-  static const VerificationMeta _operationIdMeta = const VerificationMeta(
-    'operationId',
-  );
+  static const VerificationMeta _operationIdMeta = const VerificationMeta('operationId');
   @override
   late final GeneratedColumn<String> operationId = GeneratedColumn<String>(
     'operation_id',
@@ -19102,9 +15552,7 @@ class $ControlesTable extends Controles
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _affectationIdMeta = const VerificationMeta(
-    'affectationId',
-  );
+  static const VerificationMeta _affectationIdMeta = const VerificationMeta('affectationId');
   @override
   late final GeneratedColumn<String> affectationId = GeneratedColumn<String>(
     'affectation_id',
@@ -19113,9 +15561,7 @@ class $ControlesTable extends Controles
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _refaireMeta = const VerificationMeta(
-    'refaire',
-  );
+  static const VerificationMeta _refaireMeta = const VerificationMeta('refaire');
   @override
   late final GeneratedColumn<bool> refaire = GeneratedColumn<bool>(
     'refaire',
@@ -19123,14 +15569,10 @@ class $ControlesTable extends Controles
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("refaire" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("refaire" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _derogationAccordMeta = const VerificationMeta(
-    'derogationAccord',
-  );
+  static const VerificationMeta _derogationAccordMeta = const VerificationMeta('derogationAccord');
   @override
   late final GeneratedColumn<String> derogationAccord = GeneratedColumn<String>(
     'derogation_accord',
@@ -19170,176 +15612,86 @@ class $ControlesTable extends Controles
   String get actualTableName => $name;
   static const String $name = 'controle';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Controle> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Controle> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     } else if (isInserting) {
       context.missing(_pieceIdMeta);
     }
     if (data.containsKey('lot_id')) {
-      context.handle(
-        _lotIdMeta,
-        lotId.isAcceptableOrUnknown(data['lot_id']!, _lotIdMeta),
-      );
+      context.handle(_lotIdMeta, lotId.isAcceptableOrUnknown(data['lot_id']!, _lotIdMeta));
     }
     if (data.containsKey('controleur_id')) {
-      context.handle(
-        _controleurIdMeta,
-        controleurId.isAcceptableOrUnknown(
-          data['controleur_id']!,
-          _controleurIdMeta,
-        ),
-      );
+      context.handle(_controleurIdMeta, controleurId.isAcceptableOrUnknown(data['controleur_id']!, _controleurIdMeta));
     } else if (isInserting) {
       context.missing(_controleurIdMeta);
     }
     if (data.containsKey('resultat')) {
-      context.handle(
-        _resultatMeta,
-        resultat.isAcceptableOrUnknown(data['resultat']!, _resultatMeta),
-      );
+      context.handle(_resultatMeta, resultat.isAcceptableOrUnknown(data['resultat']!, _resultatMeta));
     } else if (isInserting) {
       context.missing(_resultatMeta);
     }
     if (data.containsKey('motif_id')) {
-      context.handle(
-        _motifIdMeta,
-        motifId.isAcceptableOrUnknown(data['motif_id']!, _motifIdMeta),
-      );
+      context.handle(_motifIdMeta, motifId.isAcceptableOrUnknown(data['motif_id']!, _motifIdMeta));
     }
     if (data.containsKey('motif_texte')) {
-      context.handle(
-        _motifTexteMeta,
-        motifTexte.isAcceptableOrUnknown(data['motif_texte']!, _motifTexteMeta),
-      );
+      context.handle(_motifTexteMeta, motifTexte.isAcceptableOrUnknown(data['motif_texte']!, _motifTexteMeta));
     }
     if (data.containsKey('quantite_controlee')) {
-      context.handle(
-        _quantiteControleeMeta,
-        quantiteControlee.isAcceptableOrUnknown(
-          data['quantite_controlee']!,
-          _quantiteControleeMeta,
-        ),
-      );
+      context.handle(_quantiteControleeMeta, quantiteControlee.isAcceptableOrUnknown(data['quantite_controlee']!, _quantiteControleeMeta));
     } else if (isInserting) {
       context.missing(_quantiteControleeMeta);
     }
     if (data.containsKey('quantite_rejetee')) {
-      context.handle(
-        _quantiteRejeteeMeta,
-        quantiteRejetee.isAcceptableOrUnknown(
-          data['quantite_rejetee']!,
-          _quantiteRejeteeMeta,
-        ),
-      );
+      context.handle(_quantiteRejeteeMeta, quantiteRejetee.isAcceptableOrUnknown(data['quantite_rejetee']!, _quantiteRejeteeMeta));
     }
     if (data.containsKey('mode')) {
-      context.handle(
-        _modeMeta,
-        mode.isAcceptableOrUnknown(data['mode']!, _modeMeta),
-      );
+      context.handle(_modeMeta, mode.isAcceptableOrUnknown(data['mode']!, _modeMeta));
     } else if (isInserting) {
       context.missing(_modeMeta);
     }
     if (data.containsKey('photo_defaut')) {
-      context.handle(
-        _photoDefautMeta,
-        photoDefaut.isAcceptableOrUnknown(
-          data['photo_defaut']!,
-          _photoDefautMeta,
-        ),
-      );
+      context.handle(_photoDefautMeta, photoDefaut.isAcceptableOrUnknown(data['photo_defaut']!, _photoDefautMeta));
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
     if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
+      context.handle(_typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
     }
     if (data.containsKey('operation_id')) {
-      context.handle(
-        _operationIdMeta,
-        operationId.isAcceptableOrUnknown(
-          data['operation_id']!,
-          _operationIdMeta,
-        ),
-      );
+      context.handle(_operationIdMeta, operationId.isAcceptableOrUnknown(data['operation_id']!, _operationIdMeta));
     }
     if (data.containsKey('affectation_id')) {
-      context.handle(
-        _affectationIdMeta,
-        affectationId.isAcceptableOrUnknown(
-          data['affectation_id']!,
-          _affectationIdMeta,
-        ),
-      );
+      context.handle(_affectationIdMeta, affectationId.isAcceptableOrUnknown(data['affectation_id']!, _affectationIdMeta));
     }
     if (data.containsKey('refaire')) {
-      context.handle(
-        _refaireMeta,
-        refaire.isAcceptableOrUnknown(data['refaire']!, _refaireMeta),
-      );
+      context.handle(_refaireMeta, refaire.isAcceptableOrUnknown(data['refaire']!, _refaireMeta));
     }
     if (data.containsKey('derogation_accord')) {
-      context.handle(
-        _derogationAccordMeta,
-        derogationAccord.isAcceptableOrUnknown(
-          data['derogation_accord']!,
-          _derogationAccordMeta,
-        ),
-      );
+      context.handle(_derogationAccordMeta, derogationAccord.isAcceptableOrUnknown(data['derogation_accord']!, _derogationAccordMeta));
     }
     return context;
   }
@@ -19350,94 +15702,28 @@ class $ControlesTable extends Controles
   Controle map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Controle(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      )!,
-      lotId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}lot_id'],
-      ),
-      controleurId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}controleur_id'],
-      )!,
-      resultat: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}resultat'],
-      )!,
-      motifId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif_id'],
-      ),
-      motifTexte: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif_texte'],
-      ),
-      quantiteControlee: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite_controlee'],
-      )!,
-      quantiteRejetee: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite_rejetee'],
-      )!,
-      mode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}mode'],
-      )!,
-      photoDefaut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}photo_defaut'],
-      ),
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
-      operationId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}operation_id'],
-      ),
-      affectationId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}affectation_id'],
-      ),
-      refaire: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}refaire'],
-      )!,
-      derogationAccord: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}derogation_accord'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id'])!,
+      lotId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}lot_id']),
+      controleurId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}controleur_id'])!,
+      resultat: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}resultat'])!,
+      motifId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif_id']),
+      motifTexte: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif_texte']),
+      quantiteControlee: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_controlee'])!,
+      quantiteRejetee: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_rejetee'])!,
+      mode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}mode'])!,
+      photoDefaut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}photo_defaut']),
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
+      type: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      operationId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}operation_id']),
+      affectationId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}affectation_id']),
+      refaire: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}refaire'])!,
+      derogationAccord: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}derogation_accord']),
     );
   }
 
@@ -19559,47 +15845,28 @@ class Controle extends DataClass implements Insertable<Controle> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       pieceId: Value(pieceId),
-      lotId: lotId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lotId),
+      lotId: lotId == null && nullToAbsent ? const Value.absent() : Value(lotId),
       controleurId: Value(controleurId),
       resultat: Value(resultat),
-      motifId: motifId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motifId),
-      motifTexte: motifTexte == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motifTexte),
+      motifId: motifId == null && nullToAbsent ? const Value.absent() : Value(motifId),
+      motifTexte: motifTexte == null && nullToAbsent ? const Value.absent() : Value(motifTexte),
       quantiteControlee: Value(quantiteControlee),
       quantiteRejetee: Value(quantiteRejetee),
       mode: Value(mode),
-      photoDefaut: photoDefaut == null && nullToAbsent
-          ? const Value.absent()
-          : Value(photoDefaut),
+      photoDefaut: photoDefaut == null && nullToAbsent ? const Value.absent() : Value(photoDefaut),
       date: Value(date),
       type: Value(type),
-      operationId: operationId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(operationId),
-      affectationId: affectationId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(affectationId),
+      operationId: operationId == null && nullToAbsent ? const Value.absent() : Value(operationId),
+      affectationId: affectationId == null && nullToAbsent ? const Value.absent() : Value(affectationId),
       refaire: Value(refaire),
-      derogationAccord: derogationAccord == null && nullToAbsent
-          ? const Value.absent()
-          : Value(derogationAccord),
+      derogationAccord: derogationAccord == null && nullToAbsent ? const Value.absent() : Value(derogationAccord),
     );
   }
 
-  factory Controle.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Controle.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Controle(
       id: serializer.fromJson<String>(json['id']),
@@ -19683,9 +15950,7 @@ class Controle extends DataClass implements Insertable<Controle> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     pieceId: pieceId ?? this.pieceId,
     lotId: lotId.present ? lotId.value : this.lotId,
@@ -19700,13 +15965,9 @@ class Controle extends DataClass implements Insertable<Controle> {
     date: date ?? this.date,
     type: type ?? this.type,
     operationId: operationId.present ? operationId.value : this.operationId,
-    affectationId: affectationId.present
-        ? affectationId.value
-        : this.affectationId,
+    affectationId: affectationId.present ? affectationId.value : this.affectationId,
     refaire: refaire ?? this.refaire,
-    derogationAccord: derogationAccord.present
-        ? derogationAccord.value
-        : this.derogationAccord,
+    derogationAccord: derogationAccord.present ? derogationAccord.value : this.derogationAccord,
   );
   Controle copyWithCompanion(ControlesCompanion data) {
     return Controle(
@@ -19714,42 +15975,24 @@ class Controle extends DataClass implements Insertable<Controle> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
       lotId: data.lotId.present ? data.lotId.value : this.lotId,
-      controleurId: data.controleurId.present
-          ? data.controleurId.value
-          : this.controleurId,
+      controleurId: data.controleurId.present ? data.controleurId.value : this.controleurId,
       resultat: data.resultat.present ? data.resultat.value : this.resultat,
       motifId: data.motifId.present ? data.motifId.value : this.motifId,
-      motifTexte: data.motifTexte.present
-          ? data.motifTexte.value
-          : this.motifTexte,
-      quantiteControlee: data.quantiteControlee.present
-          ? data.quantiteControlee.value
-          : this.quantiteControlee,
-      quantiteRejetee: data.quantiteRejetee.present
-          ? data.quantiteRejetee.value
-          : this.quantiteRejetee,
+      motifTexte: data.motifTexte.present ? data.motifTexte.value : this.motifTexte,
+      quantiteControlee: data.quantiteControlee.present ? data.quantiteControlee.value : this.quantiteControlee,
+      quantiteRejetee: data.quantiteRejetee.present ? data.quantiteRejetee.value : this.quantiteRejetee,
       mode: data.mode.present ? data.mode.value : this.mode,
-      photoDefaut: data.photoDefaut.present
-          ? data.photoDefaut.value
-          : this.photoDefaut,
+      photoDefaut: data.photoDefaut.present ? data.photoDefaut.value : this.photoDefaut,
       date: data.date.present ? data.date.value : this.date,
       type: data.type.present ? data.type.value : this.type,
-      operationId: data.operationId.present
-          ? data.operationId.value
-          : this.operationId,
-      affectationId: data.affectationId.present
-          ? data.affectationId.value
-          : this.affectationId,
+      operationId: data.operationId.present ? data.operationId.value : this.operationId,
+      affectationId: data.affectationId.present ? data.affectationId.value : this.affectationId,
       refaire: data.refaire.present ? data.refaire.value : this.refaire,
-      derogationAccord: data.derogationAccord.present
-          ? data.derogationAccord.value
-          : this.derogationAccord,
+      derogationAccord: data.derogationAccord.present ? data.derogationAccord.value : this.derogationAccord,
     );
   }
 
@@ -20139,9 +16382,7 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -20151,9 +16392,7 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -20173,9 +16412,7 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -20184,9 +16421,7 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -20194,14 +16429,10 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _controleIdMeta = const VerificationMeta(
-    'controleId',
-  );
+  static const VerificationMeta _controleIdMeta = const VerificationMeta('controleId');
   @override
   late final GeneratedColumn<String> controleId = GeneratedColumn<String>(
     'controle_id',
@@ -20209,13 +16440,9 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES controle (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES controle (id)'),
   );
-  static const VerificationMeta _libelleMeta = const VerificationMeta(
-    'libelle',
-  );
+  static const VerificationMeta _libelleMeta = const VerificationMeta('libelle');
   @override
   late final GeneratedColumn<String> libelle = GeneratedColumn<String>(
     'libelle',
@@ -20224,9 +16451,7 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _coteNominaleMmMeta = const VerificationMeta(
-    'coteNominaleMm',
-  );
+  static const VerificationMeta _coteNominaleMmMeta = const VerificationMeta('coteNominaleMm');
   @override
   late final GeneratedColumn<double> coteNominaleMm = GeneratedColumn<double>(
     'cote_nominale_mm',
@@ -20235,9 +16460,7 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _toleranceMinMmMeta = const VerificationMeta(
-    'toleranceMinMm',
-  );
+  static const VerificationMeta _toleranceMinMmMeta = const VerificationMeta('toleranceMinMm');
   @override
   late final GeneratedColumn<double> toleranceMinMm = GeneratedColumn<double>(
     'tolerance_min_mm',
@@ -20246,9 +16469,7 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _toleranceMaxMmMeta = const VerificationMeta(
-    'toleranceMaxMm',
-  );
+  static const VerificationMeta _toleranceMaxMmMeta = const VerificationMeta('toleranceMaxMm');
   @override
   late final GeneratedColumn<double> toleranceMaxMm = GeneratedColumn<double>(
     'tolerance_max_mm',
@@ -20257,9 +16478,7 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _valeurMesureeMmMeta = const VerificationMeta(
-    'valeurMesureeMm',
-  );
+  static const VerificationMeta _valeurMesureeMmMeta = const VerificationMeta('valeurMesureeMm');
   @override
   late final GeneratedColumn<double> valeurMesureeMm = GeneratedColumn<double>(
     'valeur_mesuree_mm',
@@ -20289,103 +16508,52 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
   String get actualTableName => $name;
   static const String $name = 'mesure';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Mesure> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Mesure> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('controle_id')) {
-      context.handle(
-        _controleIdMeta,
-        controleId.isAcceptableOrUnknown(data['controle_id']!, _controleIdMeta),
-      );
+      context.handle(_controleIdMeta, controleId.isAcceptableOrUnknown(data['controle_id']!, _controleIdMeta));
     } else if (isInserting) {
       context.missing(_controleIdMeta);
     }
     if (data.containsKey('libelle')) {
-      context.handle(
-        _libelleMeta,
-        libelle.isAcceptableOrUnknown(data['libelle']!, _libelleMeta),
-      );
+      context.handle(_libelleMeta, libelle.isAcceptableOrUnknown(data['libelle']!, _libelleMeta));
     }
     if (data.containsKey('cote_nominale_mm')) {
-      context.handle(
-        _coteNominaleMmMeta,
-        coteNominaleMm.isAcceptableOrUnknown(
-          data['cote_nominale_mm']!,
-          _coteNominaleMmMeta,
-        ),
-      );
+      context.handle(_coteNominaleMmMeta, coteNominaleMm.isAcceptableOrUnknown(data['cote_nominale_mm']!, _coteNominaleMmMeta));
     } else if (isInserting) {
       context.missing(_coteNominaleMmMeta);
     }
     if (data.containsKey('tolerance_min_mm')) {
-      context.handle(
-        _toleranceMinMmMeta,
-        toleranceMinMm.isAcceptableOrUnknown(
-          data['tolerance_min_mm']!,
-          _toleranceMinMmMeta,
-        ),
-      );
+      context.handle(_toleranceMinMmMeta, toleranceMinMm.isAcceptableOrUnknown(data['tolerance_min_mm']!, _toleranceMinMmMeta));
     } else if (isInserting) {
       context.missing(_toleranceMinMmMeta);
     }
     if (data.containsKey('tolerance_max_mm')) {
-      context.handle(
-        _toleranceMaxMmMeta,
-        toleranceMaxMm.isAcceptableOrUnknown(
-          data['tolerance_max_mm']!,
-          _toleranceMaxMmMeta,
-        ),
-      );
+      context.handle(_toleranceMaxMmMeta, toleranceMaxMm.isAcceptableOrUnknown(data['tolerance_max_mm']!, _toleranceMaxMmMeta));
     } else if (isInserting) {
       context.missing(_toleranceMaxMmMeta);
     }
     if (data.containsKey('valeur_mesuree_mm')) {
-      context.handle(
-        _valeurMesureeMmMeta,
-        valeurMesureeMm.isAcceptableOrUnknown(
-          data['valeur_mesuree_mm']!,
-          _valeurMesureeMmMeta,
-        ),
-      );
+      context.handle(_valeurMesureeMmMeta, valeurMesureeMm.isAcceptableOrUnknown(data['valeur_mesuree_mm']!, _valeurMesureeMmMeta));
     } else if (isInserting) {
       context.missing(_valeurMesureeMmMeta);
     }
@@ -20398,54 +16566,18 @@ class $MesuresTable extends Mesures with TableInfo<$MesuresTable, Mesure> {
   Mesure map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Mesure(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      controleId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}controle_id'],
-      )!,
-      libelle: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}libelle'],
-      ),
-      coteNominaleMm: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}cote_nominale_mm'],
-      )!,
-      toleranceMinMm: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}tolerance_min_mm'],
-      )!,
-      toleranceMaxMm: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}tolerance_max_mm'],
-      )!,
-      valeurMesureeMm: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}valeur_mesuree_mm'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      controleId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}controle_id'])!,
+      libelle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}libelle']),
+      coteNominaleMm: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}cote_nominale_mm'])!,
+      toleranceMinMm: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}tolerance_min_mm'])!,
+      toleranceMaxMm: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}tolerance_max_mm'])!,
+      valeurMesureeMm: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}valeur_mesuree_mm'])!,
     );
   }
 
@@ -20510,14 +16642,10 @@ class Mesure extends DataClass implements Insertable<Mesure> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       controleId: Value(controleId),
-      libelle: libelle == null && nullToAbsent
-          ? const Value.absent()
-          : Value(libelle),
+      libelle: libelle == null && nullToAbsent ? const Value.absent() : Value(libelle),
       coteNominaleMm: Value(coteNominaleMm),
       toleranceMinMm: Value(toleranceMinMm),
       toleranceMaxMm: Value(toleranceMaxMm),
@@ -20525,10 +16653,7 @@ class Mesure extends DataClass implements Insertable<Mesure> {
     );
   }
 
-  factory Mesure.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Mesure.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Mesure(
       id: serializer.fromJson<String>(json['id']),
@@ -20582,9 +16707,7 @@ class Mesure extends DataClass implements Insertable<Mesure> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     controleId: controleId ?? this.controleId,
     libelle: libelle.present ? libelle.value : this.libelle,
@@ -20599,26 +16722,14 @@ class Mesure extends DataClass implements Insertable<Mesure> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
-      controleId: data.controleId.present
-          ? data.controleId.value
-          : this.controleId,
+      controleId: data.controleId.present ? data.controleId.value : this.controleId,
       libelle: data.libelle.present ? data.libelle.value : this.libelle,
-      coteNominaleMm: data.coteNominaleMm.present
-          ? data.coteNominaleMm.value
-          : this.coteNominaleMm,
-      toleranceMinMm: data.toleranceMinMm.present
-          ? data.toleranceMinMm.value
-          : this.toleranceMinMm,
-      toleranceMaxMm: data.toleranceMaxMm.present
-          ? data.toleranceMaxMm.value
-          : this.toleranceMaxMm,
-      valeurMesureeMm: data.valeurMesureeMm.present
-          ? data.valeurMesureeMm.value
-          : this.valeurMesureeMm,
+      coteNominaleMm: data.coteNominaleMm.present ? data.coteNominaleMm.value : this.coteNominaleMm,
+      toleranceMinMm: data.toleranceMinMm.present ? data.toleranceMinMm.value : this.toleranceMinMm,
+      toleranceMaxMm: data.toleranceMaxMm.present ? data.toleranceMaxMm.value : this.toleranceMaxMm,
+      valeurMesureeMm: data.valeurMesureeMm.present ? data.valeurMesureeMm.value : this.valeurMesureeMm,
     );
   }
 
@@ -20867,9 +16978,7 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -20879,9 +16988,7 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -20901,9 +17008,7 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -20912,9 +17017,7 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -20922,14 +17025,10 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -20937,13 +17036,9 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
-  static const VerificationMeta _matiereIdMeta = const VerificationMeta(
-    'matiereId',
-  );
+  static const VerificationMeta _matiereIdMeta = const VerificationMeta('matiereId');
   @override
   late final GeneratedColumn<String> matiereId = GeneratedColumn<String>(
     'matiere_id',
@@ -20951,13 +17046,9 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES matiere (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES matiere (id)'),
   );
-  static const VerificationMeta _fournisseurMeta = const VerificationMeta(
-    'fournisseur',
-  );
+  static const VerificationMeta _fournisseurMeta = const VerificationMeta('fournisseur');
   @override
   late final GeneratedColumn<String> fournisseur = GeneratedColumn<String>(
     'fournisseur',
@@ -20966,9 +17057,7 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _quantiteMeta = const VerificationMeta(
-    'quantite',
-  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta('quantite');
   @override
   late final GeneratedColumn<double> quantite = GeneratedColumn<double>(
     'quantite',
@@ -20996,18 +17085,15 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _dateReceptionMeta = const VerificationMeta(
-    'dateReception',
-  );
+  static const VerificationMeta _dateReceptionMeta = const VerificationMeta('dateReception');
   @override
-  late final GeneratedColumn<DateTime> dateReception =
-      GeneratedColumn<DateTime>(
-        'date_reception',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
+  late final GeneratedColumn<DateTime> dateReception = GeneratedColumn<DateTime>(
+    'date_reception',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _statutMeta = const VerificationMeta('statut');
   @override
   late final GeneratedColumn<String> statut = GeneratedColumn<String>(
@@ -21018,9 +17104,7 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     requiredDuringInsert: false,
     defaultValue: const Constant('valide'),
   );
-  static const VerificationMeta _origineMeta = const VerificationMeta(
-    'origine',
-  );
+  static const VerificationMeta _origineMeta = const VerificationMeta('origine');
   @override
   late final GeneratedColumn<String> origine = GeneratedColumn<String>(
     'origine',
@@ -21040,9 +17124,7 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     requiredDuringInsert: false,
     defaultValue: const Constant('matiere'),
   );
-  static const VerificationMeta _designationMeta = const VerificationMeta(
-    'designation',
-  );
+  static const VerificationMeta _designationMeta = const VerificationMeta('designation');
   @override
   late final GeneratedColumn<String> designation = GeneratedColumn<String>(
     'designation',
@@ -21051,20 +17133,16 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _dateLivraisonPrevueMeta =
-      const VerificationMeta('dateLivraisonPrevue');
+  static const VerificationMeta _dateLivraisonPrevueMeta = const VerificationMeta('dateLivraisonPrevue');
   @override
-  late final GeneratedColumn<DateTime> dateLivraisonPrevue =
-      GeneratedColumn<DateTime>(
-        'date_livraison_prevue',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _quantiteRecueMeta = const VerificationMeta(
-    'quantiteRecue',
+  late final GeneratedColumn<DateTime> dateLivraisonPrevue = GeneratedColumn<DateTime>(
+    'date_livraison_prevue',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
   );
+  static const VerificationMeta _quantiteRecueMeta = const VerificationMeta('quantiteRecue');
   @override
   late final GeneratedColumn<double> quantiteRecue = GeneratedColumn<double>(
     'quantite_recue',
@@ -21074,21 +17152,17 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _quantiteNonConformeMeta =
-      const VerificationMeta('quantiteNonConforme');
+  static const VerificationMeta _quantiteNonConformeMeta = const VerificationMeta('quantiteNonConforme');
   @override
-  late final GeneratedColumn<double> quantiteNonConforme =
-      GeneratedColumn<double>(
-        'quantite_non_conforme',
-        aliasedName,
-        false,
-        type: DriftSqlType.double,
-        requiredDuringInsert: false,
-        defaultValue: const Constant(0),
-      );
-  static const VerificationMeta _motifNonConformeMeta = const VerificationMeta(
-    'motifNonConforme',
+  late final GeneratedColumn<double> quantiteNonConforme = GeneratedColumn<double>(
+    'quantite_non_conforme',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
   );
+  static const VerificationMeta _motifNonConformeMeta = const VerificationMeta('motifNonConforme');
   @override
   late final GeneratedColumn<String> motifNonConforme = GeneratedColumn<String>(
     'motif_non_conforme',
@@ -21097,9 +17171,7 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _numeroCouleeMeta = const VerificationMeta(
-    'numeroCoulee',
-  );
+  static const VerificationMeta _numeroCouleeMeta = const VerificationMeta('numeroCoulee');
   @override
   late final GeneratedColumn<String> numeroCoulee = GeneratedColumn<String>(
     'numero_coulee',
@@ -21108,9 +17180,7 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _numeroCertificatMeta = const VerificationMeta(
-    'numeroCertificat',
-  );
+  static const VerificationMeta _numeroCertificatMeta = const VerificationMeta('numeroCertificat');
   @override
   late final GeneratedColumn<String> numeroCertificat = GeneratedColumn<String>(
     'numero_certificat',
@@ -21119,17 +17189,15 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _commandeFournisseurIdMeta =
-      const VerificationMeta('commandeFournisseurId');
+  static const VerificationMeta _commandeFournisseurIdMeta = const VerificationMeta('commandeFournisseurId');
   @override
-  late final GeneratedColumn<String> commandeFournisseurId =
-      GeneratedColumn<String>(
-        'commande_fournisseur_id',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
+  late final GeneratedColumn<String> commandeFournisseurId = GeneratedColumn<String>(
+    'commande_fournisseur_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -21163,186 +17231,90 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
   String get actualTableName => $name;
   static const String $name = 'achat';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Achat> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Achat> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     }
     if (data.containsKey('matiere_id')) {
-      context.handle(
-        _matiereIdMeta,
-        matiereId.isAcceptableOrUnknown(data['matiere_id']!, _matiereIdMeta),
-      );
+      context.handle(_matiereIdMeta, matiereId.isAcceptableOrUnknown(data['matiere_id']!, _matiereIdMeta));
     }
     if (data.containsKey('fournisseur')) {
-      context.handle(
-        _fournisseurMeta,
-        fournisseur.isAcceptableOrUnknown(
-          data['fournisseur']!,
-          _fournisseurMeta,
-        ),
-      );
+      context.handle(_fournisseurMeta, fournisseur.isAcceptableOrUnknown(data['fournisseur']!, _fournisseurMeta));
     }
     if (data.containsKey('quantite')) {
-      context.handle(
-        _quantiteMeta,
-        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
-      );
+      context.handle(_quantiteMeta, quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta));
     } else if (isInserting) {
       context.missing(_quantiteMeta);
     }
     if (data.containsKey('unite')) {
-      context.handle(
-        _uniteMeta,
-        unite.isAcceptableOrUnknown(data['unite']!, _uniteMeta),
-      );
+      context.handle(_uniteMeta, unite.isAcceptableOrUnknown(data['unite']!, _uniteMeta));
     }
     if (data.containsKey('prix')) {
-      context.handle(
-        _prixMeta,
-        prix.isAcceptableOrUnknown(data['prix']!, _prixMeta),
-      );
+      context.handle(_prixMeta, prix.isAcceptableOrUnknown(data['prix']!, _prixMeta));
     }
     if (data.containsKey('date_reception')) {
-      context.handle(
-        _dateReceptionMeta,
-        dateReception.isAcceptableOrUnknown(
-          data['date_reception']!,
-          _dateReceptionMeta,
-        ),
-      );
+      context.handle(_dateReceptionMeta, dateReception.isAcceptableOrUnknown(data['date_reception']!, _dateReceptionMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     if (data.containsKey('origine')) {
-      context.handle(
-        _origineMeta,
-        origine.isAcceptableOrUnknown(data['origine']!, _origineMeta),
-      );
+      context.handle(_origineMeta, origine.isAcceptableOrUnknown(data['origine']!, _origineMeta));
     }
     if (data.containsKey('nature')) {
-      context.handle(
-        _natureMeta,
-        nature.isAcceptableOrUnknown(data['nature']!, _natureMeta),
-      );
+      context.handle(_natureMeta, nature.isAcceptableOrUnknown(data['nature']!, _natureMeta));
     }
     if (data.containsKey('designation')) {
-      context.handle(
-        _designationMeta,
-        designation.isAcceptableOrUnknown(
-          data['designation']!,
-          _designationMeta,
-        ),
-      );
+      context.handle(_designationMeta, designation.isAcceptableOrUnknown(data['designation']!, _designationMeta));
     }
     if (data.containsKey('date_livraison_prevue')) {
       context.handle(
         _dateLivraisonPrevueMeta,
-        dateLivraisonPrevue.isAcceptableOrUnknown(
-          data['date_livraison_prevue']!,
-          _dateLivraisonPrevueMeta,
-        ),
+        dateLivraisonPrevue.isAcceptableOrUnknown(data['date_livraison_prevue']!, _dateLivraisonPrevueMeta),
       );
     }
     if (data.containsKey('quantite_recue')) {
-      context.handle(
-        _quantiteRecueMeta,
-        quantiteRecue.isAcceptableOrUnknown(
-          data['quantite_recue']!,
-          _quantiteRecueMeta,
-        ),
-      );
+      context.handle(_quantiteRecueMeta, quantiteRecue.isAcceptableOrUnknown(data['quantite_recue']!, _quantiteRecueMeta));
     }
     if (data.containsKey('quantite_non_conforme')) {
       context.handle(
         _quantiteNonConformeMeta,
-        quantiteNonConforme.isAcceptableOrUnknown(
-          data['quantite_non_conforme']!,
-          _quantiteNonConformeMeta,
-        ),
+        quantiteNonConforme.isAcceptableOrUnknown(data['quantite_non_conforme']!, _quantiteNonConformeMeta),
       );
     }
     if (data.containsKey('motif_non_conforme')) {
-      context.handle(
-        _motifNonConformeMeta,
-        motifNonConforme.isAcceptableOrUnknown(
-          data['motif_non_conforme']!,
-          _motifNonConformeMeta,
-        ),
-      );
+      context.handle(_motifNonConformeMeta, motifNonConforme.isAcceptableOrUnknown(data['motif_non_conforme']!, _motifNonConformeMeta));
     }
     if (data.containsKey('numero_coulee')) {
-      context.handle(
-        _numeroCouleeMeta,
-        numeroCoulee.isAcceptableOrUnknown(
-          data['numero_coulee']!,
-          _numeroCouleeMeta,
-        ),
-      );
+      context.handle(_numeroCouleeMeta, numeroCoulee.isAcceptableOrUnknown(data['numero_coulee']!, _numeroCouleeMeta));
     }
     if (data.containsKey('numero_certificat')) {
-      context.handle(
-        _numeroCertificatMeta,
-        numeroCertificat.isAcceptableOrUnknown(
-          data['numero_certificat']!,
-          _numeroCertificatMeta,
-        ),
-      );
+      context.handle(_numeroCertificatMeta, numeroCertificat.isAcceptableOrUnknown(data['numero_certificat']!, _numeroCertificatMeta));
     }
     if (data.containsKey('commande_fournisseur_id')) {
       context.handle(
         _commandeFournisseurIdMeta,
-        commandeFournisseurId.isAcceptableOrUnknown(
-          data['commande_fournisseur_id']!,
-          _commandeFournisseurIdMeta,
-        ),
+        commandeFournisseurId.isAcceptableOrUnknown(data['commande_fournisseur_id']!, _commandeFournisseurIdMeta),
       );
     }
     return context;
@@ -21354,102 +17326,30 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
   Achat map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Achat(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      ),
-      matiereId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}matiere_id'],
-      ),
-      fournisseur: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}fournisseur'],
-      ),
-      quantite: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}quantite'],
-      )!,
-      unite: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}unite'],
-      )!,
-      prix: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}prix'],
-      ),
-      dateReception: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date_reception'],
-      ),
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
-      origine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}origine'],
-      )!,
-      nature: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nature'],
-      )!,
-      designation: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}designation'],
-      ),
-      dateLivraisonPrevue: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date_livraison_prevue'],
-      ),
-      quantiteRecue: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}quantite_recue'],
-      )!,
-      quantiteNonConforme: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}quantite_non_conforme'],
-      )!,
-      motifNonConforme: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif_non_conforme'],
-      ),
-      numeroCoulee: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}numero_coulee'],
-      ),
-      numeroCertificat: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}numero_certificat'],
-      ),
-      commandeFournisseurId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}commande_fournisseur_id'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id']),
+      matiereId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}matiere_id']),
+      fournisseur: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}fournisseur']),
+      quantite: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}quantite'])!,
+      unite: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unite'])!,
+      prix: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}prix']),
+      dateReception: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date_reception']),
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
+      origine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}origine'])!,
+      nature: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nature'])!,
+      designation: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}designation']),
+      dateLivraisonPrevue: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date_livraison_prevue']),
+      quantiteRecue: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}quantite_recue'])!,
+      quantiteNonConforme: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}quantite_non_conforme'])!,
+      motifNonConforme: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif_non_conforme']),
+      numeroCoulee: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}numero_coulee']),
+      numeroCertificat: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}numero_certificat']),
+      commandeFournisseurId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}commande_fournisseur_id']),
     );
   }
 
@@ -21591,55 +17491,30 @@ class Achat extends DataClass implements Insertable<Achat> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
-      pieceId: pieceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(pieceId),
-      matiereId: matiereId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(matiereId),
-      fournisseur: fournisseur == null && nullToAbsent
-          ? const Value.absent()
-          : Value(fournisseur),
+      pieceId: pieceId == null && nullToAbsent ? const Value.absent() : Value(pieceId),
+      matiereId: matiereId == null && nullToAbsent ? const Value.absent() : Value(matiereId),
+      fournisseur: fournisseur == null && nullToAbsent ? const Value.absent() : Value(fournisseur),
       quantite: Value(quantite),
       unite: Value(unite),
       prix: prix == null && nullToAbsent ? const Value.absent() : Value(prix),
-      dateReception: dateReception == null && nullToAbsent
-          ? const Value.absent()
-          : Value(dateReception),
+      dateReception: dateReception == null && nullToAbsent ? const Value.absent() : Value(dateReception),
       statut: Value(statut),
       origine: Value(origine),
       nature: Value(nature),
-      designation: designation == null && nullToAbsent
-          ? const Value.absent()
-          : Value(designation),
-      dateLivraisonPrevue: dateLivraisonPrevue == null && nullToAbsent
-          ? const Value.absent()
-          : Value(dateLivraisonPrevue),
+      designation: designation == null && nullToAbsent ? const Value.absent() : Value(designation),
+      dateLivraisonPrevue: dateLivraisonPrevue == null && nullToAbsent ? const Value.absent() : Value(dateLivraisonPrevue),
       quantiteRecue: Value(quantiteRecue),
       quantiteNonConforme: Value(quantiteNonConforme),
-      motifNonConforme: motifNonConforme == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motifNonConforme),
-      numeroCoulee: numeroCoulee == null && nullToAbsent
-          ? const Value.absent()
-          : Value(numeroCoulee),
-      numeroCertificat: numeroCertificat == null && nullToAbsent
-          ? const Value.absent()
-          : Value(numeroCertificat),
-      commandeFournisseurId: commandeFournisseurId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(commandeFournisseurId),
+      motifNonConforme: motifNonConforme == null && nullToAbsent ? const Value.absent() : Value(motifNonConforme),
+      numeroCoulee: numeroCoulee == null && nullToAbsent ? const Value.absent() : Value(numeroCoulee),
+      numeroCertificat: numeroCertificat == null && nullToAbsent ? const Value.absent() : Value(numeroCertificat),
+      commandeFournisseurId: commandeFournisseurId == null && nullToAbsent ? const Value.absent() : Value(commandeFournisseurId),
     );
   }
 
-  factory Achat.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Achat.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Achat(
       id: serializer.fromJson<String>(json['id']),
@@ -21659,19 +17534,13 @@ class Achat extends DataClass implements Insertable<Achat> {
       origine: serializer.fromJson<String>(json['origine']),
       nature: serializer.fromJson<String>(json['nature']),
       designation: serializer.fromJson<String?>(json['designation']),
-      dateLivraisonPrevue: serializer.fromJson<DateTime?>(
-        json['dateLivraisonPrevue'],
-      ),
+      dateLivraisonPrevue: serializer.fromJson<DateTime?>(json['dateLivraisonPrevue']),
       quantiteRecue: serializer.fromJson<double>(json['quantiteRecue']),
-      quantiteNonConforme: serializer.fromJson<double>(
-        json['quantiteNonConforme'],
-      ),
+      quantiteNonConforme: serializer.fromJson<double>(json['quantiteNonConforme']),
       motifNonConforme: serializer.fromJson<String?>(json['motifNonConforme']),
       numeroCoulee: serializer.fromJson<String?>(json['numeroCoulee']),
       numeroCertificat: serializer.fromJson<String?>(json['numeroCertificat']),
-      commandeFournisseurId: serializer.fromJson<String?>(
-        json['commandeFournisseurId'],
-      ),
+      commandeFournisseurId: serializer.fromJson<String?>(json['commandeFournisseurId']),
     );
   }
   @override
@@ -21701,9 +17570,7 @@ class Achat extends DataClass implements Insertable<Achat> {
       'motifNonConforme': serializer.toJson<String?>(motifNonConforme),
       'numeroCoulee': serializer.toJson<String?>(numeroCoulee),
       'numeroCertificat': serializer.toJson<String?>(numeroCertificat),
-      'commandeFournisseurId': serializer.toJson<String?>(
-        commandeFournisseurId,
-      ),
+      'commandeFournisseurId': serializer.toJson<String?>(commandeFournisseurId),
     };
   }
 
@@ -21737,9 +17604,7 @@ class Achat extends DataClass implements Insertable<Achat> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     pieceId: pieceId.present ? pieceId.value : this.pieceId,
     matiereId: matiereId.present ? matiereId.value : this.matiereId,
@@ -21747,28 +17612,18 @@ class Achat extends DataClass implements Insertable<Achat> {
     quantite: quantite ?? this.quantite,
     unite: unite ?? this.unite,
     prix: prix.present ? prix.value : this.prix,
-    dateReception: dateReception.present
-        ? dateReception.value
-        : this.dateReception,
+    dateReception: dateReception.present ? dateReception.value : this.dateReception,
     statut: statut ?? this.statut,
     origine: origine ?? this.origine,
     nature: nature ?? this.nature,
     designation: designation.present ? designation.value : this.designation,
-    dateLivraisonPrevue: dateLivraisonPrevue.present
-        ? dateLivraisonPrevue.value
-        : this.dateLivraisonPrevue,
+    dateLivraisonPrevue: dateLivraisonPrevue.present ? dateLivraisonPrevue.value : this.dateLivraisonPrevue,
     quantiteRecue: quantiteRecue ?? this.quantiteRecue,
     quantiteNonConforme: quantiteNonConforme ?? this.quantiteNonConforme,
-    motifNonConforme: motifNonConforme.present
-        ? motifNonConforme.value
-        : this.motifNonConforme,
+    motifNonConforme: motifNonConforme.present ? motifNonConforme.value : this.motifNonConforme,
     numeroCoulee: numeroCoulee.present ? numeroCoulee.value : this.numeroCoulee,
-    numeroCertificat: numeroCertificat.present
-        ? numeroCertificat.value
-        : this.numeroCertificat,
-    commandeFournisseurId: commandeFournisseurId.present
-        ? commandeFournisseurId.value
-        : this.commandeFournisseurId,
+    numeroCertificat: numeroCertificat.present ? numeroCertificat.value : this.numeroCertificat,
+    commandeFournisseurId: commandeFournisseurId.present ? commandeFournisseurId.value : this.commandeFournisseurId,
   );
   Achat copyWithCompanion(AchatsCompanion data) {
     return Achat(
@@ -21776,48 +17631,26 @@ class Achat extends DataClass implements Insertable<Achat> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
       matiereId: data.matiereId.present ? data.matiereId.value : this.matiereId,
-      fournisseur: data.fournisseur.present
-          ? data.fournisseur.value
-          : this.fournisseur,
+      fournisseur: data.fournisseur.present ? data.fournisseur.value : this.fournisseur,
       quantite: data.quantite.present ? data.quantite.value : this.quantite,
       unite: data.unite.present ? data.unite.value : this.unite,
       prix: data.prix.present ? data.prix.value : this.prix,
-      dateReception: data.dateReception.present
-          ? data.dateReception.value
-          : this.dateReception,
+      dateReception: data.dateReception.present ? data.dateReception.value : this.dateReception,
       statut: data.statut.present ? data.statut.value : this.statut,
       origine: data.origine.present ? data.origine.value : this.origine,
       nature: data.nature.present ? data.nature.value : this.nature,
-      designation: data.designation.present
-          ? data.designation.value
-          : this.designation,
-      dateLivraisonPrevue: data.dateLivraisonPrevue.present
-          ? data.dateLivraisonPrevue.value
-          : this.dateLivraisonPrevue,
-      quantiteRecue: data.quantiteRecue.present
-          ? data.quantiteRecue.value
-          : this.quantiteRecue,
-      quantiteNonConforme: data.quantiteNonConforme.present
-          ? data.quantiteNonConforme.value
-          : this.quantiteNonConforme,
-      motifNonConforme: data.motifNonConforme.present
-          ? data.motifNonConforme.value
-          : this.motifNonConforme,
-      numeroCoulee: data.numeroCoulee.present
-          ? data.numeroCoulee.value
-          : this.numeroCoulee,
-      numeroCertificat: data.numeroCertificat.present
-          ? data.numeroCertificat.value
-          : this.numeroCertificat,
-      commandeFournisseurId: data.commandeFournisseurId.present
-          ? data.commandeFournisseurId.value
-          : this.commandeFournisseurId,
+      designation: data.designation.present ? data.designation.value : this.designation,
+      dateLivraisonPrevue: data.dateLivraisonPrevue.present ? data.dateLivraisonPrevue.value : this.dateLivraisonPrevue,
+      quantiteRecue: data.quantiteRecue.present ? data.quantiteRecue.value : this.quantiteRecue,
+      quantiteNonConforme: data.quantiteNonConforme.present ? data.quantiteNonConforme.value : this.quantiteNonConforme,
+      motifNonConforme: data.motifNonConforme.present ? data.motifNonConforme.value : this.motifNonConforme,
+      numeroCoulee: data.numeroCoulee.present ? data.numeroCoulee.value : this.numeroCoulee,
+      numeroCertificat: data.numeroCertificat.present ? data.numeroCertificat.value : this.numeroCertificat,
+      commandeFournisseurId: data.commandeFournisseurId.present ? data.commandeFournisseurId.value : this.commandeFournisseurId,
     );
   }
 
@@ -22034,16 +17867,13 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
       if (origine != null) 'origine': origine,
       if (nature != null) 'nature': nature,
       if (designation != null) 'designation': designation,
-      if (dateLivraisonPrevue != null)
-        'date_livraison_prevue': dateLivraisonPrevue,
+      if (dateLivraisonPrevue != null) 'date_livraison_prevue': dateLivraisonPrevue,
       if (quantiteRecue != null) 'quantite_recue': quantiteRecue,
-      if (quantiteNonConforme != null)
-        'quantite_non_conforme': quantiteNonConforme,
+      if (quantiteNonConforme != null) 'quantite_non_conforme': quantiteNonConforme,
       if (motifNonConforme != null) 'motif_non_conforme': motifNonConforme,
       if (numeroCoulee != null) 'numero_coulee': numeroCoulee,
       if (numeroCertificat != null) 'numero_certificat': numeroCertificat,
-      if (commandeFournisseurId != null)
-        'commande_fournisseur_id': commandeFournisseurId,
+      if (commandeFournisseurId != null) 'commande_fournisseur_id': commandeFournisseurId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -22099,8 +17929,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
       motifNonConforme: motifNonConforme ?? this.motifNonConforme,
       numeroCoulee: numeroCoulee ?? this.numeroCoulee,
       numeroCertificat: numeroCertificat ?? this.numeroCertificat,
-      commandeFournisseurId:
-          commandeFournisseurId ?? this.commandeFournisseurId,
+      commandeFournisseurId: commandeFournisseurId ?? this.commandeFournisseurId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -22160,17 +17989,13 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
       map['designation'] = Variable<String>(designation.value);
     }
     if (dateLivraisonPrevue.present) {
-      map['date_livraison_prevue'] = Variable<DateTime>(
-        dateLivraisonPrevue.value,
-      );
+      map['date_livraison_prevue'] = Variable<DateTime>(dateLivraisonPrevue.value);
     }
     if (quantiteRecue.present) {
       map['quantite_recue'] = Variable<double>(quantiteRecue.value);
     }
     if (quantiteNonConforme.present) {
-      map['quantite_non_conforme'] = Variable<double>(
-        quantiteNonConforme.value,
-      );
+      map['quantite_non_conforme'] = Variable<double>(quantiteNonConforme.value);
     }
     if (motifNonConforme.present) {
       map['motif_non_conforme'] = Variable<String>(motifNonConforme.value);
@@ -22182,9 +18007,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
       map['numero_certificat'] = Variable<String>(numeroCertificat.value);
     }
     if (commandeFournisseurId.present) {
-      map['commande_fournisseur_id'] = Variable<String>(
-        commandeFournisseurId.value,
-      );
+      map['commande_fournisseur_id'] = Variable<String>(commandeFournisseurId.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -22225,8 +18048,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
   }
 }
 
-class $SousTraitancesTable extends SousTraitances
-    with TableInfo<$SousTraitancesTable, SousTraitance> {
+class $SousTraitancesTable extends SousTraitances with TableInfo<$SousTraitancesTable, SousTraitance> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -22241,9 +18063,7 @@ class $SousTraitancesTable extends SousTraitances
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -22253,9 +18073,7 @@ class $SousTraitancesTable extends SousTraitances
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -22275,9 +18093,7 @@ class $SousTraitancesTable extends SousTraitances
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -22286,9 +18102,7 @@ class $SousTraitancesTable extends SousTraitances
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -22296,14 +18110,10 @@ class $SousTraitancesTable extends SousTraitances
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -22311,13 +18121,9 @@ class $SousTraitancesTable extends SousTraitances
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
-  static const VerificationMeta _fournisseurMeta = const VerificationMeta(
-    'fournisseur',
-  );
+  static const VerificationMeta _fournisseurMeta = const VerificationMeta('fournisseur');
   @override
   late final GeneratedColumn<String> fournisseur = GeneratedColumn<String>(
     'fournisseur',
@@ -22335,9 +18141,7 @@ class $SousTraitancesTable extends SousTraitances
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _dateSortieMeta = const VerificationMeta(
-    'dateSortie',
-  );
+  static const VerificationMeta _dateSortieMeta = const VerificationMeta('dateSortie');
   @override
   late final GeneratedColumn<DateTime> dateSortie = GeneratedColumn<DateTime>(
     'date_sortie',
@@ -22346,9 +18150,7 @@ class $SousTraitancesTable extends SousTraitances
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _retourPrevuMeta = const VerificationMeta(
-    'retourPrevu',
-  );
+  static const VerificationMeta _retourPrevuMeta = const VerificationMeta('retourPrevu');
   @override
   late final GeneratedColumn<DateTime> retourPrevu = GeneratedColumn<DateTime>(
     'retour_prevu',
@@ -22357,9 +18159,7 @@ class $SousTraitancesTable extends SousTraitances
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _dateRetourMeta = const VerificationMeta(
-    'dateRetour',
-  );
+  static const VerificationMeta _dateRetourMeta = const VerificationMeta('dateRetour');
   @override
   late final GeneratedColumn<DateTime> dateRetour = GeneratedColumn<DateTime>(
     'date_retour',
@@ -22377,9 +18177,7 @@ class $SousTraitancesTable extends SousTraitances
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _operationIdMeta = const VerificationMeta(
-    'operationId',
-  );
+  static const VerificationMeta _operationIdMeta = const VerificationMeta('operationId');
   @override
   late final GeneratedColumn<String> operationId = GeneratedColumn<String>(
     'operation_id',
@@ -22387,13 +18185,9 @@ class $SousTraitancesTable extends SousTraitances
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES operation (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES operation (id)'),
   );
-  static const VerificationMeta _quantiteMeta = const VerificationMeta(
-    'quantite',
-  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta('quantite');
   @override
   late final GeneratedColumn<int> quantite = GeneratedColumn<int>(
     'quantite',
@@ -22403,9 +18197,7 @@ class $SousTraitancesTable extends SousTraitances
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _quantiteRecueMeta = const VerificationMeta(
-    'quantiteRecue',
-  );
+  static const VerificationMeta _quantiteRecueMeta = const VerificationMeta('quantiteRecue');
   @override
   late final GeneratedColumn<int> quantiteRecue = GeneratedColumn<int>(
     'quantite_recue',
@@ -22415,9 +18207,7 @@ class $SousTraitancesTable extends SousTraitances
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _quantiteRejeteeMeta = const VerificationMeta(
-    'quantiteRejetee',
-  );
+  static const VerificationMeta _quantiteRejeteeMeta = const VerificationMeta('quantiteRejetee');
   @override
   late final GeneratedColumn<int> quantiteRejetee = GeneratedColumn<int>(
     'quantite_rejetee',
@@ -22427,9 +18217,7 @@ class $SousTraitancesTable extends SousTraitances
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _motifRejetMeta = const VerificationMeta(
-    'motifRejet',
-  );
+  static const VerificationMeta _motifRejetMeta = const VerificationMeta('motifRejet');
   @override
   late final GeneratedColumn<String> motifRejet = GeneratedColumn<String>(
     'motif_rejet',
@@ -22448,9 +18236,7 @@ class $SousTraitancesTable extends SousTraitances
     requiredDuringInsert: false,
     defaultValue: const Constant('envoye'),
   );
-  static const VerificationMeta _numeroBonMeta = const VerificationMeta(
-    'numeroBon',
-  );
+  static const VerificationMeta _numeroBonMeta = const VerificationMeta('numeroBon');
   @override
   late final GeneratedColumn<String> numeroBon = GeneratedColumn<String>(
     'numero_bon',
@@ -22488,152 +18274,74 @@ class $SousTraitancesTable extends SousTraitances
   String get actualTableName => $name;
   static const String $name = 'sous_traitance';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<SousTraitance> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<SousTraitance> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     } else if (isInserting) {
       context.missing(_pieceIdMeta);
     }
     if (data.containsKey('fournisseur')) {
-      context.handle(
-        _fournisseurMeta,
-        fournisseur.isAcceptableOrUnknown(
-          data['fournisseur']!,
-          _fournisseurMeta,
-        ),
-      );
+      context.handle(_fournisseurMeta, fournisseur.isAcceptableOrUnknown(data['fournisseur']!, _fournisseurMeta));
     } else if (isInserting) {
       context.missing(_fournisseurMeta);
     }
     if (data.containsKey('objet')) {
-      context.handle(
-        _objetMeta,
-        objet.isAcceptableOrUnknown(data['objet']!, _objetMeta),
-      );
+      context.handle(_objetMeta, objet.isAcceptableOrUnknown(data['objet']!, _objetMeta));
     }
     if (data.containsKey('date_sortie')) {
-      context.handle(
-        _dateSortieMeta,
-        dateSortie.isAcceptableOrUnknown(data['date_sortie']!, _dateSortieMeta),
-      );
+      context.handle(_dateSortieMeta, dateSortie.isAcceptableOrUnknown(data['date_sortie']!, _dateSortieMeta));
     } else if (isInserting) {
       context.missing(_dateSortieMeta);
     }
     if (data.containsKey('retour_prevu')) {
-      context.handle(
-        _retourPrevuMeta,
-        retourPrevu.isAcceptableOrUnknown(
-          data['retour_prevu']!,
-          _retourPrevuMeta,
-        ),
-      );
+      context.handle(_retourPrevuMeta, retourPrevu.isAcceptableOrUnknown(data['retour_prevu']!, _retourPrevuMeta));
     }
     if (data.containsKey('date_retour')) {
-      context.handle(
-        _dateRetourMeta,
-        dateRetour.isAcceptableOrUnknown(data['date_retour']!, _dateRetourMeta),
-      );
+      context.handle(_dateRetourMeta, dateRetour.isAcceptableOrUnknown(data['date_retour']!, _dateRetourMeta));
     }
     if (data.containsKey('cout')) {
-      context.handle(
-        _coutMeta,
-        cout.isAcceptableOrUnknown(data['cout']!, _coutMeta),
-      );
+      context.handle(_coutMeta, cout.isAcceptableOrUnknown(data['cout']!, _coutMeta));
     }
     if (data.containsKey('operation_id')) {
-      context.handle(
-        _operationIdMeta,
-        operationId.isAcceptableOrUnknown(
-          data['operation_id']!,
-          _operationIdMeta,
-        ),
-      );
+      context.handle(_operationIdMeta, operationId.isAcceptableOrUnknown(data['operation_id']!, _operationIdMeta));
     }
     if (data.containsKey('quantite')) {
-      context.handle(
-        _quantiteMeta,
-        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
-      );
+      context.handle(_quantiteMeta, quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta));
     }
     if (data.containsKey('quantite_recue')) {
-      context.handle(
-        _quantiteRecueMeta,
-        quantiteRecue.isAcceptableOrUnknown(
-          data['quantite_recue']!,
-          _quantiteRecueMeta,
-        ),
-      );
+      context.handle(_quantiteRecueMeta, quantiteRecue.isAcceptableOrUnknown(data['quantite_recue']!, _quantiteRecueMeta));
     }
     if (data.containsKey('quantite_rejetee')) {
-      context.handle(
-        _quantiteRejeteeMeta,
-        quantiteRejetee.isAcceptableOrUnknown(
-          data['quantite_rejetee']!,
-          _quantiteRejeteeMeta,
-        ),
-      );
+      context.handle(_quantiteRejeteeMeta, quantiteRejetee.isAcceptableOrUnknown(data['quantite_rejetee']!, _quantiteRejeteeMeta));
     }
     if (data.containsKey('motif_rejet')) {
-      context.handle(
-        _motifRejetMeta,
-        motifRejet.isAcceptableOrUnknown(data['motif_rejet']!, _motifRejetMeta),
-      );
+      context.handle(_motifRejetMeta, motifRejet.isAcceptableOrUnknown(data['motif_rejet']!, _motifRejetMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     if (data.containsKey('numero_bon')) {
-      context.handle(
-        _numeroBonMeta,
-        numeroBon.isAcceptableOrUnknown(data['numero_bon']!, _numeroBonMeta),
-      );
+      context.handle(_numeroBonMeta, numeroBon.isAcceptableOrUnknown(data['numero_bon']!, _numeroBonMeta));
     }
     return context;
   }
@@ -22644,86 +18352,26 @@ class $SousTraitancesTable extends SousTraitances
   SousTraitance map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SousTraitance(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      )!,
-      fournisseur: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}fournisseur'],
-      )!,
-      objet: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}objet'],
-      ),
-      dateSortie: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date_sortie'],
-      )!,
-      retourPrevu: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}retour_prevu'],
-      ),
-      dateRetour: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date_retour'],
-      ),
-      cout: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}cout'],
-      ),
-      operationId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}operation_id'],
-      ),
-      quantite: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite'],
-      )!,
-      quantiteRecue: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite_recue'],
-      )!,
-      quantiteRejetee: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite_rejetee'],
-      )!,
-      motifRejet: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif_rejet'],
-      ),
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
-      numeroBon: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}numero_bon'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id'])!,
+      fournisseur: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}fournisseur'])!,
+      objet: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}objet']),
+      dateSortie: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date_sortie'])!,
+      retourPrevu: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}retour_prevu']),
+      dateRetour: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date_retour']),
+      cout: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}cout']),
+      operationId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}operation_id']),
+      quantite: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite'])!,
+      quantiteRecue: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_recue'])!,
+      quantiteRejetee: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite_rejetee'])!,
+      motifRejet: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif_rejet']),
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
+      numeroBon: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}numero_bon']),
     );
   }
 
@@ -22835,43 +18483,26 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       pieceId: Value(pieceId),
       fournisseur: Value(fournisseur),
-      objet: objet == null && nullToAbsent
-          ? const Value.absent()
-          : Value(objet),
+      objet: objet == null && nullToAbsent ? const Value.absent() : Value(objet),
       dateSortie: Value(dateSortie),
-      retourPrevu: retourPrevu == null && nullToAbsent
-          ? const Value.absent()
-          : Value(retourPrevu),
-      dateRetour: dateRetour == null && nullToAbsent
-          ? const Value.absent()
-          : Value(dateRetour),
+      retourPrevu: retourPrevu == null && nullToAbsent ? const Value.absent() : Value(retourPrevu),
+      dateRetour: dateRetour == null && nullToAbsent ? const Value.absent() : Value(dateRetour),
       cout: cout == null && nullToAbsent ? const Value.absent() : Value(cout),
-      operationId: operationId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(operationId),
+      operationId: operationId == null && nullToAbsent ? const Value.absent() : Value(operationId),
       quantite: Value(quantite),
       quantiteRecue: Value(quantiteRecue),
       quantiteRejetee: Value(quantiteRejetee),
-      motifRejet: motifRejet == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motifRejet),
+      motifRejet: motifRejet == null && nullToAbsent ? const Value.absent() : Value(motifRejet),
       statut: Value(statut),
-      numeroBon: numeroBon == null && nullToAbsent
-          ? const Value.absent()
-          : Value(numeroBon),
+      numeroBon: numeroBon == null && nullToAbsent ? const Value.absent() : Value(numeroBon),
     );
   }
 
-  factory SousTraitance.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory SousTraitance.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SousTraitance(
       id: serializer.fromJson<String>(json['id']),
@@ -22949,9 +18580,7 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     pieceId: pieceId ?? this.pieceId,
     fournisseur: fournisseur ?? this.fournisseur,
@@ -22974,38 +18603,20 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
-      fournisseur: data.fournisseur.present
-          ? data.fournisseur.value
-          : this.fournisseur,
+      fournisseur: data.fournisseur.present ? data.fournisseur.value : this.fournisseur,
       objet: data.objet.present ? data.objet.value : this.objet,
-      dateSortie: data.dateSortie.present
-          ? data.dateSortie.value
-          : this.dateSortie,
-      retourPrevu: data.retourPrevu.present
-          ? data.retourPrevu.value
-          : this.retourPrevu,
-      dateRetour: data.dateRetour.present
-          ? data.dateRetour.value
-          : this.dateRetour,
+      dateSortie: data.dateSortie.present ? data.dateSortie.value : this.dateSortie,
+      retourPrevu: data.retourPrevu.present ? data.retourPrevu.value : this.retourPrevu,
+      dateRetour: data.dateRetour.present ? data.dateRetour.value : this.dateRetour,
       cout: data.cout.present ? data.cout.value : this.cout,
-      operationId: data.operationId.present
-          ? data.operationId.value
-          : this.operationId,
+      operationId: data.operationId.present ? data.operationId.value : this.operationId,
       quantite: data.quantite.present ? data.quantite.value : this.quantite,
-      quantiteRecue: data.quantiteRecue.present
-          ? data.quantiteRecue.value
-          : this.quantiteRecue,
-      quantiteRejetee: data.quantiteRejetee.present
-          ? data.quantiteRejetee.value
-          : this.quantiteRejetee,
-      motifRejet: data.motifRejet.present
-          ? data.motifRejet.value
-          : this.motifRejet,
+      quantiteRecue: data.quantiteRecue.present ? data.quantiteRecue.value : this.quantiteRecue,
+      quantiteRejetee: data.quantiteRejetee.present ? data.quantiteRejetee.value : this.quantiteRejetee,
+      motifRejet: data.motifRejet.present ? data.motifRejet.value : this.motifRejet,
       statut: data.statut.present ? data.statut.value : this.statut,
       numeroBon: data.numeroBon.present ? data.numeroBon.value : this.numeroBon,
     );
@@ -23351,8 +18962,7 @@ class SousTraitancesCompanion extends UpdateCompanion<SousTraitance> {
   }
 }
 
-class $FichesImprimeesTable extends FichesImprimees
-    with TableInfo<$FichesImprimeesTable, FichesImprimee> {
+class $FichesImprimeesTable extends FichesImprimees with TableInfo<$FichesImprimeesTable, FichesImprimee> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -23367,9 +18977,7 @@ class $FichesImprimeesTable extends FichesImprimees
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -23379,9 +18987,7 @@ class $FichesImprimeesTable extends FichesImprimees
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -23401,9 +19007,7 @@ class $FichesImprimeesTable extends FichesImprimees
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -23412,9 +19016,7 @@ class $FichesImprimeesTable extends FichesImprimees
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -23422,14 +19024,10 @@ class $FichesImprimeesTable extends FichesImprimees
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -23437,13 +19035,9 @@ class $FichesImprimeesTable extends FichesImprimees
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
-  static const VerificationMeta _affectationIdMeta = const VerificationMeta(
-    'affectationId',
-  );
+  static const VerificationMeta _affectationIdMeta = const VerificationMeta('affectationId');
   @override
   late final GeneratedColumn<String> affectationId = GeneratedColumn<String>(
     'affectation_id',
@@ -23451,13 +19045,9 @@ class $FichesImprimeesTable extends FichesImprimees
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES affectation (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES affectation (id)'),
   );
-  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta(
-    'ouvrierId',
-  );
+  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta('ouvrierId');
   @override
   late final GeneratedColumn<String> ouvrierId = GeneratedColumn<String>(
     'ouvrier_id',
@@ -23465,22 +19055,17 @@ class $FichesImprimeesTable extends FichesImprimees
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
-  static const VerificationMeta _dateImpressionMeta = const VerificationMeta(
-    'dateImpression',
-  );
+  static const VerificationMeta _dateImpressionMeta = const VerificationMeta('dateImpression');
   @override
-  late final GeneratedColumn<DateTime> dateImpression =
-      GeneratedColumn<DateTime>(
-        'date_impression',
-        aliasedName,
-        false,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: true,
-      );
+  late final GeneratedColumn<DateTime> dateImpression = GeneratedColumn<DateTime>(
+    'date_impression',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _formatMeta = const VerificationMeta('format');
   @override
   late final GeneratedColumn<String> format = GeneratedColumn<String>(
@@ -23522,93 +19107,48 @@ class $FichesImprimeesTable extends FichesImprimees
   String get actualTableName => $name;
   static const String $name = 'fiche_imprimee';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<FichesImprimee> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<FichesImprimee> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     } else if (isInserting) {
       context.missing(_pieceIdMeta);
     }
     if (data.containsKey('affectation_id')) {
-      context.handle(
-        _affectationIdMeta,
-        affectationId.isAcceptableOrUnknown(
-          data['affectation_id']!,
-          _affectationIdMeta,
-        ),
-      );
+      context.handle(_affectationIdMeta, affectationId.isAcceptableOrUnknown(data['affectation_id']!, _affectationIdMeta));
     }
     if (data.containsKey('ouvrier_id')) {
-      context.handle(
-        _ouvrierIdMeta,
-        ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta),
-      );
+      context.handle(_ouvrierIdMeta, ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta));
     }
     if (data.containsKey('date_impression')) {
-      context.handle(
-        _dateImpressionMeta,
-        dateImpression.isAcceptableOrUnknown(
-          data['date_impression']!,
-          _dateImpressionMeta,
-        ),
-      );
+      context.handle(_dateImpressionMeta, dateImpression.isAcceptableOrUnknown(data['date_impression']!, _dateImpressionMeta));
     } else if (isInserting) {
       context.missing(_dateImpressionMeta);
     }
     if (data.containsKey('format')) {
-      context.handle(
-        _formatMeta,
-        format.isAcceptableOrUnknown(data['format']!, _formatMeta),
-      );
+      context.handle(_formatMeta, format.isAcceptableOrUnknown(data['format']!, _formatMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     return context;
   }
@@ -23619,54 +19159,18 @@ class $FichesImprimeesTable extends FichesImprimees
   FichesImprimee map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return FichesImprimee(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      )!,
-      affectationId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}affectation_id'],
-      ),
-      ouvrierId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}ouvrier_id'],
-      ),
-      dateImpression: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date_impression'],
-      )!,
-      format: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}format'],
-      )!,
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id'])!,
+      affectationId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}affectation_id']),
+      ouvrierId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ouvrier_id']),
+      dateImpression: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date_impression'])!,
+      format: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}format'])!,
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
     );
   }
 
@@ -23737,27 +19241,18 @@ class FichesImprimee extends DataClass implements Insertable<FichesImprimee> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       pieceId: Value(pieceId),
-      affectationId: affectationId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(affectationId),
-      ouvrierId: ouvrierId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(ouvrierId),
+      affectationId: affectationId == null && nullToAbsent ? const Value.absent() : Value(affectationId),
+      ouvrierId: ouvrierId == null && nullToAbsent ? const Value.absent() : Value(ouvrierId),
       dateImpression: Value(dateImpression),
       format: Value(format),
       statut: Value(statut),
     );
   }
 
-  factory FichesImprimee.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory FichesImprimee.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return FichesImprimee(
       id: serializer.fromJson<String>(json['id']),
@@ -23811,14 +19306,10 @@ class FichesImprimee extends DataClass implements Insertable<FichesImprimee> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     pieceId: pieceId ?? this.pieceId,
-    affectationId: affectationId.present
-        ? affectationId.value
-        : this.affectationId,
+    affectationId: affectationId.present ? affectationId.value : this.affectationId,
     ouvrierId: ouvrierId.present ? ouvrierId.value : this.ouvrierId,
     dateImpression: dateImpression ?? this.dateImpression,
     format: format ?? this.format,
@@ -23830,18 +19321,12 @@ class FichesImprimee extends DataClass implements Insertable<FichesImprimee> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
-      affectationId: data.affectationId.present
-          ? data.affectationId.value
-          : this.affectationId,
+      affectationId: data.affectationId.present ? data.affectationId.value : this.affectationId,
       ouvrierId: data.ouvrierId.present ? data.ouvrierId.value : this.ouvrierId,
-      dateImpression: data.dateImpression.present
-          ? data.dateImpression.value
-          : this.dateImpression,
+      dateImpression: data.dateImpression.present ? data.dateImpression.value : this.dateImpression,
       format: data.format.present ? data.format.value : this.format,
       statut: data.statut.present ? data.statut.value : this.statut,
     );
@@ -24074,8 +19559,7 @@ class FichesImprimeesCompanion extends UpdateCompanion<FichesImprimee> {
   }
 }
 
-class $CommentairesTable extends Commentaires
-    with TableInfo<$CommentairesTable, Commentaire> {
+class $CommentairesTable extends Commentaires with TableInfo<$CommentairesTable, Commentaire> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -24090,9 +19574,7 @@ class $CommentairesTable extends Commentaires
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -24102,9 +19584,7 @@ class $CommentairesTable extends Commentaires
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -24124,9 +19604,7 @@ class $CommentairesTable extends Commentaires
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -24135,9 +19613,7 @@ class $CommentairesTable extends Commentaires
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -24145,14 +19621,10 @@ class $CommentairesTable extends Commentaires
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -24160,13 +19632,9 @@ class $CommentairesTable extends Commentaires
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
-  static const VerificationMeta _auteurIdMeta = const VerificationMeta(
-    'auteurId',
-  );
+  static const VerificationMeta _auteurIdMeta = const VerificationMeta('auteurId');
   @override
   late final GeneratedColumn<String> auteurId = GeneratedColumn<String>(
     'auteur_id',
@@ -24174,9 +19642,7 @@ class $CommentairesTable extends Commentaires
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
   static const VerificationMeta _texteMeta = const VerificationMeta('texte');
   @override
@@ -24206,102 +19672,54 @@ class $CommentairesTable extends Commentaires
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    pieceId,
-    auteurId,
-    texte,
-    photo,
-    date,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, pieceId, auteurId, texte, photo, date];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'commentaire';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Commentaire> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Commentaire> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     } else if (isInserting) {
       context.missing(_pieceIdMeta);
     }
     if (data.containsKey('auteur_id')) {
-      context.handle(
-        _auteurIdMeta,
-        auteurId.isAcceptableOrUnknown(data['auteur_id']!, _auteurIdMeta),
-      );
+      context.handle(_auteurIdMeta, auteurId.isAcceptableOrUnknown(data['auteur_id']!, _auteurIdMeta));
     } else if (isInserting) {
       context.missing(_auteurIdMeta);
     }
     if (data.containsKey('texte')) {
-      context.handle(
-        _texteMeta,
-        texte.isAcceptableOrUnknown(data['texte']!, _texteMeta),
-      );
+      context.handle(_texteMeta, texte.isAcceptableOrUnknown(data['texte']!, _texteMeta));
     } else if (isInserting) {
       context.missing(_texteMeta);
     }
     if (data.containsKey('photo')) {
-      context.handle(
-        _photoMeta,
-        photo.isAcceptableOrUnknown(data['photo']!, _photoMeta),
-      );
+      context.handle(_photoMeta, photo.isAcceptableOrUnknown(data['photo']!, _photoMeta));
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
@@ -24314,50 +19732,17 @@ class $CommentairesTable extends Commentaires
   Commentaire map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Commentaire(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      )!,
-      auteurId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}auteur_id'],
-      )!,
-      texte: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}texte'],
-      )!,
-      photo: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}photo'],
-      ),
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id'])!,
+      auteurId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}auteur_id'])!,
+      texte: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}texte'])!,
+      photo: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}photo']),
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
     );
   }
 
@@ -24419,24 +19804,17 @@ class Commentaire extends DataClass implements Insertable<Commentaire> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       pieceId: Value(pieceId),
       auteurId: Value(auteurId),
       texte: Value(texte),
-      photo: photo == null && nullToAbsent
-          ? const Value.absent()
-          : Value(photo),
+      photo: photo == null && nullToAbsent ? const Value.absent() : Value(photo),
       date: Value(date),
     );
   }
 
-  factory Commentaire.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Commentaire.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Commentaire(
       id: serializer.fromJson<String>(json['id']),
@@ -24487,9 +19865,7 @@ class Commentaire extends DataClass implements Insertable<Commentaire> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     pieceId: pieceId ?? this.pieceId,
     auteurId: auteurId ?? this.auteurId,
@@ -24503,9 +19879,7 @@ class Commentaire extends DataClass implements Insertable<Commentaire> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
       auteurId: data.auteurId.present ? data.auteurId.value : this.auteurId,
@@ -24534,19 +19908,7 @@ class Commentaire extends DataClass implements Insertable<Commentaire> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    pieceId,
-    auteurId,
-    texte,
-    photo,
-    date,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, pieceId, auteurId, texte, photo, date);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -24730,8 +20092,7 @@ class CommentairesCompanion extends UpdateCompanion<Commentaire> {
   }
 }
 
-class $PresencesTable extends Presences
-    with TableInfo<$PresencesTable, Presence> {
+class $PresencesTable extends Presences with TableInfo<$PresencesTable, Presence> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -24746,9 +20107,7 @@ class $PresencesTable extends Presences
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -24758,9 +20117,7 @@ class $PresencesTable extends Presences
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -24780,9 +20137,7 @@ class $PresencesTable extends Presences
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -24791,9 +20146,7 @@ class $PresencesTable extends Presences
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -24801,14 +20154,10 @@ class $PresencesTable extends Presences
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta(
-    'ouvrierId',
-  );
+  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta('ouvrierId');
   @override
   late final GeneratedColumn<String> ouvrierId = GeneratedColumn<String>(
     'ouvrier_id',
@@ -24816,9 +20165,7 @@ class $PresencesTable extends Presences
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
   static const VerificationMeta _debutMeta = const VerificationMeta('debut');
   @override
@@ -24849,93 +20196,49 @@ class $PresencesTable extends Presences
     defaultValue: const Constant('application'),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    ouvrierId,
-    debut,
-    fin,
-    source,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, ouvrierId, debut, fin, source];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'presence';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Presence> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Presence> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('ouvrier_id')) {
-      context.handle(
-        _ouvrierIdMeta,
-        ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta),
-      );
+      context.handle(_ouvrierIdMeta, ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta));
     } else if (isInserting) {
       context.missing(_ouvrierIdMeta);
     }
     if (data.containsKey('debut')) {
-      context.handle(
-        _debutMeta,
-        debut.isAcceptableOrUnknown(data['debut']!, _debutMeta),
-      );
+      context.handle(_debutMeta, debut.isAcceptableOrUnknown(data['debut']!, _debutMeta));
     } else if (isInserting) {
       context.missing(_debutMeta);
     }
     if (data.containsKey('fin')) {
-      context.handle(
-        _finMeta,
-        fin.isAcceptableOrUnknown(data['fin']!, _finMeta),
-      );
+      context.handle(_finMeta, fin.isAcceptableOrUnknown(data['fin']!, _finMeta));
     }
     if (data.containsKey('source')) {
-      context.handle(
-        _sourceMeta,
-        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
-      );
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
     }
     return context;
   }
@@ -24946,46 +20249,16 @@ class $PresencesTable extends Presences
   Presence map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Presence(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      ouvrierId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}ouvrier_id'],
-      )!,
-      debut: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}debut'],
-      )!,
-      fin: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}fin'],
-      ),
-      source: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      ouvrierId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ouvrier_id'])!,
+      debut: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}debut'])!,
+      fin: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}fin']),
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
     );
   }
 
@@ -25046,9 +20319,7 @@ class Presence extends DataClass implements Insertable<Presence> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       ouvrierId: Value(ouvrierId),
       debut: Value(debut),
@@ -25057,10 +20328,7 @@ class Presence extends DataClass implements Insertable<Presence> {
     );
   }
 
-  factory Presence.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Presence.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Presence(
       id: serializer.fromJson<String>(json['id']),
@@ -25108,9 +20376,7 @@ class Presence extends DataClass implements Insertable<Presence> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     ouvrierId: ouvrierId ?? this.ouvrierId,
     debut: debut ?? this.debut,
@@ -25123,9 +20389,7 @@ class Presence extends DataClass implements Insertable<Presence> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       ouvrierId: data.ouvrierId.present ? data.ouvrierId.value : this.ouvrierId,
       debut: data.debut.present ? data.debut.value : this.debut,
@@ -25152,18 +20416,7 @@ class Presence extends DataClass implements Insertable<Presence> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    ouvrierId,
-    debut,
-    fin,
-    source,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, ouvrierId, debut, fin, source);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -25333,8 +20586,7 @@ class PresencesCompanion extends UpdateCompanion<Presence> {
   }
 }
 
-class $ArticlesStockTable extends ArticlesStock
-    with TableInfo<$ArticlesStockTable, ArticleStock> {
+class $ArticlesStockTable extends ArticlesStock with TableInfo<$ArticlesStockTable, ArticleStock> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -25349,9 +20601,7 @@ class $ArticlesStockTable extends ArticlesStock
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -25361,9 +20611,7 @@ class $ArticlesStockTable extends ArticlesStock
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -25383,9 +20631,7 @@ class $ArticlesStockTable extends ArticlesStock
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -25394,9 +20640,7 @@ class $ArticlesStockTable extends ArticlesStock
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -25404,14 +20648,10 @@ class $ArticlesStockTable extends ArticlesStock
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _matiereIdMeta = const VerificationMeta(
-    'matiereId',
-  );
+  static const VerificationMeta _matiereIdMeta = const VerificationMeta('matiereId');
   @override
   late final GeneratedColumn<String> matiereId = GeneratedColumn<String>(
     'matiere_id',
@@ -25419,13 +20659,9 @@ class $ArticlesStockTable extends ArticlesStock
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES matiere (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES matiere (id)'),
   );
-  static const VerificationMeta _dimensionMeta = const VerificationMeta(
-    'dimension',
-  );
+  static const VerificationMeta _dimensionMeta = const VerificationMeta('dimension');
   @override
   late final GeneratedColumn<String> dimension = GeneratedColumn<String>(
     'dimension',
@@ -25444,9 +20680,7 @@ class $ArticlesStockTable extends ArticlesStock
     requiredDuringInsert: false,
     defaultValue: const Constant('m'),
   );
-  static const VerificationMeta _emplacementMeta = const VerificationMeta(
-    'emplacement',
-  );
+  static const VerificationMeta _emplacementMeta = const VerificationMeta('emplacement');
   @override
   late final GeneratedColumn<String> emplacement = GeneratedColumn<String>(
     'emplacement',
@@ -25472,9 +20706,7 @@ class $ArticlesStockTable extends ArticlesStock
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("actif" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("actif" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
@@ -25498,88 +20730,46 @@ class $ArticlesStockTable extends ArticlesStock
   String get actualTableName => $name;
   static const String $name = 'article_stock';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<ArticleStock> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<ArticleStock> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('matiere_id')) {
-      context.handle(
-        _matiereIdMeta,
-        matiereId.isAcceptableOrUnknown(data['matiere_id']!, _matiereIdMeta),
-      );
+      context.handle(_matiereIdMeta, matiereId.isAcceptableOrUnknown(data['matiere_id']!, _matiereIdMeta));
     }
     if (data.containsKey('dimension')) {
-      context.handle(
-        _dimensionMeta,
-        dimension.isAcceptableOrUnknown(data['dimension']!, _dimensionMeta),
-      );
+      context.handle(_dimensionMeta, dimension.isAcceptableOrUnknown(data['dimension']!, _dimensionMeta));
     } else if (isInserting) {
       context.missing(_dimensionMeta);
     }
     if (data.containsKey('unite')) {
-      context.handle(
-        _uniteMeta,
-        unite.isAcceptableOrUnknown(data['unite']!, _uniteMeta),
-      );
+      context.handle(_uniteMeta, unite.isAcceptableOrUnknown(data['unite']!, _uniteMeta));
     }
     if (data.containsKey('emplacement')) {
-      context.handle(
-        _emplacementMeta,
-        emplacement.isAcceptableOrUnknown(
-          data['emplacement']!,
-          _emplacementMeta,
-        ),
-      );
+      context.handle(_emplacementMeta, emplacement.isAcceptableOrUnknown(data['emplacement']!, _emplacementMeta));
     }
     if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
     }
     if (data.containsKey('actif')) {
-      context.handle(
-        _actifMeta,
-        actif.isAcceptableOrUnknown(data['actif']!, _actifMeta),
-      );
+      context.handle(_actifMeta, actif.isAcceptableOrUnknown(data['actif']!, _actifMeta));
     }
     return context;
   }
@@ -25590,54 +20780,18 @@ class $ArticlesStockTable extends ArticlesStock
   ArticleStock map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ArticleStock(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      matiereId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}matiere_id'],
-      ),
-      dimension: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dimension'],
-      )!,
-      unite: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}unite'],
-      )!,
-      emplacement: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}emplacement'],
-      ),
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-      actif: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}actif'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      matiereId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}matiere_id']),
+      dimension: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}dimension'])!,
+      unite: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unite'])!,
+      emplacement: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}emplacement']),
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      actif: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}actif'])!,
     );
   }
 
@@ -25710,27 +20864,18 @@ class ArticleStock extends DataClass implements Insertable<ArticleStock> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
-      matiereId: matiereId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(matiereId),
+      matiereId: matiereId == null && nullToAbsent ? const Value.absent() : Value(matiereId),
       dimension: Value(dimension),
       unite: Value(unite),
-      emplacement: emplacement == null && nullToAbsent
-          ? const Value.absent()
-          : Value(emplacement),
+      emplacement: emplacement == null && nullToAbsent ? const Value.absent() : Value(emplacement),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       actif: Value(actif),
     );
   }
 
-  factory ArticleStock.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory ArticleStock.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ArticleStock(
       id: serializer.fromJson<String>(json['id']),
@@ -25784,9 +20929,7 @@ class ArticleStock extends DataClass implements Insertable<ArticleStock> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     matiereId: matiereId.present ? matiereId.value : this.matiereId,
     dimension: dimension ?? this.dimension,
@@ -25801,16 +20944,12 @@ class ArticleStock extends DataClass implements Insertable<ArticleStock> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       matiereId: data.matiereId.present ? data.matiereId.value : this.matiereId,
       dimension: data.dimension.present ? data.dimension.value : this.dimension,
       unite: data.unite.present ? data.unite.value : this.unite,
-      emplacement: data.emplacement.present
-          ? data.emplacement.value
-          : this.emplacement,
+      emplacement: data.emplacement.present ? data.emplacement.value : this.emplacement,
       note: data.note.present ? data.note.value : this.note,
       actif: data.actif.present ? data.actif.value : this.actif,
     );
@@ -25836,20 +20975,8 @@ class ArticleStock extends DataClass implements Insertable<ArticleStock> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    matiereId,
-    dimension,
-    unite,
-    emplacement,
-    note,
-    actif,
-  );
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, matiereId, dimension, unite, emplacement, note, actif);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -26042,8 +21169,7 @@ class ArticlesStockCompanion extends UpdateCompanion<ArticleStock> {
   }
 }
 
-class $MouvementsStockTable extends MouvementsStock
-    with TableInfo<$MouvementsStockTable, MouvementStock> {
+class $MouvementsStockTable extends MouvementsStock with TableInfo<$MouvementsStockTable, MouvementStock> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -26058,9 +21184,7 @@ class $MouvementsStockTable extends MouvementsStock
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -26070,9 +21194,7 @@ class $MouvementsStockTable extends MouvementsStock
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -26092,9 +21214,7 @@ class $MouvementsStockTable extends MouvementsStock
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -26103,9 +21223,7 @@ class $MouvementsStockTable extends MouvementsStock
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -26113,14 +21231,10 @@ class $MouvementsStockTable extends MouvementsStock
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _articleIdMeta = const VerificationMeta(
-    'articleId',
-  );
+  static const VerificationMeta _articleIdMeta = const VerificationMeta('articleId');
   @override
   late final GeneratedColumn<String> articleId = GeneratedColumn<String>(
     'article_id',
@@ -26128,13 +21242,9 @@ class $MouvementsStockTable extends MouvementsStock
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES article_stock (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES article_stock (id)'),
   );
-  static const VerificationMeta _quantiteMeta = const VerificationMeta(
-    'quantite',
-  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta('quantite');
   @override
   late final GeneratedColumn<double> quantite = GeneratedColumn<double>(
     'quantite',
@@ -26143,9 +21253,7 @@ class $MouvementsStockTable extends MouvementsStock
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _origineMeta = const VerificationMeta(
-    'origine',
-  );
+  static const VerificationMeta _origineMeta = const VerificationMeta('origine');
   @override
   late final GeneratedColumn<String> origine = GeneratedColumn<String>(
     'origine',
@@ -26154,9 +21262,7 @@ class $MouvementsStockTable extends MouvementsStock
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -26164,13 +21270,9 @@ class $MouvementsStockTable extends MouvementsStock
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
-  static const VerificationMeta _achatIdMeta = const VerificationMeta(
-    'achatId',
-  );
+  static const VerificationMeta _achatIdMeta = const VerificationMeta('achatId');
   @override
   late final GeneratedColumn<String> achatId = GeneratedColumn<String>(
     'achat_id',
@@ -26178,9 +21280,7 @@ class $MouvementsStockTable extends MouvementsStock
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES achat (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES achat (id)'),
   );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
@@ -26200,9 +21300,7 @@ class $MouvementsStockTable extends MouvementsStock
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta(
-    'utilisateurId',
-  );
+  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta('utilisateurId');
   @override
   late final GeneratedColumn<String> utilisateurId = GeneratedColumn<String>(
     'utilisateur_id',
@@ -26210,9 +21308,7 @@ class $MouvementsStockTable extends MouvementsStock
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -26237,106 +21333,58 @@ class $MouvementsStockTable extends MouvementsStock
   String get actualTableName => $name;
   static const String $name = 'mouvement_stock';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<MouvementStock> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<MouvementStock> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('article_id')) {
-      context.handle(
-        _articleIdMeta,
-        articleId.isAcceptableOrUnknown(data['article_id']!, _articleIdMeta),
-      );
+      context.handle(_articleIdMeta, articleId.isAcceptableOrUnknown(data['article_id']!, _articleIdMeta));
     } else if (isInserting) {
       context.missing(_articleIdMeta);
     }
     if (data.containsKey('quantite')) {
-      context.handle(
-        _quantiteMeta,
-        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
-      );
+      context.handle(_quantiteMeta, quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta));
     } else if (isInserting) {
       context.missing(_quantiteMeta);
     }
     if (data.containsKey('origine')) {
-      context.handle(
-        _origineMeta,
-        origine.isAcceptableOrUnknown(data['origine']!, _origineMeta),
-      );
+      context.handle(_origineMeta, origine.isAcceptableOrUnknown(data['origine']!, _origineMeta));
     } else if (isInserting) {
       context.missing(_origineMeta);
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     }
     if (data.containsKey('achat_id')) {
-      context.handle(
-        _achatIdMeta,
-        achatId.isAcceptableOrUnknown(data['achat_id']!, _achatIdMeta),
-      );
+      context.handle(_achatIdMeta, achatId.isAcceptableOrUnknown(data['achat_id']!, _achatIdMeta));
     }
     if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
     if (data.containsKey('utilisateur_id')) {
-      context.handle(
-        _utilisateurIdMeta,
-        utilisateurId.isAcceptableOrUnknown(
-          data['utilisateur_id']!,
-          _utilisateurIdMeta,
-        ),
-      );
+      context.handle(_utilisateurIdMeta, utilisateurId.isAcceptableOrUnknown(data['utilisateur_id']!, _utilisateurIdMeta));
     }
     return context;
   }
@@ -26347,62 +21395,20 @@ class $MouvementsStockTable extends MouvementsStock
   MouvementStock map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MouvementStock(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      articleId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}article_id'],
-      )!,
-      quantite: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}quantite'],
-      )!,
-      origine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}origine'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      ),
-      achatId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}achat_id'],
-      ),
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
-      utilisateurId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}utilisateur_id'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      articleId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}article_id'])!,
+      quantite: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}quantite'])!,
+      origine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}origine'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id']),
+      achatId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}achat_id']),
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
+      utilisateurId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}utilisateur_id']),
     );
   }
 
@@ -26485,31 +21491,20 @@ class MouvementStock extends DataClass implements Insertable<MouvementStock> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       articleId: Value(articleId),
       quantite: Value(quantite),
       origine: Value(origine),
-      pieceId: pieceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(pieceId),
-      achatId: achatId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(achatId),
+      pieceId: pieceId == null && nullToAbsent ? const Value.absent() : Value(pieceId),
+      achatId: achatId == null && nullToAbsent ? const Value.absent() : Value(achatId),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       date: Value(date),
-      utilisateurId: utilisateurId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(utilisateurId),
+      utilisateurId: utilisateurId == null && nullToAbsent ? const Value.absent() : Value(utilisateurId),
     );
   }
 
-  factory MouvementStock.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory MouvementStock.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MouvementStock(
       id: serializer.fromJson<String>(json['id']),
@@ -26569,9 +21564,7 @@ class MouvementStock extends DataClass implements Insertable<MouvementStock> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     articleId: articleId ?? this.articleId,
     quantite: quantite ?? this.quantite,
@@ -26580,9 +21573,7 @@ class MouvementStock extends DataClass implements Insertable<MouvementStock> {
     achatId: achatId.present ? achatId.value : this.achatId,
     note: note.present ? note.value : this.note,
     date: date ?? this.date,
-    utilisateurId: utilisateurId.present
-        ? utilisateurId.value
-        : this.utilisateurId,
+    utilisateurId: utilisateurId.present ? utilisateurId.value : this.utilisateurId,
   );
   MouvementStock copyWithCompanion(MouvementsStockCompanion data) {
     return MouvementStock(
@@ -26590,9 +21581,7 @@ class MouvementStock extends DataClass implements Insertable<MouvementStock> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       articleId: data.articleId.present ? data.articleId.value : this.articleId,
       quantite: data.quantite.present ? data.quantite.value : this.quantite,
@@ -26601,9 +21590,7 @@ class MouvementStock extends DataClass implements Insertable<MouvementStock> {
       achatId: data.achatId.present ? data.achatId.value : this.achatId,
       note: data.note.present ? data.note.value : this.note,
       date: data.date.present ? data.date.value : this.date,
-      utilisateurId: data.utilisateurId.present
-          ? data.utilisateurId.value
-          : this.utilisateurId,
+      utilisateurId: data.utilisateurId.present ? data.utilisateurId.value : this.utilisateurId,
     );
   }
 
@@ -26864,8 +21851,7 @@ class MouvementsStockCompanion extends UpdateCompanion<MouvementStock> {
   }
 }
 
-class $TransfertsOperationTable extends TransfertsOperation
-    with TableInfo<$TransfertsOperationTable, TransfertOperation> {
+class $TransfertsOperationTable extends TransfertsOperation with TableInfo<$TransfertsOperationTable, TransfertOperation> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -26880,9 +21866,7 @@ class $TransfertsOperationTable extends TransfertsOperation
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -26892,9 +21876,7 @@ class $TransfertsOperationTable extends TransfertsOperation
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -26914,9 +21896,7 @@ class $TransfertsOperationTable extends TransfertsOperation
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -26925,9 +21905,7 @@ class $TransfertsOperationTable extends TransfertsOperation
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -26935,14 +21913,10 @@ class $TransfertsOperationTable extends TransfertsOperation
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _affectationIdMeta = const VerificationMeta(
-    'affectationId',
-  );
+  static const VerificationMeta _affectationIdMeta = const VerificationMeta('affectationId');
   @override
   late final GeneratedColumn<String> affectationId = GeneratedColumn<String>(
     'affectation_id',
@@ -26950,13 +21924,9 @@ class $TransfertsOperationTable extends TransfertsOperation
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES affectation (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES affectation (id)'),
   );
-  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta(
-    'ouvrierId',
-  );
+  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta('ouvrierId');
   @override
   late final GeneratedColumn<String> ouvrierId = GeneratedColumn<String>(
     'ouvrier_id',
@@ -26964,13 +21934,9 @@ class $TransfertsOperationTable extends TransfertsOperation
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
-  static const VerificationMeta _quantiteMeta = const VerificationMeta(
-    'quantite',
-  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta('quantite');
   @override
   late final GeneratedColumn<int> quantite = GeneratedColumn<int>(
     'quantite',
@@ -27007,78 +21973,42 @@ class $TransfertsOperationTable extends TransfertsOperation
   String get actualTableName => $name;
   static const String $name = 'transfert_operation';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<TransfertOperation> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<TransfertOperation> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('affectation_id')) {
-      context.handle(
-        _affectationIdMeta,
-        affectationId.isAcceptableOrUnknown(
-          data['affectation_id']!,
-          _affectationIdMeta,
-        ),
-      );
+      context.handle(_affectationIdMeta, affectationId.isAcceptableOrUnknown(data['affectation_id']!, _affectationIdMeta));
     } else if (isInserting) {
       context.missing(_affectationIdMeta);
     }
     if (data.containsKey('ouvrier_id')) {
-      context.handle(
-        _ouvrierIdMeta,
-        ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta),
-      );
+      context.handle(_ouvrierIdMeta, ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta));
     }
     if (data.containsKey('quantite')) {
-      context.handle(
-        _quantiteMeta,
-        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
-      );
+      context.handle(_quantiteMeta, quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta));
     } else if (isInserting) {
       context.missing(_quantiteMeta);
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
@@ -27091,46 +22021,16 @@ class $TransfertsOperationTable extends TransfertsOperation
   TransfertOperation map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TransfertOperation(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      affectationId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}affectation_id'],
-      )!,
-      ouvrierId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}ouvrier_id'],
-      ),
-      quantite: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite'],
-      )!,
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      affectationId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}affectation_id'])!,
+      ouvrierId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ouvrier_id']),
+      quantite: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite'])!,
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
     );
   }
 
@@ -27140,8 +22040,7 @@ class $TransfertsOperationTable extends TransfertsOperation
   }
 }
 
-class TransfertOperation extends DataClass
-    implements Insertable<TransfertOperation> {
+class TransfertOperation extends DataClass implements Insertable<TransfertOperation> {
   final String id;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -27192,23 +22091,16 @@ class TransfertOperation extends DataClass
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       affectationId: Value(affectationId),
-      ouvrierId: ouvrierId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(ouvrierId),
+      ouvrierId: ouvrierId == null && nullToAbsent ? const Value.absent() : Value(ouvrierId),
       quantite: Value(quantite),
       date: Value(date),
     );
   }
 
-  factory TransfertOperation.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory TransfertOperation.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TransfertOperation(
       id: serializer.fromJson<String>(json['id']),
@@ -27256,9 +22148,7 @@ class TransfertOperation extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     affectationId: affectationId ?? this.affectationId,
     ouvrierId: ouvrierId.present ? ouvrierId.value : this.ouvrierId,
@@ -27271,13 +22161,9 @@ class TransfertOperation extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
-      affectationId: data.affectationId.present
-          ? data.affectationId.value
-          : this.affectationId,
+      affectationId: data.affectationId.present ? data.affectationId.value : this.affectationId,
       ouvrierId: data.ouvrierId.present ? data.ouvrierId.value : this.ouvrierId,
       quantite: data.quantite.present ? data.quantite.value : this.quantite,
       date: data.date.present ? data.date.value : this.date,
@@ -27302,18 +22188,7 @@ class TransfertOperation extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    affectationId,
-    ouvrierId,
-    quantite,
-    date,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, affectationId, ouvrierId, quantite, date);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -27484,8 +22359,7 @@ class TransfertsOperationCompanion extends UpdateCompanion<TransfertOperation> {
   }
 }
 
-class $NotificationsAtelierTable extends NotificationsAtelier
-    with TableInfo<$NotificationsAtelierTable, NotificationAtelier> {
+class $NotificationsAtelierTable extends NotificationsAtelier with TableInfo<$NotificationsAtelierTable, NotificationAtelier> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -27500,9 +22374,7 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -27512,9 +22384,7 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -27534,9 +22404,7 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -27545,9 +22413,7 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -27555,14 +22421,10 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _destinataireIdMeta = const VerificationMeta(
-    'destinataireId',
-  );
+  static const VerificationMeta _destinataireIdMeta = const VerificationMeta('destinataireId');
   @override
   late final GeneratedColumn<String> destinataireId = GeneratedColumn<String>(
     'destinataire_id',
@@ -27570,13 +22432,9 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
-  static const VerificationMeta _auteurIdMeta = const VerificationMeta(
-    'auteurId',
-  );
+  static const VerificationMeta _auteurIdMeta = const VerificationMeta('auteurId');
   @override
   late final GeneratedColumn<String> auteurId = GeneratedColumn<String>(
     'auteur_id',
@@ -27584,9 +22442,7 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
@@ -27597,9 +22453,7 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -27607,13 +22461,9 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
-  static const VerificationMeta _affectationIdMeta = const VerificationMeta(
-    'affectationId',
-  );
+  static const VerificationMeta _affectationIdMeta = const VerificationMeta('affectationId');
   @override
   late final GeneratedColumn<String> affectationId = GeneratedColumn<String>(
     'affectation_id',
@@ -27657,9 +22507,7 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("lu" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("lu" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _statutMeta = const VerificationMeta('statut');
@@ -27672,9 +22520,7 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     requiredDuringInsert: false,
     defaultValue: const Constant('ouvert'),
   );
-  static const VerificationMeta _reponseMeta = const VerificationMeta(
-    'reponse',
-  );
+  static const VerificationMeta _reponseMeta = const VerificationMeta('reponse');
   @override
   late final GeneratedColumn<String> reponse = GeneratedColumn<String>(
     'reponse',
@@ -27683,9 +22529,7 @@ class $NotificationsAtelierTable extends NotificationsAtelier
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _traiteParIdMeta = const VerificationMeta(
-    'traiteParId',
-  );
+  static const VerificationMeta _traiteParIdMeta = const VerificationMeta('traiteParId');
   @override
   late final GeneratedColumn<String> traiteParId = GeneratedColumn<String>(
     'traite_par_id',
@@ -27721,103 +22565,52 @@ class $NotificationsAtelierTable extends NotificationsAtelier
   String get actualTableName => $name;
   static const String $name = 'notification';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<NotificationAtelier> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<NotificationAtelier> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('destinataire_id')) {
-      context.handle(
-        _destinataireIdMeta,
-        destinataireId.isAcceptableOrUnknown(
-          data['destinataire_id']!,
-          _destinataireIdMeta,
-        ),
-      );
+      context.handle(_destinataireIdMeta, destinataireId.isAcceptableOrUnknown(data['destinataire_id']!, _destinataireIdMeta));
     }
     if (data.containsKey('auteur_id')) {
-      context.handle(
-        _auteurIdMeta,
-        auteurId.isAcceptableOrUnknown(data['auteur_id']!, _auteurIdMeta),
-      );
+      context.handle(_auteurIdMeta, auteurId.isAcceptableOrUnknown(data['auteur_id']!, _auteurIdMeta));
     }
     if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
+      context.handle(_typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     }
     if (data.containsKey('affectation_id')) {
-      context.handle(
-        _affectationIdMeta,
-        affectationId.isAcceptableOrUnknown(
-          data['affectation_id']!,
-          _affectationIdMeta,
-        ),
-      );
+      context.handle(_affectationIdMeta, affectationId.isAcceptableOrUnknown(data['affectation_id']!, _affectationIdMeta));
     }
     if (data.containsKey('texte')) {
-      context.handle(
-        _texteMeta,
-        texte.isAcceptableOrUnknown(data['texte']!, _texteMeta),
-      );
+      context.handle(_texteMeta, texte.isAcceptableOrUnknown(data['texte']!, _texteMeta));
     }
     if (data.containsKey('photo')) {
-      context.handle(
-        _photoMeta,
-        photo.isAcceptableOrUnknown(data['photo']!, _photoMeta),
-      );
+      context.handle(_photoMeta, photo.isAcceptableOrUnknown(data['photo']!, _photoMeta));
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
@@ -27825,25 +22618,13 @@ class $NotificationsAtelierTable extends NotificationsAtelier
       context.handle(_luMeta, lu.isAcceptableOrUnknown(data['lu']!, _luMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     if (data.containsKey('reponse')) {
-      context.handle(
-        _reponseMeta,
-        reponse.isAcceptableOrUnknown(data['reponse']!, _reponseMeta),
-      );
+      context.handle(_reponseMeta, reponse.isAcceptableOrUnknown(data['reponse']!, _reponseMeta));
     }
     if (data.containsKey('traite_par_id')) {
-      context.handle(
-        _traiteParIdMeta,
-        traiteParId.isAcceptableOrUnknown(
-          data['traite_par_id']!,
-          _traiteParIdMeta,
-        ),
-      );
+      context.handle(_traiteParIdMeta, traiteParId.isAcceptableOrUnknown(data['traite_par_id']!, _traiteParIdMeta));
     }
     return context;
   }
@@ -27854,78 +22635,24 @@ class $NotificationsAtelierTable extends NotificationsAtelier
   NotificationAtelier map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return NotificationAtelier(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      destinataireId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}destinataire_id'],
-      ),
-      auteurId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}auteur_id'],
-      ),
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      ),
-      affectationId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}affectation_id'],
-      ),
-      texte: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}texte'],
-      ),
-      photo: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}photo'],
-      ),
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
-      lu: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}lu'],
-      )!,
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
-      reponse: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}reponse'],
-      ),
-      traiteParId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}traite_par_id'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      destinataireId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}destinataire_id']),
+      auteurId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}auteur_id']),
+      type: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id']),
+      affectationId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}affectation_id']),
+      texte: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}texte']),
+      photo: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}photo']),
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
+      lu: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}lu'])!,
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
+      reponse: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}reponse']),
+      traiteParId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}traite_par_id']),
     );
   }
 
@@ -27935,8 +22662,7 @@ class $NotificationsAtelierTable extends NotificationsAtelier
   }
 }
 
-class NotificationAtelier extends DataClass
-    implements Insertable<NotificationAtelier> {
+class NotificationAtelier extends DataClass implements Insertable<NotificationAtelier> {
   final String id;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -28028,45 +22754,24 @@ class NotificationAtelier extends DataClass
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
-      destinataireId: destinataireId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(destinataireId),
-      auteurId: auteurId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(auteurId),
+      destinataireId: destinataireId == null && nullToAbsent ? const Value.absent() : Value(destinataireId),
+      auteurId: auteurId == null && nullToAbsent ? const Value.absent() : Value(auteurId),
       type: Value(type),
-      pieceId: pieceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(pieceId),
-      affectationId: affectationId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(affectationId),
-      texte: texte == null && nullToAbsent
-          ? const Value.absent()
-          : Value(texte),
-      photo: photo == null && nullToAbsent
-          ? const Value.absent()
-          : Value(photo),
+      pieceId: pieceId == null && nullToAbsent ? const Value.absent() : Value(pieceId),
+      affectationId: affectationId == null && nullToAbsent ? const Value.absent() : Value(affectationId),
+      texte: texte == null && nullToAbsent ? const Value.absent() : Value(texte),
+      photo: photo == null && nullToAbsent ? const Value.absent() : Value(photo),
       date: Value(date),
       lu: Value(lu),
       statut: Value(statut),
-      reponse: reponse == null && nullToAbsent
-          ? const Value.absent()
-          : Value(reponse),
-      traiteParId: traiteParId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(traiteParId),
+      reponse: reponse == null && nullToAbsent ? const Value.absent() : Value(reponse),
+      traiteParId: traiteParId == null && nullToAbsent ? const Value.absent() : Value(traiteParId),
     );
   }
 
-  factory NotificationAtelier.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory NotificationAtelier.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return NotificationAtelier(
       id: serializer.fromJson<String>(json['id']),
@@ -28138,19 +22843,13 @@ class NotificationAtelier extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
-    destinataireId: destinataireId.present
-        ? destinataireId.value
-        : this.destinataireId,
+    destinataireId: destinataireId.present ? destinataireId.value : this.destinataireId,
     auteurId: auteurId.present ? auteurId.value : this.auteurId,
     type: type ?? this.type,
     pieceId: pieceId.present ? pieceId.value : this.pieceId,
-    affectationId: affectationId.present
-        ? affectationId.value
-        : this.affectationId,
+    affectationId: affectationId.present ? affectationId.value : this.affectationId,
     texte: texte.present ? texte.value : this.texte,
     photo: photo.present ? photo.value : this.photo,
     date: date ?? this.date,
@@ -28165,28 +22864,20 @@ class NotificationAtelier extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
-      destinataireId: data.destinataireId.present
-          ? data.destinataireId.value
-          : this.destinataireId,
+      destinataireId: data.destinataireId.present ? data.destinataireId.value : this.destinataireId,
       auteurId: data.auteurId.present ? data.auteurId.value : this.auteurId,
       type: data.type.present ? data.type.value : this.type,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
-      affectationId: data.affectationId.present
-          ? data.affectationId.value
-          : this.affectationId,
+      affectationId: data.affectationId.present ? data.affectationId.value : this.affectationId,
       texte: data.texte.present ? data.texte.value : this.texte,
       photo: data.photo.present ? data.photo.value : this.photo,
       date: data.date.present ? data.date.value : this.date,
       lu: data.lu.present ? data.lu.value : this.lu,
       statut: data.statut.present ? data.statut.value : this.statut,
       reponse: data.reponse.present ? data.reponse.value : this.reponse,
-      traiteParId: data.traiteParId.present
-          ? data.traiteParId.value
-          : this.traiteParId,
+      traiteParId: data.traiteParId.present ? data.traiteParId.value : this.traiteParId,
     );
   }
 
@@ -28260,8 +22951,7 @@ class NotificationAtelier extends DataClass
           other.traiteParId == this.traiteParId);
 }
 
-class NotificationsAtelierCompanion
-    extends UpdateCompanion<NotificationAtelier> {
+class NotificationsAtelierCompanion extends UpdateCompanion<NotificationAtelier> {
   final Value<String> id;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -28502,8 +23192,7 @@ class NotificationsAtelierCompanion
   }
 }
 
-class $CommandesFournisseurTable extends CommandesFournisseur
-    with TableInfo<$CommandesFournisseurTable, CommandeFournisseur> {
+class $CommandesFournisseurTable extends CommandesFournisseur with TableInfo<$CommandesFournisseurTable, CommandeFournisseur> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -28518,9 +23207,7 @@ class $CommandesFournisseurTable extends CommandesFournisseur
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -28530,9 +23217,7 @@ class $CommandesFournisseurTable extends CommandesFournisseur
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -28552,9 +23237,7 @@ class $CommandesFournisseurTable extends CommandesFournisseur
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -28563,9 +23246,7 @@ class $CommandesFournisseurTable extends CommandesFournisseur
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -28573,9 +23254,7 @@ class $CommandesFournisseurTable extends CommandesFournisseur
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _numeroMeta = const VerificationMeta('numero');
@@ -28587,9 +23266,7 @@ class $CommandesFournisseurTable extends CommandesFournisseur
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _fournisseurMeta = const VerificationMeta(
-    'fournisseur',
-  );
+  static const VerificationMeta _fournisseurMeta = const VerificationMeta('fournisseur');
   @override
   late final GeneratedColumn<String> fournisseur = GeneratedColumn<String>(
     'fournisseur',
@@ -28627,105 +23304,54 @@ class $CommandesFournisseurTable extends CommandesFournisseur
     defaultValue: const Constant('envoyee'),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    numero,
-    fournisseur,
-    date,
-    note,
-    statut,
-  ];
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, rev, appareilOrigine, supprime, numero, fournisseur, date, note, statut];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'commande_fournisseur';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<CommandeFournisseur> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<CommandeFournisseur> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('numero')) {
-      context.handle(
-        _numeroMeta,
-        numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta),
-      );
+      context.handle(_numeroMeta, numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta));
     } else if (isInserting) {
       context.missing(_numeroMeta);
     }
     if (data.containsKey('fournisseur')) {
-      context.handle(
-        _fournisseurMeta,
-        fournisseur.isAcceptableOrUnknown(
-          data['fournisseur']!,
-          _fournisseurMeta,
-        ),
-      );
+      context.handle(_fournisseurMeta, fournisseur.isAcceptableOrUnknown(data['fournisseur']!, _fournisseurMeta));
     } else if (isInserting) {
       context.missing(_fournisseurMeta);
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
     if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     return context;
   }
@@ -28736,50 +23362,17 @@ class $CommandesFournisseurTable extends CommandesFournisseur
   CommandeFournisseur map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CommandeFournisseur(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      numero: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}numero'],
-      )!,
-      fournisseur: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}fournisseur'],
-      )!,
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      numero: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}numero'])!,
+      fournisseur: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}fournisseur'])!,
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
     );
   }
 
@@ -28789,8 +23382,7 @@ class $CommandesFournisseurTable extends CommandesFournisseur
   }
 }
 
-class CommandeFournisseur extends DataClass
-    implements Insertable<CommandeFournisseur> {
+class CommandeFournisseur extends DataClass implements Insertable<CommandeFournisseur> {
   final String id;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -28844,9 +23436,7 @@ class CommandeFournisseur extends DataClass
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       numero: Value(numero),
       fournisseur: Value(fournisseur),
@@ -28856,10 +23446,7 @@ class CommandeFournisseur extends DataClass
     );
   }
 
-  factory CommandeFournisseur.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory CommandeFournisseur.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CommandeFournisseur(
       id: serializer.fromJson<String>(json['id']),
@@ -28910,9 +23497,7 @@ class CommandeFournisseur extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     numero: numero ?? this.numero,
     fournisseur: fournisseur ?? this.fournisseur,
@@ -28926,14 +23511,10 @@ class CommandeFournisseur extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       numero: data.numero.present ? data.numero.value : this.numero,
-      fournisseur: data.fournisseur.present
-          ? data.fournisseur.value
-          : this.fournisseur,
+      fournisseur: data.fournisseur.present ? data.fournisseur.value : this.fournisseur,
       date: data.date.present ? data.date.value : this.date,
       note: data.note.present ? data.note.value : this.note,
       statut: data.statut.present ? data.statut.value : this.statut,
@@ -28959,19 +23540,7 @@ class CommandeFournisseur extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    numero,
-    fournisseur,
-    date,
-    note,
-    statut,
-  );
+  int get hashCode => Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, numero, fournisseur, date, note, statut);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -28989,8 +23558,7 @@ class CommandeFournisseur extends DataClass
           other.statut == this.statut);
 }
 
-class CommandesFournisseurCompanion
-    extends UpdateCompanion<CommandeFournisseur> {
+class CommandesFournisseurCompanion extends UpdateCompanion<CommandeFournisseur> {
   final Value<String> id;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -29155,8 +23723,7 @@ class CommandesFournisseurCompanion
   }
 }
 
-class $TarificationsTable extends Tarifications
-    with TableInfo<$TarificationsTable, Tarification> {
+class $TarificationsTable extends Tarifications with TableInfo<$TarificationsTable, Tarification> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -29171,9 +23738,7 @@ class $TarificationsTable extends Tarifications
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -29183,9 +23748,7 @@ class $TarificationsTable extends Tarifications
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -29205,9 +23768,7 @@ class $TarificationsTable extends Tarifications
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -29216,9 +23777,7 @@ class $TarificationsTable extends Tarifications
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -29226,14 +23785,10 @@ class $TarificationsTable extends Tarifications
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -29241,13 +23796,9 @@ class $TarificationsTable extends Tarifications
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
-  static const VerificationMeta _methodeIdMeta = const VerificationMeta(
-    'methodeId',
-  );
+  static const VerificationMeta _methodeIdMeta = const VerificationMeta('methodeId');
   @override
   late final GeneratedColumn<String> methodeId = GeneratedColumn<String>(
     'methode_id',
@@ -29255,13 +23806,9 @@ class $TarificationsTable extends Tarifications
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES methode_tarification (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES methode_tarification (id)'),
   );
-  static const VerificationMeta _methodeVersionMeta = const VerificationMeta(
-    'methodeVersion',
-  );
+  static const VerificationMeta _methodeVersionMeta = const VerificationMeta('methodeVersion');
   @override
   late final GeneratedColumn<int> methodeVersion = GeneratedColumn<int>(
     'methode_version',
@@ -29279,9 +23826,7 @@ class $TarificationsTable extends Tarifications
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _prixProposeMeta = const VerificationMeta(
-    'prixPropose',
-  );
+  static const VerificationMeta _prixProposeMeta = const VerificationMeta('prixPropose');
   @override
   late final GeneratedColumn<double> prixPropose = GeneratedColumn<double>(
     'prix_propose',
@@ -29290,9 +23835,7 @@ class $TarificationsTable extends Tarifications
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _prixFinalMeta = const VerificationMeta(
-    'prixFinal',
-  );
+  static const VerificationMeta _prixFinalMeta = const VerificationMeta('prixFinal');
   @override
   late final GeneratedColumn<double> prixFinal = GeneratedColumn<double>(
     'prix_final',
@@ -29309,9 +23852,7 @@ class $TarificationsTable extends Tarifications
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES utilisateur (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES utilisateur (id)'),
   );
   static const VerificationMeta _dateMeta = const VerificationMeta('date');
   @override
@@ -29345,109 +23886,58 @@ class $TarificationsTable extends Tarifications
   String get actualTableName => $name;
   static const String $name = 'tarification';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Tarification> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Tarification> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     } else if (isInserting) {
       context.missing(_pieceIdMeta);
     }
     if (data.containsKey('methode_id')) {
-      context.handle(
-        _methodeIdMeta,
-        methodeId.isAcceptableOrUnknown(data['methode_id']!, _methodeIdMeta),
-      );
+      context.handle(_methodeIdMeta, methodeId.isAcceptableOrUnknown(data['methode_id']!, _methodeIdMeta));
     }
     if (data.containsKey('methode_version')) {
-      context.handle(
-        _methodeVersionMeta,
-        methodeVersion.isAcceptableOrUnknown(
-          data['methode_version']!,
-          _methodeVersionMeta,
-        ),
-      );
+      context.handle(_methodeVersionMeta, methodeVersion.isAcceptableOrUnknown(data['methode_version']!, _methodeVersionMeta));
     }
     if (data.containsKey('detail')) {
-      context.handle(
-        _detailMeta,
-        detail.isAcceptableOrUnknown(data['detail']!, _detailMeta),
-      );
+      context.handle(_detailMeta, detail.isAcceptableOrUnknown(data['detail']!, _detailMeta));
     } else if (isInserting) {
       context.missing(_detailMeta);
     }
     if (data.containsKey('prix_propose')) {
-      context.handle(
-        _prixProposeMeta,
-        prixPropose.isAcceptableOrUnknown(
-          data['prix_propose']!,
-          _prixProposeMeta,
-        ),
-      );
+      context.handle(_prixProposeMeta, prixPropose.isAcceptableOrUnknown(data['prix_propose']!, _prixProposeMeta));
     }
     if (data.containsKey('prix_final')) {
-      context.handle(
-        _prixFinalMeta,
-        prixFinal.isAcceptableOrUnknown(data['prix_final']!, _prixFinalMeta),
-      );
+      context.handle(_prixFinalMeta, prixFinal.isAcceptableOrUnknown(data['prix_final']!, _prixFinalMeta));
     } else if (isInserting) {
       context.missing(_prixFinalMeta);
     }
     if (data.containsKey('par_id')) {
-      context.handle(
-        _parIdMeta,
-        parId.isAcceptableOrUnknown(data['par_id']!, _parIdMeta),
-      );
+      context.handle(_parIdMeta, parId.isAcceptableOrUnknown(data['par_id']!, _parIdMeta));
     } else if (isInserting) {
       context.missing(_parIdMeta);
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
@@ -29460,62 +23950,20 @@ class $TarificationsTable extends Tarifications
   Tarification map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Tarification(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      )!,
-      methodeId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}methode_id'],
-      ),
-      methodeVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}methode_version'],
-      ),
-      detail: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}detail'],
-      )!,
-      prixPropose: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}prix_propose'],
-      ),
-      prixFinal: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}prix_final'],
-      )!,
-      parId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}par_id'],
-      )!,
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id'])!,
+      methodeId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}methode_id']),
+      methodeVersion: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}methode_version']),
+      detail: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}detail'])!,
+      prixPropose: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}prix_propose']),
+      prixFinal: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}prix_final'])!,
+      parId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}par_id'])!,
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
     );
   }
 
@@ -29596,31 +24044,20 @@ class Tarification extends DataClass implements Insertable<Tarification> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       pieceId: Value(pieceId),
-      methodeId: methodeId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(methodeId),
-      methodeVersion: methodeVersion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(methodeVersion),
+      methodeId: methodeId == null && nullToAbsent ? const Value.absent() : Value(methodeId),
+      methodeVersion: methodeVersion == null && nullToAbsent ? const Value.absent() : Value(methodeVersion),
       detail: Value(detail),
-      prixPropose: prixPropose == null && nullToAbsent
-          ? const Value.absent()
-          : Value(prixPropose),
+      prixPropose: prixPropose == null && nullToAbsent ? const Value.absent() : Value(prixPropose),
       prixFinal: Value(prixFinal),
       parId: Value(parId),
       date: Value(date),
     );
   }
 
-  factory Tarification.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Tarification.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Tarification(
       id: serializer.fromJson<String>(json['id']),
@@ -29680,15 +24117,11 @@ class Tarification extends DataClass implements Insertable<Tarification> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     pieceId: pieceId ?? this.pieceId,
     methodeId: methodeId.present ? methodeId.value : this.methodeId,
-    methodeVersion: methodeVersion.present
-        ? methodeVersion.value
-        : this.methodeVersion,
+    methodeVersion: methodeVersion.present ? methodeVersion.value : this.methodeVersion,
     detail: detail ?? this.detail,
     prixPropose: prixPropose.present ? prixPropose.value : this.prixPropose,
     prixFinal: prixFinal ?? this.prixFinal,
@@ -29701,19 +24134,13 @@ class Tarification extends DataClass implements Insertable<Tarification> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
       methodeId: data.methodeId.present ? data.methodeId.value : this.methodeId,
-      methodeVersion: data.methodeVersion.present
-          ? data.methodeVersion.value
-          : this.methodeVersion,
+      methodeVersion: data.methodeVersion.present ? data.methodeVersion.value : this.methodeVersion,
       detail: data.detail.present ? data.detail.value : this.detail,
-      prixPropose: data.prixPropose.present
-          ? data.prixPropose.value
-          : this.prixPropose,
+      prixPropose: data.prixPropose.present ? data.prixPropose.value : this.prixPropose,
       prixFinal: data.prixFinal.present ? data.prixFinal.value : this.prixFinal,
       parId: data.parId.present ? data.parId.value : this.parId,
       date: data.date.present ? data.date.value : this.date,
@@ -29978,8 +24405,7 @@ class TarificationsCompanion extends UpdateCompanion<Tarification> {
   }
 }
 
-class $LivraisonsTable extends Livraisons
-    with TableInfo<$LivraisonsTable, Livraison> {
+class $LivraisonsTable extends Livraisons with TableInfo<$LivraisonsTable, Livraison> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -29994,9 +24420,7 @@ class $LivraisonsTable extends Livraisons
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -30006,9 +24430,7 @@ class $LivraisonsTable extends Livraisons
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -30028,9 +24450,7 @@ class $LivraisonsTable extends Livraisons
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -30039,9 +24459,7 @@ class $LivraisonsTable extends Livraisons
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -30049,14 +24467,10 @@ class $LivraisonsTable extends Livraisons
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _numeroBlMeta = const VerificationMeta(
-    'numeroBl',
-  );
+  static const VerificationMeta _numeroBlMeta = const VerificationMeta('numeroBl');
   @override
   late final GeneratedColumn<String> numeroBl = GeneratedColumn<String>(
     'numero_bl',
@@ -30066,9 +24480,7 @@ class $LivraisonsTable extends Livraisons
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _clientIdMeta = const VerificationMeta(
-    'clientId',
-  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta('clientId');
   @override
   late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
     'client_id',
@@ -30076,9 +24488,7 @@ class $LivraisonsTable extends Livraisons
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES client (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES client (id)'),
   );
   static const VerificationMeta _dateMeta = const VerificationMeta('date');
   @override
@@ -30089,9 +24499,7 @@ class $LivraisonsTable extends Livraisons
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _recuParMeta = const VerificationMeta(
-    'recuPar',
-  );
+  static const VerificationMeta _recuParMeta = const VerificationMeta('recuPar');
   @override
   late final GeneratedColumn<String> recuPar = GeneratedColumn<String>(
     'recu_par',
@@ -30110,12 +24518,28 @@ class $LivraisonsTable extends Livraisons
     requiredDuringInsert: false,
     defaultValue: const Constant('valide'),
   );
-  static const VerificationMeta _motifAnnulationMeta = const VerificationMeta(
-    'motifAnnulation',
-  );
+  static const VerificationMeta _motifAnnulationMeta = const VerificationMeta('motifAnnulation');
   @override
   late final GeneratedColumn<String> motifAnnulation = GeneratedColumn<String>(
     'motif_annulation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remiseMeta = const VerificationMeta('remise');
+  @override
+  late final GeneratedColumn<double> remise = GeneratedColumn<double>(
+    'remise',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remiseMotifMeta = const VerificationMeta('remiseMotif');
+  @override
+  late final GeneratedColumn<String> remiseMotif = GeneratedColumn<String>(
+    'remise_motif',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -30135,6 +24559,8 @@ class $LivraisonsTable extends Livraisons
     recuPar,
     statut,
     motifAnnulation,
+    remise,
+    remiseMotif,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -30142,92 +24568,56 @@ class $LivraisonsTable extends Livraisons
   String get actualTableName => $name;
   static const String $name = 'livraison';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Livraison> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Livraison> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('numero_bl')) {
-      context.handle(
-        _numeroBlMeta,
-        numeroBl.isAcceptableOrUnknown(data['numero_bl']!, _numeroBlMeta),
-      );
+      context.handle(_numeroBlMeta, numeroBl.isAcceptableOrUnknown(data['numero_bl']!, _numeroBlMeta));
     } else if (isInserting) {
       context.missing(_numeroBlMeta);
     }
     if (data.containsKey('client_id')) {
-      context.handle(
-        _clientIdMeta,
-        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
-      );
+      context.handle(_clientIdMeta, clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta));
     } else if (isInserting) {
       context.missing(_clientIdMeta);
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
     if (data.containsKey('recu_par')) {
-      context.handle(
-        _recuParMeta,
-        recuPar.isAcceptableOrUnknown(data['recu_par']!, _recuParMeta),
-      );
+      context.handle(_recuParMeta, recuPar.isAcceptableOrUnknown(data['recu_par']!, _recuParMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     if (data.containsKey('motif_annulation')) {
-      context.handle(
-        _motifAnnulationMeta,
-        motifAnnulation.isAcceptableOrUnknown(
-          data['motif_annulation']!,
-          _motifAnnulationMeta,
-        ),
-      );
+      context.handle(_motifAnnulationMeta, motifAnnulation.isAcceptableOrUnknown(data['motif_annulation']!, _motifAnnulationMeta));
+    }
+    if (data.containsKey('remise')) {
+      context.handle(_remiseMeta, remise.isAcceptableOrUnknown(data['remise']!, _remiseMeta));
+    }
+    if (data.containsKey('remise_motif')) {
+      context.handle(_remiseMotifMeta, remiseMotif.isAcceptableOrUnknown(data['remise_motif']!, _remiseMotifMeta));
     }
     return context;
   }
@@ -30238,54 +24628,20 @@ class $LivraisonsTable extends Livraisons
   Livraison map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Livraison(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      numeroBl: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}numero_bl'],
-      )!,
-      clientId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_id'],
-      )!,
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
-      recuPar: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}recu_par'],
-      ),
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
-      motifAnnulation: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif_annulation'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      numeroBl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}numero_bl'])!,
+      clientId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_id'])!,
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
+      recuPar: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}recu_par']),
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
+      motifAnnulation: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif_annulation']),
+      remise: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}remise']),
+      remiseMotif: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}remise_motif']),
     );
   }
 
@@ -30312,6 +24668,10 @@ class Livraison extends DataClass implements Insertable<Livraison> {
   /// `valide` ou `annule` (un BL n'est jamais supprimé).
   final String statut;
   final String? motifAnnulation;
+
+  /// v14 — R1 : remise sur le BL (DA, HT) et sa raison.
+  final double? remise;
+  final String? remiseMotif;
   const Livraison({
     required this.id,
     required this.createdAt,
@@ -30325,6 +24685,8 @@ class Livraison extends DataClass implements Insertable<Livraison> {
     this.recuPar,
     required this.statut,
     this.motifAnnulation,
+    this.remise,
+    this.remiseMotif,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -30347,6 +24709,12 @@ class Livraison extends DataClass implements Insertable<Livraison> {
     if (!nullToAbsent || motifAnnulation != null) {
       map['motif_annulation'] = Variable<String>(motifAnnulation);
     }
+    if (!nullToAbsent || remise != null) {
+      map['remise'] = Variable<double>(remise);
+    }
+    if (!nullToAbsent || remiseMotif != null) {
+      map['remise_motif'] = Variable<String>(remiseMotif);
+    }
     return map;
   }
 
@@ -30356,27 +24724,20 @@ class Livraison extends DataClass implements Insertable<Livraison> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       numeroBl: Value(numeroBl),
       clientId: Value(clientId),
       date: Value(date),
-      recuPar: recuPar == null && nullToAbsent
-          ? const Value.absent()
-          : Value(recuPar),
+      recuPar: recuPar == null && nullToAbsent ? const Value.absent() : Value(recuPar),
       statut: Value(statut),
-      motifAnnulation: motifAnnulation == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motifAnnulation),
+      motifAnnulation: motifAnnulation == null && nullToAbsent ? const Value.absent() : Value(motifAnnulation),
+      remise: remise == null && nullToAbsent ? const Value.absent() : Value(remise),
+      remiseMotif: remiseMotif == null && nullToAbsent ? const Value.absent() : Value(remiseMotif),
     );
   }
 
-  factory Livraison.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Livraison.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Livraison(
       id: serializer.fromJson<String>(json['id']),
@@ -30391,6 +24752,8 @@ class Livraison extends DataClass implements Insertable<Livraison> {
       recuPar: serializer.fromJson<String?>(json['recuPar']),
       statut: serializer.fromJson<String>(json['statut']),
       motifAnnulation: serializer.fromJson<String?>(json['motifAnnulation']),
+      remise: serializer.fromJson<double?>(json['remise']),
+      remiseMotif: serializer.fromJson<String?>(json['remiseMotif']),
     );
   }
   @override
@@ -30409,6 +24772,8 @@ class Livraison extends DataClass implements Insertable<Livraison> {
       'recuPar': serializer.toJson<String?>(recuPar),
       'statut': serializer.toJson<String>(statut),
       'motifAnnulation': serializer.toJson<String?>(motifAnnulation),
+      'remise': serializer.toJson<double?>(remise),
+      'remiseMotif': serializer.toJson<String?>(remiseMotif),
     };
   }
 
@@ -30425,23 +24790,23 @@ class Livraison extends DataClass implements Insertable<Livraison> {
     Value<String?> recuPar = const Value.absent(),
     String? statut,
     Value<String?> motifAnnulation = const Value.absent(),
+    Value<double?> remise = const Value.absent(),
+    Value<String?> remiseMotif = const Value.absent(),
   }) => Livraison(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     numeroBl: numeroBl ?? this.numeroBl,
     clientId: clientId ?? this.clientId,
     date: date ?? this.date,
     recuPar: recuPar.present ? recuPar.value : this.recuPar,
     statut: statut ?? this.statut,
-    motifAnnulation: motifAnnulation.present
-        ? motifAnnulation.value
-        : this.motifAnnulation,
+    motifAnnulation: motifAnnulation.present ? motifAnnulation.value : this.motifAnnulation,
+    remise: remise.present ? remise.value : this.remise,
+    remiseMotif: remiseMotif.present ? remiseMotif.value : this.remiseMotif,
   );
   Livraison copyWithCompanion(LivraisonsCompanion data) {
     return Livraison(
@@ -30449,18 +24814,16 @@ class Livraison extends DataClass implements Insertable<Livraison> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       numeroBl: data.numeroBl.present ? data.numeroBl.value : this.numeroBl,
       clientId: data.clientId.present ? data.clientId.value : this.clientId,
       date: data.date.present ? data.date.value : this.date,
       recuPar: data.recuPar.present ? data.recuPar.value : this.recuPar,
       statut: data.statut.present ? data.statut.value : this.statut,
-      motifAnnulation: data.motifAnnulation.present
-          ? data.motifAnnulation.value
-          : this.motifAnnulation,
+      motifAnnulation: data.motifAnnulation.present ? data.motifAnnulation.value : this.motifAnnulation,
+      remise: data.remise.present ? data.remise.value : this.remise,
+      remiseMotif: data.remiseMotif.present ? data.remiseMotif.value : this.remiseMotif,
     );
   }
 
@@ -30478,7 +24841,9 @@ class Livraison extends DataClass implements Insertable<Livraison> {
           ..write('date: $date, ')
           ..write('recuPar: $recuPar, ')
           ..write('statut: $statut, ')
-          ..write('motifAnnulation: $motifAnnulation')
+          ..write('motifAnnulation: $motifAnnulation, ')
+          ..write('remise: $remise, ')
+          ..write('remiseMotif: $remiseMotif')
           ..write(')'))
         .toString();
   }
@@ -30497,6 +24862,8 @@ class Livraison extends DataClass implements Insertable<Livraison> {
     recuPar,
     statut,
     motifAnnulation,
+    remise,
+    remiseMotif,
   );
   @override
   bool operator ==(Object other) =>
@@ -30513,7 +24880,9 @@ class Livraison extends DataClass implements Insertable<Livraison> {
           other.date == this.date &&
           other.recuPar == this.recuPar &&
           other.statut == this.statut &&
-          other.motifAnnulation == this.motifAnnulation);
+          other.motifAnnulation == this.motifAnnulation &&
+          other.remise == this.remise &&
+          other.remiseMotif == this.remiseMotif);
 }
 
 class LivraisonsCompanion extends UpdateCompanion<Livraison> {
@@ -30529,6 +24898,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
   final Value<String?> recuPar;
   final Value<String> statut;
   final Value<String?> motifAnnulation;
+  final Value<double?> remise;
+  final Value<String?> remiseMotif;
   final Value<int> rowid;
   const LivraisonsCompanion({
     this.id = const Value.absent(),
@@ -30543,6 +24914,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
     this.recuPar = const Value.absent(),
     this.statut = const Value.absent(),
     this.motifAnnulation = const Value.absent(),
+    this.remise = const Value.absent(),
+    this.remiseMotif = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LivraisonsCompanion.insert({
@@ -30558,6 +24931,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
     this.recuPar = const Value.absent(),
     this.statut = const Value.absent(),
     this.motifAnnulation = const Value.absent(),
+    this.remise = const Value.absent(),
+    this.remiseMotif = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : numeroBl = Value(numeroBl),
        clientId = Value(clientId),
@@ -30575,6 +24950,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
     Expression<String>? recuPar,
     Expression<String>? statut,
     Expression<String>? motifAnnulation,
+    Expression<double>? remise,
+    Expression<String>? remiseMotif,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -30590,6 +24967,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
       if (recuPar != null) 'recu_par': recuPar,
       if (statut != null) 'statut': statut,
       if (motifAnnulation != null) 'motif_annulation': motifAnnulation,
+      if (remise != null) 'remise': remise,
+      if (remiseMotif != null) 'remise_motif': remiseMotif,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -30607,6 +24986,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
     Value<String?>? recuPar,
     Value<String>? statut,
     Value<String?>? motifAnnulation,
+    Value<double?>? remise,
+    Value<String?>? remiseMotif,
     Value<int>? rowid,
   }) {
     return LivraisonsCompanion(
@@ -30622,6 +25003,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
       recuPar: recuPar ?? this.recuPar,
       statut: statut ?? this.statut,
       motifAnnulation: motifAnnulation ?? this.motifAnnulation,
+      remise: remise ?? this.remise,
+      remiseMotif: remiseMotif ?? this.remiseMotif,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -30665,6 +25048,12 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
     if (motifAnnulation.present) {
       map['motif_annulation'] = Variable<String>(motifAnnulation.value);
     }
+    if (remise.present) {
+      map['remise'] = Variable<double>(remise.value);
+    }
+    if (remiseMotif.present) {
+      map['remise_motif'] = Variable<String>(remiseMotif.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -30686,14 +25075,15 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
           ..write('recuPar: $recuPar, ')
           ..write('statut: $statut, ')
           ..write('motifAnnulation: $motifAnnulation, ')
+          ..write('remise: $remise, ')
+          ..write('remiseMotif: $remiseMotif, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
 }
 
-class $LivraisonLignesTable extends LivraisonLignes
-    with TableInfo<$LivraisonLignesTable, LivraisonLigne> {
+class $LivraisonLignesTable extends LivraisonLignes with TableInfo<$LivraisonLignesTable, LivraisonLigne> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -30708,9 +25098,7 @@ class $LivraisonLignesTable extends LivraisonLignes
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -30720,9 +25108,7 @@ class $LivraisonLignesTable extends LivraisonLignes
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -30742,9 +25128,7 @@ class $LivraisonLignesTable extends LivraisonLignes
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -30753,9 +25137,7 @@ class $LivraisonLignesTable extends LivraisonLignes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -30763,14 +25145,10 @@ class $LivraisonLignesTable extends LivraisonLignes
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _livraisonIdMeta = const VerificationMeta(
-    'livraisonId',
-  );
+  static const VerificationMeta _livraisonIdMeta = const VerificationMeta('livraisonId');
   @override
   late final GeneratedColumn<String> livraisonId = GeneratedColumn<String>(
     'livraison_id',
@@ -30778,13 +25156,9 @@ class $LivraisonLignesTable extends LivraisonLignes
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES livraison (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES livraison (id)'),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -30792,9 +25166,7 @@ class $LivraisonLignesTable extends LivraisonLignes
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
   static const VerificationMeta _lotIdMeta = const VerificationMeta('lotId');
   @override
@@ -30804,13 +25176,9 @@ class $LivraisonLignesTable extends LivraisonLignes
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES lot (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES lot (id)'),
   );
-  static const VerificationMeta _quantiteMeta = const VerificationMeta(
-    'quantite',
-  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta('quantite');
   @override
   late final GeneratedColumn<int> quantite = GeneratedColumn<int>(
     'quantite',
@@ -30819,9 +25187,7 @@ class $LivraisonLignesTable extends LivraisonLignes
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _prixUnitaireMeta = const VerificationMeta(
-    'prixUnitaire',
-  );
+  static const VerificationMeta _prixUnitaireMeta = const VerificationMeta('prixUnitaire');
   @override
   late final GeneratedColumn<double> prixUnitaire = GeneratedColumn<double>(
     'prix_unitaire',
@@ -30850,89 +25216,47 @@ class $LivraisonLignesTable extends LivraisonLignes
   String get actualTableName => $name;
   static const String $name = 'livraison_ligne';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<LivraisonLigne> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<LivraisonLigne> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('livraison_id')) {
-      context.handle(
-        _livraisonIdMeta,
-        livraisonId.isAcceptableOrUnknown(
-          data['livraison_id']!,
-          _livraisonIdMeta,
-        ),
-      );
+      context.handle(_livraisonIdMeta, livraisonId.isAcceptableOrUnknown(data['livraison_id']!, _livraisonIdMeta));
     } else if (isInserting) {
       context.missing(_livraisonIdMeta);
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     } else if (isInserting) {
       context.missing(_pieceIdMeta);
     }
     if (data.containsKey('lot_id')) {
-      context.handle(
-        _lotIdMeta,
-        lotId.isAcceptableOrUnknown(data['lot_id']!, _lotIdMeta),
-      );
+      context.handle(_lotIdMeta, lotId.isAcceptableOrUnknown(data['lot_id']!, _lotIdMeta));
     }
     if (data.containsKey('quantite')) {
-      context.handle(
-        _quantiteMeta,
-        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
-      );
+      context.handle(_quantiteMeta, quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta));
     } else if (isInserting) {
       context.missing(_quantiteMeta);
     }
     if (data.containsKey('prix_unitaire')) {
-      context.handle(
-        _prixUnitaireMeta,
-        prixUnitaire.isAcceptableOrUnknown(
-          data['prix_unitaire']!,
-          _prixUnitaireMeta,
-        ),
-      );
+      context.handle(_prixUnitaireMeta, prixUnitaire.isAcceptableOrUnknown(data['prix_unitaire']!, _prixUnitaireMeta));
     }
     return context;
   }
@@ -30943,50 +25267,17 @@ class $LivraisonLignesTable extends LivraisonLignes
   LivraisonLigne map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LivraisonLigne(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      livraisonId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}livraison_id'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      )!,
-      lotId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}lot_id'],
-      ),
-      quantite: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite'],
-      )!,
-      prixUnitaire: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}prix_unitaire'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      livraisonId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}livraison_id'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id'])!,
+      lotId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}lot_id']),
+      quantite: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite'])!,
+      prixUnitaire: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}prix_unitaire']),
     );
   }
 
@@ -31052,26 +25343,17 @@ class LivraisonLigne extends DataClass implements Insertable<LivraisonLigne> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       livraisonId: Value(livraisonId),
       pieceId: Value(pieceId),
-      lotId: lotId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lotId),
+      lotId: lotId == null && nullToAbsent ? const Value.absent() : Value(lotId),
       quantite: Value(quantite),
-      prixUnitaire: prixUnitaire == null && nullToAbsent
-          ? const Value.absent()
-          : Value(prixUnitaire),
+      prixUnitaire: prixUnitaire == null && nullToAbsent ? const Value.absent() : Value(prixUnitaire),
     );
   }
 
-  factory LivraisonLigne.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory LivraisonLigne.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LivraisonLigne(
       id: serializer.fromJson<String>(json['id']),
@@ -31122,9 +25404,7 @@ class LivraisonLigne extends DataClass implements Insertable<LivraisonLigne> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     livraisonId: livraisonId ?? this.livraisonId,
     pieceId: pieceId ?? this.pieceId,
@@ -31138,19 +25418,13 @@ class LivraisonLigne extends DataClass implements Insertable<LivraisonLigne> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
-      livraisonId: data.livraisonId.present
-          ? data.livraisonId.value
-          : this.livraisonId,
+      livraisonId: data.livraisonId.present ? data.livraisonId.value : this.livraisonId,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
       lotId: data.lotId.present ? data.lotId.value : this.lotId,
       quantite: data.quantite.present ? data.quantite.value : this.quantite,
-      prixUnitaire: data.prixUnitaire.present
-          ? data.prixUnitaire.value
-          : this.prixUnitaire,
+      prixUnitaire: data.prixUnitaire.present ? data.prixUnitaire.value : this.prixUnitaire,
     );
   }
 
@@ -31173,19 +25447,8 @@ class LivraisonLigne extends DataClass implements Insertable<LivraisonLigne> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    rev,
-    appareilOrigine,
-    supprime,
-    livraisonId,
-    pieceId,
-    lotId,
-    quantite,
-    prixUnitaire,
-  );
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, rev, appareilOrigine, supprime, livraisonId, pieceId, lotId, quantite, prixUnitaire);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -31383,9 +25646,7 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -31395,9 +25656,7 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -31417,9 +25676,7 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -31428,9 +25685,7 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -31438,9 +25693,7 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _numeroMeta = const VerificationMeta('numero');
@@ -31453,9 +25706,7 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _clientIdMeta = const VerificationMeta(
-    'clientId',
-  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta('clientId');
   @override
   late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
     'client_id',
@@ -31463,13 +25714,9 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES client (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES client (id)'),
   );
-  static const VerificationMeta _livraisonIdMeta = const VerificationMeta(
-    'livraisonId',
-  );
+  static const VerificationMeta _livraisonIdMeta = const VerificationMeta('livraisonId');
   @override
   late final GeneratedColumn<String> livraisonId = GeneratedColumn<String>(
     'livraison_id',
@@ -31477,9 +25724,7 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES livraison (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES livraison (id)'),
   );
   static const VerificationMeta _dateMeta = const VerificationMeta('date');
   @override
@@ -31490,9 +25735,7 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _montantHtMeta = const VerificationMeta(
-    'montantHt',
-  );
+  static const VerificationMeta _montantHtMeta = const VerificationMeta('montantHt');
   @override
   late final GeneratedColumn<double> montantHt = GeneratedColumn<double>(
     'montant_ht',
@@ -31501,9 +25744,7 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _tauxTvaPctMeta = const VerificationMeta(
-    'tauxTvaPct',
-  );
+  static const VerificationMeta _tauxTvaPctMeta = const VerificationMeta('tauxTvaPct');
   @override
   late final GeneratedColumn<double> tauxTvaPct = GeneratedColumn<double>(
     'taux_tva_pct',
@@ -31512,9 +25753,7 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _montantTtcMeta = const VerificationMeta(
-    'montantTtc',
-  );
+  static const VerificationMeta _montantTtcMeta = const VerificationMeta('montantTtc');
   @override
   late final GeneratedColumn<double> montantTtc = GeneratedColumn<double>(
     'montant_ttc',
@@ -31556,111 +25795,60 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
   String get actualTableName => $name;
   static const String $name = 'facture';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Facture> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Facture> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('numero')) {
-      context.handle(
-        _numeroMeta,
-        numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta),
-      );
+      context.handle(_numeroMeta, numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta));
     } else if (isInserting) {
       context.missing(_numeroMeta);
     }
     if (data.containsKey('client_id')) {
-      context.handle(
-        _clientIdMeta,
-        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
-      );
+      context.handle(_clientIdMeta, clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta));
     } else if (isInserting) {
       context.missing(_clientIdMeta);
     }
     if (data.containsKey('livraison_id')) {
-      context.handle(
-        _livraisonIdMeta,
-        livraisonId.isAcceptableOrUnknown(
-          data['livraison_id']!,
-          _livraisonIdMeta,
-        ),
-      );
+      context.handle(_livraisonIdMeta, livraisonId.isAcceptableOrUnknown(data['livraison_id']!, _livraisonIdMeta));
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
     if (data.containsKey('montant_ht')) {
-      context.handle(
-        _montantHtMeta,
-        montantHt.isAcceptableOrUnknown(data['montant_ht']!, _montantHtMeta),
-      );
+      context.handle(_montantHtMeta, montantHt.isAcceptableOrUnknown(data['montant_ht']!, _montantHtMeta));
     } else if (isInserting) {
       context.missing(_montantHtMeta);
     }
     if (data.containsKey('taux_tva_pct')) {
-      context.handle(
-        _tauxTvaPctMeta,
-        tauxTvaPct.isAcceptableOrUnknown(
-          data['taux_tva_pct']!,
-          _tauxTvaPctMeta,
-        ),
-      );
+      context.handle(_tauxTvaPctMeta, tauxTvaPct.isAcceptableOrUnknown(data['taux_tva_pct']!, _tauxTvaPctMeta));
     }
     if (data.containsKey('montant_ttc')) {
-      context.handle(
-        _montantTtcMeta,
-        montantTtc.isAcceptableOrUnknown(data['montant_ttc']!, _montantTtcMeta),
-      );
+      context.handle(_montantTtcMeta, montantTtc.isAcceptableOrUnknown(data['montant_ttc']!, _montantTtcMeta));
     } else if (isInserting) {
       context.missing(_montantTtcMeta);
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     return context;
   }
@@ -31671,62 +25859,20 @@ class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
   Facture map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Facture(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      numero: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}numero'],
-      )!,
-      clientId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_id'],
-      )!,
-      livraisonId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}livraison_id'],
-      ),
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
-      montantHt: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}montant_ht'],
-      )!,
-      tauxTvaPct: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}taux_tva_pct'],
-      ),
-      montantTtc: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}montant_ttc'],
-      )!,
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      numero: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}numero'])!,
+      clientId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_id'])!,
+      livraisonId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}livraison_id']),
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
+      montantHt: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}montant_ht'])!,
+      tauxTvaPct: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}taux_tva_pct']),
+      montantTtc: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}montant_ttc'])!,
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
     );
   }
 
@@ -31801,29 +25947,20 @@ class Facture extends DataClass implements Insertable<Facture> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       numero: Value(numero),
       clientId: Value(clientId),
-      livraisonId: livraisonId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(livraisonId),
+      livraisonId: livraisonId == null && nullToAbsent ? const Value.absent() : Value(livraisonId),
       date: Value(date),
       montantHt: Value(montantHt),
-      tauxTvaPct: tauxTvaPct == null && nullToAbsent
-          ? const Value.absent()
-          : Value(tauxTvaPct),
+      tauxTvaPct: tauxTvaPct == null && nullToAbsent ? const Value.absent() : Value(tauxTvaPct),
       montantTtc: Value(montantTtc),
       statut: Value(statut),
     );
   }
 
-  factory Facture.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Facture.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Facture(
       id: serializer.fromJson<String>(json['id']),
@@ -31883,9 +26020,7 @@ class Facture extends DataClass implements Insertable<Facture> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     numero: numero ?? this.numero,
     clientId: clientId ?? this.clientId,
@@ -31902,23 +26037,15 @@ class Facture extends DataClass implements Insertable<Facture> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       numero: data.numero.present ? data.numero.value : this.numero,
       clientId: data.clientId.present ? data.clientId.value : this.clientId,
-      livraisonId: data.livraisonId.present
-          ? data.livraisonId.value
-          : this.livraisonId,
+      livraisonId: data.livraisonId.present ? data.livraisonId.value : this.livraisonId,
       date: data.date.present ? data.date.value : this.date,
       montantHt: data.montantHt.present ? data.montantHt.value : this.montantHt,
-      tauxTvaPct: data.tauxTvaPct.present
-          ? data.tauxTvaPct.value
-          : this.tauxTvaPct,
-      montantTtc: data.montantTtc.present
-          ? data.montantTtc.value
-          : this.montantTtc,
+      tauxTvaPct: data.tauxTvaPct.present ? data.tauxTvaPct.value : this.tauxTvaPct,
+      montantTtc: data.montantTtc.present ? data.montantTtc.value : this.montantTtc,
       statut: data.statut.present ? data.statut.value : this.statut,
     );
   }
@@ -32181,8 +26308,7 @@ class FacturesCompanion extends UpdateCompanion<Facture> {
   }
 }
 
-class $PaiementsTable extends Paiements
-    with TableInfo<$PaiementsTable, Paiement> {
+class $PaiementsTable extends Paiements with TableInfo<$PaiementsTable, Paiement> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -32197,9 +26323,7 @@ class $PaiementsTable extends Paiements
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -32209,9 +26333,7 @@ class $PaiementsTable extends Paiements
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -32231,9 +26353,7 @@ class $PaiementsTable extends Paiements
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -32242,9 +26362,7 @@ class $PaiementsTable extends Paiements
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -32252,14 +26370,10 @@ class $PaiementsTable extends Paiements
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _clientIdMeta = const VerificationMeta(
-    'clientId',
-  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta('clientId');
   @override
   late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
     'client_id',
@@ -32267,13 +26381,9 @@ class $PaiementsTable extends Paiements
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES client (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES client (id)'),
   );
-  static const VerificationMeta _livraisonIdMeta = const VerificationMeta(
-    'livraisonId',
-  );
+  static const VerificationMeta _livraisonIdMeta = const VerificationMeta('livraisonId');
   @override
   late final GeneratedColumn<String> livraisonId = GeneratedColumn<String>(
     'livraison_id',
@@ -32281,13 +26391,9 @@ class $PaiementsTable extends Paiements
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES livraison (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES livraison (id)'),
   );
-  static const VerificationMeta _factureIdMeta = const VerificationMeta(
-    'factureId',
-  );
+  static const VerificationMeta _factureIdMeta = const VerificationMeta('factureId');
   @override
   late final GeneratedColumn<String> factureId = GeneratedColumn<String>(
     'facture_id',
@@ -32295,13 +26401,9 @@ class $PaiementsTable extends Paiements
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES facture (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES facture (id)'),
   );
-  static const VerificationMeta _montantMeta = const VerificationMeta(
-    'montant',
-  );
+  static const VerificationMeta _montantMeta = const VerificationMeta('montant');
   @override
   late final GeneratedColumn<double> montant = GeneratedColumn<double>(
     'montant',
@@ -32347,6 +26449,42 @@ class $PaiementsTable extends Paiements
     requiredDuringInsert: false,
     defaultValue: const Constant('valide'),
   );
+  static const VerificationMeta _commandeIdMeta = const VerificationMeta('commandeId');
+  @override
+  late final GeneratedColumn<String> commandeId = GeneratedColumn<String>(
+    'commande_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _echeanceMeta = const VerificationMeta('echeance');
+  @override
+  late final GeneratedColumn<DateTime> echeance = GeneratedColumn<DateTime>(
+    'echeance',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chequeStatutMeta = const VerificationMeta('chequeStatut');
+  @override
+  late final GeneratedColumn<String> chequeStatut = GeneratedColumn<String>(
+    'cheque_statut',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _groupeIdMeta = const VerificationMeta('groupeId');
+  @override
+  late final GeneratedColumn<String> groupeId = GeneratedColumn<String>(
+    'groupe_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -32363,6 +26501,10 @@ class $PaiementsTable extends Paiements
     mode,
     note,
     statut,
+    commandeId,
+    echeance,
+    chequeStatut,
+    groupeId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -32370,106 +26512,70 @@ class $PaiementsTable extends Paiements
   String get actualTableName => $name;
   static const String $name = 'paiement';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Paiement> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Paiement> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('client_id')) {
-      context.handle(
-        _clientIdMeta,
-        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
-      );
+      context.handle(_clientIdMeta, clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta));
     } else if (isInserting) {
       context.missing(_clientIdMeta);
     }
     if (data.containsKey('livraison_id')) {
-      context.handle(
-        _livraisonIdMeta,
-        livraisonId.isAcceptableOrUnknown(
-          data['livraison_id']!,
-          _livraisonIdMeta,
-        ),
-      );
+      context.handle(_livraisonIdMeta, livraisonId.isAcceptableOrUnknown(data['livraison_id']!, _livraisonIdMeta));
     }
     if (data.containsKey('facture_id')) {
-      context.handle(
-        _factureIdMeta,
-        factureId.isAcceptableOrUnknown(data['facture_id']!, _factureIdMeta),
-      );
+      context.handle(_factureIdMeta, factureId.isAcceptableOrUnknown(data['facture_id']!, _factureIdMeta));
     }
     if (data.containsKey('montant')) {
-      context.handle(
-        _montantMeta,
-        montant.isAcceptableOrUnknown(data['montant']!, _montantMeta),
-      );
+      context.handle(_montantMeta, montant.isAcceptableOrUnknown(data['montant']!, _montantMeta));
     } else if (isInserting) {
       context.missing(_montantMeta);
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
     if (data.containsKey('mode')) {
-      context.handle(
-        _modeMeta,
-        mode.isAcceptableOrUnknown(data['mode']!, _modeMeta),
-      );
+      context.handle(_modeMeta, mode.isAcceptableOrUnknown(data['mode']!, _modeMeta));
     } else if (isInserting) {
       context.missing(_modeMeta);
     }
     if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
+    }
+    if (data.containsKey('commande_id')) {
+      context.handle(_commandeIdMeta, commandeId.isAcceptableOrUnknown(data['commande_id']!, _commandeIdMeta));
+    }
+    if (data.containsKey('echeance')) {
+      context.handle(_echeanceMeta, echeance.isAcceptableOrUnknown(data['echeance']!, _echeanceMeta));
+    }
+    if (data.containsKey('cheque_statut')) {
+      context.handle(_chequeStatutMeta, chequeStatut.isAcceptableOrUnknown(data['cheque_statut']!, _chequeStatutMeta));
+    }
+    if (data.containsKey('groupe_id')) {
+      context.handle(_groupeIdMeta, groupeId.isAcceptableOrUnknown(data['groupe_id']!, _groupeIdMeta));
     }
     return context;
   }
@@ -32480,62 +26586,24 @@ class $PaiementsTable extends Paiements
   Paiement map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Paiement(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      clientId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_id'],
-      )!,
-      livraisonId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}livraison_id'],
-      ),
-      factureId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}facture_id'],
-      ),
-      montant: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}montant'],
-      )!,
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
-      mode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}mode'],
-      )!,
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      clientId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_id'])!,
+      livraisonId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}livraison_id']),
+      factureId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}facture_id']),
+      montant: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}montant'])!,
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
+      mode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}mode'])!,
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
+      commandeId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}commande_id']),
+      echeance: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}echeance']),
+      chequeStatut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cheque_statut']),
+      groupeId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}groupe_id']),
     );
   }
 
@@ -32564,6 +26632,16 @@ class Paiement extends DataClass implements Insertable<Paiement> {
   final String mode;
   final String? note;
   final String statut;
+
+  /// v14 — Y2 : acompte reçu sur une commande (pas encore de BL).
+  final String? commandeId;
+
+  /// v14 — Y4 : chèque : date d'échéance et état `recu` → `encaisse` ou `rejete`.
+  final DateTime? echeance;
+  final String? chequeStatut;
+
+  /// v14 — Y3 : paiements d'un même encaissement réparti sur plusieurs BL.
+  final String? groupeId;
   const Paiement({
     required this.id,
     required this.createdAt,
@@ -32579,6 +26657,10 @@ class Paiement extends DataClass implements Insertable<Paiement> {
     required this.mode,
     this.note,
     required this.statut,
+    this.commandeId,
+    this.echeance,
+    this.chequeStatut,
+    this.groupeId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -32605,6 +26687,18 @@ class Paiement extends DataClass implements Insertable<Paiement> {
       map['note'] = Variable<String>(note);
     }
     map['statut'] = Variable<String>(statut);
+    if (!nullToAbsent || commandeId != null) {
+      map['commande_id'] = Variable<String>(commandeId);
+    }
+    if (!nullToAbsent || echeance != null) {
+      map['echeance'] = Variable<DateTime>(echeance);
+    }
+    if (!nullToAbsent || chequeStatut != null) {
+      map['cheque_statut'] = Variable<String>(chequeStatut);
+    }
+    if (!nullToAbsent || groupeId != null) {
+      map['groupe_id'] = Variable<String>(groupeId);
+    }
     return map;
   }
 
@@ -32614,29 +26708,24 @@ class Paiement extends DataClass implements Insertable<Paiement> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       clientId: Value(clientId),
-      livraisonId: livraisonId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(livraisonId),
-      factureId: factureId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(factureId),
+      livraisonId: livraisonId == null && nullToAbsent ? const Value.absent() : Value(livraisonId),
+      factureId: factureId == null && nullToAbsent ? const Value.absent() : Value(factureId),
       montant: Value(montant),
       date: Value(date),
       mode: Value(mode),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       statut: Value(statut),
+      commandeId: commandeId == null && nullToAbsent ? const Value.absent() : Value(commandeId),
+      echeance: echeance == null && nullToAbsent ? const Value.absent() : Value(echeance),
+      chequeStatut: chequeStatut == null && nullToAbsent ? const Value.absent() : Value(chequeStatut),
+      groupeId: groupeId == null && nullToAbsent ? const Value.absent() : Value(groupeId),
     );
   }
 
-  factory Paiement.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Paiement.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Paiement(
       id: serializer.fromJson<String>(json['id']),
@@ -32653,6 +26742,10 @@ class Paiement extends DataClass implements Insertable<Paiement> {
       mode: serializer.fromJson<String>(json['mode']),
       note: serializer.fromJson<String?>(json['note']),
       statut: serializer.fromJson<String>(json['statut']),
+      commandeId: serializer.fromJson<String?>(json['commandeId']),
+      echeance: serializer.fromJson<DateTime?>(json['echeance']),
+      chequeStatut: serializer.fromJson<String?>(json['chequeStatut']),
+      groupeId: serializer.fromJson<String?>(json['groupeId']),
     );
   }
   @override
@@ -32673,6 +26766,10 @@ class Paiement extends DataClass implements Insertable<Paiement> {
       'mode': serializer.toJson<String>(mode),
       'note': serializer.toJson<String?>(note),
       'statut': serializer.toJson<String>(statut),
+      'commandeId': serializer.toJson<String?>(commandeId),
+      'echeance': serializer.toJson<DateTime?>(echeance),
+      'chequeStatut': serializer.toJson<String?>(chequeStatut),
+      'groupeId': serializer.toJson<String?>(groupeId),
     };
   }
 
@@ -32691,14 +26788,16 @@ class Paiement extends DataClass implements Insertable<Paiement> {
     String? mode,
     Value<String?> note = const Value.absent(),
     String? statut,
+    Value<String?> commandeId = const Value.absent(),
+    Value<DateTime?> echeance = const Value.absent(),
+    Value<String?> chequeStatut = const Value.absent(),
+    Value<String?> groupeId = const Value.absent(),
   }) => Paiement(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     clientId: clientId ?? this.clientId,
     livraisonId: livraisonId.present ? livraisonId.value : this.livraisonId,
@@ -32708,6 +26807,10 @@ class Paiement extends DataClass implements Insertable<Paiement> {
     mode: mode ?? this.mode,
     note: note.present ? note.value : this.note,
     statut: statut ?? this.statut,
+    commandeId: commandeId.present ? commandeId.value : this.commandeId,
+    echeance: echeance.present ? echeance.value : this.echeance,
+    chequeStatut: chequeStatut.present ? chequeStatut.value : this.chequeStatut,
+    groupeId: groupeId.present ? groupeId.value : this.groupeId,
   );
   Paiement copyWithCompanion(PaiementsCompanion data) {
     return Paiement(
@@ -32715,20 +26818,20 @@ class Paiement extends DataClass implements Insertable<Paiement> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       clientId: data.clientId.present ? data.clientId.value : this.clientId,
-      livraisonId: data.livraisonId.present
-          ? data.livraisonId.value
-          : this.livraisonId,
+      livraisonId: data.livraisonId.present ? data.livraisonId.value : this.livraisonId,
       factureId: data.factureId.present ? data.factureId.value : this.factureId,
       montant: data.montant.present ? data.montant.value : this.montant,
       date: data.date.present ? data.date.value : this.date,
       mode: data.mode.present ? data.mode.value : this.mode,
       note: data.note.present ? data.note.value : this.note,
       statut: data.statut.present ? data.statut.value : this.statut,
+      commandeId: data.commandeId.present ? data.commandeId.value : this.commandeId,
+      echeance: data.echeance.present ? data.echeance.value : this.echeance,
+      chequeStatut: data.chequeStatut.present ? data.chequeStatut.value : this.chequeStatut,
+      groupeId: data.groupeId.present ? data.groupeId.value : this.groupeId,
     );
   }
 
@@ -32748,7 +26851,11 @@ class Paiement extends DataClass implements Insertable<Paiement> {
           ..write('date: $date, ')
           ..write('mode: $mode, ')
           ..write('note: $note, ')
-          ..write('statut: $statut')
+          ..write('statut: $statut, ')
+          ..write('commandeId: $commandeId, ')
+          ..write('echeance: $echeance, ')
+          ..write('chequeStatut: $chequeStatut, ')
+          ..write('groupeId: $groupeId')
           ..write(')'))
         .toString();
   }
@@ -32769,6 +26876,10 @@ class Paiement extends DataClass implements Insertable<Paiement> {
     mode,
     note,
     statut,
+    commandeId,
+    echeance,
+    chequeStatut,
+    groupeId,
   );
   @override
   bool operator ==(Object other) =>
@@ -32787,7 +26898,11 @@ class Paiement extends DataClass implements Insertable<Paiement> {
           other.date == this.date &&
           other.mode == this.mode &&
           other.note == this.note &&
-          other.statut == this.statut);
+          other.statut == this.statut &&
+          other.commandeId == this.commandeId &&
+          other.echeance == this.echeance &&
+          other.chequeStatut == this.chequeStatut &&
+          other.groupeId == this.groupeId);
 }
 
 class PaiementsCompanion extends UpdateCompanion<Paiement> {
@@ -32805,6 +26920,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
   final Value<String> mode;
   final Value<String?> note;
   final Value<String> statut;
+  final Value<String?> commandeId;
+  final Value<DateTime?> echeance;
+  final Value<String?> chequeStatut;
+  final Value<String?> groupeId;
   final Value<int> rowid;
   const PaiementsCompanion({
     this.id = const Value.absent(),
@@ -32821,6 +26940,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
     this.mode = const Value.absent(),
     this.note = const Value.absent(),
     this.statut = const Value.absent(),
+    this.commandeId = const Value.absent(),
+    this.echeance = const Value.absent(),
+    this.chequeStatut = const Value.absent(),
+    this.groupeId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PaiementsCompanion.insert({
@@ -32838,6 +26961,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
     required String mode,
     this.note = const Value.absent(),
     this.statut = const Value.absent(),
+    this.commandeId = const Value.absent(),
+    this.echeance = const Value.absent(),
+    this.chequeStatut = const Value.absent(),
+    this.groupeId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : clientId = Value(clientId),
        montant = Value(montant),
@@ -32858,6 +26985,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
     Expression<String>? mode,
     Expression<String>? note,
     Expression<String>? statut,
+    Expression<String>? commandeId,
+    Expression<DateTime>? echeance,
+    Expression<String>? chequeStatut,
+    Expression<String>? groupeId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -32875,6 +27006,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
       if (mode != null) 'mode': mode,
       if (note != null) 'note': note,
       if (statut != null) 'statut': statut,
+      if (commandeId != null) 'commande_id': commandeId,
+      if (echeance != null) 'echeance': echeance,
+      if (chequeStatut != null) 'cheque_statut': chequeStatut,
+      if (groupeId != null) 'groupe_id': groupeId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -32894,6 +27029,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
     Value<String>? mode,
     Value<String?>? note,
     Value<String>? statut,
+    Value<String?>? commandeId,
+    Value<DateTime?>? echeance,
+    Value<String?>? chequeStatut,
+    Value<String?>? groupeId,
     Value<int>? rowid,
   }) {
     return PaiementsCompanion(
@@ -32911,6 +27050,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
       mode: mode ?? this.mode,
       note: note ?? this.note,
       statut: statut ?? this.statut,
+      commandeId: commandeId ?? this.commandeId,
+      echeance: echeance ?? this.echeance,
+      chequeStatut: chequeStatut ?? this.chequeStatut,
+      groupeId: groupeId ?? this.groupeId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -32960,6 +27103,18 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
     if (statut.present) {
       map['statut'] = Variable<String>(statut.value);
     }
+    if (commandeId.present) {
+      map['commande_id'] = Variable<String>(commandeId.value);
+    }
+    if (echeance.present) {
+      map['echeance'] = Variable<DateTime>(echeance.value);
+    }
+    if (chequeStatut.present) {
+      map['cheque_statut'] = Variable<String>(chequeStatut.value);
+    }
+    if (groupeId.present) {
+      map['groupe_id'] = Variable<String>(groupeId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -32983,14 +27138,17 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
           ..write('mode: $mode, ')
           ..write('note: $note, ')
           ..write('statut: $statut, ')
+          ..write('commandeId: $commandeId, ')
+          ..write('echeance: $echeance, ')
+          ..write('chequeStatut: $chequeStatut, ')
+          ..write('groupeId: $groupeId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
 }
 
-class $RetoursClientTable extends RetoursClient
-    with TableInfo<$RetoursClientTable, RetoursClientData> {
+class $RetoursClientTable extends RetoursClient with TableInfo<$RetoursClientTable, RetoursClientData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -33005,9 +27163,7 @@ class $RetoursClientTable extends RetoursClient
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -33017,9 +27173,7 @@ class $RetoursClientTable extends RetoursClient
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -33039,9 +27193,7 @@ class $RetoursClientTable extends RetoursClient
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -33050,9 +27202,7 @@ class $RetoursClientTable extends RetoursClient
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -33060,14 +27210,10 @@ class $RetoursClientTable extends RetoursClient
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _livraisonIdMeta = const VerificationMeta(
-    'livraisonId',
-  );
+  static const VerificationMeta _livraisonIdMeta = const VerificationMeta('livraisonId');
   @override
   late final GeneratedColumn<String> livraisonId = GeneratedColumn<String>(
     'livraison_id',
@@ -33075,13 +27221,9 @@ class $RetoursClientTable extends RetoursClient
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES livraison (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES livraison (id)'),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -33089,13 +27231,9 @@ class $RetoursClientTable extends RetoursClient
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES piece (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES piece (id)'),
   );
-  static const VerificationMeta _quantiteMeta = const VerificationMeta(
-    'quantite',
-  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta('quantite');
   @override
   late final GeneratedColumn<int> quantite = GeneratedColumn<int>(
     'quantite',
@@ -33113,15 +27251,31 @@ class $RetoursClientTable extends RetoursClient
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _decisionMeta = const VerificationMeta(
-    'decision',
-  );
+  static const VerificationMeta _decisionMeta = const VerificationMeta('decision');
   @override
   late final GeneratedColumn<String> decision = GeneratedColumn<String>(
     'decision',
     aliasedName,
     true,
     type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _montantAvoirMeta = const VerificationMeta('montantAvoir');
+  @override
+  late final GeneratedColumn<double> montantAvoir = GeneratedColumn<double>(
+    'montant_avoir',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
   @override
@@ -33137,6 +27291,8 @@ class $RetoursClientTable extends RetoursClient
     quantite,
     motif,
     decision,
+    date,
+    montantAvoir,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -33144,88 +27300,55 @@ class $RetoursClientTable extends RetoursClient
   String get actualTableName => $name;
   static const String $name = 'retour_client';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<RetoursClientData> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<RetoursClientData> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('livraison_id')) {
-      context.handle(
-        _livraisonIdMeta,
-        livraisonId.isAcceptableOrUnknown(
-          data['livraison_id']!,
-          _livraisonIdMeta,
-        ),
-      );
+      context.handle(_livraisonIdMeta, livraisonId.isAcceptableOrUnknown(data['livraison_id']!, _livraisonIdMeta));
     } else if (isInserting) {
       context.missing(_livraisonIdMeta);
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     } else if (isInserting) {
       context.missing(_pieceIdMeta);
     }
     if (data.containsKey('quantite')) {
-      context.handle(
-        _quantiteMeta,
-        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
-      );
+      context.handle(_quantiteMeta, quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta));
     } else if (isInserting) {
       context.missing(_quantiteMeta);
     }
     if (data.containsKey('motif')) {
-      context.handle(
-        _motifMeta,
-        motif.isAcceptableOrUnknown(data['motif']!, _motifMeta),
-      );
+      context.handle(_motifMeta, motif.isAcceptableOrUnknown(data['motif']!, _motifMeta));
     } else if (isInserting) {
       context.missing(_motifMeta);
     }
     if (data.containsKey('decision')) {
-      context.handle(
-        _decisionMeta,
-        decision.isAcceptableOrUnknown(data['decision']!, _decisionMeta),
-      );
+      context.handle(_decisionMeta, decision.isAcceptableOrUnknown(data['decision']!, _decisionMeta));
+    }
+    if (data.containsKey('date')) {
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
+    }
+    if (data.containsKey('montant_avoir')) {
+      context.handle(_montantAvoirMeta, montantAvoir.isAcceptableOrUnknown(data['montant_avoir']!, _montantAvoirMeta));
     }
     return context;
   }
@@ -33236,50 +27359,19 @@ class $RetoursClientTable extends RetoursClient
   RetoursClientData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return RetoursClientData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      livraisonId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}livraison_id'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      )!,
-      quantite: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite'],
-      )!,
-      motif: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif'],
-      )!,
-      decision: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}decision'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      livraisonId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}livraison_id'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id'])!,
+      quantite: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite'])!,
+      motif: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif'])!,
+      decision: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}decision']),
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date']),
+      montantAvoir: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}montant_avoir']),
     );
   }
 
@@ -33289,8 +27381,7 @@ class $RetoursClientTable extends RetoursClient
   }
 }
 
-class RetoursClientData extends DataClass
-    implements Insertable<RetoursClientData> {
+class RetoursClientData extends DataClass implements Insertable<RetoursClientData> {
   final String id;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -33304,6 +27395,10 @@ class RetoursClientData extends DataClass
 
   /// `retouche`, `refabrication`, `avoir`.
   final String? decision;
+
+  /// v14 — L2 : date du retour et montant de l'avoir (DA) s'il y en a un.
+  final DateTime? date;
+  final double? montantAvoir;
   const RetoursClientData({
     required this.id,
     required this.createdAt,
@@ -33316,6 +27411,8 @@ class RetoursClientData extends DataClass
     required this.quantite,
     required this.motif,
     this.decision,
+    this.date,
+    this.montantAvoir,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -33335,6 +27432,12 @@ class RetoursClientData extends DataClass
     if (!nullToAbsent || decision != null) {
       map['decision'] = Variable<String>(decision);
     }
+    if (!nullToAbsent || date != null) {
+      map['date'] = Variable<DateTime>(date);
+    }
+    if (!nullToAbsent || montantAvoir != null) {
+      map['montant_avoir'] = Variable<double>(montantAvoir);
+    }
     return map;
   }
 
@@ -33344,24 +27447,19 @@ class RetoursClientData extends DataClass
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       livraisonId: Value(livraisonId),
       pieceId: Value(pieceId),
       quantite: Value(quantite),
       motif: Value(motif),
-      decision: decision == null && nullToAbsent
-          ? const Value.absent()
-          : Value(decision),
+      decision: decision == null && nullToAbsent ? const Value.absent() : Value(decision),
+      date: date == null && nullToAbsent ? const Value.absent() : Value(date),
+      montantAvoir: montantAvoir == null && nullToAbsent ? const Value.absent() : Value(montantAvoir),
     );
   }
 
-  factory RetoursClientData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory RetoursClientData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return RetoursClientData(
       id: serializer.fromJson<String>(json['id']),
@@ -33375,6 +27473,8 @@ class RetoursClientData extends DataClass
       quantite: serializer.fromJson<int>(json['quantite']),
       motif: serializer.fromJson<String>(json['motif']),
       decision: serializer.fromJson<String?>(json['decision']),
+      date: serializer.fromJson<DateTime?>(json['date']),
+      montantAvoir: serializer.fromJson<double?>(json['montantAvoir']),
     );
   }
   @override
@@ -33392,6 +27492,8 @@ class RetoursClientData extends DataClass
       'quantite': serializer.toJson<int>(quantite),
       'motif': serializer.toJson<String>(motif),
       'decision': serializer.toJson<String?>(decision),
+      'date': serializer.toJson<DateTime?>(date),
+      'montantAvoir': serializer.toJson<double?>(montantAvoir),
     };
   }
 
@@ -33407,20 +27509,22 @@ class RetoursClientData extends DataClass
     int? quantite,
     String? motif,
     Value<String?> decision = const Value.absent(),
+    Value<DateTime?> date = const Value.absent(),
+    Value<double?> montantAvoir = const Value.absent(),
   }) => RetoursClientData(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     livraisonId: livraisonId ?? this.livraisonId,
     pieceId: pieceId ?? this.pieceId,
     quantite: quantite ?? this.quantite,
     motif: motif ?? this.motif,
     decision: decision.present ? decision.value : this.decision,
+    date: date.present ? date.value : this.date,
+    montantAvoir: montantAvoir.present ? montantAvoir.value : this.montantAvoir,
   );
   RetoursClientData copyWithCompanion(RetoursClientCompanion data) {
     return RetoursClientData(
@@ -33428,17 +27532,15 @@ class RetoursClientData extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
-      livraisonId: data.livraisonId.present
-          ? data.livraisonId.value
-          : this.livraisonId,
+      livraisonId: data.livraisonId.present ? data.livraisonId.value : this.livraisonId,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
       quantite: data.quantite.present ? data.quantite.value : this.quantite,
       motif: data.motif.present ? data.motif.value : this.motif,
       decision: data.decision.present ? data.decision.value : this.decision,
+      date: data.date.present ? data.date.value : this.date,
+      montantAvoir: data.montantAvoir.present ? data.montantAvoir.value : this.montantAvoir,
     );
   }
 
@@ -33455,7 +27557,9 @@ class RetoursClientData extends DataClass
           ..write('pieceId: $pieceId, ')
           ..write('quantite: $quantite, ')
           ..write('motif: $motif, ')
-          ..write('decision: $decision')
+          ..write('decision: $decision, ')
+          ..write('date: $date, ')
+          ..write('montantAvoir: $montantAvoir')
           ..write(')'))
         .toString();
   }
@@ -33473,6 +27577,8 @@ class RetoursClientData extends DataClass
     quantite,
     motif,
     decision,
+    date,
+    montantAvoir,
   );
   @override
   bool operator ==(Object other) =>
@@ -33488,7 +27594,9 @@ class RetoursClientData extends DataClass
           other.pieceId == this.pieceId &&
           other.quantite == this.quantite &&
           other.motif == this.motif &&
-          other.decision == this.decision);
+          other.decision == this.decision &&
+          other.date == this.date &&
+          other.montantAvoir == this.montantAvoir);
 }
 
 class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
@@ -33503,6 +27611,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
   final Value<int> quantite;
   final Value<String> motif;
   final Value<String?> decision;
+  final Value<DateTime?> date;
+  final Value<double?> montantAvoir;
   final Value<int> rowid;
   const RetoursClientCompanion({
     this.id = const Value.absent(),
@@ -33516,6 +27626,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
     this.quantite = const Value.absent(),
     this.motif = const Value.absent(),
     this.decision = const Value.absent(),
+    this.date = const Value.absent(),
+    this.montantAvoir = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RetoursClientCompanion.insert({
@@ -33530,6 +27642,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
     required int quantite,
     required String motif,
     this.decision = const Value.absent(),
+    this.date = const Value.absent(),
+    this.montantAvoir = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : livraisonId = Value(livraisonId),
        pieceId = Value(pieceId),
@@ -33547,6 +27661,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
     Expression<int>? quantite,
     Expression<String>? motif,
     Expression<String>? decision,
+    Expression<DateTime>? date,
+    Expression<double>? montantAvoir,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -33561,6 +27677,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
       if (quantite != null) 'quantite': quantite,
       if (motif != null) 'motif': motif,
       if (decision != null) 'decision': decision,
+      if (date != null) 'date': date,
+      if (montantAvoir != null) 'montant_avoir': montantAvoir,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -33577,6 +27695,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
     Value<int>? quantite,
     Value<String>? motif,
     Value<String?>? decision,
+    Value<DateTime?>? date,
+    Value<double?>? montantAvoir,
     Value<int>? rowid,
   }) {
     return RetoursClientCompanion(
@@ -33591,6 +27711,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
       quantite: quantite ?? this.quantite,
       motif: motif ?? this.motif,
       decision: decision ?? this.decision,
+      date: date ?? this.date,
+      montantAvoir: montantAvoir ?? this.montantAvoir,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -33631,6 +27753,12 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
     if (decision.present) {
       map['decision'] = Variable<String>(decision.value);
     }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (montantAvoir.present) {
+      map['montant_avoir'] = Variable<double>(montantAvoir.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -33651,14 +27779,15 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
           ..write('quantite: $quantite, ')
           ..write('motif: $motif, ')
           ..write('decision: $decision, ')
+          ..write('date: $date, ')
+          ..write('montantAvoir: $montantAvoir, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
 }
 
-class $DevisEntetesTable extends DevisEntetes
-    with TableInfo<$DevisEntetesTable, DevisEntete> {
+class $DevisEntetesTable extends DevisEntetes with TableInfo<$DevisEntetesTable, DevisEntete> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -33673,9 +27802,7 @@ class $DevisEntetesTable extends DevisEntetes
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -33685,9 +27812,7 @@ class $DevisEntetesTable extends DevisEntetes
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -33707,9 +27832,7 @@ class $DevisEntetesTable extends DevisEntetes
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -33718,9 +27841,7 @@ class $DevisEntetesTable extends DevisEntetes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -33728,9 +27849,7 @@ class $DevisEntetesTable extends DevisEntetes
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _numeroMeta = const VerificationMeta('numero');
@@ -33743,9 +27862,7 @@ class $DevisEntetesTable extends DevisEntetes
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _clientIdMeta = const VerificationMeta(
-    'clientId',
-  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta('clientId');
   @override
   late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
     'client_id',
@@ -33753,9 +27870,7 @@ class $DevisEntetesTable extends DevisEntetes
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES client (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES client (id)'),
   );
   static const VerificationMeta _dateMeta = const VerificationMeta('date');
   @override
@@ -33766,9 +27881,7 @@ class $DevisEntetesTable extends DevisEntetes
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _validiteJoursMeta = const VerificationMeta(
-    'validiteJours',
-  );
+  static const VerificationMeta _validiteJoursMeta = const VerificationMeta('validiteJours');
   @override
   late final GeneratedColumn<int> validiteJours = GeneratedColumn<int>(
     'validite_jours',
@@ -33797,9 +27910,7 @@ class $DevisEntetesTable extends DevisEntetes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _commandeIdMeta = const VerificationMeta(
-    'commandeId',
-  );
+  static const VerificationMeta _commandeIdMeta = const VerificationMeta('commandeId');
   @override
   late final GeneratedColumn<String> commandeId = GeneratedColumn<String>(
     'commande_id',
@@ -33807,13 +27918,9 @@ class $DevisEntetesTable extends DevisEntetes
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES commande (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES commande (id)'),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta(
-    'version',
-  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -33823,9 +27930,7 @@ class $DevisEntetesTable extends DevisEntetes
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
-  static const VerificationMeta _remplaceIdMeta = const VerificationMeta(
-    'remplaceId',
-  );
+  static const VerificationMeta _remplaceIdMeta = const VerificationMeta('remplaceId');
   @override
   late final GeneratedColumn<String> remplaceId = GeneratedColumn<String>(
     'remplace_id',
@@ -33834,9 +27939,7 @@ class $DevisEntetesTable extends DevisEntetes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _motifRefusMeta = const VerificationMeta(
-    'motifRefus',
-  );
+  static const VerificationMeta _motifRefusMeta = const VerificationMeta('motifRefus');
   @override
   late final GeneratedColumn<String> motifRefus = GeneratedColumn<String>(
     'motif_refus',
@@ -33845,9 +27948,7 @@ class $DevisEntetesTable extends DevisEntetes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _motifRefusTexteMeta = const VerificationMeta(
-    'motifRefusTexte',
-  );
+  static const VerificationMeta _motifRefusTexteMeta = const VerificationMeta('motifRefusTexte');
   @override
   late final GeneratedColumn<String> motifRefusTexte = GeneratedColumn<String>(
     'motif_refus_texte',
@@ -33856,18 +27957,15 @@ class $DevisEntetesTable extends DevisEntetes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _derniereRelanceMeta = const VerificationMeta(
-    'derniereRelance',
-  );
+  static const VerificationMeta _derniereRelanceMeta = const VerificationMeta('derniereRelance');
   @override
-  late final GeneratedColumn<DateTime> derniereRelance =
-      GeneratedColumn<DateTime>(
-        'derniere_relance',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
+  late final GeneratedColumn<DateTime> derniereRelance = GeneratedColumn<DateTime>(
+    'derniere_relance',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -33895,132 +27993,66 @@ class $DevisEntetesTable extends DevisEntetes
   String get actualTableName => $name;
   static const String $name = 'devis';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<DevisEntete> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<DevisEntete> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('numero')) {
-      context.handle(
-        _numeroMeta,
-        numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta),
-      );
+      context.handle(_numeroMeta, numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta));
     }
     if (data.containsKey('client_id')) {
-      context.handle(
-        _clientIdMeta,
-        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
-      );
+      context.handle(_clientIdMeta, clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta));
     } else if (isInserting) {
       context.missing(_clientIdMeta);
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
     if (data.containsKey('validite_jours')) {
-      context.handle(
-        _validiteJoursMeta,
-        validiteJours.isAcceptableOrUnknown(
-          data['validite_jours']!,
-          _validiteJoursMeta,
-        ),
-      );
+      context.handle(_validiteJoursMeta, validiteJours.isAcceptableOrUnknown(data['validite_jours']!, _validiteJoursMeta));
     }
     if (data.containsKey('statut')) {
-      context.handle(
-        _statutMeta,
-        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
-      );
+      context.handle(_statutMeta, statut.isAcceptableOrUnknown(data['statut']!, _statutMeta));
     }
     if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
     }
     if (data.containsKey('commande_id')) {
-      context.handle(
-        _commandeIdMeta,
-        commandeId.isAcceptableOrUnknown(data['commande_id']!, _commandeIdMeta),
-      );
+      context.handle(_commandeIdMeta, commandeId.isAcceptableOrUnknown(data['commande_id']!, _commandeIdMeta));
     }
     if (data.containsKey('version')) {
-      context.handle(
-        _versionMeta,
-        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
-      );
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
     }
     if (data.containsKey('remplace_id')) {
-      context.handle(
-        _remplaceIdMeta,
-        remplaceId.isAcceptableOrUnknown(data['remplace_id']!, _remplaceIdMeta),
-      );
+      context.handle(_remplaceIdMeta, remplaceId.isAcceptableOrUnknown(data['remplace_id']!, _remplaceIdMeta));
     }
     if (data.containsKey('motif_refus')) {
-      context.handle(
-        _motifRefusMeta,
-        motifRefus.isAcceptableOrUnknown(data['motif_refus']!, _motifRefusMeta),
-      );
+      context.handle(_motifRefusMeta, motifRefus.isAcceptableOrUnknown(data['motif_refus']!, _motifRefusMeta));
     }
     if (data.containsKey('motif_refus_texte')) {
-      context.handle(
-        _motifRefusTexteMeta,
-        motifRefusTexte.isAcceptableOrUnknown(
-          data['motif_refus_texte']!,
-          _motifRefusTexteMeta,
-        ),
-      );
+      context.handle(_motifRefusTexteMeta, motifRefusTexte.isAcceptableOrUnknown(data['motif_refus_texte']!, _motifRefusTexteMeta));
     }
     if (data.containsKey('derniere_relance')) {
-      context.handle(
-        _derniereRelanceMeta,
-        derniereRelance.isAcceptableOrUnknown(
-          data['derniere_relance']!,
-          _derniereRelanceMeta,
-        ),
-      );
+      context.handle(_derniereRelanceMeta, derniereRelance.isAcceptableOrUnknown(data['derniere_relance']!, _derniereRelanceMeta));
     }
     return context;
   }
@@ -34031,78 +28063,24 @@ class $DevisEntetesTable extends DevisEntetes
   DevisEntete map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DevisEntete(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      numero: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}numero'],
-      ),
-      clientId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_id'],
-      )!,
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
-      validiteJours: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}validite_jours'],
-      )!,
-      statut: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statut'],
-      )!,
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-      commandeId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}commande_id'],
-      ),
-      version: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}version'],
-      )!,
-      remplaceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}remplace_id'],
-      ),
-      motifRefus: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif_refus'],
-      ),
-      motifRefusTexte: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif_refus_texte'],
-      ),
-      derniereRelance: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}derniere_relance'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      numero: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}numero']),
+      clientId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_id'])!,
+      date: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
+      validiteJours: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}validite_jours'])!,
+      statut: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statut'])!,
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      commandeId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}commande_id']),
+      version: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      remplaceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}remplace_id']),
+      motifRefus: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif_refus']),
+      motifRefusTexte: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif_refus_texte']),
+      derniereRelance: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}derniere_relance']),
     );
   }
 
@@ -34209,41 +28187,24 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
-      numero: numero == null && nullToAbsent
-          ? const Value.absent()
-          : Value(numero),
+      numero: numero == null && nullToAbsent ? const Value.absent() : Value(numero),
       clientId: Value(clientId),
       date: Value(date),
       validiteJours: Value(validiteJours),
       statut: Value(statut),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
-      commandeId: commandeId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(commandeId),
+      commandeId: commandeId == null && nullToAbsent ? const Value.absent() : Value(commandeId),
       version: Value(version),
-      remplaceId: remplaceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remplaceId),
-      motifRefus: motifRefus == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motifRefus),
-      motifRefusTexte: motifRefusTexte == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motifRefusTexte),
-      derniereRelance: derniereRelance == null && nullToAbsent
-          ? const Value.absent()
-          : Value(derniereRelance),
+      remplaceId: remplaceId == null && nullToAbsent ? const Value.absent() : Value(remplaceId),
+      motifRefus: motifRefus == null && nullToAbsent ? const Value.absent() : Value(motifRefus),
+      motifRefusTexte: motifRefusTexte == null && nullToAbsent ? const Value.absent() : Value(motifRefusTexte),
+      derniereRelance: derniereRelance == null && nullToAbsent ? const Value.absent() : Value(derniereRelance),
     );
   }
 
-  factory DevisEntete.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory DevisEntete.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DevisEntete(
       id: serializer.fromJson<String>(json['id']),
@@ -34315,9 +28276,7 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     numero: numero.present ? numero.value : this.numero,
     clientId: clientId ?? this.clientId,
@@ -34329,12 +28288,8 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     version: version ?? this.version,
     remplaceId: remplaceId.present ? remplaceId.value : this.remplaceId,
     motifRefus: motifRefus.present ? motifRefus.value : this.motifRefus,
-    motifRefusTexte: motifRefusTexte.present
-        ? motifRefusTexte.value
-        : this.motifRefusTexte,
-    derniereRelance: derniereRelance.present
-        ? derniereRelance.value
-        : this.derniereRelance,
+    motifRefusTexte: motifRefusTexte.present ? motifRefusTexte.value : this.motifRefusTexte,
+    derniereRelance: derniereRelance.present ? derniereRelance.value : this.derniereRelance,
   );
   DevisEntete copyWithCompanion(DevisEntetesCompanion data) {
     return DevisEntete(
@@ -34342,34 +28297,20 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       numero: data.numero.present ? data.numero.value : this.numero,
       clientId: data.clientId.present ? data.clientId.value : this.clientId,
       date: data.date.present ? data.date.value : this.date,
-      validiteJours: data.validiteJours.present
-          ? data.validiteJours.value
-          : this.validiteJours,
+      validiteJours: data.validiteJours.present ? data.validiteJours.value : this.validiteJours,
       statut: data.statut.present ? data.statut.value : this.statut,
       note: data.note.present ? data.note.value : this.note,
-      commandeId: data.commandeId.present
-          ? data.commandeId.value
-          : this.commandeId,
+      commandeId: data.commandeId.present ? data.commandeId.value : this.commandeId,
       version: data.version.present ? data.version.value : this.version,
-      remplaceId: data.remplaceId.present
-          ? data.remplaceId.value
-          : this.remplaceId,
-      motifRefus: data.motifRefus.present
-          ? data.motifRefus.value
-          : this.motifRefus,
-      motifRefusTexte: data.motifRefusTexte.present
-          ? data.motifRefusTexte.value
-          : this.motifRefusTexte,
-      derniereRelance: data.derniereRelance.present
-          ? data.derniereRelance.value
-          : this.derniereRelance,
+      remplaceId: data.remplaceId.present ? data.remplaceId.value : this.remplaceId,
+      motifRefus: data.motifRefus.present ? data.motifRefus.value : this.motifRefus,
+      motifRefusTexte: data.motifRefusTexte.present ? data.motifRefusTexte.value : this.motifRefusTexte,
+      derniereRelance: data.derniereRelance.present ? data.derniereRelance.value : this.derniereRelance,
     );
   }
 
@@ -34684,8 +28625,7 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
   }
 }
 
-class $DevisLignesTable extends DevisLignes
-    with TableInfo<$DevisLignesTable, DevisLigne> {
+class $DevisLignesTable extends DevisLignes with TableInfo<$DevisLignesTable, DevisLigne> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -34700,9 +28640,7 @@ class $DevisLignesTable extends DevisLignes
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -34712,9 +28650,7 @@ class $DevisLignesTable extends DevisLignes
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -34734,9 +28670,7 @@ class $DevisLignesTable extends DevisLignes
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -34745,9 +28679,7 @@ class $DevisLignesTable extends DevisLignes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -34755,14 +28687,10 @@ class $DevisLignesTable extends DevisLignes
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _devisIdMeta = const VerificationMeta(
-    'devisId',
-  );
+  static const VerificationMeta _devisIdMeta = const VerificationMeta('devisId');
   @override
   late final GeneratedColumn<String> devisId = GeneratedColumn<String>(
     'devis_id',
@@ -34770,9 +28698,7 @@ class $DevisLignesTable extends DevisLignes
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES devis (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES devis (id)'),
   );
   static const VerificationMeta _ordreMeta = const VerificationMeta('ordre');
   @override
@@ -34783,9 +28709,7 @@ class $DevisLignesTable extends DevisLignes
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _designationMeta = const VerificationMeta(
-    'designation',
-  );
+  static const VerificationMeta _designationMeta = const VerificationMeta('designation');
   @override
   late final GeneratedColumn<String> designation = GeneratedColumn<String>(
     'designation',
@@ -34794,9 +28718,7 @@ class $DevisLignesTable extends DevisLignes
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _referenceMeta = const VerificationMeta(
-    'reference',
-  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta('reference');
   @override
   late final GeneratedColumn<String> reference = GeneratedColumn<String>(
     'reference',
@@ -34805,9 +28727,7 @@ class $DevisLignesTable extends DevisLignes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _quantiteMeta = const VerificationMeta(
-    'quantite',
-  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta('quantite');
   @override
   late final GeneratedColumn<int> quantite = GeneratedColumn<int>(
     'quantite',
@@ -34816,9 +28736,7 @@ class $DevisLignesTable extends DevisLignes
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _minutesParPieceMeta = const VerificationMeta(
-    'minutesParPiece',
-  );
+  static const VerificationMeta _minutesParPieceMeta = const VerificationMeta('minutesParPiece');
   @override
   late final GeneratedColumn<double> minutesParPiece = GeneratedColumn<double>(
     'minutes_par_piece',
@@ -34827,21 +28745,16 @@ class $DevisLignesTable extends DevisLignes
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _coutTempsParPieceMeta = const VerificationMeta(
-    'coutTempsParPiece',
-  );
+  static const VerificationMeta _coutTempsParPieceMeta = const VerificationMeta('coutTempsParPiece');
   @override
-  late final GeneratedColumn<double> coutTempsParPiece =
-      GeneratedColumn<double>(
-        'cout_temps_par_piece',
-        aliasedName,
-        true,
-        type: DriftSqlType.double,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _matiereParPieceMeta = const VerificationMeta(
-    'matiereParPiece',
+  late final GeneratedColumn<double> coutTempsParPiece = GeneratedColumn<double>(
+    'cout_temps_par_piece',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
   );
+  static const VerificationMeta _matiereParPieceMeta = const VerificationMeta('matiereParPiece');
   @override
   late final GeneratedColumn<double> matiereParPiece = GeneratedColumn<double>(
     'matiere_par_piece',
@@ -34850,9 +28763,7 @@ class $DevisLignesTable extends DevisLignes
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _margePctMeta = const VerificationMeta(
-    'margePct',
-  );
+  static const VerificationMeta _margePctMeta = const VerificationMeta('margePct');
   @override
   late final GeneratedColumn<double> margePct = GeneratedColumn<double>(
     'marge_pct',
@@ -34861,9 +28772,7 @@ class $DevisLignesTable extends DevisLignes
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _prixUnitaireMeta = const VerificationMeta(
-    'prixUnitaire',
-  );
+  static const VerificationMeta _prixUnitaireMeta = const VerificationMeta('prixUnitaire');
   @override
   late final GeneratedColumn<double> prixUnitaire = GeneratedColumn<double>(
     'prix_unitaire',
@@ -34897,130 +28806,67 @@ class $DevisLignesTable extends DevisLignes
   String get actualTableName => $name;
   static const String $name = 'devis_ligne';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<DevisLigne> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<DevisLigne> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('devis_id')) {
-      context.handle(
-        _devisIdMeta,
-        devisId.isAcceptableOrUnknown(data['devis_id']!, _devisIdMeta),
-      );
+      context.handle(_devisIdMeta, devisId.isAcceptableOrUnknown(data['devis_id']!, _devisIdMeta));
     } else if (isInserting) {
       context.missing(_devisIdMeta);
     }
     if (data.containsKey('ordre')) {
-      context.handle(
-        _ordreMeta,
-        ordre.isAcceptableOrUnknown(data['ordre']!, _ordreMeta),
-      );
+      context.handle(_ordreMeta, ordre.isAcceptableOrUnknown(data['ordre']!, _ordreMeta));
     } else if (isInserting) {
       context.missing(_ordreMeta);
     }
     if (data.containsKey('designation')) {
-      context.handle(
-        _designationMeta,
-        designation.isAcceptableOrUnknown(
-          data['designation']!,
-          _designationMeta,
-        ),
-      );
+      context.handle(_designationMeta, designation.isAcceptableOrUnknown(data['designation']!, _designationMeta));
     } else if (isInserting) {
       context.missing(_designationMeta);
     }
     if (data.containsKey('reference')) {
-      context.handle(
-        _referenceMeta,
-        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
-      );
+      context.handle(_referenceMeta, reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta));
     }
     if (data.containsKey('quantite')) {
-      context.handle(
-        _quantiteMeta,
-        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
-      );
+      context.handle(_quantiteMeta, quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta));
     } else if (isInserting) {
       context.missing(_quantiteMeta);
     }
     if (data.containsKey('minutes_par_piece')) {
-      context.handle(
-        _minutesParPieceMeta,
-        minutesParPiece.isAcceptableOrUnknown(
-          data['minutes_par_piece']!,
-          _minutesParPieceMeta,
-        ),
-      );
+      context.handle(_minutesParPieceMeta, minutesParPiece.isAcceptableOrUnknown(data['minutes_par_piece']!, _minutesParPieceMeta));
     }
     if (data.containsKey('cout_temps_par_piece')) {
       context.handle(
         _coutTempsParPieceMeta,
-        coutTempsParPiece.isAcceptableOrUnknown(
-          data['cout_temps_par_piece']!,
-          _coutTempsParPieceMeta,
-        ),
+        coutTempsParPiece.isAcceptableOrUnknown(data['cout_temps_par_piece']!, _coutTempsParPieceMeta),
       );
     }
     if (data.containsKey('matiere_par_piece')) {
-      context.handle(
-        _matiereParPieceMeta,
-        matiereParPiece.isAcceptableOrUnknown(
-          data['matiere_par_piece']!,
-          _matiereParPieceMeta,
-        ),
-      );
+      context.handle(_matiereParPieceMeta, matiereParPiece.isAcceptableOrUnknown(data['matiere_par_piece']!, _matiereParPieceMeta));
     }
     if (data.containsKey('marge_pct')) {
-      context.handle(
-        _margePctMeta,
-        margePct.isAcceptableOrUnknown(data['marge_pct']!, _margePctMeta),
-      );
+      context.handle(_margePctMeta, margePct.isAcceptableOrUnknown(data['marge_pct']!, _margePctMeta));
     }
     if (data.containsKey('prix_unitaire')) {
-      context.handle(
-        _prixUnitaireMeta,
-        prixUnitaire.isAcceptableOrUnknown(
-          data['prix_unitaire']!,
-          _prixUnitaireMeta,
-        ),
-      );
+      context.handle(_prixUnitaireMeta, prixUnitaire.isAcceptableOrUnknown(data['prix_unitaire']!, _prixUnitaireMeta));
     } else if (isInserting) {
       context.missing(_prixUnitaireMeta);
     }
@@ -35033,70 +28879,22 @@ class $DevisLignesTable extends DevisLignes
   DevisLigne map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DevisLigne(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      devisId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}devis_id'],
-      )!,
-      ordre: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}ordre'],
-      )!,
-      designation: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}designation'],
-      )!,
-      reference: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}reference'],
-      ),
-      quantite: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}quantite'],
-      )!,
-      minutesParPiece: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}minutes_par_piece'],
-      ),
-      coutTempsParPiece: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}cout_temps_par_piece'],
-      ),
-      matiereParPiece: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}matiere_par_piece'],
-      ),
-      margePct: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}marge_pct'],
-      ),
-      prixUnitaire: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}prix_unitaire'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      devisId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}devis_id'])!,
+      ordre: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ordre'])!,
+      designation: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}designation'])!,
+      reference: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}reference']),
+      quantite: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantite'])!,
+      minutesParPiece: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}minutes_par_piece']),
+      coutTempsParPiece: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}cout_temps_par_piece']),
+      matiereParPiece: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}matiere_par_piece']),
+      margePct: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}marge_pct']),
+      prixUnitaire: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}prix_unitaire'])!,
     );
   }
 
@@ -35185,37 +28983,22 @@ class DevisLigne extends DataClass implements Insertable<DevisLigne> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
       devisId: Value(devisId),
       ordre: Value(ordre),
       designation: Value(designation),
-      reference: reference == null && nullToAbsent
-          ? const Value.absent()
-          : Value(reference),
+      reference: reference == null && nullToAbsent ? const Value.absent() : Value(reference),
       quantite: Value(quantite),
-      minutesParPiece: minutesParPiece == null && nullToAbsent
-          ? const Value.absent()
-          : Value(minutesParPiece),
-      coutTempsParPiece: coutTempsParPiece == null && nullToAbsent
-          ? const Value.absent()
-          : Value(coutTempsParPiece),
-      matiereParPiece: matiereParPiece == null && nullToAbsent
-          ? const Value.absent()
-          : Value(matiereParPiece),
-      margePct: margePct == null && nullToAbsent
-          ? const Value.absent()
-          : Value(margePct),
+      minutesParPiece: minutesParPiece == null && nullToAbsent ? const Value.absent() : Value(minutesParPiece),
+      coutTempsParPiece: coutTempsParPiece == null && nullToAbsent ? const Value.absent() : Value(coutTempsParPiece),
+      matiereParPiece: matiereParPiece == null && nullToAbsent ? const Value.absent() : Value(matiereParPiece),
+      margePct: margePct == null && nullToAbsent ? const Value.absent() : Value(margePct),
       prixUnitaire: Value(prixUnitaire),
     );
   }
 
-  factory DevisLigne.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory DevisLigne.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DevisLigne(
       id: serializer.fromJson<String>(json['id']),
@@ -35230,9 +29013,7 @@ class DevisLigne extends DataClass implements Insertable<DevisLigne> {
       reference: serializer.fromJson<String?>(json['reference']),
       quantite: serializer.fromJson<int>(json['quantite']),
       minutesParPiece: serializer.fromJson<double?>(json['minutesParPiece']),
-      coutTempsParPiece: serializer.fromJson<double?>(
-        json['coutTempsParPiece'],
-      ),
+      coutTempsParPiece: serializer.fromJson<double?>(json['coutTempsParPiece']),
       matiereParPiece: serializer.fromJson<double?>(json['matiereParPiece']),
       margePct: serializer.fromJson<double?>(json['margePct']),
       prixUnitaire: serializer.fromJson<double>(json['prixUnitaire']),
@@ -35283,24 +29064,16 @@ class DevisLigne extends DataClass implements Insertable<DevisLigne> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     devisId: devisId ?? this.devisId,
     ordre: ordre ?? this.ordre,
     designation: designation ?? this.designation,
     reference: reference.present ? reference.value : this.reference,
     quantite: quantite ?? this.quantite,
-    minutesParPiece: minutesParPiece.present
-        ? minutesParPiece.value
-        : this.minutesParPiece,
-    coutTempsParPiece: coutTempsParPiece.present
-        ? coutTempsParPiece.value
-        : this.coutTempsParPiece,
-    matiereParPiece: matiereParPiece.present
-        ? matiereParPiece.value
-        : this.matiereParPiece,
+    minutesParPiece: minutesParPiece.present ? minutesParPiece.value : this.minutesParPiece,
+    coutTempsParPiece: coutTempsParPiece.present ? coutTempsParPiece.value : this.coutTempsParPiece,
+    matiereParPiece: matiereParPiece.present ? matiereParPiece.value : this.matiereParPiece,
     margePct: margePct.present ? margePct.value : this.margePct,
     prixUnitaire: prixUnitaire ?? this.prixUnitaire,
   );
@@ -35310,30 +29083,18 @@ class DevisLigne extends DataClass implements Insertable<DevisLigne> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       devisId: data.devisId.present ? data.devisId.value : this.devisId,
       ordre: data.ordre.present ? data.ordre.value : this.ordre,
-      designation: data.designation.present
-          ? data.designation.value
-          : this.designation,
+      designation: data.designation.present ? data.designation.value : this.designation,
       reference: data.reference.present ? data.reference.value : this.reference,
       quantite: data.quantite.present ? data.quantite.value : this.quantite,
-      minutesParPiece: data.minutesParPiece.present
-          ? data.minutesParPiece.value
-          : this.minutesParPiece,
-      coutTempsParPiece: data.coutTempsParPiece.present
-          ? data.coutTempsParPiece.value
-          : this.coutTempsParPiece,
-      matiereParPiece: data.matiereParPiece.present
-          ? data.matiereParPiece.value
-          : this.matiereParPiece,
+      minutesParPiece: data.minutesParPiece.present ? data.minutesParPiece.value : this.minutesParPiece,
+      coutTempsParPiece: data.coutTempsParPiece.present ? data.coutTempsParPiece.value : this.coutTempsParPiece,
+      matiereParPiece: data.matiereParPiece.present ? data.matiereParPiece.value : this.matiereParPiece,
       margePct: data.margePct.present ? data.margePct.value : this.margePct,
-      prixUnitaire: data.prixUnitaire.present
-          ? data.prixUnitaire.value
-          : this.prixUnitaire,
+      prixUnitaire: data.prixUnitaire.present ? data.prixUnitaire.value : this.prixUnitaire,
     );
   }
 
@@ -35623,8 +29384,7 @@ class DevisLignesCompanion extends UpdateCompanion<DevisLigne> {
   }
 }
 
-class $HistoriquesTable extends Historiques
-    with TableInfo<$HistoriquesTable, Historique> {
+class $HistoriquesTable extends Historiques with TableInfo<$HistoriquesTable, Historique> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -35639,9 +29399,7 @@ class $HistoriquesTable extends Historiques
     requiredDuringInsert: false,
     clientDefault: nouvelId,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -35651,9 +29409,7 @@ class $HistoriquesTable extends Historiques
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now().toUtc(),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -35673,9 +29429,7 @@ class $HistoriquesTable extends Historiques
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
-    'appareilOrigine',
-  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta('appareilOrigine');
   @override
   late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
     'appareil_origine',
@@ -35684,9 +29438,7 @@ class $HistoriquesTable extends Historiques
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _supprimeMeta = const VerificationMeta(
-    'supprime',
-  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta('supprime');
   @override
   late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
     'supprime',
@@ -35694,14 +29446,10 @@ class $HistoriquesTable extends Historiques
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("supprime" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("supprime" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
-    'pieceId',
-  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta('pieceId');
   @override
   late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
     'piece_id',
@@ -35719,9 +29467,7 @@ class $HistoriquesTable extends Historiques
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _entiteIdMeta = const VerificationMeta(
-    'entiteId',
-  );
+  static const VerificationMeta _entiteIdMeta = const VerificationMeta('entiteId');
   @override
   late final GeneratedColumn<String> entiteId = GeneratedColumn<String>(
     'entite_id',
@@ -35730,9 +29476,7 @@ class $HistoriquesTable extends Historiques
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta(
-    'utilisateurId',
-  );
+  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta('utilisateurId');
   @override
   late final GeneratedColumn<String> utilisateurId = GeneratedColumn<String>(
     'utilisateur_id',
@@ -35741,9 +29485,7 @@ class $HistoriquesTable extends Historiques
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _appareilIdMeta = const VerificationMeta(
-    'appareilId',
-  );
+  static const VerificationMeta _appareilIdMeta = const VerificationMeta('appareilId');
   @override
   late final GeneratedColumn<String> appareilId = GeneratedColumn<String>(
     'appareil_id',
@@ -35770,9 +29512,7 @@ class $HistoriquesTable extends Historiques
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _etapeAvantMeta = const VerificationMeta(
-    'etapeAvant',
-  );
+  static const VerificationMeta _etapeAvantMeta = const VerificationMeta('etapeAvant');
   @override
   late final GeneratedColumn<String> etapeAvant = GeneratedColumn<String>(
     'etape_avant',
@@ -35781,9 +29521,7 @@ class $HistoriquesTable extends Historiques
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _etapeApresMeta = const VerificationMeta(
-    'etapeApres',
-  );
+  static const VerificationMeta _etapeApresMeta = const VerificationMeta('etapeApres');
   @override
   late final GeneratedColumn<String> etapeApres = GeneratedColumn<String>(
     'etape_apres',
@@ -35801,9 +29539,7 @@ class $HistoriquesTable extends Historiques
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _detailsMeta = const VerificationMeta(
-    'details',
-  );
+  static const VerificationMeta _detailsMeta = const VerificationMeta('details');
   @override
   late final GeneratedColumn<String> details = GeneratedColumn<String>(
     'details',
@@ -35812,9 +29548,7 @@ class $HistoriquesTable extends Historiques
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _horodatageMeta = const VerificationMeta(
-    'horodatage',
-  );
+  static const VerificationMeta _horodatageMeta = const VerificationMeta('horodatage');
   @override
   late final GeneratedColumn<DateTime> horodatage = GeneratedColumn<DateTime>(
     'horodatage',
@@ -35850,128 +29584,68 @@ class $HistoriquesTable extends Historiques
   String get actualTableName => $name;
   static const String $name = 'historique';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Historique> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Historique> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     if (data.containsKey('rev')) {
-      context.handle(
-        _revMeta,
-        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
-      );
+      context.handle(_revMeta, rev.isAcceptableOrUnknown(data['rev']!, _revMeta));
     }
     if (data.containsKey('appareil_origine')) {
-      context.handle(
-        _appareilOrigineMeta,
-        appareilOrigine.isAcceptableOrUnknown(
-          data['appareil_origine']!,
-          _appareilOrigineMeta,
-        ),
-      );
+      context.handle(_appareilOrigineMeta, appareilOrigine.isAcceptableOrUnknown(data['appareil_origine']!, _appareilOrigineMeta));
     }
     if (data.containsKey('supprime')) {
-      context.handle(
-        _supprimeMeta,
-        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
-      );
+      context.handle(_supprimeMeta, supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta));
     }
     if (data.containsKey('piece_id')) {
-      context.handle(
-        _pieceIdMeta,
-        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
-      );
+      context.handle(_pieceIdMeta, pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta));
     }
     if (data.containsKey('entite')) {
-      context.handle(
-        _entiteMeta,
-        entite.isAcceptableOrUnknown(data['entite']!, _entiteMeta),
-      );
+      context.handle(_entiteMeta, entite.isAcceptableOrUnknown(data['entite']!, _entiteMeta));
     } else if (isInserting) {
       context.missing(_entiteMeta);
     }
     if (data.containsKey('entite_id')) {
-      context.handle(
-        _entiteIdMeta,
-        entiteId.isAcceptableOrUnknown(data['entite_id']!, _entiteIdMeta),
-      );
+      context.handle(_entiteIdMeta, entiteId.isAcceptableOrUnknown(data['entite_id']!, _entiteIdMeta));
     }
     if (data.containsKey('utilisateur_id')) {
-      context.handle(
-        _utilisateurIdMeta,
-        utilisateurId.isAcceptableOrUnknown(
-          data['utilisateur_id']!,
-          _utilisateurIdMeta,
-        ),
-      );
+      context.handle(_utilisateurIdMeta, utilisateurId.isAcceptableOrUnknown(data['utilisateur_id']!, _utilisateurIdMeta));
     }
     if (data.containsKey('appareil_id')) {
-      context.handle(
-        _appareilIdMeta,
-        appareilId.isAcceptableOrUnknown(data['appareil_id']!, _appareilIdMeta),
-      );
+      context.handle(_appareilIdMeta, appareilId.isAcceptableOrUnknown(data['appareil_id']!, _appareilIdMeta));
     }
     if (data.containsKey('action')) {
-      context.handle(
-        _actionMeta,
-        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
-      );
+      context.handle(_actionMeta, action.isAcceptableOrUnknown(data['action']!, _actionMeta));
     } else if (isInserting) {
       context.missing(_actionMeta);
     }
     if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
+      context.handle(_typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
     if (data.containsKey('etape_avant')) {
-      context.handle(
-        _etapeAvantMeta,
-        etapeAvant.isAcceptableOrUnknown(data['etape_avant']!, _etapeAvantMeta),
-      );
+      context.handle(_etapeAvantMeta, etapeAvant.isAcceptableOrUnknown(data['etape_avant']!, _etapeAvantMeta));
     }
     if (data.containsKey('etape_apres')) {
-      context.handle(
-        _etapeApresMeta,
-        etapeApres.isAcceptableOrUnknown(data['etape_apres']!, _etapeApresMeta),
-      );
+      context.handle(_etapeApresMeta, etapeApres.isAcceptableOrUnknown(data['etape_apres']!, _etapeApresMeta));
     }
     if (data.containsKey('motif')) {
-      context.handle(
-        _motifMeta,
-        motif.isAcceptableOrUnknown(data['motif']!, _motifMeta),
-      );
+      context.handle(_motifMeta, motif.isAcceptableOrUnknown(data['motif']!, _motifMeta));
     }
     if (data.containsKey('details')) {
-      context.handle(
-        _detailsMeta,
-        details.isAcceptableOrUnknown(data['details']!, _detailsMeta),
-      );
+      context.handle(_detailsMeta, details.isAcceptableOrUnknown(data['details']!, _detailsMeta));
     }
     if (data.containsKey('horodatage')) {
-      context.handle(
-        _horodatageMeta,
-        horodatage.isAcceptableOrUnknown(data['horodatage']!, _horodatageMeta),
-      );
+      context.handle(_horodatageMeta, horodatage.isAcceptableOrUnknown(data['horodatage']!, _horodatageMeta));
     } else if (isInserting) {
       context.missing(_horodatageMeta);
     }
@@ -35984,78 +29658,24 @@ class $HistoriquesTable extends Historiques
   Historique map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Historique(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      rev: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rev'],
-      )!,
-      appareilOrigine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_origine'],
-      ),
-      supprime: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}supprime'],
-      )!,
-      pieceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}piece_id'],
-      ),
-      entite: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}entite'],
-      )!,
-      entiteId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}entite_id'],
-      ),
-      utilisateurId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}utilisateur_id'],
-      ),
-      appareilId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}appareil_id'],
-      ),
-      action: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}action'],
-      )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
-      etapeAvant: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}etape_avant'],
-      ),
-      etapeApres: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}etape_apres'],
-      ),
-      motif: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}motif'],
-      ),
-      details: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}details'],
-      ),
-      horodatage: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}horodatage'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      rev: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rev'])!,
+      appareilOrigine: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_origine']),
+      supprime: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}supprime'])!,
+      pieceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}piece_id']),
+      entite: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}entite'])!,
+      entiteId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}entite_id']),
+      utilisateurId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}utilisateur_id']),
+      appareilId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}appareil_id']),
+      action: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}action'])!,
+      type: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      etapeAvant: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}etape_avant']),
+      etapeApres: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}etape_apres']),
+      motif: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}motif']),
+      details: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}details']),
+      horodatage: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}horodatage'])!,
     );
   }
 
@@ -36160,45 +29780,24 @@ class Historique extends DataClass implements Insertable<Historique> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       rev: Value(rev),
-      appareilOrigine: appareilOrigine == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilOrigine),
+      appareilOrigine: appareilOrigine == null && nullToAbsent ? const Value.absent() : Value(appareilOrigine),
       supprime: Value(supprime),
-      pieceId: pieceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(pieceId),
+      pieceId: pieceId == null && nullToAbsent ? const Value.absent() : Value(pieceId),
       entite: Value(entite),
-      entiteId: entiteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(entiteId),
-      utilisateurId: utilisateurId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(utilisateurId),
-      appareilId: appareilId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(appareilId),
+      entiteId: entiteId == null && nullToAbsent ? const Value.absent() : Value(entiteId),
+      utilisateurId: utilisateurId == null && nullToAbsent ? const Value.absent() : Value(utilisateurId),
+      appareilId: appareilId == null && nullToAbsent ? const Value.absent() : Value(appareilId),
       action: Value(action),
       type: Value(type),
-      etapeAvant: etapeAvant == null && nullToAbsent
-          ? const Value.absent()
-          : Value(etapeAvant),
-      etapeApres: etapeApres == null && nullToAbsent
-          ? const Value.absent()
-          : Value(etapeApres),
-      motif: motif == null && nullToAbsent
-          ? const Value.absent()
-          : Value(motif),
-      details: details == null && nullToAbsent
-          ? const Value.absent()
-          : Value(details),
+      etapeAvant: etapeAvant == null && nullToAbsent ? const Value.absent() : Value(etapeAvant),
+      etapeApres: etapeApres == null && nullToAbsent ? const Value.absent() : Value(etapeApres),
+      motif: motif == null && nullToAbsent ? const Value.absent() : Value(motif),
+      details: details == null && nullToAbsent ? const Value.absent() : Value(details),
       horodatage: Value(horodatage),
     );
   }
 
-  factory Historique.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Historique.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Historique(
       id: serializer.fromJson<String>(json['id']),
@@ -36270,16 +29869,12 @@ class Historique extends DataClass implements Insertable<Historique> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     rev: rev ?? this.rev,
-    appareilOrigine: appareilOrigine.present
-        ? appareilOrigine.value
-        : this.appareilOrigine,
+    appareilOrigine: appareilOrigine.present ? appareilOrigine.value : this.appareilOrigine,
     supprime: supprime ?? this.supprime,
     pieceId: pieceId.present ? pieceId.value : this.pieceId,
     entite: entite ?? this.entite,
     entiteId: entiteId.present ? entiteId.value : this.entiteId,
-    utilisateurId: utilisateurId.present
-        ? utilisateurId.value
-        : this.utilisateurId,
+    utilisateurId: utilisateurId.present ? utilisateurId.value : this.utilisateurId,
     appareilId: appareilId.present ? appareilId.value : this.appareilId,
     action: action ?? this.action,
     type: type ?? this.type,
@@ -36295,32 +29890,20 @@ class Historique extends DataClass implements Insertable<Historique> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       rev: data.rev.present ? data.rev.value : this.rev,
-      appareilOrigine: data.appareilOrigine.present
-          ? data.appareilOrigine.value
-          : this.appareilOrigine,
+      appareilOrigine: data.appareilOrigine.present ? data.appareilOrigine.value : this.appareilOrigine,
       supprime: data.supprime.present ? data.supprime.value : this.supprime,
       pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
       entite: data.entite.present ? data.entite.value : this.entite,
       entiteId: data.entiteId.present ? data.entiteId.value : this.entiteId,
-      utilisateurId: data.utilisateurId.present
-          ? data.utilisateurId.value
-          : this.utilisateurId,
-      appareilId: data.appareilId.present
-          ? data.appareilId.value
-          : this.appareilId,
+      utilisateurId: data.utilisateurId.present ? data.utilisateurId.value : this.utilisateurId,
+      appareilId: data.appareilId.present ? data.appareilId.value : this.appareilId,
       action: data.action.present ? data.action.value : this.action,
       type: data.type.present ? data.type.value : this.type,
-      etapeAvant: data.etapeAvant.present
-          ? data.etapeAvant.value
-          : this.etapeAvant,
-      etapeApres: data.etapeApres.present
-          ? data.etapeApres.value
-          : this.etapeApres,
+      etapeAvant: data.etapeAvant.present ? data.etapeAvant.value : this.etapeAvant,
+      etapeApres: data.etapeApres.present ? data.etapeApres.value : this.etapeApres,
       motif: data.motif.present ? data.motif.value : this.motif,
       details: data.details.present ? data.details.value : this.details,
-      horodatage: data.horodatage.present
-          ? data.horodatage.value
-          : this.horodatage,
+      horodatage: data.horodatage.present ? data.horodatage.value : this.horodatage,
     );
   }
 
@@ -36637,8 +30220,7 @@ class HistoriquesCompanion extends UpdateCompanion<Historique> {
   }
 }
 
-class $SyncFileAttenteTable extends SyncFileAttente
-    with TableInfo<$SyncFileAttenteTable, SyncFileAttenteData> {
+class $SyncFileAttenteTable extends SyncFileAttente with TableInfo<$SyncFileAttenteTable, SyncFileAttenteData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -36652,13 +30234,9 @@ class $SyncFileAttenteTable extends SyncFileAttente
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _nomTableMeta = const VerificationMeta(
-    'nomTable',
-  );
+  static const VerificationMeta _nomTableMeta = const VerificationMeta('nomTable');
   @override
   late final GeneratedColumn<String> nomTable = GeneratedColumn<String>(
     'nom_table',
@@ -36667,9 +30245,7 @@ class $SyncFileAttenteTable extends SyncFileAttente
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _ligneIdMeta = const VerificationMeta(
-    'ligneId',
-  );
+  static const VerificationMeta _ligneIdMeta = const VerificationMeta('ligneId');
   @override
   late final GeneratedColumn<String> ligneId = GeneratedColumn<String>(
     'ligne_id',
@@ -36678,9 +30254,7 @@ class $SyncFileAttenteTable extends SyncFileAttente
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _donneesMeta = const VerificationMeta(
-    'donnees',
-  );
+  static const VerificationMeta _donneesMeta = const VerificationMeta('donnees');
   @override
   late final GeneratedColumn<String> donnees = GeneratedColumn<String>(
     'donnees',
@@ -36698,9 +30272,7 @@ class $SyncFileAttenteTable extends SyncFileAttente
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _tentativesMeta = const VerificationMeta(
-    'tentatives',
-  );
+  static const VerificationMeta _tentativesMeta = const VerificationMeta('tentatives');
   @override
   late final GeneratedColumn<int> tentatives = GeneratedColumn<int>(
     'tentatives',
@@ -36711,69 +30283,41 @@ class $SyncFileAttenteTable extends SyncFileAttente
     defaultValue: const Constant(0),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    seq,
-    nomTable,
-    ligneId,
-    donnees,
-    creeLe,
-    tentatives,
-  ];
+  List<GeneratedColumn> get $columns => [seq, nomTable, ligneId, donnees, creeLe, tentatives];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'sync_file_attente';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<SyncFileAttenteData> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<SyncFileAttenteData> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('seq')) {
-      context.handle(
-        _seqMeta,
-        seq.isAcceptableOrUnknown(data['seq']!, _seqMeta),
-      );
+      context.handle(_seqMeta, seq.isAcceptableOrUnknown(data['seq']!, _seqMeta));
     }
     if (data.containsKey('nom_table')) {
-      context.handle(
-        _nomTableMeta,
-        nomTable.isAcceptableOrUnknown(data['nom_table']!, _nomTableMeta),
-      );
+      context.handle(_nomTableMeta, nomTable.isAcceptableOrUnknown(data['nom_table']!, _nomTableMeta));
     } else if (isInserting) {
       context.missing(_nomTableMeta);
     }
     if (data.containsKey('ligne_id')) {
-      context.handle(
-        _ligneIdMeta,
-        ligneId.isAcceptableOrUnknown(data['ligne_id']!, _ligneIdMeta),
-      );
+      context.handle(_ligneIdMeta, ligneId.isAcceptableOrUnknown(data['ligne_id']!, _ligneIdMeta));
     } else if (isInserting) {
       context.missing(_ligneIdMeta);
     }
     if (data.containsKey('donnees')) {
-      context.handle(
-        _donneesMeta,
-        donnees.isAcceptableOrUnknown(data['donnees']!, _donneesMeta),
-      );
+      context.handle(_donneesMeta, donnees.isAcceptableOrUnknown(data['donnees']!, _donneesMeta));
     } else if (isInserting) {
       context.missing(_donneesMeta);
     }
     if (data.containsKey('cree_le')) {
-      context.handle(
-        _creeLeMeta,
-        creeLe.isAcceptableOrUnknown(data['cree_le']!, _creeLeMeta),
-      );
+      context.handle(_creeLeMeta, creeLe.isAcceptableOrUnknown(data['cree_le']!, _creeLeMeta));
     } else if (isInserting) {
       context.missing(_creeLeMeta);
     }
     if (data.containsKey('tentatives')) {
-      context.handle(
-        _tentativesMeta,
-        tentatives.isAcceptableOrUnknown(data['tentatives']!, _tentativesMeta),
-      );
+      context.handle(_tentativesMeta, tentatives.isAcceptableOrUnknown(data['tentatives']!, _tentativesMeta));
     }
     return context;
   }
@@ -36784,30 +30328,12 @@ class $SyncFileAttenteTable extends SyncFileAttente
   SyncFileAttenteData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SyncFileAttenteData(
-      seq: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}seq'],
-      )!,
-      nomTable: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nom_table'],
-      )!,
-      ligneId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}ligne_id'],
-      )!,
-      donnees: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}donnees'],
-      )!,
-      creeLe: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}cree_le'],
-      )!,
-      tentatives: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}tentatives'],
-      )!,
+      seq: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}seq'])!,
+      nomTable: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nom_table'])!,
+      ligneId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ligne_id'])!,
+      donnees: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}donnees'])!,
+      creeLe: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}cree_le'])!,
+      tentatives: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}tentatives'])!,
     );
   }
 
@@ -36817,8 +30343,7 @@ class $SyncFileAttenteTable extends SyncFileAttente
   }
 }
 
-class SyncFileAttenteData extends DataClass
-    implements Insertable<SyncFileAttenteData> {
+class SyncFileAttenteData extends DataClass implements Insertable<SyncFileAttenteData> {
   final int seq;
   final String nomTable;
   final String ligneId;
@@ -36856,10 +30381,7 @@ class SyncFileAttenteData extends DataClass
     );
   }
 
-  factory SyncFileAttenteData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory SyncFileAttenteData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SyncFileAttenteData(
       seq: serializer.fromJson<int>(json['seq']),
@@ -36883,21 +30405,15 @@ class SyncFileAttenteData extends DataClass
     };
   }
 
-  SyncFileAttenteData copyWith({
-    int? seq,
-    String? nomTable,
-    String? ligneId,
-    String? donnees,
-    DateTime? creeLe,
-    int? tentatives,
-  }) => SyncFileAttenteData(
-    seq: seq ?? this.seq,
-    nomTable: nomTable ?? this.nomTable,
-    ligneId: ligneId ?? this.ligneId,
-    donnees: donnees ?? this.donnees,
-    creeLe: creeLe ?? this.creeLe,
-    tentatives: tentatives ?? this.tentatives,
-  );
+  SyncFileAttenteData copyWith({int? seq, String? nomTable, String? ligneId, String? donnees, DateTime? creeLe, int? tentatives}) =>
+      SyncFileAttenteData(
+        seq: seq ?? this.seq,
+        nomTable: nomTable ?? this.nomTable,
+        ligneId: ligneId ?? this.ligneId,
+        donnees: donnees ?? this.donnees,
+        creeLe: creeLe ?? this.creeLe,
+        tentatives: tentatives ?? this.tentatives,
+      );
   SyncFileAttenteData copyWithCompanion(SyncFileAttenteCompanion data) {
     return SyncFileAttenteData(
       seq: data.seq.present ? data.seq.value : this.seq,
@@ -36905,9 +30421,7 @@ class SyncFileAttenteData extends DataClass
       ligneId: data.ligneId.present ? data.ligneId.value : this.ligneId,
       donnees: data.donnees.present ? data.donnees.value : this.donnees,
       creeLe: data.creeLe.present ? data.creeLe.value : this.creeLe,
-      tentatives: data.tentatives.present
-          ? data.tentatives.value
-          : this.tentatives,
+      tentatives: data.tentatives.present ? data.tentatives.value : this.tentatives,
     );
   }
 
@@ -36925,8 +30439,7 @@ class SyncFileAttenteData extends DataClass
   }
 
   @override
-  int get hashCode =>
-      Object.hash(seq, nomTable, ligneId, donnees, creeLe, tentatives);
+  int get hashCode => Object.hash(seq, nomTable, ligneId, donnees, creeLe, tentatives);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -37039,8 +30552,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
   }
 }
 
-class $SyncEtatTable extends SyncEtat
-    with TableInfo<$SyncEtatTable, SyncEtatData> {
+class $SyncEtatTable extends SyncEtat with TableInfo<$SyncEtatTable, SyncEtatData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -37071,25 +30583,16 @@ class $SyncEtatTable extends SyncEtat
   String get actualTableName => $name;
   static const String $name = 'sync_etat';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<SyncEtatData> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<SyncEtatData> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('cle')) {
-      context.handle(
-        _cleMeta,
-        cle.isAcceptableOrUnknown(data['cle']!, _cleMeta),
-      );
+      context.handle(_cleMeta, cle.isAcceptableOrUnknown(data['cle']!, _cleMeta));
     } else if (isInserting) {
       context.missing(_cleMeta);
     }
     if (data.containsKey('valeur')) {
-      context.handle(
-        _valeurMeta,
-        valeur.isAcceptableOrUnknown(data['valeur']!, _valeurMeta),
-      );
+      context.handle(_valeurMeta, valeur.isAcceptableOrUnknown(data['valeur']!, _valeurMeta));
     } else if (isInserting) {
       context.missing(_valeurMeta);
     }
@@ -37102,14 +30605,8 @@ class $SyncEtatTable extends SyncEtat
   SyncEtatData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SyncEtatData(
-      cle: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}cle'],
-      )!,
-      valeur: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}valeur'],
-      )!,
+      cle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cle'])!,
+      valeur: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}valeur'])!,
     );
   }
 
@@ -37135,32 +30632,19 @@ class SyncEtatData extends DataClass implements Insertable<SyncEtatData> {
     return SyncEtatCompanion(cle: Value(cle), valeur: Value(valeur));
   }
 
-  factory SyncEtatData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory SyncEtatData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return SyncEtatData(
-      cle: serializer.fromJson<String>(json['cle']),
-      valeur: serializer.fromJson<String>(json['valeur']),
-    );
+    return SyncEtatData(cle: serializer.fromJson<String>(json['cle']), valeur: serializer.fromJson<String>(json['valeur']));
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'cle': serializer.toJson<String>(cle),
-      'valeur': serializer.toJson<String>(valeur),
-    };
+    return <String, dynamic>{'cle': serializer.toJson<String>(cle), 'valeur': serializer.toJson<String>(valeur)};
   }
 
-  SyncEtatData copyWith({String? cle, String? valeur}) =>
-      SyncEtatData(cle: cle ?? this.cle, valeur: valeur ?? this.valeur);
+  SyncEtatData copyWith({String? cle, String? valeur}) => SyncEtatData(cle: cle ?? this.cle, valeur: valeur ?? this.valeur);
   SyncEtatData copyWithCompanion(SyncEtatCompanion data) {
-    return SyncEtatData(
-      cle: data.cle.present ? data.cle.value : this.cle,
-      valeur: data.valeur.present ? data.valeur.value : this.valeur,
-    );
+    return SyncEtatData(cle: data.cle.present ? data.cle.value : this.cle, valeur: data.valeur.present ? data.valeur.value : this.valeur);
   }
 
   @override
@@ -37176,49 +30660,23 @@ class SyncEtatData extends DataClass implements Insertable<SyncEtatData> {
   int get hashCode => Object.hash(cle, valeur);
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is SyncEtatData &&
-          other.cle == this.cle &&
-          other.valeur == this.valeur);
+      identical(this, other) || (other is SyncEtatData && other.cle == this.cle && other.valeur == this.valeur);
 }
 
 class SyncEtatCompanion extends UpdateCompanion<SyncEtatData> {
   final Value<String> cle;
   final Value<String> valeur;
   final Value<int> rowid;
-  const SyncEtatCompanion({
-    this.cle = const Value.absent(),
-    this.valeur = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  SyncEtatCompanion.insert({
-    required String cle,
-    required String valeur,
-    this.rowid = const Value.absent(),
-  }) : cle = Value(cle),
-       valeur = Value(valeur);
-  static Insertable<SyncEtatData> custom({
-    Expression<String>? cle,
-    Expression<String>? valeur,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (cle != null) 'cle': cle,
-      if (valeur != null) 'valeur': valeur,
-      if (rowid != null) 'rowid': rowid,
-    });
+  const SyncEtatCompanion({this.cle = const Value.absent(), this.valeur = const Value.absent(), this.rowid = const Value.absent()});
+  SyncEtatCompanion.insert({required String cle, required String valeur, this.rowid = const Value.absent()})
+    : cle = Value(cle),
+      valeur = Value(valeur);
+  static Insertable<SyncEtatData> custom({Expression<String>? cle, Expression<String>? valeur, Expression<int>? rowid}) {
+    return RawValuesInsertable({if (cle != null) 'cle': cle, if (valeur != null) 'valeur': valeur, if (rowid != null) 'rowid': rowid});
   }
 
-  SyncEtatCompanion copyWith({
-    Value<String>? cle,
-    Value<String>? valeur,
-    Value<int>? rowid,
-  }) {
-    return SyncEtatCompanion(
-      cle: cle ?? this.cle,
-      valeur: valeur ?? this.valeur,
-      rowid: rowid ?? this.rowid,
-    );
+  SyncEtatCompanion copyWith({Value<String>? cle, Value<String>? valeur, Value<int>? rowid}) {
+    return SyncEtatCompanion(cle: cle ?? this.cle, valeur: valeur ?? this.valeur, rowid: rowid ?? this.rowid);
   }
 
   @override
@@ -37251,27 +30709,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   late final $RolesTable roles = $RolesTable(this);
   late final $UtilisateursTable utilisateurs = $UtilisateursTable(this);
-  late final $UtilisateurRolesTable utilisateurRoles = $UtilisateurRolesTable(
-    this,
-  );
+  late final $UtilisateurRolesTable utilisateurRoles = $UtilisateurRolesTable(this);
   late final $MachinesTable machines = $MachinesTable(this);
-  late final $UtilisateurMachinesTable utilisateurMachines =
-      $UtilisateurMachinesTable(this);
+  late final $UtilisateurMachinesTable utilisateurMachines = $UtilisateurMachinesTable(this);
   late final $ClientsTable clients = $ClientsTable(this);
   late final $ClientContactsTable clientContacts = $ClientContactsTable(this);
   late final $MatieresTable matieres = $MatieresTable(this);
   late final $EtapesTable etapes = $EtapesTable(this);
   late final $MotifsTable motifs = $MotifsTable(this);
-  late final $NiveauxPrioriteTable niveauxPriorite = $NiveauxPrioriteTable(
-    this,
-  );
+  late final $NiveauxPrioriteTable niveauxPriorite = $NiveauxPrioriteTable(this);
   late final $ParametresTable parametres = $ParametresTable(this);
-  late final $PreferencesUtilisateurTable preferencesUtilisateur =
-      $PreferencesUtilisateurTable(this);
+  late final $PreferencesUtilisateurTable preferencesUtilisateur = $PreferencesUtilisateurTable(this);
   late final $AppareilsTable appareils = $AppareilsTable(this);
   late final $SequencesTable sequences = $SequencesTable(this);
-  late final $MethodesTarificationTable methodesTarification =
-      $MethodesTarificationTable(this);
+  late final $MethodesTarificationTable methodesTarification = $MethodesTarificationTable(this);
   late final $ArticlesClientTable articlesClient = $ArticlesClientTable(this);
   late final $PlansTable plans = $PlansTable(this);
   late final $CommandesTable commandes = $CommandesTable(this);
@@ -37284,48 +30735,28 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MesuresTable mesures = $MesuresTable(this);
   late final $AchatsTable achats = $AchatsTable(this);
   late final $SousTraitancesTable sousTraitances = $SousTraitancesTable(this);
-  late final $FichesImprimeesTable fichesImprimees = $FichesImprimeesTable(
-    this,
-  );
+  late final $FichesImprimeesTable fichesImprimees = $FichesImprimeesTable(this);
   late final $CommentairesTable commentaires = $CommentairesTable(this);
   late final $PresencesTable presences = $PresencesTable(this);
   late final $ArticlesStockTable articlesStock = $ArticlesStockTable(this);
-  late final $MouvementsStockTable mouvementsStock = $MouvementsStockTable(
-    this,
-  );
-  late final $TransfertsOperationTable transfertsOperation =
-      $TransfertsOperationTable(this);
-  late final $NotificationsAtelierTable notificationsAtelier =
-      $NotificationsAtelierTable(this);
-  late final $CommandesFournisseurTable commandesFournisseur =
-      $CommandesFournisseurTable(this);
+  late final $MouvementsStockTable mouvementsStock = $MouvementsStockTable(this);
+  late final $TransfertsOperationTable transfertsOperation = $TransfertsOperationTable(this);
+  late final $NotificationsAtelierTable notificationsAtelier = $NotificationsAtelierTable(this);
+  late final $CommandesFournisseurTable commandesFournisseur = $CommandesFournisseurTable(this);
   late final $TarificationsTable tarifications = $TarificationsTable(this);
   late final $LivraisonsTable livraisons = $LivraisonsTable(this);
-  late final $LivraisonLignesTable livraisonLignes = $LivraisonLignesTable(
-    this,
-  );
+  late final $LivraisonLignesTable livraisonLignes = $LivraisonLignesTable(this);
   late final $FacturesTable factures = $FacturesTable(this);
   late final $PaiementsTable paiements = $PaiementsTable(this);
   late final $RetoursClientTable retoursClient = $RetoursClientTable(this);
   late final $DevisEntetesTable devisEntetes = $DevisEntetesTable(this);
   late final $DevisLignesTable devisLignes = $DevisLignesTable(this);
   late final $HistoriquesTable historiques = $HistoriquesTable(this);
-  late final $SyncFileAttenteTable syncFileAttente = $SyncFileAttenteTable(
-    this,
-  );
+  late final $SyncFileAttenteTable syncFileAttente = $SyncFileAttenteTable(this);
   late final $SyncEtatTable syncEtat = $SyncEtatTable(this);
-  late final Index idxRoleRev = Index(
-    'idx_role_rev',
-    'CREATE INDEX idx_role_rev ON role (rev)',
-  );
-  late final Index idxUtilisateurRev = Index(
-    'idx_utilisateur_rev',
-    'CREATE INDEX idx_utilisateur_rev ON utilisateur (rev)',
-  );
-  late final Index idxUtilisateurNom = Index(
-    'idx_utilisateur_nom',
-    'CREATE INDEX idx_utilisateur_nom ON utilisateur (nom)',
-  );
+  late final Index idxRoleRev = Index('idx_role_rev', 'CREATE INDEX idx_role_rev ON role (rev)');
+  late final Index idxUtilisateurRev = Index('idx_utilisateur_rev', 'CREATE INDEX idx_utilisateur_rev ON utilisateur (rev)');
+  late final Index idxUtilisateurNom = Index('idx_utilisateur_nom', 'CREATE INDEX idx_utilisateur_nom ON utilisateur (nom)');
   late final Index idxUtilisateurRoleU = Index(
     'idx_utilisateur_role_u',
     'CREATE INDEX idx_utilisateur_role_u ON utilisateur_role (utilisateur_id)',
@@ -37334,90 +30765,36 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_utilisateur_role_rev',
     'CREATE INDEX idx_utilisateur_role_rev ON utilisateur_role (rev)',
   );
-  late final Index idxMachineRev = Index(
-    'idx_machine_rev',
-    'CREATE INDEX idx_machine_rev ON machine (rev)',
-  );
+  late final Index idxMachineRev = Index('idx_machine_rev', 'CREATE INDEX idx_machine_rev ON machine (rev)');
   late final Index idxUtilisateurMachineRev = Index(
     'idx_utilisateur_machine_rev',
     'CREATE INDEX idx_utilisateur_machine_rev ON utilisateur_machine (rev)',
   );
-  late final Index idxClientSociete = Index(
-    'idx_client_societe',
-    'CREATE INDEX idx_client_societe ON client (societe_normalisee)',
-  );
-  late final Index idxClientRev = Index(
-    'idx_client_rev',
-    'CREATE INDEX idx_client_rev ON client (rev)',
-  );
+  late final Index idxClientSociete = Index('idx_client_societe', 'CREATE INDEX idx_client_societe ON client (societe_normalisee)');
+  late final Index idxClientRev = Index('idx_client_rev', 'CREATE INDEX idx_client_rev ON client (rev)');
   late final Index idxClientContactClient = Index(
     'idx_client_contact_client',
     'CREATE INDEX idx_client_contact_client ON client_contact (client_id)',
   );
-  late final Index idxMotifType = Index(
-    'idx_motif_type',
-    'CREATE INDEX idx_motif_type ON motif (type, ordre)',
-  );
+  late final Index idxMotifType = Index('idx_motif_type', 'CREATE INDEX idx_motif_type ON motif (type, ordre)');
   late final Index idxArticleClient = Index(
     'idx_article_client',
     'CREATE INDEX idx_article_client ON article_client (client_id, designation)',
   );
-  late final Index idxPlanArticle = Index(
-    'idx_plan_article',
-    'CREATE INDEX idx_plan_article ON "plan" (article_client_id)',
-  );
-  late final Index idxPlanPiece = Index(
-    'idx_plan_piece',
-    'CREATE INDEX idx_plan_piece ON "plan" (piece_id)',
-  );
-  late final Index idxCommandeClient = Index(
-    'idx_commande_client',
-    'CREATE INDEX idx_commande_client ON commande (client_id)',
-  );
-  late final Index idxCommandeDelai = Index(
-    'idx_commande_delai',
-    'CREATE INDEX idx_commande_delai ON commande (delai)',
-  );
-  late final Index idxCommandeDate = Index(
-    'idx_commande_date',
-    'CREATE INDEX idx_commande_date ON commande (date_commande)',
-  );
-  late final Index idxCommandeRev = Index(
-    'idx_commande_rev',
-    'CREATE INDEX idx_commande_rev ON commande (rev)',
-  );
-  late final Index idxPieceEtape = Index(
-    'idx_piece_etape',
-    'CREATE INDEX idx_piece_etape ON piece (etape_actuelle)',
-  );
-  late final Index idxPieceCommande = Index(
-    'idx_piece_commande',
-    'CREATE INDEX idx_piece_commande ON piece (commande_id)',
-  );
-  late final Index idxPieceDesignation = Index(
-    'idx_piece_designation',
-    'CREATE INDEX idx_piece_designation ON piece (designation)',
-  );
-  late final Index idxPieceStatut = Index(
-    'idx_piece_statut',
-    'CREATE INDEX idx_piece_statut ON piece (statut)',
-  );
-  late final Index idxPieceRev = Index(
-    'idx_piece_rev',
-    'CREATE INDEX idx_piece_rev ON piece (rev)',
-  );
-  late final Index idxLotPiece = Index(
-    'idx_lot_piece',
-    'CREATE INDEX idx_lot_piece ON lot (piece_id)',
-  );
-  late final Index idxLotEtape = Index(
-    'idx_lot_etape',
-    'CREATE INDEX idx_lot_etape ON lot (etape)',
-  );
-  late final Index idxOperationPiece = Index(
-    'idx_operation_piece',
-    'CREATE INDEX idx_operation_piece ON operation (piece_id, ordre)',
-  );
+  late final Index idxPlanArticle = Index('idx_plan_article', 'CREATE INDEX idx_plan_article ON "plan" (article_client_id)');
+  late final Index idxPlanPiece = Index('idx_plan_piece', 'CREATE INDEX idx_plan_piece ON "plan" (piece_id)');
+  late final Index idxCommandeClient = Index('idx_commande_client', 'CREATE INDEX idx_commande_client ON commande (client_id)');
+  late final Index idxCommandeDelai = Index('idx_commande_delai', 'CREATE INDEX idx_commande_delai ON commande (delai)');
+  late final Index idxCommandeDate = Index('idx_commande_date', 'CREATE INDEX idx_commande_date ON commande (date_commande)');
+  late final Index idxCommandeRev = Index('idx_commande_rev', 'CREATE INDEX idx_commande_rev ON commande (rev)');
+  late final Index idxPieceEtape = Index('idx_piece_etape', 'CREATE INDEX idx_piece_etape ON piece (etape_actuelle)');
+  late final Index idxPieceCommande = Index('idx_piece_commande', 'CREATE INDEX idx_piece_commande ON piece (commande_id)');
+  late final Index idxPieceDesignation = Index('idx_piece_designation', 'CREATE INDEX idx_piece_designation ON piece (designation)');
+  late final Index idxPieceStatut = Index('idx_piece_statut', 'CREATE INDEX idx_piece_statut ON piece (statut)');
+  late final Index idxPieceRev = Index('idx_piece_rev', 'CREATE INDEX idx_piece_rev ON piece (rev)');
+  late final Index idxLotPiece = Index('idx_lot_piece', 'CREATE INDEX idx_lot_piece ON lot (piece_id)');
+  late final Index idxLotEtape = Index('idx_lot_etape', 'CREATE INDEX idx_lot_etape ON lot (etape)');
+  late final Index idxOperationPiece = Index('idx_operation_piece', 'CREATE INDEX idx_operation_piece ON operation (piece_id, ordre)');
   late final Index idxAffectationMachine = Index(
     'idx_affectation_machine',
     'CREATE INDEX idx_affectation_machine ON affectation (machine_id, statut, rang_file)',
@@ -37430,10 +30807,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_affectation_operation',
     'CREATE INDEX idx_affectation_operation ON affectation (operation_id)',
   );
-  late final Index idxAffectationRev = Index(
-    'idx_affectation_rev',
-    'CREATE INDEX idx_affectation_rev ON affectation (rev)',
-  );
+  late final Index idxAffectationRev = Index('idx_affectation_rev', 'CREATE INDEX idx_affectation_rev ON affectation (rev)');
   late final Index idxPointageAffectation = Index(
     'idx_pointage_affectation',
     'CREATE INDEX idx_pointage_affectation ON pointage (affectation_id, horodatage)',
@@ -37442,30 +30816,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_pointage_ouvrier',
     'CREATE INDEX idx_pointage_ouvrier ON pointage (ouvrier_id, horodatage)',
   );
-  late final Index idxPointageRev = Index(
-    'idx_pointage_rev',
-    'CREATE INDEX idx_pointage_rev ON pointage (rev)',
-  );
-  late final Index idxControlePiece = Index(
-    'idx_controle_piece',
-    'CREATE INDEX idx_controle_piece ON controle (piece_id, date)',
-  );
-  late final Index idxAchatPiece = Index(
-    'idx_achat_piece',
-    'CREATE INDEX idx_achat_piece ON achat (piece_id)',
-  );
+  late final Index idxPointageRev = Index('idx_pointage_rev', 'CREATE INDEX idx_pointage_rev ON pointage (rev)');
+  late final Index idxControlePiece = Index('idx_controle_piece', 'CREATE INDEX idx_controle_piece ON controle (piece_id, date)');
+  late final Index idxAchatPiece = Index('idx_achat_piece', 'CREATE INDEX idx_achat_piece ON achat (piece_id)');
   late final Index idxSousTraitanceOp = Index(
     'idx_sous_traitance_op',
     'CREATE INDEX idx_sous_traitance_op ON sous_traitance (operation_id, statut)',
   );
-  late final Index idxFicheStatut = Index(
-    'idx_fiche_statut',
-    'CREATE INDEX idx_fiche_statut ON fiche_imprimee (statut)',
-  );
-  late final Index idxPresenceOuvrier = Index(
-    'idx_presence_ouvrier',
-    'CREATE INDEX idx_presence_ouvrier ON presence (ouvrier_id, debut)',
-  );
+  late final Index idxFicheStatut = Index('idx_fiche_statut', 'CREATE INDEX idx_fiche_statut ON fiche_imprimee (statut)');
+  late final Index idxPresenceOuvrier = Index('idx_presence_ouvrier', 'CREATE INDEX idx_presence_ouvrier ON presence (ouvrier_id, debut)');
   late final Index idxArticleStockMatiere = Index(
     'idx_article_stock_matiere',
     'CREATE INDEX idx_article_stock_matiere ON article_stock (matiere_id)',
@@ -37486,30 +30845,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_notification_dest',
     'CREATE INDEX idx_notification_dest ON notification (destinataire_id, lu)',
   );
-  late final Index idxLivraisonClient = Index(
-    'idx_livraison_client',
-    'CREATE INDEX idx_livraison_client ON livraison (client_id, date)',
-  );
+  late final Index idxLivraisonClient = Index('idx_livraison_client', 'CREATE INDEX idx_livraison_client ON livraison (client_id, date)');
   late final Index idxLivraisonLigneL = Index(
     'idx_livraison_ligne_l',
     'CREATE INDEX idx_livraison_ligne_l ON livraison_ligne (livraison_id)',
   );
-  late final Index idxLivraisonLigneP = Index(
-    'idx_livraison_ligne_p',
-    'CREATE INDEX idx_livraison_ligne_p ON livraison_ligne (piece_id)',
-  );
-  late final Index idxPaiementClient = Index(
-    'idx_paiement_client',
-    'CREATE INDEX idx_paiement_client ON paiement (client_id, date)',
-  );
-  late final Index idxDevisClient = Index(
-    'idx_devis_client',
-    'CREATE INDEX idx_devis_client ON devis (client_id, date)',
-  );
-  late final Index idxDevisLigne = Index(
-    'idx_devis_ligne',
-    'CREATE INDEX idx_devis_ligne ON devis_ligne (devis_id, ordre)',
-  );
+  late final Index idxLivraisonLigneP = Index('idx_livraison_ligne_p', 'CREATE INDEX idx_livraison_ligne_p ON livraison_ligne (piece_id)');
+  late final Index idxPaiementClient = Index('idx_paiement_client', 'CREATE INDEX idx_paiement_client ON paiement (client_id, date)');
+  late final Index idxDevisClient = Index('idx_devis_client', 'CREATE INDEX idx_devis_client ON devis (client_id, date)');
+  late final Index idxDevisLigne = Index('idx_devis_ligne', 'CREATE INDEX idx_devis_ligne ON devis_ligne (devis_id, ordre)');
   late final Index idxHistoriquePiece = Index(
     'idx_historique_piece',
     'CREATE INDEX idx_historique_piece ON historique (piece_id, horodatage)',
@@ -37522,13 +30866,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_historique_utilisateur',
     'CREATE INDEX idx_historique_utilisateur ON historique (utilisateur_id)',
   );
-  late final Index idxHistoriqueRev = Index(
-    'idx_historique_rev',
-    'CREATE INDEX idx_historique_rev ON historique (rev)',
-  );
+  late final Index idxHistoriqueRev = Index('idx_historique_rev', 'CREATE INDEX idx_historique_rev ON historique (rev)');
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     roles,
@@ -37633,6 +30973,5 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxHistoriqueRev,
   ];
   @override
-  DriftDatabaseOptions get options =>
-      const DriftDatabaseOptions(storeDateTimeAsText: true);
+  DriftDatabaseOptions get options => const DriftDatabaseOptions(storeDateTimeAsText: true);
 }

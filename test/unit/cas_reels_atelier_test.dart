@@ -47,9 +47,18 @@ void main() {
     ouvrier2 = Acteur(utilisateurId: yacine, appareilId: 'tel2');
     clientId = await ClientsRepository(c.db, c.historique, horloge: c.horloge).creer(const SaisieClient(societe: 'Sonelgaz'), acteur: resp);
     final machines = MachinesRepository(c.db, c.historique, horloge: c.horloge);
-    tour = await machines.creer(SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim, yacine}), acteur: resp);
-    tour2 = await machines.creer(SaisieMachine(nom: 'Tour CN 2', type: 'Tour CN', ouvrierIds: {karim, yacine}), acteur: resp);
-    fraiseuse = await machines.creer(SaisieMachine(nom: 'Fraiseuse 1', type: 'Fraiseuse', ouvrierIds: {yacine}), acteur: resp);
+    tour = await machines.creer(
+      SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim, yacine}),
+      acteur: resp,
+    );
+    tour2 = await machines.creer(
+      SaisieMachine(nom: 'Tour CN 2', type: 'Tour CN', ouvrierIds: {karim, yacine}),
+      acteur: resp,
+    );
+    fraiseuse = await machines.creer(
+      SaisieMachine(nom: 'Fraiseuse 1', type: 'Fraiseuse', ouvrierIds: {yacine}),
+      acteur: resp,
+    );
   });
   tearDown(() => c.db.close());
 
@@ -249,8 +258,13 @@ void main() {
     expect(await atelier.surveillerAAffecter().first, isEmpty, reason: 'Op.10 finie mais pas contrôlée');
     final aFaire = (await flux.surveillerControlesIntermediaires().first).single;
     expect((aFaire.operation.description, aFaire.quantite, aFaire.rang), ('Tournage', 10, 1));
-    await flux.enregistrerControleIntermediaire(aFaire.operation.id,
-        quantiteControlee: 10, quantiteRejetee: 2, motifId: await motifRejet(), acteur: resp);
+    await flux.enregistrerControleIntermediaire(
+      aFaire.operation.id,
+      quantiteControlee: 10,
+      quantiteRejetee: 2,
+      motifId: await motifRejet(),
+      acteur: resp,
+    );
     expect(await flux.surveillerControlesIntermediaires().first, isEmpty, reason: 'retouche en cours');
     final retouche = (await atelier.surveillerTravauxOuvrier(karim).first).single;
     expect((retouche.affectation.quantite, retouche.affectation.retouche, retouche.affectation.machineId), (2, true, tour));
@@ -272,7 +286,15 @@ void main() {
     final a = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
     await atelier.debut(a, acteur: ouvrier);
     await atelier.fin(a, quantite: 10, acteur: ouvrier);
-    await flux.enregistrerControle(p, quantiteControlee: 10, quantiteRejetee: 3, motifId: await motifRejet(), rebut: true, refaire: true, acteur: resp);
+    await flux.enregistrerControle(
+      p,
+      quantiteControlee: 10,
+      quantiteRejetee: 3,
+      motifId: await motifRejet(),
+      rebut: true,
+      refaire: true,
+      acteur: resp,
+    );
     var pc = await flux.piece(p);
     expect((pc.etapeActuelle, pc.quantiteAcceptee, pc.quantiteARefaire), ('fabrication', 7, 3));
     final aRefaire = (await atelier.surveillerAAffecter().first).single;
@@ -283,10 +305,24 @@ void main() {
     pc = await flux.piece(p);
     expect((pc.etapeActuelle, pc.quantiteFaite), ('controle', 13));
     await expectLater(
-      flux.enregistrerControle(p, quantiteControlee: 3, quantiteRejetee: 1, motifId: await motifRejet(), derogationAccord: ' ', acteur: resp),
+      flux.enregistrerControle(
+        p,
+        quantiteControlee: 3,
+        quantiteRejetee: 1,
+        motifId: await motifRejet(),
+        derogationAccord: ' ',
+        acteur: resp,
+      ),
       erreur(ErreurFlux.accordObligatoire),
     );
-    await flux.enregistrerControle(p, quantiteControlee: 3, quantiteRejetee: 1, motifId: await motifRejet(), derogationAccord: 'M. Benali', acteur: resp);
+    await flux.enregistrerControle(
+      p,
+      quantiteControlee: 3,
+      quantiteRejetee: 1,
+      motifId: await motifRejet(),
+      derogationAccord: 'M. Benali',
+      acteur: resp,
+    );
     pc = await flux.piece(p);
     expect((pc.etapeActuelle, pc.quantiteAcceptee), ('tarification', 10));
     expect(await flux.quantiteRebut(p), 0, reason: 'le rebut refait ne réduit pas la livraison');
@@ -359,8 +395,14 @@ void main() {
   test('S1 fiche perdue : saisie de mémoire marquée à vérifier', () async {
     final p = await piece();
     final a = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
-    await atelier.saisirFiche(a,
-        debut: DateTime(2026, 12, 14, 8).toUtc(), fin: DateTime(2026, 12, 14, 8, 50).toUtc(), quantite: 10, fichePerdue: true, acteur: resp);
+    await atelier.saisirFiche(
+      a,
+      debut: DateTime(2026, 12, 14, 8).toUtc(),
+      fin: DateTime(2026, 12, 14, 8, 50).toUtc(),
+      quantite: 10,
+      fichePerdue: true,
+      acteur: resp,
+    );
     expect((await atelier.surveillerAVerifier().first).length, 2);
     expect(await etape(p), 'controle');
   });

@@ -229,7 +229,9 @@ class _MonTravail extends ConsumerWidget {
     final maintenant = ref.watch(horlogeProvider).maintenant();
     final enRetard = travaux.where((t) => delaiDepasse(t.delai, maintenant)).length;
     final bientot = travaux
-        .where((t) => !delaiDepasse(t.delai, maintenant) && t.delai.isBefore(maintenant.add(const Duration(days: AppConfig.alerteDelaiJours))))
+        .where(
+          (t) => !delaiDepasse(t.delai, maintenant) && t.delai.isBefore(maintenant.add(const Duration(days: AppConfig.alerteDelaiJours))),
+        )
         .length;
     final messages = ref.watch(messagesOuvrierProvider(id)).value ?? const [];
     final dernier = ref.watch(dernierTermineProvider(id)).value;
@@ -594,12 +596,14 @@ class _CarteTravail extends ConsumerWidget {
                       titre: l.combienPretes,
                     );
                     if (q == null || !context.mounted) return;
-                    await executer(context, () => repo.signalerPretes(t.affectation.id, quantite: q, acteur: acteur), succes: l.pretesEnvoyees);
+                    await executer(
+                      context,
+                      () => repo.signalerPretes(t.affectation.id, quantite: q, acteur: acteur),
+                      succes: l.pretesEnvoyees,
+                    );
                   },
                   icon: const Icon(Icons.double_arrow),
-                  label: Text(
-                    t.pretesSignalees == null ? l.pretesSuivanteBouton : '${l.pretesSuivanteBouton} · ${t.pretesSignalees}',
-                  ),
+                  label: Text(t.pretesSignalees == null ? l.pretesSuivanteBouton : '${l.pretesSuivanteBouton} · ${t.pretesSignalees}'),
                 ),
               ),
             ],
@@ -745,27 +749,27 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final ligne = Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton.filledTonal(tooltip: context.l10n.moinsUn, iconSize: 32, onPressed: () => _changer(-1), icon: const Icon(Icons.remove)),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 100,
-            child: TextField(
-              key: const Key('fin-quantite'),
-              controller: _c,
-              textAlign: TextAlign.center,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(errorText: _tropGrand ? '≤ ${widget.defaut}' : null),
-            ),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton.filledTonal(tooltip: context.l10n.moinsUn, iconSize: 32, onPressed: () => _changer(-1), icon: const Icon(Icons.remove)),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 100,
+          child: TextField(
+            key: const Key('fin-quantite'),
+            controller: _c,
+            textAlign: TextAlign.center,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(errorText: _tropGrand ? '≤ ${widget.defaut}' : null),
           ),
-          const SizedBox(width: 12),
-          IconButton.filledTonal(tooltip: context.l10n.plusUn, iconSize: 32, onPressed: () => _changer(1), icon: const Icon(Icons.add)),
-        ],
-      );
+        ),
+        const SizedBox(width: 12),
+        IconButton.filledTonal(tooltip: context.l10n.plusUn, iconSize: 32, onPressed: () => _changer(1), icon: const Icon(Icons.add)),
+      ],
+    );
     return AlertDialog(
       title: Text(widget.titre ?? l.combienFaites),
       content: !widget.avecRebut
@@ -778,7 +782,10 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
                   const SizedBox(height: 6),
                   ligne,
                   const SizedBox(height: 16),
-                  Text(l.piecesRatees, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.rouge)),
+                  Text(
+                    l.piecesRatees,
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.rouge),
+                  ),
                   const SizedBox(height: 6),
                   SizedBox(
                     width: 120,
@@ -843,7 +850,6 @@ class _BoutonPresseState extends State<BoutonPresse> {
   );
 }
 
-
 /// Contenu du QR de la fiche suiveuse : `USIFLOW:AFF:<id d'affectation>` → id, sinon null.
 String? affectationDepuisQr(String texte) {
   final m = RegExp(r'^USIFLOW:AFF:([0-9A-Za-z-]+)$').firstMatch(texte.trim());
@@ -896,17 +902,23 @@ class _TravailScannePage extends ConsumerWidget {
         child: travaux == null
             ? const Center(child: CircularProgressIndicator())
             : t == null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.check_circle, color: AppColors.vert, size: 64),
-                        const SizedBox(height: 12),
-                        Text(l.ficheTerminee, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
-                      ]),
-                    ),
-                  )
-                : ListView(padding: const EdgeInsets.all(16), children: [_CarteTravail(t: t)]),
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.check_circle, color: AppColors.vert, size: 64),
+                      const SizedBox(height: 12),
+                      Text(l.ficheTerminee, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
+                    ],
+                  ),
+                ),
+              )
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [_CarteTravail(t: t)],
+              ),
       ),
     );
   }

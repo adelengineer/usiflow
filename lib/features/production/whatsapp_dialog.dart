@@ -24,13 +24,18 @@ class BoutonWhatsApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
-        key: Key('whatsapp-$clientId'),
-        style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF128C7E), side: const BorderSide(color: couleurWhatsApp)),
-        onPressed: () => showDialog<void>(
-            context: context, builder: (_) => DialogWhatsApp(clientId: clientId, societe: societe, pieces: pieces)),
-        icon: const Icon(Icons.chat_outlined),
-        label: Text(context.l10n.prevenirClient),
-      );
+    key: Key('whatsapp-$clientId'),
+    style: OutlinedButton.styleFrom(
+      foregroundColor: const Color(0xFF128C7E),
+      side: const BorderSide(color: couleurWhatsApp),
+    ),
+    onPressed: () => showDialog<void>(
+      context: context,
+      builder: (_) => DialogWhatsApp(clientId: clientId, societe: societe, pieces: pieces),
+    ),
+    icon: const Icon(Icons.chat_outlined),
+    label: Text(context.l10n.prevenirClient),
+  );
 }
 
 class DialogWhatsApp extends ConsumerStatefulWidget {
@@ -65,10 +70,11 @@ class _DialogWhatsAppState extends ConsumerState<DialogWhatsApp> {
       for (final p in widget.pieces)
         if (p.disponible > 0) '• ${p.piece.numero ?? p.commandeNumero} ${p.piece.designation} × ${p.disponible}',
     ].join('\n');
-    _texte.text = WhatsApp.remplir(
-      modele is String && modele.trim().isNotEmpty ? modele : l.modeleWhatsAppDefaut,
-      {'client': widget.societe, 'pieces': lignes, 'atelier': atelier is String ? atelier : ''},
-    ).trim();
+    _texte.text = WhatsApp.remplir(modele is String && modele.trim().isNotEmpty ? modele : l.modeleWhatsAppDefaut, {
+      'client': widget.societe,
+      'pieces': lignes,
+      'atelier': atelier is String ? atelier : '',
+    }).trim();
     if (_connus.isNotEmpty) _numero.text = _connus.first.telephone;
     if (mounted) setState(() => _charge = true);
   }
@@ -85,48 +91,58 @@ class _DialogWhatsAppState extends ConsumerState<DialogWhatsApp> {
     final l = context.l10n;
     final numero = WhatsApp.numeroInternational(_numero.text);
     return AlertDialog(
-      title: Row(children: [
-        const Icon(Icons.chat, color: couleurWhatsApp),
-        const SizedBox(width: 8),
-        Expanded(child: Text('${l.prevenirClient} · ${widget.societe}')),
-      ]),
+      title: Row(
+        children: [
+          const Icon(Icons.chat, color: couleurWhatsApp),
+          const SizedBox(width: 8),
+          Expanded(child: Text('${l.prevenirClient} · ${widget.societe}')),
+        ],
+      ),
       content: !_charge
           ? const SizedBox(height: 80, child: Center(child: CircularProgressIndicator()))
           : SizedBox(
               width: 520,
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                if (_connus.length > 1)
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    for (final c in _connus)
-                      ChoiceChip(
-                        label: Text('${c.nom} · ${c.telephone}'),
-                        selected: _numero.text == c.telephone,
-                        onSelected: (_) => setState(() => _numero.text = c.telephone),
-                      ),
-                  ]),
-                if (_connus.length > 1) const SizedBox(height: 10),
-                TextField(
-                  key: const Key('whatsapp-numero'),
-                  controller: _numero,
-                  keyboardType: TextInputType.phone,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: l.telephone,
-                    helperText: _connus.isEmpty ? l.aucunTelephoneClient : null,
-                    errorText: _numero.text.isNotEmpty && numero == null ? l.numeroInvalide : null,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_connus.length > 1)
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final c in _connus)
+                          ChoiceChip(
+                            label: Text('${c.nom} · ${c.telephone}'),
+                            selected: _numero.text == c.telephone,
+                            onSelected: (_) => setState(() => _numero.text = c.telephone),
+                          ),
+                      ],
+                    ),
+                  if (_connus.length > 1) const SizedBox(height: 10),
+                  TextField(
+                    key: const Key('whatsapp-numero'),
+                    controller: _numero,
+                    keyboardType: TextInputType.phone,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      labelText: l.telephone,
+                      helperText: _connus.isEmpty ? l.aucunTelephoneClient : null,
+                      errorText: _numero.text.isNotEmpty && numero == null ? l.numeroInvalide : null,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  key: const Key('whatsapp-texte'),
-                  controller: _texte,
-                  minLines: 5,
-                  maxLines: 10,
-                  decoration: InputDecoration(labelText: l.message, alignLabelWithHint: true),
-                ),
-                const SizedBox(height: 8),
-                Text(l.whatsAppAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-              ]),
+                  const SizedBox(height: 12),
+                  TextField(
+                    key: const Key('whatsapp-texte'),
+                    controller: _texte,
+                    minLines: 5,
+                    maxLines: 10,
+                    decoration: InputDecoration(labelText: l.message, alignLabelWithHint: true),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(l.whatsAppAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                ],
+              ),
             ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),

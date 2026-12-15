@@ -19,6 +19,7 @@ class CompteursAFaire {
     this.sousTraitance = 0,
     this.controlesAtelier = 0,
     this.achatsAlertes = 0,
+    this.chequesEchus = 0,
   });
   final int aAffecter;
   final int rejetees;
@@ -41,6 +42,9 @@ class CompteursAFaire {
 
   /// Livraisons fournisseur en retard + machines arrêtées sur « manque matière ».
   final int achatsAlertes;
+
+  /// Y4 — chèques reçus dont l'échéance est arrivée, pas encore encaissés.
+  final int chequesEchus;
 }
 
 /// Requêtes du tableau de bord, limitées aux pièces ACTIVES (index sur statut et étape).
@@ -52,8 +56,9 @@ class TableauDeBordRepository {
   Stream<CompteursAFaire> surveillerCompteurs() {
     // En retard = la journée du délai est terminée (heure locale).
     final maintenant = debutJourLocal(horloge.maintenant()).toIso8601String();
-    return db.customSelect(
-      '''
+    return db
+        .customSelect(
+          '''
 SELECT
   -- En Fabrication, sans aucune affectation en file ou en cours
   (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication'
@@ -90,26 +95,47 @@ SELECT
    + (SELECT COUNT(*) FROM affectation a
      JOIN pointage pt ON pt.id = (SELECT x.id FROM pointage x WHERE x.affectation_id = a.id AND x.supprime = 0 ORDER BY x.horodatage DESC LIMIT 1)
      JOIN motif mo ON mo.id = pt.motif_pause_id
-     WHERE a.supprime = 0 AND a.statut = 'en_cours' AND pt.type = 'pause' AND mo.code = 'manque_matiere') AS achats_alertes''',
-      variables: [Variable.withString(maintenant)],
-      readsFrom: {db.pieces, db.commandes, db.operations, db.affectations, db.controles, db.pointages, db.fichesImprimees, db.notificationsAtelier, db.sousTraitances, db.achats, db.motifs},
-    ).watchSingle().map((r) => CompteursAFaire(
-          aAffecter: r.read<int>('a_affecter'),
-          rejetees: r.read<int>('rejetees'),
-          enRetard: r.read<int>('en_retard'),
-          tempsAVerifier: r.read<int>('temps_a_verifier'),
-          matiereNonAchetee: r.read<int>('matiere'),
-          fichesNonRendues: r.read<int>('fiches'),
-          messages: r.read<int>('messages'),
-          pointagesAVerifier: r.read<int>('pointages_a_verifier'),
-          sousTraitance: r.read<int>('sous_traitance'),
-          controlesAtelier: r.read<int>('controles_atelier'),
-          achatsAlertes: r.read<int>('achats_alertes'),
-        ));
+     WHERE a.supprime = 0 AND a.statut = 'en_cours' AND pt.type = 'pause' AND mo.code = 'manque_matiere') AS achats_alertes,
+  (SELECT COUNT(*) FROM paiement pa WHERE pa.supprime = 0 AND pa.statut = 'valide' AND pa.mode = 'cheque' AND pa.cheque_statut = 'recu'
+     AND julianday(IFNULL(pa.echeance, pa.date)) < julianday(?1) + 1) AS cheques_echus''',
+          variables: [Variable.withString(maintenant)],
+          readsFrom: {
+            db.pieces,
+            db.commandes,
+            db.operations,
+            db.affectations,
+            db.controles,
+            db.pointages,
+            db.fichesImprimees,
+            db.notificationsAtelier,
+            db.sousTraitances,
+            db.achats,
+            db.motifs,
+            db.paiements,
+          },
+        )
+        .watchSingle()
+        .map(
+          (r) => CompteursAFaire(
+            aAffecter: r.read<int>('a_affecter'),
+            rejetees: r.read<int>('rejetees'),
+            enRetard: r.read<int>('en_retard'),
+            tempsAVerifier: r.read<int>('temps_a_verifier'),
+            matiereNonAchetee: r.read<int>('matiere'),
+            fichesNonRendues: r.read<int>('fiches'),
+            messages: r.read<int>('messages'),
+            pointagesAVerifier: r.read<int>('pointages_a_verifier'),
+            sousTraitance: r.read<int>('sous_traitance'),
+            controlesAtelier: r.read<int>('controles_atelier'),
+            achatsAlertes: r.read<int>('achats_alertes'),
+            chequesEchus: r.read<int>('cheques_echus'),
+          ),
+        );
   }
 
-  Stream<List<Machine>> surveillerMachines() => (db.select(db.machines)
-        ..where((m) => m.supprime.equals(false) & m.actif.equals(true))
-        ..orderBy([(m) => OrderingTerm.asc(m.nom)]))
-      .watch();
+  Stream<List<Machine>> surveillerMachines() =>
+      (db.select(db.machines)
+            ..where((m) => m.supprime.equals(false) & m.actif.equals(true))
+            ..orderBy([(m) => OrderingTerm.asc(m.nom)]))
+          .watch();
 }

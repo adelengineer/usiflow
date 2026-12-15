@@ -8,9 +8,7 @@ import '../core/util/horloge.dart';
 /// Sans ce code, un appareil du Wi-Fi ne peut pas s'enregistrer : personne ne
 /// peut récupérer les données de l'atelier juste en étant sur le réseau.
 class GestionAppairage {
-  GestionAppairage({Horloge? horloge, Random? random})
-      : _horloge = horloge ?? const HorlogeSysteme(),
-        _random = random ?? Random.secure();
+  GestionAppairage({Horloge? horloge, Random? random}) : _horloge = horloge ?? const HorlogeSysteme(), _random = random ?? Random.secure();
 
   final Horloge _horloge;
   final Random _random;

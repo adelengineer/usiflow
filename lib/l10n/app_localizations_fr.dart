@@ -93,8 +93,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get modeTitre => 'Comment cet appareil sera-t-il utilisé ?';
 
   @override
-  String get modeSousTitre =>
-      'Ce choix se fait une seule fois. Il peut être changé plus tard depuis Paramètres → Appareils.';
+  String get modeSousTitre => 'Ce choix se fait une seule fois. Il peut être changé plus tard depuis Paramètres → Appareils.';
 
   @override
   String get modeServeur => 'Serveur (PC principal)';
@@ -114,12 +113,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get modeTelephone => 'Téléphone / tablette d’atelier';
 
   @override
-  String get modeTelephoneDesc =>
-      'Pour les ouvriers : connexion par PIN, gros boutons, fonctionne hors ligne.';
+  String get modeTelephoneDesc => 'Pour les ouvriers : connexion par PIN, gros boutons, fonctionne hors ligne.';
 
   @override
-  String get modeUnSeulServeur =>
-      'Attention : un seul Serveur par atelier. S’il en existe déjà un, choisissez « Poste client ».';
+  String get modeUnSeulServeur => 'Attention : un seul Serveur par atelier. S’il en existe déjà un, choisissez « Poste client ».';
 
   @override
   String get assistantTitre => 'Premier démarrage du Serveur';
@@ -182,8 +179,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get erreurMotsDePasseDifferents =>
-      'Les deux mots de passe sont différents.';
+  String get erreurMotsDePasseDifferents => 'Les deux mots de passe sont différents.';
 
   @override
   String erreurPin(int longueur) {
@@ -194,12 +190,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get erreurIdentifiantPris => 'Cet identifiant est déjà utilisé.';
 
   @override
-  String get erreurAucunAcces =>
-      'Il faut au moins un moyen de connexion : mot de passe (PC) ou PIN (téléphone).';
+  String get erreurAucunAcces => 'Il faut au moins un moyen de connexion : mot de passe (PC) ou PIN (téléphone).';
 
   @override
-  String get erreurMotDePasseSansIdentifiant =>
-      'Un mot de passe PC nécessite un identifiant.';
+  String get erreurMotDePasseSansIdentifiant => 'Un mot de passe PC nécessite un identifiant.';
 
   @override
   String get erreurAucunRole => 'Choisissez au moins un rôle.';
@@ -230,8 +224,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get codeAppairage => 'Code d’appairage';
 
   @override
-  String get codeAppairageAide =>
-      'Affiché sur le Serveur : Paramètres → Appareils → Appairer un appareil.';
+  String get codeAppairageAide => 'Affiché sur le Serveur : Paramètres → Appareils → Appairer un appareil.';
 
   @override
   String get testerConnexion => 'Tester la connexion';
@@ -242,8 +235,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get serveurInjoignable =>
-      'Serveur injoignable. Vérifiez l’adresse, le Wi-Fi et que UsiFlow est ouvert sur le Serveur.';
+  String get serveurInjoignable => 'Serveur injoignable. Vérifiez l’adresse, le Wi-Fi et que UsiFlow est ouvert sur le Serveur.';
 
   @override
   String versionIncompatible(String serveur, String local) {
@@ -254,12 +246,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appairer => 'Appairer et synchroniser';
 
   @override
-  String get codeInvalide =>
-      'Code d’appairage invalide ou expiré. Générez-en un nouveau sur le Serveur.';
+  String get codeInvalide => 'Code d’appairage invalide ou expiré. Générez-en un nouveau sur le Serveur.';
 
   @override
-  String get appareilDesactive =>
-      'Cet appareil a été désactivé par le responsable.';
+  String get appareilDesactive => 'Cet appareil a été désactivé par le responsable.';
 
   @override
   String get synchronisationEnCours => 'Synchronisation…';
@@ -307,8 +297,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ok => 'OK';
 
   @override
-  String get aucunUtilisateurPin =>
-      'Aucun utilisateur n’a de PIN. Le responsable l’ajoute dans Paramètres → Utilisateurs.';
+  String get aucunUtilisateurPin => 'Aucun utilisateur n’a de PIN. Le responsable l’ajoute dans Paramètres → Utilisateurs.';
 
   @override
   String get changerUtilisateur => 'Changer d’utilisateur';
@@ -323,8 +312,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rechercheAucun => 'Aucun résultat.';
 
   @override
-  String get rechercheAide =>
-      'Résultats pendant la frappe · Entrée ouvre la fiche';
+  String get rechercheAide => 'Résultats pendant la frappe · Entrée ouvre la fiche';
 
   @override
   String get nouvelleCommande => 'Nouvelle commande';
@@ -355,8 +343,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get moduleAVenirTitre => 'Module en construction';
 
   @override
-  String get moduleAVenir =>
-      'Cet écran arrive dans la prochaine phase de construction. La base de données est déjà prête pour lui.';
+  String get moduleAVenir => 'Cet écran arrive dans la prochaine phase de construction. La base de données est déjà prête pour lui.';
 
   @override
   String get accesRefuse => 'Vous n’avez pas accès à cet écran.';
@@ -389,8 +376,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navSaisie => 'Saisie fiche suiveuse';
 
   @override
-  String get sousTitreSaisie =>
-      'Fiche papier remplie à la machine, recopiée ici ensuite';
+  String get sousTitreSaisie => 'Fiche papier remplie à la machine, recopiée ici ensuite';
 
   @override
   String get navAchats => 'Achats';
@@ -402,22 +388,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navControle => 'Contrôle';
 
   @override
-  String get sousTitreControle =>
-      'Pièces terminées, les plus anciennes et urgentes en premier';
+  String get sousTitreControle => 'Pièces terminées, les plus anciennes et urgentes en premier';
 
   @override
   String get navTarification => 'Tarification';
 
   @override
-  String get sousTitreTarification =>
-      'Pièces acceptées au contrôle : calculer puis fixer le prix';
+  String get sousTitreTarification => 'Pièces acceptées au contrôle : calculer puis fixer le prix';
 
   @override
   String get navLivraison => 'Livraison & paiement';
 
   @override
-  String get sousTitreLivraison =>
-      'BL par client, puis paiements complets ou partiels';
+  String get sousTitreLivraison => 'BL par client, puis paiements complets ou partiels';
 
   @override
   String get navArchive => 'Archive';
@@ -429,15 +412,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navNotifications => 'Notifications';
 
   @override
-  String get sousTitreNotifications =>
-      'Pièces rejetées à réaffecter, et alertes';
+  String get sousTitreNotifications => 'Pièces rejetées à réaffecter, et alertes';
 
   @override
   String get navParametres => 'Paramètres';
 
   @override
-  String get sousTitreParametres =>
-      'Tout est modifiable, rien n’est figé dans le code';
+  String get sousTitreParametres => 'Tout est modifiable, rien n’est figé dans le code';
 
   @override
   String get tuileAAffecter => 'À affecter';
@@ -479,8 +460,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get machines => 'Machines';
 
   @override
-  String get aucuneMachine =>
-      'Aucune machine pour l’instant. Elles s’ajoutent dans Paramètres → Machines.';
+  String get aucuneMachine => 'Aucune machine pour l’instant. Elles s’ajoutent dans Paramètres → Machines.';
 
   @override
   String get machineActive => 'En service';
@@ -681,12 +661,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un utilisateur sans historique est supprimé ; avec historique il est archivé (ses pièces et temps restent à son nom).';
 
   @override
-  String get dernierAdmin =>
-      'Impossible : c’est le dernier responsable actif. Donnez d’abord le rôle Responsable à quelqu’un d’autre.';
+  String get dernierAdmin => 'Impossible : c’est le dernier responsable actif. Donnez d’abord le rôle Responsable à quelqu’un d’autre.';
 
   @override
-  String get pasSoiMeme =>
-      'Vous ne pouvez pas archiver ou supprimer votre propre compte.';
+  String get pasSoiMeme => 'Vous ne pouvez pas archiver ou supprimer votre propre compte.';
 
   @override
   String utilisateurEnregistre(String nom) {
@@ -712,8 +690,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aucunUtilisateur => 'Aucun utilisateur.';
 
   @override
-  String get rolesAide =>
-      'Les 7 rôles de base sont des modèles modifiables. La fonction affichée est libre ; les droits viennent du rôle.';
+  String get rolesAide => 'Les 7 rôles de base sont des modèles modifiables. La fonction affichée est libre ; les droits viennent du rôle.';
 
   @override
   String get nouveauRole => 'Nouveau rôle (nom libre)';
@@ -728,8 +705,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rolePersonnalise => 'personnalisé';
 
   @override
-  String get roleSysteme =>
-      'Tous les droits, non modifiables (le responsable doit toujours pouvoir tout gérer).';
+  String get roleSysteme => 'Tous les droits, non modifiables (le responsable doit toujours pouvoir tout gérer).';
 
   @override
   String get etapesVisibles => 'Voir les étapes';
@@ -755,8 +731,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get roleArchive => 'Rôle archivé (encore lié à un historique)';
 
   @override
-  String get roleUtiliseImpossible =>
-      'Ce rôle est encore attribué à des utilisateurs actifs.';
+  String get roleUtiliseImpossible => 'Ce rôle est encore attribué à des utilisateurs actifs.';
 
   @override
   String get appairerAppareil => 'Appairer un appareil';
@@ -767,8 +742,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get codeAppairageExplication =>
-      'Sur le téléphone ou le poste client, choisissez son mode puis saisissez l’adresse et ce code.';
+  String get codeAppairageExplication => 'Sur le téléphone ou le poste client, choisissez son mode puis saisissez l’adresse et ce code.';
 
   @override
   String get adresseCeServeur => 'Adresse de ce Serveur';
@@ -795,8 +769,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get activerAppareil => 'Activer';
 
   @override
-  String get appareilDesactiveOk =>
-      'Appareil désactivé : il ne pourra plus synchroniser.';
+  String get appareilDesactiveOk => 'Appareil désactivé : il ne pourra plus synchroniser.';
 
   @override
   String get modificationSurServeur =>
@@ -812,8 +785,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aucunePiece => 'Aucune pièce dans votre file pour le moment.';
 
   @override
-  String get aucunePieceAide =>
-      'Le responsable affecte les pièces depuis le PC. Elles apparaîtront ici à la prochaine synchronisation.';
+  String get aucunePieceAide => 'Le responsable affecte les pièces depuis le PC. Elles apparaîtront ici à la prochaine synchronisation.';
 
   @override
   String get scannerFiche => 'Scanner une fiche';
@@ -875,8 +847,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nomMachine => 'Nom de la machine';
 
   @override
-  String get nomMachineAide =>
-      'Tel que les ouvriers l’appellent (ex. Tour CN 1)';
+  String get nomMachineAide => 'Tel que les ouvriers l’appellent (ex. Tour CN 1)';
 
   @override
   String get typeMachine => 'Type';
@@ -898,8 +869,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tauxHoraire => 'Taux horaire';
 
   @override
-  String get tauxHoraireAide =>
-      'Sert au calcul du prix. Aucune valeur par défaut.';
+  String get tauxHoraireAide => 'Sert au calcul du prix. Aucune valeur par défaut.';
 
   @override
   String get tauxNonSaisi => 'Taux non saisi';
@@ -913,8 +883,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ouvriersMachine => 'Ouvriers habilités';
 
   @override
-  String get ouvriersMachineAide =>
-      'Les ouvriers qui savent travailler sur cette machine.';
+  String get ouvriersMachineAide => 'Les ouvriers qui savent travailler sur cette machine.';
 
   @override
   String get aucunOuvrierMachine => 'Aucun ouvrier habilité';
@@ -957,12 +926,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get machinesOuvrier => 'Machines de cet ouvrier';
 
   @override
-  String get machinesOuvrierAide =>
-      'Cochez les machines sur lesquelles il peut travailler.';
+  String get machinesOuvrierAide => 'Cochez les machines sur lesquelles il peut travailler.';
 
   @override
-  String get machinesOuvrierAucune =>
-      'Aucune machine : ajoutez-les dans l’onglet Machines.';
+  String get machinesOuvrierAucune => 'Aucune machine : ajoutez-les dans l’onglet Machines.';
 
   @override
   String get nouveauClient => 'Nouveau client';
@@ -998,8 +965,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get infosFiscales => 'Informations fiscales';
 
   @override
-  String get infosFiscalesAide =>
-      'Facultatives : remplies seulement si vous faites des factures officielles.';
+  String get infosFiscalesAide => 'Facultatives : remplies seulement si vous faites des factures officielles.';
 
   @override
   String get articleImposition => 'Article d’imposition';
@@ -1015,13 +981,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String nombreCommandes(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n commandes',
-      one: '1 commande',
-      zero: 'Aucune commande',
-    );
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n commandes', one: '1 commande', zero: 'Aucune commande');
     return '$_temp0';
   }
 
@@ -1041,8 +1001,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get erreurClientDoublon =>
-      'Ce client existe déjà (même nom). Modifiez-le ou utilisez Fusionner.';
+  String get erreurClientDoublon => 'Ce client existe déjà (même nom). Modifiez-le ou utilisez Fusionner.';
 
   @override
   String get erreurFusionIdentique => 'Choisissez un autre client';
@@ -1066,8 +1025,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Renommez, réordonnez ou n’utilisez pas une étape selon votre atelier. Commande, Fabrication et Contrôle sont verrouillées. Étape non obligatoire = peut être sautée pour une pièce.';
 
   @override
-  String get etapeVerrouillee =>
-      'Étape verrouillée : toujours utilisée et obligatoire';
+  String get etapeVerrouillee => 'Étape verrouillée : toujours utilisée et obligatoire';
 
   @override
   String get etapeUtilisee => 'Utilisée';
@@ -1079,15 +1037,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get renommerEtape => 'Renommer l’étape';
 
   @override
-  String get renommerEtapeAide =>
-      'Laissez vide pour revenir au nom traduit d’origine.';
+  String get renommerEtapeAide => 'Laissez vide pour revenir au nom traduit d’origine.';
 
   @override
   String get erreurEtapeVerrouillee => 'Cette étape est verrouillée';
 
   @override
-  String get erreurOrdreEtapes =>
-      'Ordre impossible : Commande reste en premier, Archive en dernier, Fabrication avant Contrôle.';
+  String get erreurOrdreEtapes => 'Ordre impossible : Commande reste en premier, Archive en dernier, Fabrication avant Contrôle.';
 
   @override
   String get aideMotifs =>
@@ -1118,8 +1074,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get renommerMotif => 'Renommer le motif';
 
   @override
-  String get renommerMotifAide =>
-      'Laissez vide pour revenir au libellé traduit d’origine.';
+  String get renommerMotifAide => 'Laissez vide pour revenir au libellé traduit d’origine.';
 
   @override
   String get erreurMotifDoublon => 'Ce motif existe déjà';
@@ -1149,12 +1104,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get erreurQuantite => 'Quantité invalide';
 
   @override
-  String get erreurAchatObligatoire =>
-      'Saisissez d’abord la quantité de matière achetée';
+  String get erreurAchatObligatoire => 'Saisissez d’abord la quantité de matière achetée';
 
   @override
-  String get erreurFabricationNonTerminee =>
-      'Toutes les opérations ne sont pas terminées (sur PC : « Passer sans temps »)';
+  String get erreurFabricationNonTerminee => 'Toutes les opérations ne sont pas terminées (sur PC : « Passer sans temps »)';
 
   @override
   String get erreurPrixObligatoire => 'Fixez d’abord le prix';
@@ -1163,12 +1116,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get erreurMachineEnPanne => 'Cette machine est en panne';
 
   @override
-  String get erreurOuvrierNonHabilite =>
-      'Cet ouvrier n’est pas habilité sur cette machine';
+  String get erreurOuvrierNonHabilite => 'Cet ouvrier n’est pas habilité sur cette machine';
 
   @override
-  String get erreurAffectationTerminee =>
-      'Ce travail est déjà terminé ou retiré';
+  String get erreurAffectationTerminee => 'Ce travail est déjà terminé ou retiré';
 
   @override
   String get erreurPasEnCours => 'Ce travail n’est pas en cours';
@@ -1177,8 +1128,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get erreurDejaEnCours => 'Ce travail est déjà en cours';
 
   @override
-  String get erreurLivraisonServeurSeul =>
-      'Le bon de livraison se crée sur le Serveur (numérotation unique)';
+  String get erreurLivraisonServeurSeul => 'Le bon de livraison se crée sur le Serveur (numérotation unique)';
 
   @override
   String get erreurRienALivrer => 'Aucune quantité à livrer';
@@ -1193,8 +1143,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get erreurCommandeSansLigne => 'Ajoutez au moins une pièce';
 
   @override
-  String get erreurDelai =>
-      'Le délai ne peut pas être avant la date de commande';
+  String get erreurDelai => 'Le délai ne peut pas être avant la date de commande';
 
   @override
   String get erreurDelaiManquant => 'Choisissez le délai de livraison';
@@ -1203,12 +1152,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get erreurMatiereNomPris => 'Une matière porte déjà ce nom';
 
   @override
-  String get erreurNumeroDescendant =>
-      'Le numéro doit être plus grand que le dernier utilisé (on ne réutilise jamais un numéro)';
+  String get erreurNumeroDescendant => 'Le numéro doit être plus grand que le dernier utilisé (on ne réutilise jamais un numéro)';
 
   @override
-  String get motifObligatoireAide =>
-      'Choisissez un motif ou écrivez-le : il reste dans l’historique.';
+  String get motifObligatoireAide => 'Choisissez un motif ou écrivez-le : il reste dans l’historique.';
 
   @override
   String get precision => 'Précision';
@@ -1290,8 +1237,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aucunePieceEtape => 'Aucune pièce à cette étape.';
 
   @override
-  String get aucunePieceActive =>
-      'Aucune pièce en cours. Créez une commande pour commencer.';
+  String get aucunePieceActive => 'Aucune pièce en cours. Créez une commande pour commencer.';
 
   @override
   String get valider => 'Valider';
@@ -1330,21 +1276,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rechercherCommande => 'N°, client…';
 
   @override
-  String get aucuneCommande =>
-      'Aucune commande. Cliquez sur « Nouvelle commande ».';
+  String get aucuneCommande => 'Aucune commande. Cliquez sur « Nouvelle commande ».';
 
   @override
   String get numeroProvisoire => 'N° provisoire';
 
   @override
   String nombrePieces(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n pièces',
-      one: '1 pièce',
-      zero: 'aucune pièce',
-    );
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n pièces', one: '1 pièce', zero: 'aucune pièce');
     return '$_temp0';
   }
 
@@ -1358,12 +1297,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String validerCommande(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: 'Valider $n pièces',
-      one: 'Valider 1 pièce',
-    );
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'Valider $n pièces', one: 'Valider 1 pièce');
     return '$_temp0';
   }
 
@@ -1392,8 +1326,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get creerCommande => 'Créer la commande';
 
   @override
-  String get suggestionsClient =>
-      'Les pièces déjà faites pour ce client sont proposées';
+  String get suggestionsClient => 'Les pièces déjà faites pour ce client sont proposées';
 
   @override
   String get aidePreparation =>
@@ -1412,8 +1345,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get operations => 'Opérations';
 
   @override
-  String get operationsAide =>
-      'Une ligne par opération. Vide = une seule opération « Usinage ».';
+  String get operationsAide => 'Une ligne par opération. Vide = une seule opération « Usinage ».';
 
   @override
   String get operationExemple => 'Ex. Tournage ébauche + finition';
@@ -1431,8 +1363,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get operationParDefaut => 'Usinage';
 
   @override
-  String get aideAchats =>
-      'Saisissez la quantité réellement achetée : elle sert au coût réel.';
+  String get aideAchats => 'Saisissez la quantité réellement achetée : elle sert au coût réel.';
 
   @override
   String get aucunAchat => 'Aucune matière à acheter.';
@@ -1487,8 +1418,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get motifRejet => 'Motif du rejet';
 
   @override
-  String get rejetRetourFabrication =>
-      'La pièce retournera en Fabrication et apparaîtra dans Notifications pour être réaffectée.';
+  String get rejetRetourFabrication => 'La pièce retournera en Fabrication et apparaîtra dans Notifications pour être réaffectée.';
 
   @override
   String get rejeter => 'Rejeter';
@@ -1497,8 +1427,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get controleConforme => 'Contrôle enregistré : conforme';
 
   @override
-  String get controleRejete =>
-      'Rejet enregistré : la pièce retourne en Fabrication';
+  String get controleRejete => 'Rejet enregistré : la pièce retourne en Fabrication';
 
   @override
   String faiteAcceptee(int faite, int acceptee) {
@@ -1506,8 +1435,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get aideTarification =>
-      'Le prix unitaire est décidé par vous. Le temps réel pointé est affiché pour vous aider.';
+  String get aideTarification => 'Le prix unitaire est décidé par vous. Le temps réel pointé est affiché pour vous aider.';
 
   @override
   String get fixerPrix => 'Fixer le prix';
@@ -1636,8 +1564,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rienALivrer => 'Rien à livrer pour le moment.';
 
   @override
-  String get blSurServeur =>
-      'Les bons de livraison se créent sur le Serveur (numérotation unique). Ici, vous pouvez les consulter.';
+  String get blSurServeur => 'Les bons de livraison se créent sur le Serveur (numérotation unique). Ici, vous pouvez les consulter.';
 
   @override
   String disponibleSur(int dispo, int total) {
@@ -1711,8 +1638,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ongletMatieres => 'Matières';
 
   @override
-  String get aideEntreprise =>
-      'Ces informations apparaîtront sur les bons de livraison et factures. Tout est facultatif.';
+  String get aideEntreprise => 'Ces informations apparaîtront sur les bons de livraison et factures. Tout est facultatif.';
 
   @override
   String get aideNumerotation =>
@@ -1788,8 +1714,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signature => 'Signature';
 
   @override
-  String get ficheAideImpression =>
-      'À remplir à chaque arrêt et à la fin. À rendre au bureau pour saisie avant le contrôle.';
+  String get ficheAideImpression => 'À remplir à chaque arrêt et à la fin. À rendre au bureau pour saisie avant le contrôle.';
 
   @override
   String get client => 'Client';
@@ -1851,8 +1776,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get elementTemps => 'Temps machine';
 
   @override
-  String get elementTempsAide =>
-      'Temps réel pointé × taux horaire de chaque machine (Paramètres → Machines)';
+  String get elementTempsAide => 'Temps réel pointé × taux horaire de chaque machine (Paramètres → Machines)';
 
   @override
   String get elementMatiere => 'Matière';
@@ -1867,16 +1791,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get margeParDefaut => 'Marge par défaut';
 
   @override
-  String get margeParDefautAide =>
-      'Vide = 0 %. La marge propre d’un client (Paramètres → Clients) la remplace.';
+  String get margeParDefautAide => 'Vide = 0 %. La marge propre d’un client (Paramètres → Clients) la remplace.';
 
   @override
   String get formuleTarif =>
       'Prix proposé par pièce = (Σ minutes ÷ 60 × taux DA/h + matière DA + frais extérieurs DA) × (1 + marge %) ÷ quantité';
 
   @override
-  String get aucuneMethodeTarif =>
-      'Aucune méthode de calcul : le prix est saisi à la main (Paramètres → Tarification).';
+  String get aucuneMethodeTarif => 'Aucune méthode de calcul : le prix est saisi à la main (Paramètres → Tarification).';
 
   @override
   String margeLibelle(String pct) {
@@ -1892,16 +1814,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prixPropose => 'Prix proposé par pièce';
 
   @override
-  String get manqueTaux =>
-      'Une machine utilisée n’a pas de taux horaire : son temps n’est pas compté.';
+  String get manqueTaux => 'Une machine utilisée n’a pas de taux horaire : son temps n’est pas compté.';
 
   @override
-  String get manqueTemps =>
-      'Temps non saisi pour cette pièce : le coût temps est incomplet.';
+  String get manqueTemps => 'Temps non saisi pour cette pièce : le coût temps est incomplet.';
 
   @override
-  String get manquePrixMatiere =>
-      'Un achat n’a pas de prix : le coût matière est incomplet.';
+  String get manquePrixMatiere => 'Un achat n’a pas de prix : le coût matière est incomplet.';
 
   @override
   String get ongletSauvegarde => 'Sauvegarde';
@@ -1914,8 +1833,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sauvegardeSurServeur => 'La sauvegarde se règle sur le Serveur.';
 
   @override
-  String get sauvegardeAncienne =>
-      'Aucune sauvegarde depuis plus de 48 h : cliquez sur « Sauvegarder maintenant » et vérifiez le dossier.';
+  String get sauvegardeAncienne => 'Aucune sauvegarde depuis plus de 48 h : cliquez sur « Sauvegarder maintenant » et vérifiez le dossier.';
 
   @override
   String derniereSauvegarde(String date) {
@@ -1926,8 +1844,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dossierSauvegarde => 'Dossier des sauvegardes';
 
   @override
-  String get dossierSauvegardeAide =>
-      'Ex. D:\\UsiFlow-Sauvegardes (autre disque que Windows)';
+  String get dossierSauvegardeAide => 'Ex. D:\\UsiFlow-Sauvegardes (autre disque que Windows)';
 
   @override
   String get sauvegardesConservees => 'Nombre gardé';
@@ -1964,27 +1881,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get restaurationPrete => 'Restauration prête';
 
   @override
-  String get restaurationPreteAide =>
-      'UsiFlow va se fermer. Relancez-le : la sauvegarde sera restaurée avant l’ouverture.';
+  String get restaurationPreteAide => 'UsiFlow va se fermer. Relancez-le : la sauvegarde sera restaurée avant l’ouverture.';
 
   @override
   String get fermerUsiflow => 'Fermer UsiFlow';
 
   @override
-  String get erreurIpVide =>
-      'Saisissez l’adresse IP du Serveur (affichée sur le PC Serveur : Paramètres → Appareils).';
+  String get erreurIpVide => 'Saisissez l’adresse IP du Serveur (affichée sur le PC Serveur : Paramètres → Appareils).';
 
   @override
   String get erreurIpInvalide =>
       'Adresse IP invalide : 4 nombres de 0 à 255 (ex. 192.168.1.10). Recopiez celle affichée sur le PC Serveur.';
 
   @override
-  String get erreurNomAppareilVide =>
-      'Donnez un nom à cet appareil (ex. Téléphone tour 1).';
+  String get erreurNomAppareilVide => 'Donnez un nom à cet appareil (ex. Téléphone tour 1).';
 
   @override
-  String get erreurCodeSixChiffres =>
-      'Le code d’appairage a 6 chiffres (affiché 10 minutes sur le PC Serveur).';
+  String get erreurCodeSixChiffres => 'Le code d’appairage a 6 chiffres (affiché 10 minutes sur le PC Serveur).';
 
   @override
   String get adresseADistance => 'À distance (NetBird)';
@@ -1993,8 +1906,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accesDistance => 'Accès à distance';
 
   @override
-  String get accesDistanceInactif =>
-      'Pour un téléphone hors de l’atelier (4G, autre Wi-Fi) : réseau privé NetBird, gratuit.';
+  String get accesDistanceInactif => 'Pour un téléphone hors de l’atelier (4G, autre Wi-Fi) : réseau privé NetBird, gratuit.';
 
   @override
   String accesDistanceActif(String adresse) {
@@ -2009,8 +1921,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'NetBird crée un réseau privé chiffré entre ce PC et les téléphones éloignés, comme s’ils étaient dans l’atelier. Aucun port à ouvrir, fonctionne aussi en 4G.';
 
   @override
-  String get guideNetbird1 =>
-      'Créez un compte gratuit sur app.netbird.io (avec Google ou un e-mail).';
+  String get guideNetbird1 => 'Créez un compte gratuit sur app.netbird.io (avec Google ou un e-mail).';
 
   @override
   String get guideNetbird2 =>
@@ -2033,8 +1944,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Formule gratuite NetBird : 5 utilisateurs, 100 appareils (tarifs publiés par NetBird en décembre 2026, à vérifier sur netbird.io/pricing). Seuls les appareils de votre compte peuvent joindre le Serveur.';
 
   @override
-  String get adresseServeurDistanceAide =>
-      'Hors de l’atelier : utilisez l’adresse « À distance » 100.x.x.x (NetBird).';
+  String get adresseServeurDistanceAide => 'Hors de l’atelier : utilisez l’adresse « À distance » 100.x.x.x (NetBird).';
 
   @override
   String get motDePasseOublie => 'Mot de passe oublié ?';
@@ -2056,8 +1966,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get verifier => 'Vérifier';
 
   @override
-  String get recuperationChoisirCompte =>
-      'Choisissez le compte administrateur et son nouveau mot de passe.';
+  String get recuperationChoisirCompte => 'Choisissez le compte administrateur et son nouveau mot de passe.';
 
   @override
   String get nouveauMotDePasse => 'Nouveau mot de passe';
@@ -2069,8 +1978,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get erreurCodeRecuperation => 'Code incorrect.';
 
   @override
-  String get erreurCodeExpire =>
-      'Code expiré ou annulé. Un nouveau code a été écrit dans le fichier.';
+  String get erreurCodeExpire => 'Code expiré ou annulé. Un nouveau code a été écrit dans le fichier.';
 
   @override
   String recuperationReussie(String identifiant) {
@@ -2078,12 +1986,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get recuperationAucunAdmin =>
-      'Aucun administrateur actif trouvé dans la base.';
+  String get recuperationAucunAdmin => 'Aucun administrateur actif trouvé dans la base.';
 
   @override
-  String get recuperationPosteClient =>
-      'Le mot de passe se récupère sur le PC Serveur.';
+  String get recuperationPosteClient => 'Le mot de passe se récupère sur le PC Serveur.';
 
   @override
   String get ajouterPlan => 'Ajouter le plan';
@@ -2105,8 +2011,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get erreurFormatPlan =>
-      'Format non pris en charge : PDF, image (JPG, PNG…) ou CAO (DXF, DWG, STEP, IGES, STL, SolidWorks…).';
+  String get erreurFormatPlan => 'Format non pris en charge : PDF, image (JPG, PNG…) ou CAO (DXF, DWG, STEP, IGES, STL, SolidWorks…).';
 
   @override
   String erreurPlanTropGros(int max) {
@@ -2117,8 +2022,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chargementPlan => 'Chargement du plan…';
 
   @override
-  String get erreurPlanServeur =>
-      'Plan non disponible : Serveur injoignable. Réessayez quand vous êtes sur le Wi-Fi de l’atelier.';
+  String get erreurPlanServeur => 'Plan non disponible : Serveur injoignable. Réessayez quand vous êtes sur le Wi-Fi de l’atelier.';
 
   @override
   String get erreurPlanIntrouvable => 'Fichier du plan introuvable sur ce PC.';
@@ -2136,12 +2040,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scannerQrServeur => 'Scanner le QR du Serveur';
 
   @override
-  String get scannerQrConsigne =>
-      'Visez le QR affiché sur le PC Serveur : Paramètres → Appareils → Appairer un appareil.';
+  String get scannerQrConsigne => 'Visez le QR affiché sur le PC Serveur : Paramètres → Appareils → Appairer un appareil.';
 
   @override
-  String get scannerQrAide =>
-      'Ou scannez ce QR avec le téléphone : adresse et code remplis seuls.';
+  String get scannerQrAide => 'Ou scannez ce QR avec le téléphone : adresse et code remplis seuls.';
 
   @override
   String get qrNonReconnu => 'Ce QR n’est pas un QR d’appairage UsiFlow.';
@@ -2153,8 +2055,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rechercheServeur => 'Recherche du Serveur sur le Wi-Fi…';
 
   @override
-  String get aucunServeurTrouve =>
-      'Serveur non trouvé automatiquement : scannez le QR ou tapez l’adresse.';
+  String get aucunServeurTrouve => 'Serveur non trouvé automatiquement : scannez le QR ou tapez l’adresse.';
 
   @override
   String get serveursTrouves => 'Serveur trouvé sur le Wi-Fi :';
@@ -2166,8 +2067,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pointAccesPc => 'Point d’accès du PC (sans routeur)';
 
   @override
-  String get pointAccesInactif =>
-      'Pas de routeur ? Ce PC peut créer lui-même le Wi-Fi de l’atelier pour les téléphones.';
+  String get pointAccesInactif => 'Pas de routeur ? Ce PC peut créer lui-même le Wi-Fi de l’atelier pour les téléphones.';
 
   @override
   String pointAccesActif(String adresse) {
@@ -2182,16 +2082,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Windows peut transformer ce PC en point d’accès Wi-Fi (« Point d’accès mobile ») : les téléphones s’y connectent directement, sans routeur.';
 
   @override
-  String get guidePointAcces1 =>
-      'Cliquez « Ouvrir le réglage Windows » (Paramètres → Réseau et Internet → Point d’accès mobile).';
+  String get guidePointAcces1 => 'Cliquez « Ouvrir le réglage Windows » (Paramètres → Réseau et Internet → Point d’accès mobile).';
 
   @override
   String get guidePointAcces2 =>
       'Notez le nom du réseau et le mot de passe (bouton « Modifier » pour les changer), puis activez le point d’accès.';
 
   @override
-  String get guidePointAcces3 =>
-      'Sur chaque téléphone : connectez le Wi-Fi à ce réseau.';
+  String get guidePointAcces3 => 'Sur chaque téléphone : connectez le Wi-Fi à ce réseau.';
 
   @override
   String get guidePointAcces4 =>
@@ -2207,8 +2105,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get fichierCaoSurPc =>
-      'Fichier CAO : à ouvrir sur un PC (SolidWorks, AutoCAD, logiciel FAO…).';
+  String get fichierCaoSurPc => 'Fichier CAO : à ouvrir sur un PC (SolidWorks, AutoCAD, logiciel FAO…).';
 
   @override
   String get ouvrirAvecLogiciel => 'Ouvrir avec le logiciel du PC';
@@ -2260,8 +2157,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navJournee => 'Journée';
 
   @override
-  String get sousTitreJournee =>
-      'Présence des ouvriers et arrêts du jour avec leurs motifs.';
+  String get sousTitreJournee => 'Présence des ouvriers et arrêts du jour avec leurs motifs.';
 
   @override
   String get jourPrecedent => 'Jour précédent';
@@ -2330,8 +2226,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aDemain => 'À demain !';
 
   @override
-  String get erreurJourneeTravailEnCours =>
-      'Un travail est en cours : appuyez d\'abord sur PAUSE ou FIN.';
+  String get erreurJourneeTravailEnCours => 'Un travail est en cours : appuyez d\'abord sur PAUSE ou FIN.';
 
   @override
   String get erreurJourneeDejaCommencee => 'Votre journée est déjà commencée.';
@@ -2387,8 +2282,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get modeleWhatsApp => 'Message WhatsApp type';
 
   @override
-  String get aucunTelephoneClient =>
-      'Aucun numéro enregistré pour ce client : tapez-le (ajoutez-le aussi dans Paramètres → Clients).';
+  String get aucunTelephoneClient => 'Aucun numéro enregistré pour ce client : tapez-le (ajoutez-le aussi dans Paramètres → Clients).';
 
   @override
   String get numeroInvalide => 'Numéro invalide';
@@ -2397,23 +2291,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get message => 'Message';
 
   @override
-  String get whatsAppAide =>
-      'WhatsApp s\'ouvre avec le message prêt : vérifiez puis appuyez sur Envoyer.';
+  String get whatsAppAide => 'WhatsApp s\'ouvre avec le message prêt : vérifiez puis appuyez sur Envoyer.';
 
   @override
   String get ouvrirWhatsApp => 'Ouvrir WhatsApp';
 
   @override
-  String get whatsAppIndisponible =>
-      'Impossible d\'ouvrir WhatsApp ni le navigateur sur cet appareil.';
+  String get whatsAppIndisponible => 'Impossible d\'ouvrir WhatsApp ni le navigateur sur cet appareil.';
 
   @override
-  String get modeleWhatsAppDefaut =>
-      'Bonjour [client],\nVos pièces sont prêtes :\n[pieces]\nVous pouvez passer les récupérer.\n[atelier]';
+  String get modeleWhatsAppDefaut => 'Bonjour [client],\nVos pièces sont prêtes :\n[pieces]\nVous pouvez passer les récupérer.\n[atelier]';
 
   @override
-  String get modeleWhatsAppAide =>
-      'Vide = message par défaut. Champs remplacés : [client], [pieces], [atelier].';
+  String get modeleWhatsAppAide => 'Vide = message par défaut. Champs remplacés : [client], [pieces], [atelier].';
 
   @override
   String get modeDemo => 'Mode Démo';
@@ -2434,15 +2324,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get demoCharger => 'Charger la démo';
 
   @override
-  String get demoChargee =>
-      'Démo chargée : ouvrez À faire, Affectation, Suivi et Journée.';
+  String get demoChargee => 'Démo chargée : ouvrez À faire, Affectation, Suivi et Journée.';
 
   @override
   String get demoRetirer => 'Retirer la démo';
 
   @override
-  String get demoRetirerQuestion =>
-      'Toutes les données de démonstration seront retirées (vos vraies données restent).';
+  String get demoRetirerQuestion => 'Toutes les données de démonstration seront retirées (vos vraies données restent).';
 
   @override
   String get demoRetiree => 'Démo retirée.';
@@ -2530,8 +2418,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get minParPiece => 'min/pièce';
 
   @override
-  String get minParPieceAide =>
-      'Temps estimé par pièce (optionnel) : sert à comparer estimé et réel et au TRS.';
+  String get minParPieceAide => 'Temps estimé par pièce (optionnel) : sert à comparer estimé et réel et au TRS.';
 
   @override
   String get tempsEstime => 'Temps estimé';
@@ -2558,8 +2445,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trsAucuneDonnee => 'Aucun pointage sur cette période.';
 
   @override
-  String get trsSansEstimation =>
-      'Performance « — » : ajoutez les minutes estimées par pièce dans la gamme (Préparation).';
+  String get trsSansEstimation => 'Performance « — » : ajoutez les minutes estimées par pièce dans la gamme (Préparation).';
 
   @override
   String get trsDisponibilite => 'Disponibilité';
@@ -2577,8 +2463,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navDevis => 'Devis';
 
   @override
-  String get sousTitreDevis =>
-      'Prix proposé à partir des temps réels des pièces déjà faites.';
+  String get sousTitreDevis => 'Prix proposé à partir des temps réels des pièces déjà faites.';
 
   @override
   String get visiteDevis =>
@@ -2656,12 +2541,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get devisCoutTemps => 'temps';
 
   @override
-  String get devisAucuneReference =>
-      'Aucune pièce identique déjà faite avec des temps pointés : saisissez le prix.';
+  String get devisAucuneReference => 'Aucune pièce identique déjà faite avec des temps pointés : saisissez le prix.';
 
   @override
-  String get devisTauxManquant =>
-      'taux horaire manquant sur une machine (coût du temps incomplet)';
+  String get devisTauxManquant => 'taux horaire manquant sur une machine (coût du temps incomplet)';
 
   @override
   String get devisTitre => 'DEVIS';
@@ -2759,15 +2642,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous pouvez tout consulter, imprimer et exporter, et finir les pièces en cours. Les nouvelles commandes et les nouveaux devis sont bloqués jusqu\'au renouvellement.';
 
   @override
-  String get licenceHorlogeReculee =>
-      'L\'heure de ce PC est antérieure à la dernière date vue : vérifiez la date de Windows.';
+  String get licenceHorlogeReculee => 'L\'heure de ce PC est antérieure à la dernière date vue : vérifiez la date de Windows.';
 
   @override
   String get licenceCodeMachine => 'Code machine';
 
   @override
-  String get licenceCodeMachineAide =>
-      'Envoyez ce code avec votre reçu de paiement pour recevoir votre clé de licence.';
+  String get licenceCodeMachineAide => 'Envoyez ce code avec votre reçu de paiement pour recevoir votre clé de licence.';
 
   @override
   String licencePrix(String prix) {
@@ -2795,27 +2676,22 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get licenceErreurFormat =>
-      'Clé illisible : copiez-la en entier (elle commence par USF1).';
+  String get licenceErreurFormat => 'Clé illisible : copiez-la en entier (elle commence par USF1).';
 
   @override
-  String get licenceErreurSignature =>
-      'Clé invalide : la signature ne correspond pas.';
+  String get licenceErreurSignature => 'Clé invalide : la signature ne correspond pas.';
 
   @override
-  String get licenceErreurMachine =>
-      'Cette clé a été faite pour un autre PC (code machine différent).';
+  String get licenceErreurMachine => 'Cette clé a été faite pour un autre PC (code machine différent).';
 
   @override
-  String get licencePosteClient =>
-      'La licence est installée sur le Serveur. Ce poste suit son état.';
+  String get licencePosteClient => 'La licence est installée sur le Serveur. Ce poste suit son état.';
 
   @override
   String get licenceEditeurTitre => 'Éditeur : générer une licence';
 
   @override
-  String get licenceEditeurAide =>
-      'Visible seulement sur le PC qui contient le fichier usiflow-editeur.key. Ne donnez jamais ce fichier.';
+  String get licenceEditeurAide => 'Visible seulement sur le PC qui contient le fichier usiflow-editeur.key. Ne donnez jamais ce fichier.';
 
   @override
   String get licenceEditeurCodeClient => 'Code machine du client';
@@ -2856,8 +2732,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get licenceRenouveler => 'Renouveler';
 
   @override
-  String get licenceBloque =>
-      'Licence expirée : création bloquée (Paramètres → Licence).';
+  String get licenceBloque => 'Licence expirée : création bloquée (Paramètres → Licence).';
 
   @override
   String get demoGrande => 'Grande démo (test de charge)';
@@ -2875,8 +2750,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get demoGrandeChargee =>
-      'Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111.';
+  String get demoGrandeChargee => 'Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111.';
 
   @override
   String get factureTitre => 'Facture';
@@ -2897,19 +2771,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get erreurMontant => 'Montant invalide.';
 
   @override
-  String get erreurDepasseReste =>
-      'Le montant dépasse le reste à payer de ce BL.';
+  String get erreurDepasseReste => 'Le montant dépasse le reste à payer de ce BL.';
 
   @override
   String get erreurBlAnnule => 'Ce BL est annulé.';
 
   @override
-  String get erreurFactureServeur =>
-      'La facture est numérotée par le Serveur : créez-la sur le PC Serveur.';
+  String get erreurFactureServeur => 'La facture est numérotée par le Serveur : créez-la sur le PC Serveur.';
 
   @override
-  String get erreurBlSansPrix =>
-      'Ce BL n\'a pas de prix : fixez les prix à la Tarification.';
+  String get erreurBlSansPrix => 'Ce BL n\'a pas de prix : fixez les prix à la Tarification.';
 
   @override
   String get modeEspeces => 'Espèces';
@@ -2955,8 +2826,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get encaisser => 'Encaisser';
 
   @override
-  String get paiementPartielAide =>
-      'Paiement partiel possible : le reste reste à encaisser.';
+  String get paiementPartielAide => 'Paiement partiel possible : le reste reste à encaisser.';
 
   @override
   String get modePaiement => 'Mode de paiement';
@@ -2976,19 +2846,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tvaPct => 'Taux de TVA';
 
   @override
-  String get tvaPctAide =>
-      'Vide = facture sans TVA. Exemple : 19 (taux normal en Algérie).';
+  String get tvaPctAide => 'Vide = facture sans TVA. Exemple : 19 (taux normal en Algérie).';
 
   @override
   String get mentionsFacture => 'Mentions en bas de facture';
 
   @override
-  String get mentionsFactureAide =>
-      'Conditions de paiement, pénalités, capital social… (facultatif).';
+  String get mentionsFactureAide => 'Conditions de paiement, pénalités, capital social… (facultatif).';
 
   @override
-  String get ficheInconnue =>
-      'Fiche inconnue sur ce téléphone : attendez la synchronisation puis réessayez.';
+  String get ficheInconnue => 'Fiche inconnue sur ce téléphone : attendez la synchronisation puis réessayez.';
 
   @override
   String get ficheTerminee => 'Ce travail est déjà terminé.';
@@ -2999,8 +2866,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get qrFicheNonReconnu =>
-      'Ce QR n\'est pas une fiche suiveuse UsiFlow.';
+  String get qrFicheNonReconnu => 'Ce QR n\'est pas une fiche suiveuse UsiFlow.';
 
   @override
   String get copieExterneTitre => 'Copie sur clé USB / disque externe';
@@ -3029,8 +2895,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rappelCopieExterne => 'Copie USB à faire';
 
   @override
-  String get rappelCopieExterneAide =>
-      'Aucune copie sur clé USB depuis 7 jours ou plus : Paramètres → Sauvegarde.';
+  String get rappelCopieExterneAide => 'Aucune copie sur clé USB depuis 7 jours ou plus : Paramètres → Sauvegarde.';
 
   @override
   String get sauvegardePosteAide =>
@@ -3040,8 +2905,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ongletImpression => 'Impression';
 
   @override
-  String get impressionVoirOnglet =>
-      'Logo, cachet, mentions, colonnes et mise en page de la facture : Paramètres → Impression.';
+  String get impressionVoirOnglet => 'Logo, cachet, mentions, colonnes et mise en page de la facture : Paramètres → Impression.';
 
   @override
   String get impReinitialiser => 'Revenir au modèle d\'origine';
@@ -3065,8 +2929,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get impImageIllisible =>
-      'Image illisible : choisissez un fichier PNG ou JPEG.';
+  String get impImageIllisible => 'Image illisible : choisissez un fichier PNG ou JPEG.';
 
   @override
   String get impExemple => 'Exemple d\'impression';
@@ -3078,15 +2941,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get impNonEnregistre => 'Modifications non enregistrées';
 
   @override
-  String get impApercuExemple =>
-      'Aperçu sur des données d\'exemple (rien n\'est enregistré)';
+  String get impApercuExemple => 'Aperçu sur des données d\'exemple (rien n\'est enregistré)';
 
   @override
   String get impImagesCommunes => 'Images (pour tous les documents)';
 
   @override
-  String get impImagesAide =>
-      'PNG ou JPEG, 400 Ko au maximum. Le cachet s\'imprime sous « Signature de l\'atelier ».';
+  String get impImagesAide => 'PNG ou JPEG, 400 Ko au maximum. Le cachet s\'imprime sous « Signature de l\'atelier ».';
 
   @override
   String get impChoisirImage => 'Choisir…';
@@ -3137,8 +2998,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get impLangue => 'Langue du document';
 
   @override
-  String get impLangueAide =>
-      '« Langue de l\'utilisateur » : celle de la personne qui imprime.';
+  String get impLangueAide => '« Langue de l\'utilisateur » : celle de la personne qui imprime.';
 
   @override
   String get impLangueUtilisateur => 'Langue de l\'utilisateur';
@@ -3170,8 +3030,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get impMentions => 'Mentions';
 
   @override
-  String get impMentionsAide =>
-      'Imprimées après le tableau (conditions, garantie…).';
+  String get impMentionsAide => 'Imprimées après le tableau (conditions, garantie…).';
 
   @override
   String get impContenu => 'Contenu';
@@ -3315,8 +3174,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get glisserPourRedimensionner =>
-      'Glisser pour agrandir ou réduire (double-clic : taille d\'origine)';
+  String get glisserPourRedimensionner => 'Glisser pour agrandir ou réduire (double-clic : taille d\'origine)';
 
   @override
   String get colonnes => 'Colonnes';
@@ -3386,8 +3244,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plusUn => 'Plus 1';
 
   @override
-  String get choisirMachineDabord =>
-      'Choisissez d’abord une machine : ses ouvriers habilités apparaîtront ici.';
+  String get choisirMachineDabord => 'Choisissez d’abord une machine : ses ouvriers habilités apparaîtront ici.';
 
   @override
   String get rechercherFiche => 'N°, pièce, machine, ouvrier…';
@@ -3429,15 +3286,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get erreurDejaAffectee => 'Toute la quantité a déjà une machine.';
 
   @override
-  String get erreurQuantiteSansMachine =>
-      'Quantité trop grande : plus que ce qui reste sans machine.';
+  String get erreurQuantiteSansMachine => 'Quantité trop grande : plus que ce qui reste sans machine.';
 
   @override
   String get erreurMachineEnDouble => 'La même machine est choisie deux fois.';
 
   @override
-  String get erreurProvenance =>
-      'Indiquez la quantité prise du stock et/ou achetée.';
+  String get erreurProvenance => 'Indiquez la quantité prise du stock et/ou achetée.';
 
   @override
   String get matierePrete => 'Matière prête';
@@ -3461,8 +3316,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get valeurStock => 'Valeur du stock utilisé';
 
   @override
-  String get valeurStockAide =>
-      'Optionnel. Compte dans le coût matière de la pièce.';
+  String get valeurStockAide => 'Optionnel. Compte dans le coût matière de la pièce.';
 
   @override
   String resteAAcheter(String calcul) {
@@ -3483,20 +3337,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unite => 'Unité';
 
   @override
-  String get erreurStockInsuffisant =>
-      'Pas assez en stock pour cette quantité.';
+  String get erreurStockInsuffisant => 'Pas assez en stock pour cette quantité.';
 
   @override
-  String get erreurOperationPrecedente =>
-      'L’opération précédente n’a pas encore toute sa quantité sur des machines.';
+  String get erreurOperationPrecedente => 'L’opération précédente n’a pas encore toute sa quantité sur des machines.';
 
   @override
-  String get erreurStockDimension =>
-      'Indiquez la dimension (ex. Ø50, Plat 40×10).';
+  String get erreurStockDimension => 'Indiquez la dimension (ex. Ø50, Plat 40×10).';
 
   @override
-  String get erreurStockDoublon =>
-      'Cet article existe déjà : ajoutez la quantité avec « Entrée ».';
+  String get erreurStockDoublon => 'Cet article existe déjà : ajoutez la quantité avec « Entrée ».';
 
   @override
   String get erreurStockInactif => 'Article désactivé.';
@@ -3505,16 +3355,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navStock => 'Stock';
 
   @override
-  String get sousTitreStock =>
-      'Matière en magasin : stock de départ, restes et chutes des commandes';
+  String get sousTitreStock => 'Matière en magasin : stock de départ, restes et chutes des commandes';
 
   @override
   String get visiteStock =>
       'Un article = une matière à une dimension (C45 · Ø50). La quantité = somme des entrées et sorties.\n« Entrée » : stock de départ, reste d’une commande précédente, achat pour le stock.\nAux Achats, « Du stock » fait sortir la matière de la pièce ; un retour arrière la remet.\n« Inventaire » : saisissez ce que vous comptez, l’écart est enregistré.';
 
   @override
-  String get aucunArticleStock =>
-      'Aucun article en stock. Ajoutez votre matière : barres, restes des commandes précédentes, chutes.';
+  String get aucunArticleStock => 'Aucun article en stock. Ajoutez votre matière : barres, restes des commandes précédentes, chutes.';
 
   @override
   String get nouvelArticle => 'Nouvel article';
@@ -3607,8 +3455,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get articleExistantOuNouveau =>
-      'Article (ou créez-en un dans l’écran Stock)';
+  String get articleExistantOuNouveau => 'Article (ou créez-en un dans l’écran Stock)';
 
   @override
   String enFluxPretes(int n, int total, String op) {
@@ -3616,15 +3463,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get enFluxAide =>
-      'Cette opération peut commencer pendant que la précédente continue : chaque pièce finie passe ici.';
+  String get enFluxAide => 'Cette opération peut commencer pendant que la précédente continue : chaque pièce finie passe ici.';
 
   @override
   String get pretesSuivanteBouton => 'Pièces prêtes pour l’op. suivante';
 
   @override
-  String get combienPretes =>
-      'Combien de pièces faites jusqu’ici (prêtes pour l’opération suivante) ?';
+  String get combienPretes => 'Combien de pièces faites jusqu’ici (prêtes pour l’opération suivante) ?';
 
   @override
   String pretesSignalees(int n) {
@@ -3647,35 +3492,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get motifAttenteIngenieur => 'Attente ingénieur (problème signalé)';
 
   @override
-  String get erreurPremiereNonValidee =>
-      'Faites d’abord contrôler la 1ère pièce.';
+  String get erreurPremiereNonValidee => 'Faites d’abord contrôler la 1ère pièce.';
 
   @override
-  String get erreurPremiereEnAttente =>
-      '1ère pièce au contrôle : attendez la réponse.';
+  String get erreurPremiereEnAttente => '1ère pièce au contrôle : attendez la réponse.';
 
   @override
-  String get erreurHorodatage =>
-      'Heure impossible (dans le futur, ou avant le pointage précédent).';
+  String get erreurHorodatage => 'Heure impossible (dans le futur, ou avant le pointage précédent).';
 
   @override
-  String get erreurDejaControlee =>
-      'Le contrôle a déjà décidé : demandez au responsable (retour arrière).';
+  String get erreurDejaControlee => 'Le contrôle a déjà décidé : demandez au responsable (retour arrière).';
 
   @override
-  String get erreurMachineIdentique =>
-      'Choisissez une autre machine ou un autre ouvrier.';
+  String get erreurMachineIdentique => 'Choisissez une autre machine ou un autre ouvrier.';
 
   @override
-  String get erreurAccordObligatoire =>
-      'Indiquez qui a accepté la dérogation chez le client.';
+  String get erreurAccordObligatoire => 'Indiquez qui a accepté la dérogation chez le client.';
 
   @override
   String get reglageBouton => 'RÉGLAGE';
 
   @override
-  String get reglageAide =>
-      'Mise en route (montage, outils, programme) : temps compté à part.';
+  String get reglageAide => 'Mise en route (montage, outils, programme) : temps compté à part.';
 
   @override
   String get enReglage => 'Réglage en cours';
@@ -3693,16 +3531,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get premierePreteBouton => '1ÈRE PIÈCE PRÊTE';
 
   @override
-  String get premiereAFaireTexte =>
-      'Faites la 1ère pièce, puis envoyez-la au contrôle avant la série.';
+  String get premiereAFaireTexte => 'Faites la 1ère pièce, puis envoyez-la au contrôle avant la série.';
 
   @override
-  String get premiereAttenteTexte =>
-      '1ère pièce au contrôle : attendez la réponse.';
+  String get premiereAttenteTexte => '1ère pièce au contrôle : attendez la réponse.';
 
   @override
-  String get premiereRefuseeTexte =>
-      '1ère pièce refusée : corrigez, puis renvoyez une 1ère pièce.';
+  String get premiereRefuseeTexte => '1ère pièce refusée : corrigez, puis renvoyez une 1ère pièce.';
 
   @override
   String get premiereEnvoyee => '1ère pièce envoyée au contrôle.';
@@ -3720,8 +3555,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signalerProbleme => 'Signaler un problème';
 
   @override
-  String get problemeAide =>
-      'Décrivez le problème : le bureau le reçoit, et la machine passe en attente.';
+  String get problemeAide => 'Décrivez le problème : le bureau le reçoit, et la machine passe en attente.';
 
   @override
   String get problemeEnvoye => 'Problème envoyé au bureau.';
@@ -3742,8 +3576,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prendreReleve => 'Prendre la relève';
 
   @override
-  String get releveCombien =>
-      'Combien de pièces l’équipe précédente a-t-elle faites ?';
+  String get releveCombien => 'Combien de pièces l’équipe précédente a-t-elle faites ?';
 
   @override
   String get relevePrise => 'Relève prise : le travail continue à votre nom.';
@@ -3779,8 +3612,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notifProbleme => 'Problème signalé';
 
   @override
-  String get notifRebutMachine =>
-      'Pièces ratées à la machine (matière à prévoir)';
+  String get notifRebutMachine => 'Pièces ratées à la machine (matière à prévoir)';
 
   @override
   String get notifCommandeModifiee => 'Commande modifiée';
@@ -3797,8 +3629,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dejaFaites => 'Pièces déjà faites';
 
   @override
-  String get travailInterrompu =>
-      'Travail interrompu : le reste attend dans la file.';
+  String get travailInterrompu => 'Travail interrompu : le reste attend dans la file.';
 
   @override
   String get transferer => 'Transférer…';
@@ -3807,8 +3638,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get transfererTitre => 'Transférer le travail';
 
   @override
-  String get transfererAide =>
-      'Commencé : le temps est fermé avec la quantité faite, le reste part chez le nouvel ouvrier.';
+  String get transfererAide => 'Commencé : le temps est fermé avec la quantité faite, le reste part chez le nouvel ouvrier.';
 
   @override
   String get versOuvrier => 'Vers l’ouvrier';
@@ -3826,8 +3656,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deplacerFileTitre => 'Déplacer la file vers une autre machine';
 
   @override
-  String get deplacerFileAide =>
-      'Seuls les travaux pas encore commencés bougent. Un travail commencé se transfère.';
+  String get deplacerFileAide => 'Seuls les travaux pas encore commencés bougent. Un travail commencé se transfère.';
 
   @override
   String get memesOuvriers => 'Mêmes ouvriers';
@@ -3858,8 +3687,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get premiereValideeMsg => '1ère pièce validée : l’ouvrier continue.';
 
   @override
-  String get premiereRefuseeMsg =>
-      '1ère pièce refusée : l’ouvrier est prévenu.';
+  String get premiereRefuseeMsg => '1ère pièce refusée : l’ouvrier est prévenu.';
 
   @override
   String get decisionRefaire => 'Rebut à refaire';
@@ -3900,15 +3728,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get optPremiere => '1ère pièce';
 
   @override
-  String get optPremiereAide =>
-      'Le contrôleur valide la 1ère pièce avant la série.';
+  String get optPremiereAide => 'Le contrôleur valide la 1ère pièce avant la série.';
 
   @override
   String get optControleApres => 'Contrôle après';
 
   @override
-  String get optControleApresAide =>
-      'Contrôle après cette opération, avant la suivante.';
+  String get optControleApresAide => 'Contrôle après cette opération, avant la suivante.';
 
   @override
   String get messagesAtelier => 'Messages de l’atelier';
@@ -3938,15 +3764,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tuileControlesAtelier => 'Contrôles en atelier';
 
   @override
-  String get tuileAideControlesAtelier =>
-      '1ères pièces, contrôles après une opération';
+  String get tuileAideControlesAtelier => '1ères pièces, contrôles après une opération';
 
   @override
   String get pointagesAVerifier => 'Pointages à vérifier';
 
   @override
-  String get pointagesAVerifierAide =>
-      'Temps hors des horaires de travail (FIN oubliée, nuit, jour de repos) ou heure donnée de mémoire.';
+  String get pointagesAVerifierAide => 'Temps hors des horaires de travail (FIN oubliée, nuit, jour de repos) ou heure donnée de mémoire.';
 
   @override
   String get aucunPointageAVerifier => 'Aucun pointage à vérifier.';
@@ -3958,8 +3782,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cEstJuste => 'C’est juste';
 
   @override
-  String get pointageCorrige =>
-      'Heure corrigée (l’ancienne reste dans l’historique).';
+  String get pointageCorrige => 'Heure corrigée (l’ancienne reste dans l’historique).';
 
   @override
   String get travauxOuverts => 'Travaux restés ouverts (FIN oubliée ?)';
@@ -3999,8 +3822,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noteHeureDeclaree => 'heure déclarée';
 
   @override
-  String get fichePerdue =>
-      'Fiche perdue ou illisible : heures données de mémoire';
+  String get fichePerdue => 'Fiche perdue ou illisible : heures données de mémoire';
 
   @override
   String get fichePerdueAide => 'Les temps seront marqués « à vérifier ».';
@@ -4143,8 +3965,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navSousTraitance => 'Sous-traitance';
 
   @override
-  String get sousTitreSousTraitance =>
-      'Opérations faites dehors : envoi, retour, retards';
+  String get sousTitreSousTraitance => 'Opérations faites dehors : envoi, retour, retards';
 
   @override
   String get visiteSousTraitance =>
@@ -4232,8 +4053,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get erreurOperationExterne =>
-      'Cette opération est faite chez un sous-traitant : envoyez-la depuis l’écran Sous-traitance.';
+  String get erreurOperationExterne => 'Cette opération est faite chez un sous-traitant : envoyez-la depuis l’écran Sous-traitance.';
 
   @override
   String get erreurFournisseurObligatoire => 'Indiquez le sous-traitant.';
@@ -4264,8 +4084,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get aucuneCommandeFournisseur =>
-      'Aucune commande en attente de livraison.';
+  String get aucuneCommandeFournisseur => 'Aucune commande en attente de livraison.';
 
   @override
   String get besoinAAcheter => 'Besoin à acheter (outillage…)';
@@ -4319,8 +4138,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get bcfAide =>
-      'Cochez des lignes d’un même fournisseur pour faire un bon de commande';
+  String get bcfAide => 'Cochez des lignes d’un même fournisseur pour faire un bon de commande';
 
   @override
   String get bcfUnSeulFournisseur => 'Un bon de commande = un seul fournisseur';
@@ -4346,13 +4164,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get achatAnnule => 'Ligne annulée';
 
   @override
-  String manqueMatiereTexte(
-    String numero,
-    String designation,
-    String machine,
-    String ouvrier,
-    String heure,
-  ) {
+  String manqueMatiereTexte(String numero, String designation, String machine, String ouvrier, String heure) {
     return 'Manque matière : $numero · $designation — $machine ($ouvrier) depuis $heure';
   }
 
@@ -4368,8 +4180,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recuNonConforme => 'Refusé (non conforme)';
 
   @override
-  String get nonConformeAide =>
-      'Le fournisseur doit la remplacer : elle reste à recevoir.';
+  String get nonConformeAide => 'Le fournisseur doit la remplacer : elle reste à recevoir.';
 
   @override
   String resteAttendu(String q) {
@@ -4430,19 +4241,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get histBcfCree => 'Bon de commande fournisseur créé';
 
   @override
-  String get histLancementComplet =>
-      'Toute la matière est là : toutes les pièces sont lancées';
+  String get histLancementComplet => 'Toute la matière est là : toutes les pièces sont lancées';
 
   @override
-  String get tuileAideAchatsRetard =>
-      'Livraisons fournisseur en retard et machines arrêtées pour manque matière';
+  String get tuileAideAchatsRetard => 'Livraisons fournisseur en retard et machines arrêtées pour manque matière';
 
   @override
   String get reparation => 'Réparation';
 
   @override
-  String get reparationAide =>
-      'Réparation / modification d’une pièce du client';
+  String get reparationAide => 'Réparation / modification d’une pièce du client';
 
   @override
   String get reparationAideDetail =>
@@ -4452,16 +4260,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get etatReception => 'État à la réception';
 
   @override
-  String get erreurTravailEnCours =>
-      'Une machine travaille sur cette pièce : terminez ou interrompez d’abord.';
+  String get erreurTravailEnCours => 'Une machine travaille sur cette pièce : terminez ou interrompez d’abord.';
 
   @override
-  String get erreurSousLeDejaFait =>
-      'Moins que ce qui est déjà fait ou en cours.';
+  String get erreurSousLeDejaFait => 'Moins que ce qui est déjà fait ou en cours.';
 
   @override
-  String get erreurPieceTropAvancee =>
-      'Pièce trop avancée pour ce changement (contrôlée, livrée ou annulée).';
+  String get erreurPieceTropAvancee => 'Pièce trop avancée pour ce changement (contrôlée, livrée ou annulée).';
 
   @override
   String get prixConvenu => 'Prix convenu (par pièce)';
@@ -4477,12 +4282,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get erreurDevisDejaConverti =>
-      'Ce devis est déjà devenu une commande.';
+  String get erreurDevisDejaConverti => 'Ce devis est déjà devenu une commande.';
 
   @override
-  String get erreurDevisPasModifiable =>
-      'Devis remplacé, refusé ou déjà converti : faites une nouvelle version.';
+  String get erreurDevisPasModifiable => 'Devis remplacé, refusé ou déjà converti : faites une nouvelle version.';
 
   @override
   String get motifSaisie => 'Motif';
@@ -4495,8 +4298,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Plus de pièces : elles arrivent dans « À affecter » et un besoin de matière est noté aux Achats. Moins : la file des machines est réduite. Les ouvriers concernés sont prévenus.';
 
   @override
-  String get modifierCommandeExemple =>
-      'ex. Le client passe de 50 à 80 (appel du 15/12)';
+  String get modifierCommandeExemple => 'ex. Le client passe de 50 à 80 (appel du 15/12)';
 
   @override
   String get commandeModifiee => 'Commande modifiée';
@@ -4508,8 +4310,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get delaiDeLaCommande => 'Délai de la commande';
 
   @override
-  String get delaiLigneAide =>
-      'Délai propre à cette ligne (sinon celui de la commande)';
+  String get delaiLigneAide => 'Délai propre à cette ligne (sinon celui de la commande)';
 
   @override
   String dejaFaitOuEnCours(int n) {
@@ -4553,8 +4354,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bcClientNumero => 'N° BC client';
 
   @override
-  String get bcClientAide =>
-      'Peut être ajouté plus tard ; imprimé sur le BL et la facture';
+  String get bcClientAide => 'Peut être ajouté plus tard ; imprimé sur le BL et la facture';
 
   @override
   String get bcClientManquant => 'BC client manquant';
@@ -4572,15 +4372,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commandeOuverte => 'Commande ouverte';
 
   @override
-  String get commandeOuverteAide =>
-      'Même pièce livrée par tranches, chaque tranche avec son délai';
+  String get commandeOuverteAide => 'Même pièce livrée par tranches, chaque tranche avec son délai';
 
   @override
   String get ajouterTranche => 'Ajouter une tranche / ligne';
 
   @override
-  String get reprendreLigne =>
-      'Reprendre la ligne (plan, brut, gamme de départ)';
+  String get reprendreLigne => 'Reprendre la ligne (plan, brut, gamme de départ)';
 
   @override
   String get trancheAjoutee => 'Ligne ajoutée : validez-la pour la lancer';
@@ -4589,8 +4387,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get repeterEnTranches => 'Répéter en tranches…';
 
   @override
-  String get tranchesAide =>
-      'La ligne est copiée : une tranche par délai (même quantité).';
+  String get tranchesAide => 'La ligne est copiée : une tranche par délai (même quantité).';
 
   @override
   String get nombreTranches => 'Nombre de tranches';
@@ -4654,12 +4451,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tuileDevisARelancer => 'Devis à relancer';
 
   @override
-  String get tuileAideDevisARelancer =>
-      'Envoyés sans réponse depuis plusieurs jours';
+  String get tuileAideDevisARelancer => 'Envoyés sans réponse depuis plusieurs jours';
 
   @override
-  String get joursRelanceDevis =>
-      'Relancer un devis sans réponse après (jours)';
+  String get joursRelanceDevis => 'Relancer un devis sans réponse après (jours)';
 
   @override
   String get histCommandeModifiee => 'Commande modifiée';
@@ -4675,4 +4470,281 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get histBcClient => 'N° BC client';
+
+  @override
+  String get droitLivrerSansPrix => 'Livrer sans prix (prix fixé plus tard)';
+
+  @override
+  String get acompte => 'Acompte';
+
+  @override
+  String get acompteAide => 'Argent reçu avant la livraison. Il devient du crédit client, déduit automatiquement de ses prochains BL.';
+
+  @override
+  String acompteEnregistre(String montant) {
+    return 'Acompte de $montant enregistré';
+  }
+
+  @override
+  String get ajouterFraisDivers => 'Ajouter des frais divers (transport, emballage…)';
+
+  @override
+  String get fraisDiversLibelle => 'Frais divers';
+
+  @override
+  String facturerRetouche(String min) {
+    return 'Facturer la retouche ($min min)';
+  }
+
+  @override
+  String get facturerRetoucheAide => 'Par défaut, le temps de retouche n’est pas facturé au client (erreur de l’atelier).';
+
+  @override
+  String get annulerBl => 'Annuler le BL';
+
+  @override
+  String get annulerBlAide =>
+      'Le numéro reste, marqué « annulé ». Les pièces redeviennent « à livrer ». Sa facture est annulée aussi. Si des paiements existent, annulez-les d’abord.';
+
+  @override
+  String get blAnnule => 'ANNULÉ';
+
+  @override
+  String blAnnuleOk(String bl) {
+    return '$bl annulé';
+  }
+
+  @override
+  String get aucunClientARelancer => 'Aucun client ne doit d’argent';
+
+  @override
+  String get chequeEcheance => 'Échéance';
+
+  @override
+  String get chequeEncaisse => 'Encaissé';
+
+  @override
+  String get chequeNonEncaisse => 'chèque pas encore encaissé';
+
+  @override
+  String get chequeRejete => 'Rejeté';
+
+  @override
+  String chequesEnAttente(int n) {
+    return 'Chèques à passer à la banque ($n)';
+  }
+
+  @override
+  String get commandeFacultative => 'Commande (facultatif)';
+
+  @override
+  String get credit => 'Crédit';
+
+  @override
+  String get debit => 'Débit';
+
+  @override
+  String get solde => 'Solde';
+
+  @override
+  String get soldeDu => 'Solde dû';
+
+  @override
+  String get soldeInitial => 'Solde au début';
+
+  @override
+  String get decisionRetour => 'Décision';
+
+  @override
+  String get encaissementGlobal => 'Encaissement global';
+
+  @override
+  String get encaissementGlobalAide =>
+      'Un seul versement pour plusieurs BL : il règle les plus anciens d’abord. Ce qui dépasse devient du crédit client.';
+
+  @override
+  String versementReparti(int n, String credit) {
+    return 'Réparti sur $n BL ; crédit client : $credit';
+  }
+
+  @override
+  String get enregistrerQuandMeme => 'Enregistrer quand même';
+
+  @override
+  String get modifConcurrenteTitre => 'Modifiée entre-temps';
+
+  @override
+  String modifConcurrenteTexte(String qui, String heure) {
+    return '$qui a modifié cette pièce à $heure, pendant que cette fenêtre était ouverte. Vos changements peuvent remplacer les siens.';
+  }
+
+  @override
+  String get erreurBlDejaFacture => 'BL déjà facturé : la remise ne peut plus changer.';
+
+  @override
+  String get erreurBlDejaPaye => 'Des paiements existent sur ce BL : annulez-les d’abord.';
+
+  @override
+  String get erreurBlPrixManquant => 'Une ligne du BL n’a pas encore de prix : fixez-le en Tarification avant la facture.';
+
+  @override
+  String get erreurLivraisonSansPrix => 'Pièce sans prix : il faut le droit « Livrer sans prix » (demandez au responsable).';
+
+  @override
+  String get erreurPasUnCheque => 'Ce paiement n’est pas un chèque en attente.';
+
+  @override
+  String get erreurRemise => 'Remise invalide (négative, plus grande que le BL ou que ce qui reste après les paiements).';
+
+  @override
+  String get erreurRienARegler => 'Rien à régler sur ce BL.';
+
+  @override
+  String get licenceCopierDemandeTransfert => 'Copier la demande de transfert';
+
+  @override
+  String get licenceTransfertTitre => 'Licence d’un autre PC';
+
+  @override
+  String get licenceTransfertAide =>
+      'Les données viennent d’un autre PC (changement de PC, restauration). Envoyez la demande de transfert à l’éditeur : il renvoie une clé pour ce PC, même date de fin. Installez-la ci-dessous.';
+
+  @override
+  String licenceTransfertAlerte(int n) {
+    return 'Licence d’un autre PC : encore $n jour(s) pour la transférer';
+  }
+
+  @override
+  String licenceBandeauTransfert(int n) {
+    return 'Licence à transférer : $n j';
+  }
+
+  @override
+  String get modeAvoir => 'Avoir';
+
+  @override
+  String get modeCredit => 'Crédit client';
+
+  @override
+  String get modePerte => 'Passé en perte';
+
+  @override
+  String get montantAvoir => 'Montant de l’avoir';
+
+  @override
+  String get ongletClientsARelancer => 'Clients à relancer';
+
+  @override
+  String get passerEnPerte => 'Créance irrécouvrable';
+
+  @override
+  String passerEnPerteAide(String montant) {
+    return 'Le client ne paiera pas les $montant restants : ils sont passés en perte, le BL est clos et ses pièces archivées. Hors des totaux encaissés.';
+  }
+
+  @override
+  String get piece => 'Pièce';
+
+  @override
+  String get quantiteRevenue => 'Quantité revenue';
+
+  @override
+  String surLivrees(int n) {
+    return 'sur $n livrée(s) dans ce BL';
+  }
+
+  @override
+  String get recuLe => 'reçu le';
+
+  @override
+  String get releveCompte => 'Relevé de compte';
+
+  @override
+  String get remise => 'Remise';
+
+  @override
+  String get remiseAide => '0 = pas de remise. Elle apparaît sur le BL et la facture.';
+
+  @override
+  String get remiseBl => 'Remise sur le BL';
+
+  @override
+  String get remiseEnregistree => 'Remise enregistrée';
+
+  @override
+  String get resteDu => 'Reste dû';
+
+  @override
+  String get retourAvoir => 'Avoir (rien n’est refait)';
+
+  @override
+  String get retourAvoirAide => 'Le montant est déduit de ce que le client doit ; le surplus devient du crédit.';
+
+  @override
+  String get retourClient => 'Retour client';
+
+  @override
+  String get retourEnregistre => 'Retour client enregistré';
+
+  @override
+  String get retourRefabrication => 'Refaire les pièces';
+
+  @override
+  String get retourRefabricationAide => 'Refaites depuis la 1ère opération, puis relivrées sans nouvelle facture.';
+
+  @override
+  String get retourRetouche => 'Retoucher';
+
+  @override
+  String get retourRetoucheAide =>
+      'Retour en Fabrication (comme un rejet au contrôle), puis contrôle et relivraison sans nouvelle facture.';
+
+  @override
+  String relivreesSansFacture(int n) {
+    return '$n à relivrer sans facture';
+  }
+
+  @override
+  String get sansPrix => 'sans prix';
+
+  @override
+  String get sansPrixAide => 'Le prix sera fixé plus tard en Tarification ; il sera reporté sur ce BL avant la facture.';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get totalBrut => 'Total brut';
+
+  @override
+  String get tranche0a30 => '0–30 j';
+
+  @override
+  String get tranche31a60 => '31–60 j';
+
+  @override
+  String get tranche61a90 => '61–90 j';
+
+  @override
+  String get trancheplus90 => '> 90 j';
+
+  @override
+  String utiliserCredit(String montant) {
+    return 'Utiliser le crédit ($montant)';
+  }
+
+  @override
+  String get chequesAEncaisser => 'Chèques à encaisser';
+
+  @override
+  String get tuileAideChequesEchus => 'Chèques arrivés à échéance : passez-les à la banque, puis « Encaissé » ou « Rejeté ».';
+
+  @override
+  String get histBlAnnule => 'BL annulé';
+
+  @override
+  String get histChequeEncaisse => 'Chèque encaissé';
+
+  @override
+  String get histChequeRejete => 'Chèque rejeté';
 }

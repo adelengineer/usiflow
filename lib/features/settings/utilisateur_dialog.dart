@@ -106,99 +106,125 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
         child: Form(
           key: _form,
           child: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              TextFormField(
-                key: const Key('u-nom'),
-                controller: _nom,
-                autofocus: true,
-                decoration: InputDecoration(labelText: '${l.nomComplet} *'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? l.champObligatoire : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(controller: _fonction, decoration: InputDecoration(labelText: l.fonction)),
-              const SizedBox(height: 16),
-              Text(l.roles, style: const TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final r in roles)
-                  FilterChip(
-                    key: Key('u-role-${r.modele ?? r.id}'),
-                    label: Text(l.libelleRole(nom: r.nom, modele: r.modele)),
-                    selected: _roles.contains(r.id),
-                    onSelected: (v) => setState(() => v ? _roles.add(r.id) : _roles.remove(r.id)),
-                  ),
-              ]),
-              const SizedBox(height: 16),
-              Text(l.machinesOuvrier, style: const TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Text(machines.isEmpty ? l.machinesOuvrierAucune : l.machinesOuvrierAide,
-                  style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final d in machines)
-                  FilterChip(
-                    key: Key('u-machine-${d.machine.id}'),
-                    avatar: const Icon(Icons.precision_manufacturing_outlined, size: 16),
-                    label: Text(d.machine.nom),
-                    selected: _machines.contains(d.machine.id),
-                    onSelected: (v) => setState(() => v ? _machines.add(d.machine.id) : _machines.remove(d.machine.id)),
-                  ),
-              ]),
-              const SizedBox(height: 16),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                  child: TextFormField(
-                    key: const Key('u-identifiant'),
-                    controller: _identifiant,
-                    decoration: InputDecoration(labelText: l.identifiant),
-                  ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  key: const Key('u-nom'),
+                  controller: _nom,
+                  autofocus: true,
+                  decoration: InputDecoration(labelText: '${l.nomComplet} *'),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? l.champObligatoire : null,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextFormField(
-                    key: const Key('u-mdp'),
-                    controller: _mdp,
-                    obscureText: true,
-                    decoration: InputDecoration(labelText: l.motDePasse, helperText: conserver),
-                    validator: (v) => (v == null || v.isEmpty || ReglesSecrets.motDePasseValide(v))
-                        ? null
-                        : l.erreurMotDePasseCourt(AppConfig.longueurMinMotDePasse),
-                  ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _fonction,
+                  decoration: InputDecoration(labelText: l.fonction),
                 ),
-              ]),
-              const SizedBox(height: 12),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                  child: TextFormField(
-                    key: const Key('u-pin'),
-                    controller: _pin,
-                    obscureText: true,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(AppConfig.longueurPin)],
-                    decoration: InputDecoration(labelText: l.pin(AppConfig.longueurPin), helperText: conserver),
-                    validator: (v) => (v == null || v.isEmpty || ReglesSecrets.pinValide(v)) ? null : l.erreurPin(AppConfig.longueurPin),
-                  ),
+                const SizedBox(height: 16),
+                Text(l.roles, style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final r in roles)
+                      FilterChip(
+                        key: Key('u-role-${r.modele ?? r.id}'),
+                        label: Text(l.libelleRole(nom: r.nom, modele: r.modele)),
+                        selected: _roles.contains(r.id),
+                        onSelected: (v) => setState(() => v ? _roles.add(r.id) : _roles.remove(r.id)),
+                      ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _langue,
-                    decoration: InputDecoration(labelText: l.langue),
-                    items: [for (final c in const ['fr', 'ar', 'en']) DropdownMenuItem(value: c, child: Text(l.nomLangue(c)))],
-                    onChanged: (v) => setState(() => _langue = v ?? 'fr'),
-                  ),
+                const SizedBox(height: 16),
+                Text(l.machinesOuvrier, style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(
+                  machines.isEmpty ? l.machinesOuvrierAucune : l.machinesOuvrierAide,
+                  style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
                 ),
-              ]),
-              const SizedBox(height: 8),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _fiche,
-                onChanged: (v) => setState(() => _fiche = v),
-                title: Text(l.fichePapierDefaut),
-                subtitle: Text(l.fichePapierDefautAide, style: const TextStyle(fontSize: 12)),
-              ),
-              if (_erreur != null) ...[const SizedBox(height: 8), Bandeau.erreur(_erreur!)],
-            ]),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final d in machines)
+                      FilterChip(
+                        key: Key('u-machine-${d.machine.id}'),
+                        avatar: const Icon(Icons.precision_manufacturing_outlined, size: 16),
+                        label: Text(d.machine.nom),
+                        selected: _machines.contains(d.machine.id),
+                        onSelected: (v) => setState(() => v ? _machines.add(d.machine.id) : _machines.remove(d.machine.id)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        key: const Key('u-identifiant'),
+                        controller: _identifiant,
+                        decoration: InputDecoration(labelText: l.identifiant),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        key: const Key('u-mdp'),
+                        controller: _mdp,
+                        obscureText: true,
+                        decoration: InputDecoration(labelText: l.motDePasse, helperText: conserver),
+                        validator: (v) => (v == null || v.isEmpty || ReglesSecrets.motDePasseValide(v))
+                            ? null
+                            : l.erreurMotDePasseCourt(AppConfig.longueurMinMotDePasse),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        key: const Key('u-pin'),
+                        controller: _pin,
+                        obscureText: true,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(AppConfig.longueurPin)],
+                        decoration: InputDecoration(labelText: l.pin(AppConfig.longueurPin), helperText: conserver),
+                        validator: (v) =>
+                            (v == null || v.isEmpty || ReglesSecrets.pinValide(v)) ? null : l.erreurPin(AppConfig.longueurPin),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue: _langue,
+                        decoration: InputDecoration(labelText: l.langue),
+                        items: [
+                          for (final c in const ['fr', 'ar', 'en']) DropdownMenuItem(value: c, child: Text(l.nomLangue(c))),
+                        ],
+                        onChanged: (v) => setState(() => _langue = v ?? 'fr'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _fiche,
+                  onChanged: (v) => setState(() => _fiche = v),
+                  title: Text(l.fichePapierDefaut),
+                  subtitle: Text(l.fichePapierDefautAide, style: const TextStyle(fontSize: 12)),
+                ),
+                if (_erreur != null) ...[const SizedBox(height: 8), Bandeau.erreur(_erreur!)],
+              ],
+            ),
           ),
         ),
       ),

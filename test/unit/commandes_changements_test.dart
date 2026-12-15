@@ -36,15 +36,22 @@ void main() {
     karim = await c.creerOuvrier('Karim');
     ouvrier = Acteur(utilisateurId: karim, appareilId: 'tel');
     clientId = await ClientsRepository(c.db, c.historique, horloge: c.horloge).creer(const SaisieClient(societe: 'ENIEM'), acteur: resp);
-    tour = await MachinesRepository(c.db, c.historique, horloge: c.horloge)
-        .creer(SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}), acteur: resp);
+    tour = await MachinesRepository(c.db, c.historique, horloge: c.horloge).creer(
+      SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}),
+      acteur: resp,
+    );
   });
   tearDown(() => c.db.close());
 
   /// Commande (matière client) avec une ligne, en Fabrication.
   Future<(String, String)> enFabrication({int quantite = 50}) async {
     final id = await commandes.creer(
-      SaisieCommande(clientId: clientId, delai: DateTime.utc(2026, 12, 20), matiereClient: true, lignes: [SaisieLigne(designation: 'Bague', quantite: quantite)]),
+      SaisieCommande(
+        clientId: clientId,
+        delai: DateTime.utc(2026, 12, 20),
+        matiereClient: true,
+        lignes: [SaisieLigne(designation: 'Bague', quantite: quantite)],
+      ),
       acteur: resp,
       surServeur: true,
     );
@@ -92,8 +99,11 @@ void main() {
     final a = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, quantite: 20, acteur: resp);
     await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, quantite: 30, acteur: resp);
     await atelier.debut(a, acteur: ouvrier);
-    await expectLater(changements.annulerCommande(cmd, motif: 'Projet arrêté', acteur: resp), throwsA(isA<FluxException>()),
-        reason: 'une machine travaille');
+    await expectLater(
+      changements.annulerCommande(cmd, motif: 'Projet arrêté', acteur: resp),
+      throwsA(isA<FluxException>()),
+      reason: 'une machine travaille',
+    );
     await atelier.fin(a, quantite: 20, acteur: ouvrier);
     await changements.annulerCommande(cmd, motif: 'Projet arrêté', sorts: {p: SortAnnulation.livrer}, acteur: resp);
     final piece = await flux.piece(p);
@@ -120,7 +130,14 @@ void main() {
     final (cmd, p) = await enFabrication(quantite: 100);
     await changements.definirBcClient(cmd, numero: 'BC 2026/117', acteur: resp);
     expect((await (c.db.select(c.db.commandes)..where((x) => x.id.equals(cmd))).getSingle()).bcClient, 'BC 2026/117');
-    final t2 = await changements.ajouterLigne(cmd, designation: 'Bague', quantite: 100, delai: DateTime.utc(2027, 1, 20), modelePieceId: p, acteur: resp);
+    final t2 = await changements.ajouterLigne(
+      cmd,
+      designation: 'Bague',
+      quantite: 100,
+      delai: DateTime.utc(2027, 1, 20),
+      modelePieceId: p,
+      acteur: resp,
+    );
     final piece2 = await flux.piece(t2);
     expect(piece2.ligne, 2);
     expect(piece2.numero, endsWith('-02'));
@@ -157,15 +174,25 @@ void main() {
 
     // D3 + D4 : le client ne prend que les axes, 25 seulement.
     d = await devis.detail(d2);
-    final cmd = await devis.convertirEnCommande(d2,
-        delai: DateTime.utc(2026, 12, 30), quantites: {d.lignes.first.id: 25}, bcClient: 'BC-88', surServeur: true, acteur: resp);
+    final cmd = await devis.convertirEnCommande(
+      d2,
+      delai: DateTime.utc(2026, 12, 30),
+      quantites: {d.lignes.first.id: 25},
+      bcClient: 'BC-88',
+      surServeur: true,
+      acteur: resp,
+    );
     final pieces = await commandes.pieces(cmd);
     expect(pieces.single.quantite, 25);
     expect(pieces.single.prixConvenu, 1100);
     expect((await (c.db.select(c.db.commandes)..where((x) => x.id.equals(cmd))).getSingle()).bcClient, 'BC-88');
 
     final d3 = await devis.creer(
-        clientId: clientId, lignes: const [SaisieLigneDevis(designation: 'Pignon', quantite: 2, prixUnitaire: 5000)], surServeur: true, acteur: resp);
+      clientId: clientId,
+      lignes: const [SaisieLigneDevis(designation: 'Pignon', quantite: 2, prixUnitaire: 5000)],
+      surServeur: true,
+      acteur: resp,
+    );
     await devis.refuser(d3, motif: 'prix', texte: 'Concurrent à 4000', acteur: resp);
     expect(await devis.refusParMotif(), {'prix': 1});
   });

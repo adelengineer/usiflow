@@ -32,11 +32,15 @@ Future<void> interrompreTravail(BuildContext context, WidgetRef ref, TravailEnFi
   );
 }
 
-Future<void> transfererTravail(BuildContext context, TravailEnFile t) =>
-    showDialog<void>(context: context, builder: (_) => _TransfertDialog(t: t));
+Future<void> transfererTravail(BuildContext context, TravailEnFile t) => showDialog<void>(
+  context: context,
+  builder: (_) => _TransfertDialog(t: t),
+);
 
-Future<void> deplacerFileMachine(BuildContext context, FileMachine f) =>
-    showDialog<void>(context: context, builder: (_) => _DeplacerFileDialog(f: f));
+Future<void> deplacerFileMachine(BuildContext context, FileMachine f) => showDialog<void>(
+  context: context,
+  builder: (_) => _DeplacerFileDialog(f: f),
+);
 
 Future<int?> _demanderEntier(
   BuildContext context, {
@@ -113,7 +117,8 @@ class _TransfertDialogState extends ConsumerState<_TransfertDialog> {
     final m = machines.where((x) => x.machine.id == _machine).firstOrNull;
     final ouvriers = m?.ouvriers ?? const [];
     final faite = int.tryParse(_faite.text) ?? 0;
-    final valide = _ouvrier != null &&
+    final valide =
+        _ouvrier != null &&
         ouvriers.any((o) => o.id == _ouvrier) &&
         !(_machine == t.affectation.machineId && _ouvrier == t.affectation.ouvrierId) &&
         faite <= t.affectation.quantite;
@@ -172,13 +177,15 @@ class _TransfertDialogState extends ConsumerState<_TransfertDialog> {
               : () async {
                   final ok = await executer(
                     context,
-                    () => ref.read(atelierRepoProvider).transferer(
-                      t.affectation.id,
-                      ouvrierId: _ouvrier!,
-                      machineId: _machine,
-                      quantiteFaite: commence ? faite : 0,
-                      acteur: ref.read(acteurProvider),
-                    ),
+                    () => ref
+                        .read(atelierRepoProvider)
+                        .transferer(
+                          t.affectation.id,
+                          ouvrierId: _ouvrier!,
+                          machineId: _machine,
+                          quantiteFaite: commence ? faite : 0,
+                          acteur: ref.read(acteurProvider),
+                        ),
                     succes: l.transfertFait,
                   );
                   if (ok && context.mounted) Navigator.of(context).pop();
@@ -206,14 +213,15 @@ class _DeplacerFileDialogState extends ConsumerState<_DeplacerFileDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final machines = (ref.watch(machinesActivesProvider).value ?? const <MachineDetail>[])
-        .where((x) => !x.enPanne && x.machine.id != widget.f.machine.id)
-        .toList()
-      ..sort((a, b) {
-        final ta = a.machine.type == widget.f.machine.type ? 0 : 1;
-        final tb = b.machine.type == widget.f.machine.type ? 0 : 1;
-        return ta != tb ? ta - tb : a.machine.nom.compareTo(b.machine.nom);
-      });
+    final machines =
+        (ref.watch(machinesActivesProvider).value ?? const <MachineDetail>[])
+            .where((x) => !x.enPanne && x.machine.id != widget.f.machine.id)
+            .toList()
+          ..sort((a, b) {
+            final ta = a.machine.type == widget.f.machine.type ? 0 : 1;
+            final tb = b.machine.type == widget.f.machine.type ? 0 : 1;
+            return ta != tb ? ta - tb : a.machine.nom.compareTo(b.machine.nom);
+          });
     final m = machines.where((x) => x.machine.id == _machine).firstOrNull;
     return AlertDialog(
       title: Text('${l.deplacerFileTitre} · ${widget.f.machine.nom}'),
@@ -229,9 +237,7 @@ class _DeplacerFileDialogState extends ConsumerState<_DeplacerFileDialog> {
               key: const Key('deplacer-machine'),
               initialValue: _machine,
               decoration: InputDecoration(labelText: l.versMachine),
-              items: [
-                for (final x in machines) DropdownMenuItem(value: x.machine.id, child: Text('${x.machine.nom} · ${x.machine.type}')),
-              ],
+              items: [for (final x in machines) DropdownMenuItem(value: x.machine.id, child: Text('${x.machine.nom} · ${x.machine.type}'))],
               onChanged: (v) => setState(() {
                 _machine = v;
                 _ouvrier = null;
@@ -260,12 +266,9 @@ class _DeplacerFileDialogState extends ConsumerState<_DeplacerFileDialog> {
               : () async {
                   var n = 0;
                   final ok = await executer(context, () async {
-                    n = await ref.read(atelierRepoProvider).deplacerFile(
-                      widget.f.machine.id,
-                      machineCible: _machine!,
-                      ouvrierId: _ouvrier,
-                      acteur: ref.read(acteurProvider),
-                    );
+                    n = await ref
+                        .read(atelierRepoProvider)
+                        .deplacerFile(widget.f.machine.id, machineCible: _machine!, ouvrierId: _ouvrier, acteur: ref.read(acteurProvider));
                   });
                   if (!context.mounted) return;
                   if (ok) {

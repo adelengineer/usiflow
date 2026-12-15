@@ -15,9 +15,7 @@ import 'commun_production.dart';
 final messagesOuvrierProvider = StreamProvider.family<List<NotificationDetail>, String>(
   (ref, id) => ref.watch(notificationsRepoProvider).surveillerOuvrier(id),
 );
-final messagesBureauProvider = StreamProvider<List<NotificationDetail>>(
-  (ref) => ref.watch(notificationsRepoProvider).surveillerBureau(),
-);
+final messagesBureauProvider = StreamProvider<List<NotificationDetail>>((ref) => ref.watch(notificationsRepoProvider).surveillerBureau());
 final dernierTermineProvider = StreamProvider.family<TravailEnFile?, String>(
   (ref, id) => ref.watch(atelierRepoProvider).surveillerDernierTermine(id),
 );
@@ -27,12 +25,8 @@ final relevesPossiblesProvider = StreamProvider.family<List<TravailEnFile>, Stri
 final premieresEnAttenteProvider = StreamProvider<List<TravailEnFile>>(
   (ref) => ref.watch(atelierRepoProvider).surveillerPremieresEnAttente(),
 );
-final controlesIntermediairesProvider = StreamProvider(
-  (ref) => ref.watch(fluxRepoProvider).surveillerControlesIntermediaires(),
-);
-final pointagesAVerifierProvider = StreamProvider(
-  (ref) => ref.watch(atelierRepoProvider).surveillerAVerifier(),
-);
+final controlesIntermediairesProvider = StreamProvider((ref) => ref.watch(fluxRepoProvider).surveillerControlesIntermediaires());
+final pointagesAVerifierProvider = StreamProvider((ref) => ref.watch(atelierRepoProvider).surveillerAVerifier());
 
 String libelleNotification(AppLocalizations l, String type) => switch (type) {
   TypeNotification.probleme => l.notifProbleme,
@@ -90,7 +84,11 @@ class CarteMessage extends StatelessWidget {
                   libelleNotification(l, m.n.type),
                   style: TextStyle(fontWeight: FontWeight.w800, color: couleur, fontSize: grand ? 17 : 14),
                 ),
-                if (piece != null) Text(piece, style: TextStyle(fontWeight: FontWeight.w600, fontSize: grand ? 16 : 13)),
+                if (piece != null)
+                  Text(
+                    piece,
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: grand ? 16 : 13),
+                  ),
                 if ((m.n.texte ?? '').isNotEmpty) Text(m.n.texte!, style: TextStyle(fontSize: grand ? 16 : 13)),
                 if ((m.n.reponse ?? '').isNotEmpty)
                   Text('${l.reponseLabel} : ${m.n.reponse}', style: const TextStyle(fontStyle: FontStyle.italic)),
@@ -136,7 +134,11 @@ class MessagesAtelierBureau extends ConsumerWidget {
                   onPressed: () async {
                     final r = await demanderTexte(context, titre: l.repondre, libelle: l.reponseLabel);
                     if (r == null || !context.mounted) return;
-                    await executer(context, () => repo.repondre(m.n.id, reponse: r, acteur: acteur), succes: l.reponseEnvoyee);
+                    await executer(
+                      context,
+                      () => repo.repondre(m.n.id, reponse: r, acteur: acteur),
+                      succes: l.reponseEnvoyee,
+                    );
                   },
                   icon: const Icon(Icons.reply),
                   label: Text(l.repondre),

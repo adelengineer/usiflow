@@ -49,13 +49,22 @@ void main() {
     atelier = AtelierRepository(c.db, c.historique, flux, horloge: c.horloge);
     resp = Acteur(utilisateurId: await c.creerAdmin(), appareilId: 'pc');
     karim = await c.creerOuvrier('Karim');
-    clientId = await ClientsRepository(c.db, c.historique, horloge: c.horloge)
-        .creer(const SaisieClient(societe: 'Sonelgaz', nif: '000123456789012'), acteur: resp);
-    tour = await MachinesRepository(c.db, c.historique, horloge: c.horloge)
-        .creer(SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}), acteur: resp);
+    clientId = await ClientsRepository(c.db, c.historique, horloge: c.horloge).creer(
+      const SaisieClient(societe: 'Sonelgaz', nif: '000123456789012'),
+      acteur: resp,
+    );
+    tour = await MachinesRepository(c.db, c.historique, horloge: c.horloge).creer(
+      SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}),
+      acteur: resp,
+    );
     final cmds = CommandesRepository(c.db, c.historique, horloge: c.horloge);
     final cmd = await cmds.creer(
-      SaisieCommande(clientId: clientId, delai: DateTime.utc(2026, 12, 20), matiereClient: true, lignes: const [SaisieLigne(designation: 'Axe Ø40', quantite: 4)]),
+      SaisieCommande(
+        clientId: clientId,
+        delai: DateTime.utc(2026, 12, 20),
+        matiereClient: true,
+        lignes: const [SaisieLigne(designation: 'Axe Ø40', quantite: 4)],
+      ),
       acteur: resp,
       surServeur: true,
     );
@@ -65,14 +74,18 @@ void main() {
   });
   tearDown(() => c.db.close());
 
-  Future<int> fichesNonRendues() async => (await TableauDeBordRepository(c.db, horloge: c.horloge).surveillerCompteurs().first).fichesNonRendues;
+  Future<int> fichesNonRendues() async =>
+      (await TableauDeBordRepository(c.db, horloge: c.horloge).surveillerCompteurs().first).fichesNonRendues;
 
   test('fiche suiveuse : PDF A5 avec QR, en FR et en AR', () async {
     await atelier.affecter(pieceId: piece, machineId: tour, ouvrierId: karim, acteur: resp);
     final travaux = (await atelier.surveillerFiles().first).single.travaux;
     for (final langue in ['fr', 'ar']) {
       final docs = DocumentsPdf(
-          l: lookupAppLocalizations(Locale(langue)), polices: _polices(), atelier: const InfosAtelier({'nom_atelier': 'Atelier Blida'}));
+        l: lookupAppLocalizations(Locale(langue)),
+        polices: _polices(),
+        atelier: const InfosAtelier({'nom_atelier': 'Atelier Blida'}),
+      );
       final octets = await docs.fichesSuiveuses(travaux, motifsPause: const [], libelleMotif: (m) => m.code ?? '');
       expect(String.fromCharCodes(octets.take(5)), '%PDF-');
       expect(octets.length, greaterThan(2000));
@@ -121,32 +134,48 @@ void main() {
     final bon = (await livraisons.surveillerBons().first).single;
     expect(bon.montant, 6000);
     final client = await (c.db.select(c.db.clients)..where((x) => x.id.equals(clientId))).getSingle();
-    final docs = DocumentsPdf(l: lookupAppLocalizations(const Locale('fr')), polices: _polices(), atelier: const InfosAtelier({'nif': '1'}));
+    final docs = DocumentsPdf(
+      l: lookupAppLocalizations(const Locale('fr')),
+      polices: _polices(),
+      atelier: const InfosAtelier({'nif': '1'}),
+    );
     final octets = await docs.bonLivraison(bon, client: client, avecPrix: true);
     expect(String.fromCharCodes(octets.take(5)), '%PDF-');
     if (Platform.environment['USIFLOW_PDF'] != null) File('/tmp/bl.pdf').writeAsBytesSync(octets);
 
     // Facture du même BL (TVA 19 %), en FR et en AR.
     await c.db.into(c.db.parametres).insert(ParametresCompanion.insert(cle: EncaissementsRepository.cleTva, valeur: '19'));
-    final f = await EncaissementsRepository(c.db, c.historique, flux, horloge: c.horloge).facturer(bon.livraison.id, surServeur: true, acteur: resp);
+    final f = await EncaissementsRepository(
+      c.db,
+      c.historique,
+      flux,
+      horloge: c.horloge,
+    ).facturer(bon.livraison.id, surServeur: true, acteur: resp);
     expect(f.montantTtc, 7140);
     for (final langue in ['fr', 'ar']) {
       final d = DocumentsPdf(
-          l: lookupAppLocalizations(Locale(langue)),
-          polices: _polices(),
-          atelier: const InfosAtelier({'nom_atelier': 'Atelier Adel', 'nif': '1', 'rib': '00799999000123456789'}));
+        l: lookupAppLocalizations(Locale(langue)),
+        polices: _polices(),
+        atelier: const InfosAtelier({'nom_atelier': 'Atelier Adel', 'nif': '1', 'rib': '00799999000123456789'}),
+      );
       final pdf = await d.facture(f, bon, client: client, mentions: 'Paiement à 30 jours.');
       expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
       if (Platform.environment['USIFLOW_PDF'] != null) File('/tmp/facture-$langue.pdf').writeAsBytesSync(pdf);
     }
   });
 
-
   test('rapport de la semaine + devis : chiffres et PDF en FR et en AR', () async {
     final af = await atelier.affecter(pieceId: piece, machineId: tour, ouvrierId: karim, acteur: resp);
-    await atelier.debut(af, acteur: Acteur(utilisateurId: karim, appareilId: 'tel'));
+    await atelier.debut(
+      af,
+      acteur: Acteur(utilisateurId: karim, appareilId: 'tel'),
+    );
     c.horloge.avancer(const Duration(minutes: 30));
-    await atelier.fin(af, quantite: 4, acteur: Acteur(utilisateurId: karim, appareilId: 'tel'));
+    await atelier.fin(
+      af,
+      quantite: 4,
+      acteur: Acteur(utilisateurId: karim, appareilId: 'tel'),
+    );
     await flux.enregistrerControle(piece, quantiteControlee: 4, quantiteRejetee: 1, motifTexte: 'cote', acteur: resp);
 
     final r = await RapportRepository(c.db, horloge: c.horloge).semaine(c.horloge.maintenant());
@@ -159,12 +188,19 @@ void main() {
 
     final devis = DevisRepository(c.db, c.historique, horloge: c.horloge);
     final id = await devis.creer(
-        clientId: clientId, lignes: const [SaisieLigneDevis(designation: 'Axe Ø40', quantite: 4, prixUnitaire: 950)], surServeur: true, acteur: resp);
+      clientId: clientId,
+      lignes: const [SaisieLigneDevis(designation: 'Axe Ø40', quantite: 4, prixUnitaire: 950)],
+      surServeur: true,
+      acteur: resp,
+    );
     final d = await devis.detail(id);
     final client = await (c.db.select(c.db.clients)..where((x) => x.id.equals(clientId))).getSingle();
     for (final langue in ['fr', 'ar']) {
       final docs = DocumentsPdf(
-          l: lookupAppLocalizations(Locale(langue)), polices: _polices(), atelier: const InfosAtelier({'nom_atelier': 'Atelier Blida'}));
+        l: lookupAppLocalizations(Locale(langue)),
+        polices: _polices(),
+        atelier: const InfosAtelier({'nom_atelier': 'Atelier Blida'}),
+      );
       final rapport = await docs.rapportSemaine(r, libelleMotif: (m) => m?.code ?? '?');
       final pdfDevis = await docs.devis(d, client: client);
       for (final o in [rapport, pdfDevis]) {

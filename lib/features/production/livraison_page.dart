@@ -14,6 +14,9 @@ import '../commun/widgets.dart';
 import '../impression/impression.dart';
 import 'commandes_page.dart';
 import 'commun_production.dart';
+import 'livraison_actions.dart';
+
+export 'livraison_actions.dart' show libelleModePaiement, EncaisserDialog;
 import 'whatsapp_dialog.dart';
 
 final aLivrerProvider = StreamProvider<List<PieceALivrer>>((ref) => ref.watch(livraisonsRepoProvider).surveillerALivrer());
@@ -39,21 +42,25 @@ class _LivraisonPageState extends ConsumerState<LivraisonPage> {
       if (voitLivraison) (l.ongletALivrer, const _ALivrer()),
       if (voitLivraison) (l.ongletBons, const _Bons()),
       if (voitPaiement) (l.ongletAEncaisser, const _AEncaisser()),
+      if (voitPaiement && aLeDroit(ref, Droit.voirPrix)) (l.ongletClientsARelancer, const ClientsARelancer()),
     ];
     if (onglets.isEmpty) return const SizedBox.shrink();
     final i = _onglet.clamp(0, onglets.length - 1);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: SegmentedButton<int>(
-          segments: [for (var k = 0; k < onglets.length; k++) ButtonSegment(value: k, label: Text(onglets[k].$1))],
-          selected: {i},
-          onSelectionChanged: (s) => setState(() => _onglet = s.first),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SegmentedButton<int>(
+            segments: [for (var k = 0; k < onglets.length; k++) ButtonSegment(value: k, label: Text(onglets[k].$1))],
+            selected: {i},
+            onSelectionChanged: (s) => setState(() => _onglet = s.first),
+          ),
         ),
-      ),
-      const SizedBox(height: 12),
-      Expanded(child: onglets[i].$2),
-    ]);
+        const SizedBox(height: 12),
+        Expanded(child: onglets[i].$2),
+      ],
+    );
   }
 }
 
@@ -75,10 +82,12 @@ class _ALivrer extends ConsumerWidget {
         for (final p in pieces) {
           parClient.putIfAbsent(p.clientId, () => []).add(p);
         }
-        return ListView(children: [
-          if (!serveur) Padding(padding: const EdgeInsets.only(bottom: 12), child: Bandeau.alerte(l.blSurServeur)),
-          for (final e in parClient.entries) _BlClient(key: ValueKey('bl-${e.key}'), clientId: e.key, pieces: e.value, serveur: serveur),
-        ]);
+        return ListView(
+          children: [
+            if (!serveur) Padding(padding: const EdgeInsets.only(bottom: 12), child: Bandeau.alerte(l.blSurServeur)),
+            for (final e in parClient.entries) _BlClient(key: ValueKey('bl-${e.key}'), clientId: e.key, pieces: e.value, serveur: serveur),
+          ],
+        );
       },
     );
   }
@@ -112,83 +121,130 @@ class _BlClientState extends ConsumerState<_BlClient> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final peut = widget.serveur && peutConfirmer(ref, EtapeCode.livraison);
+    final sansPrixOk = aLeDroit(ref, Droit.livrerSansPrix);
     return Card(
       key: Key('bl-client-${widget.clientId}'),
       margin: const EdgeInsets.only(bottom: 14),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Expanded(
-              child: Text(widget.pieces.first.societe,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-            ),
-            // Pièces prêtes : un clic pour prévenir le client sur WhatsApp.
-            BoutonWhatsApp(clientId: widget.clientId, societe: widget.pieces.first.societe, pieces: widget.pieces),
-          ]),
-          const SizedBox(height: 8),
-          for (final p in widget.pieces)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(children: [
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
                 Expanded(
-                  child: Text('${p.piece.numero ?? p.commandeNumero} · ${p.piece.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                ),
-                Text(l.disponibleSur(p.disponible, p.piece.quantite), style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 90,
-                  child: TextField(
-                    key: Key('bl-qte-${p.piece.id}'),
-                    controller: _c(p),
-                    enabled: peut,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(isDense: true, labelText: l.aLivrer),
+                  child: Text(
+                    widget.pieces.first.societe,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                   ),
                 ),
-              ]),
+                // Pièces prêtes : un clic pour prévenir le client sur WhatsApp.
+                BoutonWhatsApp(clientId: widget.clientId, societe: widget.pieces.first.societe, pieces: widget.pieces),
+              ],
             ),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(
-              child: TextField(controller: _recuPar, enabled: peut, decoration: InputDecoration(labelText: l.recuPar, isDense: true)),
+            const SizedBox(height: 8),
+            for (final p in widget.pieces)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${p.piece.numero ?? p.commandeNumero} · ${p.piece.designation}',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    if (p.piece.prixFinal == null && p.piece.quantiteSansFacture < p.disponible)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        child: Tooltip(
+                          message: sansPrixOk ? l.sansPrixAide : l.erreurLivraisonSansPrix,
+                          child: Chip(
+                            visualDensity: VisualDensity.compact,
+                            label: Text(l.sansPrix, style: TextStyle(fontSize: 11, color: sansPrixOk ? AppColors.orange : AppColors.rouge)),
+                          ),
+                        ),
+                      ),
+                    if (p.piece.quantiteSansFacture > 0)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        child: Chip(
+                          visualDensity: VisualDensity.compact,
+                          label: Text(
+                            l.relivreesSansFacture(p.piece.quantiteSansFacture),
+                            style: const TextStyle(fontSize: 11, color: AppColors.bleuAcier),
+                          ),
+                        ),
+                      ),
+                    Text(
+                      l.disponibleSur(p.disponible, p.piece.quantite),
+                      style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
+                    ),
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 90,
+                      child: TextField(
+                        key: Key('bl-qte-${p.piece.id}'),
+                        controller: _c(p),
+                        enabled: peut,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        decoration: InputDecoration(isDense: true, labelText: l.aLivrer),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _recuPar,
+                    enabled: peut,
+                    decoration: InputDecoration(labelText: l.recuPar, isDense: true),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                FilledButton.icon(
+                  key: Key('creer-bl-${widget.clientId}'),
+                  onPressed: !peut
+                      ? null
+                      : () async {
+                          final q = <String, int>{};
+                          for (final p in widget.pieces) {
+                            final v = int.tryParse(_c(p).text) ?? 0;
+                            if (v > p.disponible) {
+                              afficherMessage(context, l.erreurQuantite, erreur: true);
+                              return;
+                            }
+                            q[p.piece.id] = v;
+                          }
+                          String? numero;
+                          await executer(context, () async {
+                            numero = await ref
+                                .read(livraisonsRepoProvider)
+                                .creerBl(
+                                  clientId: widget.clientId,
+                                  quantites: q,
+                                  recuPar: _recuPar.text,
+                                  surServeur: widget.serveur,
+                                  sansPrixAutorise: sansPrixOk,
+                                  acteur: ref.read(acteurProvider),
+                                );
+                          });
+                          if (numero != null && context.mounted) {
+                            // Le réceptionnaire ne doit jamais passer au BL suivant.
+                            _recuPar.clear();
+                            afficherMessage(context, l.blCree(numero!));
+                          }
+                        },
+                  icon: const Icon(Icons.local_shipping),
+                  label: Text(l.creerBl),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            FilledButton.icon(
-              key: Key('creer-bl-${widget.clientId}'),
-              onPressed: !peut
-                  ? null
-                  : () async {
-                      final q = <String, int>{};
-                      for (final p in widget.pieces) {
-                        final v = int.tryParse(_c(p).text) ?? 0;
-                        if (v > p.disponible) {
-                          afficherMessage(context, l.erreurQuantite, erreur: true);
-                          return;
-                        }
-                        q[p.piece.id] = v;
-                      }
-                      String? numero;
-                      await executer(context, () async {
-                        numero = await ref.read(livraisonsRepoProvider).creerBl(
-                              clientId: widget.clientId,
-                              quantites: q,
-                              recuPar: _recuPar.text,
-                              surServeur: widget.serveur,
-                              acteur: ref.read(acteurProvider),
-                            );
-                      });
-                      if (numero != null && context.mounted) {
-                        // Le réceptionnaire ne doit jamais passer au BL suivant.
-                        _recuPar.clear();
-                        afficherMessage(context, l.blCree(numero!));
-                      }
-                    },
-              icon: const Icon(Icons.local_shipping),
-              label: Text(l.creerBl),
-            ),
-          ]),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -217,20 +273,53 @@ class _Bons extends ConsumerWidget {
               onPressed: () => imprimerBl(context, ref, b),
               icon: const Icon(Icons.print_outlined, color: AppColors.bleuAcier),
             ),
-            title: Text('${b.livraison.numeroBl} · ${b.societe}', style: const TextStyle(fontWeight: FontWeight.w700)),
-            trailing: BoutonFacture(livraisonId: b.livraison.id, compact: true),
-            subtitle: Text([
-              dateCourte(context, b.livraison.date),
-              l.nombrePieces(b.lignes.fold(0, (s, x) => s + x.quantite)),
-              if (b.livraison.recuPar != null && b.livraison.recuPar!.isNotEmpty) '${l.recuPar} : ${b.livraison.recuPar}',
-              if (prix && b.montant > 0) montantDa(context, b.montant),
-            ].join(' · ')),
+            title: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${b.livraison.numeroBl} · ${b.societe}',
+                    style: TextStyle(fontWeight: FontWeight.w700, decoration: b.annule ? TextDecoration.lineThrough : null),
+                  ),
+                  if (b.annule)
+                    TextSpan(
+                      text: '  ${l.blAnnule}',
+                      style: const TextStyle(color: AppColors.rouge, fontWeight: FontWeight.w700),
+                    ),
+                  if (!b.annule && b.sansPrix)
+                    TextSpan(
+                      text: '  ${l.sansPrix}',
+                      style: const TextStyle(color: AppColors.orange, fontSize: 12),
+                    ),
+                ],
+              ),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!b.annule) BoutonFacture(livraisonId: b.livraison.id, compact: true),
+                MenuBl(b: b),
+              ],
+            ),
+            subtitle: Text(
+              [
+                dateCourte(context, b.livraison.date),
+                l.nombrePieces(b.lignes.fold(0, (s, x) => s + x.quantite)),
+                if (b.livraison.recuPar != null && b.livraison.recuPar!.isNotEmpty) '${l.recuPar} : ${b.livraison.recuPar}',
+                if (prix && b.montant > 0) montantDa(context, b.montant),
+                if (prix && (b.livraison.remise ?? 0) > 0) '${l.remise} ${montantDa(context, b.livraison.remise!)}',
+                if (b.annule && b.livraison.motifAnnulation != null) b.livraison.motifAnnulation!,
+              ].join(' · '),
+            ),
             children: [
               for (final x in b.lignes)
                 ListTile(
                   dense: true,
                   title: Text('${x.numero} · ${x.designation}'),
-                  trailing: Text(prix && x.prixUnitaire != null ? '× ${x.quantite} · ${montantDa(context, x.prixUnitaire! * x.quantite)}' : '× ${x.quantite}'),
+                  trailing: Text(
+                    prix && x.prixUnitaire != null
+                        ? '× ${x.quantite} · ${montantDa(context, x.prixUnitaire! * x.quantite)}'
+                        : '× ${x.quantite}${prix ? ' · ${l.sansPrix}' : ''}',
+                  ),
                 ),
             ],
           );
@@ -245,15 +334,6 @@ final _soldeesEnAttenteProvider = FutureProvider.autoDispose<List<String>>((ref)
   ref.watch(aEncaisserProvider);
   return ref.watch(encaissementsRepoProvider).piecesSoldeesEnAttente();
 });
-
-String libelleModePaiement(AppLocalizations l, String mode) => switch (mode) {
-      'especes' => l.modeEspeces,
-      'ccp' => l.modeCcp,
-      'cheque' => l.modeCheque,
-      'virement' => l.modeVirement,
-      'baridimob' => l.modeBaridiMob,
-      _ => mode,
-    };
 
 /// À encaisser : un BL par carte, montant / payé / reste, paiements reçus, facture.
 class _AEncaisser extends ConsumerWidget {
@@ -271,35 +351,62 @@ class _AEncaisser extends ConsumerWidget {
       error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
       data: (bls) {
         final reste = bls.fold<double>(0, (s, b) => s + b.reste);
-        return ListView(children: [
-          if (soldees.isNotEmpty && ok)
-            Card(
-              color: AppColors.succesFond,
-              child: ListTile(
-                leading: const Icon(Icons.inventory_2_outlined, color: AppColors.vert),
-                title: Text(l.piecesSoldeesAArchiver(soldees.length)),
-                trailing: FilledButton.tonal(
-                  key: const Key('archiver-soldees'),
-                  onPressed: () => executer(context, () async {
-                    for (final id in soldees) {
-                      await ref.read(encaissementsRepoProvider).archiver(id, acteur: ref.read(acteurProvider));
-                    }
-                  }),
-                  child: Text(l.archiver),
+        return ListView(
+          children: [
+            if (ok)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.tonalIcon(
+                      key: const Key('encaissement-global'),
+                      onPressed: () => showDialog<void>(context: context, builder: (_) => const VersementDialog(acompte: false)),
+                      icon: const Icon(Icons.account_balance_wallet_outlined),
+                      label: Text(l.encaissementGlobal),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('acompte'),
+                      onPressed: () => showDialog<void>(context: context, builder: (_) => const VersementDialog(acompte: true)),
+                      icon: const Icon(Icons.savings_outlined),
+                      label: Text(l.acompte),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          if (bls.isEmpty)
-            SizedBox(height: 300, child: ListeVide(l.rienAEncaisser, icone: Icons.payments_outlined))
-          else ...[
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(l.resteAEncaisserTotal(montantDa(context, reste), bls.length),
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-            ),
-            for (final b in bls) _CarteBlAEncaisser(b: b, peut: ok),
+            PanneauCheques(peut: ok),
+            if (soldees.isNotEmpty && ok)
+              Card(
+                color: AppColors.succesFond,
+                child: ListTile(
+                  leading: const Icon(Icons.inventory_2_outlined, color: AppColors.vert),
+                  title: Text(l.piecesSoldeesAArchiver(soldees.length)),
+                  trailing: FilledButton.tonal(
+                    key: const Key('archiver-soldees'),
+                    onPressed: () => executer(context, () async {
+                      for (final id in soldees) {
+                        await ref.read(encaissementsRepoProvider).archiver(id, acteur: ref.read(acteurProvider));
+                      }
+                    }),
+                    child: Text(l.archiver),
+                  ),
+                ),
+              ),
+            if (bls.isEmpty)
+              SizedBox(height: 300, child: ListeVide(l.rienAEncaisser, icone: Icons.payments_outlined))
+            else ...[
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  l.resteAEncaisserTotal(montantDa(context, reste), bls.length),
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                ),
+              ),
+              for (final b in bls) _CarteBlAEncaisser(b: b, peut: ok),
+            ],
           ],
-        ]);
+        );
       },
     );
   }
@@ -319,75 +426,132 @@ class _CarteBlAEncaisser extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Expanded(
-              child: Text('${b.livraison.numeroBl} · ${b.societe}',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.bleuNuit)),
-            ),
-            Text(dateCourte(context, b.livraison.date), style: const TextStyle(color: AppColors.texteSecondaire, fontSize: 12)),
-          ]),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: b.aPayer <= 0 ? 0 : (b.paye / b.aPayer).clamp(0, 1),
-              minHeight: 8,
-              backgroundColor: AppColors.neutreFond,
-              color: AppColors.vert,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Wrap(spacing: 16, runSpacing: 4, children: [
-            Text('${f != null ? l.aPayerTtc : l.montant} : ${montantDa(context, b.aPayer)}'),
-            Text('${l.dejaPaye} : ${montantDa(context, b.paye)}', style: const TextStyle(color: AppColors.vert)),
-            Text('${l.reste} : ${montantDa(context, b.reste)}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.orange)),
-            if (f != null) Text('${l.factureTitre} ${f.numero}', style: const TextStyle(color: AppColors.bleuAcier)),
-          ]),
-          for (final p in b.paiements)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Row(children: [
-                const Icon(Icons.check_circle, size: 16, color: AppColors.vert),
-                const SizedBox(width: 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
                 Expanded(
                   child: Text(
-                    [dateCourte(context, p.date), libelleModePaiement(l, p.mode), montantDa(context, p.montant), if (p.note != null) p.note!].join(' · '),
-                    style: const TextStyle(fontSize: 12),
+                    '${b.livraison.numeroBl} · ${b.societe}',
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.bleuNuit),
                   ),
                 ),
+                Text(dateCourte(context, b.livraison.date), style: const TextStyle(color: AppColors.texteSecondaire, fontSize: 12)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: b.aPayer <= 0 ? 0 : (b.paye / b.aPayer).clamp(0, 1),
+                minHeight: 8,
+                backgroundColor: AppColors.neutreFond,
+                color: AppColors.vert,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                Text('${f != null ? l.aPayerTtc : l.montant} : ${montantDa(context, b.aPayer)}'),
+                Text('${l.dejaPaye} : ${montantDa(context, b.paye)}', style: const TextStyle(color: AppColors.vert)),
+                if ((b.livraison.remise ?? 0) > 0) Text('${l.remise} : ${montantDa(context, b.livraison.remise!)}'),
+                Text(
+                  '${l.reste} : ${montantDa(context, b.reste)}',
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.orange),
+                ),
+                if (f != null) Text('${l.factureTitre} ${f.numero}', style: const TextStyle(color: AppColors.bleuAcier)),
+              ],
+            ),
+            for (final p in b.paiements)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                  children: [
+                    const Icon(Icons.check_circle, size: 16, color: AppColors.vert),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        [
+                          dateCourte(context, p.date),
+                          libelleModePaiement(l, p.mode),
+                          montantDa(context, p.montant),
+                          if (p.chequeStatut == 'recu') l.chequeNonEncaisse,
+                          if (p.note != null) p.note!,
+                        ].join(' · '),
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    if (peut)
+                      IconButton(
+                        tooltip: l.annulerPaiement,
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.undo, size: 18),
+                        onPressed: () async {
+                          final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.annulerPaiement);
+                          if (m == null || !context.mounted) return;
+                          final motifs = await ref.read(listesRepoProvider).motifs(TypeMotif.retour);
+                          final mo = motifs.where((x) => x.id == m.motifId).firstOrNull;
+                          final texte = m.texte ?? (mo == null ? '' : l.libelleMotif(mo));
+                          if (!context.mounted) return;
+                          await executer(
+                            context,
+                            () => ref.read(encaissementsRepoProvider).annuler(p.id, motif: texte, acteur: ref.read(acteurProvider)),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: [
                 if (peut)
-                  IconButton(
-                    tooltip: l.annulerPaiement,
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.undo, size: 18),
-                    onPressed: () async {
-                      final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.annulerPaiement);
-                      if (m == null || !context.mounted) return;
-                      final motifs = await ref.read(listesRepoProvider).motifs(TypeMotif.retour);
-                      final mo = motifs.where((x) => x.id == m.motifId).firstOrNull;
-                      final texte = m.texte ?? (mo == null ? '' : l.libelleMotif(mo));
-                      if (!context.mounted) return;
-                      await executer(
-                        context,
-                        () => ref.read(encaissementsRepoProvider).annuler(p.id, motif: texte, acteur: ref.read(acteurProvider)),
+                  FilledButton.icon(
+                    key: Key('encaisser-${b.livraison.id}'),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => EncaisserDialog(b: b),
+                    ),
+                    icon: const Icon(Icons.payments_outlined),
+                    label: Text(l.encaisser),
+                  ),
+                BoutonFacture(livraisonId: b.livraison.id),
+                if (peut)
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final cr = ref.watch(creditClientProvider(b.livraison.clientId)).value ?? 0;
+                      if (cr <= 0) return const SizedBox.shrink();
+                      return OutlinedButton.icon(
+                        key: Key('utiliser-credit-${b.livraison.id}'),
+                        onPressed: () => executer(
+                          context,
+                          () => ref.read(encaissementsRepoProvider).imputerCredit(b.livraison.id, acteur: ref.read(acteurProvider)),
+                        ),
+                        icon: const Icon(Icons.savings_outlined, color: AppColors.vert),
+                        label: Text(l.utiliserCredit(montantDa(context, cr))),
                       );
                     },
                   ),
-              ]),
+                if (peut)
+                  TextButton.icon(
+                    key: Key('perte-${b.livraison.id}'),
+                    style: TextButton.styleFrom(foregroundColor: AppColors.rouge),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => PerteDialog(b: b),
+                    ),
+                    icon: const Icon(Icons.money_off, size: 18),
+                    label: Text(l.passerEnPerte),
+                  ),
+              ],
             ),
-          const SizedBox(height: 10),
-          Wrap(spacing: 10, runSpacing: 8, children: [
-            if (peut)
-              FilledButton.icon(
-                key: Key('encaisser-${b.livraison.id}'),
-                onPressed: () => showDialog<void>(context: context, builder: (_) => EncaisserDialog(b: b)),
-                icon: const Icon(Icons.payments_outlined),
-                label: Text(l.encaisser),
-              ),
-            BoutonFacture(livraisonId: b.livraison.id),
-          ]),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -405,7 +569,8 @@ class BoutonFacture extends ConsumerWidget {
     if (!aLeDroit(ref, Droit.voirPrix)) return const SizedBox.shrink();
     Future<void> action() async {
       await executer(context, () async {
-        final f = await ref.read(encaissementsRepoProvider)
+        final f = await ref
+            .read(encaissementsRepoProvider)
             .facturer(livraisonId, surServeur: ref.read(estServeurProvider), acteur: ref.read(acteurProvider));
         final bons = await ref.read(livraisonsRepoProvider).surveillerBons(limite: 100000).first;
         final b = bons.firstWhere((x) => x.livraison.id == livraisonId);
@@ -414,102 +579,17 @@ class BoutonFacture extends ConsumerWidget {
     }
 
     return compact
-        ? IconButton(key: Key('facture-$livraisonId'), tooltip: l.factureTitre, onPressed: action, icon: const Icon(Icons.receipt_long_outlined))
-        : OutlinedButton.icon(key: Key('facture-$livraisonId'), onPressed: action, icon: const Icon(Icons.receipt_long_outlined), label: Text(l.factureTitre));
-  }
-}
-
-/// Saisie d'un paiement : montant (le reste par défaut), mode, date, note (n° de chèque…).
-class EncaisserDialog extends ConsumerStatefulWidget {
-  const EncaisserDialog({super.key, required this.b});
-  final BlAEncaisser b;
-
-  @override
-  ConsumerState<EncaisserDialog> createState() => _EncaisserDialogState();
-}
-
-class _EncaisserDialogState extends ConsumerState<EncaisserDialog> {
-  late final _montant = TextEditingController(text: widget.b.reste.toStringAsFixed(2));
-  final _note = TextEditingController();
-  String _mode = modesPaiement.first;
-  DateTime _date = DateTime.now();
-
-  @override
-  void dispose() {
-    _montant.dispose();
-    _note.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return AlertDialog(
-      title: Text('${l.encaisser} · ${widget.b.livraison.numeroBl}'),
-      content: SizedBox(
-        width: 440,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('${widget.b.societe} · ${l.reste} : ${montantDa(context, widget.b.reste)}', style: const TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('encaisser-montant'),
-            controller: _montant,
-            autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            decoration: InputDecoration(labelText: l.montant, suffixText: 'DA', helperText: l.paiementPartielAide),
-          ),
-          const SizedBox(height: 12),
-          Text(l.modePaiement, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-          const SizedBox(height: 4),
-          Wrap(spacing: 8, runSpacing: 6, children: [
-            for (final m in modesPaiement)
-              ChoiceChip(key: Key('mode-$m'), label: Text(libelleModePaiement(l, m)), selected: _mode == m, onSelected: (_) => setState(() => _mode = m)),
-          ]),
-          const SizedBox(height: 12),
-          Row(children: [
-            OutlinedButton.icon(
-              onPressed: () async {
-                final d = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2020), lastDate: DateTime.now());
-                if (d != null) setState(() => _date = d);
-              },
-              icon: const Icon(Icons.event),
-              label: Text(dateCourte(context, _date)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: TextField(controller: _note, decoration: InputDecoration(labelText: l.notePaiement, isDense: true))),
-          ]),
-        ]),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
-        FilledButton(
-          key: const Key('encaisser-valider'),
-          onPressed: () async {
-            final v = double.tryParse(_montant.text.replaceAll(',', '.').replaceAll(' ', ''));
-            if (v == null) {
-              afficherMessage(context, l.erreurMontant, erreur: true);
-              return;
-            }
-            final now = DateTime.now();
-            final jour = DateUtils.isSameDay(_date, now) ? now : DateTime(_date.year, _date.month, _date.day, 12);
-            final ok = await executer(
-              context,
-              () => ref.read(encaissementsRepoProvider).enregistrer(
-                    livraisonId: widget.b.livraison.id,
-                    montant: v,
-                    mode: _mode,
-                    date: jour.toUtc(),
-                    note: _note.text,
-                    acteur: ref.read(acteurProvider),
-                  ),
-              succes: l.paiementEnregistre(montantDa(context, v)),
-            );
-            if (ok && context.mounted) Navigator.of(context).pop();
-          },
-          child: Text(l.encaisser),
-        ),
-      ],
-    );
+        ? IconButton(
+            key: Key('facture-$livraisonId'),
+            tooltip: l.factureTitre,
+            onPressed: action,
+            icon: const Icon(Icons.receipt_long_outlined),
+          )
+        : OutlinedButton.icon(
+            key: Key('facture-$livraisonId'),
+            onPressed: action,
+            icon: const Icon(Icons.receipt_long_outlined),
+            label: Text(l.factureTitre),
+          );
   }
 }

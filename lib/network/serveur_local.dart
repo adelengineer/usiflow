@@ -86,14 +86,14 @@ class ServeurLocal {
 
   // ------------------------------------------------------------------ routes
   Future<Response> _info(Request req) async => _json({
-        'produit': AppConfig.nomProduit,
-        'nomAtelier': await parametres.lire<String>('nom_atelier') ?? '',
-        'versionProtocole': AppConfig.versionProtocole,
-        'versionSchema': db.schemaVersion,
-        'versionApp': versionApp,
-        'serveurId': appareilServeurId,
-        'heure': horloge.maintenant().toIso8601String(),
-      });
+    'produit': AppConfig.nomProduit,
+    'nomAtelier': await parametres.lire<String>('nom_atelier') ?? '',
+    'versionProtocole': AppConfig.versionProtocole,
+    'versionSchema': db.schemaVersion,
+    'versionApp': versionApp,
+    'serveurId': appareilServeurId,
+    'heure': horloge.maintenant().toIso8601String(),
+  });
 
   Future<Response> _appairer(Request req) async {
     final Map<String, dynamic> corps;
@@ -168,10 +168,13 @@ class ServeurLocal {
     }
     final f = File('${dossier.path}${Platform.pathSeparator}${plan.fichier}');
     if (!await f.exists()) return _erreur(404, Protocole.erreurIntrouvable);
-    return Response.ok(f.openRead(), headers: {
-      HttpHeaders.contentTypeHeader: plan.typeFichier == 'pdf' ? 'application/pdf' : 'application/octet-stream',
-      HttpHeaders.contentLengthHeader: '${await f.length()}',
-    });
+    return Response.ok(
+      f.openRead(),
+      headers: {
+        HttpHeaders.contentTypeHeader: plan.typeFichier == 'pdf' ? 'application/pdf' : 'application/octet-stream',
+        HttpHeaders.contentLengthHeader: '${await f.length()}',
+      },
+    );
   }
 
   Future<Appareil?> _authentifier(Request req) async {
@@ -181,7 +184,8 @@ class ServeurLocal {
     return appareils.authentifier(id, auth.substring(7));
   }
 
-  Middleware _erreurs() => (inner) => (req) async {
+  Middleware _erreurs() =>
+      (inner) => (req) async {
         try {
           return await inner(req);
         } catch (e) {
@@ -189,8 +193,8 @@ class ServeurLocal {
         }
       };
 
-  static Response _json(Object body, {int status = 200}) => Response(status,
-      body: jsonEncode(body), headers: {HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'});
+  static Response _json(Object body, {int status = 200}) =>
+      Response(status, body: jsonEncode(body), headers: {HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'});
 
   static Response _erreur(int status, String code) => _json({'erreur': code}, status: status);
 }
@@ -207,13 +211,13 @@ class PageRevisions {
   Map<String, Object?> toJson() => {'jusqua': jusqua, 'complet': complet, 'tables': tables};
 
   factory PageRevisions.fromJson(Map<String, dynamic> j) => PageRevisions(
-        jusqua: j['jusqua'] as int,
-        complet: j['complet'] as bool,
-        tables: {
-          for (final e in (j['tables'] as Map<String, dynamic>).entries)
-            e.key: [for (final r in e.value as List) Map<String, Object?>.from(r as Map)],
-        },
-      );
+    jusqua: j['jusqua'] as int,
+    complet: j['complet'] as bool,
+    tables: {
+      for (final e in (j['tables'] as Map<String, dynamic>).entries)
+        e.key: [for (final r in e.value as List) Map<String, Object?>.from(r as Map)],
+    },
+  );
 }
 
 /// Lit les lignes modifiées par ordre de révision, table par table.
@@ -237,10 +241,12 @@ class LecteurRevisions {
       var coupure = courante;
       var complet = true;
       for (final t in tables) {
-        final rows = await db.customSelect(
-          'SELECT * FROM $t WHERE rev > ? AND rev <= ? ORDER BY rev LIMIT ?',
-          variables: [Variable.withInt(depuis), Variable.withInt(courante), Variable.withInt(limite)],
-        ).get();
+        final rows = await db
+            .customSelect(
+              'SELECT * FROM $t WHERE rev > ? AND rev <= ? ORDER BY rev LIMIT ?',
+              variables: [Variable.withInt(depuis), Variable.withInt(courante), Variable.withInt(limite)],
+            )
+            .get();
         final lignes = [for (final r in rows) Map<String, Object?>.from(r.data)..removeWhere((k, _) => masquer[t]?.contains(k) ?? false)];
         if (rows.length == limite) {
           complet = false;

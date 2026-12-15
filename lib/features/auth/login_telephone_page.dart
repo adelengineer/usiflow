@@ -74,32 +74,36 @@ class _LoginTelephonePageState extends ConsumerState<LoginTelephonePage> {
     final config = ref.watch(configAppareilProvider);
     return Scaffold(
       body: SafeArea(
-        child: Column(children: [
-          const BandeauReseau(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Row(children: [
-              if (_choisi != null)
-                TextButton.icon(
-                  onPressed: () => setState(() {
-                    _choisi = null;
-                    _pin = '';
-                    _erreur = null;
-                  }),
-                  icon: const BackButtonIcon(),
-                  label: Text(l.actionRetour),
-                )
-              else
-                const TuileLogo(taille: 34),
-              const Spacer(),
-              SelecteurLangue(
-                actuelle: config.langue ?? 'fr',
-                onChoisir: (c) => ref.read(configAppareilProvider.notifier).definirLangue(c),
+        child: Column(
+          children: [
+            const BandeauReseau(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Row(
+                children: [
+                  if (_choisi != null)
+                    TextButton.icon(
+                      onPressed: () => setState(() {
+                        _choisi = null;
+                        _pin = '';
+                        _erreur = null;
+                      }),
+                      icon: const BackButtonIcon(),
+                      label: Text(l.actionRetour),
+                    )
+                  else
+                    const TuileLogo(taille: 34),
+                  const Spacer(),
+                  SelecteurLangue(
+                    actuelle: config.langue ?? 'fr',
+                    onChoisir: (c) => ref.read(configAppareilProvider.notifier).definirLangue(c),
+                  ),
+                ],
               ),
-            ]),
-          ),
-          Expanded(child: _choisi == null ? _listeUtilisateurs(context) : _clavierPin(context)),
-        ]),
+            ),
+            Expanded(child: _choisi == null ? _listeUtilisateurs(context) : _clavierPin(context)),
+          ],
+        ),
       ),
     );
   }
@@ -113,15 +117,21 @@ class _LoginTelephonePageState extends ConsumerState<LoginTelephonePage> {
       error: (e, _) => Center(child: Text(l.erreurInattendue('$e'))),
       data: (liste) {
         final tries = [...liste]..sort((a, b) => (b.id == dernier ? 1 : 0) - (a.id == dernier ? 1 : 0));
-        return ListView(padding: const EdgeInsets.all(16), children: [
-          Text(l.quiEtesVous, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-          const SizedBox(height: 16),
-          if (tries.isEmpty) Bandeau(l.aucunUtilisateurPin),
-          for (final u in tries) ...[
-            _CarteNom(utilisateur: u, dernier: u.id == dernier, onTap: () => setState(() => _choisi = u)),
-            const SizedBox(height: 10),
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              l.quiEtesVous,
+              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+            ),
+            const SizedBox(height: 16),
+            if (tries.isEmpty) Bandeau(l.aucunUtilisateurPin),
+            for (final u in tries) ...[
+              _CarteNom(utilisateur: u, dernier: u.id == dernier, onTap: () => setState(() => _choisi = u)),
+              const SizedBox(height: 10),
+            ],
           ],
-        ]);
+        );
       },
     );
   }
@@ -130,85 +140,116 @@ class _LoginTelephonePageState extends ConsumerState<LoginTelephonePage> {
     final l = context.l10n;
     final u = _choisi!;
     Widget touche(String label, {VoidCallback? onTap, Color? fond, Color? texte, Key? key}) => Padding(
-          padding: const EdgeInsets.all(6),
-          child: SizedBox(
-            height: AppSizes.touchePin,
-            child: FilledButton(
-              key: key,
-              onPressed: _enCours ? null : onTap,
-              style: FilledButton.styleFrom(
-                backgroundColor: fond ?? Colors.white,
-                foregroundColor: texte ?? AppColors.bleuNuit,
-                side: const BorderSide(color: AppColors.bordure),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
-                textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
+      padding: const EdgeInsets.all(6),
+      child: SizedBox(
+        height: AppSizes.touchePin,
+        child: FilledButton(
+          key: key,
+          onPressed: _enCours ? null : onTap,
+          style: FilledButton.styleFrom(
+            backgroundColor: fond ?? Colors.white,
+            foregroundColor: texte ?? AppColors.bleuNuit,
+            side: const BorderSide(color: AppColors.bordure),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
+            textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
+          ),
+          // Jamais coupé sur 2 lignes (« Effacer » sur petit écran) : réduit si besoin.
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)),
+        ),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, c) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                children: [
+                  CircleAvatar(
+                    radius: 34,
+                    backgroundColor: AppColors.bleuAcier,
+                    child: Text(
+                      initiales(u.nom),
+                      style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    u.nom,
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(l.codePin, style: const TextStyle(color: AppColors.texteSecondaire)),
+                  const SizedBox(height: 14),
+                  // Points du PIN : toujours de gauche à droite, même en arabe.
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var i = 0; i < AppConfig.longueurPin; i++)
+                          Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: i < _pin.length ? AppColors.bleuNuit : Colors.transparent,
+                              border: Border.all(color: AppColors.bleuNuit, width: 2),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(height: 48, child: _erreur == null ? null : Bandeau.erreur(_erreur!)),
+                  const SizedBox(height: 8),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Column(
+                      children: [
+                        for (final ligne in const [
+                          ['1', '2', '3'],
+                          ['4', '5', '6'],
+                          ['7', '8', '9'],
+                        ])
+                          Row(
+                            children: [
+                              for (final ch in ligne)
+                                Expanded(
+                                  child: touche(ch, key: Key('pin-$ch'), onTap: () => _taper(ch)),
+                                ),
+                            ],
+                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: touche(
+                                l.effacer,
+                                fond: AppColors.neutreFond,
+                                onTap: () => setState(() => _pin = _pin.isEmpty ? '' : _pin.substring(0, _pin.length - 1)),
+                              ),
+                            ),
+                            Expanded(
+                              child: touche('0', key: const Key('pin-0'), onTap: () => _taper('0')),
+                            ),
+                            Expanded(
+                              child: touche(l.ok, fond: AppColors.vert, texte: Colors.white, onTap: _valider),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              // Jamais coupé sur 2 lignes (« Effacer » sur petit écran) : réduit si besoin.
-              child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)),
             ),
           ),
         );
-    return LayoutBuilder(builder: (context, c) {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(children: [
-              CircleAvatar(
-                radius: 34,
-                backgroundColor: AppColors.bleuAcier,
-                child: Text(initiales(u.nom), style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
-              ),
-              const SizedBox(height: 10),
-              Text(u.nom, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-              const SizedBox(height: 6),
-              Text(l.codePin, style: const TextStyle(color: AppColors.texteSecondaire)),
-              const SizedBox(height: 14),
-              // Points du PIN : toujours de gauche à droite, même en arabe.
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  for (var i = 0; i < AppConfig.longueurPin; i++)
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 8),
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i < _pin.length ? AppColors.bleuNuit : Colors.transparent,
-                        border: Border.all(color: AppColors.bleuNuit, width: 2),
-                      ),
-                    ),
-                ]),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(height: 48, child: _erreur == null ? null : Bandeau.erreur(_erreur!)),
-              const SizedBox(height: 8),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Column(children: [
-                  for (final ligne in const [
-                    ['1', '2', '3'],
-                    ['4', '5', '6'],
-                    ['7', '8', '9'],
-                  ])
-                    Row(children: [for (final ch in ligne) Expanded(child: touche(ch, key: Key('pin-$ch'), onTap: () => _taper(ch)))]),
-                  Row(children: [
-                    Expanded(
-                      child: touche(l.effacer,
-                          fond: AppColors.neutreFond, onTap: () => setState(() => _pin = _pin.isEmpty ? '' : _pin.substring(0, _pin.length - 1))),
-                    ),
-                    Expanded(child: touche('0', key: const Key('pin-0'), onTap: () => _taper('0'))),
-                    Expanded(child: touche(l.ok, fond: AppColors.vert, texte: Colors.white, onTap: _valider)),
-                  ]),
-                ]),
-              ),
-            ]),
-          ),
-        ),
-      );
-    });
+      },
+    );
   }
 }
 
@@ -220,35 +261,44 @@ class _CarteNom extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
-          side: BorderSide(color: dernier ? AppColors.bleuAcier : AppColors.bordure, width: dernier ? 2 : 1),
-        ),
-        child: InkWell(
-          key: Key('carte-${utilisateur.id}'),
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: AppColors.infoFond,
-                child: Text(initiales(utilisateur.nom),
-                    style: const TextStyle(color: AppColors.bleuNuit, fontWeight: FontWeight.w700, fontSize: 18)),
+    color: Colors.white,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
+      side: BorderSide(color: dernier ? AppColors.bleuAcier : AppColors.bordure, width: dernier ? 2 : 1),
+    ),
+    child: InkWell(
+      key: Key('carte-${utilisateur.id}'),
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 26,
+              backgroundColor: AppColors.infoFond,
+              child: Text(
+                initiales(utilisateur.nom),
+                style: const TextStyle(color: AppColors.bleuNuit, fontWeight: FontWeight.w700, fontSize: 18),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(utilisateur.nom, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-                  if (utilisateur.fonction != null)
-                    Text(utilisateur.fonction!, style: const TextStyle(color: AppColors.texteSecondaire)),
-                ]),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    utilisateur.nom,
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                  ),
+                  if (utilisateur.fonction != null) Text(utilisateur.fonction!, style: const TextStyle(color: AppColors.texteSecondaire)),
+                ],
               ),
-              if (dernier) Etiquette(context.l10n.dernier),
-            ]),
-          ),
+            ),
+            if (dernier) Etiquette(context.l10n.dernier),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

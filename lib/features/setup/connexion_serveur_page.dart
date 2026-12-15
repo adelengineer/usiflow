@@ -123,8 +123,7 @@ class _ConnexionServeurPageState extends ConsumerState<ConnexionServeurPage> {
     final c = _client();
     try {
       final info = await c.info();
-      final ok = info.versionProtocole == AppConfig.versionProtocole &&
-          info.versionSchema == ref.read(databaseProvider).schemaVersion;
+      final ok = info.versionProtocole == AppConfig.versionProtocole && info.versionSchema == ref.read(databaseProvider).schemaVersion;
       setState(() {
         _erreur = !ok;
         _message = ok ? context.l10n.serveurTrouve(info.nomAtelier) : context.l10n.versionIncompatible(info.versionApp, versionApplication);
@@ -149,12 +148,12 @@ class _ConnexionServeurPageState extends ConsumerState<ConnexionServeurPage> {
     final probleme = hote.isEmpty
         ? l.erreurIpVide
         : !ipValide && RegExp(r'^[0-9.]+$').hasMatch(hote)
-            ? l.erreurIpInvalide
-            : _nom.text.trim().isEmpty
-                ? l.erreurNomAppareilVide
-                : !RegExp(r'^[0-9]{6}$').hasMatch(_code.text.trim())
-                    ? l.erreurCodeSixChiffres
-                    : null;
+        ? l.erreurIpInvalide
+        : _nom.text.trim().isEmpty
+        ? l.erreurNomAppareilVide
+        : !RegExp(r'^[0-9]{6}$').hasMatch(_code.text.trim())
+        ? l.erreurCodeSixChiffres
+        : null;
     if (probleme != null) {
       setState(() {
         _erreur = true;
@@ -180,7 +179,9 @@ class _ConnexionServeurPageState extends ConsumerState<ConnexionServeurPage> {
       final sync = ServiceSynchronisation(db: db, client: c, appareilId: config.appareilId, jeton: jeton, versionApp: versionApplication);
       await sync.synchroniser();
       await sync.arreter();
-      await ref.read(configAppareilProvider.notifier).enregistrerAppairage(
+      await ref
+          .read(configAppareilProvider.notifier)
+          .enregistrerAppairage(
             hote: _hote.text.trim(),
             port: int.tryParse(_port.text) ?? AppConfig.portServeur,
             jeton: jeton,
@@ -208,95 +209,104 @@ class _ConnexionServeurPageState extends ConsumerState<ConnexionServeurPage> {
         actuelle: config.langue ?? 'fr',
         onChoisir: (c) => ref.read(configAppareilProvider.notifier).definirLangue(c),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        TitrePage(l.connexionServeurTitre, sousTitre: l.connexionServeurSousTitre),
-        const SizedBox(height: 20),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (Platform.isAndroid || Platform.isIOS) ...[
-                SizedBox(
-                  height: 56,
-                  child: FilledButton.tonalIcon(
-                    key: const Key('scanner-qr'),
-                    onPressed: _enCours ? null : _scanner,
-                    icon: const Icon(Icons.qr_code_scanner, size: 26),
-                    label: Text(l.scannerQrServeur, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TitrePage(l.connexionServeurTitre, sousTitre: l.connexionServeurSousTitre),
+          const SizedBox(height: 20),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (Platform.isAndroid || Platform.isIOS) ...[
+                    SizedBox(
+                      height: 56,
+                      child: FilledButton.tonalIcon(
+                        key: const Key('scanner-qr'),
+                        onPressed: _enCours ? null : _scanner,
+                        icon: const Icon(Icons.qr_code_scanner, size: 26),
+                        label: Text(l.scannerQrServeur, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  _ServeursTrouves(
+                    recherche: _recherche,
+                    trouves: _trouves,
+                    choisi: _hote.text.trim(),
+                    onChoisir: (t) => setState(() => _choisir(t)),
+                    onRechercher: _rechercher,
                   ),
-                ),
-                const SizedBox(height: 12),
-              ],
-              _ServeursTrouves(
-                recherche: _recherche,
-                trouves: _trouves,
-                choisi: _hote.text.trim(),
-                onChoisir: (t) => setState(() => _choisir(t)),
-                onRechercher: _rechercher,
-              ),
-              const SizedBox(height: 14),
-              Row(children: [
-                Expanded(
-                  flex: 3,
-                  child: TextField(
-                    key: const Key('serveur-hote'),
-                    controller: _hote,
-                    keyboardType: TextInputType.url,
-                    decoration: InputDecoration(
-                        labelText: '${l.adresseServeur} *', hintText: l.adresseServeurExemple, helperText: l.adresseServeurDistanceAide, helperMaxLines: 3),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: TextField(
+                          key: const Key('serveur-hote'),
+                          controller: _hote,
+                          keyboardType: TextInputType.url,
+                          decoration: InputDecoration(
+                            labelText: '${l.adresseServeur} *',
+                            hintText: l.adresseServeurExemple,
+                            helperText: l.adresseServeurDistanceAide,
+                            helperMaxLines: 3,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField(
+                          controller: _port,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          decoration: InputDecoration(labelText: l.port),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: _port,
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _enCours ? null : _tester,
+                    icon: const Icon(Icons.wifi_find_outlined),
+                    label: Text(l.testerConnexion),
+                  ),
+                  const Divider(height: 32),
+                  TextField(
+                    key: const Key('serveur-nom-appareil'),
+                    controller: _nom,
+                    decoration: InputDecoration(labelText: '${l.nomAppareil} *', hintText: l.nomAppareilExemple),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    key: const Key('serveur-code'),
+                    controller: _code,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(labelText: l.port),
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+                    style: const TextStyle(fontSize: 22, letterSpacing: 6, fontWeight: FontWeight.w700),
+                    decoration: InputDecoration(labelText: '${l.codeAppairage} *', helperText: l.codeAppairageAide, helperMaxLines: 2),
                   ),
-                ),
-              ]),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: _enCours ? null : _tester,
-                icon: const Icon(Icons.wifi_find_outlined),
-                label: Text(l.testerConnexion),
+                ],
               ),
-              const Divider(height: 32),
-              TextField(
-                key: const Key('serveur-nom-appareil'),
-                controller: _nom,
-                decoration: InputDecoration(labelText: '${l.nomAppareil} *', hintText: l.nomAppareilExemple),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const Key('serveur-code'),
-                controller: _code,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-                style: const TextStyle(fontSize: 22, letterSpacing: 6, fontWeight: FontWeight.w700),
-                decoration: InputDecoration(labelText: '${l.codeAppairage} *', helperText: l.codeAppairageAide, helperMaxLines: 2),
-              ),
-            ]),
+            ),
           ),
-        ),
-        if (_message != null) ...[
-          const SizedBox(height: 12),
-          _erreur ? Bandeau.erreur(_message!) : Bandeau.succes(_message!),
+          if (_message != null) ...[const SizedBox(height: 12), _erreur ? Bandeau.erreur(_message!) : Bandeau.succes(_message!)],
+          const SizedBox(height: 20),
+          SizedBox(
+            height: telephone ? 56 : null,
+            child: FilledButton.icon(
+              key: const Key('serveur-appairer'),
+              onPressed: _enCours ? null : _appairer,
+              icon: _enCours
+                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Icon(Icons.link),
+              label: Text(l.appairer),
+            ),
+          ),
         ],
-        const SizedBox(height: 20),
-        SizedBox(
-          height: telephone ? 56 : null,
-          child: FilledButton.icon(
-            key: const Key('serveur-appairer'),
-            onPressed: _enCours ? null : _appairer,
-            icon: _enCours
-                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.link),
-            label: Text(l.appairer),
-          ),
-        ),
-      ]),
+      ),
     );
   }
 }
@@ -319,34 +329,39 @@ class _ServeursTrouves extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(
-          child: Text(
-            recherche ? l.rechercheServeur : (trouves.isEmpty ? l.aucunServeurTrouve : l.serveursTrouves),
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                recherche ? l.rechercheServeur : (trouves.isEmpty ? l.aucunServeurTrouve : l.serveursTrouves),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (recherche)
+              const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            else
+              TextButton.icon(
+                key: const Key('rechercher-serveur'),
+                onPressed: onRechercher,
+                icon: const Icon(Icons.wifi_find, size: 18),
+                label: Text(l.rechercherANouveau),
+              ),
+          ],
         ),
-        if (recherche)
-          const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-        else
-          TextButton.icon(
-            key: const Key('rechercher-serveur'),
-            onPressed: onRechercher,
-            icon: const Icon(Icons.wifi_find, size: 18),
-            label: Text(l.rechercherANouveau),
+        for (final t in trouves)
+          Card(
+            child: ListTile(
+              key: Key('serveur-trouve-${t.hote}'),
+              leading: Icon(choisi == t.hote ? Icons.check_circle : Icons.dns_outlined),
+              title: Text(t.nomAtelier.isEmpty ? 'UsiFlow' : t.nomAtelier, style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text('${t.hote} : ${t.port}', textDirection: TextDirection.ltr),
+              onTap: () => onChoisir(t),
+            ),
           ),
-      ]),
-      for (final t in trouves)
-        Card(
-          child: ListTile(
-            key: Key('serveur-trouve-${t.hote}'),
-            leading: Icon(choisi == t.hote ? Icons.check_circle : Icons.dns_outlined),
-            title: Text(t.nomAtelier.isEmpty ? 'UsiFlow' : t.nomAtelier, style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text('${t.hote} : ${t.port}', textDirection: TextDirection.ltr),
-            onTap: () => onChoisir(t),
-          ),
-        ),
-    ]);
+      ],
+    );
   }
 }

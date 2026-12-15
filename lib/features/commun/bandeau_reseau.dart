@@ -27,15 +27,22 @@ class BandeauReseau extends ConsumerWidget {
         onTap: () => ref.read(syncServiceProvider)?.synchroniser(),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Row(children: [
-            Icon(enLigne ? Icons.wifi : Icons.wifi_off, color: Colors.white, size: 18),
-            const SizedBox(width: 8),
-            Expanded(child: Text(texte, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
-            Text(
-              etat.enAttente == 0 ? l.toutEstEnvoye : l.actionsEnAttente(etat.enAttente),
-              style: const TextStyle(color: Colors.white, fontSize: 12),
-            ),
-          ]),
+          child: Row(
+            children: [
+              Icon(enLigne ? Icons.wifi : Icons.wifi_off, color: Colors.white, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  texte,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                ),
+              ),
+              Text(
+                etat.enAttente == 0 ? l.toutEstEnvoye : l.actionsEnAttente(etat.enAttente),
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
+            ],
+          ),
         ),
       ),
     );

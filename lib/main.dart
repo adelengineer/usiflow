@@ -51,17 +51,20 @@ Future<void> main() async {
   }
 
   final historique = HistoriqueRepository(db);
-  final adminExiste = config.mode == ModeAppareil.serveur &&
+  final adminExiste =
+      config.mode == ModeAppareil.serveur &&
       await UtilisateursRepository(db, historique, RolesRepository(db, historique)).existeAdministrateur();
 
-  runApp(ProviderScope(
-    overrides: [
-      databaseProvider.overrideWithValue(db),
-      stockageConfigProvider.overrideWithValue(stockage),
-      configInitialeProvider.overrideWithValue(config),
-      adminExisteInitialProvider.overrideWithValue(adminExiste),
-      dossierDonneesProvider.overrideWithValue(donnees),
-    ],
-    child: const UsiFlowApp(),
-  ));
+  runApp(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        stockageConfigProvider.overrideWithValue(stockage),
+        configInitialeProvider.overrideWithValue(config),
+        adminExisteInitialProvider.overrideWithValue(adminExiste),
+        dossierDonneesProvider.overrideWithValue(donnees),
+      ],
+      child: const UsiFlowApp(),
+    ),
+  );
 }

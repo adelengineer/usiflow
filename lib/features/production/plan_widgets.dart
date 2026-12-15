@@ -65,7 +65,9 @@ class BoutonPlan extends ConsumerWidget {
         height: 56,
         child: OutlinedButton.icon(
           key: Key('voir-plan-$pieceId'),
-          style: OutlinedButton.styleFrom(textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 18, fontWeight: FontWeight.w700)),
+          style: OutlinedButton.styleFrom(
+            textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+          ),
           onPressed: ouvrir,
           icon: const Icon(Icons.description_outlined, size: 26),
           label: Text(l.voirPlan),
@@ -135,28 +137,31 @@ class _FichierCaoPage extends ConsumerWidget {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.view_in_ar_outlined, size: 72, color: AppColors.bleuAcier),
-            const SizedBox(height: 12),
-            Text(nom, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 16),
-            if (!Platform.isWindows)
-              Bandeau(l.fichierCaoSurPc)
-            else
-              contenu.when(
-                loading: () => const CircularProgressIndicator(),
-                error: (e, _) => Bandeau.erreur(e is ReseauException ? l.erreurPlanServeur : l.erreurPlanIntrouvable),
-                data: (_) => FilledButton.icon(
-                  key: const Key('ouvrir-cao'),
-                  onPressed: () {
-                    final f = ref.read(plansRepoProvider).fichierLocal(plan);
-                    if (f != null) Process.run('explorer.exe', [f.path]);
-                  },
-                  icon: const Icon(Icons.open_in_new),
-                  label: Text(l.ouvrirAvecLogiciel),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.view_in_ar_outlined, size: 72, color: AppColors.bleuAcier),
+              const SizedBox(height: 12),
+              Text(nom, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 16),
+              if (!Platform.isWindows)
+                Bandeau(l.fichierCaoSurPc)
+              else
+                contenu.when(
+                  loading: () => const CircularProgressIndicator(),
+                  error: (e, _) => Bandeau.erreur(e is ReseauException ? l.erreurPlanServeur : l.erreurPlanIntrouvable),
+                  data: (_) => FilledButton.icon(
+                    key: const Key('ouvrir-cao'),
+                    onPressed: () {
+                      final f = ref.read(plansRepoProvider).fichierLocal(plan);
+                      if (f != null) Process.run('explorer.exe', [f.path]);
+                    },
+                    icon: const Icon(Icons.open_in_new),
+                    label: Text(l.ouvrirAvecLogiciel),
+                  ),
                 ),
-              ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -164,8 +169,9 @@ class _FichierCaoPage extends ConsumerWidget {
 }
 
 /// Fichiers joints à la pièce (fiche pièce) : plans de tous indices, photos, CAO.
-final fichiersPieceProvider =
-    StreamProvider.family<List<Plan>, String>((ref, pieceId) => ref.watch(plansRepoProvider).surveillerFichiersPiece(pieceId));
+final fichiersPieceProvider = StreamProvider.family<List<Plan>, String>(
+  (ref, pieceId) => ref.watch(plansRepoProvider).surveillerFichiersPiece(pieceId),
+);
 
 class FichiersPiece extends ConsumerWidget {
   const FichiersPiece({super.key, required this.pieceId});
@@ -178,34 +184,50 @@ class FichiersPiece extends ConsumerWidget {
     final actuel = ref.watch(planPieceProvider(pieceId)).value;
     final gerer = peutGererPlan(ref);
     if (fichiers.isEmpty && !gerer) return const SizedBox.shrink();
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(child: Text(l.fichiersJoints, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit))),
-        if (gerer)
-          TextButton.icon(
-            key: Key('ajouter-fichier-$pieceId'),
-            onPressed: () => choisirEtAjouterPlan(context, ref, pieceId),
-            icon: const Icon(Icons.attach_file, size: 18),
-            label: Text(l.ajouterFichier),
-          ),
-      ]),
-      Wrap(spacing: 8, runSpacing: 6, children: [
-        for (final f in fichiers)
-          ActionChip(
-            avatar: Icon(
-              switch (f.typeFichier) {
-                'pdf' => Icons.picture_as_pdf_outlined,
-                'image' => Icons.image_outlined,
-                _ => Icons.view_in_ar_outlined,
-              },
-              size: 18,
-              color: f.id == actuel?.id ? AppColors.vert : AppColors.bleuAcier,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l.fichiersJoints,
+                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+              ),
             ),
-            label: Text(f.typeFichier == 'cao' ? (f.nomOriginal ?? f.fichier) : '${l.planIndice(f.indice)}${f.id == actuel?.id ? ' ✓' : ''}'),
-            onPressed: () => ouvrirPlan(context, f),
-          ),
-      ]),
-    ]);
+            if (gerer)
+              TextButton.icon(
+                key: Key('ajouter-fichier-$pieceId'),
+                onPressed: () => choisirEtAjouterPlan(context, ref, pieceId),
+                icon: const Icon(Icons.attach_file, size: 18),
+                label: Text(l.ajouterFichier),
+              ),
+          ],
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            for (final f in fichiers)
+              ActionChip(
+                avatar: Icon(
+                  switch (f.typeFichier) {
+                    'pdf' => Icons.picture_as_pdf_outlined,
+                    'image' => Icons.image_outlined,
+                    _ => Icons.view_in_ar_outlined,
+                  },
+                  size: 18,
+                  color: f.id == actuel?.id ? AppColors.vert : AppColors.bleuAcier,
+                ),
+                label: Text(
+                  f.typeFichier == 'cao' ? (f.nomOriginal ?? f.fichier) : '${l.planIndice(f.indice)}${f.id == actuel?.id ? ' ✓' : ''}',
+                ),
+                onPressed: () => ouvrirPlan(context, f),
+              ),
+          ],
+        ),
+      ],
+    );
   }
 }
 

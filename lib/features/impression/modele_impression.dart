@@ -120,27 +120,36 @@ class ModeleImpression {
 
   /// Colonnes du tableau principal, dans l'ordre d'origine.
   static List<String> colonnesDisponibles(TypeDocument t) => switch (t) {
-        TypeDocument.facture || TypeDocument.bonLivraison => const ['numero', 'designation', 'quantite', 'prixUnitaire', 'montant'],
-        TypeDocument.devis => const ['designation', 'reference', 'quantite', 'prixUnitaire', 'montant'],
-        TypeDocument.ficheSuiveuse => const ['date', 'debut', 'fin', 'pause', 'motif', 'quantiteOk', 'signature'],
-        TypeDocument.rapport => const [],
-      };
+    TypeDocument.facture || TypeDocument.bonLivraison => const ['numero', 'designation', 'quantite', 'prixUnitaire', 'montant'],
+    TypeDocument.devis => const ['designation', 'reference', 'quantite', 'prixUnitaire', 'montant'],
+    TypeDocument.ficheSuiveuse => const ['date', 'debut', 'fin', 'pause', 'motif', 'quantiteOk', 'signature'],
+    TypeDocument.rapport => const [],
+  };
 
   /// Colonnes obligatoires (sans elles le document n'a plus de sens).
   static Set<String> colonnesObligatoires(TypeDocument t) => switch (t) {
-        TypeDocument.facture => const {'designation', 'quantite', 'montant'},
-        TypeDocument.bonLivraison || TypeDocument.devis => const {'designation', 'quantite'},
-        _ => const {},
-      };
+    TypeDocument.facture => const {'designation', 'quantite', 'montant'},
+    TypeDocument.bonLivraison || TypeDocument.devis => const {'designation', 'quantite'},
+    _ => const {},
+  };
 
   FormatPapier get formatEffectif => format ?? (type == TypeDocument.ficheSuiveuse ? FormatPapier.a5 : FormatPapier.a4);
 
-  double get margeEffectiveMm => margeMm ?? switch (type) { TypeDocument.ficheSuiveuse => 7.8, TypeDocument.rapport => 9.9, _ => 11.3 };
+  double get margeEffectiveMm =>
+      margeMm ??
+      switch (type) {
+        TypeDocument.ficheSuiveuse => 7.8,
+        TypeDocument.rapport => 9.9,
+        _ => 11.3,
+      };
 
   /// Colonnes dans l'ordre choisi, complétées par celles ajoutées depuis (nouvelle version).
   List<ColonneModele> get colonnesCompletes {
     final dispo = colonnesDisponibles(type);
-    final r = [for (final c in colonnes) if (dispo.contains(c.id)) c];
+    final r = [
+      for (final c in colonnes)
+        if (dispo.contains(c.id)) c,
+    ];
     for (final id in dispo) {
       if (!r.any((c) => c.id == id)) r.add(ColonneModele(id));
     }
@@ -149,7 +158,10 @@ class ModeleImpression {
   }
 
   /// Colonnes imprimées (visibles), dans l'ordre choisi.
-  List<ColonneModele> get colonnesVisibles => [for (final c in colonnesCompletes) if (c.visible) c];
+  List<ColonneModele> get colonnesVisibles => [
+    for (final c in colonnesCompletes)
+      if (c.visible) c,
+  ];
 
   static ModeleImpression parDefaut(TypeDocument t) => ModeleImpression(type: t);
 
@@ -177,33 +189,32 @@ class ModeleImpression {
     double? margeMm,
     LangueDocument? langue,
     List<ColonneModele>? colonnes,
-  }) =>
-      ModeleImpression(
-        type: type,
-        couleur: couleur ?? this.couleur,
-        taille: taille ?? this.taille,
-        logo: logo ?? this.logo,
-        positionLogo: positionLogo ?? this.positionLogo,
-        hauteurLogo: hauteurLogo ?? this.hauteurLogo,
-        titre: titre ?? this.titre,
-        texteEntete: texteEntete ?? this.texteEntete,
-        piedPage: piedPage ?? this.piedPage,
-        mentions: mentions ?? this.mentions,
-        coordonnees: coordonnees ?? this.coordonnees,
-        fiscal: fiscal ?? this.fiscal,
-        rib: rib ?? this.rib,
-        montantLettres: montantLettres ?? this.montantLettres,
-        signatures: signatures ?? this.signatures,
-        cachet: cachet ?? this.cachet,
-        numeroPage: numeroPage ?? this.numeroPage,
-        qr: qr ?? this.qr,
-        legendeMotifs: legendeMotifs ?? this.legendeMotifs,
-        lignesFiche: lignesFiche ?? this.lignesFiche,
-        format: format ?? this.format,
-        margeMm: margeMm ?? this.margeMm,
-        langue: langue ?? this.langue,
-        colonnes: colonnes ?? this.colonnes,
-      );
+  }) => ModeleImpression(
+    type: type,
+    couleur: couleur ?? this.couleur,
+    taille: taille ?? this.taille,
+    logo: logo ?? this.logo,
+    positionLogo: positionLogo ?? this.positionLogo,
+    hauteurLogo: hauteurLogo ?? this.hauteurLogo,
+    titre: titre ?? this.titre,
+    texteEntete: texteEntete ?? this.texteEntete,
+    piedPage: piedPage ?? this.piedPage,
+    mentions: mentions ?? this.mentions,
+    coordonnees: coordonnees ?? this.coordonnees,
+    fiscal: fiscal ?? this.fiscal,
+    rib: rib ?? this.rib,
+    montantLettres: montantLettres ?? this.montantLettres,
+    signatures: signatures ?? this.signatures,
+    cachet: cachet ?? this.cachet,
+    numeroPage: numeroPage ?? this.numeroPage,
+    qr: qr ?? this.qr,
+    legendeMotifs: legendeMotifs ?? this.legendeMotifs,
+    lignesFiche: lignesFiche ?? this.lignesFiche,
+    format: format ?? this.format,
+    margeMm: margeMm ?? this.margeMm,
+    langue: langue ?? this.langue,
+    colonnes: colonnes ?? this.colonnes,
+  );
 
   static String? _texte(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
 
@@ -214,30 +225,30 @@ class ModeleImpression {
   String? get mentionsEffectives => _texte(mentions);
 
   Map<String, Object?> toJson() => {
-        'couleur': couleur,
-        'taille': taille.name,
-        'logo': logo,
-        'positionLogo': positionLogo.name,
-        'hauteurLogo': hauteurLogo,
-        if (_texte(titre) != null) 'titre': titre!.trim(),
-        if (_texte(texteEntete) != null) 'texteEntete': texteEntete!.trim(),
-        if (_texte(piedPage) != null) 'piedPage': piedPage!.trim(),
-        if (_texte(mentions) != null) 'mentions': mentions!.trim(),
-        'coordonnees': coordonnees,
-        'fiscal': fiscal,
-        'rib': rib,
-        'montantLettres': montantLettres,
-        'signatures': signatures,
-        'cachet': cachet,
-        'numeroPage': numeroPage,
-        'qr': qr,
-        'legendeMotifs': legendeMotifs,
-        'lignesFiche': lignesFiche,
-        if (format != null) 'format': format!.name,
-        if (margeMm != null) 'margeMm': margeMm,
-        'langue': langue.name,
-        'colonnes': [for (final c in colonnes) c.toJson()],
-      };
+    'couleur': couleur,
+    'taille': taille.name,
+    'logo': logo,
+    'positionLogo': positionLogo.name,
+    'hauteurLogo': hauteurLogo,
+    if (_texte(titre) != null) 'titre': titre!.trim(),
+    if (_texte(texteEntete) != null) 'texteEntete': texteEntete!.trim(),
+    if (_texte(piedPage) != null) 'piedPage': piedPage!.trim(),
+    if (_texte(mentions) != null) 'mentions': mentions!.trim(),
+    'coordonnees': coordonnees,
+    'fiscal': fiscal,
+    'rib': rib,
+    'montantLettres': montantLettres,
+    'signatures': signatures,
+    'cachet': cachet,
+    'numeroPage': numeroPage,
+    'qr': qr,
+    'legendeMotifs': legendeMotifs,
+    'lignesFiche': lignesFiche,
+    if (format != null) 'format': format!.name,
+    if (margeMm != null) 'margeMm': margeMm,
+    'langue': langue.name,
+    'colonnes': [for (final c in colonnes) c.toJson()],
+  };
 
   static T _enum<T extends Enum>(List<T> valeurs, Object? nom, T defaut) {
     for (final v in valeurs) {
@@ -360,8 +371,8 @@ class ModelesImpressionRepository {
   }
 
   Future<ReglagesImpression> charger() async => ReglagesImpression(
-        modeles: {for (final t in TypeDocument.values) t: await lire(t)},
-        logo: await image(cleLogo),
-        cachet: await image(cleCachet),
-      );
+    modeles: {for (final t in TypeDocument.values) t: await lire(t)},
+    logo: await image(cleLogo),
+    cachet: await image(cleCachet),
+  );
 }

@@ -114,24 +114,24 @@ enum Section {
 
   /// Conseils de la visite guidée (une ligne = un conseil).
   String visite(AppLocalizations l) => switch (this) {
-        todo => l.visiteTodo,
-        suivi => l.visiteSuivi,
-        commandes => l.visiteCommandes,
-        devis => l.visiteDevis,
-        preparation => l.visitePreparation,
-        affectation => l.visiteAffectation,
-        saisie => l.visiteSaisie,
-        sousTraitance => l.visiteSousTraitance,
-        journee => l.visiteJournee,
-        achats => l.visiteAchats,
-        stock => l.visiteStock,
-        controle => l.visiteControle,
-        tarification => l.visiteTarification,
-        livraison => l.visiteLivraison,
-        archive => l.visiteArchive,
-        notifications => l.visiteNotifications,
-        parametres => l.visiteParametres,
-      };
+    todo => l.visiteTodo,
+    suivi => l.visiteSuivi,
+    commandes => l.visiteCommandes,
+    devis => l.visiteDevis,
+    preparation => l.visitePreparation,
+    affectation => l.visiteAffectation,
+    saisie => l.visiteSaisie,
+    sousTraitance => l.visiteSousTraitance,
+    journee => l.visiteJournee,
+    achats => l.visiteAchats,
+    stock => l.visiteStock,
+    controle => l.visiteControle,
+    tarification => l.visiteTarification,
+    livraison => l.visiteLivraison,
+    archive => l.visiteArchive,
+    notifications => l.visiteNotifications,
+    parametres => l.visiteParametres,
+  };
 
   /// Premier écran après connexion = « que dois-je faire maintenant » pour CE rôle (§ 5).
   static Section accueil(Permissions p) {

@@ -31,7 +31,14 @@ class AchatEnCours {
 
 /// Manque de matière signalé à la machine (PAUSE « manque matière » en cours).
 class ManqueMatiere {
-  const ManqueMatiere({required this.pieceId, required this.numero, required this.designation, required this.machine, required this.ouvrier, required this.depuis});
+  const ManqueMatiere({
+    required this.pieceId,
+    required this.numero,
+    required this.designation,
+    required this.machine,
+    required this.ouvrier,
+    required this.depuis,
+  });
   final String pieceId;
   final String numero;
   final String designation;
@@ -45,8 +52,8 @@ class ManqueMatiere {
 /// et N° de coulée, bon de commande fournisseur, lancement avec la matière reçue.
 class AchatsRepository {
   AchatsRepository(this.db, this.historique, this.flux, {Horloge? horloge})
-      : horloge = horloge ?? const HorlogeSysteme(),
-        numerotation = NumerotationServeur(db, horloge: horloge);
+    : horloge = horloge ?? const HorlogeSysteme(),
+      numerotation = NumerotationServeur(db, horloge: horloge);
 
   final AppDatabase db;
   final HistoriqueRepository historique;
@@ -70,18 +77,22 @@ class AchatsRepository {
     final now = horloge.maintenant();
     String? matiereId;
     if (pieceId != null && nature == 'matiere') matiereId = (await flux.piece(pieceId)).matiereId;
-    final a = await db.into(db.achats).insertReturning(AchatsCompanion.insert(
-          pieceId: Value(pieceId),
-          matiereId: Value(matiereId),
-          quantite: quantite,
-          unite: Value(unite),
-          statut: const Value('besoin'),
-          nature: Value(nature),
-          designation: Value(designation.trim()),
-          createdAt: Value(now),
-          updatedAt: Value(now),
-          appareilOrigine: Value(acteur.appareilId),
-        ));
+    final a = await db
+        .into(db.achats)
+        .insertReturning(
+          AchatsCompanion.insert(
+            pieceId: Value(pieceId),
+            matiereId: Value(matiereId),
+            quantite: quantite,
+            unite: Value(unite),
+            statut: const Value('besoin'),
+            nature: Value(nature),
+            designation: Value(designation.trim()),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            appareilOrigine: Value(acteur.appareilId),
+          ),
+        );
     await historique.journaliser(
       acteur: acteur,
       entite: 'achat',
@@ -113,37 +124,44 @@ class AchatsRepository {
     if (besoinId != null) {
       final b = await _achat(besoinId);
       if (b.statut != 'besoin') throw const FluxException(ErreurFlux.affectationTerminee);
-      await (db.update(db.achats)..where((a) => a.id.equals(besoinId))).write(AchatsCompanion(
-        statut: const Value('commande'),
-        quantite: Value(quantite),
-        unite: Value(unite),
-        fournisseur: Value(fournisseur.trim()),
-        prix: Value(prix),
-        dateLivraisonPrevue: Value(dateLivraisonPrevue),
-        updatedAt: Value(now),
-        appareilOrigine: Value(acteur.appareilId),
-      ));
+      await (db.update(db.achats)..where((a) => a.id.equals(besoinId))).write(
+        AchatsCompanion(
+          statut: const Value('commande'),
+          quantite: Value(quantite),
+          unite: Value(unite),
+          fournisseur: Value(fournisseur.trim()),
+          prix: Value(prix),
+          dateLivraisonPrevue: Value(dateLivraisonPrevue),
+          updatedAt: Value(now),
+          appareilOrigine: Value(acteur.appareilId),
+        ),
+      );
       id = besoinId;
       pieceId = b.pieceId;
     } else {
       final pid = pieceId;
       if (pid == null) throw const FluxException(ErreurFlux.quantiteInvalide);
       final p = await flux.piece(pid);
-      id = (await db.into(db.achats).insertReturning(AchatsCompanion.insert(
-        pieceId: Value(pid),
-        matiereId: Value(p.matiereId),
-        fournisseur: Value(fournisseur.trim()),
-        quantite: quantite,
-        unite: Value(unite),
-        prix: Value(prix),
-        statut: const Value('commande'),
-        designation: Value(designation?.trim().isEmpty ?? true ? null : designation!.trim()),
-        dateLivraisonPrevue: Value(dateLivraisonPrevue),
-        createdAt: Value(now),
-        updatedAt: Value(now),
-        appareilOrigine: Value(acteur.appareilId),
-      )))
-          .id;
+      id =
+          (await db
+                  .into(db.achats)
+                  .insertReturning(
+                    AchatsCompanion.insert(
+                      pieceId: Value(pid),
+                      matiereId: Value(p.matiereId),
+                      fournisseur: Value(fournisseur.trim()),
+                      quantite: quantite,
+                      unite: Value(unite),
+                      prix: Value(prix),
+                      statut: const Value('commande'),
+                      designation: Value(designation?.trim().isEmpty ?? true ? null : designation!.trim()),
+                      dateLivraisonPrevue: Value(dateLivraisonPrevue),
+                      createdAt: Value(now),
+                      updatedAt: Value(now),
+                      appareilOrigine: Value(acteur.appareilId),
+                    ),
+                  ))
+              .id;
     }
     await historique.journaliser(
       acteur: acteur,
@@ -185,18 +203,20 @@ class AchatsRepository {
     final recue = a.quantiteRecue + conforme;
     final soldee = recue >= a.quantite - 1e-9;
     String? txt(String? v, String? ancien) => v == null || v.trim().isEmpty ? ancien : v.trim();
-    await (db.update(db.achats)..where((x) => x.id.equals(achatId))).write(AchatsCompanion(
-      quantiteRecue: Value(recue),
-      quantiteNonConforme: Value(a.quantiteNonConforme + nonConforme),
-      motifNonConforme: Value(nonConforme > 0 ? motifNonConforme!.trim() : a.motifNonConforme),
-      numeroCoulee: Value(txt(numeroCoulee, a.numeroCoulee)),
-      numeroCertificat: Value(txt(numeroCertificat, a.numeroCertificat)),
-      prix: Value(prix ?? a.prix),
-      statut: Value(soldee ? 'valide' : 'commande'),
-      dateReception: Value(now),
-      updatedAt: Value(now),
-      appareilOrigine: Value(acteur.appareilId),
-    ));
+    await (db.update(db.achats)..where((x) => x.id.equals(achatId))).write(
+      AchatsCompanion(
+        quantiteRecue: Value(recue),
+        quantiteNonConforme: Value(a.quantiteNonConforme + nonConforme),
+        motifNonConforme: Value(nonConforme > 0 ? motifNonConforme!.trim() : a.motifNonConforme),
+        numeroCoulee: Value(txt(numeroCoulee, a.numeroCoulee)),
+        numeroCertificat: Value(txt(numeroCertificat, a.numeroCertificat)),
+        prix: Value(prix ?? a.prix),
+        statut: Value(soldee ? 'valide' : 'commande'),
+        dateReception: Value(now),
+        updatedAt: Value(now),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
     await historique.journaliser(
       acteur: acteur,
       entite: 'achat',
@@ -222,12 +242,14 @@ class AchatsRepository {
     final p = await flux.piece(pieceId);
     final now = horloge.maintenant();
     if (p.etapeActuelle == EtapeCode.achats.name) {
-      await (db.update(db.pieces)..where((x) => x.id.equals(pieceId)))
-          .write(PiecesCompanion(matiereDisponible: const Value(true), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
+      await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(
+        PiecesCompanion(matiereDisponible: const Value(true), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+      );
       await flux.avancer(pieceId, acteur: acteur, details: {'matiere': 'recue'});
     } else if (p.quantiteLancee != null) {
-      await (db.update(db.pieces)..where((x) => x.id.equals(pieceId)))
-          .write(PiecesCompanion(quantiteLancee: const Value(null), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
+      await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(
+        PiecesCompanion(quantiteLancee: const Value(null), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+      );
       await historique.journaliser(acteur: acteur, entite: 'piece', entiteId: pieceId, pieceId: pieceId, action: 'lancement_complet');
     }
   }
@@ -239,12 +261,14 @@ class AchatsRepository {
     if (p.etapeActuelle != EtapeCode.achats.name) throw const FluxException(ErreurFlux.affectationTerminee);
     if (quantite <= 0 || quantite >= p.quantite) throw const FluxException(ErreurFlux.quantiteInvalide);
     final now = horloge.maintenant();
-    await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(PiecesCompanion(
-      quantiteLancee: Value(quantite),
-      matiereDisponible: const Value(true),
-      updatedAt: Value(now),
-      appareilOrigine: Value(acteur.appareilId),
-    ));
+    await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(
+      PiecesCompanion(
+        quantiteLancee: Value(quantite),
+        matiereDisponible: const Value(true),
+        updatedAt: Value(now),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
     await flux.avancer(pieceId, acteur: acteur, details: {'lancee': quantite, 'sur': p.quantite});
   });
 
@@ -254,11 +278,13 @@ class AchatsRepository {
     if (quantite != null && (quantite <= (p.quantiteLancee ?? 0) || quantite > p.quantite)) {
       throw const FluxException(ErreurFlux.quantiteInvalide);
     }
-    await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(PiecesCompanion(
-      quantiteLancee: Value(quantite == null || quantite == p.quantite ? null : quantite),
-      updatedAt: Value(horloge.maintenant()),
-      appareilOrigine: Value(acteur.appareilId),
-    ));
+    await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(
+      PiecesCompanion(
+        quantiteLancee: Value(quantite == null || quantite == p.quantite ? null : quantite),
+        updatedAt: Value(horloge.maintenant()),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
     await historique.journaliser(acteur: acteur, entite: 'piece', entiteId: pieceId, pieceId: pieceId, action: 'lancement_complet');
   }
 
@@ -267,12 +293,17 @@ class AchatsRepository {
     if (motif.trim().isEmpty) throw const FluxException(ErreurFlux.motifObligatoire);
     final a = await _achat(achatId);
     if (a.statut != 'besoin' && a.statut != 'commande') throw const FluxException(ErreurFlux.affectationTerminee);
-    await (db.update(db.achats)..where((x) => x.id.equals(achatId))).write(AchatsCompanion(
-      statut: const Value('annule'),
-      updatedAt: Value(horloge.maintenant()),
-      appareilOrigine: Value(acteur.appareilId),
-    ));
-    await historique.journaliser(acteur: acteur, entite: 'achat', entiteId: achatId, pieceId: a.pieceId, action: 'achat_annule', motif: motif.trim());
+    await (db.update(db.achats)..where((x) => x.id.equals(achatId))).write(
+      AchatsCompanion(statut: const Value('annule'), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+    );
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'achat',
+      entiteId: achatId,
+      pieceId: a.pieceId,
+      action: 'achat_annule',
+      motif: motif.trim(),
+    );
   }
 
   /// A7 — Bon de commande fournisseur : regroupe des lignes commandées chez [fournisseur].
@@ -289,20 +320,22 @@ class AchatsRepository {
     }
     final now = horloge.maintenant();
     final numero = await numerotation.prochainBcf();
-    final bc = await db.into(db.commandesFournisseur).insertReturning(CommandesFournisseurCompanion.insert(
-          numero: numero,
-          fournisseur: lignes.first.fournisseur!.trim(),
-          date: now,
-          note: Value(note?.trim().isEmpty ?? true ? null : note!.trim()),
-          createdAt: Value(now),
-          updatedAt: Value(now),
-          appareilOrigine: Value(acteur.appareilId),
-        ));
-    await (db.update(db.achats)..where((a) => a.id.isIn(achatIds))).write(AchatsCompanion(
-      commandeFournisseurId: Value(bc.id),
-      updatedAt: Value(now),
-      appareilOrigine: Value(acteur.appareilId),
-    ));
+    final bc = await db
+        .into(db.commandesFournisseur)
+        .insertReturning(
+          CommandesFournisseurCompanion.insert(
+            numero: numero,
+            fournisseur: lignes.first.fournisseur!.trim(),
+            date: now,
+            note: Value(note?.trim().isEmpty ?? true ? null : note!.trim()),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            appareilOrigine: Value(acteur.appareilId),
+          ),
+        );
+    await (db.update(db.achats)..where((a) => a.id.isIn(achatIds))).write(
+      AchatsCompanion(commandeFournisseurId: Value(bc.id), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+    );
     await historique.journaliser(
       acteur: acteur,
       entite: 'commande_fournisseur',
@@ -315,8 +348,9 @@ class AchatsRepository {
 
   Future<(CommandeFournisseur, List<AchatEnCours>)> bonCommande(String id) async {
     final bc = await (db.select(db.commandesFournisseur)..where((x) => x.id.equals(id))).getSingle();
-    final rows = await db.customSelect('$_select AND a.commande_fournisseur_id = ?1 ORDER BY a.created_at',
-        variables: [Variable.withString(id)]).get();
+    final rows = await db
+        .customSelect('$_select AND a.commande_fournisseur_id = ?1 ORDER BY a.created_at', variables: [Variable.withString(id)])
+        .get();
     return (bc, [for (final r in rows) _ligne(r)]);
   }
 
@@ -327,12 +361,12 @@ LEFT JOIN commande_fournisseur bc ON bc.id = a.commande_fournisseur_id
 WHERE a.supprime = 0''';
 
   AchatEnCours _ligne(QueryRow r) => AchatEnCours(
-        achat: db.achats.map(r.data),
-        numero: r.readNullable<String>('p_numero'),
-        designationPiece: r.readNullable<String>('p_designation'),
-        etapePiece: r.readNullable<String>('p_etape'),
-        bcf: r.readNullable<String>('bcf'),
-      );
+    achat: db.achats.map(r.data),
+    numero: r.readNullable<String>('p_numero'),
+    designationPiece: r.readNullable<String>('p_designation'),
+    etapePiece: r.readNullable<String>('p_etape'),
+    bcf: r.readNullable<String>('bcf'),
+  );
 
   /// Besoins à commander et lignes commandées pas encore reçues (date promise d'abord).
   Stream<List<AchatEnCours>> surveillerEnCours() => db
@@ -359,24 +393,27 @@ ORDER BY pt.horodatage''',
         readsFrom: {db.affectations, db.operations, db.pieces, db.machines, db.utilisateurs, db.pointages, db.motifs},
       )
       .watch()
-      .map((rows) => [
-            for (final r in rows)
-              ManqueMatiere(
-                pieceId: r.read<String>('piece_id'),
-                numero: r.read<String>('numero'),
-                designation: r.read<String>('designation'),
-                machine: r.read<String>('machine'),
-                ouvrier: r.read<String>('ouvrier'),
-                depuis: DateTime.parse(r.read<String>('depuis')),
-              ),
-          ]);
+      .map(
+        (rows) => [
+          for (final r in rows)
+            ManqueMatiere(
+              pieceId: r.read<String>('piece_id'),
+              numero: r.read<String>('numero'),
+              designation: r.read<String>('designation'),
+              machine: r.read<String>('machine'),
+              ouvrier: r.read<String>('ouvrier'),
+              depuis: DateTime.parse(r.read<String>('depuis')),
+            ),
+        ],
+      );
 
   /// A6 — Coulées et certificats de la matière d'une pièce (pour le BL).
   Future<List<({String coulee, String? certificat})>> tracabilite(String pieceId) async => [
-        for (final a in await (db.select(db.achats)
-              ..where((a) =>
-                  a.pieceId.equals(pieceId) & a.supprime.equals(false) & a.statut.equals('annule').not() & a.numeroCoulee.isNotNull()))
+    for (final a
+        in await (db.select(db.achats)..where(
+              (a) => a.pieceId.equals(pieceId) & a.supprime.equals(false) & a.statut.equals('annule').not() & a.numeroCoulee.isNotNull(),
+            ))
             .get())
-          (coulee: a.numeroCoulee!, certificat: a.numeroCertificat),
-      ];
+      (coulee: a.numeroCoulee!, certificat: a.numeroCertificat),
+  ];
 }

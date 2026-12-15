@@ -1,5 +1,7 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
@@ -29,12 +31,22 @@ class _Atelier {
     admin = await c.creerAdmin();
     karim = await c.creerOuvrier('Karim B.', pin: '2468');
     final resp = Acteur(utilisateurId: admin, appareilId: 'pc-1');
-    final client = await ClientsRepository(c.db, c.historique, horloge: c.horloge).creer(const SaisieClient(societe: 'Sonelgaz'), acteur: resp);
-    tour = await MachinesRepository(c.db, c.historique, horloge: c.horloge)
-        .creer(SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}), acteur: resp);
+    final client = await ClientsRepository(
+      c.db,
+      c.historique,
+      horloge: c.horloge,
+    ).creer(const SaisieClient(societe: 'Sonelgaz'), acteur: resp);
+    tour = await MachinesRepository(c.db, c.historique, horloge: c.horloge).creer(
+      SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}),
+      acteur: resp,
+    );
     final cmds = CommandesRepository(c.db, c.historique, horloge: c.horloge);
     commande = await cmds.creer(
-      SaisieCommande(clientId: client, delai: DateTime.utc(2027, 1, 20), lignes: const [SaisieLigne(designation: 'Axe Ø40', quantite: 5)]),
+      SaisieCommande(
+        clientId: client,
+        delai: DateTime.utc(2027, 1, 20),
+        lignes: const [SaisieLigne(designation: 'Axe Ø40', quantite: 5)],
+      ),
       acteur: resp,
       surServeur: true,
     );
@@ -61,10 +73,13 @@ Future<void> _aller(WidgetTester tester, String chemin) async {
 Future<void> _dansLApp(WidgetTester tester, Future<void> Function() action) async {
   var fini = false;
   Object? erreur;
-  action().then((_) => fini = true, onError: (Object e) {
-    erreur = e;
-    fini = true;
-  });
+  action().then(
+    (_) => fini = true,
+    onError: (Object e) {
+      erreur = e;
+      fini = true;
+    },
+  );
   for (var i = 0; i < 100 && !fini; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
@@ -81,7 +96,12 @@ void main() {
     final c = await tester.runAsync(Contexte.creer);
     final a = _Atelier(c!);
     await tester.runAsync(a.preparer);
-    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await _connecterAdmin(tester);
 
     // Commandes : la commande numérotée par le Serveur, validée.
@@ -176,10 +196,18 @@ void main() {
     await tester.tap(find.byKey(const Key('encaisser-valider')));
     await stabiliser(tester);
     expect(await tester.runAsync(a.etape), 'paiement');
-    expect(find.textContaining('Chèque'), findsOneWidget);
+    expect(find.textContaining('Chèque'), findsWidgets);
+    expect(find.byKey(const Key('panneau-cheques')), findsOneWidget, reason: 'Y4 : chèque à passer à la banque');
 
     // Facture FAC-2026-00001 (numérotée par le Serveur).
-    await _dansLApp(tester, () => a.encaissements.facturer(bl, surServeur: true, acteur: Acteur(utilisateurId: a.admin, appareilId: 'pc-1')));
+    await _dansLApp(
+      tester,
+      () => a.encaissements.facturer(
+        bl,
+        surServeur: true,
+        acteur: Acteur(utilisateurId: a.admin, appareilId: 'pc-1'),
+      ),
+    );
     await stabiliser(tester);
     expect(find.textContaining('FAC-2026-00001'), findsOneWidget);
 
@@ -209,7 +237,12 @@ void main() {
       await a.atelier.debut(aff, acteur: resp);
       await a.atelier.fin(aff, quantite: 5, acteur: resp);
     });
-    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await _connecterAdmin(tester);
 
     await _aller(tester, 'controle');
@@ -255,7 +288,12 @@ void main() {
       await a.atelier.premierePrete(aff, acteur: ouvrier);
       await a.atelier.signalerProbleme(aff, texte: 'Cote 12 illisible', acteur: ouvrier);
     });
-    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await _connecterAdmin(tester);
 
     await _aller(tester, 'controle');
@@ -274,8 +312,12 @@ void main() {
     await tester.tap(find.byKey(const Key('texte-valider')));
     await stabiliser(tester);
     expect(find.text('Cote 12 illisible'), findsNothing);
-    final reponses = await tester.runAsync(() async =>
-        [for (final n in await c.db.select(c.db.notificationsAtelier).get()) if (n.type == 'reponse') '${n.destinataireId} ${n.texte}']);
+    final reponses = await tester.runAsync(
+      () async => [
+        for (final n in await c.db.select(c.db.notificationsAtelier).get())
+          if (n.type == 'reponse') '${n.destinataireId} ${n.texte}',
+      ],
+    );
     expect(reponses, ['${a.karim} Voir indice B']);
 
     // L'ouvrier finit (autre appareil), puis contrôle final : 1 hors tolérance acceptée par le client.
@@ -310,7 +352,10 @@ void main() {
       await a.flux.definirPreparation(
         a.piece,
         operations: const [(description: 'Tournage', typeMachine: 'Tour CN'), (description: 'Zingage', typeMachine: null)],
-        options: const [OptionsOperation(), OptionsOperation(nature: 'traitement_surface', externe: true, fournisseur: 'Galva Blida')],
+        options: const [
+          OptionsOperation(),
+          OptionsOperation(nature: 'traitement_surface', externe: true, fournisseur: 'Galva Blida'),
+        ],
         acteur: resp,
       );
       await a.flux.avancer(a.piece, acteur: resp);
@@ -319,7 +364,12 @@ void main() {
       await a.atelier.debut(aff, acteur: resp);
       await a.atelier.fin(aff, quantite: 5, acteur: resp);
     });
-    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await _connecterAdmin(tester);
 
     await _aller(tester, 'sous-traitance');
@@ -349,7 +399,12 @@ void main() {
       await a.flux.avancer(a.piece, acteur: resp);
       await a.flux.avancer(a.piece, acteur: resp);
     });
-    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await _connecterAdmin(tester);
 
     await _aller(tester, 'achats');
@@ -380,7 +435,12 @@ void main() {
     final c = await tester.runAsync(Contexte.creer);
     final a = _Atelier(c!);
     await tester.runAsync(a.preparer);
-    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await _connecterAdmin(tester);
 
     await _aller(tester, 'commandes');
@@ -401,7 +461,23 @@ void main() {
     await tester.enterText(find.byKey(Key('modif-quantite-${a.piece}')), '8');
     await tester.enterText(find.byKey(const Key('modif-motif')), 'Appel du client');
     await stabiliser(tester);
+    // X3 — pendant ce temps, Karim écrit un commentaire sur la pièce depuis un autre poste.
+    a.c.horloge.valeur = DateTime.now().toUtc().add(const Duration(minutes: 1));
+    await _dansLApp(
+      tester,
+      () => a.c.historique.journaliser(
+        acteur: Acteur(utilisateurId: a.karim, appareilId: 'pc-2'),
+        entite: 'piece',
+        entiteId: a.piece,
+        pieceId: a.piece,
+        action: 'commentaire',
+      ),
+    );
     await tester.tap(find.byKey(const Key('modif-valider')));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('modif-concurrente')), findsOneWidget);
+    expect(find.textContaining('Karim B. a modifié cette pièce'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('modif-concurrente-ok')));
     await stabiliser(tester);
     expect((await tester.runAsync(() => a.flux.piece(a.piece)))!.quantite, 8);
 
@@ -415,6 +491,98 @@ void main() {
     await stabiliser(tester);
     expect(find.textContaining('Annulée'), findsOneWidget);
     expect((await tester.runAsync(() => a.flux.piece(a.piece)))!.statut, 'annulee');
+    await fermer(tester, c.db);
+  });
+
+  testWidgets('PC Livraison : remise 10 %, encaissement global par chèque rejeté, clients à relancer, retour client', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    final a = _Atelier(c!);
+    await tester.runAsync(() async {
+      await a.preparer();
+      await (c.db.update(c.db.pieces)..where((x) => x.id.equals(a.piece))).write(
+        const PiecesCompanion(
+          etapeActuelle: Value('livraison'),
+          quantiteAcceptee: Value(5),
+          quantiteFaite: Value(5),
+          prixFinal: Value(1000),
+        ),
+      );
+    });
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
+    await _connecterAdmin(tester);
+
+    await _aller(tester, 'livraison');
+    await tester.tap(_cleCommencantPar('creer-bl-'));
+    await stabiliser(tester);
+    final bl = (await tester.runAsync(() => c.db.select(c.db.livraisons).getSingle()))!.id;
+
+    // R1 — remise de 10 % sur le BL.
+    await tester.tap(find.text('Bons de livraison'));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(Key('menu-bl-$bl')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('bl-remise')));
+    await stabiliser(tester);
+    await tester.tap(find.text('%'));
+    await tester.enterText(find.byKey(const Key('remise-valeur')), '10');
+    await tester.enterText(find.byKey(const Key('remise-motif')), 'Client fidèle');
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('remise-valider')));
+    await stabiliser(tester);
+    expect((await tester.runAsync(() => a.encaissements.montantBl(bl)))!, 4500);
+
+    // Y3 + Y4 — un chèque de 6 000 DA : 4 500 sur le BL, 1 500 en crédit ; puis rejeté.
+    await tester.tap(find.text('À encaisser'));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('encaissement-global')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('versement-client')));
+    await stabiliser(tester);
+    await tester.tap(find.text('Sonelgaz').last);
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('encaisser-montant')), '6000');
+    await tester.tap(find.byKey(const Key('mode-cheque')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('versement-valider')));
+    await stabiliser(tester);
+    expect(await tester.runAsync(a.etape), 'archive');
+    expect(find.textContaining('Réparti sur 1 BL'), findsOneWidget);
+    expect(find.byKey(const Key('panneau-cheques')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'6\s000,00 DA')), findsWidgets);
+    await tester.tap(_cleCommencantPar('cheque-rejete-'));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('texte-saisie')), 'Sans provision');
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('texte-valider')));
+    await stabiliser(tester);
+    expect(await tester.runAsync(a.etape), 'paiement');
+    expect((await tester.runAsync(() => a.encaissements.detail(bl)))!.reste, 4500);
+    expect((await tester.runAsync(() async => a.encaissements.creditClient((await c.db.select(c.db.clients).getSingle()).id)))!, 0);
+
+    // Y6 — clients à relancer.
+    await tester.tap(find.text('Clients à relancer'));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('table-relances')), findsOneWidget);
+    expect(find.text('Sonelgaz (1)'), findsOneWidget);
+
+    // L2 — retour client : 1 pièce à retoucher.
+    await tester.tap(find.text('Bons de livraison'));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(Key('menu-bl-$bl')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('bl-retour')));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('retour-motif')), 'Rayure');
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('retour-valider')));
+    await stabiliser(tester);
+    expect(await tester.runAsync(a.etape), 'fabrication');
+    expect((await tester.runAsync(() => a.flux.piece(a.piece)))!.quantiteSansFacture, 1);
     await fermer(tester, c.db);
   });
 
@@ -571,12 +739,19 @@ void main() {
       await a.preparer();
       final resp = Acteur(utilisateurId: a.admin, appareilId: 'pc-1');
       final yacine = await c.creerOuvrier('Yacine M.', pin: '1357');
-      tour2 = await MachinesRepository(c.db, c.historique, horloge: c.horloge)
-          .creer(SaisieMachine(nom: 'Tour CN 2', type: 'Tour CN', ouvrierIds: {yacine}), acteur: resp);
+      tour2 = await MachinesRepository(c.db, c.historique, horloge: c.horloge).creer(
+        SaisieMachine(nom: 'Tour CN 2', type: 'Tour CN', ouvrierIds: {yacine}),
+        acteur: resp,
+      );
       await a.flux.avancer(a.piece, acteur: resp); // → ingénieur
       await a.flux.avancer(a.piece, acteur: resp); // → achats
     });
-    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await _connecterAdmin(tester);
 
     // Achats : « Du stock » → seule la quantité prise du stock est demandée.
@@ -625,7 +800,12 @@ void main() {
       await a.flux.avancer(a.piece, acteur: resp); // → ingénieur
       await a.flux.avancer(a.piece, acteur: resp); // → achats
     });
-    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await _connecterAdmin(tester);
 
     await _aller(tester, 'stock');
@@ -665,8 +845,11 @@ void main() {
     await tester.runAsync(() async {
       await a.preparer();
       final resp = Acteur(utilisateurId: a.admin, appareilId: 'pc-1');
-      await a.flux.definirPreparation(a.piece,
-          operations: const [(description: 'Tournage', typeMachine: 'Tour CN'), (description: 'Fraisage', typeMachine: null)], acteur: resp);
+      await a.flux.definirPreparation(
+        a.piece,
+        operations: const [(description: 'Tournage', typeMachine: 'Tour CN'), (description: 'Fraisage', typeMachine: null)],
+        acteur: resp,
+      );
       await a.flux.avancer(a.piece, acteur: resp);
       await a.flux.avancer(a.piece, acteur: resp);
       await a.flux.confirmerAchat(a.piece, quantite: 3, acteur: resp);

@@ -56,8 +56,8 @@ class AuthService {
     required this.historique,
     Hachage? hachage,
     Horloge? horloge,
-  })  : hachage = hachage ?? const Hachage(),
-        horloge = horloge ?? const HorlogeSysteme();
+  }) : hachage = hachage ?? const Hachage(),
+       horloge = horloge ?? const HorlogeSysteme();
 
   final AppDatabase db;
   final UtilisateursRepository utilisateurs;
@@ -89,10 +89,12 @@ class AuthService {
     if (!ok) {
       final echecs = u.echecsConnexion + 1;
       final verrouiller = echecs >= AppConfig.echecsAvantVerrouillage;
-      await (db.update(db.utilisateurs)..where((x) => x.id.equals(u.id))).write(UtilisateursCompanion(
-            echecsConnexion: Value(verrouiller ? 0 : echecs),
-            verrouilleJusqua: verrouiller ? Value(now.add(AppConfig.dureeVerrouillage)) : const Value.absent(),
-          ));
+      await (db.update(db.utilisateurs)..where((x) => x.id.equals(u.id))).write(
+        UtilisateursCompanion(
+          echecsConnexion: Value(verrouiller ? 0 : echecs),
+          verrouilleJusqua: verrouiller ? Value(now.add(AppConfig.dureeVerrouillage)) : const Value.absent(),
+        ),
+      );
       if (verrouiller) {
         await historique.journaliser(
           acteur: Acteur(appareilId: appareilId),
@@ -106,11 +108,9 @@ class AuthService {
       }
       return ConnexionRefusee(essaisRestants: AppConfig.echecsAvantVerrouillage - echecs);
     }
-    await (db.update(db.utilisateurs)..where((x) => x.id.equals(u.id))).write(UtilisateursCompanion(
-          echecsConnexion: const Value(0),
-          verrouilleJusqua: const Value(null),
-          derniereConnexion: Value(now),
-        ));
+    await (db.update(db.utilisateurs)..where((x) => x.id.equals(u.id))).write(
+      UtilisateursCompanion(echecsConnexion: const Value(0), verrouilleJusqua: const Value(null), derniereConnexion: Value(now)),
+    );
     await historique.journaliser(
       acteur: Acteur(utilisateurId: u.id, appareilId: appareilId),
       entite: 'session',
