@@ -94,8 +94,10 @@ class _CarteAAffecter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final numero = p.piece.numero ?? '—';
+    // Une pièce peut avoir deux lignes (Op.10 reste + Op.20 en flux) : clés distinctes.
+    final suffixe = p.premiere ? p.piece.id : '${p.piece.id}-${p.operationId}';
     final tuile = ListTile(
-      key: Key('a-affecter-${p.piece.id}'),
+      key: Key('a-affecter-$suffixe'),
       title: Wrap(
         spacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -105,7 +107,10 @@ class _CarteAAffecter extends ConsumerWidget {
             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
           ),
           Text(p.piece.designation, style: const TextStyle(fontWeight: FontWeight.w600)),
-          Text(p.rejetee && p.rejetQuantite > 0 ? l.aRetoucherSur(p.rejetQuantite, p.piece.quantite) : '× ${p.piece.quantite}',
+          Text(
+              p.partielle
+                  ? l.resteAAffecter(p.reste, p.quantiteVisee)
+                  : (p.rejetee && p.rejetQuantite > 0 ? l.aRetoucherSur(p.rejetQuantite, p.piece.quantite) : '× ${p.piece.quantite}'),
               style: TextStyle(color: p.rejetee ? AppColors.statutRejete : AppColors.texteSecondaire, fontWeight: p.rejetee ? FontWeight.w600 : null)),
         ],
       ),
@@ -117,6 +122,14 @@ class _CarteAAffecter extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             if (p.rejetee) Etiquette(l.rejetee, fond: AppColors.statutRejeteFond, couleur: AppColors.statutRejete),
+            if (p.enFlux)
+              Etiquette(
+                l.enFluxPretes(p.pretesPrecedente!, p.quantiteVisee, p.operationPrecedente ?? ''),
+                icone: Icons.double_arrow,
+                fond: AppColors.succesFond,
+                couleur: AppColors.vert,
+              ),
+            if (p.partielle) Etiquette(l.dejaSurMachines(p.affectationsActives), icone: Icons.call_split, couleur: AppColors.bleuAcier),
             if (p.rejetee && motifRejet(l, p) != null)
               Text(motifRejet(l, p)!, style: const TextStyle(fontSize: 12, color: AppColors.statutRejete)),
             if (p.piece.priorite != 'normale') EtiquettePriorite(p.piece.priorite),
@@ -135,7 +148,7 @@ class _CarteAAffecter extends ConsumerWidget {
         ),
       ),
       trailing: FilledButton.tonal(
-        key: Key('affecter-${p.piece.id}'),
+        key: Key('affecter-$suffixe'),
         onPressed: () => showDialog<void>(
           context: context,
           builder: (_) => AffecterDialog(p: p),
@@ -176,10 +189,19 @@ String? motifRejet(AppLocalizations l, PieceAAffecter p) {
 /// « Op. 1/2 · Tournage » quand la gamme a plusieurs opérations.
 String libelleOperation(AppLocalizations l, PieceAAffecter p) {
   final nom = p.operation.isEmpty ? l.operationParDefaut : p.operation;
-  return p.nbOperations > 1 ? l.operationNumero(p.operationsFaites + 1, p.nbOperations, nom) : nom;
+  return p.nbOperations > 1 ? l.operationNumero(p.rang, p.nbOperations, nom) : nom;
+}
+
+/// Une machine déjà choisie dans un partage (avant validation).
+class _LignePartage {
+  _LignePartage(this.machine, this.ouvrier, this.quantite);
+  final MachineDetail machine;
+  final String ouvrier;
+  int quantite;
 }
 
 /// Affecter : machine (en service), ouvrier habilité sur cette machine, quantité, « en premier ».
+/// « + une autre machine » : la même opération partagée sur plusieurs machines en même temps.
 class AffecterDialog extends ConsumerStatefulWidget {
   const AffecterDialog({super.key, required this.p, this.machineInitiale});
   final PieceAAffecter p;
@@ -195,10 +217,12 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
   String? _machine;
   String? _ouvrier;
   bool _enPremier = false;
-  late final _qte = TextEditingController(
-    text:
-        '${widget.p.rejetee ? (widget.p.piece.quantite - widget.p.piece.quantiteAcceptee).clamp(1, widget.p.piece.quantite) : widget.p.piece.quantite}',
-  );
+  final _lignes = <_LignePartage>[];
+
+  /// Quantité sans machine à l'ouverture (toute la pièce, ou ce qui reste d'un partage).
+  int get _reste => widget.p.reste > 0 ? widget.p.reste : widget.p.quantiteVisee.clamp(1, 1 << 31);
+  int get _dejaPartage => _lignes.fold(0, (t, x) => t + x.quantite);
+  late final _qte = TextEditingController(text: '$_reste');
 
   @override
   void initState() {
@@ -213,11 +237,35 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
     super.dispose();
   }
 
+  /// Ajoute la machine en cours de choix au partage ; le champ quantité propose le reste.
+  void _ajouterLigne(MachineDetail m) {
+    final q = int.tryParse(_qte.text) ?? 0;
+    setState(() {
+      _lignes.add(_LignePartage(m, _ouvrier!, q));
+      _machine = null;
+      _ouvrier = null;
+      _qte.text = '${(_reste - _dejaPartage).clamp(0, _reste)}';
+    });
+  }
+
+  /// Partage également le reste entre les machines choisies (+ celle en cours de choix).
+  void _egaliser() {
+    final enCours = _machine != null && _ouvrier != null;
+    final parts = AtelierRepository.partagerEgal(_reste, _lignes.length + (enCours ? 1 : 0));
+    setState(() {
+      for (var i = 0; i < _lignes.length; i++) {
+        _lignes[i].quantite = parts[i];
+      }
+      if (enCours) _qte.text = '${parts.last}';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final toutes = ref.watch(machinesActivesProvider).value ?? const <MachineDetail>[];
     final type = widget.p.typeMachine;
+    final dejaChoisies = {for (final x in _lignes) x.machine.machine.id};
     // Les machines du type demandé par la gamme d'abord.
     final machines = [...toutes]
       ..sort((a, b) {
@@ -232,6 +280,13 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
     final duType = type == null ? machines : machines.where((m) => m.machine.type == type).toList();
     final autres = type == null ? const <MachineDetail>[] : machines.where((m) => m.machine.type != type).toList();
     final autresOuvertes = duType.isEmpty || autres.any((m) => m.machine.id == _machine);
+    final qteCourante = int.tryParse(_qte.text) ?? 0;
+    final courantComplet = _machine != null && _ouvrier != null && qteCourante > 0;
+    final total = _dejaPartage + (courantComplet ? qteCourante : 0);
+    final depasse = total > _reste;
+    final lignesValides = _lignes.every((x) => x.quantite > 0);
+    final peutValider = !depasse && lignesValides && (courantComplet || (_lignes.isNotEmpty && _machine == null));
+    final peutAjouter = choisie != null && _ouvrier != null && qteCourante > 0 && _dejaPartage + qteCourante < _reste;
     Widget puces(List<MachineDetail> liste) => Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -246,7 +301,7 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                 ),
                 label: Text(m.machine.nom),
                 selected: _machine == m.machine.id,
-                onSelected: m.enPanne
+                onSelected: m.enPanne || dejaChoisies.contains(m.machine.id)
                     ? null
                     : (v) => setState(() {
                         _machine = v ? m.machine.id : null;
@@ -272,11 +327,55 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(libelleOperation(l, widget.p), style: const TextStyle(fontWeight: FontWeight.w600)),
-            if (widget.p.nbOperations - widget.p.operationsFaites > 1)
+            if (widget.p.enFlux)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Bandeau(
+                  '${l.enFluxPretes(widget.p.pretesPrecedente!, widget.p.quantiteVisee, widget.p.operationPrecedente ?? '')}\n${l.enFluxAide}',
+                  icone: Icons.double_arrow,
+                ),
+              ),
+            if (widget.p.nbOperations > widget.p.rang)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(l.operationsSuivantesAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
               ),
+            if (widget.p.partielle)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Bandeau(
+                  '${l.dejaSurMachines(widget.p.affectationsActives)} · ${l.resteAAffecter(widget.p.reste, widget.p.quantiteVisee)}',
+                ),
+              ),
+            if (_lignes.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              for (final (i, x) in _lignes.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(children: [
+                    const Icon(Icons.precision_manufacturing, size: 18, color: AppColors.bleuAcier),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${x.machine.machine.nom} · ${x.machine.ouvriers.where((u) => u.id == x.ouvrier).firstOrNull?.nom ?? '—'}',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    Text('× ${x.quantite}', key: Key('ligne-partage-$i'), style: const TextStyle(fontWeight: FontWeight.w700, fontFamily: AppFonts.latin)),
+                    IconButton(
+                      key: Key('ligne-partage-retirer-$i'),
+                      tooltip: l.retirerLigne,
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.close, size: 18),
+                      onPressed: () => setState(() {
+                        _lignes.removeAt(i);
+                        if (_machine == null) _qte.text = '${(_reste - _dejaPartage).clamp(0, _reste)}';
+                      }),
+                    ),
+                  ]),
+                ),
+              const Divider(),
+            ],
             const SizedBox(height: 12),
             Text(type == null ? l.machine : '${l.machine} · $type', style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
             const SizedBox(height: 6),
@@ -322,7 +421,8 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                     key: const Key('affecter-quantite'),
                     controller: _qte,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(labelText: l.quantite),
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(labelText: l.quantite, helperText: l.resteAAffecter(_reste - _dejaPartage, _reste)),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -339,6 +439,45 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            // Partage : la même opération sur plusieurs machines en même temps.
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('affecter-ajouter-machine'),
+                  onPressed: peutAjouter ? () => _ajouterLigne(choisie) : null,
+                  icon: const Icon(Icons.add, size: 18),
+                  label: Text(l.partagerAutreMachine),
+                ),
+                if (_lignes.isNotEmpty)
+                  TextButton.icon(
+                    key: const Key('affecter-egaliser'),
+                    onPressed: _egaliser,
+                    icon: const Icon(Icons.balance, size: 18),
+                    label: Text(l.partagerEgal),
+                  ),
+              ],
+            ),
+            if (_lignes.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(l.partagerAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+              )
+            else ...[
+              const SizedBox(height: 8),
+              Text(
+                l.totalPartage(total, _reste),
+                key: const Key('affecter-total'),
+                style: TextStyle(fontWeight: FontWeight.w700, color: depasse ? AppColors.rouge : AppColors.bleuNuit),
+              ),
+              if (depasse)
+                Text(l.erreurQuantiteSansMachine, style: const TextStyle(fontSize: 12, color: AppColors.rouge))
+              else if (total < _reste)
+                Text(l.resteEnAttente(_reste - total), style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            ],
           ],
         ),
         ),
@@ -347,31 +486,54 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
         FilledButton(
           key: const Key('affecter-valider'),
-          onPressed: _machine == null || _ouvrier == null
+          onPressed: !peutValider
               ? null
               : () async {
-                  String? affectationId;
+                  final lignes = [
+                    for (final x in _lignes) LigneAffectation(machineId: x.machine.machine.id, ouvrierId: x.ouvrier, quantite: x.quantite),
+                    if (courantComplet) LigneAffectation(machineId: _machine!, ouvrierId: _ouvrier!, quantite: qteCourante),
+                  ];
+                  final repo = ref.read(atelierRepoProvider);
+                  final acteur = ref.read(acteurProvider);
+                  var ids = <String>[];
                   final ok = await executer(
                     context,
-                    () async => affectationId = await ref
-                        .read(atelierRepoProvider)
-                        .affecter(
-                          pieceId: widget.p.piece.id,
-                          machineId: _machine!,
-                          ouvrierId: _ouvrier!,
-                          quantite: int.tryParse(_qte.text),
-                          enPremier: _enPremier,
-                          acteur: ref.read(acteurProvider),
-                        ),
+                    () async => ids = lignes.length == 1
+                        ? [
+                            await repo.affecter(
+                              pieceId: widget.p.piece.id,
+                              operationId: widget.p.operationId,
+                              machineId: lignes.first.machineId,
+                              ouvrierId: lignes.first.ouvrierId,
+                              quantite: lignes.first.quantite,
+                              enPremier: _enPremier,
+                              acteur: acteur,
+                            ),
+                          ]
+                        : await repo.affecterPlusieurs(
+                            pieceId: widget.p.piece.id,
+                            operationId: widget.p.operationId,
+                            lignes: lignes,
+                            enPremier: _enPremier,
+                            acteur: acteur,
+                          ),
                     succes: l.affectationFaite,
                   );
                   if (!ok || !context.mounted) return;
-                  final papier = ouvriers.where((u) => u.id == _ouvrier).firstOrNull?.fichePapierDefaut ?? false;
+                  // « Fiche papier par défaut » : l'impression s'ouvre tout de suite.
+                  final papier = {
+                    for (final m in machines)
+                      for (final u in m.ouvriers)
+                        if (u.fichePapierDefaut) u.id,
+                  };
+                  final avecPapier = [
+                    for (final (i, x) in lignes.indexed)
+                      if (papier.contains(x.ouvrierId)) ids[i],
+                  ];
                   Navigator.of(context).pop();
-                  if (papier) {
-                    // « Fiche papier par défaut » : l'impression s'ouvre tout de suite.
-                    final files = await ref.read(atelierRepoProvider).surveillerFiles().first;
-                    final t = [for (final f in files) ...f.travaux].where((x) => x.affectation.id == affectationId).toList();
+                  if (avecPapier.isNotEmpty) {
+                    final files = await repo.surveillerFiles().first;
+                    final t = [for (final f in files) ...f.travaux].where((x) => avecPapier.contains(x.affectation.id)).toList();
                     if (context.mounted) await imprimerFiches(context, ref, t);
                   }
                 },
@@ -495,7 +657,10 @@ class _ColonneMachine extends ConsumerWidget {
                                   style: const TextStyle(fontWeight: FontWeight.w600),
                                 ),
                                 subtitle: Text(
-                                  '${t.operation} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}\n$etat'
+                                  '${t.operation} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}'
+                                  '${!t.affectation.retouche && t.affectation.quantite < t.quantiteCommande ? ' / ${t.quantiteCommande}' : ''}\n$etat'
+                                  '${t.pretesPrecedente != null ? ' · ${l.enFluxPretes(t.pretesPrecedente!, t.quantiteCommande, t.operationPrecedente ?? '')}' : ''}'
+                                  '${t.pretesSignalees != null ? ' · ${l.pretesSignalees(t.pretesSignalees!)}' : ''}'
                                   '${t.affectation.retouche ? ' · ${l.retouche}' : ''}',
                                   style: TextStyle(fontSize: 12, color: couleur == AppColors.texteSecondaire ? null : couleur),
                                 ),
@@ -514,6 +679,9 @@ class _ColonneMachine extends ConsumerWidget {
                                         await repo.retirer(t.affectation.id, acteur: acteur);
                                       case 'imprimer':
                                         if (context.mounted) await imprimerFiches(context, ref, [t]);
+                                      case 'pretes':
+                                        final q = await demanderPretes(context, t);
+                                        if (q != null) await repo.signalerPretes(t.affectation.id, quantite: q, acteur: acteur);
                                     }
                                   }),
                                   itemBuilder: (_) => [
@@ -522,6 +690,8 @@ class _ColonneMachine extends ConsumerWidget {
                                     PopupMenuItem(value: 'monter', child: Text(l.monter)),
                                     PopupMenuItem(value: 'descendre', child: Text(l.descendre)),
                                     if (!t.enCours) PopupMenuItem(value: 'retirer', child: Text(l.retirerDeLaFile)),
+                                    if (t.affectation.statut == 'en_cours' && t.aSuivante)
+                                      PopupMenuItem(value: 'pretes', child: Text(l.pretesSuivanteBouton)),
                                   ],
                                 ),
                               ),
@@ -536,6 +706,38 @@ class _ColonneMachine extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// PC : « X pièces faites, prêtes pour l'opération suivante » (pour un ouvrier sans téléphone).
+Future<int?> demanderPretes(BuildContext context, TravailEnFile t) {
+  final c = TextEditingController(text: '${t.pretesSignalees ?? 0}');
+  return showDialog<int>(
+    context: context,
+    builder: (context) {
+      final l = context.l10n;
+      return AlertDialog(
+        title: Text('${t.numero} · ${t.operation}'),
+        content: SizedBox(
+          width: 400,
+          child: TextField(
+            key: const Key('pretes-quantite'),
+            controller: c,
+            autofocus: true,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(labelText: l.combienPretes, helperText: '≤ ${t.affectation.quantite}', helperMaxLines: 2),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+          FilledButton(
+            key: const Key('pretes-valider'),
+            onPressed: () => Navigator.of(context).pop(int.tryParse(c.text)),
+            child: Text(l.actionConfirmer),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 // ======================================================================= Notifications

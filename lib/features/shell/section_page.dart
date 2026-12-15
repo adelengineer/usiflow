@@ -11,6 +11,7 @@ import '../production/devis_page.dart';
 import '../production/etapes_pages.dart';
 import '../production/journee_page.dart';
 import '../production/livraison_page.dart';
+import '../production/stock_page.dart';
 import '../production/suivi_page.dart';
 import '../settings/parametres_page.dart';
 import '../todo/a_faire_page.dart';
@@ -114,6 +115,7 @@ class _SectionPageState extends ConsumerState<SectionPage> {
         Section.saisie => const SaisiePage(),
         Section.journee => const JourneePage(),
         Section.achats => const AchatsPage(),
+        Section.stock => const StockPage(),
         Section.controle => const ControlePage(),
         Section.tarification => const TarificationPage(),
         Section.livraison => const LivraisonPage(),

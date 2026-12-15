@@ -21,7 +21,7 @@ abstract final class ReglesEnvoi {
 
   /// Le téléphone n'écrit que ce que fait un ouvrier.
   static const tablesTelephone = {
-    'utilisateur', 'historique', 'pointage', 'presence', 'commentaire', 'preference_utilisateur',
+    'utilisateur', 'historique', 'pointage', 'transfert_operation', 'presence', 'commentaire', 'preference_utilisateur',
     // Effets du pointage (Début / Fin) sur l'affectation, l'opération et la pièce.
     'affectation', 'operation', 'piece',
   };
@@ -42,7 +42,7 @@ abstract final class ReglesEnvoi {
   static Set<String>? colonnesPermises(String table, String typeAppareil) =>
       colonnesLimitees[table] ?? (typeAppareil == 'telephone' ? colonnesLimiteesTelephone[table] : null);
 
-  static const tablesAjoutSeulement = {'historique', 'pointage'};
+  static const tablesAjoutSeulement = {'historique', 'pointage', 'transfert_operation', 'mouvement_stock'};
 
   static bool tableAutorisee(String table, String typeAppareil) {
     if (!tablesSynchronisees.contains(table) || tablesServeurSeul.contains(table)) return false;

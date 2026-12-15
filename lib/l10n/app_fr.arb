@@ -1647,7 +1647,7 @@
       }
     }
   },
-  "operationsSuivantesAide": "Les opérations suivantes s'affectent quand celle-ci est terminée.",
+  "operationsSuivantesAide": "L’opération suivante s’affecte dès que celle-ci a toute sa quantité sur des machines : elle peut tourner en même temps (chaque pièce finie passe à la machine suivante).",
   "decisionRetouche": "Retouche",
   "decisionRebut": "Rebut",
   "rejetRetoucheAide": "{ok} acceptée(s) continuent ; {n} retourne(nt) en Fabrication pour retouche (visible dans Notifications). Les acceptées peuvent déjà être livrées.",
@@ -1777,5 +1777,172 @@
   "moinsUn": "Moins 1",
   "plusUn": "Plus 1",
   "choisirMachineDabord": "Choisissez d’abord une machine : ses ouvriers habilités apparaîtront ici.",
-  "rechercherFiche": "N°, pièce, machine, ouvrier…"
+  "rechercherFiche": "N°, pièce, machine, ouvrier…",
+  "resteAAffecter": "Reste {reste} / {total} sans machine",
+  "@resteAAffecter": {
+    "placeholders": {
+      "reste": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dejaSurMachines": "Déjà sur {n} machine(s)",
+  "@dejaSurMachines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "partagerAutreMachine": "Partager : + une autre machine",
+  "partagerAide": "Même opération sur plusieurs machines en même temps : choisissez machine, ouvrier et quantité, puis « + une autre machine ».",
+  "partagerEgal": "Partager également",
+  "totalPartage": "Total : {total} / {reste}",
+  "@totalPartage": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "reste": {
+        "type": "int"
+      }
+    }
+  },
+  "resteEnAttente": "{n} resteront dans « À affecter »",
+  "@resteEnAttente": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "retirerLigne": "Retirer cette ligne",
+  "erreurDejaAffectee": "Toute la quantité a déjà une machine.",
+  "erreurQuantiteSansMachine": "Quantité trop grande : plus que ce qui reste sans machine.",
+  "erreurMachineEnDouble": "La même machine est choisie deux fois.",
+  "erreurProvenance": "Indiquez la quantité prise du stock et/ou achetée.",
+  "matierePrete": "Matière prête",
+  "provenanceMatiere": "Provenance de la matière",
+  "provenanceAchat": "Achetée",
+  "provenanceStock": "Du stock",
+  "provenanceLesDeux": "Stock + achat",
+  "quantiteStock": "Quantité prise du stock",
+  "valeurStock": "Valeur du stock utilisé",
+  "valeurStockAide": "Optionnel. Compte dans le coût matière de la pièce.",
+  "resteAAcheter": "Reste à acheter : {calcul}",
+  "@resteAAcheter": {
+    "placeholders": {
+      "calcul": {
+        "type": "String"
+      }
+    }
+  },
+  "achatDetailStock": "Stock : {q}",
+  "@achatDetailStock": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "achatDetailAchat": "Acheté : {q}",
+  "@achatDetailAchat": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "unite": "Unité",
+  "erreurStockInsuffisant": "Pas assez en stock pour cette quantité.",
+  "erreurOperationPrecedente": "L’opération précédente n’a pas encore toute sa quantité sur des machines.",
+  "erreurStockDimension": "Indiquez la dimension (ex. Ø50, Plat 40×10).",
+  "erreurStockDoublon": "Cet article existe déjà : ajoutez la quantité avec « Entrée ».",
+  "erreurStockInactif": "Article désactivé.",
+  "navStock": "Stock",
+  "sousTitreStock": "Matière en magasin : stock de départ, restes et chutes des commandes",
+  "visiteStock": "Un article = une matière à une dimension (C45 · Ø50). La quantité = somme des entrées et sorties.\n« Entrée » : stock de départ, reste d’une commande précédente, achat pour le stock.\nAux Achats, « Du stock » fait sortir la matière de la pièce ; un retour arrière la remet.\n« Inventaire » : saisissez ce que vous comptez, l’écart est enregistré.",
+  "aucunArticleStock": "Aucun article en stock. Ajoutez votre matière : barres, restes des commandes précédentes, chutes.",
+  "nouvelArticle": "Nouvel article",
+  "modifierArticle": "Modifier l’article",
+  "dimension": "Dimension",
+  "dimensionAide": "Ex. Ø50, Plat 40×10, Tube 60×5, Tôle ép. 10",
+  "emplacement": "Emplacement",
+  "disponible": "Disponible",
+  "stockEntree": "Entrée",
+  "stockSortie": "Sortie",
+  "stockInventaire": "Inventaire",
+  "stockMouvements": "Mouvements",
+  "quantiteComptee": "Quantité comptée",
+  "ecartInventaire": "Écart enregistré : {ecart}",
+  "@ecartInventaire": {
+    "placeholders": {
+      "ecart": {
+        "type": "String"
+      }
+    }
+  },
+  "aucunEcart": "Aucun écart : rien à corriger.",
+  "origine": "Origine",
+  "origineInitial": "Stock de départ",
+  "origineReste": "Reste / chute d’une commande",
+  "origineAchat": "Acheté pour le stock",
+  "originePiece": "Sortie pour une pièce",
+  "origineInventaire": "Inventaire",
+  "origineAnnulation": "Retour (annulation)",
+  "origineManuel": "Autre",
+  "afficherInactifs": "Afficher les articles désactivés",
+  "rechercherStock": "Matière, dimension, emplacement…",
+  "articleStock": "Article du magasin",
+  "articleNonSuivi": "Non suivi au magasin",
+  "disponibleStock": "Disponible : {q}",
+  "@disponibleStock": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "mettreResteEnStock": "Reste → stock",
+  "resteDeLaPiece": "Reste de {numero}",
+  "@resteDeLaPiece": {
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "articleExistantOuNouveau": "Article (ou créez-en un dans l’écran Stock)",
+  "enFluxPretes": "En flux : {n} / {total} prêtes ({op})",
+  "@enFluxPretes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "enFluxAide": "Cette opération peut commencer pendant que la précédente continue : chaque pièce finie passe ici.",
+  "pretesSuivanteBouton": "Pièces prêtes pour l’op. suivante",
+  "combienPretes": "Combien de pièces faites jusqu’ici (prêtes pour l’opération suivante) ?",
+  "pretesSignalees": "{n} prêtes pour la suite",
+  "@pretesSignalees": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pretesEnvoyees": "Signalé : la machine suivante voit ces pièces.",
+  "actionPretesSuivante": "Pièces prêtes pour l’opération suivante",
+  "actionStockEntree": "Entrée en stock",
+  "actionStockSortie": "Sortie de stock"
 }

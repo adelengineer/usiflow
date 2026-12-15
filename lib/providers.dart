@@ -46,6 +46,7 @@ import 'domain/services/auth_service.dart';
 import 'domain/services/recuperation_service.dart';
 import 'network/appairage.dart';
 import 'network/client_serveur.dart';
+import 'data/repositories/stock_repository.dart';
 import 'network/decouverte.dart';
 import 'network/serveur_local.dart';
 import 'network/synchronisation.dart';
@@ -55,7 +56,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.23';
+const versionApplication = '0.3.25';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -134,6 +135,8 @@ final matieresRepoProvider = Provider(
     (ref) => MatieresRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
 final tarificationRepoProvider = Provider(
     (ref) => TarificationRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+final stockRepoProvider = Provider(
+    (ref) => StockRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
 final suiviRepoProvider = Provider((ref) => SuiviRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
 
 /// Cet appareil est-il le Serveur (numéros définitifs, BL) ?
