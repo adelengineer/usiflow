@@ -3642,4 +3642,442 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get actionStockSortie => 'Sortie de stock';
+
+  @override
+  String get motifAttenteIngenieur => 'Attente ingénieur (problème signalé)';
+
+  @override
+  String get erreurPremiereNonValidee =>
+      'Faites d’abord contrôler la 1ère pièce.';
+
+  @override
+  String get erreurPremiereEnAttente =>
+      '1ère pièce au contrôle : attendez la réponse.';
+
+  @override
+  String get erreurHorodatage =>
+      'Heure impossible (dans le futur, ou avant le pointage précédent).';
+
+  @override
+  String get erreurDejaControlee =>
+      'Le contrôle a déjà décidé : demandez au responsable (retour arrière).';
+
+  @override
+  String get erreurMachineIdentique =>
+      'Choisissez une autre machine ou un autre ouvrier.';
+
+  @override
+  String get erreurAccordObligatoire =>
+      'Indiquez qui a accepté la dérogation chez le client.';
+
+  @override
+  String get reglageBouton => 'RÉGLAGE';
+
+  @override
+  String get reglageAide =>
+      'Mise en route (montage, outils, programme) : temps compté à part.';
+
+  @override
+  String get enReglage => 'Réglage en cours';
+
+  @override
+  String get debutSerieBouton => 'DÉBUT SÉRIE';
+
+  @override
+  String get jaiOublieDebut => 'J’ai oublié DÉBUT : j’ai commencé à…';
+
+  @override
+  String get heureDeclaree => 'Heure déclarée : le responsable la vérifiera.';
+
+  @override
+  String get premierePreteBouton => '1ÈRE PIÈCE PRÊTE';
+
+  @override
+  String get premiereAFaireTexte =>
+      'Faites la 1ère pièce, puis envoyez-la au contrôle avant la série.';
+
+  @override
+  String get premiereAttenteTexte =>
+      '1ère pièce au contrôle : attendez la réponse.';
+
+  @override
+  String get premiereRefuseeTexte =>
+      '1ère pièce refusée : corrigez, puis renvoyez une 1ère pièce.';
+
+  @override
+  String get premiereEnvoyee => '1ère pièce envoyée au contrôle.';
+
+  @override
+  String get piecesBonnes => 'Pièces bonnes';
+
+  @override
+  String get piecesRatees => 'Pièces ratées (rebut)';
+
+  @override
+  String get motifRebutLabel => 'Pourquoi ? (outil cassé, erreur de réglage…)';
+
+  @override
+  String get signalerProbleme => 'Signaler un problème';
+
+  @override
+  String get problemeAide =>
+      'Décrivez le problème : le bureau le reçoit, et la machine passe en attente.';
+
+  @override
+  String get problemeEnvoye => 'Problème envoyé au bureau.';
+
+  @override
+  String get finParErreur => 'FIN par erreur ? Reprendre';
+
+  @override
+  String get finAnnulee => 'FIN annulée : le travail reprend.';
+
+  @override
+  String get dernierTravailTermine => 'Dernier travail terminé';
+
+  @override
+  String get releveTitre => 'Relève : machines de mes collègues';
+
+  @override
+  String get prendreReleve => 'Prendre la relève';
+
+  @override
+  String get releveCombien =>
+      'Combien de pièces l’équipe précédente a-t-elle faites ?';
+
+  @override
+  String get relevePrise => 'Relève prise : le travail continue à votre nom.';
+
+  @override
+  String get jaiVu => 'J’ai vu';
+
+  @override
+  String get notifReponse => 'Réponse du bureau';
+
+  @override
+  String get notifPlanModifie => 'Plan modifié';
+
+  @override
+  String get notifRetrait => 'Pièce retirée de votre file';
+
+  @override
+  String get notifTransfert => 'Travail transféré';
+
+  @override
+  String get notifInterruption => 'Travail interrompu pour une urgence';
+
+  @override
+  String get notifPremiere => '1ère pièce à contrôler';
+
+  @override
+  String get notifPremiereValidee => '1ère pièce validée : continuez la série';
+
+  @override
+  String get notifPremiereRefusee => '1ère pièce refusée';
+
+  @override
+  String get notifProbleme => 'Problème signalé';
+
+  @override
+  String get notifRebutMachine =>
+      'Pièces ratées à la machine (matière à prévoir)';
+
+  @override
+  String get notifCommandeModifiee => 'Commande modifiée';
+
+  @override
+  String get interrompreUrgence => 'Interrompre pour urgence…';
+
+  @override
+  String interrompreAide(int n) {
+    return 'Le reste ($n) revient dans la file, juste après le premier travail en attente.';
+  }
+
+  @override
+  String get dejaFaites => 'Pièces déjà faites';
+
+  @override
+  String get travailInterrompu =>
+      'Travail interrompu : le reste attend dans la file.';
+
+  @override
+  String get transferer => 'Transférer…';
+
+  @override
+  String get transfererTitre => 'Transférer le travail';
+
+  @override
+  String get transfererAide =>
+      'Commencé : le temps est fermé avec la quantité faite, le reste part chez le nouvel ouvrier.';
+
+  @override
+  String get versOuvrier => 'Vers l’ouvrier';
+
+  @override
+  String get versMachine => 'Sur la machine';
+
+  @override
+  String get transfertFait => 'Travail transféré.';
+
+  @override
+  String get deplacerFile => 'Déplacer la file…';
+
+  @override
+  String get deplacerFileTitre => 'Déplacer la file vers une autre machine';
+
+  @override
+  String get deplacerFileAide =>
+      'Seuls les travaux pas encore commencés bougent. Un travail commencé se transfère.';
+
+  @override
+  String get memesOuvriers => 'Mêmes ouvriers';
+
+  @override
+  String fileDeplacee(int n) {
+    return '$n travaux déplacés.';
+  }
+
+  @override
+  String get annulerFinPc => 'Annuler la FIN (erreur)';
+
+  @override
+  String get premieresAValider => '1ères pièces à valider';
+
+  @override
+  String get controlesIntermediaires => 'Contrôles après une opération';
+
+  @override
+  String controleApresOp(String op) {
+    return 'Contrôle après $op';
+  }
+
+  @override
+  String get refuser => 'Refuser';
+
+  @override
+  String get premiereValideeMsg => '1ère pièce validée : l’ouvrier continue.';
+
+  @override
+  String get premiereRefuseeMsg =>
+      '1ère pièce refusée : l’ouvrier est prévenu.';
+
+  @override
+  String get decisionRefaire => 'Rebut à refaire';
+
+  @override
+  String get decisionDerogation => 'Dérogation client';
+
+  @override
+  String get derogationAccord => 'Accepté par (chez le client)';
+
+  @override
+  String rejetRefaireAide(int n) {
+    return '$n pièces perdues seront refaites : la fabrication repart pour elles depuis la 1ère opération.';
+  }
+
+  @override
+  String derogationAide(int n) {
+    return '$n pièces hors tolérance acceptées par le client : comptées comme bonnes, notées sur le BL.';
+  }
+
+  @override
+  String get passerEn100 => 'Passer le reste en contrôle 100 %';
+
+  @override
+  String controleIntermediaireRetoucheAide(int n) {
+    return '$n pièces repartent en retouche sur la même machine ; l’opération suivante attend.';
+  }
+
+  @override
+  String get controleFait => 'Contrôle enregistré.';
+
+  @override
+  String sousDerogation(int n, String qui) {
+    return 'dont $n sous dérogation ($qui)';
+  }
+
+  @override
+  String get optPremiere => '1ère pièce';
+
+  @override
+  String get optPremiereAide =>
+      'Le contrôleur valide la 1ère pièce avant la série.';
+
+  @override
+  String get optControleApres => 'Contrôle après';
+
+  @override
+  String get optControleApresAide =>
+      'Contrôle après cette opération, avant la suivante.';
+
+  @override
+  String get messagesAtelier => 'Messages de l’atelier';
+
+  @override
+  String get aucunMessage => 'Aucun message de l’atelier.';
+
+  @override
+  String get repondre => 'Répondre';
+
+  @override
+  String get reponseLabel => 'Réponse à l’ouvrier';
+
+  @override
+  String get reponseEnvoyee => 'Réponse envoyée à l’ouvrier.';
+
+  @override
+  String get marquerVu => 'Vu';
+
+  @override
+  String get tuileMessages => 'Messages de l’atelier';
+
+  @override
+  String get tuileAideMessages => 'Problèmes signalés, pièces ratées';
+
+  @override
+  String get tuileControlesAtelier => 'Contrôles en atelier';
+
+  @override
+  String get tuileAideControlesAtelier =>
+      '1ères pièces, contrôles après une opération';
+
+  @override
+  String get pointagesAVerifier => 'Pointages à vérifier';
+
+  @override
+  String get pointagesAVerifierAide =>
+      'Temps hors des horaires de travail (FIN oubliée, nuit, jour de repos) ou heure donnée de mémoire.';
+
+  @override
+  String get aucunPointageAVerifier => 'Aucun pointage à vérifier.';
+
+  @override
+  String get corrigerHeure => 'Corriger l’heure';
+
+  @override
+  String get cEstJuste => 'C’est juste';
+
+  @override
+  String get pointageCorrige =>
+      'Heure corrigée (l’ancienne reste dans l’historique).';
+
+  @override
+  String get travauxOuverts => 'Travaux restés ouverts (FIN oubliée ?)';
+
+  @override
+  String get fermerALHeure => 'Fermer à l’heure…';
+
+  @override
+  String depuisLe(String h) {
+    return 'depuis $h';
+  }
+
+  @override
+  String typePointage(String t, String h) {
+    return '$t à $h';
+  }
+
+  @override
+  String get pointageReglage => 'Réglage';
+
+  @override
+  String get pointageReprise => 'Reprise';
+
+  @override
+  String get pointagePause => 'Pause';
+
+  @override
+  String get pointageFin => 'Fin';
+
+  @override
+  String get pointageDebut => 'Début';
+
+  @override
+  String get noteFichePerdue => 'fiche perdue';
+
+  @override
+  String get noteHeureDeclaree => 'heure déclarée';
+
+  @override
+  String get fichePerdue =>
+      'Fiche perdue ou illisible : heures données de mémoire';
+
+  @override
+  String get fichePerdueAide => 'Les temps seront marqués « à vérifier ».';
+
+  @override
+  String get horairesTitre => 'Horaires de travail';
+
+  @override
+  String get horairesAide =>
+      'Un temps qui sort de ces horaires (FIN oubliée le soir, travail la nuit ou un jour de repos) est marqué « à vérifier ».';
+
+  @override
+  String get heureDebut => 'Début';
+
+  @override
+  String get heureFin => 'Fin';
+
+  @override
+  String get pauseDejeuner => 'Pause déjeuner (facultative)';
+
+  @override
+  String get joursRepos => 'Jours de repos';
+
+  @override
+  String get toleranceMinutes => 'Tolérance (min)';
+
+  @override
+  String get horairesEnregistres => 'Horaires enregistrés.';
+
+  @override
+  String get heureInvalide => 'Format HH:MM';
+
+  @override
+  String get actionReglage => 'Réglage commencé';
+
+  @override
+  String get actionFinAnnulee => 'FIN annulée (erreur)';
+
+  @override
+  String get actionPremierePrete => '1ère pièce envoyée au contrôle';
+
+  @override
+  String get actionPremiereValidee => '1ère pièce validée';
+
+  @override
+  String get actionPremiereRefusee => '1ère pièce refusée';
+
+  @override
+  String get actionInterruption => 'Interrompu pour une urgence';
+
+  @override
+  String get actionTransfert => 'Travail transféré';
+
+  @override
+  String get actionReleve => 'Relève d’équipe';
+
+  @override
+  String get actionProblemeSignale => 'Problème signalé par l’atelier';
+
+  @override
+  String get actionProblemeTraite => 'Problème traité par le bureau';
+
+  @override
+  String get actionPointageCorrige => 'Heure de pointage corrigée';
+
+  @override
+  String get actionPointageValide => 'Pointage vérifié';
+
+  @override
+  String get actionControleDerogation => 'Contrôle : accepté sous dérogation';
+
+  @override
+  String get actionControleRebut => 'Contrôle : rebut';
+
+  @override
+  String get actionControle100 => 'Contrôle passé à 100 %';
+
+  @override
+  String get actionControleIntermediaire => 'Contrôle après une opération';
 }

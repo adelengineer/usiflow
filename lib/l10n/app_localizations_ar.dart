@@ -3602,4 +3602,430 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get actionStockSortie => 'إخراج من المخزن';
+
+  @override
+  String get motifAttenteIngenieur => 'انتظار المهندس (مشكلة مُبلَّغ عنها)';
+
+  @override
+  String get erreurPremiereNonValidee => 'يجب أولاً مراقبة القطعة الأولى.';
+
+  @override
+  String get erreurPremiereEnAttente =>
+      'القطعة الأولى عند المراقبة: انتظر الرد.';
+
+  @override
+  String get erreurHorodatage =>
+      'وقت غير ممكن (في المستقبل، أو قبل التسجيل السابق).';
+
+  @override
+  String get erreurDejaControlee =>
+      'المراقبة قررت بالفعل: اطلب من المسؤول (تراجع).';
+
+  @override
+  String get erreurMachineIdentique => 'اختر آلة أخرى أو عاملاً آخر.';
+
+  @override
+  String get erreurAccordObligatoire =>
+      'اذكر من قبِل الـ dérogation عند الزبون.';
+
+  @override
+  String get reglageBouton => 'RÉGLAGE';
+
+  @override
+  String get reglageAide =>
+      'تحضير الآلة (التركيب، الأدوات، البرنامج): زمن يُحسب منفصلاً.';
+
+  @override
+  String get enReglage => 'Réglage جارٍ';
+
+  @override
+  String get debutSerieBouton => 'DÉBUT السلسلة';
+
+  @override
+  String get jaiOublieDebut => 'نسيت DÉBUT: بدأت على الساعة…';
+
+  @override
+  String get heureDeclaree => 'وقت مُصرَّح به: سيتحقق منه المسؤول.';
+
+  @override
+  String get premierePreteBouton => 'القطعة الأولى جاهزة';
+
+  @override
+  String get premiereAFaireTexte =>
+      'اصنع القطعة الأولى ثم أرسلها للمراقبة قبل السلسلة.';
+
+  @override
+  String get premiereAttenteTexte => 'القطعة الأولى عند المراقبة: انتظر الرد.';
+
+  @override
+  String get premiereRefuseeTexte =>
+      'القطعة الأولى مرفوضة: صحّح ثم أرسل قطعة أولى من جديد.';
+
+  @override
+  String get premiereEnvoyee => 'أُرسلت القطعة الأولى للمراقبة.';
+
+  @override
+  String get piecesBonnes => 'القطع الجيدة';
+
+  @override
+  String get piecesRatees => 'القطع الفاسدة (rebut)';
+
+  @override
+  String get motifRebutLabel => 'لماذا؟ (أداة مكسورة، خطأ في الضبط…)';
+
+  @override
+  String get signalerProbleme => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get problemeAide =>
+      'صِف المشكلة: يصلها المكتب، وتتوقف الآلة في انتظار الرد.';
+
+  @override
+  String get problemeEnvoye => 'أُرسلت المشكلة إلى المكتب.';
+
+  @override
+  String get finParErreur => 'FIN بالخطأ؟ استئناف';
+
+  @override
+  String get finAnnulee => 'أُلغيت FIN: يستأنف العمل.';
+
+  @override
+  String get dernierTravailTermine => 'آخر عمل منتهٍ';
+
+  @override
+  String get releveTitre => 'Relève: آلات زملائي';
+
+  @override
+  String get prendreReleve => 'استلام العمل';
+
+  @override
+  String get releveCombien => 'كم قطعة صنعها الفريق السابق؟';
+
+  @override
+  String get relevePrise => 'تم الاستلام: يستمر العمل باسمك.';
+
+  @override
+  String get jaiVu => 'رأيت';
+
+  @override
+  String get notifReponse => 'رد المكتب';
+
+  @override
+  String get notifPlanModifie => 'الـ plan تغيّر';
+
+  @override
+  String get notifRetrait => 'سُحبت القطعة من قائمتك';
+
+  @override
+  String get notifTransfert => 'عمل محوَّل';
+
+  @override
+  String get notifInterruption => 'توقف العمل بسبب طلبية مستعجلة';
+
+  @override
+  String get notifPremiere => 'قطعة أولى للمراقبة';
+
+  @override
+  String get notifPremiereValidee => 'القطعة الأولى مقبولة: أكمل السلسلة';
+
+  @override
+  String get notifPremiereRefusee => 'القطعة الأولى مرفوضة';
+
+  @override
+  String get notifProbleme => 'مشكلة مُبلَّغ عنها';
+
+  @override
+  String get notifRebutMachine => 'قطع فاسدة في الآلة (تحضير المادة)';
+
+  @override
+  String get notifCommandeModifiee => 'الطلبية تغيّرت';
+
+  @override
+  String get interrompreUrgence => 'إيقاف من أجل طلبية مستعجلة…';
+
+  @override
+  String interrompreAide(int n) {
+    return 'الباقي ($n) يعود إلى القائمة، مباشرة بعد أول عمل منتظر.';
+  }
+
+  @override
+  String get dejaFaites => 'القطع المنجزة';
+
+  @override
+  String get travailInterrompu => 'توقف العمل: الباقي ينتظر في القائمة.';
+
+  @override
+  String get transferer => 'تحويل…';
+
+  @override
+  String get transfererTitre => 'تحويل العمل';
+
+  @override
+  String get transfererAide =>
+      'إذا بدأ: يُغلق الزمن بالكمية المنجزة، والباقي يذهب للعامل الجديد.';
+
+  @override
+  String get versOuvrier => 'إلى العامل';
+
+  @override
+  String get versMachine => 'على الآلة';
+
+  @override
+  String get transfertFait => 'تم تحويل العمل.';
+
+  @override
+  String get deplacerFile => 'نقل القائمة…';
+
+  @override
+  String get deplacerFileTitre => 'نقل القائمة إلى آلة أخرى';
+
+  @override
+  String get deplacerFileAide =>
+      'تتحرك فقط الأعمال التي لم تبدأ. العمل الذي بدأ يُحوَّل.';
+
+  @override
+  String get memesOuvriers => 'نفس العمال';
+
+  @override
+  String fileDeplacee(int n) {
+    return 'نُقل $n عمل.';
+  }
+
+  @override
+  String get annulerFinPc => 'إلغاء FIN (خطأ)';
+
+  @override
+  String get premieresAValider => 'قطع أولى للمصادقة';
+
+  @override
+  String get controlesIntermediaires => 'مراقبة بعد عملية';
+
+  @override
+  String controleApresOp(String op) {
+    return 'مراقبة بعد $op';
+  }
+
+  @override
+  String get refuser => 'رفض';
+
+  @override
+  String get premiereValideeMsg => 'القطعة الأولى مقبولة: يكمل العامل.';
+
+  @override
+  String get premiereRefuseeMsg => 'القطعة الأولى مرفوضة: تم إعلام العامل.';
+
+  @override
+  String get decisionRefaire => 'Rebut يُعاد صنعه';
+
+  @override
+  String get decisionDerogation => 'Dérogation من الزبون';
+
+  @override
+  String get derogationAccord => 'قبِلها (عند الزبون)';
+
+  @override
+  String rejetRefaireAide(int n) {
+    return '$n قطعة فاسدة ستُعاد: يعود التصنيع لها من العملية الأولى.';
+  }
+
+  @override
+  String derogationAide(int n) {
+    return '$n قطعة خارج التولرانس قبلها الزبون: تُحسب جيدة وتُذكر في BL.';
+  }
+
+  @override
+  String get passerEn100 => 'مراقبة الباقي 100 %';
+
+  @override
+  String controleIntermediaireRetoucheAide(int n) {
+    return '$n قطعة تعود للـ retouche على نفس الآلة؛ العملية التالية تنتظر.';
+  }
+
+  @override
+  String get controleFait => 'سُجلت المراقبة.';
+
+  @override
+  String sousDerogation(int n, String qui) {
+    return 'منها $n تحت dérogation ($qui)';
+  }
+
+  @override
+  String get optPremiere => 'القطعة الأولى';
+
+  @override
+  String get optPremiereAide => 'المراقب يصادق على القطعة الأولى قبل السلسلة.';
+
+  @override
+  String get optControleApres => 'مراقبة بعدها';
+
+  @override
+  String get optControleApresAide => 'مراقبة بعد هذه العملية وقبل التالية.';
+
+  @override
+  String get messagesAtelier => 'رسائل الورشة';
+
+  @override
+  String get aucunMessage => 'لا توجد رسائل من الورشة.';
+
+  @override
+  String get repondre => 'رد';
+
+  @override
+  String get reponseLabel => 'الرد على العامل';
+
+  @override
+  String get reponseEnvoyee => 'أُرسل الرد إلى العامل.';
+
+  @override
+  String get marquerVu => 'تمت المشاهدة';
+
+  @override
+  String get tuileMessages => 'رسائل الورشة';
+
+  @override
+  String get tuileAideMessages => 'مشاكل مُبلَّغ عنها، قطع فاسدة';
+
+  @override
+  String get tuileControlesAtelier => 'مراقبات في الورشة';
+
+  @override
+  String get tuileAideControlesAtelier => 'قطع أولى، مراقبة بعد عملية';
+
+  @override
+  String get pointagesAVerifier => 'تسجيلات للتحقق';
+
+  @override
+  String get pointagesAVerifierAide =>
+      'زمن خارج أوقات العمل (FIN منسية، ليل، يوم راحة) أو وقت مُعطى من الذاكرة.';
+
+  @override
+  String get aucunPointageAVerifier => 'لا توجد تسجيلات للتحقق.';
+
+  @override
+  String get corrigerHeure => 'تصحيح الوقت';
+
+  @override
+  String get cEstJuste => 'صحيح';
+
+  @override
+  String get pointageCorrige => 'صُحح الوقت (القديم يبقى في السجل).';
+
+  @override
+  String get travauxOuverts => 'أعمال بقيت مفتوحة (FIN منسية؟)';
+
+  @override
+  String get fermerALHeure => 'إغلاق على الساعة…';
+
+  @override
+  String depuisLe(String h) {
+    return 'منذ $h';
+  }
+
+  @override
+  String typePointage(String t, String h) {
+    return '$t على $h';
+  }
+
+  @override
+  String get pointageReglage => 'Réglage';
+
+  @override
+  String get pointageReprise => 'استئناف';
+
+  @override
+  String get pointagePause => 'توقف';
+
+  @override
+  String get pointageFin => 'نهاية';
+
+  @override
+  String get pointageDebut => 'بداية';
+
+  @override
+  String get noteFichePerdue => 'بطاقة ضائعة';
+
+  @override
+  String get noteHeureDeclaree => 'وقت مُصرَّح';
+
+  @override
+  String get fichePerdue => 'البطاقة ضائعة أو غير مقروءة: أوقات من الذاكرة';
+
+  @override
+  String get fichePerdueAide => 'ستُعلَّم الأوقات « للتحقق ».';
+
+  @override
+  String get horairesTitre => 'أوقات العمل';
+
+  @override
+  String get horairesAide =>
+      'أي زمن خارج هذه الأوقات (FIN منسية مساءً، عمل ليلاً أو في يوم راحة) يُعلَّم « للتحقق ».';
+
+  @override
+  String get heureDebut => 'البداية';
+
+  @override
+  String get heureFin => 'النهاية';
+
+  @override
+  String get pauseDejeuner => 'استراحة الغداء (اختيارية)';
+
+  @override
+  String get joursRepos => 'أيام الراحة';
+
+  @override
+  String get toleranceMinutes => 'هامش السماح (دقيقة)';
+
+  @override
+  String get horairesEnregistres => 'سُجلت الأوقات.';
+
+  @override
+  String get heureInvalide => 'الصيغة HH:MM';
+
+  @override
+  String get actionReglage => 'بدء الـ réglage';
+
+  @override
+  String get actionFinAnnulee => 'إلغاء FIN (خطأ)';
+
+  @override
+  String get actionPremierePrete => 'أُرسلت القطعة الأولى للمراقبة';
+
+  @override
+  String get actionPremiereValidee => 'القطعة الأولى مقبولة';
+
+  @override
+  String get actionPremiereRefusee => 'القطعة الأولى مرفوضة';
+
+  @override
+  String get actionInterruption => 'توقف بسبب طلبية مستعجلة';
+
+  @override
+  String get actionTransfert => 'تحويل العمل';
+
+  @override
+  String get actionReleve => 'تسليم بين الفرق';
+
+  @override
+  String get actionProblemeSignale => 'مشكلة من الورشة';
+
+  @override
+  String get actionProblemeTraite => 'المكتب عالج المشكلة';
+
+  @override
+  String get actionPointageCorrige => 'تصحيح وقت التسجيل';
+
+  @override
+  String get actionPointageValide => 'تم التحقق من التسجيل';
+
+  @override
+  String get actionControleDerogation => 'مراقبة: مقبول تحت dérogation';
+
+  @override
+  String get actionControleRebut => 'مراقبة: rebut';
+
+  @override
+  String get actionControle100 => 'المراقبة صارت 100 %';
+
+  @override
+  String get actionControleIntermediaire => 'مراقبة بعد عملية';
 }

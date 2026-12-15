@@ -44,6 +44,7 @@ const List<String> tablesSynchronisees = [
   'pointage',
   'transfert_operation',
   'presence',
+  'notification',
   'controle',
   'mesure',
   'achat',
@@ -82,6 +83,7 @@ const List<String> tablesReferenceTelephone = [
   'pointage',
   'transfert_operation',
   'presence',
+  'notification',
 ];
 
 @DriftDatabase(tables: [
@@ -92,7 +94,7 @@ const List<String> tablesReferenceTelephone = [
   // Production
   ArticlesClient, Plans, Commandes, Pieces, Lots, Operations, Affectations, Pointages, Controles,
   Mesures, Achats, SousTraitances, FichesImprimees, Commentaires, Presences,
-  ArticlesStock, MouvementsStock, TransfertsOperation,
+  ArticlesStock, MouvementsStock, TransfertsOperation, NotificationsAtelier,
   // Commercial
   Tarifications, Livraisons, LivraisonLignes, Factures, Paiements, RetoursClient, DevisEntetes, DevisLignes,
   // Système
@@ -110,7 +112,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -168,6 +170,36 @@ class AppDatabase extends _$AppDatabase {
               'CREATE INDEX IF NOT EXISTS idx_transfert_affectation ON transfert_operation (affectation_id, date)',
             ]) {
               await customStatement(i);
+            }
+          }
+          // v9 : cas réels de l'atelier (urgence, réglage, 1ère pièce, contrôle
+          // intermédiaire, rebut à refaire, dérogation, messages atelier ↔ bureau).
+          if (from < 9) {
+            Future<void> colonne(TableInfo<Table, dynamic> t, GeneratedColumn<Object> c) async {
+              final cols = await customSelect('PRAGMA table_info(${t.actualTableName})').get();
+              if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(t, c);
+            }
+
+            await colonne(operations, operations.controlePremiere);
+            await colonne(operations, operations.controleApres);
+            await colonne(affectations, affectations.premiereStatut);
+            await colonne(pointages, pointages.quantiteRebut);
+            await colonne(pointages, pointages.motifRebut);
+            await colonne(pieces, pieces.quantiteARefaire);
+            await colonne(controles, controles.type);
+            await colonne(controles, controles.operationId);
+            await colonne(controles, controles.affectationId);
+            await colonne(controles, controles.refaire);
+            await colonne(controles, controles.derogationAccord);
+            await m.createTable(notificationsAtelier);
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_notification_dest ON notification (destinataire_id, lu)');
+            // Motif de pause « attente ingénieur » : créé par le Serveur seulement (les
+            // appareils le reçoivent avec le même identifiant).
+            if (await lireEtat('est_serveur') == '1') {
+              final existe = await customSelect("SELECT 1 FROM motif WHERE type = 'pause' AND code = 'attente_ingenieur'").getSingleOrNull();
+              if (existe == null) {
+                await into(motifs).insert(MotifsCompanion.insert(type: 'pause', code: const Value('attente_ingenieur'), ordre: const Value(6)));
+              }
             }
           }
           // Toujours : déclencheurs recréés avec les nouvelles colonnes.

@@ -40,7 +40,7 @@ SELECT
                      WHERE o.piece_id = p.id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours'))) AS a_affecter,
   -- Dernier contrôle non conforme, pas encore réaffectée
   (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active'
-     AND (SELECT c.resultat FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 ORDER BY c.date DESC LIMIT 1) = 'non_conforme'
+     AND (SELECT c.resultat FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 AND c.type = 'final' ORDER BY c.date DESC LIMIT 1) = 'non_conforme'
      AND NOT EXISTS (SELECT 1 FROM operation o JOIN affectation a ON a.operation_id = o.id
                      WHERE o.piece_id = p.id AND a.retouche = 1 AND a.supprime = 0 AND a.statut IN ('en_file','en_cours'))) AS rejetees,
   -- Délai dépassé et pas encore livrée

@@ -1944,5 +1944,206 @@
   "pretesEnvoyees": "Signalé : la machine suivante voit ces pièces.",
   "actionPretesSuivante": "Pièces prêtes pour l’opération suivante",
   "actionStockEntree": "Entrée en stock",
-  "actionStockSortie": "Sortie de stock"
+  "actionStockSortie": "Sortie de stock",
+  "motifAttenteIngenieur": "Attente ingénieur (problème signalé)",
+  "erreurPremiereNonValidee": "Faites d’abord contrôler la 1ère pièce.",
+  "erreurPremiereEnAttente": "1ère pièce au contrôle : attendez la réponse.",
+  "erreurHorodatage": "Heure impossible (dans le futur, ou avant le pointage précédent).",
+  "erreurDejaControlee": "Le contrôle a déjà décidé : demandez au responsable (retour arrière).",
+  "erreurMachineIdentique": "Choisissez une autre machine ou un autre ouvrier.",
+  "erreurAccordObligatoire": "Indiquez qui a accepté la dérogation chez le client.",
+  "reglageBouton": "RÉGLAGE",
+  "reglageAide": "Mise en route (montage, outils, programme) : temps compté à part.",
+  "enReglage": "Réglage en cours",
+  "debutSerieBouton": "DÉBUT SÉRIE",
+  "jaiOublieDebut": "J’ai oublié DÉBUT : j’ai commencé à…",
+  "heureDeclaree": "Heure déclarée : le responsable la vérifiera.",
+  "premierePreteBouton": "1ÈRE PIÈCE PRÊTE",
+  "premiereAFaireTexte": "Faites la 1ère pièce, puis envoyez-la au contrôle avant la série.",
+  "premiereAttenteTexte": "1ère pièce au contrôle : attendez la réponse.",
+  "premiereRefuseeTexte": "1ère pièce refusée : corrigez, puis renvoyez une 1ère pièce.",
+  "premiereEnvoyee": "1ère pièce envoyée au contrôle.",
+  "piecesBonnes": "Pièces bonnes",
+  "piecesRatees": "Pièces ratées (rebut)",
+  "motifRebutLabel": "Pourquoi ? (outil cassé, erreur de réglage…)",
+  "signalerProbleme": "Signaler un problème",
+  "problemeAide": "Décrivez le problème : le bureau le reçoit, et la machine passe en attente.",
+  "problemeEnvoye": "Problème envoyé au bureau.",
+  "finParErreur": "FIN par erreur ? Reprendre",
+  "finAnnulee": "FIN annulée : le travail reprend.",
+  "dernierTravailTermine": "Dernier travail terminé",
+  "releveTitre": "Relève : machines de mes collègues",
+  "prendreReleve": "Prendre la relève",
+  "releveCombien": "Combien de pièces l’équipe précédente a-t-elle faites ?",
+  "relevePrise": "Relève prise : le travail continue à votre nom.",
+  "jaiVu": "J’ai vu",
+  "notifReponse": "Réponse du bureau",
+  "notifPlanModifie": "Plan modifié",
+  "notifRetrait": "Pièce retirée de votre file",
+  "notifTransfert": "Travail transféré",
+  "notifInterruption": "Travail interrompu pour une urgence",
+  "notifPremiere": "1ère pièce à contrôler",
+  "notifPremiereValidee": "1ère pièce validée : continuez la série",
+  "notifPremiereRefusee": "1ère pièce refusée",
+  "notifProbleme": "Problème signalé",
+  "notifRebutMachine": "Pièces ratées à la machine (matière à prévoir)",
+  "notifCommandeModifiee": "Commande modifiée",
+  "interrompreUrgence": "Interrompre pour urgence…",
+  "interrompreAide": "Le reste ({n}) revient dans la file, juste après le premier travail en attente.",
+  "@interrompreAide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dejaFaites": "Pièces déjà faites",
+  "travailInterrompu": "Travail interrompu : le reste attend dans la file.",
+  "transferer": "Transférer…",
+  "transfererTitre": "Transférer le travail",
+  "transfererAide": "Commencé : le temps est fermé avec la quantité faite, le reste part chez le nouvel ouvrier.",
+  "versOuvrier": "Vers l’ouvrier",
+  "versMachine": "Sur la machine",
+  "transfertFait": "Travail transféré.",
+  "deplacerFile": "Déplacer la file…",
+  "deplacerFileTitre": "Déplacer la file vers une autre machine",
+  "deplacerFileAide": "Seuls les travaux pas encore commencés bougent. Un travail commencé se transfère.",
+  "memesOuvriers": "Mêmes ouvriers",
+  "fileDeplacee": "{n} travaux déplacés.",
+  "@fileDeplacee": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "annulerFinPc": "Annuler la FIN (erreur)",
+  "premieresAValider": "1ères pièces à valider",
+  "controlesIntermediaires": "Contrôles après une opération",
+  "controleApresOp": "Contrôle après {op}",
+  "@controleApresOp": {
+    "placeholders": {
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "refuser": "Refuser",
+  "premiereValideeMsg": "1ère pièce validée : l’ouvrier continue.",
+  "premiereRefuseeMsg": "1ère pièce refusée : l’ouvrier est prévenu.",
+  "decisionRefaire": "Rebut à refaire",
+  "decisionDerogation": "Dérogation client",
+  "derogationAccord": "Accepté par (chez le client)",
+  "rejetRefaireAide": "{n} pièces perdues seront refaites : la fabrication repart pour elles depuis la 1ère opération.",
+  "@rejetRefaireAide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "derogationAide": "{n} pièces hors tolérance acceptées par le client : comptées comme bonnes, notées sur le BL.",
+  "@derogationAide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "passerEn100": "Passer le reste en contrôle 100 %",
+  "controleIntermediaireRetoucheAide": "{n} pièces repartent en retouche sur la même machine ; l’opération suivante attend.",
+  "@controleIntermediaireRetoucheAide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "controleFait": "Contrôle enregistré.",
+  "sousDerogation": "dont {n} sous dérogation ({qui})",
+  "@sousDerogation": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "optPremiere": "1ère pièce",
+  "optPremiereAide": "Le contrôleur valide la 1ère pièce avant la série.",
+  "optControleApres": "Contrôle après",
+  "optControleApresAide": "Contrôle après cette opération, avant la suivante.",
+  "messagesAtelier": "Messages de l’atelier",
+  "aucunMessage": "Aucun message de l’atelier.",
+  "repondre": "Répondre",
+  "reponseLabel": "Réponse à l’ouvrier",
+  "reponseEnvoyee": "Réponse envoyée à l’ouvrier.",
+  "marquerVu": "Vu",
+  "tuileMessages": "Messages de l’atelier",
+  "tuileAideMessages": "Problèmes signalés, pièces ratées",
+  "tuileControlesAtelier": "Contrôles en atelier",
+  "tuileAideControlesAtelier": "1ères pièces, contrôles après une opération",
+  "pointagesAVerifier": "Pointages à vérifier",
+  "pointagesAVerifierAide": "Temps hors des horaires de travail (FIN oubliée, nuit, jour de repos) ou heure donnée de mémoire.",
+  "aucunPointageAVerifier": "Aucun pointage à vérifier.",
+  "corrigerHeure": "Corriger l’heure",
+  "cEstJuste": "C’est juste",
+  "pointageCorrige": "Heure corrigée (l’ancienne reste dans l’historique).",
+  "travauxOuverts": "Travaux restés ouverts (FIN oubliée ?)",
+  "fermerALHeure": "Fermer à l’heure…",
+  "depuisLe": "depuis {h}",
+  "@depuisLe": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "typePointage": "{t} à {h}",
+  "@typePointage": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      },
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "pointageReglage": "Réglage",
+  "pointageReprise": "Reprise",
+  "pointagePause": "Pause",
+  "pointageFin": "Fin",
+  "pointageDebut": "Début",
+  "noteFichePerdue": "fiche perdue",
+  "noteHeureDeclaree": "heure déclarée",
+  "fichePerdue": "Fiche perdue ou illisible : heures données de mémoire",
+  "fichePerdueAide": "Les temps seront marqués « à vérifier ».",
+  "horairesTitre": "Horaires de travail",
+  "horairesAide": "Un temps qui sort de ces horaires (FIN oubliée le soir, travail la nuit ou un jour de repos) est marqué « à vérifier ».",
+  "heureDebut": "Début",
+  "heureFin": "Fin",
+  "pauseDejeuner": "Pause déjeuner (facultative)",
+  "joursRepos": "Jours de repos",
+  "toleranceMinutes": "Tolérance (min)",
+  "horairesEnregistres": "Horaires enregistrés.",
+  "heureInvalide": "Format HH:MM",
+  "actionReglage": "Réglage commencé",
+  "actionFinAnnulee": "FIN annulée (erreur)",
+  "actionPremierePrete": "1ère pièce envoyée au contrôle",
+  "actionPremiereValidee": "1ère pièce validée",
+  "actionPremiereRefusee": "1ère pièce refusée",
+  "actionInterruption": "Interrompu pour une urgence",
+  "actionTransfert": "Travail transféré",
+  "actionReleve": "Relève d’équipe",
+  "actionProblemeSignale": "Problème signalé par l’atelier",
+  "actionProblemeTraite": "Problème traité par le bureau",
+  "actionPointageCorrige": "Heure de pointage corrigée",
+  "actionPointageValide": "Pointage vérifié",
+  "actionControleDerogation": "Contrôle : accepté sous dérogation",
+  "actionControleRebut": "Contrôle : rebut",
+  "actionControle100": "Contrôle passé à 100 %",
+  "actionControleIntermediaire": "Contrôle après une opération"
 }

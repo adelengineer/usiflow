@@ -873,6 +873,7 @@ void main() {
               etapeActuelle: 'fabrication',
               matiereDisponible: false,
               priorite: 'normale',
+              quantiteARefaire: 0,
               modeControle: '100',
               tempsNonSaisi: false,
               quantiteFaite: 0,

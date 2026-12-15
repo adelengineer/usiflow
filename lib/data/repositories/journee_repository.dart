@@ -157,7 +157,7 @@ class JourneeRepository {
 SELECT 1 FROM affectation a
 WHERE a.ouvrier_id = ?1 AND a.supprime = 0 AND a.statut = 'en_cours'
   AND (SELECT type FROM pointage pt WHERE pt.affectation_id = a.id AND pt.supprime = 0
-       ORDER BY pt.horodatage DESC LIMIT 1) IN ('debut','reprise')
+       ORDER BY pt.horodatage DESC LIMIT 1) IN ('reglage','debut','reprise')
 LIMIT 1''',
           variables: [Variable.withString(ouvrierId)],
         ).getSingleOrNull();

@@ -21,7 +21,7 @@ class SeedInitial {
   SeedInitial(this.db);
   final AppDatabase db;
 
-  static const motifsPause = ['panne', 'manque_matiere', 'reglage', 'attente_controle', 'pause', 'coupure'];
+  static const motifsPause = ['panne', 'manque_matiere', 'reglage', 'attente_controle', 'pause', 'coupure', 'attente_ingenieur'];
   static const motifsRejet = ['cote_hors_tolerance', 'etat_surface'];
   static const motifsRetour = ['confirme_par_erreur', 'erreur_saisie', 'demande_client', 'autre'];
   static const priorites = ['urgente', 'normale', 'basse'];

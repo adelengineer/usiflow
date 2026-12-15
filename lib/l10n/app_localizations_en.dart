@@ -3624,4 +3624,440 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionStockSortie => 'Stock out';
+
+  @override
+  String get motifAttenteIngenieur => 'Waiting for engineer (problem reported)';
+
+  @override
+  String get erreurPremiereNonValidee => 'Have the first piece checked first.';
+
+  @override
+  String get erreurPremiereEnAttente =>
+      'First piece is being checked: wait for the answer.';
+
+  @override
+  String get erreurHorodatage =>
+      'Impossible time (in the future, or before the previous punch).';
+
+  @override
+  String get erreurDejaControlee =>
+      'Quality control has already decided: ask the manager (step back).';
+
+  @override
+  String get erreurMachineIdentique =>
+      'Choose another machine or another worker.';
+
+  @override
+  String get erreurAccordObligatoire =>
+      'Enter who accepted the deviation at the customer.';
+
+  @override
+  String get reglageBouton => 'SET-UP';
+
+  @override
+  String get reglageAide =>
+      'Machine set-up (fixtures, tools, program): time counted separately.';
+
+  @override
+  String get enReglage => 'Set-up in progress';
+
+  @override
+  String get debutSerieBouton => 'START SERIES';
+
+  @override
+  String get jaiOublieDebut => 'I forgot START: I started at…';
+
+  @override
+  String get heureDeclaree => 'Declared time: the manager will check it.';
+
+  @override
+  String get premierePreteBouton => 'FIRST PIECE READY';
+
+  @override
+  String get premiereAFaireTexte =>
+      'Make the first piece, then send it to quality control before the series.';
+
+  @override
+  String get premiereAttenteTexte =>
+      'First piece at quality control: wait for the answer.';
+
+  @override
+  String get premiereRefuseeTexte =>
+      'First piece rejected: fix it, then send a new first piece.';
+
+  @override
+  String get premiereEnvoyee => 'First piece sent to quality control.';
+
+  @override
+  String get piecesBonnes => 'Good pieces';
+
+  @override
+  String get piecesRatees => 'Scrapped pieces';
+
+  @override
+  String get motifRebutLabel => 'Why? (broken tool, set-up error…)';
+
+  @override
+  String get signalerProbleme => 'Report a problem';
+
+  @override
+  String get problemeAide =>
+      'Describe the problem: the office receives it and the machine is put on hold.';
+
+  @override
+  String get problemeEnvoye => 'Problem sent to the office.';
+
+  @override
+  String get finParErreur => 'Pressed END by mistake? Resume';
+
+  @override
+  String get finAnnulee => 'END cancelled: work resumes.';
+
+  @override
+  String get dernierTravailTermine => 'Last finished job';
+
+  @override
+  String get releveTitre => 'Shift handover: my colleagues’ machines';
+
+  @override
+  String get prendreReleve => 'Take over';
+
+  @override
+  String get releveCombien => 'How many pieces did the previous shift make?';
+
+  @override
+  String get relevePrise => 'Handover done: the job continues in your name.';
+
+  @override
+  String get jaiVu => 'Seen';
+
+  @override
+  String get notifReponse => 'Answer from the office';
+
+  @override
+  String get notifPlanModifie => 'Drawing changed';
+
+  @override
+  String get notifRetrait => 'Piece removed from your queue';
+
+  @override
+  String get notifTransfert => 'Job transferred';
+
+  @override
+  String get notifInterruption => 'Job interrupted for an urgent order';
+
+  @override
+  String get notifPremiere => 'First piece to check';
+
+  @override
+  String get notifPremiereValidee =>
+      'First piece approved: continue the series';
+
+  @override
+  String get notifPremiereRefusee => 'First piece rejected';
+
+  @override
+  String get notifProbleme => 'Problem reported';
+
+  @override
+  String get notifRebutMachine =>
+      'Pieces scrapped at the machine (plan material)';
+
+  @override
+  String get notifCommandeModifiee => 'Order changed';
+
+  @override
+  String get interrompreUrgence => 'Interrupt for urgent order…';
+
+  @override
+  String interrompreAide(int n) {
+    return 'The rest ($n) goes back in the queue, right after the first waiting job.';
+  }
+
+  @override
+  String get dejaFaites => 'Pieces already made';
+
+  @override
+  String get travailInterrompu =>
+      'Job interrupted: the rest waits in the queue.';
+
+  @override
+  String get transferer => 'Transfer…';
+
+  @override
+  String get transfererTitre => 'Transfer the job';
+
+  @override
+  String get transfererAide =>
+      'Started: the time is closed with the quantity made, the rest goes to the new worker.';
+
+  @override
+  String get versOuvrier => 'To worker';
+
+  @override
+  String get versMachine => 'On machine';
+
+  @override
+  String get transfertFait => 'Job transferred.';
+
+  @override
+  String get deplacerFile => 'Move the queue…';
+
+  @override
+  String get deplacerFileTitre => 'Move the queue to another machine';
+
+  @override
+  String get deplacerFileAide =>
+      'Only jobs not yet started move. A started job is transferred.';
+
+  @override
+  String get memesOuvriers => 'Same workers';
+
+  @override
+  String fileDeplacee(int n) {
+    return '$n jobs moved.';
+  }
+
+  @override
+  String get annulerFinPc => 'Cancel END (mistake)';
+
+  @override
+  String get premieresAValider => 'First pieces to approve';
+
+  @override
+  String get controlesIntermediaires => 'Checks after an operation';
+
+  @override
+  String controleApresOp(String op) {
+    return 'Check after $op';
+  }
+
+  @override
+  String get refuser => 'Reject';
+
+  @override
+  String get premiereValideeMsg =>
+      'First piece approved: the worker continues.';
+
+  @override
+  String get premiereRefuseeMsg => 'First piece rejected: the worker is told.';
+
+  @override
+  String get decisionRefaire => 'Scrap, remake';
+
+  @override
+  String get decisionDerogation => 'Customer deviation';
+
+  @override
+  String get derogationAccord => 'Accepted by (at the customer)';
+
+  @override
+  String rejetRefaireAide(int n) {
+    return '$n scrapped pieces will be remade: production restarts for them from the first operation.';
+  }
+
+  @override
+  String derogationAide(int n) {
+    return '$n out-of-tolerance pieces accepted by the customer: counted as good, noted on the delivery note.';
+  }
+
+  @override
+  String get passerEn100 => 'Switch the rest to 100 % check';
+
+  @override
+  String controleIntermediaireRetoucheAide(int n) {
+    return '$n pieces go back for rework on the same machine; the next operation waits.';
+  }
+
+  @override
+  String get controleFait => 'Check saved.';
+
+  @override
+  String sousDerogation(int n, String qui) {
+    return 'of which $n under deviation ($qui)';
+  }
+
+  @override
+  String get optPremiere => 'First piece';
+
+  @override
+  String get optPremiereAide =>
+      'The inspector approves the first piece before the series.';
+
+  @override
+  String get optControleApres => 'Check after';
+
+  @override
+  String get optControleApresAide =>
+      'Check after this operation, before the next one.';
+
+  @override
+  String get messagesAtelier => 'Shop-floor messages';
+
+  @override
+  String get aucunMessage => 'No message from the shop floor.';
+
+  @override
+  String get repondre => 'Answer';
+
+  @override
+  String get reponseLabel => 'Answer to the worker';
+
+  @override
+  String get reponseEnvoyee => 'Answer sent to the worker.';
+
+  @override
+  String get marquerVu => 'Seen';
+
+  @override
+  String get tuileMessages => 'Shop-floor messages';
+
+  @override
+  String get tuileAideMessages => 'Reported problems, scrapped pieces';
+
+  @override
+  String get tuileControlesAtelier => 'Shop-floor checks';
+
+  @override
+  String get tuileAideControlesAtelier =>
+      'First pieces, checks after an operation';
+
+  @override
+  String get pointagesAVerifier => 'Punches to check';
+
+  @override
+  String get pointagesAVerifierAide =>
+      'Time outside working hours (forgotten END, night, day off) or time given from memory.';
+
+  @override
+  String get aucunPointageAVerifier => 'No punch to check.';
+
+  @override
+  String get corrigerHeure => 'Correct the time';
+
+  @override
+  String get cEstJuste => 'It is right';
+
+  @override
+  String get pointageCorrige =>
+      'Time corrected (the old one stays in the history).';
+
+  @override
+  String get travauxOuverts => 'Jobs left open (forgotten END?)';
+
+  @override
+  String get fermerALHeure => 'Close at…';
+
+  @override
+  String depuisLe(String h) {
+    return 'since $h';
+  }
+
+  @override
+  String typePointage(String t, String h) {
+    return '$t at $h';
+  }
+
+  @override
+  String get pointageReglage => 'Set-up';
+
+  @override
+  String get pointageReprise => 'Resume';
+
+  @override
+  String get pointagePause => 'Pause';
+
+  @override
+  String get pointageFin => 'End';
+
+  @override
+  String get pointageDebut => 'Start';
+
+  @override
+  String get noteFichePerdue => 'lost sheet';
+
+  @override
+  String get noteHeureDeclaree => 'declared time';
+
+  @override
+  String get fichePerdue => 'Sheet lost or unreadable: times from memory';
+
+  @override
+  String get fichePerdueAide => 'The times will be marked “to check”.';
+
+  @override
+  String get horairesTitre => 'Working hours';
+
+  @override
+  String get horairesAide =>
+      'Time outside these hours (END forgotten in the evening, night work, day off) is marked “to check”.';
+
+  @override
+  String get heureDebut => 'Start';
+
+  @override
+  String get heureFin => 'End';
+
+  @override
+  String get pauseDejeuner => 'Lunch break (optional)';
+
+  @override
+  String get joursRepos => 'Days off';
+
+  @override
+  String get toleranceMinutes => 'Tolerance (min)';
+
+  @override
+  String get horairesEnregistres => 'Hours saved.';
+
+  @override
+  String get heureInvalide => 'Format HH:MM';
+
+  @override
+  String get actionReglage => 'Set-up started';
+
+  @override
+  String get actionFinAnnulee => 'END cancelled (mistake)';
+
+  @override
+  String get actionPremierePrete => 'First piece sent to check';
+
+  @override
+  String get actionPremiereValidee => 'First piece approved';
+
+  @override
+  String get actionPremiereRefusee => 'First piece rejected';
+
+  @override
+  String get actionInterruption => 'Interrupted for an urgent order';
+
+  @override
+  String get actionTransfert => 'Job transferred';
+
+  @override
+  String get actionReleve => 'Shift handover';
+
+  @override
+  String get actionProblemeSignale => 'Problem reported by the shop floor';
+
+  @override
+  String get actionProblemeTraite => 'Problem handled by the office';
+
+  @override
+  String get actionPointageCorrige => 'Punch time corrected';
+
+  @override
+  String get actionPointageValide => 'Punch checked';
+
+  @override
+  String get actionControleDerogation => 'Check: accepted under deviation';
+
+  @override
+  String get actionControleRebut => 'Check: scrap';
+
+  @override
+  String get actionControle100 => 'Check switched to 100 %';
+
+  @override
+  String get actionControleIntermediaire => 'Check after an operation';
 }

@@ -45,6 +45,12 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.provenanceInvalide => l.erreurProvenance,
   ErreurFlux.stockInsuffisant => l.erreurStockInsuffisant,
   ErreurFlux.operationPrecedenteNonAffectee => l.erreurOperationPrecedente,
+  ErreurFlux.premiereNonValidee => l.erreurPremiereNonValidee,
+  ErreurFlux.premiereEnAttente => l.erreurPremiereEnAttente,
+  ErreurFlux.horodatageInvalide => l.erreurHorodatage,
+  ErreurFlux.dejaControlee => l.erreurDejaControlee,
+  ErreurFlux.machineIdentique => l.erreurMachineIdentique,
+  ErreurFlux.accordObligatoire => l.erreurAccordObligatoire,
 };
 
 String messageErreurStock(AppLocalizations l, ErreurStock e) => switch (e) {
@@ -500,6 +506,23 @@ class FichePiece extends ConsumerWidget {
       'plan_ajoute' => l.actionPlanAjoute,
       'plan_remplace' => l.actionPlanRemplace,
       'fichier_cao_ajoute' => l.actionFichierCaoAjoute,
+      'reglage' => l.actionReglage,
+      'fin_annulee' => l.actionFinAnnulee,
+      'premiere_prete' => l.actionPremierePrete,
+      'premiere_validee' => l.actionPremiereValidee,
+      'premiere_refusee' => l.actionPremiereRefusee,
+      'interruption_urgence' => l.actionInterruption,
+      'transfert' => l.actionTransfert,
+      'releve' => l.actionReleve,
+      'probleme_signale' => l.actionProblemeSignale,
+      'probleme_traite' => l.actionProblemeTraite,
+      'pointage_corrige' => l.actionPointageCorrige,
+      'pointage_valide' => l.actionPointageValide,
+      'controle_derogation' => l.actionControleDerogation,
+      'controle_rebut' => l.actionControleRebut,
+      'controle_passe_100' => l.actionControle100,
+      'retrait' => l.retirerDeLaFile,
+      final a when a.startsWith('controle_intermediaire_') => l.actionControleIntermediaire,
       _ => h.action,
     };
   }

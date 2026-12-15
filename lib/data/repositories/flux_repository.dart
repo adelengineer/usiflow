@@ -31,6 +31,40 @@ enum ErreurFlux {
   provenanceInvalide,
   stockInsuffisant,
   operationPrecedenteNonAffectee,
+  // v9 — cas réels de l'atelier
+  premiereNonValidee,
+  premiereEnAttente,
+  horodatageInvalide,
+  dejaControlee,
+  machineIdentique,
+  accordObligatoire,
+}
+
+/// Options d'une opération de la gamme.
+class OptionsOperation {
+  const OptionsOperation({this.controlePremiere = false, this.controleApres = false});
+
+  /// Contrôle de la 1ère pièce avant la série.
+  final bool controlePremiere;
+
+  /// Contrôle après cette opération, avant la suivante.
+  final bool controleApres;
+}
+
+/// Opération terminée qui attend son contrôle intermédiaire.
+class ControleIntermediaireAFaire {
+  const ControleIntermediaireAFaire({
+    required this.operation,
+    required this.numero,
+    required this.designation,
+    required this.quantite,
+    required this.rang,
+  });
+  final Operation operation;
+  final String numero;
+  final String designation;
+  final int quantite;
+  final int rang;
 }
 
 class FluxException implements Exception {
@@ -220,6 +254,8 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
     required List<({String description, String? typeMachine})> operations,
     /// Minutes estimées PAR PIÈCE, même ordre que [operations] (null = pas d'estimation).
     List<double?>? minutesEstimees,
+    /// Options de chaque opération (même ordre) : 1ère pièce, contrôle après…
+    List<OptionsOperation>? options,
     String? brut,
     String? matiereId,
     required Acteur acteur,
@@ -240,6 +276,7 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
           final op = operations[i];
           if (op.description.trim().isEmpty) continue;
           final estime = minutesEstimees != null && i < minutesEstimees.length ? minutesEstimees[i] : null;
+          final opt = options != null && i < options.length ? options[i] : const OptionsOperation();
           ordre += 10;
           await db.into(db.operations).insert(OperationsCompanion.insert(
                 pieceId: pieceId,
@@ -247,6 +284,8 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
                 description: op.description.trim(),
                 typeMachine: Value(op.typeMachine == null || op.typeMachine!.trim().isEmpty ? null : op.typeMachine!.trim()),
                 minutesEstimees: Value(estime != null && estime > 0 ? estime : null),
+                controlePremiere: Value(opt.controlePremiere),
+                controleApres: Value(opt.controleApres),
                 createdAt: Value(now),
                 updatedAt: Value(now),
                 appareilOrigine: Value(acteur.appareilId),
@@ -339,17 +378,45 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
       });
 
   // ------------------------------------------------------------ Contrôle
-  /// Contrôle d'une quantité. Rejet → motif obligatoire, la pièce retourne en
-  /// Fabrication (réaffectation par le répartiteur). Tout accepté → étape suivante.
-  /// Pièces mises au rebut au contrôle (perdues, pas refaites).
+  /// Pièces mises au rebut au contrôle et PAS refaites (on livre moins).
   Future<int> quantiteRebut(String pieceId) async => (await db
           .customSelect(
-            "SELECT IFNULL(SUM(quantite_rejetee), 0) AS n FROM controle WHERE piece_id = ?1 AND supprime = 0 AND resultat = 'rebut'",
+            "SELECT IFNULL(SUM(quantite_rejetee), 0) AS n FROM controle WHERE piece_id = ?1 AND supprime = 0 AND resultat = 'rebut' AND refaire = 0",
             variables: [Variable.withString(pieceId)],
           )
           .getSingle())
       .read<int>('n');
 
+  /// Retour en Fabrication (FIN annulée, pièces à refaire, retour client…).
+  Future<void> revenirEnFabrication(String pieceId, {required Acteur acteur, String? motif, Map<String, Object?>? details}) async {
+    final p = await piece(pieceId);
+    if (p.etapeActuelle == EtapeCode.fabrication.name) return;
+    await _deplacer(p, EtapeCode.fabrication.name, acteur: acteur, type: 'retour', motif: motif, details: details);
+  }
+
+  /// [n] pièces à refaire en plus (rebut au contrôle, retour client) : la fabrication
+  /// vise quantité + à refaire ; toutes les opérations sont rouvertes pour elles.
+  Future<void> ajouterARefaire(String pieceId, int n, {required Acteur acteur, String? motif}) async {
+    if (n <= 0) return;
+    final now = horloge.maintenant();
+    final p = await piece(pieceId);
+    await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(PiecesCompanion(
+      quantiteARefaire: Value(p.quantiteARefaire + n),
+      updatedAt: Value(now),
+      appareilOrigine: Value(acteur.appareilId),
+    ));
+    await (db.update(db.operations)..where((o) => o.pieceId.equals(pieceId) & o.statut.equals('terminee') & o.supprime.equals(false)))
+        .write(OperationsCompanion(statut: const Value('en_cours'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
+    await revenirEnFabrication(pieceId, acteur: acteur, motif: motif, details: {'a_refaire': n});
+  }
+
+  /// Contrôle (final) d'une quantité. Les rejetées sont, au choix :
+  /// - à RETOUCHER (retour en Fabrication, réaffectation par le répartiteur) ;
+  /// - au REBUT : perdues ([refaire] = false : on livre moins ; true : refaites, la
+  ///   fabrication repart pour elles depuis la 1ère opération) ;
+  /// - acceptées sous DÉROGATION ([derogationAccord] = qui l'a accepté chez le client) :
+  ///   comptées comme acceptées, mentionnées sur le BL.
+  /// Tout accepté → étape suivante.
   Future<void> enregistrerControle(
     String pieceId, {
     required int quantiteControlee,
@@ -358,6 +425,8 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
     String? motifTexte,
     String mode = '100',
     bool rebut = false,
+    bool refaire = false,
+    String? derogationAccord,
     String? photoDefaut,
     required Acteur acteur,
   }) =>
@@ -368,28 +437,40 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
         if (quantiteRejetee > 0 && motifId == null && (motifTexte == null || motifTexte.trim().isEmpty)) {
           throw const FluxException(ErreurFlux.motifObligatoire);
         }
+        final derogation = derogationAccord != null;
+        if (derogation && derogationAccord.trim().isEmpty) throw const FluxException(ErreurFlux.accordObligatoire);
         final now = horloge.maintenant();
         final p = await piece(pieceId);
         final acceptees = quantiteControlee - quantiteRejetee;
-        await db.into(db.controles).insert(ControlesCompanion.insert(
+        Future<void> ligne(String resultat, int controlee, int rejetee) => db.into(db.controles).insert(ControlesCompanion.insert(
               pieceId: pieceId,
               controleurId: acteur.utilisateurId ?? '',
-              // Rejetées : « non_conforme » = à retoucher, « rebut » = perdues (pas refaites).
-              resultat: quantiteRejetee == 0 ? 'conforme' : (rebut ? 'rebut' : 'non_conforme'),
+              resultat: resultat,
               photoDefaut: Value(photoDefaut),
-              motifId: Value(motifId),
-              motifTexte: Value(motifTexte?.trim().isEmpty ?? true ? null : motifTexte!.trim()),
-              quantiteControlee: quantiteControlee,
-              quantiteRejetee: Value(quantiteRejetee),
+              motifId: Value(rejetee > 0 ? motifId : null),
+              motifTexte: Value(rejetee == 0 || (motifTexte?.trim().isEmpty ?? true) ? null : motifTexte!.trim()),
+              quantiteControlee: controlee,
+              quantiteRejetee: Value(rejetee),
               mode: mode,
               date: now,
+              refaire: Value(rebut && refaire),
+              derogationAccord: Value(resultat == 'derogation' ? derogationAccord!.trim() : null),
               createdAt: Value(now),
               updatedAt: Value(now),
               appareilOrigine: Value(acteur.appareilId),
             ));
-        final totalAccepte = (p.quantiteAcceptee + acceptees).clamp(0, p.quantite);
+        if (derogation && quantiteRejetee > 0) {
+          // Deux lignes : les conformes, puis celles acceptées sous dérogation.
+          if (acceptees > 0) await ligne('conforme', acceptees, 0);
+          await ligne('derogation', quantiteRejetee, quantiteRejetee);
+        } else {
+          // Rejetées : « non_conforme » = à retoucher, « rebut » = perdues.
+          await ligne(quantiteRejetee == 0 ? 'conforme' : (rebut ? 'rebut' : 'non_conforme'), quantiteControlee, quantiteRejetee);
+        }
+        final totalAccepte = (p.quantiteAcceptee + acceptees + (derogation ? quantiteRejetee : 0)).clamp(0, p.quantite);
         await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(PiecesCompanion(
           quantiteAcceptee: Value(totalAccepte),
+          // Mode d'un échantillon qui a trouvé un défaut : le reste passe au 100 % (voir passerEn100).
           updatedAt: Value(now),
           appareilOrigine: Value(acteur.appareilId),
         ));
@@ -398,11 +479,26 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
           entite: 'piece',
           entiteId: pieceId,
           pieceId: pieceId,
-          action: quantiteRejetee == 0 ? 'controle_conforme' : (rebut ? 'controle_rebut' : 'controle_rejet'),
-          motif: motifId ?? motifTexte,
-          details: {'controlee': quantiteControlee, 'rejetee': quantiteRejetee, if (rebut) 'rebut': true},
+          action: quantiteRejetee == 0
+              ? 'controle_conforme'
+              : derogation
+                  ? 'controle_derogation'
+                  : (rebut ? 'controle_rebut' : 'controle_rejet'),
+          motif: quantiteRejetee > 0 ? (motifId ?? motifTexte) : null,
+          details: {
+            'controlee': quantiteControlee,
+            'rejetee': quantiteRejetee,
+            if (rebut) 'rebut': true,
+            if (rebut && refaire) 'refaire': true,
+            if (derogation) 'derogation': derogationAccord.trim(),
+          },
         );
-        if (quantiteRejetee > 0 && rebut) {
+        if (quantiteRejetee > 0 && derogation) {
+          if (totalAccepte + await quantiteRebut(pieceId) >= p.quantite) await avancer(pieceId, acteur: acteur);
+        } else if (quantiteRejetee > 0 && rebut && refaire) {
+          // Rebut à refaire : la fabrication repart pour ces pièces.
+          await ajouterARefaire(pieceId, quantiteRejetee, acteur: acteur, motif: motifId ?? motifTexte);
+        } else if (quantiteRejetee > 0 && rebut) {
           // Rebut : les bonnes continuent ; la pièce avance quand acceptées + rebut = quantité.
           if (totalAccepte + await quantiteRebut(pieceId) >= p.quantite) await avancer(pieceId, acteur: acteur);
         } else if (quantiteRejetee > 0) {
@@ -418,6 +514,131 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
           await avancer(pieceId, acteur: acteur);
         }
       });
+
+  /// Le contrôle par échantillon a trouvé un défaut : le reste de la pièce est
+  /// contrôlé à 100 %.
+  Future<void> passerEn100(String pieceId, {required Acteur acteur}) async {
+    await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(PiecesCompanion(
+      modeControle: const Value('100'),
+      updatedAt: Value(horloge.maintenant()),
+      appareilOrigine: Value(acteur.appareilId),
+    ));
+    await historique.journaliser(acteur: acteur, entite: 'piece', entiteId: pieceId, pieceId: pieceId, action: 'controle_passe_100');
+  }
+
+  // ------------------------------------------------------------ Contrôle intermédiaire
+  /// Contrôle APRÈS une opération (« contrôle après » coché dans la gamme), avant la
+  /// suivante. Rejetées : RETOUCHE (même machine, même ouvrier, en tête de sa file)
+  /// ou REBUT À REFAIRE (la fabrication repart pour elles). Tant que ce contrôle n'est
+  /// pas conforme, l'opération suivante attend.
+  Future<void> enregistrerControleIntermediaire(
+    String operationId, {
+    required int quantiteControlee,
+    int quantiteRejetee = 0,
+    String? motifId,
+    String? motifTexte,
+    bool rebut = false,
+    String? derogationAccord,
+    required Acteur acteur,
+  }) =>
+      db.transaction(() async {
+        if (quantiteControlee <= 0 || quantiteRejetee < 0 || quantiteRejetee > quantiteControlee) {
+          throw const FluxException(ErreurFlux.quantiteInvalide);
+        }
+        if (quantiteRejetee > 0 && motifId == null && (motifTexte == null || motifTexte.trim().isEmpty)) {
+          throw const FluxException(ErreurFlux.motifObligatoire);
+        }
+        final derogation = derogationAccord != null;
+        if (derogation && derogationAccord.trim().isEmpty) throw const FluxException(ErreurFlux.accordObligatoire);
+        final op = await (db.select(db.operations)..where((o) => o.id.equals(operationId))).getSingle();
+        final now = horloge.maintenant();
+        final resultat = quantiteRejetee == 0 ? 'conforme' : (derogation ? 'derogation' : (rebut ? 'rebut' : 'non_conforme'));
+        await db.into(db.controles).insert(ControlesCompanion.insert(
+              pieceId: op.pieceId,
+              controleurId: acteur.utilisateurId ?? '',
+              resultat: resultat,
+              motifId: Value(quantiteRejetee > 0 ? motifId : null),
+              motifTexte: Value(quantiteRejetee == 0 || (motifTexte?.trim().isEmpty ?? true) ? null : motifTexte!.trim()),
+              quantiteControlee: quantiteControlee,
+              quantiteRejetee: Value(quantiteRejetee),
+              mode: '100',
+              date: now,
+              type: const Value('intermediaire'),
+              operationId: Value(op.id),
+              refaire: Value(rebut),
+              derogationAccord: Value(derogation ? derogationAccord.trim() : null),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(acteur.appareilId),
+            ));
+        await historique.journaliser(
+          acteur: acteur,
+          entite: 'operation',
+          entiteId: op.id,
+          pieceId: op.pieceId,
+          action: 'controle_intermediaire_$resultat',
+          motif: quantiteRejetee > 0 ? (motifId ?? motifTexte) : null,
+          details: {'operation': op.description, 'controlee': quantiteControlee, 'rejetee': quantiteRejetee},
+        );
+        if (quantiteRejetee == 0 || derogation) return;
+        if (rebut) {
+          await ajouterARefaire(op.pieceId, quantiteRejetee, acteur: acteur, motif: motifId ?? motifTexte);
+          return;
+        }
+        // Retouche : sur la machine (et chez l'ouvrier) de la dernière affectation de l'opération.
+        final derniere = await (db.select(db.affectations)
+              ..where((a) => a.operationId.equals(op.id) & a.supprime.equals(false) & a.statut.equals('terminee'))
+              ..orderBy([(a) => OrderingTerm.desc(a.updatedAt)])
+              ..limit(1))
+            .getSingleOrNull();
+        await (db.update(db.operations)..where((o) => o.id.equals(op.id)))
+            .write(OperationsCompanion(statut: const Value('en_cours'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
+        if (derniere != null) {
+          final rang = await db.customSelect(
+            "SELECT IFNULL(MIN(rang_file), 1) AS r FROM affectation WHERE machine_id = ?1 AND supprime = 0 AND statut = 'en_file'",
+            variables: [Variable.withString(derniere.machineId)],
+          ).getSingle();
+          await db.into(db.affectations).insert(AffectationsCompanion.insert(
+                operationId: op.id,
+                machineId: derniere.machineId,
+                ouvrierId: Value(derniere.ouvrierId),
+                quantite: quantiteRejetee,
+                rangFile: rang.read<int>('r') - 1,
+                retouche: const Value(true),
+                premiereStatut: const Value('validee'),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                appareilOrigine: Value(acteur.appareilId),
+              ));
+        }
+      });
+
+  /// Opérations terminées qui attendent leur contrôle intermédiaire.
+  Stream<List<ControleIntermediaireAFaire>> surveillerControlesIntermediaires() => db.customSelect(
+        '''
+SELECT o.*, IFNULL(p.numero, '—') AS numero, p.designation, p.quantite + p.quantite_a_refaire AS qte,
+  (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0 AND o2.ordre <= o.ordre) AS rang
+FROM operation o JOIN piece p ON p.id = o.piece_id
+WHERE o.supprime = 0 AND o.controle_apres = 1 AND o.statut = 'terminee' AND p.supprime = 0 AND p.statut = 'active'
+  AND p.etape_actuelle = 'fabrication'
+  AND EXISTS (SELECT 1 FROM operation o3 WHERE o3.piece_id = o.piece_id AND o3.supprime = 0 AND o3.ordre > o.ordre)
+  AND NOT EXISTS (SELECT 1 FROM controle c WHERE c.operation_id = o.id AND c.type = 'intermediaire' AND c.supprime = 0
+      AND c.resultat IN ('conforme','derogation')
+      AND julianday(c.date) >= IFNULL((SELECT MAX(julianday(pt.horodatage)) FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id
+          WHERE af.operation_id = o.id AND pt.type = 'fin' AND pt.supprime = 0), 0))
+  AND NOT EXISTS (SELECT 1 FROM affectation a WHERE a.operation_id = o.id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours'))
+ORDER BY o.updated_at''',
+        readsFrom: {db.operations, db.pieces, db.controles, db.affectations, db.pointages},
+      ).watch().map((rows) => [
+            for (final r in rows)
+              ControleIntermediaireAFaire(
+                operation: db.operations.map(r.data),
+                numero: r.read<String>('numero'),
+                designation: r.read<String>('designation'),
+                quantite: r.read<int>('qte'),
+                rang: r.read<int>('rang'),
+              ),
+          ]);
 
   // ------------------------------------------------------------ Tarification
   /// Prix unitaire décidé par une personne (DA / pièce). La méthode de calcul
@@ -469,7 +690,10 @@ WHERE o.piece_id = ?1 AND pt.supprime = 0 ORDER BY pt.affectation_id, pt.horodat
     var total = Duration.zero;
     final ouverts = <String, DateTime>{};
     for (final (aff, type, h) in pointages) {
-      if (type == 'debut' || type == 'reprise') {
+      if (type == 'debut' || type == 'reprise' || type == 'reglage') {
+        // Réglage → DÉBUT (ou FIN annulée → reprise) : le temps continue sans trou.
+        final d = ouverts[aff];
+        if (d != null && h.isAfter(d)) total += h.difference(d);
         ouverts[aff] = h;
       } else if (type == 'pause' || type == 'fin') {
         final d = ouverts.remove(aff);

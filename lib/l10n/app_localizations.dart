@@ -6426,6 +6426,798 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Sortie de stock'**
   String get actionStockSortie;
+
+  /// No description provided for @motifAttenteIngenieur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attente ingénieur (problème signalé)'**
+  String get motifAttenteIngenieur;
+
+  /// No description provided for @erreurPremiereNonValidee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites d’abord contrôler la 1ère pièce.'**
+  String get erreurPremiereNonValidee;
+
+  /// No description provided for @erreurPremiereEnAttente.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce au contrôle : attendez la réponse.'**
+  String get erreurPremiereEnAttente;
+
+  /// No description provided for @erreurHorodatage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure impossible (dans le futur, ou avant le pointage précédent).'**
+  String get erreurHorodatage;
+
+  /// No description provided for @erreurDejaControlee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le contrôle a déjà décidé : demandez au responsable (retour arrière).'**
+  String get erreurDejaControlee;
+
+  /// No description provided for @erreurMachineIdentique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une autre machine ou un autre ouvrier.'**
+  String get erreurMachineIdentique;
+
+  /// No description provided for @erreurAccordObligatoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez qui a accepté la dérogation chez le client.'**
+  String get erreurAccordObligatoire;
+
+  /// No description provided for @reglageBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÉGLAGE'**
+  String get reglageBouton;
+
+  /// No description provided for @reglageAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise en route (montage, outils, programme) : temps compté à part.'**
+  String get reglageAide;
+
+  /// No description provided for @enReglage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglage en cours'**
+  String get enReglage;
+
+  /// No description provided for @debutSerieBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'DÉBUT SÉRIE'**
+  String get debutSerieBouton;
+
+  /// No description provided for @jaiOublieDebut.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai oublié DÉBUT : j’ai commencé à…'**
+  String get jaiOublieDebut;
+
+  /// No description provided for @heureDeclaree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure déclarée : le responsable la vérifiera.'**
+  String get heureDeclaree;
+
+  /// No description provided for @premierePreteBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ÈRE PIÈCE PRÊTE'**
+  String get premierePreteBouton;
+
+  /// No description provided for @premiereAFaireTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites la 1ère pièce, puis envoyez-la au contrôle avant la série.'**
+  String get premiereAFaireTexte;
+
+  /// No description provided for @premiereAttenteTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce au contrôle : attendez la réponse.'**
+  String get premiereAttenteTexte;
+
+  /// No description provided for @premiereRefuseeTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce refusée : corrigez, puis renvoyez une 1ère pièce.'**
+  String get premiereRefuseeTexte;
+
+  /// No description provided for @premiereEnvoyee.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce envoyée au contrôle.'**
+  String get premiereEnvoyee;
+
+  /// No description provided for @piecesBonnes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces bonnes'**
+  String get piecesBonnes;
+
+  /// No description provided for @piecesRatees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces ratées (rebut)'**
+  String get piecesRatees;
+
+  /// No description provided for @motifRebutLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi ? (outil cassé, erreur de réglage…)'**
+  String get motifRebutLabel;
+
+  /// No description provided for @signalerProbleme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get signalerProbleme;
+
+  /// No description provided for @problemeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez le problème : le bureau le reçoit, et la machine passe en attente.'**
+  String get problemeAide;
+
+  /// No description provided for @problemeEnvoye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème envoyé au bureau.'**
+  String get problemeEnvoye;
+
+  /// No description provided for @finParErreur.
+  ///
+  /// In fr, this message translates to:
+  /// **'FIN par erreur ? Reprendre'**
+  String get finParErreur;
+
+  /// No description provided for @finAnnulee.
+  ///
+  /// In fr, this message translates to:
+  /// **'FIN annulée : le travail reprend.'**
+  String get finAnnulee;
+
+  /// No description provided for @dernierTravailTermine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier travail terminé'**
+  String get dernierTravailTermine;
+
+  /// No description provided for @releveTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relève : machines de mes collègues'**
+  String get releveTitre;
+
+  /// No description provided for @prendreReleve.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre la relève'**
+  String get prendreReleve;
+
+  /// No description provided for @releveCombien.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de pièces l’équipe précédente a-t-elle faites ?'**
+  String get releveCombien;
+
+  /// No description provided for @relevePrise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relève prise : le travail continue à votre nom.'**
+  String get relevePrise;
+
+  /// No description provided for @jaiVu.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai vu'**
+  String get jaiVu;
+
+  /// No description provided for @notifReponse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse du bureau'**
+  String get notifReponse;
+
+  /// No description provided for @notifPlanModifie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan modifié'**
+  String get notifPlanModifie;
+
+  /// No description provided for @notifRetrait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce retirée de votre file'**
+  String get notifRetrait;
+
+  /// No description provided for @notifTransfert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail transféré'**
+  String get notifTransfert;
+
+  /// No description provided for @notifInterruption.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail interrompu pour une urgence'**
+  String get notifInterruption;
+
+  /// No description provided for @notifPremiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce à contrôler'**
+  String get notifPremiere;
+
+  /// No description provided for @notifPremiereValidee.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce validée : continuez la série'**
+  String get notifPremiereValidee;
+
+  /// No description provided for @notifPremiereRefusee.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce refusée'**
+  String get notifPremiereRefusee;
+
+  /// No description provided for @notifProbleme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé'**
+  String get notifProbleme;
+
+  /// No description provided for @notifRebutMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces ratées à la machine (matière à prévoir)'**
+  String get notifRebutMachine;
+
+  /// No description provided for @notifCommandeModifiee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande modifiée'**
+  String get notifCommandeModifiee;
+
+  /// No description provided for @interrompreUrgence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interrompre pour urgence…'**
+  String get interrompreUrgence;
+
+  /// No description provided for @interrompreAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le reste ({n}) revient dans la file, juste après le premier travail en attente.'**
+  String interrompreAide(int n);
+
+  /// No description provided for @dejaFaites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces déjà faites'**
+  String get dejaFaites;
+
+  /// No description provided for @travailInterrompu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail interrompu : le reste attend dans la file.'**
+  String get travailInterrompu;
+
+  /// No description provided for @transferer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transférer…'**
+  String get transferer;
+
+  /// No description provided for @transfererTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transférer le travail'**
+  String get transfererTitre;
+
+  /// No description provided for @transfererAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencé : le temps est fermé avec la quantité faite, le reste part chez le nouvel ouvrier.'**
+  String get transfererAide;
+
+  /// No description provided for @versOuvrier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vers l’ouvrier'**
+  String get versOuvrier;
+
+  /// No description provided for @versMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur la machine'**
+  String get versMachine;
+
+  /// No description provided for @transfertFait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail transféré.'**
+  String get transfertFait;
+
+  /// No description provided for @deplacerFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacer la file…'**
+  String get deplacerFile;
+
+  /// No description provided for @deplacerFileTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacer la file vers une autre machine'**
+  String get deplacerFileTitre;
+
+  /// No description provided for @deplacerFileAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuls les travaux pas encore commencés bougent. Un travail commencé se transfère.'**
+  String get deplacerFileAide;
+
+  /// No description provided for @memesOuvriers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mêmes ouvriers'**
+  String get memesOuvriers;
+
+  /// No description provided for @fileDeplacee.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} travaux déplacés.'**
+  String fileDeplacee(int n);
+
+  /// No description provided for @annulerFinPc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la FIN (erreur)'**
+  String get annulerFinPc;
+
+  /// No description provided for @premieresAValider.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ères pièces à valider'**
+  String get premieresAValider;
+
+  /// No description provided for @controlesIntermediaires.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôles après une opération'**
+  String get controlesIntermediaires;
+
+  /// No description provided for @controleApresOp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle après {op}'**
+  String controleApresOp(String op);
+
+  /// No description provided for @refuser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get refuser;
+
+  /// No description provided for @premiereValideeMsg.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce validée : l’ouvrier continue.'**
+  String get premiereValideeMsg;
+
+  /// No description provided for @premiereRefuseeMsg.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce refusée : l’ouvrier est prévenu.'**
+  String get premiereRefuseeMsg;
+
+  /// No description provided for @decisionRefaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rebut à refaire'**
+  String get decisionRefaire;
+
+  /// No description provided for @decisionDerogation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dérogation client'**
+  String get decisionDerogation;
+
+  /// No description provided for @derogationAccord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepté par (chez le client)'**
+  String get derogationAccord;
+
+  /// No description provided for @rejetRefaireAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} pièces perdues seront refaites : la fabrication repart pour elles depuis la 1ère opération.'**
+  String rejetRefaireAide(int n);
+
+  /// No description provided for @derogationAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} pièces hors tolérance acceptées par le client : comptées comme bonnes, notées sur le BL.'**
+  String derogationAide(int n);
+
+  /// No description provided for @passerEn100.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer le reste en contrôle 100 %'**
+  String get passerEn100;
+
+  /// No description provided for @controleIntermediaireRetoucheAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} pièces repartent en retouche sur la même machine ; l’opération suivante attend.'**
+  String controleIntermediaireRetoucheAide(int n);
+
+  /// No description provided for @controleFait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle enregistré.'**
+  String get controleFait;
+
+  /// No description provided for @sousDerogation.
+  ///
+  /// In fr, this message translates to:
+  /// **'dont {n} sous dérogation ({qui})'**
+  String sousDerogation(int n, String qui);
+
+  /// No description provided for @optPremiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce'**
+  String get optPremiere;
+
+  /// No description provided for @optPremiereAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le contrôleur valide la 1ère pièce avant la série.'**
+  String get optPremiereAide;
+
+  /// No description provided for @optControleApres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle après'**
+  String get optControleApres;
+
+  /// No description provided for @optControleApresAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle après cette opération, avant la suivante.'**
+  String get optControleApresAide;
+
+  /// No description provided for @messagesAtelier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages de l’atelier'**
+  String get messagesAtelier;
+
+  /// No description provided for @aucunMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message de l’atelier.'**
+  String get aucunMessage;
+
+  /// No description provided for @repondre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get repondre;
+
+  /// No description provided for @reponseLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse à l’ouvrier'**
+  String get reponseLabel;
+
+  /// No description provided for @reponseEnvoyee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse envoyée à l’ouvrier.'**
+  String get reponseEnvoyee;
+
+  /// No description provided for @marquerVu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vu'**
+  String get marquerVu;
+
+  /// No description provided for @tuileMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages de l’atelier'**
+  String get tuileMessages;
+
+  /// No description provided for @tuileAideMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problèmes signalés, pièces ratées'**
+  String get tuileAideMessages;
+
+  /// No description provided for @tuileControlesAtelier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôles en atelier'**
+  String get tuileControlesAtelier;
+
+  /// No description provided for @tuileAideControlesAtelier.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ères pièces, contrôles après une opération'**
+  String get tuileAideControlesAtelier;
+
+  /// No description provided for @pointagesAVerifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pointages à vérifier'**
+  String get pointagesAVerifier;
+
+  /// No description provided for @pointagesAVerifierAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps hors des horaires de travail (FIN oubliée, nuit, jour de repos) ou heure donnée de mémoire.'**
+  String get pointagesAVerifierAide;
+
+  /// No description provided for @aucunPointageAVerifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun pointage à vérifier.'**
+  String get aucunPointageAVerifier;
+
+  /// No description provided for @corrigerHeure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger l’heure'**
+  String get corrigerHeure;
+
+  /// No description provided for @cEstJuste.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est juste'**
+  String get cEstJuste;
+
+  /// No description provided for @pointageCorrige.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure corrigée (l’ancienne reste dans l’historique).'**
+  String get pointageCorrige;
+
+  /// No description provided for @travauxOuverts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travaux restés ouverts (FIN oubliée ?)'**
+  String get travauxOuverts;
+
+  /// No description provided for @fermerALHeure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer à l’heure…'**
+  String get fermerALHeure;
+
+  /// No description provided for @depuisLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'depuis {h}'**
+  String depuisLe(String h);
+
+  /// No description provided for @typePointage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{t} à {h}'**
+  String typePointage(String t, String h);
+
+  /// No description provided for @pointageReglage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglage'**
+  String get pointageReglage;
+
+  /// No description provided for @pointageReprise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprise'**
+  String get pointageReprise;
+
+  /// No description provided for @pointagePause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get pointagePause;
+
+  /// No description provided for @pointageFin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get pointageFin;
+
+  /// No description provided for @pointageDebut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get pointageDebut;
+
+  /// No description provided for @noteFichePerdue.
+  ///
+  /// In fr, this message translates to:
+  /// **'fiche perdue'**
+  String get noteFichePerdue;
+
+  /// No description provided for @noteHeureDeclaree.
+  ///
+  /// In fr, this message translates to:
+  /// **'heure déclarée'**
+  String get noteHeureDeclaree;
+
+  /// No description provided for @fichePerdue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche perdue ou illisible : heures données de mémoire'**
+  String get fichePerdue;
+
+  /// No description provided for @fichePerdueAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les temps seront marqués « à vérifier ».'**
+  String get fichePerdueAide;
+
+  /// No description provided for @horairesTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires de travail'**
+  String get horairesTitre;
+
+  /// No description provided for @horairesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un temps qui sort de ces horaires (FIN oubliée le soir, travail la nuit ou un jour de repos) est marqué « à vérifier ».'**
+  String get horairesAide;
+
+  /// No description provided for @heureDebut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get heureDebut;
+
+  /// No description provided for @heureFin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get heureFin;
+
+  /// No description provided for @pauseDejeuner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause déjeuner (facultative)'**
+  String get pauseDejeuner;
+
+  /// No description provided for @joursRepos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours de repos'**
+  String get joursRepos;
+
+  /// No description provided for @toleranceMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tolérance (min)'**
+  String get toleranceMinutes;
+
+  /// No description provided for @horairesEnregistres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires enregistrés.'**
+  String get horairesEnregistres;
+
+  /// No description provided for @heureInvalide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format HH:MM'**
+  String get heureInvalide;
+
+  /// No description provided for @actionReglage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglage commencé'**
+  String get actionReglage;
+
+  /// No description provided for @actionFinAnnulee.
+  ///
+  /// In fr, this message translates to:
+  /// **'FIN annulée (erreur)'**
+  String get actionFinAnnulee;
+
+  /// No description provided for @actionPremierePrete.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce envoyée au contrôle'**
+  String get actionPremierePrete;
+
+  /// No description provided for @actionPremiereValidee.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce validée'**
+  String get actionPremiereValidee;
+
+  /// No description provided for @actionPremiereRefusee.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce refusée'**
+  String get actionPremiereRefusee;
+
+  /// No description provided for @actionInterruption.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interrompu pour une urgence'**
+  String get actionInterruption;
+
+  /// No description provided for @actionTransfert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail transféré'**
+  String get actionTransfert;
+
+  /// No description provided for @actionReleve.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relève d’équipe'**
+  String get actionReleve;
+
+  /// No description provided for @actionProblemeSignale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé par l’atelier'**
+  String get actionProblemeSignale;
+
+  /// No description provided for @actionProblemeTraite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème traité par le bureau'**
+  String get actionProblemeTraite;
+
+  /// No description provided for @actionPointageCorrige.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure de pointage corrigée'**
+  String get actionPointageCorrige;
+
+  /// No description provided for @actionPointageValide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pointage vérifié'**
+  String get actionPointageValide;
+
+  /// No description provided for @actionControleDerogation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle : accepté sous dérogation'**
+  String get actionControleDerogation;
+
+  /// No description provided for @actionControleRebut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle : rebut'**
+  String get actionControleRebut;
+
+  /// No description provided for @actionControle100.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle passé à 100 %'**
+  String get actionControle100;
+
+  /// No description provided for @actionControleIntermediaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle après une opération'**
+  String get actionControleIntermediaire;
 }
 
 class _AppLocalizationsDelegate

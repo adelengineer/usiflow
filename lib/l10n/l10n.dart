@@ -63,6 +63,7 @@ extension LibellesMetier on AppLocalizations {
         'attente_controle' => motifAttenteControle,
         'pause' => motifPause,
         'coupure' => motifCoupure,
+        'attente_ingenieur' => motifAttenteIngenieur,
         'cote_hors_tolerance' => motifCoteHorsTolerance,
         'etat_surface' => motifEtatSurface,
         'confirme_par_erreur' => motifConfirmeParErreur,

@@ -226,7 +226,7 @@ void main() {
 
     test('motifs : ajout en fin de liste, doublon refusé, renommage, désactivation, ordre', () async {
       final avant = await listes.motifs(TypeMotif.pause);
-      expect(avant.map((m) => m.code), ['panne', 'manque_matiere', 'reglage', 'attente_controle', 'pause', 'coupure']);
+      expect(avant.map((m) => m.code), ['panne', 'manque_matiere', 'reglage', 'attente_controle', 'pause', 'coupure', 'attente_ingenieur']);
       final id = await listes.ajouterMotif(TypeMotif.pause, 'Changement d’outil', acteur: acteur);
       expect((await listes.motifs(TypeMotif.pause)).last.id, id);
       await expectLater(listes.ajouterMotif(TypeMotif.pause, ' changement d’OUTIL ', acteur: acteur), err(ErreurListe.doublon));
