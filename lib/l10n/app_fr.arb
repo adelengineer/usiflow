@@ -583,7 +583,7 @@
   "erreurMatiereNomPris": "Une matière porte déjà ce nom",
   "erreurNumeroDescendant": "Le numéro doit être plus grand que le dernier utilisé (on ne réutilise jamais un numéro)",
   "motifObligatoireAide": "Choisissez un motif ou écrivez-le : il reste dans l’historique.",
-  "precision": "Précision (facultatif)",
+  "precision": "Précision",
   "retourArriere": "Retour arrière",
   "retourFait": "Pièce renvoyée à l’étape précédente",
   "matiereClientCourt": "Matière client",
@@ -2414,5 +2414,80 @@
         "type": "String"
       }
     }
-  }
+  },
+  "erreurDevisDejaConverti": "Ce devis est déjà devenu une commande.",
+  "erreurDevisPasModifiable": "Devis remplacé, refusé ou déjà converti : faites une nouvelle version.",
+  "motifSaisie": "Motif",
+  "modifierCommande": "Modifier quantité / délai / prix",
+  "modifierCommandeAide": "Plus de pièces : elles arrivent dans « À affecter » et un besoin de matière est noté aux Achats. Moins : la file des machines est réduite. Les ouvriers concernés sont prévenus.",
+  "modifierCommandeExemple": "ex. Le client passe de 50 à 80 (appel du 15/12)",
+  "commandeModifiee": "Commande modifiée",
+  "delaiCommande": "Délai de la commande",
+  "delaiDeLaCommande": "Délai de la commande",
+  "delaiLigneAide": "Délai propre à cette ligne (sinon celui de la commande)",
+  "dejaFaitOuEnCours": "déjà fait / en cours : {n}",
+  "@dejaFaitOuEnCours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "annulerCommande": "Annuler la commande",
+  "annulerCommandeAide": "Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés. Pour les pièces déjà faites, choisissez :",
+  "piecesFinies": "{n} finie(s)",
+  "@piecesFinies": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sortLivrer": "Le client les prend",
+  "sortStock": "Au magasin",
+  "sortRebut": "Rebut",
+  "commandeAnnulee": "Commande annulée",
+  "commandeAnnuleeCourt": "Annulée",
+  "bcClient": "Bon de commande du client",
+  "bcClientCourt": "BC",
+  "bcClientNumero": "N° BC client",
+  "bcClientAide": "Peut être ajouté plus tard ; imprimé sur le BL et la facture",
+  "bcClientManquant": "BC client manquant",
+  "joindreBcClient": "Joindre le BC (PDF / photo)",
+  "bcClientJoint": "BC joint",
+  "ouvrirBcClient": "Ouvrir le BC du client",
+  "commandeOuverte": "Commande ouverte",
+  "commandeOuverteAide": "Même pièce livrée par tranches, chaque tranche avec son délai",
+  "ajouterTranche": "Ajouter une tranche / ligne",
+  "reprendreLigne": "Reprendre la ligne (plan, brut, gamme de départ)",
+  "trancheAjoutee": "Ligne ajoutée : validez-la pour la lancer",
+  "repeterEnTranches": "Répéter en tranches…",
+  "tranchesAide": "La ligne est copiée : une tranche par délai (même quantité).",
+  "nombreTranches": "Nombre de tranches",
+  "joursEntreTranches": "Jours entre deux tranches",
+  "devisExpire": "Expiré",
+  "devisRemplace": "Remplacé",
+  "devisARelancer": "À relancer",
+  "devisRelance": "Client relancé",
+  "devisRelanceFaite": "Relance notée",
+  "devisNouvelleVersion": "Nouvelle version",
+  "devisNouvelleVersionFaite": "Nouvelle version créée (brouillon)",
+  "devisModifierLignes": "Modifier quantités et prix",
+  "refusPourquoi": "Pourquoi le client refuse ?",
+  "refusPrix": "Prix trop élevé",
+  "refusDelai": "Délai trop long",
+  "refusConcurrent": "Pris chez un concurrent",
+  "refusProjetAnnule": "Projet annulé",
+  "refusSansReponse": "Pas de réponse",
+  "refusAutre": "Autre",
+  "refusExemple": "ex. Concurrent à 4 000 DA",
+  "conversionAide": "Décochez les lignes que le client ne prend pas ; changez la quantité si besoin. Le prix du devis devient le prix convenu.",
+  "tuileDevisARelancer": "Devis à relancer",
+  "tuileAideDevisARelancer": "Envoyés sans réponse depuis plusieurs jours",
+  "joursRelanceDevis": "Relancer un devis sans réponse après (jours)",
+  "histCommandeModifiee": "Commande modifiée",
+  "histCommandeAnnulee": "Commande annulée",
+  "histPieceAnnulee": "Ligne annulée",
+  "histLigneAjoutee": "Ligne ajoutée",
+  "histBcClient": "N° BC client"
 }

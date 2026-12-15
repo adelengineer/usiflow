@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
+import '../../data/repositories/devis_repository.dart';
 import '../../data/repositories/encaissements_repository.dart';
 import '../../data/repositories/journee_repository.dart';
 import '../../data/repositories/performance_repository.dart';
@@ -106,6 +107,17 @@ Future<bool> executer(BuildContext context, Future<void> Function() action, {Str
         ErreurEncaissement.blAnnule => l.erreurBlAnnule,
         ErreurEncaissement.factureServeurSeul => l.erreurFactureServeur,
         ErreurEncaissement.blSansPrix => l.erreurBlSansPrix,
+      }, erreur: true);
+    }
+  } on DevisException catch (e) {
+    if (context.mounted) {
+      afficherMessage(context, switch (e.erreur) {
+        ErreurDevis.sansClient => l.erreurCommandeSansClient,
+        ErreurDevis.sansLigne => l.erreurCommandeSansLigne,
+        ErreurDevis.ligneInvalide => l.erreurQuantite,
+        ErreurDevis.dejaConverti => l.erreurDevisDejaConverti,
+        ErreurDevis.motifRefusObligatoire => l.motifObligatoireAide,
+        ErreurDevis.pasModifiable => l.erreurDevisPasModifiable,
       }, erreur: true);
     }
   } on StockException catch (e) {
@@ -548,6 +560,11 @@ class FichePiece extends ConsumerWidget {
       'achat_annule' => l.histAchatAnnule,
       'bcf_cree' => l.histBcfCree,
       'lancement_complet' => l.histLancementComplet,
+      'commande_modifiee' => l.histCommandeModifiee,
+      'commande_annulee' => l.histCommandeAnnulee,
+      'piece_annulee' => l.histPieceAnnulee,
+      'ligne_ajoutee' => l.histLigneAjoutee,
+      'bc_client' => l.histBcClient,
       'retrait' => l.retirerDeLaFile,
       final a when a.startsWith('controle_intermediaire_') => l.actionControleIntermediaire,
       _ => h.action,

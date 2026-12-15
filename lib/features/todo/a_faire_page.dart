@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 import '../production/atelier_pages.dart';
 import '../production/machine_en_direct.dart';
+import '../../data/repositories/devis_repository.dart';
+import '../production/devis_page.dart' show devisListeProvider, joursRelanceDevisProvider;
 import '../../data/repositories/tableau_de_bord_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
@@ -22,6 +24,10 @@ class AFairePage extends ConsumerWidget {
     final l = context.l10n;
     final c = ref.watch(_compteursProvider).value ?? const CompteursAFaire();
     final machines = ref.watch(filesMachinesProvider).value ?? const [];
+    // D2 — devis envoyés sans réponse depuis N jours.
+    final maintenant = ref.watch(horlogeProvider).maintenant();
+    final joursRelance = ref.watch(joursRelanceDevisProvider).value ?? DevisRepository.joursRelanceDefaut;
+    final devisARelancer = (ref.watch(devisListeProvider).value ?? const []).where((d) => d.aRelancer(maintenant, joursRelance)).length;
     final tuiles = [
       (l.tuileAAffecter, l.tuileAideAAffecter, c.aAffecter, AppColors.bleuAcier, Section.affectation),
       (l.tuileRejetees, l.tuileAideRejetees, c.rejetees, AppColors.rejete, Section.notifications),
@@ -34,6 +40,7 @@ class AFairePage extends ConsumerWidget {
       (l.tuileSousTraitance, l.tuileAideSousTraitance, c.sousTraitance, AppColors.orange, Section.sousTraitance),
       (l.tuileMessages, l.tuileAideMessages, c.messages, AppColors.rouge, Section.notifications),
       (l.tuileControlesAtelier, l.tuileAideControlesAtelier, c.controlesAtelier, AppColors.bleuAcier, Section.controle),
+      (l.tuileDevisARelancer, l.tuileAideDevisARelancer, devisARelancer, AppColors.orange, Section.devis),
     ];
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),

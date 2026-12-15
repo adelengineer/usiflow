@@ -1201,7 +1201,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick a reason or type it: it stays in the history.';
 
   @override
-  String get precision => 'Details (optional)';
+  String get precision => 'Details';
 
   @override
   String get retourArriere => 'Step back';
@@ -4451,4 +4451,199 @@ class AppLocalizationsEn extends AppLocalizations {
   String prixConvenuPerte(String cout, String ecart) {
     return 'Real cost $cout per part: LOSS $ecart per part';
   }
+
+  @override
+  String get erreurDevisDejaConverti => 'This quote is already an order.';
+
+  @override
+  String get erreurDevisPasModifiable =>
+      'Quote replaced, refused or converted: make a new version.';
+
+  @override
+  String get motifSaisie => 'Reason';
+
+  @override
+  String get modifierCommande => 'Change quantity / due date / price';
+
+  @override
+  String get modifierCommandeAide =>
+      'More parts: they go to “To assign” and a material need is noted in Purchasing. Fewer: machine queues are reduced. Workers concerned are notified.';
+
+  @override
+  String get modifierCommandeExemple =>
+      'e.g. Customer goes from 50 to 80 (call of 15/12)';
+
+  @override
+  String get commandeModifiee => 'Order changed';
+
+  @override
+  String get delaiCommande => 'Order due date';
+
+  @override
+  String get delaiDeLaCommande => 'Order due date';
+
+  @override
+  String get delaiLigneAide => 'Due date for this line (otherwise the order’s)';
+
+  @override
+  String dejaFaitOuEnCours(int n) {
+    return 'already done / in progress: $n';
+  }
+
+  @override
+  String get annulerCommande => 'Cancel the order';
+
+  @override
+  String get annulerCommandeAide =>
+      'Parts not started are cancelled; material taken from stock goes back and pending purchases are cancelled. For parts already made, choose:';
+
+  @override
+  String piecesFinies(int n) {
+    return '$n finished';
+  }
+
+  @override
+  String get sortLivrer => 'Customer takes them';
+
+  @override
+  String get sortStock => 'To stock';
+
+  @override
+  String get sortRebut => 'Scrap';
+
+  @override
+  String get commandeAnnulee => 'Order cancelled';
+
+  @override
+  String get commandeAnnuleeCourt => 'Cancelled';
+
+  @override
+  String get bcClient => 'Customer purchase order';
+
+  @override
+  String get bcClientCourt => 'PO';
+
+  @override
+  String get bcClientNumero => 'Customer PO no.';
+
+  @override
+  String get bcClientAide =>
+      'Can be added later; printed on the delivery note and invoice';
+
+  @override
+  String get bcClientManquant => 'Customer PO missing';
+
+  @override
+  String get joindreBcClient => 'Attach the PO (PDF / photo)';
+
+  @override
+  String get bcClientJoint => 'PO attached';
+
+  @override
+  String get ouvrirBcClient => 'Open customer PO';
+
+  @override
+  String get commandeOuverte => 'Blanket order';
+
+  @override
+  String get commandeOuverteAide =>
+      'Same part delivered in batches, each with its due date';
+
+  @override
+  String get ajouterTranche => 'Add a batch / line';
+
+  @override
+  String get reprendreLigne => 'Copy line (drawing, blank)';
+
+  @override
+  String get trancheAjoutee => 'Line added: validate it to start it';
+
+  @override
+  String get repeterEnTranches => 'Repeat in batches…';
+
+  @override
+  String get tranchesAide =>
+      'The line is copied: one batch per due date (same quantity).';
+
+  @override
+  String get nombreTranches => 'Number of batches';
+
+  @override
+  String get joursEntreTranches => 'Days between batches';
+
+  @override
+  String get devisExpire => 'Expired';
+
+  @override
+  String get devisRemplace => 'Replaced';
+
+  @override
+  String get devisARelancer => 'Follow up';
+
+  @override
+  String get devisRelance => 'Customer followed up';
+
+  @override
+  String get devisRelanceFaite => 'Follow-up recorded';
+
+  @override
+  String get devisNouvelleVersion => 'New version';
+
+  @override
+  String get devisNouvelleVersionFaite => 'New version created (draft)';
+
+  @override
+  String get devisModifierLignes => 'Edit quantities and prices';
+
+  @override
+  String get refusPourquoi => 'Why did the customer refuse?';
+
+  @override
+  String get refusPrix => 'Price too high';
+
+  @override
+  String get refusDelai => 'Lead time too long';
+
+  @override
+  String get refusConcurrent => 'Went to a competitor';
+
+  @override
+  String get refusProjetAnnule => 'Project cancelled';
+
+  @override
+  String get refusSansReponse => 'No answer';
+
+  @override
+  String get refusAutre => 'Other';
+
+  @override
+  String get refusExemple => 'e.g. Competitor at 4,000 DA';
+
+  @override
+  String get conversionAide =>
+      'Untick lines the customer does not take; change quantities if needed. The quote price becomes the agreed price.';
+
+  @override
+  String get tuileDevisARelancer => 'Quotes to follow up';
+
+  @override
+  String get tuileAideDevisARelancer => 'Sent with no answer for several days';
+
+  @override
+  String get joursRelanceDevis => 'Follow up an unanswered quote after (days)';
+
+  @override
+  String get histCommandeModifiee => 'Order changed';
+
+  @override
+  String get histCommandeAnnulee => 'Order cancelled';
+
+  @override
+  String get histPieceAnnulee => 'Line cancelled';
+
+  @override
+  String get histLigneAjoutee => 'Line added';
+
+  @override
+  String get histBcClient => 'Customer PO no.';
 }

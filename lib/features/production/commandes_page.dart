@@ -12,6 +12,7 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/clients_tab.dart';
+import 'commandes_changements.dart';
 import 'commun_production.dart';
 import '../../core/util/delais.dart';
 
@@ -95,13 +96,32 @@ class CommandesPage extends ConsumerWidget {
                                 TexteDelai(c.commande.delai, actif: c.piecesArchivees < c.nombrePieces),
                                 if (c.commande.matiereClient)
                                   Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+                                if (c.commande.bcClient != null)
+                                  Etiquette(
+                                    '${l.bcClientCourt} ${c.commande.bcClient}',
+                                    icone: Icons.description_outlined,
+                                    couleur: AppColors.bleuAcier,
+                                  )
+                                else if (c.commande.statut != 'annulee')
+                                  Etiquette(l.bcClientManquant, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+                                if (c.commande.ouverte)
+                                  Etiquette(l.commandeOuverte, icone: Icons.view_week_outlined, couleur: AppColors.bleuAcier),
+                                if (c.commande.statut == 'annulee')
+                                  Etiquette(
+                                    '${l.commandeAnnuleeCourt}${c.commande.motifAnnulation == null ? '' : ' · ${c.commande.motifAnnulation}'}',
+                                    fond: AppColors.erreurFond,
+                                    couleur: AppColors.rouge,
+                                  ),
                                 if (c.piecesArchivees == c.nombrePieces && c.nombrePieces > 0)
                                   Etiquette(l.commandeTerminee, fond: AppColors.succesFond, couleur: AppColors.vert),
                               ],
                             ),
                           ),
-                          trailing: c.piecesALaCommande > 0 && peutValider
-                              ? FilledButton.tonal(
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (c.piecesALaCommande > 0 && peutValider && c.commande.statut != 'annulee')
+                                FilledButton.tonal(
                                   key: Key('valider-commande-${c.commande.id}'),
                                   onPressed: () => executer(context, () async {
                                     final flux = ref.read(fluxRepoProvider);
@@ -112,8 +132,10 @@ class CommandesPage extends ConsumerWidget {
                                     }
                                   }, succes: l.commandeValidee(c.numeroAffiche)),
                                   child: Text(l.validerCommande(c.piecesALaCommande)),
-                                )
-                              : null,
+                                ),
+                              if (peutValider) MenuCommande(c: c),
+                            ],
+                          ),
                         );
                       },
                     ),
@@ -142,6 +164,9 @@ class _Ligne {
   String? articleId;
   bool reparation = false;
 
+  /// C4 — délai propre à la ligne (null = celui de la commande).
+  DateTime? delai;
+
   void dispose() {
     for (final c in [designation, reference, quantite, brut, etat]) {
       c.dispose();
@@ -164,6 +189,8 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
   String? _contactId;
   DateTime? _delai;
   bool _matiereClient = false;
+  bool _ouverte = false;
+  final _bc = TextEditingController();
   final _lignes = [_Ligne()];
   List<ArticlesClientData> _articles = const [];
   bool _enCours = false;
@@ -174,7 +201,31 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
     for (final l in _lignes) {
       l.dispose();
     }
+    _bc.dispose();
     super.dispose();
+  }
+
+  /// C8 — Répéter une ligne en tranches (même article, un délai par tranche).
+  Future<void> _tranches(int i) async {
+    final r = await showDialog<({int n, int jours})>(context: context, builder: (_) => const _TranchesDialog());
+    if (r == null || !mounted) return;
+    final x = _lignes[i];
+    final depart = x.delai ?? _delai ?? delaiDuJour(ref.read(horlogeProvider).maintenant().add(const Duration(days: 7)));
+    setState(() {
+      x.delai = depart;
+      for (var k = 1; k < r.n; k++) {
+        final t = _Ligne()
+          ..designation.text = x.designation.text
+          ..reference.text = x.reference.text
+          ..quantite.text = x.quantite.text
+          ..brut.text = x.brut.text
+          ..priorite = x.priorite
+          ..articleId = x.articleId
+          ..delai = depart.add(Duration(days: r.jours * k));
+        _lignes.insert(i + k, t);
+      }
+      _ouverte = true;
+    });
   }
 
   Future<void> _choisirClient(String? id) async {
@@ -214,6 +265,8 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
               contactId: _contactId,
               delai: _delai!,
               matiereClient: _matiereClient,
+              bcClient: _bc.text,
+              ouverte: _ouverte,
               lignes: [
                 for (final x in _lignes)
                   SaisieLigne(
@@ -225,6 +278,7 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
                     articleClientId: x.articleId,
                     reparation: x.reparation,
                     etatReception: x.reparation ? x.etat.text : null,
+                    delai: x.delai,
                   ),
               ],
             ),
@@ -321,6 +375,29 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
                         onChanged: (v) => setState(() => _matiereClient = v ?? false),
                         title: Text(l.matiereClient),
                         subtitle: Text(l.matiereClientAide, style: const TextStyle(fontSize: 11)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: const Key('cmd-bc-client'),
+                        controller: _bc,
+                        decoration: InputDecoration(labelText: l.bcClientNumero, helperText: l.bcClientAide, isDense: true),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CheckboxListTile(
+                        key: const Key('cmd-ouverte'),
+                        contentPadding: EdgeInsets.zero,
+                        value: _ouverte,
+                        onChanged: (v) => setState(() => _ouverte = v ?? false),
+                        title: Text(l.commandeOuverte),
+                        subtitle: Text(l.commandeOuverteAide, style: const TextStyle(fontSize: 11)),
                       ),
                     ),
                   ],
@@ -443,6 +520,30 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
                 ),
               ),
               IconButton(
+                key: Key('cmd-delai-ligne-$i'),
+                tooltip: x.delai == null ? l.delaiLigneAide : '${l.delai} : ${dateCourte(context, x.delai!)}',
+                isSelected: x.delai != null,
+                selectedIcon: const Icon(Icons.event_available, color: AppColors.bleuAcier),
+                onPressed: () async {
+                  if (x.delai != null) return setState(() => x.delai = null);
+                  final now = ref.read(horlogeProvider).maintenant();
+                  final d = await showDatePicker(
+                    context: context,
+                    initialDate: _delai ?? now.add(const Duration(days: 7)),
+                    firstDate: DateTime(now.year, now.month, now.day),
+                    lastDate: now.add(const Duration(days: 730)),
+                  );
+                  if (d != null) setState(() => x.delai = delaiDuJour(d));
+                },
+                icon: const Icon(Icons.event_outlined),
+              ),
+              IconButton(
+                key: Key('cmd-tranches-$i'),
+                tooltip: l.repeterEnTranches,
+                onPressed: () => _tranches(i),
+                icon: const Icon(Icons.view_week_outlined),
+              ),
+              IconButton(
                 key: Key('cmd-reparation-$i'),
                 tooltip: l.reparationAide,
                 isSelected: x.reparation,
@@ -487,3 +588,66 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
 bool peutConfirmer(WidgetRef ref, EtapeCode e) => ref.watch(sessionProvider)?.permissions.confirme(e) ?? false;
 
 bool aLeDroit(WidgetRef ref, Droit d) => ref.watch(sessionProvider)?.permissions.a(d) ?? false;
+
+/// Nombre de tranches et intervalle (jours) pour une commande ouverte.
+class _TranchesDialog extends StatefulWidget {
+  const _TranchesDialog();
+  @override
+  State<_TranchesDialog> createState() => _TranchesDialogState();
+}
+
+class _TranchesDialogState extends State<_TranchesDialog> {
+  final _n = TextEditingController(text: '6');
+  final _jours = TextEditingController(text: '30');
+
+  @override
+  void dispose() {
+    _n.dispose();
+    _jours.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final n = int.tryParse(_n.text) ?? 0;
+    final j = int.tryParse(_jours.text) ?? 0;
+    return AlertDialog(
+      title: Text(l.repeterEnTranches),
+      content: SizedBox(
+        width: 360,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.tranchesAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('tranches-n'),
+              controller: _n,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(labelText: l.nombreTranches),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('tranches-jours'),
+              controller: _jours,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(labelText: l.joursEntreTranches),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('tranches-valider'),
+          onPressed: n < 2 || n > 60 || j < 1 ? null : () => Navigator.of(context).pop((n: n, jours: j)),
+          child: Text(l.actionConfirmer),
+        ),
+      ],
+    );
+  }
+}

@@ -19,7 +19,7 @@ class PieceALivrer {
 }
 
 class BonLivraison {
-  const BonLivraison({required this.livraison, required this.societe, required this.lignes, this.derogations = const {}, this.tracabilite = const {}});
+  const BonLivraison({required this.livraison, required this.societe, required this.lignes, this.derogations = const {}, this.tracabilite = const {}, this.bcClients = const []});
   final Livraison livraison;
   final String societe;
   final List<({String numero, String designation, int quantite, double? prixUnitaire})> lignes;
@@ -29,6 +29,9 @@ class BonLivraison {
 
   /// Traçabilité matière (A6) par numéro de pièce : N° de coulée et de certificat.
   final Map<String, ({String? coulees, String? certificats})> tracabilite;
+
+  /// C3 — N° des bons de commande du client des lignes livrées.
+  final List<String> bcClients;
 
   /// Montant du BL en DA (lignes avec prix seulement).
   double get montant => lignes.fold(0, (s, l) => s + (l.prixUnitaire ?? 0) * l.quantite);
@@ -70,7 +73,7 @@ ORDER BY cl.societe, p.numero''',
 SELECT l.*, cl.societe AS societe FROM livraison l JOIN client cl ON cl.id = l.client_id
 WHERE l.supprime = 0 ORDER BY l.date DESC LIMIT ?1''',
         variables: [Variable.withInt(limite)],
-        readsFrom: {db.livraisons, db.clients, db.livraisonLignes, db.achats},
+        readsFrom: {db.livraisons, db.clients, db.livraisonLignes, db.achats, db.commandes},
       ).watch().asyncMap((rows) async {
         final bons = <BonLivraison>[];
         for (final r in rows) {
@@ -85,7 +88,12 @@ SELECT IFNULL(p.numero, '—') AS numero, p.designation, ll.quantite, ll.prix_un
 FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id = ?1 AND ll.supprime = 0''',
             variables: [Variable.withString(l.id)],
           ).get();
-          bons.add(BonLivraison(livraison: l, societe: r.read<String>('societe'), derogations: {
+          final bc = await db.customSelect(
+            'SELECT DISTINCT c.bc_client AS bc FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id JOIN commande c ON c.id = p.commande_id '
+            'WHERE ll.livraison_id = ?1 AND ll.supprime = 0 AND c.bc_client IS NOT NULL ORDER BY c.bc_client',
+            variables: [Variable.withString(l.id)],
+          ).get();
+          bons.add(BonLivraison(livraison: l, societe: r.read<String>('societe'), bcClients: [for (final x in bc) x.read<String>('bc')], derogations: {
             for (final x in lignes)
               if ((x.readNullable<int>('derog') ?? 0) > 0)
                 x.read<String>('numero'): (n: x.read<int>('derog'), qui: x.readNullable<String>('derog_qui') ?? ''),

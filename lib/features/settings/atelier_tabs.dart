@@ -11,6 +11,7 @@ import '../../core/sauvegarde/sauvegarde_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/util/numerotation.dart';
 import '../../data/db/database.dart';
+import '../../data/repositories/devis_repository.dart';
 import '../../data/repositories/encaissements_repository.dart';
 import '../../data/repositories/matieres_repository.dart';
 import '../../data/repositories/tarification_repository.dart';
@@ -36,6 +37,7 @@ class EntrepriseTab extends ConsumerStatefulWidget {
 class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
   final _c = {for (final k in EntrepriseTab.cles) k: TextEditingController()};
   final _joursAlerte = TextEditingController();
+  final _joursRelance = TextEditingController();
   final _modeleWhatsApp = TextEditingController();
   final _tva = TextEditingController();
   final _timbre = {
@@ -59,6 +61,8 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
     }
     final j = await repo.lire<Object>(cleAlerteDelaiJours);
     _joursAlerte.text = '${j is num ? j.toInt() : AppConfig.alerteDelaiJours}';
+    final jr = await repo.lire<Object>(DevisRepository.cleJoursRelance);
+    _joursRelance.text = '${jr is num ? jr.toInt() : DevisRepository.joursRelanceDefaut}';
     final w = await repo.lire<Object>(cleModeleWhatsApp);
     _modeleWhatsApp.text = w is String ? w : '';
     final t = await repo.lire<Object>(EncaissementsRepository.cleTva);
@@ -76,6 +80,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
       c.dispose();
     }
     _joursAlerte.dispose();
+    _joursRelance.dispose();
     _modeleWhatsApp.dispose();
     _tva.dispose();
     for (final c in _timbre.values) {
@@ -198,6 +203,18 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                 decoration: InputDecoration(labelText: l.joursAlerteDelai, helperText: l.joursAlerteDelaiAide),
               ),
             ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: 320,
+              child: TextField(
+                key: const Key('entreprise-jours-relance'),
+                controller: _joursRelance,
+                enabled: modifiable,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(labelText: l.joursRelanceDevis),
+              ),
+            ),
             const SizedBox(height: 18),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -218,6 +235,8 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                           final v = double.tryParse(e.value.text.replaceAll(',', '.'));
                           await repo.ecrire(e.key, v == null || v <= 0 ? '' : v, appareilId: app);
                         }
+                        await repo.ecrire(DevisRepository.cleJoursRelance,
+                            (int.tryParse(_joursRelance.text) ?? DevisRepository.joursRelanceDefaut).clamp(1, 90), appareilId: app);
                         await repo.ecrire(cleAlerteDelaiJours, (int.tryParse(_joursAlerte.text) ?? AppConfig.alerteDelaiJours).clamp(0, 60),
                             appareilId: app);
                         if (context.mounted) afficherMessage(context, l.enregistre);

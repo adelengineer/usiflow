@@ -2242,7 +2242,7 @@ abstract class AppLocalizations {
   /// No description provided for @precision.
   ///
   /// In fr, this message translates to:
-  /// **'Précision (facultatif)'**
+  /// **'Précision'**
   String get precision;
 
   /// No description provided for @retourArriere.
@@ -7896,6 +7896,372 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Coût réel {cout} par pièce : PERTE {ecart} par pièce'**
   String prixConvenuPerte(String cout, String ecart);
+
+  /// No description provided for @erreurDevisDejaConverti.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce devis est déjà devenu une commande.'**
+  String get erreurDevisDejaConverti;
+
+  /// No description provided for @erreurDevisPasModifiable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devis remplacé, refusé ou déjà converti : faites une nouvelle version.'**
+  String get erreurDevisPasModifiable;
+
+  /// No description provided for @motifSaisie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get motifSaisie;
+
+  /// No description provided for @modifierCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier quantité / délai / prix'**
+  String get modifierCommande;
+
+  /// No description provided for @modifierCommandeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de pièces : elles arrivent dans « À affecter » et un besoin de matière est noté aux Achats. Moins : la file des machines est réduite. Les ouvriers concernés sont prévenus.'**
+  String get modifierCommandeAide;
+
+  /// No description provided for @modifierCommandeExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'ex. Le client passe de 50 à 80 (appel du 15/12)'**
+  String get modifierCommandeExemple;
+
+  /// No description provided for @commandeModifiee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande modifiée'**
+  String get commandeModifiee;
+
+  /// No description provided for @delaiCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai de la commande'**
+  String get delaiCommande;
+
+  /// No description provided for @delaiDeLaCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai de la commande'**
+  String get delaiDeLaCommande;
+
+  /// No description provided for @delaiLigneAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai propre à cette ligne (sinon celui de la commande)'**
+  String get delaiLigneAide;
+
+  /// No description provided for @dejaFaitOuEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'déjà fait / en cours : {n}'**
+  String dejaFaitOuEnCours(int n);
+
+  /// No description provided for @annulerCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la commande'**
+  String get annulerCommande;
+
+  /// No description provided for @annulerCommandeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés. Pour les pièces déjà faites, choisissez :'**
+  String get annulerCommandeAide;
+
+  /// No description provided for @piecesFinies.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} finie(s)'**
+  String piecesFinies(int n);
+
+  /// No description provided for @sortLivrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client les prend'**
+  String get sortLivrer;
+
+  /// No description provided for @sortStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au magasin'**
+  String get sortStock;
+
+  /// No description provided for @sortRebut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rebut'**
+  String get sortRebut;
+
+  /// No description provided for @commandeAnnulee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée'**
+  String get commandeAnnulee;
+
+  /// No description provided for @commandeAnnuleeCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get commandeAnnuleeCourt;
+
+  /// No description provided for @bcClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de commande du client'**
+  String get bcClient;
+
+  /// No description provided for @bcClientCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'BC'**
+  String get bcClientCourt;
+
+  /// No description provided for @bcClientNumero.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° BC client'**
+  String get bcClientNumero;
+
+  /// No description provided for @bcClientAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Peut être ajouté plus tard ; imprimé sur le BL et la facture'**
+  String get bcClientAide;
+
+  /// No description provided for @bcClientManquant.
+  ///
+  /// In fr, this message translates to:
+  /// **'BC client manquant'**
+  String get bcClientManquant;
+
+  /// No description provided for @joindreBcClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joindre le BC (PDF / photo)'**
+  String get joindreBcClient;
+
+  /// No description provided for @bcClientJoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'BC joint'**
+  String get bcClientJoint;
+
+  /// No description provided for @ouvrirBcClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le BC du client'**
+  String get ouvrirBcClient;
+
+  /// No description provided for @commandeOuverte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande ouverte'**
+  String get commandeOuverte;
+
+  /// No description provided for @commandeOuverteAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même pièce livrée par tranches, chaque tranche avec son délai'**
+  String get commandeOuverteAide;
+
+  /// No description provided for @ajouterTranche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une tranche / ligne'**
+  String get ajouterTranche;
+
+  /// No description provided for @reprendreLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre la ligne (plan, brut, gamme de départ)'**
+  String get reprendreLigne;
+
+  /// No description provided for @trancheAjoutee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ligne ajoutée : validez-la pour la lancer'**
+  String get trancheAjoutee;
+
+  /// No description provided for @repeterEnTranches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répéter en tranches…'**
+  String get repeterEnTranches;
+
+  /// No description provided for @tranchesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'La ligne est copiée : une tranche par délai (même quantité).'**
+  String get tranchesAide;
+
+  /// No description provided for @nombreTranches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de tranches'**
+  String get nombreTranches;
+
+  /// No description provided for @joursEntreTranches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours entre deux tranches'**
+  String get joursEntreTranches;
+
+  /// No description provided for @devisExpire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expiré'**
+  String get devisExpire;
+
+  /// No description provided for @devisRemplace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplacé'**
+  String get devisRemplace;
+
+  /// No description provided for @devisARelancer.
+  ///
+  /// In fr, this message translates to:
+  /// **'À relancer'**
+  String get devisARelancer;
+
+  /// No description provided for @devisRelance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client relancé'**
+  String get devisRelance;
+
+  /// No description provided for @devisRelanceFaite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relance notée'**
+  String get devisRelanceFaite;
+
+  /// No description provided for @devisNouvelleVersion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle version'**
+  String get devisNouvelleVersion;
+
+  /// No description provided for @devisNouvelleVersionFaite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle version créée (brouillon)'**
+  String get devisNouvelleVersionFaite;
+
+  /// No description provided for @devisModifierLignes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier quantités et prix'**
+  String get devisModifierLignes;
+
+  /// No description provided for @refusPourquoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi le client refuse ?'**
+  String get refusPourquoi;
+
+  /// No description provided for @refusPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix trop élevé'**
+  String get refusPrix;
+
+  /// No description provided for @refusDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai trop long'**
+  String get refusDelai;
+
+  /// No description provided for @refusConcurrent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pris chez un concurrent'**
+  String get refusConcurrent;
+
+  /// No description provided for @refusProjetAnnule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Projet annulé'**
+  String get refusProjetAnnule;
+
+  /// No description provided for @refusSansReponse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réponse'**
+  String get refusSansReponse;
+
+  /// No description provided for @refusAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get refusAutre;
+
+  /// No description provided for @refusExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'ex. Concurrent à 4 000 DA'**
+  String get refusExemple;
+
+  /// No description provided for @conversionAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décochez les lignes que le client ne prend pas ; changez la quantité si besoin. Le prix du devis devient le prix convenu.'**
+  String get conversionAide;
+
+  /// No description provided for @tuileDevisARelancer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devis à relancer'**
+  String get tuileDevisARelancer;
+
+  /// No description provided for @tuileAideDevisARelancer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyés sans réponse depuis plusieurs jours'**
+  String get tuileAideDevisARelancer;
+
+  /// No description provided for @joursRelanceDevis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancer un devis sans réponse après (jours)'**
+  String get joursRelanceDevis;
+
+  /// No description provided for @histCommandeModifiee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande modifiée'**
+  String get histCommandeModifiee;
+
+  /// No description provided for @histCommandeAnnulee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée'**
+  String get histCommandeAnnulee;
+
+  /// No description provided for @histPieceAnnulee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ligne annulée'**
+  String get histPieceAnnulee;
+
+  /// No description provided for @histLigneAjoutee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ligne ajoutée'**
+  String get histLigneAjoutee;
+
+  /// No description provided for @histBcClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° BC client'**
+  String get histBcClient;
 }
 
 class _AppLocalizationsDelegate

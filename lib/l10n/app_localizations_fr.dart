@@ -1211,7 +1211,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez un motif ou écrivez-le : il reste dans l’historique.';
 
   @override
-  String get precision => 'Précision (facultatif)';
+  String get precision => 'Précision';
 
   @override
   String get retourArriere => 'Retour arrière';
@@ -4475,4 +4475,204 @@ class AppLocalizationsFr extends AppLocalizations {
   String prixConvenuPerte(String cout, String ecart) {
     return 'Coût réel $cout par pièce : PERTE $ecart par pièce';
   }
+
+  @override
+  String get erreurDevisDejaConverti =>
+      'Ce devis est déjà devenu une commande.';
+
+  @override
+  String get erreurDevisPasModifiable =>
+      'Devis remplacé, refusé ou déjà converti : faites une nouvelle version.';
+
+  @override
+  String get motifSaisie => 'Motif';
+
+  @override
+  String get modifierCommande => 'Modifier quantité / délai / prix';
+
+  @override
+  String get modifierCommandeAide =>
+      'Plus de pièces : elles arrivent dans « À affecter » et un besoin de matière est noté aux Achats. Moins : la file des machines est réduite. Les ouvriers concernés sont prévenus.';
+
+  @override
+  String get modifierCommandeExemple =>
+      'ex. Le client passe de 50 à 80 (appel du 15/12)';
+
+  @override
+  String get commandeModifiee => 'Commande modifiée';
+
+  @override
+  String get delaiCommande => 'Délai de la commande';
+
+  @override
+  String get delaiDeLaCommande => 'Délai de la commande';
+
+  @override
+  String get delaiLigneAide =>
+      'Délai propre à cette ligne (sinon celui de la commande)';
+
+  @override
+  String dejaFaitOuEnCours(int n) {
+    return 'déjà fait / en cours : $n';
+  }
+
+  @override
+  String get annulerCommande => 'Annuler la commande';
+
+  @override
+  String get annulerCommandeAide =>
+      'Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés. Pour les pièces déjà faites, choisissez :';
+
+  @override
+  String piecesFinies(int n) {
+    return '$n finie(s)';
+  }
+
+  @override
+  String get sortLivrer => 'Le client les prend';
+
+  @override
+  String get sortStock => 'Au magasin';
+
+  @override
+  String get sortRebut => 'Rebut';
+
+  @override
+  String get commandeAnnulee => 'Commande annulée';
+
+  @override
+  String get commandeAnnuleeCourt => 'Annulée';
+
+  @override
+  String get bcClient => 'Bon de commande du client';
+
+  @override
+  String get bcClientCourt => 'BC';
+
+  @override
+  String get bcClientNumero => 'N° BC client';
+
+  @override
+  String get bcClientAide =>
+      'Peut être ajouté plus tard ; imprimé sur le BL et la facture';
+
+  @override
+  String get bcClientManquant => 'BC client manquant';
+
+  @override
+  String get joindreBcClient => 'Joindre le BC (PDF / photo)';
+
+  @override
+  String get bcClientJoint => 'BC joint';
+
+  @override
+  String get ouvrirBcClient => 'Ouvrir le BC du client';
+
+  @override
+  String get commandeOuverte => 'Commande ouverte';
+
+  @override
+  String get commandeOuverteAide =>
+      'Même pièce livrée par tranches, chaque tranche avec son délai';
+
+  @override
+  String get ajouterTranche => 'Ajouter une tranche / ligne';
+
+  @override
+  String get reprendreLigne =>
+      'Reprendre la ligne (plan, brut, gamme de départ)';
+
+  @override
+  String get trancheAjoutee => 'Ligne ajoutée : validez-la pour la lancer';
+
+  @override
+  String get repeterEnTranches => 'Répéter en tranches…';
+
+  @override
+  String get tranchesAide =>
+      'La ligne est copiée : une tranche par délai (même quantité).';
+
+  @override
+  String get nombreTranches => 'Nombre de tranches';
+
+  @override
+  String get joursEntreTranches => 'Jours entre deux tranches';
+
+  @override
+  String get devisExpire => 'Expiré';
+
+  @override
+  String get devisRemplace => 'Remplacé';
+
+  @override
+  String get devisARelancer => 'À relancer';
+
+  @override
+  String get devisRelance => 'Client relancé';
+
+  @override
+  String get devisRelanceFaite => 'Relance notée';
+
+  @override
+  String get devisNouvelleVersion => 'Nouvelle version';
+
+  @override
+  String get devisNouvelleVersionFaite => 'Nouvelle version créée (brouillon)';
+
+  @override
+  String get devisModifierLignes => 'Modifier quantités et prix';
+
+  @override
+  String get refusPourquoi => 'Pourquoi le client refuse ?';
+
+  @override
+  String get refusPrix => 'Prix trop élevé';
+
+  @override
+  String get refusDelai => 'Délai trop long';
+
+  @override
+  String get refusConcurrent => 'Pris chez un concurrent';
+
+  @override
+  String get refusProjetAnnule => 'Projet annulé';
+
+  @override
+  String get refusSansReponse => 'Pas de réponse';
+
+  @override
+  String get refusAutre => 'Autre';
+
+  @override
+  String get refusExemple => 'ex. Concurrent à 4 000 DA';
+
+  @override
+  String get conversionAide =>
+      'Décochez les lignes que le client ne prend pas ; changez la quantité si besoin. Le prix du devis devient le prix convenu.';
+
+  @override
+  String get tuileDevisARelancer => 'Devis à relancer';
+
+  @override
+  String get tuileAideDevisARelancer =>
+      'Envoyés sans réponse depuis plusieurs jours';
+
+  @override
+  String get joursRelanceDevis =>
+      'Relancer un devis sans réponse après (jours)';
+
+  @override
+  String get histCommandeModifiee => 'Commande modifiée';
+
+  @override
+  String get histCommandeAnnulee => 'Commande annulée';
+
+  @override
+  String get histPieceAnnulee => 'Ligne annulée';
+
+  @override
+  String get histLigneAjoutee => 'Ligne ajoutée';
+
+  @override
+  String get histBcClient => 'N° BC client';
 }

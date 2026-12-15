@@ -1194,7 +1194,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get motifObligatoireAide => 'اختر سببًا أو اكتبه: يبقى في السجل.';
 
   @override
-  String get precision => 'توضيح (اختياري)';
+  String get precision => 'تفصيل';
 
   @override
   String get retourArriere => 'رجوع للخلف';
@@ -4418,4 +4418,197 @@ class AppLocalizationsAr extends AppLocalizations {
   String prixConvenuPerte(String cout, String ecart) {
     return 'الكلفة الحقيقية $cout للقطعة: خسارة $ecart للقطعة';
   }
+
+  @override
+  String get erreurDevisDejaConverti => 'هذا الـ devis تحوّل بالفعل إلى طلبية.';
+
+  @override
+  String get erreurDevisPasModifiable =>
+      'devis مستبدل أو مرفوض أو محوّل: أنشئ نسخة جديدة.';
+
+  @override
+  String get motifSaisie => 'السبب';
+
+  @override
+  String get modifierCommande => 'تعديل الكمية / الأجل / السعر';
+
+  @override
+  String get modifierCommandeAide =>
+      'قطع أكثر: تذهب إلى « À affecter » ويُسجَّل احتياج مادة في Achats. أقل: يُنقص طابور الآلات. يُشعَر العمال المعنيون.';
+
+  @override
+  String get modifierCommandeExemple =>
+      'مثال: الزبون غيّر من 50 إلى 80 (مكالمة 15/12)';
+
+  @override
+  String get commandeModifiee => 'تم تعديل الطلبية';
+
+  @override
+  String get delaiCommande => 'أجل الطلبية';
+
+  @override
+  String get delaiDeLaCommande => 'أجل الطلبية';
+
+  @override
+  String get delaiLigneAide => 'أجل خاص بهذا السطر (وإلا أجل الطلبية)';
+
+  @override
+  String dejaFaitOuEnCours(int n) {
+    return 'منجز / قيد الإنجاز: $n';
+  }
+
+  @override
+  String get annulerCommande => 'إلغاء الطلبية';
+
+  @override
+  String get annulerCommandeAide =>
+      'القطع التي لم تبدأ تُلغى؛ المادة المأخوذة من المخزن ترجع إليه والمشتريات المنتظرة تُلغى. للقطع المنجزة اختر:';
+
+  @override
+  String piecesFinies(int n) {
+    return '$n منجزة';
+  }
+
+  @override
+  String get sortLivrer => 'الزبون يأخذها';
+
+  @override
+  String get sortStock => 'إلى المخزن';
+
+  @override
+  String get sortRebut => 'Rebut (تالف)';
+
+  @override
+  String get commandeAnnulee => 'تم إلغاء الطلبية';
+
+  @override
+  String get commandeAnnuleeCourt => 'ملغاة';
+
+  @override
+  String get bcClient => 'Bon de commande الزبون';
+
+  @override
+  String get bcClientCourt => 'BC';
+
+  @override
+  String get bcClientNumero => 'رقم BC الزبون';
+
+  @override
+  String get bcClientAide => 'يمكن إضافته لاحقا؛ يُطبع في BL والفاتورة';
+
+  @override
+  String get bcClientManquant => 'BC الزبون ناقص';
+
+  @override
+  String get joindreBcClient => 'إرفاق BC (PDF / صورة)';
+
+  @override
+  String get bcClientJoint => 'تم إرفاق BC';
+
+  @override
+  String get ouvrirBcClient => 'فتح BC الزبون';
+
+  @override
+  String get commandeOuverte => 'طلبية مفتوحة (cadre)';
+
+  @override
+  String get commandeOuverteAide =>
+      'نفس القطعة تُسلَّم على دفعات، لكل دفعة أجلها';
+
+  @override
+  String get ajouterTranche => 'إضافة دفعة / سطر';
+
+  @override
+  String get reprendreLigne => 'انسخ السطر (plan، brut)';
+
+  @override
+  String get trancheAjoutee => 'أضيف السطر: صادق عليه لإطلاقه';
+
+  @override
+  String get repeterEnTranches => 'كرّر على دفعات…';
+
+  @override
+  String get tranchesAide => 'يُنسخ السطر: دفعة لكل أجل (نفس الكمية).';
+
+  @override
+  String get nombreTranches => 'عدد الدفعات';
+
+  @override
+  String get joursEntreTranches => 'عدد الأيام بين دفعتين';
+
+  @override
+  String get devisExpire => 'منتهي الصلاحية';
+
+  @override
+  String get devisRemplace => 'مستبدل';
+
+  @override
+  String get devisARelancer => 'للمتابعة مع الزبون';
+
+  @override
+  String get devisRelance => 'تمت متابعة الزبون';
+
+  @override
+  String get devisRelanceFaite => 'سُجّلت المتابعة';
+
+  @override
+  String get devisNouvelleVersion => 'نسخة جديدة';
+
+  @override
+  String get devisNouvelleVersionFaite => 'أُنشئت نسخة جديدة (مسودة)';
+
+  @override
+  String get devisModifierLignes => 'تعديل الكميات والأسعار';
+
+  @override
+  String get refusPourquoi => 'لماذا رفض الزبون؟';
+
+  @override
+  String get refusPrix => 'السعر مرتفع';
+
+  @override
+  String get refusDelai => 'الأجل طويل';
+
+  @override
+  String get refusConcurrent => 'ذهب لمنافس';
+
+  @override
+  String get refusProjetAnnule => 'المشروع أُلغي';
+
+  @override
+  String get refusSansReponse => 'لا رد';
+
+  @override
+  String get refusAutre => 'أخرى';
+
+  @override
+  String get refusExemple => 'مثال: المنافس بـ 4 000 DA';
+
+  @override
+  String get conversionAide =>
+      'ألغِ تحديد الأسطر التي لا يأخذها الزبون؛ غيّر الكمية عند الحاجة. سعر الـ devis يصبح السعر المتفق عليه.';
+
+  @override
+  String get tuileDevisARelancer => 'Devis للمتابعة';
+
+  @override
+  String get tuileAideDevisARelancer => 'أُرسلت بلا رد منذ أيام';
+
+  @override
+  String get joursRelanceDevis => 'متابعة devis بلا رد بعد (أيام)';
+
+  @override
+  String get histCommandeModifiee => 'تعديل الطلبية';
+
+  @override
+  String get histCommandeAnnulee => 'إلغاء الطلبية';
+
+  @override
+  String get histPieceAnnulee => 'إلغاء السطر';
+
+  @override
+  String get histLigneAjoutee => 'إضافة سطر';
+
+  @override
+  String get histBcClient => 'رقم BC الزبون';
 }

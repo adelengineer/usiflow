@@ -376,6 +376,48 @@ void main() {
     await fermer(tester, c.db);
   });
 
+  testWidgets('PC Commandes : BC client, modifier la quantité (5 → 8) avec motif, puis annuler la commande', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    final a = _Atelier(c!);
+    await tester.runAsync(a.preparer);
+    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await _connecterAdmin(tester);
+
+    await _aller(tester, 'commandes');
+    expect(find.text('BC client manquant'), findsOneWidget);
+    await tester.tap(find.byKey(Key('menu-commande-${a.commande}')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(Key('bc-client-${a.commande}')));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('bc-numero')), 'BC 117');
+    await tester.tap(find.byKey(const Key('bc-valider')));
+    await stabiliser(tester);
+    expect(find.text('BC BC 117'), findsOneWidget);
+
+    await tester.tap(find.byKey(Key('menu-commande-${a.commande}')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(Key('modifier-commande-${a.commande}')));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(Key('modif-quantite-${a.piece}')), '8');
+    await tester.enterText(find.byKey(const Key('modif-motif')), 'Appel du client');
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('modif-valider')));
+    await stabiliser(tester);
+    expect((await tester.runAsync(() => a.flux.piece(a.piece)))!.quantite, 8);
+
+    await tester.tap(find.byKey(Key('menu-commande-${a.commande}')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(Key('annuler-commande-${a.commande}')));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('annulation-motif')), 'Projet arrêté');
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('annulation-valider')));
+    await stabiliser(tester);
+    expect(find.textContaining('Annulée'), findsOneWidget);
+    expect((await tester.runAsync(() => a.flux.piece(a.piece)))!.statut, 'annulee');
+    await fermer(tester, c.db);
+  });
+
   testWidgets('téléphone : DÉBUT → PAUSE (motif) → REPRISE → FIN → la pièce part au Contrôle', (tester) async {
     final c = await tester.runAsync(() => Contexte.creer());
     final a = _Atelier(c!);

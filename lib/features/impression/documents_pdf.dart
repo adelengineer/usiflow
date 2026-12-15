@@ -448,6 +448,7 @@ class DocumentsPdf {
                   children: [
                     _info(s, l.date, _date(b.livraison.date)),
                     if (b.livraison.recuPar != null && b.livraison.recuPar!.isNotEmpty) _info(s, l.recuPar, b.livraison.recuPar!),
+              if (b.bcClients.isNotEmpty) _info(s, l.bcClient, b.bcClients.join(', ')),
                   ],
                 ),
               ),
@@ -538,6 +539,7 @@ class DocumentsPdf {
                     _info(s, l.date, _date(f.date)),
                     _info(s, l.bonLivraison, b.livraison.numeroBl),
                     _info(s, l.dateLivraison, _date(b.livraison.date)),
+                    if (b.bcClients.isNotEmpty) _info(s, l.bcClient, b.bcClients.join(', ')),
                   ],
                 ),
               ),
