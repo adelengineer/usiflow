@@ -23,6 +23,8 @@ class PieceAAffecter {
     this.rejetMotifLibelle,
     this.rejetMotifCode,
     this.rejetTexte,
+    this.reste = 0,
+    this.affectationsActives = 0,
   });
   final Piece piece;
   final String societe;
@@ -46,6 +48,18 @@ class PieceAAffecter {
   final String? rejetMotifLibelle;
   final String? rejetMotifCode;
   final String? rejetTexte;
+
+  /// Quantité de l'opération en cours qui n'a encore aucune machine.
+  final int reste;
+
+  /// Affectations en file / en cours sur cette opération (> 0 : déjà partagée).
+  final int affectationsActives;
+
+  /// Quantité visée par l'opération en cours (pièce, ou à retoucher).
+  int get quantiteVisee => rejetee ? (piece.quantite - piece.quantiteAcceptee).clamp(0, piece.quantite) : piece.quantite;
+
+  /// Une partie est déjà sur une machine, le reste attend.
+  bool get partielle => reste < quantiteVisee;
 }
 
 /// Une ligne de file d'attente (machine ou ouvrier).
@@ -89,6 +103,14 @@ class TravailEnFile {
 
   bool get enPause => dernierPointage == 'pause';
   bool get enCours => dernierPointage == 'debut' || dernierPointage == 'reprise';
+}
+
+/// Une ligne d'un partage sur plusieurs machines.
+class LigneAffectation {
+  const LigneAffectation({required this.machineId, required this.ouvrierId, required this.quantite});
+  final String machineId;
+  final String ouvrierId;
+  final int quantite;
 }
 
 class FileMachine {
@@ -151,11 +173,31 @@ WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours')''';
   };
 
   // ---------------------------------------------------------------- À affecter
-  Stream<List<PieceAAffecter>> surveillerAAffecter() => db
-      .customSelect(
-        '''
+  /// Pièces en Fabrication et, pour chacune, la quantité de l'opération en cours
+  /// qui n'a encore AUCUNE machine (multi-affectation : 500 = 250 sur Tour 1 + 250
+  /// sur Tour 2, en même temps). Une seule requête sert à la liste et aux contrôles
+  /// d'[affecter] / [fin], pour que l'écran et les règles disent la même chose.
+  ///
+  /// - quantité engagée (normal)   = Σ quantités en file / en cours (hors retouche)
+  ///                                 + Σ quantités FAITES des affectations terminées
+  /// - quantité engagée (retouche) = Σ quantités des affectations de retouche créées
+  ///                                 depuis le dernier contrôle
+  static String _sqlAAffecter(String filtre) => '''
+SELECT x.*,
+  (SELECT IFNULL(SUM(a.quantite), 0) FROM affectation a
+     WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.retouche = 0 AND a.statut IN ('en_file','en_cours'))
+  + (SELECT IFNULL(SUM(pt.quantite_faite), 0) FROM pointage pt JOIN affectation a ON a.id = pt.affectation_id
+     WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.retouche = 0 AND a.statut = 'terminee'
+       AND pt.type = 'fin' AND pt.supprime = 0) AS engage_normal,
+  (SELECT IFNULL(SUM(a.quantite), 0) FROM affectation a
+     WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.retouche = 1 AND a.statut IN ('en_file','en_cours','terminee')
+       AND (x.ctl_date IS NULL OR julianday(a.created_at) >= julianday(x.ctl_date))) AS engage_retouche,
+  (SELECT COUNT(*) FROM affectation a
+     WHERE a.operation_id = x.op_id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours')) AS nb_actives
+FROM (
 SELECT p.*, cl.societe AS societe, c.delai AS delai,
   (SELECT ct.resultat FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS dernier_controle,
+  (SELECT ct.date FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS ctl_date,
   (SELECT ct.quantite_rejetee FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS rejet_qte,
   (SELECT ct.motif_texte FROM controle ct WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS rejet_texte,
   (SELECT m.libelle FROM controle ct JOIN motif m ON m.id = ct.motif_id WHERE ct.piece_id = p.id AND ct.supprime = 0 ORDER BY ct.date DESC LIMIT 1) AS rejet_motif_lib,
@@ -166,35 +208,69 @@ SELECT p.*, cl.societe AS societe, c.delai AS delai,
   (SELECT COUNT(*) FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0) AS nb_ops,
   (SELECT COUNT(*) FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut = 'terminee') AS ops_faites
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
-WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication'
-  AND NOT EXISTS (SELECT 1 FROM operation o JOIN affectation a ON a.operation_id = o.id
-                  WHERE o.piece_id = p.id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours'))
+WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication' $filtre
   AND (NOT EXISTS (SELECT 1 FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0)
        OR EXISTS (SELECT 1 FROM operation o WHERE o.piece_id = p.id AND o.supprime = 0 AND o.statut <> 'terminee'))
-ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, c.delai''',
-        readsFrom: {db.pieces, db.commandes, db.clients, db.operations, db.affectations, db.controles, db.motifs},
-      )
+) x
+ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, x.delai''';
+
+  Set<ResultSetImplementation<dynamic, dynamic>> get _tablesAAffecter =>
+      {db.pieces, db.commandes, db.clients, db.operations, db.affectations, db.controles, db.motifs, db.pointages};
+
+  PieceAAffecter _pieceAAffecter(QueryRow r) {
+    final piece = db.pieces.map(r.data);
+    final rejetee = r.readNullable<String>('dernier_controle') == 'non_conforme';
+    return PieceAAffecter(
+      piece: piece,
+      societe: r.read<String>('societe'),
+      delai: DateTime.parse(r.read<String>('delai')),
+      rejetee: rejetee,
+      operationId: r.readNullable<String>('op_id'),
+      operation: r.readNullable<String>('op') ?? '',
+      typeMachine: r.readNullable<String>('op_type'),
+      nbOperations: r.read<int>('nb_ops'),
+      operationsFaites: r.read<int>('ops_faites'),
+      rejetQuantite: r.readNullable<int>('rejet_qte') ?? 0,
+      rejetMotifLibelle: r.readNullable<String>('rejet_motif_lib'),
+      rejetMotifCode: r.readNullable<String>('rejet_motif_code'),
+      rejetTexte: r.readNullable<String>('rejet_texte'),
+      reste: calculerReste(
+        quantitePiece: piece.quantite,
+        quantiteAcceptee: piece.quantiteAcceptee,
+        retouche: rejetee,
+        engageNormal: r.read<int>('engage_normal'),
+        engageRetouche: r.read<int>('engage_retouche'),
+      ),
+      affectationsActives: r.read<int>('nb_actives'),
+    );
+  }
+
+  /// Quantité de l'opération en cours qui n'a pas encore de machine (calcul pur, testé).
+  /// Retouche : à refaire = quantité − acceptées ; sinon : la quantité de la pièce.
+  static int calculerReste({
+    required int quantitePiece,
+    required int quantiteAcceptee,
+    required bool retouche,
+    required int engageNormal,
+    required int engageRetouche,
+  }) {
+    final r = retouche ? (quantitePiece - quantiteAcceptee) - engageRetouche : quantitePiece - engageNormal;
+    return r < 0 ? 0 : r;
+  }
+
+  /// Pièces dont une partie au moins attend encore une machine.
+  Stream<List<PieceAAffecter>> surveillerAAffecter() => db
+      .customSelect(_sqlAAffecter(''), readsFrom: _tablesAAffecter)
       .watch()
-      .map(
-        (rows) => [
-          for (final r in rows)
-            PieceAAffecter(
-              piece: db.pieces.map(r.data),
-              societe: r.read<String>('societe'),
-              delai: DateTime.parse(r.read<String>('delai')),
-              rejetee: r.readNullable<String>('dernier_controle') == 'non_conforme',
-              operationId: r.readNullable<String>('op_id'),
-              operation: r.readNullable<String>('op') ?? '',
-              typeMachine: r.readNullable<String>('op_type'),
-              nbOperations: r.read<int>('nb_ops'),
-              operationsFaites: r.read<int>('ops_faites'),
-              rejetQuantite: r.readNullable<int>('rejet_qte') ?? 0,
-              rejetMotifLibelle: r.readNullable<String>('rejet_motif_lib'),
-              rejetMotifCode: r.readNullable<String>('rejet_motif_code'),
-              rejetTexte: r.readNullable<String>('rejet_texte'),
-            ),
-        ],
-      );
+      .map((rows) => [for (final r in rows) _pieceAAffecter(r)].where((p) => p.reste > 0).toList());
+
+  /// Situation « à affecter » d'une pièce (null si elle n'est pas en Fabrication).
+  Future<PieceAAffecter?> aAffecter(String pieceId) async {
+    final r = await db
+        .customSelect(_sqlAAffecter('AND p.id = ?1'), variables: [Variable.withString(pieceId)], readsFrom: _tablesAAffecter)
+        .getSingleOrNull();
+    return r == null ? null : _pieceAAffecter(r);
+  }
 
   Stream<List<FileMachine>> surveillerFiles() {
     final machines =
@@ -246,6 +322,11 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
     if (habilite == null) throw const FluxException(ErreurFlux.ouvrierNonHabilite);
     final p = await flux.piece(pieceId);
     if (quantite != null && quantite <= 0) throw const FluxException(ErreurFlux.quantiteInvalide);
+    // Ce qui n'a pas encore de machine : on peut partager (250 + 250), jamais dépasser.
+    final situation = await aAffecter(pieceId);
+    final reste = situation?.reste ?? p.quantite;
+    if (reste <= 0) throw const FluxException(ErreurFlux.dejaAffectee);
+    if (quantite != null && quantite > reste) throw const FluxException(ErreurFlux.depasseReste);
 
     // Prochaine opération ; gamme vide → une opération « Usinage » est créée.
     final ops = await flux.operations(pieceId);
@@ -291,7 +372,7 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
                     operationId: op.id,
                     machineId: machineId,
                     ouvrierId: Value(ouvrierId),
-                    quantite: quantite ?? (estRetouche ? (p.quantite - p.quantiteAcceptee) : p.quantite),
+                    quantite: quantite ?? reste,
                     rangFile: dernierRang.read<int>('r') + 1,
                     retouche: Value(estRetouche),
                     createdAt: Value(now),
@@ -307,10 +388,54 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
       entiteId: id,
       pieceId: pieceId,
       action: estRetouche ? 'affectation_retouche' : 'affectation',
-      details: {'machine': machine.nom, 'ouvrier': ouvrierId, 'operation': op.description},
+      details: {
+        'machine': machine.nom,
+        'ouvrier': ouvrierId,
+        'operation': op.description,
+        'quantite': quantite ?? reste,
+        if ((quantite ?? reste) < reste || (situation?.partielle ?? false)) 'partage': true,
+      },
     );
     return id;
   });
+
+  /// Partage d'une même opération sur plusieurs machines EN MÊME TEMPS
+  /// (ex. 500 pièces : 250 sur Tour 1 + 250 sur Tour 2). Tout ou rien : si une
+  /// ligne est refusée (machine en panne, ouvrier non habilité, total trop grand),
+  /// aucune n'est créée. La somme peut être inférieure au reste : le reste attend
+  /// dans « À affecter ».
+  Future<List<String>> affecterPlusieurs({
+    required String pieceId,
+    required List<LigneAffectation> lignes,
+    bool enPremier = false,
+    required Acteur acteur,
+  }) => db.transaction(() async {
+    if (lignes.isEmpty || lignes.any((x) => x.quantite <= 0)) throw const FluxException(ErreurFlux.quantiteInvalide);
+    final machines = {for (final x in lignes) x.machineId};
+    if (machines.length != lignes.length) throw const FluxException(ErreurFlux.machineEnDouble);
+    final reste = (await aAffecter(pieceId))?.reste ?? (await flux.piece(pieceId)).quantite;
+    final total = lignes.fold<int>(0, (t, x) => t + x.quantite);
+    if (total > reste) throw const FluxException(ErreurFlux.depasseReste);
+    return [
+      for (final x in lignes)
+        await affecter(
+          pieceId: pieceId,
+          machineId: x.machineId,
+          ouvrierId: x.ouvrierId,
+          quantite: x.quantite,
+          enPremier: enPremier,
+          acteur: acteur,
+        ),
+    ];
+  });
+
+  /// Partage équitable de [total] sur [n] machines : 500 / 3 → 167, 167, 166.
+  static List<int> partagerEgal(int total, int n) {
+    if (n <= 0 || total <= 0) return const [];
+    final base = total ~/ n;
+    final plus = total % n;
+    return [for (var i = 0; i < n; i++) base + (i < plus ? 1 : 0)];
+  }
 
   /// « ⚡ En premier » : passe en tête de la file de sa machine (après celui en cours).
   Future<void> mettreEnPremier(String affectationId, {required Acteur acteur}) => _reordonner(affectationId, null, acteur);
@@ -461,7 +586,11 @@ ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
             )
             .getSingle();
         final qOp = faite.read<int>('q');
-        if (restantes.read<int>('n') == 0 && (a.retouche || qOp >= p.quantite)) {
+        // Opération finie quand plus aucune machine n'y travaille ET que tout est fait
+        // (partage : la dernière machine qui finit la termine). Retouche : quand toute
+        // la quantité à retoucher a eu sa machine.
+        final resteRetouche = a.retouche ? ((await aAffecter(p.id))?.reste ?? 0) : 0;
+        if (restantes.read<int>('n') == 0 && (a.retouche ? resteRetouche <= 0 : qOp >= p.quantite)) {
           await (db.update(db.operations)..where((o) => o.id.equals(op.id))).write(
             OperationsCompanion(statut: const Value('terminee'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
           );

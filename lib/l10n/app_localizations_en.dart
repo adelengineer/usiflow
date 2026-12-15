@@ -3376,4 +3376,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rechercherFiche => 'No., part, machine, worker…';
+
+  @override
+  String resteAAffecter(int reste, int total) {
+    return '$reste / $total left without a machine';
+  }
+
+  @override
+  String dejaSurMachines(int n) {
+    return 'Already on $n machine(s)';
+  }
+
+  @override
+  String get partagerAutreMachine => 'Split: + another machine';
+
+  @override
+  String get partagerAide =>
+      'Same operation on several machines at once: pick machine, worker and quantity, then “+ another machine”.';
+
+  @override
+  String get partagerEgal => 'Split evenly';
+
+  @override
+  String totalPartage(int total, int reste) {
+    return 'Total: $total / $reste';
+  }
+
+  @override
+  String resteEnAttente(int n) {
+    return '$n will stay in “To assign”';
+  }
+
+  @override
+  String get retirerLigne => 'Remove this line';
+
+  @override
+  String get erreurDejaAffectee => 'The whole quantity already has a machine.';
+
+  @override
+  String get erreurQuantiteSansMachine =>
+      'Quantity too large: more than what is left without a machine.';
+
+  @override
+  String get erreurMachineEnDouble => 'The same machine is chosen twice.';
+
+  @override
+  String get erreurProvenance =>
+      'Enter the quantity taken from stock and/or bought.';
+
+  @override
+  String get matierePrete => 'Material ready';
+
+  @override
+  String get provenanceMatiere => 'Where the material comes from';
+
+  @override
+  String get provenanceAchat => 'Bought';
+
+  @override
+  String get provenanceStock => 'From stock';
+
+  @override
+  String get provenanceLesDeux => 'Stock + purchase';
+
+  @override
+  String get quantiteStock => 'Quantity taken from stock';
+
+  @override
+  String get valeurStock => 'Value of stock used';
+
+  @override
+  String get valeurStockAide => 'Optional. Counts in the part’s material cost.';
+
+  @override
+  String resteAAcheter(String calcul) {
+    return 'Left to buy: $calcul';
+  }
+
+  @override
+  String achatDetailStock(String q) {
+    return 'Stock: $q';
+  }
+
+  @override
+  String achatDetailAchat(String q) {
+    return 'Bought: $q';
+  }
+
+  @override
+  String get unite => 'Unit';
 }

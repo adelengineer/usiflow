@@ -6000,6 +6000,150 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'N°, pièce, machine, ouvrier…'**
   String get rechercherFiche;
+
+  /// No description provided for @resteAAffecter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste {reste} / {total} sans machine'**
+  String resteAAffecter(int reste, int total);
+
+  /// No description provided for @dejaSurMachines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà sur {n} machine(s)'**
+  String dejaSurMachines(int n);
+
+  /// No description provided for @partagerAutreMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager : + une autre machine'**
+  String get partagerAutreMachine;
+
+  /// No description provided for @partagerAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même opération sur plusieurs machines en même temps : choisissez machine, ouvrier et quantité, puis « + une autre machine ».'**
+  String get partagerAide;
+
+  /// No description provided for @partagerEgal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager également'**
+  String get partagerEgal;
+
+  /// No description provided for @totalPartage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total : {total} / {reste}'**
+  String totalPartage(int total, int reste);
+
+  /// No description provided for @resteEnAttente.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} resteront dans « À affecter »'**
+  String resteEnAttente(int n);
+
+  /// No description provided for @retirerLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer cette ligne'**
+  String get retirerLigne;
+
+  /// No description provided for @erreurDejaAffectee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la quantité a déjà une machine.'**
+  String get erreurDejaAffectee;
+
+  /// No description provided for @erreurQuantiteSansMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité trop grande : plus que ce qui reste sans machine.'**
+  String get erreurQuantiteSansMachine;
+
+  /// No description provided for @erreurMachineEnDouble.
+  ///
+  /// In fr, this message translates to:
+  /// **'La même machine est choisie deux fois.'**
+  String get erreurMachineEnDouble;
+
+  /// No description provided for @erreurProvenance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la quantité prise du stock et/ou achetée.'**
+  String get erreurProvenance;
+
+  /// No description provided for @matierePrete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière prête'**
+  String get matierePrete;
+
+  /// No description provided for @provenanceMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Provenance de la matière'**
+  String get provenanceMatiere;
+
+  /// No description provided for @provenanceAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achetée'**
+  String get provenanceAchat;
+
+  /// No description provided for @provenanceStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Du stock'**
+  String get provenanceStock;
+
+  /// No description provided for @provenanceLesDeux.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock + achat'**
+  String get provenanceLesDeux;
+
+  /// No description provided for @quantiteStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité prise du stock'**
+  String get quantiteStock;
+
+  /// No description provided for @valeurStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur du stock utilisé'**
+  String get valeurStock;
+
+  /// No description provided for @valeurStockAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Optionnel. Compte dans le coût matière de la pièce.'**
+  String get valeurStockAide;
+
+  /// No description provided for @resteAAcheter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste à acheter : {calcul}'**
+  String resteAAcheter(String calcul);
+
+  /// No description provided for @achatDetailStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock : {q}'**
+  String achatDetailStock(String q);
+
+  /// No description provided for @achatDetailAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acheté : {q}'**
+  String achatDetailAchat(String q);
+
+  /// No description provided for @unite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unité'**
+  String get unite;
 }
 
 class _AppLocalizationsDelegate

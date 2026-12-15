@@ -19825,6 +19825,18 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     requiredDuringInsert: false,
     defaultValue: const Constant('valide'),
   );
+  static const VerificationMeta _origineMeta = const VerificationMeta(
+    'origine',
+  );
+  @override
+  late final GeneratedColumn<String> origine = GeneratedColumn<String>(
+    'origine',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('achat'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -19841,6 +19853,7 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     prix,
     dateReception,
     statut,
+    origine,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -19946,6 +19959,12 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
         statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
       );
     }
+    if (data.containsKey('origine')) {
+      context.handle(
+        _origineMeta,
+        origine.isAcceptableOrUnknown(data['origine']!, _origineMeta),
+      );
+    }
     return context;
   }
 
@@ -20011,6 +20030,10 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
         DriftSqlType.string,
         data['${effectivePrefix}statut'],
       )!,
+      origine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origine'],
+      )!,
     );
   }
 
@@ -20041,6 +20064,11 @@ class Achat extends DataClass implements Insertable<Achat> {
 
   /// `valide` ou `annule` (Retour arrière : jamais effacé).
   final String statut;
+
+  /// v7 — d'où vient la matière : `achat` (achetée chez [fournisseur]) ou `stock`
+  /// (prise dans le magasin de l'atelier ; [prix] = valeur du stock utilisé, optionnelle).
+  /// Une pièce peut avoir les deux : 2 m du stock + 1 m acheté.
+  final String origine;
   const Achat({
     required this.id,
     required this.createdAt,
@@ -20056,6 +20084,7 @@ class Achat extends DataClass implements Insertable<Achat> {
     this.prix,
     this.dateReception,
     required this.statut,
+    required this.origine,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -20086,6 +20115,7 @@ class Achat extends DataClass implements Insertable<Achat> {
       map['date_reception'] = Variable<DateTime>(dateReception);
     }
     map['statut'] = Variable<String>(statut);
+    map['origine'] = Variable<String>(origine);
     return map;
   }
 
@@ -20115,6 +20145,7 @@ class Achat extends DataClass implements Insertable<Achat> {
           ? const Value.absent()
           : Value(dateReception),
       statut: Value(statut),
+      origine: Value(origine),
     );
   }
 
@@ -20138,6 +20169,7 @@ class Achat extends DataClass implements Insertable<Achat> {
       prix: serializer.fromJson<double?>(json['prix']),
       dateReception: serializer.fromJson<DateTime?>(json['dateReception']),
       statut: serializer.fromJson<String>(json['statut']),
+      origine: serializer.fromJson<String>(json['origine']),
     );
   }
   @override
@@ -20158,6 +20190,7 @@ class Achat extends DataClass implements Insertable<Achat> {
       'prix': serializer.toJson<double?>(prix),
       'dateReception': serializer.toJson<DateTime?>(dateReception),
       'statut': serializer.toJson<String>(statut),
+      'origine': serializer.toJson<String>(origine),
     };
   }
 
@@ -20176,6 +20209,7 @@ class Achat extends DataClass implements Insertable<Achat> {
     Value<double?> prix = const Value.absent(),
     Value<DateTime?> dateReception = const Value.absent(),
     String? statut,
+    String? origine,
   }) => Achat(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -20195,6 +20229,7 @@ class Achat extends DataClass implements Insertable<Achat> {
         ? dateReception.value
         : this.dateReception,
     statut: statut ?? this.statut,
+    origine: origine ?? this.origine,
   );
   Achat copyWithCompanion(AchatsCompanion data) {
     return Achat(
@@ -20218,6 +20253,7 @@ class Achat extends DataClass implements Insertable<Achat> {
           ? data.dateReception.value
           : this.dateReception,
       statut: data.statut.present ? data.statut.value : this.statut,
+      origine: data.origine.present ? data.origine.value : this.origine,
     );
   }
 
@@ -20237,7 +20273,8 @@ class Achat extends DataClass implements Insertable<Achat> {
           ..write('unite: $unite, ')
           ..write('prix: $prix, ')
           ..write('dateReception: $dateReception, ')
-          ..write('statut: $statut')
+          ..write('statut: $statut, ')
+          ..write('origine: $origine')
           ..write(')'))
         .toString();
   }
@@ -20258,6 +20295,7 @@ class Achat extends DataClass implements Insertable<Achat> {
     prix,
     dateReception,
     statut,
+    origine,
   );
   @override
   bool operator ==(Object other) =>
@@ -20276,7 +20314,8 @@ class Achat extends DataClass implements Insertable<Achat> {
           other.unite == this.unite &&
           other.prix == this.prix &&
           other.dateReception == this.dateReception &&
-          other.statut == this.statut);
+          other.statut == this.statut &&
+          other.origine == this.origine);
 }
 
 class AchatsCompanion extends UpdateCompanion<Achat> {
@@ -20294,6 +20333,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
   final Value<double?> prix;
   final Value<DateTime?> dateReception;
   final Value<String> statut;
+  final Value<String> origine;
   final Value<int> rowid;
   const AchatsCompanion({
     this.id = const Value.absent(),
@@ -20310,6 +20350,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     this.prix = const Value.absent(),
     this.dateReception = const Value.absent(),
     this.statut = const Value.absent(),
+    this.origine = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AchatsCompanion.insert({
@@ -20327,6 +20368,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     this.prix = const Value.absent(),
     this.dateReception = const Value.absent(),
     this.statut = const Value.absent(),
+    this.origine = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : quantite = Value(quantite);
   static Insertable<Achat> custom({
@@ -20344,6 +20386,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     Expression<double>? prix,
     Expression<DateTime>? dateReception,
     Expression<String>? statut,
+    Expression<String>? origine,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -20361,6 +20404,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
       if (prix != null) 'prix': prix,
       if (dateReception != null) 'date_reception': dateReception,
       if (statut != null) 'statut': statut,
+      if (origine != null) 'origine': origine,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -20380,6 +20424,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     Value<double?>? prix,
     Value<DateTime?>? dateReception,
     Value<String>? statut,
+    Value<String>? origine,
     Value<int>? rowid,
   }) {
     return AchatsCompanion(
@@ -20397,6 +20442,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
       prix: prix ?? this.prix,
       dateReception: dateReception ?? this.dateReception,
       statut: statut ?? this.statut,
+      origine: origine ?? this.origine,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -20446,6 +20492,9 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     if (statut.present) {
       map['statut'] = Variable<String>(statut.value);
     }
+    if (origine.present) {
+      map['origine'] = Variable<String>(origine.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -20469,6 +20518,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
           ..write('prix: $prix, ')
           ..write('dateReception: $dateReception, ')
           ..write('statut: $statut, ')
+          ..write('origine: $origine, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();

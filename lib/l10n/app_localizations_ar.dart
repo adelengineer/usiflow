@@ -3356,4 +3356,93 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rechercherFiche => 'الرقم، القطعة، الآلة، العامل…';
+
+  @override
+  String resteAAffecter(int reste, int total) {
+    return 'المتبقي $reste / $total بدون آلة';
+  }
+
+  @override
+  String dejaSurMachines(int n) {
+    return 'على $n آلة حالياً';
+  }
+
+  @override
+  String get partagerAutreMachine => 'تقسيم: + آلة أخرى';
+
+  @override
+  String get partagerAide =>
+      'نفس العملية على عدة آلات في نفس الوقت: اختر الآلة والعامل والكمية، ثم « + آلة أخرى ».';
+
+  @override
+  String get partagerEgal => 'تقسيم بالتساوي';
+
+  @override
+  String totalPartage(int total, int reste) {
+    return 'المجموع: $total / $reste';
+  }
+
+  @override
+  String resteEnAttente(int n) {
+    return '$n ستبقى في « للتكليف »';
+  }
+
+  @override
+  String get retirerLigne => 'حذف هذا السطر';
+
+  @override
+  String get erreurDejaAffectee => 'كل الكمية لديها آلة مسبقاً.';
+
+  @override
+  String get erreurQuantiteSansMachine =>
+      'الكمية كبيرة: أكثر مما تبقى بدون آلة.';
+
+  @override
+  String get erreurMachineEnDouble => 'نفس الآلة مختارة مرتين.';
+
+  @override
+  String get erreurProvenance =>
+      'أدخل الكمية المأخوذة من المخزن و/أو المشتراة.';
+
+  @override
+  String get matierePrete => 'المادة جاهزة';
+
+  @override
+  String get provenanceMatiere => 'مصدر المادة';
+
+  @override
+  String get provenanceAchat => 'مشتراة';
+
+  @override
+  String get provenanceStock => 'من المخزن';
+
+  @override
+  String get provenanceLesDeux => 'مخزن + شراء';
+
+  @override
+  String get quantiteStock => 'الكمية المأخوذة من المخزن';
+
+  @override
+  String get valeurStock => 'قيمة المادة المأخوذة من المخزن';
+
+  @override
+  String get valeurStockAide => 'اختياري. تُحسب في تكلفة مادة القطعة.';
+
+  @override
+  String resteAAcheter(String calcul) {
+    return 'المتبقي للشراء: $calcul';
+  }
+
+  @override
+  String achatDetailStock(String q) {
+    return 'مخزن: $q';
+  }
+
+  @override
+  String achatDetailAchat(String q) {
+    return 'مشترى: $q';
+  }
+
+  @override
+  String get unite => 'الوحدة';
 }

@@ -302,7 +302,21 @@ class SimulationGrandeDemo {
       h.valeur = t;
       final kg = double.parse((p.quantite * p.art.kgParPiece * 1.1).toStringAsFixed(1));
       final prix = (kg * _prixMatiere(p.art.matiere)).roundToDouble();
-      await _flux.confirmerAchat(p.id, quantite: kg, fournisseur: _choix(_fournisseurs), prix: prix, acteur: _ach);
+      // Matière du magasin : une pièce sur 5 entièrement du stock, une sur 7 en partie
+      // (sans tirage au sort supplémentaire : la suite de la démo reste identique).
+      final rang = _pieces.indexOf(p);
+      final fournisseur = _choix(_fournisseurs);
+      if (rang % 5 == 0) {
+        await _flux.confirmerAchat(p.id, quantiteStock: kg, prixStock: prix, acteur: _ach);
+      } else if (rang % 7 == 3) {
+        final stock = double.parse((kg * 0.4).toStringAsFixed(1));
+        final achete = double.parse((kg - stock).toStringAsFixed(1));
+        final prixStock = (prix * 0.4).roundToDouble();
+        await _flux.confirmerAchat(p.id,
+            quantite: achete, quantiteStock: stock, fournisseur: fournisseur, prix: prix - prixStock, prixStock: prixStock, acteur: _ach);
+      } else {
+        await _flux.confirmerAchat(p.id, quantite: kg, fournisseur: fournisseur, prix: prix, acteur: _ach);
+      }
       p
         ..coutMatiere = prix
         ..etape = EtapeCode.fabrication

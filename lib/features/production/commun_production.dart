@@ -36,6 +36,10 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.livraisonServeurSeul => l.erreurLivraisonServeurSeul,
   ErreurFlux.rienALivrer => l.erreurRienALivrer,
   ErreurFlux.heuresInvalides => l.erreurHeures,
+  ErreurFlux.dejaAffectee => l.erreurDejaAffectee,
+  ErreurFlux.depasseReste => l.erreurQuantiteSansMachine,
+  ErreurFlux.machineEnDouble => l.erreurMachineEnDouble,
+  ErreurFlux.provenanceInvalide => l.erreurProvenance,
 };
 
 String messageErreurCommande(AppLocalizations l, ErreurCommande e) => switch (e) {
@@ -345,6 +349,9 @@ Future<void> ouvrirFichePiece(BuildContext context, PieceSuivi p) => showDialog<
 final _historiqueProvider = StreamProvider.family<List<EvenementPiece>, String>(
   (ref, id) => ref.watch(suiviRepoProvider).surveillerHistorique(id),
 );
+final _matiereProvider = StreamProvider.family<List<Achat>, String>(
+  (ref, id) => ref.watch(suiviRepoProvider).surveillerMatierePiece(id),
+);
 final _tempsProvider = FutureProvider.family<EstimeReel, String>((ref, id) => ref.watch(performanceRepoProvider).estimeReel(id));
 
 class FichePiece extends ConsumerWidget {
@@ -357,6 +364,9 @@ class FichePiece extends ConsumerWidget {
     final etapes = ref.watch(etapesParCodeProvider);
     final evts = ref.watch(_historiqueProvider(p.piece.id)).value ?? const [];
     final temps = ref.watch(_tempsProvider(p.piece.id)).value;
+    final matiere = ref.watch(_matiereProvider(p.piece.id)).value ?? const <Achat>[];
+    String unite(String u) => switch (u) { 'kg' => l.uniteKg, 'm' => l.uniteM, 'piece' => l.unitePiece, _ => u };
+    String qte(Achat a) => '${a.quantite.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',')} ${unite(a.unite)}';
     final format = DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_Hm();
     return AlertDialog(
       title: Row(
@@ -385,6 +395,16 @@ class FichePiece extends ConsumerWidget {
                 _Info(l.delai, dateCourte(context, p.delai)),
                 if (p.piece.reference != null) _Info(l.reference, p.piece.reference!),
                 if (p.piece.brut != null) _Info(l.brut, p.piece.brut!),
+                if (matiere.isNotEmpty)
+                  _Info(
+                    l.matiere,
+                    [
+                      for (final a in matiere)
+                        a.origine == 'stock'
+                            ? l.achatDetailStock(qte(a))
+                            : '${l.achatDetailAchat(qte(a))}${a.fournisseur == null ? '' : ' (${a.fournisseur})'}',
+                    ].join(' · '),
+                  ),
                 if (temps?.minutesEstimees != null) _Info(l.tempsEstime, l.minutes(temps!.minutesEstimees!.toStringAsFixed(0))),
                 if (temps != null && temps.minutesReelles > 0) _Info(l.tempsReel, l.minutes(temps.minutesReelles.toStringAsFixed(0))),
                 if (temps?.ecartPct != null && temps!.minutesReelles > 0)

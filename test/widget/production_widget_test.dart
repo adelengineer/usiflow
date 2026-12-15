@@ -284,4 +284,57 @@ void main() {
     expect(types, unorderedEquals(['debut', 'pause', 'reprise', 'fin']));
     await fermer(tester, c.db);
   });
+
+  testWidgets('PC : matière du stock, puis 3 + 2 partagées sur deux tours', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    final a = _Atelier(c!);
+    late String tour2;
+    await tester.runAsync(() async {
+      await a.preparer();
+      final resp = Acteur(utilisateurId: a.admin, appareilId: 'pc-1');
+      final yacine = await c.creerOuvrier('Yacine M.', pin: '1357');
+      tour2 = await MachinesRepository(c.db, c.historique, horloge: c.horloge)
+          .creer(SaisieMachine(nom: 'Tour CN 2', type: 'Tour CN', ouvrierIds: {yacine}), acteur: resp);
+      await a.flux.avancer(a.piece, acteur: resp); // → ingénieur
+      await a.flux.avancer(a.piece, acteur: resp); // → achats
+    });
+    await lancer(tester, c.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await _connecterAdmin(tester);
+
+    // Achats : « Du stock » → seule la quantité prise du stock est demandée.
+    await _aller(tester, 'achats');
+    await tester.tap(find.byKey(Key('acheter-${a.piece}')));
+    await stabiliser(tester);
+    await tester.tap(find.text('Du stock'));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('achat-quantite')), findsNothing);
+    await tester.enterText(find.byKey(const Key('achat-quantite-stock')), '0,7');
+    await tester.tap(find.byKey(const Key('achat-valider')));
+    await stabiliser(tester);
+    expect(await tester.runAsync(a.etape), 'fabrication');
+    final achat = (await tester.runAsync(() => c.db.select(c.db.achats).get()))!.single;
+    expect((achat.origine, achat.quantite), ('stock', 0.7));
+
+    // Affectation : 3 sur Tour CN 1, « + une autre machine », le reste (2) sur Tour CN 2.
+    await _aller(tester, 'affectation');
+    await tester.tap(find.byKey(Key('affecter-${a.piece}')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(Key('choix-machine-${a.tour}')));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('affecter-quantite')), '3');
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('affecter-ajouter-machine')));
+    await stabiliser(tester);
+    expect(find.text('× 3'), findsOneWidget);
+    await tester.tap(find.byKey(Key('choix-machine-$tour2')));
+    await stabiliser(tester);
+    expect(find.text('Total : 5 / 5'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('affecter-valider')));
+    await stabiliser(tester);
+    expect(find.text('À affecter (0)'), findsOneWidget);
+    final affs = (await tester.runAsync(() => c.db.select(c.db.affectations).get()))!;
+    expect({for (final x in affs) x.machineId: x.quantite}, {a.tour: 3, tour2: 2});
+    expect(find.textContaining('× 3 / 5'), findsOneWidget, reason: 'file de Tour CN 1');
+    await fermer(tester, c.db);
+  });
 }

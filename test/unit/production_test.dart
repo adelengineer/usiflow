@@ -510,4 +510,201 @@ void main() {
     await expectLater(devis.convertirEnCommande(id, delai: DateTime.utc(2026, 12, 30), surServeur: true, acteur: resp),
         throwsA(isA<DevisException>()));
   });
+
+  // ------------------------------------------------------------------ Partage sur plusieurs machines
+  group('partage d’une opération sur plusieurs machines', () {
+    late String yacine;
+    late String tour2;
+    late Acteur ouvrier2;
+
+    setUp(() async {
+      yacine = await c.creerOuvrier('Yacine', pin: '2222');
+      ouvrier2 = Acteur(utilisateurId: yacine, appareilId: 'tel2');
+      tour2 = await MachinesRepository(c.db, c.historique, horloge: c.horloge)
+          .creer(SaisieMachine(nom: 'Tour CN 2', type: 'Tour CN', ouvrierIds: {yacine}), acteur: resp);
+    });
+
+    Future<String> enFabrication({int quantite = 10}) async {
+      final p = await nouvelleCommande(matiereClient: true, quantite: quantite);
+      await flux.definirPreparation(p, operations: const [(description: 'Tournage', typeMachine: 'Tour CN')], acteur: resp);
+      await flux.avancer(p, acteur: resp);
+      await flux.avancer(p, acteur: resp);
+      expect(await etape(p), 'fabrication');
+      return p;
+    }
+
+    test('calculs purs : partage égal et reste', () {
+      expect(AtelierRepository.partagerEgal(500, 2), [250, 250]);
+      expect(AtelierRepository.partagerEgal(500, 3), [167, 167, 166]);
+      expect(AtelierRepository.partagerEgal(0, 3), isEmpty);
+      expect(AtelierRepository.calculerReste(quantitePiece: 500, quantiteAcceptee: 0, retouche: false, engageNormal: 250, engageRetouche: 0), 250);
+      expect(AtelierRepository.calculerReste(quantitePiece: 10, quantiteAcceptee: 6, retouche: true, engageNormal: 10, engageRetouche: 1), 3);
+      expect(AtelierRepository.calculerReste(quantitePiece: 10, quantiteAcceptee: 0, retouche: false, engageNormal: 12, engageRetouche: 0), 0);
+    });
+
+    test('6 + 4 en même temps : deux files, l’opération finit avec la dernière machine', () async {
+      final p = await enFabrication();
+      final ids = await atelier.affecterPlusieurs(
+        pieceId: p,
+        lignes: [
+          LigneAffectation(machineId: tour, ouvrierId: karim, quantite: 6),
+          LigneAffectation(machineId: tour2, ouvrierId: yacine, quantite: 4),
+        ],
+        acteur: resp,
+      );
+      expect(ids, hasLength(2));
+      expect(await atelier.surveillerAAffecter().first, isEmpty, reason: 'toute la quantité a une machine');
+      final files = {for (final f in await atelier.surveillerFiles().first) f.machine.id: f.travaux};
+      expect(files[tour]!.single.affectation.quantite, 6);
+      expect(files[tour2]!.single.affectation.quantite, 4);
+
+      // Les deux travaillent en même temps.
+      await atelier.debut(ids[0], acteur: ouvrier);
+      await atelier.debut(ids[1], acteur: ouvrier2);
+      c.horloge.avancer(const Duration(minutes: 40));
+      await atelier.fin(ids[1], quantite: 4, acteur: ouvrier2);
+      expect(await etape(p), 'fabrication', reason: 'Tour CN 1 travaille encore');
+      expect(await atelier.surveillerAAffecter().first, isEmpty, reason: 'rien à réaffecter');
+      c.horloge.avancer(const Duration(minutes: 20));
+      await atelier.fin(ids[0], quantite: 6, acteur: ouvrier);
+      expect(await etape(p), 'controle');
+      expect((await flux.piece(p)).quantiteFaite, 10);
+      expect(await flux.tempsReelMinutes(p), 100, reason: '40 min (Tour 2) + 60 min (Tour 1) : temps machine additionnés');
+    });
+
+    test('affectation partielle : le reste attend dans « À affecter », jamais plus que le reste', () async {
+      final p = await enFabrication();
+      await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, quantite: 6, acteur: resp);
+      final reste = (await atelier.surveillerAAffecter().first).single;
+      expect(reste.reste, 4);
+      expect(reste.partielle, isTrue);
+      expect(reste.affectationsActives, 1);
+      await expectLater(atelier.affecter(pieceId: p, machineId: tour2, ouvrierId: yacine, quantite: 5, acteur: resp),
+          throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.depasseReste)));
+      final a2 = await atelier.affecter(pieceId: p, machineId: tour2, ouvrierId: yacine, acteur: resp);
+      expect((await (c.db.select(c.db.affectations)..where((x) => x.id.equals(a2))).getSingle()).quantite, 4, reason: 'par défaut : le reste');
+      expect(await atelier.surveillerAAffecter().first, isEmpty);
+      await expectLater(atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp),
+          throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.dejaAffectee)));
+    });
+
+    test('partage refusé en entier : même machine deux fois, total trop grand', () async {
+      final p = await enFabrication();
+      await expectLater(
+        atelier.affecterPlusieurs(pieceId: p, lignes: [
+          LigneAffectation(machineId: tour, ouvrierId: karim, quantite: 5),
+          LigneAffectation(machineId: tour, ouvrierId: karim, quantite: 5),
+        ], acteur: resp),
+        throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.machineEnDouble)),
+      );
+      await expectLater(
+        atelier.affecterPlusieurs(pieceId: p, lignes: [
+          LigneAffectation(machineId: tour, ouvrierId: karim, quantite: 6),
+          LigneAffectation(machineId: tour2, ouvrierId: yacine, quantite: 6),
+        ], acteur: resp),
+        throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.depasseReste)),
+      );
+      // Ouvrier non habilité sur la 2e machine : la 1re ligne n'est pas créée non plus.
+      await expectLater(
+        atelier.affecterPlusieurs(pieceId: p, lignes: [
+          LigneAffectation(machineId: tour, ouvrierId: karim, quantite: 5),
+          LigneAffectation(machineId: tour2, ouvrierId: karim, quantite: 5),
+        ], acteur: resp),
+        throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.ouvrierNonHabilite)),
+      );
+      expect(await c.db.select(c.db.affectations).get(), isEmpty);
+    });
+
+    test('une machine fait moins que prévu : la différence revient dans « À affecter »', () async {
+      final p = await enFabrication();
+      final ids = await atelier.affecterPlusieurs(pieceId: p, lignes: [
+        LigneAffectation(machineId: tour, ouvrierId: karim, quantite: 5),
+        LigneAffectation(machineId: tour2, ouvrierId: yacine, quantite: 5),
+      ], acteur: resp);
+      for (final id in ids) {
+        await atelier.debut(id, acteur: resp);
+      }
+      await atelier.fin(ids[0], quantite: 5, acteur: resp);
+      await atelier.fin(ids[1], quantite: 3, acteur: resp);
+      expect(await etape(p), 'fabrication');
+      final reste = (await atelier.surveillerAAffecter().first).single;
+      expect(reste.reste, 2);
+      final a3 = await atelier.affecter(pieceId: p, machineId: tour2, ouvrierId: yacine, acteur: resp);
+      await atelier.debut(a3, acteur: resp);
+      await atelier.fin(a3, quantite: 2, acteur: resp);
+      expect(await etape(p), 'controle');
+      expect((await flux.piece(p)).quantiteFaite, 10);
+    });
+
+    test('retouche partagée : 4 rejetées → 2 + 2, retour au contrôle quand les deux ont fini', () async {
+      final p = await enFabrication();
+      final a = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
+      await atelier.debut(a, acteur: resp);
+      await atelier.fin(a, quantite: 10, acteur: resp);
+      final rejet = (await ListesRepository(c.db, c.historique).motifs(TypeMotif.rejet)).first;
+      c.horloge.avancer(const Duration(minutes: 5));
+      await flux.enregistrerControle(p, quantiteControlee: 10, quantiteRejetee: 4, motifId: rejet.id, acteur: resp);
+      expect(await etape(p), 'fabrication');
+      expect((await atelier.surveillerAAffecter().first).single.reste, 4);
+      final ids = await atelier.affecterPlusieurs(pieceId: p, lignes: [
+        LigneAffectation(machineId: tour, ouvrierId: karim, quantite: 2),
+        LigneAffectation(machineId: tour2, ouvrierId: yacine, quantite: 2),
+      ], acteur: resp);
+      final lignes = await (c.db.select(c.db.affectations)..where((x) => x.id.isIn(ids))).get();
+      expect(lignes.every((x) => x.retouche), isTrue);
+      for (final id in ids) {
+        await atelier.debut(id, acteur: resp);
+      }
+      await atelier.fin(ids[0], quantite: 2, acteur: resp);
+      expect(await etape(p), 'fabrication');
+      await atelier.fin(ids[1], quantite: 2, acteur: resp);
+      expect(await etape(p), 'controle');
+    });
+  });
+
+  // ------------------------------------------------------------------ Matière : stock et/ou achat
+  group('matière du stock et/ou achetée', () {
+    Future<String> auxAchats() async {
+      final p = await nouvelleCommande();
+      await flux.avancer(p, acteur: resp);
+      await flux.avancer(p, acteur: resp);
+      expect(await etape(p), 'achats');
+      return p;
+    }
+
+    test('tout du stock : une ligne « stock », la pièce passe en Fabrication', () async {
+      final p = await auxAchats();
+      await flux.confirmerAchat(p, quantiteStock: 1.2, unite: 'm', prixStock: 900, acteur: resp);
+      expect(await etape(p), 'fabrication');
+      final a = (await c.db.select(c.db.achats).get()).single;
+      expect(a.origine, 'stock');
+      expect(a.quantite, 1.2);
+      expect(a.fournisseur, isNull);
+      expect(a.prix, 900);
+      expect((await SuiviRepository(c.db).surveillerMatierePiece(p).first).single.id, a.id);
+    });
+
+    test('stock + achat : deux lignes, les deux valeurs comptent dans le coût matière', () async {
+      final p = await auxAchats();
+      await flux.confirmerAchat(p, quantiteStock: 2, quantite: 1, unite: 'm', fournisseur: ' Métal Blida ', prix: 1500, prixStock: 2800, acteur: resp);
+      final lignes = await (c.db.select(c.db.achats)..orderBy([(x) => OrderingTerm.asc(x.origine)])).get();
+      expect(lignes.map((x) => (x.origine, x.quantite, x.fournisseur, x.prix)), [
+        ('achat', 1.0, 'Métal Blida', 1500.0),
+        ('stock', 2.0, null, 2800.0),
+      ]);
+      expect(lignes.fold<double>(0, (t, x) => t + (x.prix ?? 0)), 4300);
+    });
+
+    test('rien de saisi ou négatif : refusé ; retour arrière annule stock et achat', () async {
+      final p = await auxAchats();
+      await expectLater(flux.confirmerAchat(p, acteur: resp),
+          throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.provenanceInvalide)));
+      await expectLater(flux.confirmerAchat(p, quantite: -1, quantiteStock: 2, acteur: resp),
+          throwsA(isA<FluxException>().having((e) => e.erreur, 'e', ErreurFlux.quantiteInvalide)));
+      await flux.confirmerAchat(p, quantiteStock: 2, quantite: 1, acteur: resp);
+      await flux.reculer(p, motifTexte: 'Erreur de saisie', acteur: resp);
+      expect((await c.db.select(c.db.achats).get()).map((x) => x.statut), everyElement('annule'));
+      expect(await SuiviRepository(c.db).surveillerMatierePiece(p).first, isEmpty);
+    });
+  });
 }

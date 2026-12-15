@@ -105,7 +105,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -143,6 +143,13 @@ class AppDatabase extends _$AppDatabase {
             }
             await m.createIndex(Index('idx_devis_client', 'CREATE INDEX IF NOT EXISTS idx_devis_client ON devis (client_id, date)'));
             await m.createIndex(Index('idx_devis_ligne', 'CREATE INDEX IF NOT EXISTS idx_devis_ligne ON devis_ligne (devis_id, ordre)'));
+          }
+          // v7 : provenance de la matière (achat / stock).
+          if (from < 7) {
+            final cols = await customSelect('PRAGMA table_info(achat)').get();
+            if (!cols.any((c) => c.read<String>('name') == 'origine')) {
+              await m.addColumn(achats, achats.origine);
+            }
           }
           // Toujours : déclencheurs recréés avec les nouvelles colonnes.
           await installerDeclencheursRevision();

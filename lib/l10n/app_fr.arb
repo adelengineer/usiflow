@@ -1777,5 +1777,84 @@
   "moinsUn": "Moins 1",
   "plusUn": "Plus 1",
   "choisirMachineDabord": "Choisissez d’abord une machine : ses ouvriers habilités apparaîtront ici.",
-  "rechercherFiche": "N°, pièce, machine, ouvrier…"
+  "rechercherFiche": "N°, pièce, machine, ouvrier…",
+  "resteAAffecter": "Reste {reste} / {total} sans machine",
+  "@resteAAffecter": {
+    "placeholders": {
+      "reste": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dejaSurMachines": "Déjà sur {n} machine(s)",
+  "@dejaSurMachines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "partagerAutreMachine": "Partager : + une autre machine",
+  "partagerAide": "Même opération sur plusieurs machines en même temps : choisissez machine, ouvrier et quantité, puis « + une autre machine ».",
+  "partagerEgal": "Partager également",
+  "totalPartage": "Total : {total} / {reste}",
+  "@totalPartage": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "reste": {
+        "type": "int"
+      }
+    }
+  },
+  "resteEnAttente": "{n} resteront dans « À affecter »",
+  "@resteEnAttente": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "retirerLigne": "Retirer cette ligne",
+  "erreurDejaAffectee": "Toute la quantité a déjà une machine.",
+  "erreurQuantiteSansMachine": "Quantité trop grande : plus que ce qui reste sans machine.",
+  "erreurMachineEnDouble": "La même machine est choisie deux fois.",
+  "erreurProvenance": "Indiquez la quantité prise du stock et/ou achetée.",
+  "matierePrete": "Matière prête",
+  "provenanceMatiere": "Provenance de la matière",
+  "provenanceAchat": "Achetée",
+  "provenanceStock": "Du stock",
+  "provenanceLesDeux": "Stock + achat",
+  "quantiteStock": "Quantité prise du stock",
+  "valeurStock": "Valeur du stock utilisé",
+  "valeurStockAide": "Optionnel. Compte dans le coût matière de la pièce.",
+  "resteAAcheter": "Reste à acheter : {calcul}",
+  "@resteAAcheter": {
+    "placeholders": {
+      "calcul": {
+        "type": "String"
+      }
+    }
+  },
+  "achatDetailStock": "Stock : {q}",
+  "@achatDetailStock": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "achatDetailAchat": "Acheté : {q}",
+  "@achatDetailAchat": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "unite": "Unité"
 }

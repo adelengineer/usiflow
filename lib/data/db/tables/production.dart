@@ -286,6 +286,11 @@ class Achats extends Table with ColonnesSync {
 
   /// `valide` ou `annule` (Retour arrière : jamais effacé).
   TextColumn get statut => text().withDefault(const Constant('valide'))();
+
+  /// v7 — d'où vient la matière : `achat` (achetée chez [fournisseur]) ou `stock`
+  /// (prise dans le magasin de l'atelier ; [prix] = valeur du stock utilisé, optionnelle).
+  /// Une pièce peut avoir les deux : 2 m du stock + 1 m acheté.
+  TextColumn get origine => text().withDefault(const Constant('achat'))();
 }
 
 /// Hors atelier : traitement thermique, zingage… chez un sous-traitant.
