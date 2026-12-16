@@ -26,6 +26,9 @@ abstract final class TypeNotification {
   /// Pièces ratées sur la machine (FIN « dont rebut ») : le bureau prévoit la matière.
   static const rebutMachine = 'rebut_machine';
   static const commandeModifiee = 'commande_modifiee';
+
+  /// Serveur → bureau : conflit entre appareils hors ligne (texte = code, voir `CodeConflit`).
+  static const conflitSynchro = 'conflit_synchro';
 }
 
 /// Message avec le numéro et la désignation de sa pièce (pour l'affichage).

@@ -155,7 +155,7 @@ class ServeurLocal {
     return _json(r.toJson());
   }
 
-  late final _recepteur = RecepteurEnvois(db);
+  late final _recepteur = RecepteurEnvois(db, horloge: horloge);
 
   Future<Response> _plan(Request req, String id) async {
     final appareil = await _authentifier(req);

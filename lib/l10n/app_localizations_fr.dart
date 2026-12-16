@@ -3783,6 +3783,31 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pièces ratées à la machine (matière à prévoir)';
 
   @override
+  String get notifConflitSynchro => 'Conflit entre appareils (hors ligne)';
+
+  @override
+  String get conflitTravailSurRetiree =>
+      'L’ouvrier a pointé ce travail hors ligne alors que le bureau l’avait retiré. Son temps est gardé : vérifiez si une autre affectation fait maintenant les mêmes pièces en double.';
+
+  @override
+  String get conflitFinAnnuleeRefusee =>
+      '« FIN par erreur » faite hors ligne après le contrôle : refusée, la FIN est gardée. Utilisez « Retour arrière » si la pièce doit revenir en fabrication.';
+
+  @override
+  String get conflitFinDoublon =>
+      'Deux FIN pour le même travail (téléphone et fiche papier). Celle du téléphone est gardée, l’autre est annulée (visible dans l’historique).';
+
+  @override
+  String conflitTropPercu(String bl, String montant) {
+    return 'BL $bl payé deux fois depuis deux postes hors ligne : $montant DA en trop, mis au crédit du client.';
+  }
+
+  @override
+  String horlogeDecalee(int minutes) {
+    return 'Heure de l’appareil décalée de $minutes min : activez « Heure automatique ».';
+  }
+
+  @override
   String get notifCommandeModifiee => 'Commande modifiée';
 
   @override

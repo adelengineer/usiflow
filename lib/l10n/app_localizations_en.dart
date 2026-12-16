@@ -3764,6 +3764,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pieces scrapped at the machine (plan material)';
 
   @override
+  String get notifConflitSynchro => 'Conflict between devices (offline)';
+
+  @override
+  String get conflitTravailSurRetiree =>
+      'The worker clocked this job offline after the office had removed it. Their time is kept: check whether another assignment now makes the same parts twice.';
+
+  @override
+  String get conflitFinAnnuleeRefusee =>
+      '“FIN by mistake” pressed offline after inspection: refused, the FIN is kept. Use “Step back” if the part must go back to production.';
+
+  @override
+  String get conflitFinDoublon =>
+      'Two FINs for the same job (phone and paper sheet). The phone’s one is kept, the other is cancelled (visible in the history).';
+
+  @override
+  String conflitTropPercu(String bl, String montant) {
+    return 'Delivery note $bl paid twice from two offline computers: $montant DA extra, added to the customer’s credit.';
+  }
+
+  @override
+  String horlogeDecalee(int minutes) {
+    return 'Device clock is off by $minutes min: turn on “Automatic time”.';
+  }
+
+  @override
   String get notifCommandeModifiee => 'Order changed';
 
   @override

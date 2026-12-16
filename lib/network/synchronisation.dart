@@ -132,16 +132,19 @@ class ServiceSynchronisation {
     final file = FileEnvoi(db);
     final applicateur = ApplicateurRevisions(db);
     try {
-      // 1) Envoi. Un lot entièrement traité est retiré ; on s'arrête si rien n'avance.
+      // 1) Envoi, parents d'abord. Une ligne refusée pour une contrainte est reportée
+      // (réessayée au prochain cycle) ; on s'arrête quand plus rien n'est à envoyer.
+      final reportees = <int>{};
       while (true) {
-        final lot = await file.lot(AppConfig.tailleLotSynchronisation);
+        final lot = await file.lot(AppConfig.tailleLotSynchronisation, exclure: reportees);
         if (lot.isEmpty) break;
         final r = await client.pousser(lignes: lot, appareilId: appareilId, jeton: jeton, versionApp: versionApp);
-        await file.acquitter(r);
+        reportees.addAll(await file.acquitter(r));
         if (r.versionsServeur.isNotEmpty) await applicateur.appliquerLignes(r.versionsServeur, respecterFile: false);
         if (r.traitees == 0) break;
       }
       // 2) Réception.
+      var ecartVu = _dernier.ecartHorloge;
       var depuis = int.tryParse(await db.lireEtat('derniere_rev_recue') ?? '0') ?? 0;
       while (true) {
         final r = await client.tirer(depuis: depuis, appareilId: appareilId, jeton: jeton, versionApp: versionApp);
@@ -150,12 +153,14 @@ class ServiceSynchronisation {
         depuis = r.page.jusqua;
         final ecart = horloge.maintenant().difference(r.heureServeur);
         await db.ecrireEtat('ecart_horloge_ms', '${ecart.inMilliseconds}');
+        ecartVu = ecart;
         if (r.page.complet) break;
       }
       _emettre(
         _dernier.copyWith(
           connexion: EtatConnexion.connecte,
           derniereSynchro: horloge.maintenant(),
+          ecartHorloge: ecartVu,
           enAttente: await file.taille(),
           rejets: int.tryParse(await db.lireEtat('rejets_envoi') ?? '0') ?? 0,
         ),

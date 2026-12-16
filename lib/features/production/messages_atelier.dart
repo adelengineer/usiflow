@@ -3,9 +3,11 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/notifications_repository.dart';
 import '../../l10n/l10n.dart';
+import '../../network/reconciliation.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import 'commun_production.dart';
@@ -40,12 +42,30 @@ String libelleNotification(AppLocalizations l, String type) => switch (type) {
   TypeNotification.premiereRefusee => l.notifPremiereRefusee,
   TypeNotification.rebutMachine => l.notifRebutMachine,
   TypeNotification.commandeModifiee => l.notifCommandeModifiee,
+  TypeNotification.conflitSynchro => l.notifConflitSynchro,
   _ => type,
 };
+
+/// Texte affiché d'un message : les conflits du Serveur sont des codes, traduits ici.
+String? texteNotification(AppLocalizations l, NotificationAtelier n) {
+  final t = n.texte;
+  if (t == null || n.type != TypeNotification.conflitSynchro) return t;
+  final i = t.indexOf(':');
+  final code = i < 0 ? t : t.substring(0, i);
+  final args = i < 0 ? const <String>[] : t.substring(i + 1).split('|');
+  return switch (code) {
+    CodeConflit.travailSurRetiree => l.conflitTravailSurRetiree,
+    CodeConflit.finAnnuleeRefusee => l.conflitFinAnnuleeRefusee,
+    CodeConflit.finDoublon => l.conflitFinDoublon,
+    CodeConflit.tropPercu when args.length == 2 => l.conflitTropPercu(args[1], args[0]),
+    _ => t,
+  };
+}
 
 (IconData, Color, Color) styleNotification(String type) => switch (type) {
   TypeNotification.probleme => (Icons.report_problem_outlined, AppColors.rouge, AppColors.erreurFond),
   TypeNotification.premiereRefusee => (Icons.cancel_outlined, AppColors.rouge, AppColors.erreurFond),
+  TypeNotification.conflitSynchro => (Icons.sync_problem, AppColors.rouge, AppColors.erreurFond),
   TypeNotification.rebutMachine => (Icons.delete_sweep_outlined, AppColors.orange, AppColors.alerteFond),
   TypeNotification.premiereValidee => (Icons.verified_outlined, AppColors.vert, AppColors.succesFond),
   TypeNotification.reponse => (Icons.mark_chat_read_outlined, AppColors.vert, AppColors.succesFond),
@@ -89,7 +109,7 @@ class CarteMessage extends StatelessWidget {
                     piece,
                     style: TextStyle(fontWeight: FontWeight.w600, fontSize: grand ? 16 : 13),
                   ),
-                if ((m.n.texte ?? '').isNotEmpty) Text(m.n.texte!, style: TextStyle(fontSize: grand ? 16 : 13)),
+                if ((m.n.texte ?? '').isNotEmpty) Text(texteNotification(l, m.n)!, style: TextStyle(fontSize: grand ? 16 : 13)),
                 if ((m.n.reponse ?? '').isNotEmpty)
                   Text('${l.reponseLabel} : ${m.n.reponse}', style: const TextStyle(fontStyle: FontStyle.italic)),
                 Text(

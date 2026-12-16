@@ -6679,6 +6679,42 @@ abstract class AppLocalizations {
   /// **'Pièces ratées à la machine (matière à prévoir)'**
   String get notifRebutMachine;
 
+  /// No description provided for @notifConflitSynchro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conflit entre appareils (hors ligne)'**
+  String get notifConflitSynchro;
+
+  /// No description provided for @conflitTravailSurRetiree.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’ouvrier a pointé ce travail hors ligne alors que le bureau l’avait retiré. Son temps est gardé : vérifiez si une autre affectation fait maintenant les mêmes pièces en double.'**
+  String get conflitTravailSurRetiree;
+
+  /// No description provided for @conflitFinAnnuleeRefusee.
+  ///
+  /// In fr, this message translates to:
+  /// **'« FIN par erreur » faite hors ligne après le contrôle : refusée, la FIN est gardée. Utilisez « Retour arrière » si la pièce doit revenir en fabrication.'**
+  String get conflitFinAnnuleeRefusee;
+
+  /// No description provided for @conflitFinDoublon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux FIN pour le même travail (téléphone et fiche papier). Celle du téléphone est gardée, l’autre est annulée (visible dans l’historique).'**
+  String get conflitFinDoublon;
+
+  /// No description provided for @conflitTropPercu.
+  ///
+  /// In fr, this message translates to:
+  /// **'BL {bl} payé deux fois depuis deux postes hors ligne : {montant} DA en trop, mis au crédit du client.'**
+  String conflitTropPercu(String bl, String montant);
+
+  /// No description provided for @horlogeDecalee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure de l’appareil décalée de {minutes} min : activez « Heure automatique ».'**
+  String horlogeDecalee(int minutes);
+
   /// No description provided for @notifCommandeModifiee.
   ///
   /// In fr, this message translates to:

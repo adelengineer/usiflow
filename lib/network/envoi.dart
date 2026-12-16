@@ -5,6 +5,8 @@ import '../data/db/database.dart';
 import '../data/repositories/commandes_repository.dart';
 import '../data/repositories/devis_repository.dart';
 import '../data/repositories/historique_repository.dart';
+import '../core/util/horloge.dart';
+import 'reconciliation.dart';
 
 /// Synchro MONTANTE (appareil → Serveur) : contrat et règles.
 ///
@@ -42,8 +44,17 @@ abstract final class ReglesEnvoi {
   static const colonnesLimiteesTelephone = {
     'affectation': {'statut', 'premiere_statut', 'rang_file', 'updated_at', 'appareil_origine'},
     'operation': {'statut', 'updated_at', 'appareil_origine'},
-    'piece': {'etape_actuelle', 'quantite_faite', 'statut', 'updated_at', 'appareil_origine'},
+    // L'étape et la quantité faite sont recalculées par le Serveur (il voit toutes les
+    // machines) : jamais prises d'un téléphone qui ne voit que sa copie.
+    'piece': {'updated_at', 'appareil_origine'},
   };
+
+  /// Historique d'un téléphone NON gardé : les changements d'étape de la pièce, que le
+  /// Serveur refait (et journalise) lui-même en recalculant.
+  static bool historiqueIgnore(Map<String, Object?> d, String typeAppareil) =>
+      typeAppareil == 'telephone' && d['entite'] == 'piece' && const {'etape_suivante', 'retour_arriere'}.contains(d['action']);
+
+  static const _rangOperation = {'a_faire': 0, 'en_cours': 1, 'terminee': 2};
 
   static Set<String>? colonnesPermises(String table, String typeAppareil) =>
       colonnesLimitees[table] ?? (typeAppareil == 'telephone' ? colonnesLimiteesTelephone[table] : null);
@@ -118,8 +129,9 @@ class ResultatEnvoi {
 
 /// Côté Serveur : applique les lignes reçues d'un appareil.
 class RecepteurEnvois {
-  RecepteurEnvois(this.db);
+  RecepteurEnvois(this.db, {Horloge? horloge}) : reconciliation = ReconciliationServeur(db, horloge: horloge);
   final AppDatabase db;
+  final ReconciliationServeur reconciliation;
   final _colonnes = <String, Set<String>>{};
 
   Future<Set<String>> _colonnesDe(String table) async =>
@@ -156,6 +168,41 @@ class RecepteurEnvois {
         rejetees.add(RejetEnvoi(l.seq, RaisonRejet.introuvable));
       }
     }
+    // Ce qui a été fait hors ligne est recalculé et vérifié par le Serveur (conflits → bureau).
+    final ok = acceptees.toSet();
+    final faites = [
+      for (final l in lignes)
+        if (ok.contains(l.seq)) l,
+    ];
+    final affectations = <String>{
+      for (final l in faites)
+        if (l.table == 'affectation')
+          l.donnees['id'] as String
+        else if (l.table == 'pointage' && l.donnees['affectation_id'] is String)
+          l.donnees['affectation_id'] as String,
+    };
+    final pieces = <String>{
+      for (final l in faites)
+        if (l.table == 'piece')
+          l.donnees['id'] as String
+        else if (l.table == 'operation' && l.donnees['piece_id'] is String)
+          l.donnees['piece_id'] as String,
+    };
+    final livraisons = <String>{
+      for (final l in faites)
+        if (l.table == 'paiement' && l.donnees['livraison_id'] is String) l.donnees['livraison_id'] as String,
+    };
+    if (affectations.isNotEmpty || pieces.isNotEmpty || livraisons.isNotEmpty) {
+      final retour = await reconciliation.apresEnvoi(
+        affectationIds: affectations,
+        pieceIds: pieces,
+        livraisonIds: livraisons,
+        appareilId: appareilId,
+      );
+      for (final e in retour.entries) {
+        (versions[e.key] ??= []).addAll(e.value);
+      }
+    }
     // Commandes créées hors ligne : le Serveur leur donne leur numéro définitif.
     if (lignes.any((l) => l.table == 'commande' || l.table == 'piece')) {
       await NumerotationServeur(db).completer();
@@ -174,6 +221,20 @@ class RecepteurEnvois {
     final limitees = ReglesEnvoi.colonnesPermises(t, typeAppareil);
 
     var permises = limitees;
+    if (t == 'historique' && ReglesEnvoi.historiqueIgnore(l.donnees, typeAppareil)) return null;
+    final donneesRecues = {...l.donnees};
+    if (existante != null && t == 'affectation' && (existante.data['statut'] == 'retiree' || existante.data['supprime'] == 1)) {
+      // Retirée par le bureau : reste retirée (le travail fait est signalé, pas effacé).
+      donneesRecues
+        ..remove('statut')
+        ..remove('supprime');
+    }
+    if (existante != null && t == 'operation' && typeAppareil == 'telephone') {
+      // Une opération n'avance qu'en avant depuis un téléphone (retour : FIN annulée, vu par le Serveur).
+      final avant = ReglesEnvoi._rangOperation[existante.data['statut']] ?? 0;
+      final apres = ReglesEnvoi._rangOperation[donneesRecues['statut']] ?? 0;
+      if (apres < avant) donneesRecues.remove('statut');
+    }
     if (existante != null) {
       if (ReglesEnvoi.tablesAjoutSeulement.contains(t)) {
         // Déjà reçue : seules quelques colonnes peuvent encore changer (pointage annulé…).
@@ -190,7 +251,7 @@ class RecepteurEnvois {
     }
 
     final donnees = {
-      for (final e in l.donnees.entries)
+      for (final e in donneesRecues.entries)
         if (e.key != 'rev' && (permises == null || permises.contains(e.key) || e.key == 'id')) e.key: e.value,
     };
     donnees['appareil_origine'] ??= appareilId;
@@ -234,37 +295,75 @@ class FileEnvoi {
     return r.read<int>('n');
   }
 
-  /// Prochain lot : la version ACTUELLE de chaque ligne en attente.
-  Future<List<LigneEnvoyee>> lot(int limite) async {
-    final entrees =
-        await (db.select(db.syncFileAttente)
-              ..orderBy([(f) => OrderingTerm.asc(f.seq)])
-              ..limit(limite))
-            .get();
+  /// Rang d'une table : parents avant enfants (le client avant ses commandes),
+  /// pour qu'une ligne n'arrive jamais au Serveur avant celle dont elle dépend,
+  /// même si le parent a été modifié après (B6, simulation 2026-12-16).
+  static final String _ordreTables =
+      'CASE nom_table ${[for (var i = 0; i < tablesSynchronisees.length; i++) "WHEN '${tablesSynchronisees[i]}' THEN $i"].join(' ')} ELSE ${tablesSynchronisees.length} END';
+
+  /// Prochain lot : la version ACTUELLE de chaque ligne en attente, parents d'abord.
+  /// [exclure] : lignes déjà reportées pendant ce cycle (réessayées au prochain).
+  Future<List<LigneEnvoyee>> lot(int limite, {Set<int> exclure = const {}}) async {
+    final entrees = await db
+        .customSelect(
+          'SELECT seq, nom_table, ligne_id FROM sync_file_attente '
+          '${exclure.isEmpty ? '' : 'WHERE seq NOT IN (${exclure.join(', ')}) '}'
+          'ORDER BY $_ordreTables, seq LIMIT ?',
+          variables: [Variable.withInt(limite)],
+          readsFrom: {db.syncFileAttente},
+        )
+        .get();
     final lignes = <LigneEnvoyee>[];
     final disparues = <int>[];
     for (final e in entrees) {
+      final seq = e.read<int>('seq');
+      final table = e.read<String>('nom_table');
       final r = await db
-          .customSelect('SELECT * FROM ${e.nomTable} WHERE id = ?', variables: [Variable.withString(e.ligneId)])
+          .customSelect('SELECT * FROM $table WHERE id = ?', variables: [Variable.withString(e.read<String>('ligne_id'))])
           .getSingleOrNull();
       if (r == null) {
-        disparues.add(e.seq);
+        disparues.add(seq);
       } else {
-        lignes.add(LigneEnvoyee(seq: e.seq, table: e.nomTable, donnees: Map<String, Object?>.from(r.data)));
+        lignes.add(LigneEnvoyee(seq: seq, table: table, donnees: Map<String, Object?>.from(r.data)));
       }
     }
     if (disparues.isNotEmpty) await (db.delete(db.syncFileAttente)..where((f) => f.seq.isIn(disparues))).go();
     return lignes;
   }
 
+  /// Une ligne refusée pour une contrainte (parent pas encore arrivé…) n'est PAS
+  /// perdue : elle reste dans la file et repart aux cycles suivants. Abandonnée
+  /// (et comptée en rejet) seulement après [essaisContrainte] cycles.
+  static const essaisContrainte = 10;
+
   /// Retire les entrées traitées (une ligne modifiée entre-temps a un nouveau
-  /// `seq` et reste donc dans la file) ; compte les rejets.
-  Future<void> acquitter(ResultatEnvoi r) => db.transaction(() async {
-    final faits = [...r.acceptees, for (final x in r.rejetees) x.seq];
-    if (faits.isNotEmpty) await (db.delete(db.syncFileAttente)..where((f) => f.seq.isIn(faits))).go();
-    if (r.rejetees.isNotEmpty) {
-      final avant = int.tryParse(await db.lireEtat('rejets_envoi') ?? '0') ?? 0;
-      await db.ecrireEtat('rejets_envoi', '${avant + r.rejetees.length}');
+  /// `seq` et reste donc dans la file) ; compte les rejets. Renvoie les `seq`
+  /// reportées (contrainte, réessayées au prochain cycle).
+  Future<Set<int>> acquitter(ResultatEnvoi r) => db.transaction(() async {
+    final reportees = <int>{};
+    final abandonnees = <int>[];
+    for (final x in r.rejetees.where((x) => x.raison == RaisonRejet.contrainte)) {
+      final e = await (db.select(db.syncFileAttente)..where((f) => f.seq.equals(x.seq))).getSingleOrNull();
+      if (e != null && e.tentatives + 1 < essaisContrainte) {
+        await (db.update(
+          db.syncFileAttente,
+        )..where((f) => f.seq.equals(x.seq))).write(SyncFileAttenteCompanion(tentatives: Value(e.tentatives + 1)));
+        reportees.add(x.seq);
+      } else {
+        abandonnees.add(x.seq);
+      }
     }
+    final faits = [
+      ...r.acceptees,
+      for (final x in r.rejetees)
+        if (!reportees.contains(x.seq)) x.seq,
+    ];
+    if (faits.isNotEmpty) await (db.delete(db.syncFileAttente)..where((f) => f.seq.isIn(faits))).go();
+    final definitifs = r.rejetees.length - reportees.length;
+    if (definitifs > 0) {
+      final avant = int.tryParse(await db.lireEtat('rejets_envoi') ?? '0') ?? 0;
+      await db.ecrireEtat('rejets_envoi', '${avant + definitifs}');
+    }
+    return reportees;
   });
 }

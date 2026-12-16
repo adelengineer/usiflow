@@ -3738,6 +3738,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifRebutMachine => 'قطع فاسدة في الآلة (تحضير المادة)';
 
   @override
+  String get notifConflitSynchro => 'تعارض بين الأجهزة (بدون شبكة)';
+
+  @override
+  String get conflitTravailSurRetiree =>
+      'العامل سجّل هذا العمل بدون شبكة بينما المكتب كان قد سحبه. وقته محفوظ: تحقق هل هناك affectation أخرى ستصنع نفس القطع مرتين.';
+
+  @override
+  String get conflitFinAnnuleeRefusee =>
+      '«FIN par erreur» ضُغطت بدون شبكة بعد الـ Contrôle: رُفضت وبقيت FIN. استعمل «Retour arrière» إذا كان يجب أن تعود القطعة إلى Fabrication.';
+
+  @override
+  String get conflitFinDoublon =>
+      'FIN مرتين لنفس العمل (الهاتف والـ fiche الورقية). أُبقيت FIN الهاتف وأُلغيت الأخرى (ظاهرة في السجل).';
+
+  @override
+  String conflitTropPercu(String bl, String montant) {
+    return 'BL $bl دُفع مرتين من جهازين بدون شبكة: $montant DA زائدة، وُضعت في رصيد الـ client.';
+  }
+
+  @override
+  String horlogeDecalee(int minutes) {
+    return 'ساعة الجهاز مختلفة بـ $minutes دقيقة: فعّل «الوقت التلقائي».';
+  }
+
+  @override
   String get notifCommandeModifiee => 'الطلبية تغيّرت';
 
   @override

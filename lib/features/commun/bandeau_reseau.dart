@@ -21,6 +21,40 @@ class BandeauReseau extends ConsumerWidget {
       EtatConnexion.refuse => l.appareilDesactive,
       _ => l.horsLigne,
     };
+    // B4 — heure de l'appareil décalée : les DÉBUT / FIN seraient faux.
+    final decalage = etat.ecartHorloge.inMinutes.abs();
+    final bandeau = _bande(context, ref, etat, couleur, enLigne, texte);
+    if (decalage < 2) return bandeau;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        bandeau,
+        Material(
+          key: const Key('bandeau-horloge'),
+          color: AppColors.rouge,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: Row(
+              children: [
+                const Icon(Icons.schedule, color: Colors.white, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l.horlogeDecalee(decalage),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _bande(BuildContext context, WidgetRef ref, EtatSynchro etat, Color couleur, bool enLigne, String texte) {
+    final l = context.l10n;
     return Material(
       color: couleur,
       child: InkWell(
