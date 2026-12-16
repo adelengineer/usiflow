@@ -93,7 +93,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modeTitre => 'كيف سيُستعمل هذا الجهاز؟';
 
   @override
-  String get modeSousTitre => 'يتم هذا الاختيار مرة واحدة، ويمكن تغييره لاحقًا من Paramètres ← Appareils.';
+  String get modeSousTitre =>
+      'يتم هذا الاختيار مرة واحدة، ويمكن تغييره لاحقًا من Paramètres ← Appareils.';
 
   @override
   String get modeServeur => 'Serveur (الحاسوب الرئيسي)';
@@ -106,22 +107,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modePosteClient => 'Poste client (حاسوب آخر في المكتب)';
 
   @override
-  String get modePosteClientDesc => 'يتصل بالخادم، ويستمر في العمل دون اتصال بنسخة محلية، ويرسل العمليات عند عودة الشبكة.';
+  String get modePosteClientDesc =>
+      'يتصل بالخادم، ويستمر في العمل دون اتصال بنسخة محلية، ويرسل العمليات عند عودة الشبكة.';
 
   @override
   String get modeTelephone => 'هاتف / لوحة في الورشة';
 
   @override
-  String get modeTelephoneDesc => 'للعمال: دخول بالـ PIN، أزرار كبيرة، يعمل دون اتصال.';
+  String get modeTelephoneDesc =>
+      'للعمال: دخول بالـ PIN، أزرار كبيرة، يعمل دون اتصال.';
 
   @override
-  String get modeUnSeulServeur => 'تنبيه: Serveur واحد فقط في الورشة. إذا كان موجودًا، اختر « Poste client ».';
+  String get modeUnSeulServeur =>
+      'تنبيه: Serveur واحد فقط في الورشة. إذا كان موجودًا، اختر « Poste client ».';
 
   @override
   String get assistantTitre => 'التشغيل الأول للخادم';
 
   @override
-  String get assistantSousTitre => 'معلومتان تكفيان للبدء. الآلات والعمال والزبائن تُضاف بعد ذلك في Paramètres.';
+  String get assistantSousTitre =>
+      'معلومتان تكفيان للبدء. الآلات والعمال والزبائن تُضاف بعد ذلك في Paramètres.';
 
   @override
   String get assistantAtelier => 'ورشتك';
@@ -168,7 +173,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fichePapierDefaut => 'ورقة المتابعة افتراضيًا';
 
   @override
-  String get fichePapierDefautAide => 'يفتح طباعة الـ fiche suiveuse عند كل تعيين. لا يمنع الطباعة لغيره.';
+  String get fichePapierDefautAide =>
+      'يفتح طباعة الـ fiche suiveuse عند كل تعيين. لا يمنع الطباعة لغيره.';
 
   @override
   String erreurMotDePasseCourt(int min) {
@@ -187,10 +193,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get erreurIdentifiantPris => 'هذا المعرّف مستعمل من قبل.';
 
   @override
-  String get erreurAucunAcces => 'يلزم وسيلة دخول واحدة على الأقل: كلمة سر (حاسوب) أو PIN (هاتف).';
+  String get erreurAucunAcces =>
+      'يلزم وسيلة دخول واحدة على الأقل: كلمة سر (حاسوب) أو PIN (هاتف).';
 
   @override
-  String get erreurMotDePasseSansIdentifiant => 'كلمة سر الحاسوب تحتاج إلى معرّف.';
+  String get erreurMotDePasseSansIdentifiant =>
+      'كلمة سر الحاسوب تحتاج إلى معرّف.';
 
   @override
   String get erreurAucunRole => 'اختر دورًا واحدًا على الأقل.';
@@ -199,7 +207,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connexionServeurTitre => 'الاتصال بالخادم';
 
   @override
-  String get connexionServeurSousTitre => 'الخادم هو الحاسوب الرئيسي للورشة. يجب أن يكون مشغَّلًا وعلى نفس الشبكة (Wi-Fi أو كابل).';
+  String get connexionServeurSousTitre =>
+      'الخادم هو الحاسوب الرئيسي للورشة. يجب أن يكون مشغَّلًا وعلى نفس الشبكة (Wi-Fi أو كابل).';
 
   @override
   String get adresseServeur => 'عنوان IP للخادم';
@@ -220,7 +229,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get codeAppairage => 'رمز الربط';
 
   @override
-  String get codeAppairageAide => 'يظهر على الخادم: Paramètres ← Appareils ← ربط جهاز.';
+  String get codeAppairageAide =>
+      'يظهر على الخادم: Paramètres ← Appareils ← ربط جهاز.';
 
   @override
   String get testerConnexion => 'اختبار الاتصال';
@@ -231,7 +241,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get serveurInjoignable => 'تعذّر الوصول إلى الخادم. تحقق من العنوان والـ Wi-Fi وأن UsiFlow مفتوح على الخادم.';
+  String get serveurInjoignable =>
+      'تعذّر الوصول إلى الخادم. تحقق من العنوان والـ Wi-Fi وأن UsiFlow مفتوح على الخادم.';
 
   @override
   String versionIncompatible(String serveur, String local) {
@@ -242,7 +253,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appairer => 'ربط ومزامنة';
 
   @override
-  String get codeInvalide => 'رمز الربط غير صحيح أو منتهي. أنشئ رمزًا جديدًا على الخادم.';
+  String get codeInvalide =>
+      'رمز الربط غير صحيح أو منتهي. أنشئ رمزًا جديدًا على الخادم.';
 
   @override
   String get appareilDesactive => 'تم تعطيل هذا الجهاز من طرف المسؤول.';
@@ -293,7 +305,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ok => 'OK';
 
   @override
-  String get aucunUtilisateurPin => 'لا يوجد مستخدم له PIN. يضيفه المسؤول في Paramètres ← Utilisateurs.';
+  String get aucunUtilisateurPin =>
+      'لا يوجد مستخدم له PIN. يضيفه المسؤول في Paramètres ← Utilisateurs.';
 
   @override
   String get changerUtilisateur => 'تغيير المستخدم';
@@ -308,7 +321,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rechercheAucun => 'لا توجد نتائج.';
 
   @override
-  String get rechercheAide => 'النتائج تظهر أثناء الكتابة · Entrée يفتح البطاقة';
+  String get rechercheAide =>
+      'النتائج تظهر أثناء الكتابة · Entrée يفتح البطاقة';
 
   @override
   String get nouvelleCommande => 'طلبية جديدة';
@@ -339,7 +353,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moduleAVenirTitre => 'وحدة قيد الإنشاء';
 
   @override
-  String get moduleAVenir => 'هذه الشاشة تأتي في مرحلة البناء القادمة. قاعدة البيانات جاهزة لها من الآن.';
+  String get moduleAVenir =>
+      'هذه الشاشة تأتي في مرحلة البناء القادمة. قاعدة البيانات جاهزة لها من الآن.';
 
   @override
   String get accesRefuse => 'ليس لديك صلاحية لهذه الشاشة.';
@@ -408,13 +423,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navNotifications => 'الإشعارات';
 
   @override
-  String get sousTitreNotifications => 'القطع المرفوضة لإعادة التعيين، والتنبيهات';
+  String get sousTitreNotifications =>
+      'القطع المرفوضة لإعادة التعيين، والتنبيهات';
 
   @override
   String get navParametres => 'الإعدادات (Paramètres)';
 
   @override
-  String get sousTitreParametres => 'كل شيء قابل للتعديل، لا شيء مكتوب داخل الكود';
+  String get sousTitreParametres =>
+      'كل شيء قابل للتعديل، لا شيء مكتوب داخل الكود';
 
   @override
   String get tuileAAffecter => 'للتعيين';
@@ -456,7 +473,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get machines => 'الآلات';
 
   @override
-  String get aucuneMachine => 'لا توجد آلات بعد. تُضاف في Paramètres ← Machines.';
+  String get aucuneMachine =>
+      'لا توجد آلات بعد. تُضاف في Paramètres ← Machines.';
 
   @override
   String get machineActive => 'في الخدمة';
@@ -653,10 +671,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modifierUtilisateur => 'تعديل المستخدم';
 
   @override
-  String get regleSuppression => 'المستخدم بدون historique يُحذف نهائيًا؛ ومن له historique يُؤرشف (تبقى قطعه وأزمنته باسمه).';
+  String get regleSuppression =>
+      'المستخدم بدون historique يُحذف نهائيًا؛ ومن له historique يُؤرشف (تبقى قطعه وأزمنته باسمه).';
 
   @override
-  String get dernierAdmin => 'غير ممكن: هذا آخر مسؤول نشط. أعطِ دور المسؤول لشخص آخر أولًا.';
+  String get dernierAdmin =>
+      'غير ممكن: هذا آخر مسؤول نشط. أعطِ دور المسؤول لشخص آخر أولًا.';
 
   @override
   String get pasSoiMeme => 'لا يمكنك أرشفة أو حذف حسابك.';
@@ -685,7 +705,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aucunUtilisateur => 'لا يوجد مستخدمون.';
 
   @override
-  String get rolesAide => 'الأدوار السبعة نماذج جاهزة قابلة للتعديل. الوظيفة نص حر، والصلاحيات تأتي من الدور.';
+  String get rolesAide =>
+      'الأدوار السبعة نماذج جاهزة قابلة للتعديل. الوظيفة نص حر، والصلاحيات تأتي من الدور.';
 
   @override
   String get nouveauRole => 'دور جديد (اسم حر)';
@@ -700,7 +721,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rolePersonnalise => 'مخصص';
 
   @override
-  String get roleSysteme => 'كل الصلاحيات، غير قابلة للتعديل (المسؤول يجب أن يتحكم دائمًا في كل شيء).';
+  String get roleSysteme =>
+      'كل الصلاحيات، غير قابلة للتعديل (المسؤول يجب أن يتحكم دائمًا في كل شيء).';
 
   @override
   String get etapesVisibles => 'رؤية المراحل';
@@ -737,7 +759,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get codeAppairageExplication => 'على الهاتف أو الـ Poste client، اختر الوضع ثم أدخل العنوان وهذا الرمز.';
+  String get codeAppairageExplication =>
+      'على الهاتف أو الـ Poste client، اختر الوضع ثم أدخل العنوان وهذا الرمز.';
 
   @override
   String get adresseCeServeur => 'عنوان هذا الخادم';
@@ -764,7 +787,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get activerAppareil => 'تفعيل';
 
   @override
-  String get appareilDesactiveOk => 'تم تعطيل الجهاز: لن يستطيع المزامنة بعد الآن.';
+  String get appareilDesactiveOk =>
+      'تم تعطيل الجهاز: لن يستطيع المزامنة بعد الآن.';
 
   @override
   String get modificationSurServeur =>
@@ -780,7 +804,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aucunePiece => 'لا توجد قطع في طابورك حاليًا.';
 
   @override
-  String get aucunePieceAide => 'المسؤول يعيّن القطع من الحاسوب، وتظهر هنا في المزامنة القادمة.';
+  String get aucunePieceAide =>
+      'المسؤول يعيّن القطع من الحاسوب، وتظهر هنا في المزامنة القادمة.';
 
   @override
   String get scannerFiche => 'مسح رمز البطاقة';
@@ -835,7 +860,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modifierMachine => 'تعديل الآلة';
 
   @override
-  String get aideMachines => 'لكل آلة عمالها المؤهَّلون: هم فقط من يمكن تكليفهم عليها. الآلة التي سبق استعمالها تُؤرشَف ولا تُحذف.';
+  String get aideMachines =>
+      'لكل آلة عمالها المؤهَّلون: هم فقط من يمكن تكليفهم عليها. الآلة التي سبق استعمالها تُؤرشَف ولا تُحذف.';
 
   @override
   String get nomMachine => 'اسم الآلة';
@@ -959,7 +985,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get infosFiscales => 'المعلومات الجبائية';
 
   @override
-  String get infosFiscalesAide => 'اختيارية: تُملأ فقط إذا كنت تصدر فواتير رسمية.';
+  String get infosFiscalesAide =>
+      'اختيارية: تُملأ فقط إذا كنت تصدر فواتير رسمية.';
 
   @override
   String get articleImposition => 'المادة الجبائية (AI)';
@@ -1003,7 +1030,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get erreurClientDoublon => 'هذا الزبون موجود (نفس الاسم). عدّله أو استعمل الدمج.';
+  String get erreurClientDoublon =>
+      'هذا الزبون موجود (نفس الاسم). عدّله أو استعمل الدمج.';
 
   @override
   String get erreurFusionIdentique => 'اختر زبونًا آخر';
@@ -1014,7 +1042,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get fusionnerAide => 'تنتقل طلبياته وجهات اتصاله وقطعه ودفعاته إلى الزبون المختار. يختفي من القوائم ويبقى في السجل.';
+  String get fusionnerAide =>
+      'تنتقل طلبياته وجهات اتصاله وقطعه ودفعاته إلى الزبون المختار. يختفي من القوائم ويبقى في السجل.';
 
   @override
   String clientsFusionnes(String source, String cible) {
@@ -1038,13 +1067,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get renommerEtape => 'إعادة تسمية المرحلة';
 
   @override
-  String get renommerEtapeAide => 'اتركه فارغًا للرجوع إلى الاسم الأصلي المترجم.';
+  String get renommerEtapeAide =>
+      'اتركه فارغًا للرجوع إلى الاسم الأصلي المترجم.';
 
   @override
   String get erreurEtapeVerrouillee => 'هذه المرحلة مقفلة';
 
   @override
-  String get erreurOrdreEtapes => 'ترتيب غير ممكن: Commande أولًا، Archive أخيرًا، وFabrication قبل Contrôle.';
+  String get erreurOrdreEtapes =>
+      'ترتيب غير ممكن: Commande أولًا، Archive أخيرًا، وFabrication قبل Contrôle.';
 
   @override
   String get aideMotifs =>
@@ -1075,7 +1106,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get renommerMotif => 'إعادة تسمية السبب';
 
   @override
-  String get renommerMotifAide => 'اتركه فارغًا للرجوع إلى التسمية الأصلية المترجمة.';
+  String get renommerMotifAide =>
+      'اتركه فارغًا للرجوع إلى التسمية الأصلية المترجمة.';
 
   @override
   String get erreurMotifDoublon => 'هذا السبب موجود';
@@ -1108,7 +1140,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get erreurAchatObligatoire => 'أدخل أولًا كمية المادة المشتراة';
 
   @override
-  String get erreurFabricationNonTerminee => 'لم تنته كل العمليات (من الحاسوب: « Passer sans temps »)';
+  String get erreurFabricationNonTerminee =>
+      'لم تنته كل العمليات (من الحاسوب: « Passer sans temps »)';
 
   @override
   String get erreurPrixObligatoire => 'حدد السعر أولًا';
@@ -1129,7 +1162,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get erreurDejaEnCours => 'هذا العمل قيد التنفيذ مسبقًا';
 
   @override
-  String get erreurLivraisonServeurSeul => 'وصل التسليم يُنشأ على الخادم (ترقيم موحّد)';
+  String get erreurLivraisonServeurSeul =>
+      'وصل التسليم يُنشأ على الخادم (ترقيم موحّد)';
 
   @override
   String get erreurRienALivrer => 'لا توجد كمية للتسليم';
@@ -1153,7 +1187,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get erreurMatiereNomPris => 'توجد مادة بهذا الاسم';
 
   @override
-  String get erreurNumeroDescendant => 'يجب أن يكون الرقم أكبر من آخر رقم مستعمل (لا يُعاد استعمال أي رقم)';
+  String get erreurNumeroDescendant =>
+      'يجب أن يكون الرقم أكبر من آخر رقم مستعمل (لا يُعاد استعمال أي رقم)';
 
   @override
   String get motifObligatoireAide => 'اختر سببًا أو اكتبه: يبقى في السجل.';
@@ -1306,7 +1341,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String validerCommande(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'تأكيد $n قطع', one: 'تأكيد قطعة');
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'تأكيد $n قطع',
+      one: 'تأكيد قطعة',
+    );
     return '$_temp0';
   }
 
@@ -1338,7 +1378,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get suggestionsClient => 'تُقترح القطع التي صُنعت سابقًا لهذا الزبون';
 
   @override
-  String get aidePreparation => 'صف العمليات بالترتيب (مثال: Tournage، Fraisage) والخام. سيختار الموزّع آلة كل عملية.';
+  String get aidePreparation =>
+      'صف العمليات بالترتيب (مثال: Tournage، Fraisage) والخام. سيختار الموزّع آلة كل عملية.';
 
   @override
   String get gamme => 'المسار';
@@ -1371,7 +1412,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get operationParDefaut => 'Usinage';
 
   @override
-  String get aideAchats => 'أدخل الكمية المشتراة فعلًا: تُستعمل في حساب التكلفة الحقيقية.';
+  String get aideAchats =>
+      'أدخل الكمية المشتراة فعلًا: تُستعمل في حساب التكلفة الحقيقية.';
 
   @override
   String get aucunAchat => 'لا توجد مادة للشراء.';
@@ -1401,7 +1443,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prixAchatAide => 'اختياري';
 
   @override
-  String get aideControle => 'مراقبة 100 % أو بالعيّنة. الكمية المرفوضة تُعيد القطعة إلى Fabrication للإصلاح (السبب إجباري).';
+  String get aideControle =>
+      'مراقبة 100 % أو بالعيّنة. الكمية المرفوضة تُعيد القطعة إلى Fabrication للإصلاح (السبب إجباري).';
 
   @override
   String get aucunControle => 'لا توجد قطع للمراقبة.';
@@ -1425,7 +1468,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get motifRejet => 'سبب الرفض';
 
   @override
-  String get rejetRetourFabrication => 'ستعود القطعة إلى Fabrication وتظهر في Notifications لإعادة تكليفها.';
+  String get rejetRetourFabrication =>
+      'ستعود القطعة إلى Fabrication وتظهر في Notifications لإعادة تكليفها.';
 
   @override
   String get rejeter => 'رفض';
@@ -1442,7 +1486,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get aideTarification => 'أنت من يحدد سعر الوحدة. الوقت الفعلي المسجَّل معروض لمساعدتك.';
+  String get aideTarification =>
+      'أنت من يحدد سعر الوحدة. الوقت الفعلي المسجَّل معروض لمساعدتك.';
 
   @override
   String get fixerPrix => 'تحديد السعر';
@@ -1518,7 +1563,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get retirerDeLaFile => 'سحب من الطابور';
 
   @override
-  String get aideSaisie => 'انسخ هنا البطاقات الورقية (البداية، النهاية، الكمية التي كتبها العامل). يُحسب الوقت للعامل صاحب البطاقة.';
+  String get aideSaisie =>
+      'انسخ هنا البطاقات الورقية (البداية، النهاية، الكمية التي كتبها العامل). يُحسب الوقت للعامل صاحب البطاقة.';
 
   @override
   String fichesASaisir(int n) {
@@ -1547,7 +1593,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passerSansTemps => 'تمرير بدون وقت';
 
   @override
-  String get passerSansTempsAide => 'لقطعة منتهية لم يُسجَّل وقتها: تمر إلى Contrôle مع علامة « temps non saisi ».';
+  String get passerSansTempsAide =>
+      'لقطعة منتهية لم يُسجَّل وقتها: تمر إلى Contrôle مع علامة « temps non saisi ».';
 
   @override
   String get sansTempsAvertissement =>
@@ -1569,7 +1616,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rienALivrer => 'لا شيء للتسليم حاليًا.';
 
   @override
-  String get blSurServeur => 'وصولات التسليم تُنشأ على الخادم (ترقيم موحّد). هنا يمكنك الاطلاع عليها.';
+  String get blSurServeur =>
+      'وصولات التسليم تُنشأ على الخادم (ترقيم موحّد). هنا يمكنك الاطلاع عليها.';
 
   @override
   String disponibleSur(int dispo, int total) {
@@ -1643,7 +1691,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ongletMatieres => 'المواد';
 
   @override
-  String get aideEntreprise => 'تظهر هذه المعلومات على وصولات التسليم والفواتير. كلها اختيارية.';
+  String get aideEntreprise =>
+      'تظهر هذه المعلومات على وصولات التسليم والفواتير. كلها اختيارية.';
 
   @override
   String get aideNumerotation =>
@@ -1676,7 +1725,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dernierNumeroAide => 'مثال: 154 → التالية 155';
 
   @override
-  String get aideMatieres => 'نوعيات المواد وآخر سعر معروف لها (دج لكل كغ أو متر). لا يوجد سعر افتراضي. المادة المعطّلة تبقى في السجل.';
+  String get aideMatieres =>
+      'نوعيات المواد وآخر سعر معروف لها (دج لكل كغ أو متر). لا يوجد سعر افتراضي. المادة المعطّلة تبقى في السجل.';
 
   @override
   String get nouvelleMatiere => 'مادة جديدة';
@@ -1718,7 +1768,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signature => 'الإمضاء';
 
   @override
-  String get ficheAideImpression => 'تُملأ عند كل توقف وعند النهاية. تُسلَّم للمكتب لإدخالها قبل المراقبة.';
+  String get ficheAideImpression =>
+      'تُملأ عند كل توقف وعند النهاية. تُسلَّم للمكتب لإدخالها قبل المراقبة.';
 
   @override
   String get client => 'الزبون';
@@ -1780,7 +1831,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get elementTemps => 'وقت الآلة';
 
   @override
-  String get elementTempsAide => 'الوقت الفعلي المسجَّل × السعر بالساعة لكل آلة (Paramètres → Machines)';
+  String get elementTempsAide =>
+      'الوقت الفعلي المسجَّل × السعر بالساعة لكل آلة (Paramètres → Machines)';
 
   @override
   String get elementMatiere => 'المادة';
@@ -1795,14 +1847,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get margeParDefaut => 'الهامش الافتراضي';
 
   @override
-  String get margeParDefautAide => 'فارغ = 0 %. الهامش الخاص بالزبون (Paramètres → Clients) يحل محله.';
+  String get margeParDefautAide =>
+      'فارغ = 0 %. الهامش الخاص بالزبون (Paramètres → Clients) يحل محله.';
 
   @override
   String get formuleTarif =>
       'السعر المقترح للقطعة = (Σ الدقائق ÷ 60 × السعر دج/سا + المادة دج + المصاريف الخارجية دج) × (1 + الهامش %) ÷ الكمية';
 
   @override
-  String get aucuneMethodeTarif => 'لا توجد طريقة حساب: السعر يُدخل يدويًا (Paramètres → Tarification).';
+  String get aucuneMethodeTarif =>
+      'لا توجد طريقة حساب: السعر يُدخل يدويًا (Paramètres → Tarification).';
 
   @override
   String margeLibelle(String pct) {
@@ -1837,7 +1891,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sauvegardeSurServeur => 'يُضبط النسخ الاحتياطي على الخادم.';
 
   @override
-  String get sauvegardeAncienne => 'لا توجد نسخة منذ أكثر من 48 ساعة: اضغط « Sauvegarder maintenant » وتحقق من المجلد.';
+  String get sauvegardeAncienne =>
+      'لا توجد نسخة منذ أكثر من 48 ساعة: اضغط « Sauvegarder maintenant » وتحقق من المجلد.';
 
   @override
   String derniereSauvegarde(String date) {
@@ -1848,7 +1903,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dossierSauvegarde => 'مجلد النسخ';
 
   @override
-  String get dossierSauvegardeAide => 'مثال: D:\\UsiFlow-Sauvegardes (قرص غير قرص Windows)';
+  String get dossierSauvegardeAide =>
+      'مثال: D:\\UsiFlow-Sauvegardes (قرص غير قرص Windows)';
 
   @override
   String get sauvegardesConservees => 'العدد المحفوظ';
@@ -1885,22 +1941,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get restaurationPrete => 'الاسترجاع جاهز';
 
   @override
-  String get restaurationPreteAide => 'سيُغلق UsiFlow. أعد تشغيله: ستُسترجع النسخة قبل الفتح.';
+  String get restaurationPreteAide =>
+      'سيُغلق UsiFlow. أعد تشغيله: ستُسترجع النسخة قبل الفتح.';
 
   @override
   String get fermerUsiflow => 'إغلاق UsiFlow';
 
   @override
-  String get erreurIpVide => 'أدخل عنوان IP للخادم (يظهر على حاسوب الخادم: Paramètres → Appareils).';
+  String get erreurIpVide =>
+      'أدخل عنوان IP للخادم (يظهر على حاسوب الخادم: Paramètres → Appareils).';
 
   @override
-  String get erreurIpInvalide => 'عنوان IP غير صالح: 4 أعداد من 0 إلى 255 (مثال 192.168.1.10). انسخ العنوان الظاهر على حاسوب الخادم.';
+  String get erreurIpInvalide =>
+      'عنوان IP غير صالح: 4 أعداد من 0 إلى 255 (مثال 192.168.1.10). انسخ العنوان الظاهر على حاسوب الخادم.';
 
   @override
-  String get erreurNomAppareilVide => 'أعطِ اسمًا لهذا الجهاز (مثال: Téléphone tour 1).';
+  String get erreurNomAppareilVide =>
+      'أعطِ اسمًا لهذا الجهاز (مثال: Téléphone tour 1).';
 
   @override
-  String get erreurCodeSixChiffres => 'رمز الربط من 6 أرقام (يظهر 10 دقائق على حاسوب الخادم).';
+  String get erreurCodeSixChiffres =>
+      'رمز الربط من 6 أرقام (يظهر 10 دقائق على حاسوب الخادم).';
 
   @override
   String get adresseADistance => 'عن بُعد (NetBird)';
@@ -1909,7 +1970,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accesDistance => 'الوصول عن بُعد';
 
   @override
-  String get accesDistanceInactif => 'لهاتف خارج الورشة (4G، Wi-Fi آخر): شبكة NetBird الخاصة، مجانية.';
+  String get accesDistanceInactif =>
+      'لهاتف خارج الورشة (4G، Wi-Fi آخر): شبكة NetBird الخاصة، مجانية.';
 
   @override
   String accesDistanceActif(String adresse) {
@@ -1924,7 +1986,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'ينشئ NetBird شبكة خاصة مشفّرة بين هذا الحاسوب والهواتف البعيدة، وكأنها داخل الورشة. لا حاجة لفتح أي منفذ، ويعمل أيضًا بـ 4G.';
 
   @override
-  String get guideNetbird1 => 'أنشئ حسابًا مجانيًا على app.netbird.io (بحساب Google أو بريد إلكتروني).';
+  String get guideNetbird1 =>
+      'أنشئ حسابًا مجانيًا على app.netbird.io (بحساب Google أو بريد إلكتروني).';
 
   @override
   String get guideNetbird2 =>
@@ -1939,14 +2002,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'ارجع هنا: يظهر العنوان « À distance » (100.x.x.x) باللون الأخضر. على الهاتف أدخل هذا العنوان مع الرمز ذي 6 أرقام. وهو يعمل أيضًا داخل الورشة.';
 
   @override
-  String get guideNetbird5 => 'يجب أن يبقى NetBird مشغّلًا على الحاسوب والهاتف. وإلا يعمل الهاتف دون اتصال ويرسل كل شيء عند العودة.';
+  String get guideNetbird5 =>
+      'يجب أن يبقى NetBird مشغّلًا على الحاسوب والهاتف. وإلا يعمل الهاتف دون اتصال ويرسل كل شيء عند العودة.';
 
   @override
   String get guideNetbirdNote =>
       'الخطة المجانية لـ NetBird: 5 مستخدمين، 100 جهاز (حسب أسعار NetBird في ديسمبر 2026، تحقق منها على netbird.io/pricing). فقط أجهزة حسابك تستطيع الوصول للخادم.';
 
   @override
-  String get adresseServeurDistanceAide => 'خارج الورشة: استعمل العنوان « À distance » 100.x.x.x (NetBird).';
+  String get adresseServeurDistanceAide =>
+      'خارج الورشة: استعمل العنوان « À distance » 100.x.x.x (NetBird).';
 
   @override
   String get motDePasseOublie => 'نسيت كلمة المرور؟';
@@ -1968,7 +2033,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verifier => 'تحقّق';
 
   @override
-  String get recuperationChoisirCompte => 'اختر حساب المسؤول وكلمة المرور الجديدة.';
+  String get recuperationChoisirCompte =>
+      'اختر حساب المسؤول وكلمة المرور الجديدة.';
 
   @override
   String get nouveauMotDePasse => 'كلمة المرور الجديدة';
@@ -1980,7 +2046,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get erreurCodeRecuperation => 'الرمز غير صحيح.';
 
   @override
-  String get erreurCodeExpire => 'انتهت صلاحية الرمز أو أُلغي. كُتب رمز جديد في الملف.';
+  String get erreurCodeExpire =>
+      'انتهت صلاحية الرمز أو أُلغي. كُتب رمز جديد في الملف.';
 
   @override
   String recuperationReussie(String identifiant) {
@@ -1988,7 +2055,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recuperationAucunAdmin => 'لا يوجد أي مسؤول نشط في قاعدة البيانات.';
+  String get recuperationAucunAdmin =>
+      'لا يوجد أي مسؤول نشط في قاعدة البيانات.';
 
   @override
   String get recuperationPosteClient => 'تُسترجع كلمة المرور من حاسوب الخادم.';
@@ -2013,7 +2081,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get erreurFormatPlan => 'صيغة غير مدعومة: PDF أو صورة (JPG، PNG…) أو CAO (DXF، DWG، STEP، IGES، STL، SolidWorks…).';
+  String get erreurFormatPlan =>
+      'صيغة غير مدعومة: PDF أو صورة (JPG، PNG…) أو CAO (DXF، DWG، STEP، IGES، STL، SolidWorks…).';
 
   @override
   String erreurPlanTropGros(int max) {
@@ -2024,7 +2093,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chargementPlan => 'جارٍ تحميل الرسم…';
 
   @override
-  String get erreurPlanServeur => 'الرسم غير متاح: لا يمكن الوصول إلى الخادم. أعد المحاولة عندما تكون على Wi-Fi الورشة.';
+  String get erreurPlanServeur =>
+      'الرسم غير متاح: لا يمكن الوصول إلى الخادم. أعد المحاولة عندما تكون على Wi-Fi الورشة.';
 
   @override
   String get erreurPlanIntrouvable => 'ملف الرسم غير موجود على هذا الحاسوب.';
@@ -2042,10 +2112,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scannerQrServeur => 'امسح رمز QR الخاص بالخادم';
 
   @override
-  String get scannerQrConsigne => 'وجّه الكاميرا نحو رمز QR الظاهر على حاسوب الخادم: Paramètres ← Appareils ← Appairer un appareil.';
+  String get scannerQrConsigne =>
+      'وجّه الكاميرا نحو رمز QR الظاهر على حاسوب الخادم: Paramètres ← Appareils ← Appairer un appareil.';
 
   @override
-  String get scannerQrAide => 'أو امسح هذا الرمز بالهاتف: يُملأ العنوان والرمز تلقائيًا.';
+  String get scannerQrAide =>
+      'أو امسح هذا الرمز بالهاتف: يُملأ العنوان والرمز تلقائيًا.';
 
   @override
   String get qrNonReconnu => 'هذا الرمز ليس رمز ربط UsiFlow.';
@@ -2057,7 +2129,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rechercheServeur => 'جارٍ البحث عن الخادم على شبكة Wi-Fi…';
 
   @override
-  String get aucunServeurTrouve => 'لم يُعثر على الخادم تلقائيًا: امسح رمز QR أو اكتب العنوان.';
+  String get aucunServeurTrouve =>
+      'لم يُعثر على الخادم تلقائيًا: امسح رمز QR أو اكتب العنوان.';
 
   @override
   String get serveursTrouves => 'تم العثور على الخادم في شبكة Wi-Fi:';
@@ -2069,7 +2142,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pointAccesPc => 'نقطة اتصال من الحاسوب (بدون راوتر)';
 
   @override
-  String get pointAccesInactif => 'لا يوجد راوتر؟ يمكن لهذا الحاسوب أن ينشئ بنفسه شبكة Wi-Fi للهواتف.';
+  String get pointAccesInactif =>
+      'لا يوجد راوتر؟ يمكن لهذا الحاسوب أن ينشئ بنفسه شبكة Wi-Fi للهواتف.';
 
   @override
   String pointAccesActif(String adresse) {
@@ -2084,16 +2158,19 @@ class AppLocalizationsAr extends AppLocalizations {
       'يستطيع Windows تحويل هذا الحاسوب إلى نقطة اتصال Wi-Fi (« Point d’accès mobile »): تتصل به الهواتف مباشرة بدون راوتر.';
 
   @override
-  String get guidePointAcces1 => 'اضغط « Ouvrir le réglage Windows » (Paramètres ← Réseau et Internet ← Point d’accès mobile).';
+  String get guidePointAcces1 =>
+      'اضغط « Ouvrir le réglage Windows » (Paramètres ← Réseau et Internet ← Point d’accès mobile).';
 
   @override
-  String get guidePointAcces2 => 'سجّل اسم الشبكة وكلمة المرور (زر « Modifier » لتغييرهما)، ثم فعّل نقطة الاتصال.';
+  String get guidePointAcces2 =>
+      'سجّل اسم الشبكة وكلمة المرور (زر « Modifier » لتغييرهما)، ثم فعّل نقطة الاتصال.';
 
   @override
   String get guidePointAcces3 => 'على كل هاتف: اتصل بهذه الشبكة عبر Wi-Fi.';
 
   @override
-  String get guidePointAcces4 => 'في UsiFlow على الهاتف: يُعثر على الخادم تلقائيًا (أو امسح رمز QR). العنوان المعتاد: 192.168.137.1.';
+  String get guidePointAcces4 =>
+      'في UsiFlow على الهاتف: يُعثر على الخادم تلقائيًا (أو امسح رمز QR). العنوان المعتاد: 192.168.137.1.';
 
   @override
   String get guidePointAccesNote =>
@@ -2105,7 +2182,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get fichierCaoSurPc => 'ملف CAO: يُفتح على الحاسوب (SolidWorks، AutoCAD، برنامج FAO…).';
+  String get fichierCaoSurPc =>
+      'ملف CAO: يُفتح على الحاسوب (SolidWorks، AutoCAD، برنامج FAO…).';
 
   @override
   String get ouvrirAvecLogiciel => 'فتح بالبرنامج المثبّت على الحاسوب';
@@ -2226,7 +2304,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aDemain => 'إلى الغد!';
 
   @override
-  String get erreurJourneeTravailEnCours => 'هناك عمل جارٍ: اضغط أولاً PAUSE أو FIN.';
+  String get erreurJourneeTravailEnCours =>
+      'هناك عمل جارٍ: اضغط أولاً PAUSE أو FIN.';
 
   @override
   String get erreurJourneeDejaCommencee => 'دوامك بدأ بالفعل.';
@@ -2282,7 +2361,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modeleWhatsApp => 'نص رسالة WhatsApp';
 
   @override
-  String get aucunTelephoneClient => 'لا يوجد رقم مسجّل لهذا الزبون: اكتبه (وأضفه في الإعدادات ← الزبائن).';
+  String get aucunTelephoneClient =>
+      'لا يوجد رقم مسجّل لهذا الزبون: اكتبه (وأضفه في الإعدادات ← الزبائن).';
 
   @override
   String get numeroInvalide => 'رقم غير صالح';
@@ -2291,19 +2371,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get message => 'الرسالة';
 
   @override
-  String get whatsAppAide => 'يُفتح WhatsApp والرسالة جاهزة: راجعها ثم اضغط إرسال.';
+  String get whatsAppAide =>
+      'يُفتح WhatsApp والرسالة جاهزة: راجعها ثم اضغط إرسال.';
 
   @override
   String get ouvrirWhatsApp => 'فتح WhatsApp';
 
   @override
-  String get whatsAppIndisponible => 'تعذّر فتح WhatsApp أو المتصفح على هذا الجهاز.';
+  String get whatsAppIndisponible =>
+      'تعذّر فتح WhatsApp أو المتصفح على هذا الجهاز.';
 
   @override
-  String get modeleWhatsAppDefaut => 'السلام عليكم [client]،\nقطعكم جاهزة:\n[pieces]\nيمكنكم المرور لاستلامها.\n[atelier]';
+  String get modeleWhatsAppDefaut =>
+      'السلام عليكم [client]،\nقطعكم جاهزة:\n[pieces]\nيمكنكم المرور لاستلامها.\n[atelier]';
 
   @override
-  String get modeleWhatsAppAide => 'فارغ = الرسالة الافتراضية. الحقول المعوَّضة: [client]، [pieces]، [atelier].';
+  String get modeleWhatsAppAide =>
+      'فارغ = الرسالة الافتراضية. الحقول المعوَّضة: [client]، [pieces]، [atelier].';
 
   @override
   String get modeDemo => 'وضع التجربة (Démo)';
@@ -2324,13 +2408,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get demoCharger => 'تحميل التجربة';
 
   @override
-  String get demoChargee => 'تم تحميل التجربة: افتح À faire و Affectation و Suivi و Journée.';
+  String get demoChargee =>
+      'تم تحميل التجربة: افتح À faire و Affectation و Suivi و Journée.';
 
   @override
   String get demoRetirer => 'حذف التجربة';
 
   @override
-  String get demoRetirerQuestion => 'ستُحذف كل بيانات التجربة (بياناتك الحقيقية تبقى).';
+  String get demoRetirerQuestion =>
+      'ستُحذف كل بيانات التجربة (بياناتك الحقيقية تبقى).';
 
   @override
   String get demoRetiree => 'تم حذف التجربة.';
@@ -2418,7 +2504,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get minParPiece => 'دقيقة/قطعة';
 
   @override
-  String get minParPieceAide => 'الوقت المقدَّر لكل قطعة (اختياري): للمقارنة بين المقدَّر والحقيقي ولحساب TRS.';
+  String get minParPieceAide =>
+      'الوقت المقدَّر لكل قطعة (اختياري): للمقارنة بين المقدَّر والحقيقي ولحساب TRS.';
 
   @override
   String get tempsEstime => 'الوقت المقدَّر';
@@ -2445,7 +2532,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trsAucuneDonnee => 'لا توجد تسجيلات وقت في هذه الفترة.';
 
   @override
-  String get trsSansEstimation => 'الأداء « — »: أضف الدقائق المقدَّرة لكل قطعة في الـ gamme (Préparation).';
+  String get trsSansEstimation =>
+      'الأداء « — »: أضف الدقائق المقدَّرة لكل قطعة في الـ gamme (Préparation).';
 
   @override
   String get trsDisponibilite => 'التوفر';
@@ -2463,7 +2551,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navDevis => 'عروض الأسعار (Devis)';
 
   @override
-  String get sousTitreDevis => 'سعر مقترح انطلاقاً من الأوقات الحقيقية للقطع المنجزة سابقاً.';
+  String get sousTitreDevis =>
+      'سعر مقترح انطلاقاً من الأوقات الحقيقية للقطع المنجزة سابقاً.';
 
   @override
   String get visiteDevis =>
@@ -2541,7 +2630,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get devisCoutTemps => 'الوقت';
 
   @override
-  String get devisAucuneReference => 'لا توجد قطعة مماثلة منجزة بأوقات مسجلة: أدخل السعر.';
+  String get devisAucuneReference =>
+      'لا توجد قطعة مماثلة منجزة بأوقات مسجلة: أدخل السعر.';
 
   @override
   String get devisTauxManquant => 'سعر الساعة ناقص لآلة (تكلفة الوقت ناقصة)';
@@ -2642,13 +2732,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمكنك الاطلاع على كل شيء وطباعته وتصديره وإكمال القطع الجارية. الطلبات والعروض الجديدة متوقفة حتى التجديد.';
 
   @override
-  String get licenceHorlogeReculee => 'ساعة هذا الحاسوب أقدم من آخر تاريخ مسجَّل: تحقق من تاريخ Windows.';
+  String get licenceHorlogeReculee =>
+      'ساعة هذا الحاسوب أقدم من آخر تاريخ مسجَّل: تحقق من تاريخ Windows.';
 
   @override
   String get licenceCodeMachine => 'رمز الجهاز';
 
   @override
-  String get licenceCodeMachineAide => 'أرسل هذا الرمز مع وصل الدفع لتستلم مفتاح الترخيص.';
+  String get licenceCodeMachineAide =>
+      'أرسل هذا الرمز مع وصل الدفع لتستلم مفتاح الترخيص.';
 
   @override
   String licencePrix(String prix) {
@@ -2676,22 +2768,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get licenceErreurFormat => 'المفتاح غير مقروء: انسخه كاملا (يبدأ بـ USF1).';
+  String get licenceErreurFormat =>
+      'المفتاح غير مقروء: انسخه كاملا (يبدأ بـ USF1).';
 
   @override
   String get licenceErreurSignature => 'مفتاح غير صالح: التوقيع غير مطابق.';
 
   @override
-  String get licenceErreurMachine => 'هذا المفتاح صُنع لحاسوب آخر (رمز جهاز مختلف).';
+  String get licenceErreurMachine =>
+      'هذا المفتاح صُنع لحاسوب آخر (رمز جهاز مختلف).';
 
   @override
-  String get licencePosteClient => 'الترخيص مثبت على السرفر. هذا الجهاز يتبع حالته.';
+  String get licencePosteClient =>
+      'الترخيص مثبت على السرفر. هذا الجهاز يتبع حالته.';
 
   @override
   String get licenceEditeurTitre => 'المطوّر: إنشاء ترخيص';
 
   @override
-  String get licenceEditeurAide => 'يظهر فقط على الحاسوب الذي يحتوي ملف usiflow-editeur.key. لا تعطِ هذا الملف لأحد أبدا.';
+  String get licenceEditeurAide =>
+      'يظهر فقط على الحاسوب الذي يحتوي ملف usiflow-editeur.key. لا تعطِ هذا الملف لأحد أبدا.';
 
   @override
   String get licenceEditeurCodeClient => 'رمز جهاز الزبون';
@@ -2732,7 +2828,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get licenceRenouveler => 'تجديد';
 
   @override
-  String get licenceBloque => 'انتهى الترخيص: الإنشاء متوقف (الإعدادات ← الترخيص).';
+  String get licenceBloque =>
+      'انتهى الترخيص: الإنشاء متوقف (الإعدادات ← الترخيص).';
 
   @override
   String get demoGrande => 'عرض كبير (اختبار الضغط)';
@@ -2750,7 +2847,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get demoGrandeChargee => 'تم تحميل العرض الكبير. المكتب: المعرّف demo.chef وكلمة المرور demo1234. العمال: PIN 1111.';
+  String get demoGrandeChargee =>
+      'تم تحميل العرض الكبير. المكتب: المعرّف demo.chef وكلمة المرور demo1234. العمال: PIN 1111.';
 
   @override
   String get factureTitre => 'فاتورة';
@@ -2777,10 +2875,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get erreurBlAnnule => 'وصل التسليم هذا ملغى.';
 
   @override
-  String get erreurFactureServeur => 'الفاتورة يرقّمها السرفر: أنشئها على حاسوب السرفر.';
+  String get erreurFactureServeur =>
+      'الفاتورة يرقّمها السرفر: أنشئها على حاسوب السرفر.';
 
   @override
-  String get erreurBlSansPrix => 'وصل التسليم بلا أسعار: حدّد الأسعار في التسعير.';
+  String get erreurBlSansPrix =>
+      'وصل التسليم بلا أسعار: حدّد الأسعار في التسعير.';
 
   @override
   String get modeEspeces => 'نقدا';
@@ -2846,16 +2946,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tvaPct => 'نسبة TVA';
 
   @override
-  String get tvaPctAide => 'فارغ = فاتورة بدون TVA. مثال: 19 (النسبة العادية في الجزائر).';
+  String get tvaPctAide =>
+      'فارغ = فاتورة بدون TVA. مثال: 19 (النسبة العادية في الجزائر).';
 
   @override
   String get mentionsFacture => 'ملاحظات أسفل الفاتورة';
 
   @override
-  String get mentionsFactureAide => 'شروط الدفع، الغرامات، رأس المال… (اختياري).';
+  String get mentionsFactureAide =>
+      'شروط الدفع، الغرامات، رأس المال… (اختياري).';
 
   @override
-  String get ficheInconnue => 'البطاقة غير معروفة على هذا الهاتف: انتظر المزامنة ثم أعد المحاولة.';
+  String get ficheInconnue =>
+      'البطاقة غير معروفة على هذا الهاتف: انتظر المزامنة ثم أعد المحاولة.';
 
   @override
   String get ficheTerminee => 'هذا العمل انتهى بالفعل.';
@@ -2895,7 +2998,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rappelCopieExterne => 'نسخة USB مطلوبة';
 
   @override
-  String get rappelCopieExterneAide => 'لا توجد نسخة على مفتاح USB منذ 7 أيام أو أكثر: الإعدادات ← النسخ الاحتياطي.';
+  String get rappelCopieExterneAide =>
+      'لا توجد نسخة على مفتاح USB منذ 7 أيام أو أكثر: الإعدادات ← النسخ الاحتياطي.';
 
   @override
   String get sauvegardePosteAide =>
@@ -2905,7 +3009,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ongletImpression => 'الطباعة';
 
   @override
-  String get impressionVoirOnglet => 'الشعار والختم والملاحظات والأعمدة وتنسيق الفاتورة: الإعدادات ← الطباعة.';
+  String get impressionVoirOnglet =>
+      'الشعار والختم والملاحظات والأعمدة وتنسيق الفاتورة: الإعدادات ← الطباعة.';
 
   @override
   String get impReinitialiser => 'العودة إلى النموذج الأصلي';
@@ -2914,7 +3019,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get impReinitialiserTitre => 'العودة إلى النموذج الأصلي؟';
 
   @override
-  String get impReinitialiserAide => 'تعود إعدادات هذه الوثيقة إلى تنسيق UsiFlow الأصلي (يبقى الشعار والختم). اضغط حفظ بعدها للتطبيق.';
+  String get impReinitialiserAide =>
+      'تعود إعدادات هذه الوثيقة إلى تنسيق UsiFlow الأصلي (يبقى الشعار والختم). اضغط حفظ بعدها للتطبيق.';
 
   @override
   String get impLogo => 'شعار الورشة';
@@ -2946,7 +3052,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get impImagesCommunes => 'الصور (لكل الوثائق)';
 
   @override
-  String get impImagesAide => 'PNG أو JPEG، 400 كيلوبايت كحد أقصى. يُطبع الختم تحت « توقيع الورشة ».';
+  String get impImagesAide =>
+      'PNG أو JPEG، 400 كيلوبايت كحد أقصى. يُطبع الختم تحت « توقيع الورشة ».';
 
   @override
   String get impChoisirImage => 'اختيار…';
@@ -3068,7 +3175,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get impColonnes => 'أعمدة الجدول';
 
   @override
-  String get impColonnesAide => 'اسحب ⠿ لتغيير الترتيب، ألغِ التحديد للإخفاء، واكتب عنوانا آخر عند الحاجة. الأعمدة الرمادية إلزامية.';
+  String get impColonnesAide =>
+      'اسحب ⠿ لتغيير الترتيب، ألغِ التحديد للإخفاء، واكتب عنوانا آخر عند الحاجة. الأعمدة الرمادية إلزامية.';
 
   @override
   String get impTitreColonne => 'عنوان مخصص (فارغ = الافتراضي)';
@@ -3172,7 +3280,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get glisserPourRedimensionner => 'اسحب للتكبير أو التصغير (نقرتان: الحجم الأصلي)';
+  String get glisserPourRedimensionner =>
+      'اسحب للتكبير أو التصغير (نقرتان: الحجم الأصلي)';
 
   @override
   String get colonnes => 'الأعمدة';
@@ -3242,7 +3351,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plusUn => 'زائد 1';
 
   @override
-  String get choisirMachineDabord => 'اختر آلة أولاً: يظهر هنا العمال المؤهلون لها.';
+  String get choisirMachineDabord =>
+      'اختر آلة أولاً: يظهر هنا العمال المؤهلون لها.';
 
   @override
   String get rechercherFiche => 'الرقم، القطعة، الآلة، العامل…';
@@ -3261,7 +3371,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get partagerAutreMachine => 'تقسيم: + آلة أخرى';
 
   @override
-  String get partagerAide => 'نفس العملية على عدة آلات في نفس الوقت: اختر الآلة والعامل والكمية، ثم « + آلة أخرى ».';
+  String get partagerAide =>
+      'نفس العملية على عدة آلات في نفس الوقت: اختر الآلة والعامل والكمية، ثم « + آلة أخرى ».';
 
   @override
   String get partagerEgal => 'تقسيم بالتساوي';
@@ -3283,13 +3394,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get erreurDejaAffectee => 'كل الكمية لديها آلة مسبقاً.';
 
   @override
-  String get erreurQuantiteSansMachine => 'الكمية كبيرة: أكثر مما تبقى بدون آلة.';
+  String get erreurQuantiteSansMachine =>
+      'الكمية كبيرة: أكثر مما تبقى بدون آلة.';
 
   @override
   String get erreurMachineEnDouble => 'نفس الآلة مختارة مرتين.';
 
   @override
-  String get erreurProvenance => 'أدخل الكمية المأخوذة من المخزن و/أو المشتراة.';
+  String get erreurProvenance =>
+      'أدخل الكمية المأخوذة من المخزن و/أو المشتراة.';
 
   @override
   String get matierePrete => 'المادة جاهزة';
@@ -3337,13 +3450,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get erreurStockInsuffisant => 'الكمية في المخزن غير كافية.';
 
   @override
-  String get erreurOperationPrecedente => 'العملية السابقة لم تُكلَّف بكل كميتها بعد.';
+  String get erreurOperationPrecedente =>
+      'العملية السابقة لم تُكلَّف بكل كميتها بعد.';
 
   @override
   String get erreurStockDimension => 'أدخل المقاس (مثلاً Ø50، Plat 40×10).';
 
   @override
-  String get erreurStockDoublon => 'هذه المادة موجودة مسبقاً: أضف الكمية بـ « Entrée ».';
+  String get erreurStockDoublon =>
+      'هذه المادة موجودة مسبقاً: أضف الكمية بـ « Entrée ».';
 
   @override
   String get erreurStockInactif => 'المادة معطّلة.';
@@ -3352,14 +3467,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navStock => 'المخزن (Stock)';
 
   @override
-  String get sousTitreStock => 'المادة في المخزن: المخزون الأولي، بقايا وفضلات الطلبيات';
+  String get sousTitreStock =>
+      'المادة في المخزن: المخزون الأولي، بقايا وفضلات الطلبيات';
 
   @override
   String get visiteStock =>
       'مادة المخزن = نوع مادة بمقاس معيّن (C45 · Ø50). الكمية = مجموع الدخول والخروج.\n« Entrée »: المخزون الأولي، بقايا طلبية سابقة، شراء للمخزن.\nفي Achats، « Du stock » يُخرج مادة القطعة؛ والتراجع يُرجعها.\n« Inventaire »: أدخل ما تعدّه، ويُسجَّل الفرق.';
 
   @override
-  String get aucunArticleStock => 'لا توجد مواد في المخزن. أضف موادك: قضبان، بقايا الطلبيات السابقة، فضلات.';
+  String get aucunArticleStock =>
+      'لا توجد مواد في المخزن. أضف موادك: قضبان، بقايا الطلبيات السابقة، فضلات.';
 
   @override
   String get nouvelArticle => 'مادة جديدة';
@@ -3460,7 +3577,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get enFluxAide => 'يمكن بدء هذه العملية بينما السابقة مستمرة: كل قطعة تنتهي تمر إلى هنا.';
+  String get enFluxAide =>
+      'يمكن بدء هذه العملية بينما السابقة مستمرة: كل قطعة تنتهي تمر إلى هنا.';
 
   @override
   String get pretesSuivanteBouton => 'قطع جاهزة للعملية التالية';
@@ -3492,25 +3610,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get erreurPremiereNonValidee => 'يجب أولاً مراقبة القطعة الأولى.';
 
   @override
-  String get erreurPremiereEnAttente => 'القطعة الأولى عند المراقبة: انتظر الرد.';
+  String get erreurPremiereEnAttente =>
+      'القطعة الأولى عند المراقبة: انتظر الرد.';
 
   @override
-  String get erreurHorodatage => 'وقت غير ممكن (في المستقبل، أو قبل التسجيل السابق).';
+  String get erreurHorodatage =>
+      'وقت غير ممكن (في المستقبل، أو قبل التسجيل السابق).';
 
   @override
-  String get erreurDejaControlee => 'المراقبة قررت بالفعل: اطلب من المسؤول (تراجع).';
+  String get erreurDejaControlee =>
+      'المراقبة قررت بالفعل: اطلب من المسؤول (تراجع).';
 
   @override
   String get erreurMachineIdentique => 'اختر آلة أخرى أو عاملاً آخر.';
 
   @override
-  String get erreurAccordObligatoire => 'اذكر من قبِل الـ dérogation عند الزبون.';
+  String get erreurAccordObligatoire =>
+      'اذكر من قبِل الـ dérogation عند الزبون.';
 
   @override
   String get reglageBouton => 'RÉGLAGE';
 
   @override
-  String get reglageAide => 'تحضير الآلة (التركيب، الأدوات، البرنامج): زمن يُحسب منفصلاً.';
+  String get reglageAide =>
+      'تحضير الآلة (التركيب، الأدوات، البرنامج): زمن يُحسب منفصلاً.';
 
   @override
   String get enReglage => 'Réglage جارٍ';
@@ -3528,13 +3651,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get premierePreteBouton => 'القطعة الأولى جاهزة';
 
   @override
-  String get premiereAFaireTexte => 'اصنع القطعة الأولى ثم أرسلها للمراقبة قبل السلسلة.';
+  String get premiereAFaireTexte =>
+      'اصنع القطعة الأولى ثم أرسلها للمراقبة قبل السلسلة.';
 
   @override
   String get premiereAttenteTexte => 'القطعة الأولى عند المراقبة: انتظر الرد.';
 
   @override
-  String get premiereRefuseeTexte => 'القطعة الأولى مرفوضة: صحّح ثم أرسل قطعة أولى من جديد.';
+  String get premiereRefuseeTexte =>
+      'القطعة الأولى مرفوضة: صحّح ثم أرسل قطعة أولى من جديد.';
 
   @override
   String get premiereEnvoyee => 'أُرسلت القطعة الأولى للمراقبة.';
@@ -3552,7 +3677,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signalerProbleme => 'الإبلاغ عن مشكلة';
 
   @override
-  String get problemeAide => 'صِف المشكلة: يصلها المكتب، وتتوقف الآلة في انتظار الرد.';
+  String get problemeAide =>
+      'صِف المشكلة: يصلها المكتب، وتتوقف الآلة في انتظار الرد.';
 
   @override
   String get problemeEnvoye => 'أُرسلت المشكلة إلى المكتب.';
@@ -3635,7 +3761,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transfererTitre => 'تحويل العمل';
 
   @override
-  String get transfererAide => 'إذا بدأ: يُغلق الزمن بالكمية المنجزة، والباقي يذهب للعامل الجديد.';
+  String get transfererAide =>
+      'إذا بدأ: يُغلق الزمن بالكمية المنجزة، والباقي يذهب للعامل الجديد.';
 
   @override
   String get versOuvrier => 'إلى العامل';
@@ -3653,7 +3780,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deplacerFileTitre => 'نقل القائمة إلى آلة أخرى';
 
   @override
-  String get deplacerFileAide => 'تتحرك فقط الأعمال التي لم تبدأ. العمل الذي بدأ يُحوَّل.';
+  String get deplacerFileAide =>
+      'تتحرك فقط الأعمال التي لم تبدأ. العمل الذي بدأ يُحوَّل.';
 
   @override
   String get memesOuvriers => 'نفس العمال';
@@ -3767,7 +3895,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pointagesAVerifier => 'تسجيلات للتحقق';
 
   @override
-  String get pointagesAVerifierAide => 'زمن خارج أوقات العمل (FIN منسية، ليل، يوم راحة) أو وقت مُعطى من الذاكرة.';
+  String get pointagesAVerifierAide =>
+      'زمن خارج أوقات العمل (FIN منسية، ليل، يوم راحة) أو وقت مُعطى من الذاكرة.';
 
   @override
   String get aucunPointageAVerifier => 'لا توجد تسجيلات للتحقق.';
@@ -3828,7 +3957,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get horairesTitre => 'أوقات العمل';
 
   @override
-  String get horairesAide => 'أي زمن خارج هذه الأوقات (FIN منسية مساءً، عمل ليلاً أو في يوم راحة) يُعلَّم « للتحقق ».';
+  String get horairesAide =>
+      'أي زمن خارج هذه الأوقات (FIN منسية مساءً، عمل ليلاً أو في يوم راحة) يُعلَّم « للتحقق ».';
 
   @override
   String get heureDebut => 'البداية';
@@ -3903,7 +4033,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get natureUsinage => 'تشغيل (Usinage)';
 
   @override
-  String get natureTraitementThermique => 'معالجة حرارية (Traitement thermique)';
+  String get natureTraitementThermique =>
+      'معالجة حرارية (Traitement thermique)';
 
   @override
   String get natureTraitementSurface => 'معالجة السطح (Traitement de surface)';
@@ -3961,7 +4092,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navSousTraitance => 'Sous-traitance';
 
   @override
-  String get sousTitreSousTraitance => 'العمليات المنجزة خارج الورشة: الإرسال، الرجوع، التأخير';
+  String get sousTitreSousTraitance =>
+      'العمليات المنجزة خارج الورشة: الإرسال، الرجوع، التأخير';
 
   @override
   String get visiteSousTraitance =>
@@ -4049,7 +4181,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get erreurOperationExterne => 'هذه العملية تُنجز عند مناول: أرسلها من شاشة Sous-traitance.';
+  String get erreurOperationExterne =>
+      'هذه العملية تُنجز عند مناول: أرسلها من شاشة Sous-traitance.';
 
   @override
   String get erreurFournisseurObligatoire => 'اذكر المناول.';
@@ -4160,7 +4293,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get achatAnnule => 'تم إلغاء السطر';
 
   @override
-  String manqueMatiereTexte(String numero, String designation, String machine, String ouvrier, String heure) {
+  String manqueMatiereTexte(
+    String numero,
+    String designation,
+    String machine,
+    String ouvrier,
+    String heure,
+  ) {
     return 'نقص مادة: $numero · $designation — $machine ($ouvrier) منذ $heure';
   }
 
@@ -4193,7 +4332,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lancerPartielTitre => 'أطلق التصنيع بالمادة المستلمة';
 
   @override
-  String get lancerPartielAide => 'جزء فقط يذهب للتصنيع؛ باقي القطع تُوزّع عند استلام بقية المادة.';
+  String get lancerPartielAide =>
+      'جزء فقط يذهب للتصنيع؛ باقي القطع تُوزّع عند استلام بقية المادة.';
 
   @override
   String get piecesALancer => 'عدد القطع التي تنطلق الآن';
@@ -4239,7 +4379,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get histLancementComplet => 'كل المادة موجودة: انطلقت كل القطع';
 
   @override
-  String get tuileAideAchatsRetard => 'استلامات موردين متأخرة وآلات متوقفة بسبب نقص المادة';
+  String get tuileAideAchatsRetard =>
+      'استلامات موردين متأخرة وآلات متوقفة بسبب نقص المادة';
 
   @override
   String get reparation => 'إصلاح';
@@ -4248,19 +4389,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reparationAide => 'إصلاح / تعديل قطعة الزبون';
 
   @override
-  String get reparationAideDetail => 'قطعة جلبها الزبون: لا شراء للمادة. أضف صورة القطعة بزر Plan.';
+  String get reparationAideDetail =>
+      'قطعة جلبها الزبون: لا شراء للمادة. أضف صورة القطعة بزر Plan.';
 
   @override
   String get etatReception => 'حالة القطعة عند الاستلام';
 
   @override
-  String get erreurTravailEnCours => 'آلة تعمل على هذه القطعة: أنهِ أو أوقف العمل أولا.';
+  String get erreurTravailEnCours =>
+      'آلة تعمل على هذه القطعة: أنهِ أو أوقف العمل أولا.';
 
   @override
   String get erreurSousLeDejaFait => 'أقل مما أُنجز أو قيد الإنجاز.';
 
   @override
-  String get erreurPieceTropAvancee => 'القطعة متقدمة جدا لهذا التغيير (مراقَبة، مسلَّمة أو ملغاة).';
+  String get erreurPieceTropAvancee =>
+      'القطعة متقدمة جدا لهذا التغيير (مراقَبة، مسلَّمة أو ملغاة).';
 
   @override
   String get prixConvenu => 'السعر المتفق عليه (للقطعة)';
@@ -4279,7 +4423,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get erreurDevisDejaConverti => 'هذا الـ devis تحوّل بالفعل إلى طلبية.';
 
   @override
-  String get erreurDevisPasModifiable => 'devis مستبدل أو مرفوض أو محوّل: أنشئ نسخة جديدة.';
+  String get erreurDevisPasModifiable =>
+      'devis مستبدل أو مرفوض أو محوّل: أنشئ نسخة جديدة.';
 
   @override
   String get motifSaisie => 'السبب';
@@ -4292,7 +4437,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'قطع أكثر: تذهب إلى « À affecter » ويُسجَّل احتياج مادة في Achats. أقل: يُنقص طابور الآلات. يُشعَر العمال المعنيون.';
 
   @override
-  String get modifierCommandeExemple => 'مثال: الزبون غيّر من 50 إلى 80 (مكالمة 15/12)';
+  String get modifierCommandeExemple =>
+      'مثال: الزبون غيّر من 50 إلى 80 (مكالمة 15/12)';
 
   @override
   String get commandeModifiee => 'تم تعديل الطلبية';
@@ -4366,7 +4512,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commandeOuverte => 'طلبية مفتوحة (cadre)';
 
   @override
-  String get commandeOuverteAide => 'نفس القطعة تُسلَّم على دفعات، لكل دفعة أجلها';
+  String get commandeOuverteAide =>
+      'نفس القطعة تُسلَّم على دفعات، لكل دفعة أجلها';
 
   @override
   String get ajouterTranche => 'إضافة دفعة / سطر';
@@ -4438,7 +4585,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get refusExemple => 'مثال: المنافس بـ 4 000 DA';
 
   @override
-  String get conversionAide => 'ألغِ تحديد الأسطر التي لا يأخذها الزبون؛ غيّر الكمية عند الحاجة. سعر الـ devis يصبح السعر المتفق عليه.';
+  String get conversionAide =>
+      'ألغِ تحديد الأسطر التي لا يأخذها الزبون؛ غيّر الكمية عند الحاجة. سعر الـ devis يصبح السعر المتفق عليه.';
 
   @override
   String get tuileDevisARelancer => 'Devis للمتابعة';
@@ -4471,7 +4619,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get acompte => 'تسبيق';
 
   @override
-  String get acompteAide => 'مال مستلم قبل التسليم. يصبح رصيدًا للزبون يُخصم تلقائيًا من وصولات التسليم القادمة.';
+  String get acompteAide =>
+      'مال مستلم قبل التسليم. يصبح رصيدًا للزبون يُخصم تلقائيًا من وصولات التسليم القادمة.';
 
   @override
   String acompteEnregistre(String montant) {
@@ -4490,7 +4639,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get facturerRetoucheAide => 'افتراضيًا، وقت إعادة التصحيح لا يُفوتر للزبون (خطأ الورشة).';
+  String get facturerRetoucheAide =>
+      'افتراضيًا، وقت إعادة التصحيح لا يُفوتر للزبون (خطأ الورشة).';
 
   @override
   String get annulerBl => 'إلغاء وصل التسليم';
@@ -4552,7 +4702,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get encaissementGlobal => 'تحصيل إجمالي';
 
   @override
-  String get encaissementGlobalAide => 'دفعة واحدة لعدة وصولات: تسدّد الأقدم أولًا. ما يزيد يصبح رصيدًا للزبون.';
+  String get encaissementGlobalAide =>
+      'دفعة واحدة لعدة وصولات: تسدّد الأقدم أولًا. ما يزيد يصبح رصيدًا للزبون.';
 
   @override
   String versementReparti(int n, String credit) {
@@ -4571,22 +4722,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get erreurBlDejaFacture => 'الوصل مفوتر بالفعل: لا يمكن تغيير التخفيض.';
+  String get erreurBlDejaFacture =>
+      'الوصل مفوتر بالفعل: لا يمكن تغيير التخفيض.';
 
   @override
   String get erreurBlDejaPaye => 'توجد دفعات على هذا الوصل: ألغِها أولًا.';
 
   @override
-  String get erreurBlPrixManquant => 'سطر في الوصل بدون سعر بعد: حدّده في Tarification قبل الفاتورة.';
+  String get erreurBlPrixManquant =>
+      'سطر في الوصل بدون سعر بعد: حدّده في Tarification قبل الفاتورة.';
 
   @override
-  String get erreurLivraisonSansPrix => 'قطعة بدون سعر: يلزم حق « التسليم بدون سعر » (اطلبه من المسؤول).';
+  String get erreurLivraisonSansPrix =>
+      'قطعة بدون سعر: يلزم حق « التسليم بدون سعر » (اطلبه من المسؤول).';
 
   @override
   String get erreurPasUnCheque => 'هذه الدفعة ليست شيكًا في الانتظار.';
 
   @override
-  String get erreurRemise => 'تخفيض غير صالح (سالب أو أكبر من الوصل أو مما تبقى بعد الدفعات).';
+  String get erreurRemise =>
+      'تخفيض غير صالح (سالب أو أكبر من الوصل أو مما تبقى بعد الدفعات).';
 
   @override
   String get erreurRienARegler => 'لا شيء للتسوية في هذا الوصل.';
@@ -4670,7 +4825,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get retourAvoir => 'Avoir (لا يُعاد شيء)';
 
   @override
-  String get retourAvoirAide => 'يُخصم المبلغ مما على الزبون؛ والزائد يصبح رصيدًا له.';
+  String get retourAvoirAide =>
+      'يُخصم المبلغ مما على الزبون؛ والزائد يصبح رصيدًا له.';
 
   @override
   String get retourClient => 'إرجاع من الزبون';
@@ -4682,13 +4838,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get retourRefabrication => 'إعادة صنع القطع';
 
   @override
-  String get retourRefabricationAide => 'تُعاد من العملية الأولى ثم تُسلَّم بدون فاتورة جديدة.';
+  String get retourRefabricationAide =>
+      'تُعاد من العملية الأولى ثم تُسلَّم بدون فاتورة جديدة.';
 
   @override
   String get retourRetouche => 'إعادة التصحيح';
 
   @override
-  String get retourRetoucheAide => 'رجوع إلى Fabrication (مثل رفض في المراقبة) ثم مراقبة وإعادة تسليم بدون فاتورة جديدة.';
+  String get retourRetoucheAide =>
+      'رجوع إلى Fabrication (مثل رفض في المراقبة) ثم مراقبة وإعادة تسليم بدون فاتورة جديدة.';
 
   @override
   String relivreesSansFacture(int n) {
@@ -4699,7 +4857,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sansPrix => 'بدون سعر';
 
   @override
-  String get sansPrixAide => 'يُحدَّد السعر لاحقًا في Tarification ويُنقل إلى هذا الوصل قبل الفاتورة.';
+  String get sansPrixAide =>
+      'يُحدَّد السعر لاحقًا في Tarification ويُنقل إلى هذا الوصل قبل الفاتورة.';
 
   @override
   String get total => 'المجموع';
@@ -4728,7 +4887,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chequesAEncaisser => 'شيكات للتحصيل';
 
   @override
-  String get tuileAideChequesEchus => 'شيكات حلّ أجلها: أودعها في البنك ثم « تم التحصيل » أو « مرفوض ».';
+  String get tuileAideChequesEchus =>
+      'شيكات حلّ أجلها: أودعها في البنك ثم « تم التحصيل » أو « مرفوض ».';
 
   @override
   String get histBlAnnule => 'إلغاء وصل التسليم';
