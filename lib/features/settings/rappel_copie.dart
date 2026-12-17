@@ -41,3 +41,49 @@ class RappelCopieExterne extends ConsumerWidget {
     );
   }
 }
+
+/// J3 — barre du haut : disque plein, sauvegarde automatique ratée, ou aucune copie
+/// depuis plus de 48 h (avant, visible seulement dans Paramètres → Sauvegarde).
+class AlerteSauvegarde extends ConsumerWidget {
+  const AlerteSauvegarde({super.key, this.onOuvrir});
+  final VoidCallback? onOuvrir;
+
+  static const delaiAlerte = Duration(hours: 48);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final service = ref.watch(sauvegardeServiceProvider).value;
+    final echec = ref.watch(echecSauvegardeProvider);
+    final liste = ref.watch(sauvegardesListeProvider).value;
+    return ValueListenableBuilder<bool>(
+      valueListenable: disquePleinSignale,
+      builder: (context, plein, _) {
+        final maintenant = ref.read(horlogeProvider).maintenant().toLocal();
+        final ancienne = service != null && liste != null && liste.isNotEmpty && maintenant.difference(liste.first.date) > delaiAlerte;
+        final (String? court, String long) = plein
+            ? (l.disquePleinCourt, l.disquePlein)
+            : echec != null
+            ? (l.sauvegardeEchoueeCourt, l.sauvegardeEchouee)
+            : ancienne
+            ? (l.sauvegardeEchoueeCourt, l.sauvegardeAncienne)
+            : (null, '');
+        if (court == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsetsDirectional.only(end: 10),
+          child: Tooltip(
+            message: long,
+            child: ActionChip(
+              key: const Key('alerte-sauvegarde'),
+              backgroundColor: AppColors.erreurFond,
+              side: BorderSide(color: AppColors.rouge.withValues(alpha: 0.5)),
+              avatar: Icon(plein ? Icons.storage : Icons.backup_outlined, color: AppColors.rouge, size: 18),
+              label: Text(court, style: const TextStyle(color: AppColors.rouge, fontWeight: FontWeight.w600)),
+              onPressed: onOuvrir,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

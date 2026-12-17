@@ -143,6 +143,14 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
                                     }
                                   : null,
                             ),
+                            AlerteSauvegarde(
+                              onOuvrir: Section.parametres.autorisee(session.permissions)
+                                  ? () {
+                                      ref.read(ongletParametresProvider.notifier).choisir(ongletSauvegarde);
+                                      context.go(Section.parametres.route);
+                                    }
+                                  : null,
+                            ),
                             const BoutonAlertesDelai(),
                             if (Section.commandes.autorisee(session.permissions) && !ref.watch(lectureSeuleProvider)) ...[
                               FilledButton.icon(

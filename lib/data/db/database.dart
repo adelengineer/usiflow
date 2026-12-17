@@ -115,7 +115,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -293,6 +293,10 @@ class AppDatabase extends _$AppDatabase {
         if (!cols.any((x) => x.read<String>('name') == 'utilisateur_id')) {
           await m.addColumn(syncFileAttente, syncFileAttente.utilisateurId);
         }
+      }
+      if (from < 16) {
+        final cols = await customSelect('PRAGMA table_info(pointage)').get();
+        if (!cols.any((x) => x.read<String>('name') == 'ecart_flux')) await m.addColumn(pointages, pointages.ecartFlux);
       }
       // Toujours : déclencheurs recréés avec les nouvelles colonnes.
       await installerDeclencheursRevision();

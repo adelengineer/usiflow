@@ -3789,6 +3789,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String get droitFacture => 'إصدار فاتورة';
 
   @override
+  String get disquePlein =>
+      'القرص ممتلئ: لا يستطيع UsiFlow حفظ أي شيء. حرّر مساحة (صور، فيديو، Téléchargements، نسخ قديمة) ثم أعد المحاولة. لم يضع شيء.';
+
+  @override
+  String get disquePleinCourt => 'القرص ممتلئ';
+
+  @override
+  String get sauvegardeEchoueeCourt => 'النسخ الاحتياطي متوقف';
+
+  @override
+  String get sauvegardeEchouee =>
+      'فشلت آخر نسخة احتياطية تلقائية: افتح Paramètres ← Sauvegarde وتحقق من المجلد والمساحة الحرة.';
+
+  @override
+  String get erreurDepassePrecedente =>
+      'عدد أكبر مما أعطته العملية السابقة (منتهية أو مُعلنة «جاهزة»). تحقق من الكمية، أو اطلب من الآلة السابقة أن تعلن قطعها الجاهزة.';
+
+  @override
+  String get depassePrecedenteConfirmer =>
+      'العملية السابقة لم تُعطِ بعد هذا العدد من القطع. هل تعلنه رغم ذلك؟ سيتحقق المكتب.';
+
+  @override
+  String get declarerQuandMeme => 'أعلن رغم ذلك';
+
+  @override
+  String conflitDepassePrecedente(String op, String prec, String n) {
+    return '$op: $n قطعة أُعلنت زيادة على ما أعطته $prec. تبقى القطعة في Fabrication: تحقق في «Pointages à vérifier» (تأكيد أو تصحيح الكمية).';
+  }
+
+  @override
+  String get corrigerQuantite => 'تصحيح الكمية';
+
+  @override
+  String excedentFlux(int n) {
+    return '$n زيادة على العملية السابقة';
+  }
+
+  @override
   String get notifCommandeModifiee => 'الطلبية تغيّرت';
 
   @override

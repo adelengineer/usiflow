@@ -6757,6 +6757,66 @@ abstract class AppLocalizations {
   /// **'Faire une facture'**
   String get droitFacture;
 
+  /// No description provided for @disquePlein.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disque plein : UsiFlow ne peut plus rien enregistrer. Libérez de la place (photos, vidéos, Téléchargements, anciennes copies), puis réessayez. Rien n’est perdu.'**
+  String get disquePlein;
+
+  /// No description provided for @disquePleinCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disque plein'**
+  String get disquePleinCourt;
+
+  /// No description provided for @sauvegardeEchoueeCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde en panne'**
+  String get sauvegardeEchoueeCourt;
+
+  /// No description provided for @sauvegardeEchouee.
+  ///
+  /// In fr, this message translates to:
+  /// **'La dernière sauvegarde automatique a échoué : ouvrez Paramètres → Sauvegarde et vérifiez le dossier et la place libre.'**
+  String get sauvegardeEchouee;
+
+  /// No description provided for @erreurDepassePrecedente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de pièces que l’opération précédente n’en a données (faites ou signalées « prêtes »). Vérifiez la quantité, ou demandez au poste précédent de signaler ses pièces prêtes.'**
+  String get erreurDepassePrecedente;
+
+  /// No description provided for @depassePrecedenteConfirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’opération précédente n’a pas encore donné autant de pièces. Déclarer quand même ? Le bureau devra vérifier.'**
+  String get depassePrecedenteConfirmer;
+
+  /// No description provided for @declarerQuandMeme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer quand même'**
+  String get declarerQuandMeme;
+
+  /// No description provided for @conflitDepassePrecedente.
+  ///
+  /// In fr, this message translates to:
+  /// **'{op} : {n} pièce(s) déclarée(s) de plus que ce que {prec} a donné. La pièce reste en Fabrication : vérifiez dans « Pointages à vérifier » (valider ou corriger la quantité).'**
+  String conflitDepassePrecedente(String op, String prec, String n);
+
+  /// No description provided for @corrigerQuantite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger la quantité'**
+  String get corrigerQuantite;
+
+  /// No description provided for @excedentFlux.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} de plus que l’opération précédente'**
+  String excedentFlux(int n);
+
   /// No description provided for @notifCommandeModifiee.
   ///
   /// In fr, this message translates to:

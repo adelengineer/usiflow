@@ -3834,6 +3834,44 @@ class AppLocalizationsFr extends AppLocalizations {
   String get droitFacture => 'Faire une facture';
 
   @override
+  String get disquePlein =>
+      'Disque plein : UsiFlow ne peut plus rien enregistrer. Libérez de la place (photos, vidéos, Téléchargements, anciennes copies), puis réessayez. Rien n’est perdu.';
+
+  @override
+  String get disquePleinCourt => 'Disque plein';
+
+  @override
+  String get sauvegardeEchoueeCourt => 'Sauvegarde en panne';
+
+  @override
+  String get sauvegardeEchouee =>
+      'La dernière sauvegarde automatique a échoué : ouvrez Paramètres → Sauvegarde et vérifiez le dossier et la place libre.';
+
+  @override
+  String get erreurDepassePrecedente =>
+      'Plus de pièces que l’opération précédente n’en a données (faites ou signalées « prêtes »). Vérifiez la quantité, ou demandez au poste précédent de signaler ses pièces prêtes.';
+
+  @override
+  String get depassePrecedenteConfirmer =>
+      'L’opération précédente n’a pas encore donné autant de pièces. Déclarer quand même ? Le bureau devra vérifier.';
+
+  @override
+  String get declarerQuandMeme => 'Déclarer quand même';
+
+  @override
+  String conflitDepassePrecedente(String op, String prec, String n) {
+    return '$op : $n pièce(s) déclarée(s) de plus que ce que $prec a donné. La pièce reste en Fabrication : vérifiez dans « Pointages à vérifier » (valider ou corriger la quantité).';
+  }
+
+  @override
+  String get corrigerQuantite => 'Corriger la quantité';
+
+  @override
+  String excedentFlux(int n) {
+    return '$n de plus que l’opération précédente';
+  }
+
+  @override
   String get notifCommandeModifiee => 'Commande modifiée';
 
   @override

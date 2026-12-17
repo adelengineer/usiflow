@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/util/disque_plein.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
 
@@ -310,6 +311,8 @@ String codeLangue(String code) => switch (code) {
 
 /// Message bref en bas d'écran, avec « Annuler » optionnel (au lieu de « Êtes-vous sûr ? », § 5).
 void afficherMessage(BuildContext context, String texte, {VoidCallback? onAnnuler, bool erreur = false}) {
+  // J3 — erreur technique « database or disk is full » : message clair à la place.
+  if (erreur && signalerSiDisquePlein(texte)) texte = context.l10n.disquePlein;
   final m = ScaffoldMessenger.of(context);
   m.hideCurrentSnackBar();
   m.showSnackBar(

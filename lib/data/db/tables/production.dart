@@ -273,6 +273,11 @@ class Pointages extends Table with ColonnesSync {
   /// plus des bonnes ([quantiteFaite]) ; elles sont à refaire.
   IntColumn get quantiteRebut => integer().nullable()();
   TextColumn get motifRebut => text().nullable()();
+
+  /// v16 — J6 : FIN d'une opération qui déclare PLUS de pièces que l'opération précédente
+  /// n'en a données (faites ou signalées « prêtes ») : l'excédent. Tant que le pointage est
+  /// « à vérifier », l'opération ne se termine pas (la pièce reste en Fabrication).
+  IntColumn get ecartFlux => integer().nullable()();
 }
 
 /// Présence de l'ouvrier (v4) : « Début de journée » / « Fin de journée » sur le téléphone.

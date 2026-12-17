@@ -1,8 +1,10 @@
 // Jeu 3 (2026-12-17) — cas 6 : une pièce passe du tour (Op.10) à la fraiseuse (Op.20) en
 // chevauchement, avec la matière prise d'un reste d'une commande précédente + un achat.
 // Cas 5 (réimpression de fiche) à la fin.
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
+import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/stock_repository.dart';
 
@@ -86,7 +88,7 @@ void main() {
     print('J3-6a\n$out');
   });
 
-  test('J3-6c Op.10 : 2 rebuts ; Op.20 déclare quand même 10 (en ligne)', () async {
+  test('J3-6c (v0.3.33) Op.10 : 2 rebuts après que Op.20 a déclaré 10 → Op.20 à vérifier, la pièce n’avance pas', () async {
     final x = await preparer();
     final a10 = await w.atelier.affecter(pieceId: x.piece, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, operationId: x.op10, acteur: w.resp);
     final a20 = await w.atelier.affecter(pieceId: x.piece, machineId: w.machines['F1']!, ouvrierId: w.ouvriers['Yacine']!, operationId: x.op20, acteur: w.resp);
@@ -95,35 +97,62 @@ void main() {
     await w.atelier.debut(a10, acteur: k);
     await w.atelier.debut(a20, acteur: y);
     w.avancer(const Duration(hours: 1));
-    Object? e;
-    try {
-      await w.atelier.fin(a20, quantite: 10, acteur: y);
-    } catch (err) {
-      e = err;
-    }
+    // Op.10 encore au travail : B peut finir avant que A pointe (flux normal).
+    await w.atelier.fin(a20, quantite: 10, acteur: y);
     await w.atelier.fin(a10, quantite: 8, rebut: 2, motifRebut: 'cote', acteur: k);
-    final p = await w.flux.piece(x.piece);
+    final fin20 = (await (w.s.db.select(w.s.db.pointages)..where((p) => p.affectationId.equals(a20) & p.type.equals('fin'))).get()).single;
+    expect(fin20.ecartFlux, 2);
+    expect(fin20.aVerifier, isTrue);
+    final alertes = await w.s.db.select(w.s.db.notificationsAtelier).get();
+    expect(alertes.map((a) => a.texte), contains('depasse_precedente:Fraisage|Tournage|2'));
+    // Karim refait les 2 pièces : la pièce NE part PAS au Contrôle (Op.20 à vérifier).
+    final r10 = await w.atelier.affecter(pieceId: x.piece, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, operationId: x.op10, acteur: w.resp);
+    await w.atelier.debut(r10, acteur: k);
+    await w.atelier.fin(r10, quantite: 2, acteur: k);
+    expect((await w.flux.piece(x.piece)).etapeActuelle, 'fabrication');
+    // Le bureau corrige : Yacine n'a fraisé que 8. Il reste 2 à fraiser.
+    await w.atelier.corrigerQuantiteFin(fin20.id, quantite: 8, acteur: w.resp);
+    expect((await w.flux.piece(x.piece)).etapeActuelle, 'fabrication');
+    final r20 = await w.atelier.affecter(pieceId: x.piece, machineId: w.machines['F1']!, ouvrierId: w.ouvriers['Yacine']!, operationId: x.op20, acteur: w.resp);
+    expect((await (w.s.db.select(w.s.db.affectations)..where((a) => a.id.equals(r20))).getSingle()).quantite, 2);
+    await w.atelier.debut(r20, acteur: y);
+    await w.atelier.fin(r20, quantite: 2, acteur: y);
+    expect((await w.flux.piece(x.piece)).etapeActuelle, 'controle');
+  });
+
+  test('J3-6d (v0.3.33) Op.10 close à 6 ; Op.20 déclare 10 → refusé, puis « déclarer quand même » = à vérifier', () async {
+    final x = await preparer();
+    final a10 = await w.atelier.affecter(pieceId: x.piece, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, operationId: x.op10, acteur: w.resp);
+    final a20 = await w.atelier.affecter(pieceId: x.piece, machineId: w.machines['F1']!, ouvrierId: w.ouvriers['Yacine']!, operationId: x.op20, acteur: w.resp);
+    final k = Acteur(utilisateurId: w.ouvriers['Karim'], appareilId: 'srv');
+    final y = Acteur(utilisateurId: w.ouvriers['Yacine'], appareilId: 'srv');
+    await w.atelier.debut(a10, acteur: k);
+    await w.atelier.fin(a10, quantite: 6, acteur: k); // fin de poste : 6 faites, 4 reviennent « à affecter »
+    await w.atelier.debut(a20, acteur: y);
+    await expectLater(
+      w.atelier.fin(a20, quantite: 10, acteur: y),
+      throwsA(isA<FluxException>().having((e) => e.erreur, 'erreur', ErreurFlux.depassePrecedente)),
+    );
+    await w.atelier.fin(a20, quantite: 10, acteur: y, forcer: true);
+    expect(await w.atelier.ecartEnAttente(x.op20), 4);
+  });
+
+  test('J3-6e (v0.3.33) hors ligne : le Serveur trouve l’excédent envoyé par un téléphone', () async {
+    final x = await preparer();
+    final a10 = await w.atelier.affecter(pieceId: x.piece, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, operationId: x.op10, acteur: w.resp);
+    final a20 = await w.atelier.affecter(pieceId: x.piece, machineId: w.machines['F1']!, ouvrierId: w.ouvriers['Yacine']!, operationId: x.op20, acteur: w.resp);
+    final tk = await w.appareil('tel-karim', 'telephone');
+    final ty = await w.appareil('tel-yacine', 'telephone');
+    await tk.atelier.debut(a10, acteur: ouv(w, 'Karim', tk));
+    await ty.atelier.debut(a20, acteur: ouv(w, 'Yacine', ty));
+    w.avancer(const Duration(hours: 1));
+    await ty.atelier.fin(a20, quantite: 10, acteur: ouv(w, 'Yacine', ty)); // le téléphone ne voit pas le rebut de Karim
+    await tk.atelier.fin(a10, quantite: 7, rebut: 3, motifRebut: 'cote', acteur: ouv(w, 'Karim', tk));
+    await w.toutSynchroniser();
+    expect(await w.atelier.ecartEnAttente(x.op20), 3);
     final ops = await w.flux.operations(x.piece);
-    // ignore: avoid_print
-    print('J3-6c FIN Op.20 = 10 avant la fin d’Op.10 : ${e ?? 'acceptée'} ; ensuite Op.10 = 8 bonnes + 2 rebuts → '
-        'étape=${p.etapeActuelle} faite=${p.quantiteFaite} ops=${ops.map((o) => '${o.description}:${o.statut}')}');
-    // Karim refait les 2 pièces au tour : Op.20 n'a jamais vu ces 2 pièces.
-    final reste = await w.atelier.aAffecter(x.piece, operationId: x.op10);
-    String? r10;
-    try {
-      r10 = await w.atelier.affecter(pieceId: x.piece, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, operationId: x.op10, acteur: w.resp);
-    } catch (err) {
-      // ignore: avoid_print
-      print('J3-6c ré-affectation Op.10 : $err (reste=${reste?.reste})');
-    }
-    if (r10 != null) {
-      await w.atelier.debut(r10, acteur: k);
-      await w.atelier.fin(r10, quantite: 2, acteur: k);
-    }
-    final p2 = await w.flux.piece(x.piece);
-    final ops2 = await w.flux.operations(x.piece);
-    // ignore: avoid_print
-    print('J3-6c après les 2 refaites au tour : étape=${p2.etapeActuelle} ops=${ops2.map((o) => '${o.description}:${o.statut}')}');
+    expect(ops.last.statut, isNot('terminee'));
+    expect((await w.flux.piece(x.piece)).etapeActuelle, 'fabrication');
   });
 
   test('J3-6b retour arrière en Achats pendant que le tour travaille : stock et affectation', () async {

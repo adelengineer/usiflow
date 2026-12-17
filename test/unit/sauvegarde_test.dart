@@ -44,8 +44,25 @@ void main() {
       expect(await s.sauvegarderSiNecessaire(), isNotNull);
     }
     final liste = await s.lister();
-    expect(liste.length, 3);
+    // 3 copies quotidiennes + la plus récente de la semaine précédente (J4, v0.3.33).
+    expect(liste.length, 4);
     expect(liste.first.date.isAfter(liste.last.date), isTrue);
+  });
+
+  test('J4 une année de copies quotidiennes → 7 jours + 4 semaines + 12 mois, pas 365', () {
+    final debut = DateTime(2026, 1, 1, 9);
+    final liste = [
+      for (var i = 0; i < 365; i++)
+        FichierSauvegarde(File('/x/${SauvegardeService.nomPour(debut.add(Duration(days: i)))}'), debut.add(Duration(days: i)), 1),
+    ];
+    final garder = SauvegardeService.aGarder(liste, 7);
+    final dates = [for (final f in liste) if (garder.contains(f.fichier.path)) f.date]..sort();
+    // 7 derniers jours gardés.
+    for (var i = 358; i < 365; i++) {
+      expect(garder, contains(liste[i].fichier.path));
+    }
+    expect(garder.length, inInclusiveRange(18, 25), reason: 'gardées : $dates');
+    expect(dates.first.isBefore(DateTime(2026, 2, 1)), isTrue, reason: 'une copie d’il y a ~12 mois');
   });
 
   test('restauration au démarrage + jamais de numéro réutilisé', () async {

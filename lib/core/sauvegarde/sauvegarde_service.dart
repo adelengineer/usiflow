@@ -5,7 +5,10 @@ import 'package:drift/drift.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
 import '../../data/db/database.dart';
+import '../util/disque_plein.dart';
 import '../util/horloge.dart';
+
+export '../util/disque_plein.dart';
 
 /// Une sauvegarde présente dans le dossier.
 class FichierSauvegarde {
@@ -31,8 +34,19 @@ class SauvegardeEndommagee implements Exception {
   const SauvegardeEndommagee();
 }
 
+/// J3 — la sauvegarde n'a pas pu être écrite ([disquePlein] : plus de place sur le disque).
+/// Rien n'est laissé derrière (pas de fichier `.partiel`) ; les copies précédentes sont gardées.
+class SauvegardeEchouee implements Exception, EchecDisquePlein {
+  const SauvegardeEchouee({required this.disquePlein, this.cause});
+  @override
+  final bool disquePlein;
+  final Object? cause;
+  @override
+  String toString() => 'SauvegardeEchouee(disquePlein: $disquePlein, $cause)';
+}
+
 class SauvegardeService {
-  SauvegardeService(this.db, {required this.dossier, this.conserver = 14, Horloge? horloge}) : horloge = horloge ?? const HorlogeSysteme();
+  SauvegardeService(this.db, {required this.dossier, this.conserver = 7, Horloge? horloge}) : horloge = horloge ?? const HorlogeSysteme();
 
   final AppDatabase db;
   final Directory dossier;
@@ -80,24 +94,84 @@ class SauvegardeService {
 
   Future<FichierSauvegarde> sauvegarder() async {
     await dossier.create(recursive: true);
+    // J3 — restes d'essais ratés (disque plein, coupure) : ils prennent la place d'une copie entière.
+    await supprimerPartiels();
     final maintenant = horloge.maintenant().toLocal();
     final cible = File('${dossier.path}${Platform.pathSeparator}${nomPour(maintenant)}');
-    if (await cible.exists()) await cible.delete();
     // R5 — écrite sous un nom temporaire puis renommée : une coupure de courant ne laisse
     // jamais une copie « la plus récente » à moitié écrite dans la liste.
     final tmp = File('${cible.path}.partiel');
-    if (await tmp.exists()) await tmp.delete();
-    await db.customStatement('VACUUM INTO ?', [tmp.path]);
+    try {
+      await db.customStatement('VACUUM INTO ?', [tmp.path]);
+    } catch (e) {
+      try {
+        if (await tmp.exists()) await tmp.delete();
+      } on FileSystemException {
+        // Rien de plus à faire : supprimé au prochain essai.
+      }
+      throw SauvegardeEchouee(disquePlein: estDisquePlein(e), cause: e);
+    }
+    if (await cible.exists()) await cible.delete();
     await tmp.rename(cible.path);
     await ecrireProtection();
     await _nettoyer();
     return FichierSauvegarde(cible, maintenant, await cible.length());
   }
 
+  /// Supprime les fichiers `.partiel` laissés par une sauvegarde interrompue.
+  Future<int> supprimerPartiels() async {
+    if (!await dossier.exists()) return 0;
+    var n = 0;
+    await for (final e in dossier.list()) {
+      if (e is File && e.path.endsWith('$extension.partiel')) {
+        try {
+          await e.delete();
+          n++;
+        } on FileSystemException {
+          // Fichier verrouillé : réessayé la prochaine fois.
+        }
+      }
+    }
+    return n;
+  }
+
+  /// J4 — copies gardées : les [conserver] plus récentes (une par jour), puis la plus
+  /// récente de chacune des [semainesGardees] semaines et des [moisGardes] mois précédents.
+  /// Un an d'historique avec ~23 copies au lieu de 365.
+  static const semainesGardees = 4;
+  static const moisGardes = 12;
+
+  static Set<String> aGarder(List<FichierSauvegarde> liste, int conserver) {
+    final triee = [...liste]..sort((a, b) => b.date.compareTo(a.date));
+    final n = conserver < 1 ? 1 : conserver;
+    String semaine(DateTime d) {
+      final lundi = DateTime(d.year, d.month, d.day - (d.weekday - 1));
+      return '${lundi.year}-${lundi.month}-${lundi.day}';
+    }
+
+    String mois(DateTime d) => '${d.year}-${d.month}';
+    final garder = <String>{};
+    final semaines = <String>{}, moisVus = <String>{};
+    for (final (i, f) in triee.indexed) {
+      final s = semaine(f.date), m = mois(f.date);
+      var garde = i < n;
+      // Les copies quotidiennes couvrent déjà leur semaine et leur mois.
+      if (!garde && !semaines.contains(s) && semaines.length < semainesGardees + 1) garde = true;
+      if (!garde && !moisVus.contains(m) && moisVus.length < moisGardes + 1) garde = true;
+      if (garde) {
+        garder.add(f.fichier.path);
+        semaines.add(s);
+        moisVus.add(m);
+      }
+    }
+    return garder;
+  }
+
   Future<void> _nettoyer() async {
     final liste = await lister();
-    for (final f in liste.skip(conserver < 1 ? 1 : conserver)) {
-      await f.fichier.delete();
+    final garder = aGarder(liste, conserver);
+    for (final f in liste) {
+      if (!garder.contains(f.fichier.path)) await f.fichier.delete();
     }
   }
 

@@ -132,11 +132,28 @@ class CartePointagesAVerifier extends ConsumerWidget {
                       ].join(' → '),
                       if (p.pointage.note == 'fiche_perdue') l.noteFichePerdue,
                       if (p.pointage.note == 'heure_declaree') l.noteHeureDeclaree,
+                      if ((p.pointage.ecartFlux ?? 0) > 0) '${l.quantite} ${p.pointage.quantiteFaite} : ${l.excedentFlux(p.pointage.ecartFlux!)}',
                     ].join(' · '),
                   ),
                   trailing: Wrap(
                     spacing: 8,
                     children: [
+                      // J6 — Op.N a déclaré plus que Op.N-1 n'a donné : corriger la quantité.
+                      if ((p.pointage.ecartFlux ?? 0) > 0)
+                        OutlinedButton(
+                          key: Key('corriger-quantite-${p.pointage.id}'),
+                          onPressed: () async {
+                            final q = await demanderTexte(
+                              context,
+                              titre: l.corrigerQuantite,
+                              initial: '${(p.pointage.quantiteFaite ?? 0) - p.pointage.ecartFlux!}',
+                            );
+                            final n = int.tryParse(q ?? '');
+                            if (n == null || !context.mounted) return;
+                            await executer(context, () => repo.corrigerQuantiteFin(p.pointage.id, quantite: n, acteur: acteur), succes: l.pointageCorrige);
+                          },
+                          child: Text(l.corrigerQuantite),
+                        ),
                       OutlinedButton(
                         key: Key('corriger-${p.pointage.id}'),
                         onPressed: () async {

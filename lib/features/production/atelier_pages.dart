@@ -1147,11 +1147,12 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
           onPressed: _debut == null || _fin == null
               ? null
               : () async {
-                  final ok = await executer(
+                  final ok = await executerFin(
                     context,
-                    () => ref
+                    (forcer) => ref
                         .read(atelierRepoProvider)
                         .saisirFiche(
+                          forcer: forcer,
                           widget.t.affectation.id,
                           debut: _a(_debut!),
                           fin: _a(_fin!),

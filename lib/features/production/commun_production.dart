@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/util/disque_plein.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/devis_repository.dart';
@@ -44,6 +45,7 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.heuresInvalides => l.erreurHeures,
   ErreurFlux.dejaAffectee => l.erreurDejaAffectee,
   ErreurFlux.depasseReste => l.erreurQuantiteSansMachine,
+  ErreurFlux.depassePrecedente => l.erreurDepassePrecedente,
   ErreurFlux.machineEnDouble => l.erreurMachineEnDouble,
   ErreurFlux.provenanceInvalide => l.erreurProvenance,
   ErreurFlux.stockInsuffisant => l.erreurStockInsuffisant,
@@ -179,8 +181,39 @@ Future<bool> executer(BuildContext context, Future<void> Function() action, {Str
         ErreurJournee.pasCommencee => l.erreurJourneePasCommencee,
       }, erreur: true);
     }
+  } catch (e) {
+    // J3 — disque plein : message clair au lieu de l'erreur technique.
+    if (!signalerSiDisquePlein(e)) rethrow;
+    if (context.mounted) afficherMessage(context, l.disquePlein, erreur: true);
   }
   return false;
+}
+
+/// J6 — FIN (téléphone ou fiche papier) : si l'opération précédente n'a pas encore donné
+/// autant de pièces, on demande « Déclarer quand même ? » (le bureau vérifiera).
+Future<bool> executerFin(BuildContext context, Future<void> Function(bool forcer) action, {String? succes}) {
+  final l = context.l10n;
+  return executer(context, () async {
+    try {
+      await action(false);
+    } on FluxException catch (e) {
+      if (e.erreur != ErreurFlux.depassePrecedente || !context.mounted) rethrow;
+      final oui = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          key: const Key('depasse-precedente'),
+          icon: const Icon(Icons.call_split, color: AppColors.orange),
+          content: Text(l.depassePrecedenteConfirmer),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
+            FilledButton(key: const Key('depasse-precedente-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.declarerQuandMeme)),
+          ],
+        ),
+      );
+      if (oui != true) rethrow;
+      await action(true);
+    }
+  }, succes: succes);
 }
 
 /// Isole un texte technique latin (brut, cotes, références) dans une phrase arabe :

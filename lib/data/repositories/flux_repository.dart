@@ -27,6 +27,9 @@ enum ErreurFlux {
   heuresInvalides,
   dejaAffectee,
   depasseReste,
+
+  /// J6 — Op.N : plus de pièces que l'opération précédente n'en a données.
+  depassePrecedente,
   machineEnDouble,
   provenanceInvalide,
   stockInsuffisant,

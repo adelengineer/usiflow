@@ -1,4 +1,4 @@
-// Jeu 3 (2026-12-17) — cas 3 : disque plein sur le PC Serveur (tmpfs de 3 Mo monté sur /tmp/plein).
+// Jeu 3 (2026-12-17) — cas 3 : disque plein sur le PC Serveur (tmpfs de 6 Mo monté sur /tmp/plein).
 // Lancer seulement si /tmp/plein existe (sinon le test est sauté).
 import 'dart:io';
 
@@ -30,8 +30,19 @@ void main() {
     final premiere = await sauv.sauvegarder();
     // Le disque se remplit (photos, vidéos…) : il reste ~150 Ko.
     final bourrage = File('${plein.path}/bourrage.bin');
-    final libre = 3 * 1024 * 1024 - plein.listSync(recursive: true).whereType<File>().fold<int>(0, (a, f) => a + f.lengthSync());
-    bourrage.writeAsBytesSync(List.filled(libre - 150 * 1024, 1));
+    final df = (await Process.run('df', ['-B1', '--output=avail', plein.path])).stdout as String;
+    final libre = int.parse(df.trim().split('\n').last.trim());
+    if (libre > 64 * 1024 * 1024) {
+      markTestSkipped('/tmp/plein n’est pas un petit disque (tmpfs 6 Mo) : test sauté');
+      await db.close();
+      return;
+    }
+    final tailleBase = File('${plein.path}/usiflow.db').lengthSync() + (File('${plein.path}/usiflow.db-wal').existsSync() ? File('${plein.path}/usiflow.db-wal').lengthSync() : 0);
+    // Moins que la taille d'une copie, mais assez pour continuer à travailler.
+    final garder = tailleBase ~/ 2;
+    // ignore: avoid_print
+    print('base=${tailleBase ~/ 1024} Ko ; libre laissé=${garder ~/ 1024} Ko');
+    bourrage.writeAsBytesSync(List.filled(libre - garder, 1));
     c.horloge.avancer(const Duration(days: 1));
     Object? erreurSauvegarde;
     try {
@@ -44,7 +55,7 @@ void main() {
     var creees = 0;
     Object? erreurSaisie;
     try {
-      for (var i = 0; i < 2000; i++) {
+      for (var i = 0; i < 20; i++) {
         await commandes.creer(
           SaisieCommande(
             clientId: client,
@@ -78,6 +89,9 @@ void main() {
         '(première gardée=${premiere.fichier.existsSync()})');
     expect(integrite, 'ok');
     expect(enBase, creees, reason: 'aucune commande à moitié enregistrée');
+    expect(estDisquePlein(erreurSauvegarde), isTrue, reason: 'erreur reconnue : message clair');
+    expect(fichiers.where((f) => f.endsWith('.partiel')), isEmpty, reason: 'J3 : pas de .partiel laissé');
+    expect(estDisquePlein(erreurSaisie), isTrue, reason: 'J3 : l’erreur de saisie est reconnue → message « disque plein »');
     await db.close();
   }, skip: !plein.existsSync());
 }

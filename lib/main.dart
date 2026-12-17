@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,16 @@ import 'providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // J3 — toute écriture refusée faute de place allume le bandeau « disque plein ».
+  final surErreurFlutter = FlutterError.onError;
+  FlutterError.onError = (d) {
+    signalerSiDisquePlein(d.exception);
+    surErreurFlutter?.call(d);
+  };
+  PlatformDispatcher.instance.onError = (e, pile) {
+    signalerSiDisquePlein(e);
+    return false;
+  };
   // Usage algérien : chiffres latins (0-9) aussi dans les dates en arabe.
   DateFormat.useNativeDigitsByDefaultFor('ar', false);
   await preparerFenetre();

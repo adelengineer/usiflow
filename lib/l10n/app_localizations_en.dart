@@ -3815,6 +3815,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get droitFacture => 'Issue an invoice';
 
   @override
+  String get disquePlein =>
+      'Disk full: UsiFlow can no longer save anything. Free some space (photos, videos, Downloads, old copies), then try again. Nothing is lost.';
+
+  @override
+  String get disquePleinCourt => 'Disk full';
+
+  @override
+  String get sauvegardeEchoueeCourt => 'Backup failing';
+
+  @override
+  String get sauvegardeEchouee =>
+      'The last automatic backup failed: open Settings → Backup and check the folder and free space.';
+
+  @override
+  String get erreurDepassePrecedente =>
+      'More parts than the previous operation has given (finished or reported “ready”). Check the quantity, or ask the previous machine to report its ready parts.';
+
+  @override
+  String get depassePrecedenteConfirmer =>
+      'The previous operation has not given that many parts yet. Declare anyway? The office will have to check.';
+
+  @override
+  String get declarerQuandMeme => 'Declare anyway';
+
+  @override
+  String conflitDepassePrecedente(String op, String prec, String n) {
+    return '$op: $n part(s) declared beyond what $prec gave. The part stays in Machining: check in “Clockings to check” (confirm or correct the quantity).';
+  }
+
+  @override
+  String get corrigerQuantite => 'Correct quantity';
+
+  @override
+  String excedentFlux(int n) {
+    return '$n more than the previous operation';
+  }
+
+  @override
   String get notifCommandeModifiee => 'Order changed';
 
   @override

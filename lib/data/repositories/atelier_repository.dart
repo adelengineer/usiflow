@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
+import '../../core/util/ids.dart';
 import '../../domain/etapes.dart';
 import '../../domain/horaires.dart';
 import '../db/database.dart';
@@ -1032,6 +1033,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     int? quantiteRebut,
     String? motifRebut,
     String? source,
+    int? ecartFlux,
   }) async {
     final now = horloge.maintenant();
     final h = horodatage ?? now;
@@ -1064,7 +1066,8 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
             quantiteRebut: Value(quantiteRebut == null || quantiteRebut <= 0 ? null : quantiteRebut),
             motifRebut: Value(motifRebut == null || motifRebut.trim().isEmpty ? null : motifRebut.trim()),
             note: Value(note),
-            aVerifier: Value(verifier),
+            aVerifier: Value(verifier || (ecartFlux ?? 0) > 0),
+            ecartFlux: Value(ecartFlux != null && ecartFlux > 0 ? ecartFlux : null),
             source: source == null ? const Value.absent() : Value(source),
             saisiParId: Value(saisie ? acteur.utilisateurId : null),
             createdAt: Value(now),
@@ -1178,6 +1181,10 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     String? note,
     bool aVerifier = false,
     String? source,
+
+    /// J6 — déclarer quand même plus que ce que l'opération précédente a donné : le
+    /// pointage est alors « à vérifier » et le bureau est prévenu.
+    bool forcer = false,
   }) => db.transaction(() async {
     if (quantite < 0 || rebut < 0) throw const FluxException(ErreurFlux.quantiteInvalide);
     final a = await _affectation(affectationId);
@@ -1191,6 +1198,9 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
       throw const FluxException(ErreurFlux.premiereNonValidee);
     }
     final now = horloge.maintenant();
+    // J6 — Op.N ne peut pas déclarer plus que ce que Op.N-1 a donné.
+    final ecart = a.retouche ? 0 : await ecartFlux(op, quantite);
+    if (ecart > 0 && !forcer) throw const FluxException(ErreurFlux.depassePrecedente);
     await _pointer(
       a,
       'fin',
@@ -1203,11 +1213,15 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
       note: note,
       aVerifier: aVerifier,
       source: source,
+      ecartFlux: ecart,
     );
+    if (ecart > 0) await _signalerEcartFlux(op, ecart, acteur);
     await _solderFiches(a.id, saisie ? 'saisie' : 'remplacee_par_telephone', acteur);
     await (db.update(db.affectations)..where((x) => x.id.equals(a.id))).write(
       AffectationsCompanion(statut: const Value('terminee'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
     );
+    // J6 — Op.N-1 qui finit (rebuts compris) : l'opération suivante a-t-elle déclaré trop ?
+    if (!a.retouche) await verifierSuivante(op, acteur);
     final restantes = await db
         .customSelect(
           "SELECT COUNT(*) AS n FROM affectation WHERE operation_id = ?1 AND supprime = 0 AND statut IN ('en_file','en_cours')",
@@ -1286,6 +1300,177 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
               .getSingle())
           .read<int>('q');
 
+  // ------------------------------------------------------------ J6 — flux entre opérations
+  Future<Operation?> _precedente(Operation op) async =>
+      (await flux.operations(op.pieceId)).where((o) => o.ordre < op.ordre).lastOrNull;
+
+  Future<Operation?> _suivante(Operation op) async =>
+      (await flux.operations(op.pieceId)).where((o) => o.ordre > op.ordre).firstOrNull;
+
+  /// Pièces données par [operationId] : FIN des affectations terminées, « prêtes » signalées
+  /// des affectations en cours, sous-traitance reçue.
+  Future<int> pretesOperation(String operationId) async =>
+      (await db.customSelect('SELECT ${sqlFaitOperation('?1')} AS q', variables: [Variable.withString(operationId)]).getSingle())
+          .read<int>('q');
+
+  /// Excédent déjà signalé et pas encore vérifié par le bureau, sur une opération.
+  Future<int> ecartEnAttente(String operationId) async => (await db
+          .customSelect(
+            'SELECT IFNULL(SUM(pt.ecart_flux), 0) AS e FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id '
+            "WHERE af.operation_id = ?1 AND pt.type = 'fin' AND pt.supprime = 0 AND pt.a_verifier = 1",
+            variables: [Variable.withString(operationId)],
+          )
+          .getSingle())
+      .read<int>('e');
+
+  /// Excédent (> 0) si [op] déclarait [quantite] de plus : total déclaré − pièces données par
+  /// l'opération précédente − excédents déjà signalés. 0 = rien à signaler.
+  ///
+  /// Tant que l'opération précédente a encore une machine au travail, rien n'est signalé :
+  /// l'ouvrier de Op.N-1 n'a peut-être pas encore pointé (B finit avant que A pointe sa
+  /// FIN : normal en flux). Le contrôle se fait quand Op.N-1 n'a plus personne au travail
+  /// — ses quantités sont alors définitives (rebuts compris).
+  Future<int> ecartFlux(Operation op, int quantite) async {
+    final prec = await _precedente(op);
+    if (prec == null || prec.externe) return 0;
+    final actives = await db
+        .customSelect(
+          "SELECT COUNT(*) AS n FROM affectation WHERE operation_id = ?1 AND supprime = 0 AND statut IN ('en_file','en_cours')",
+          variables: [Variable.withString(prec.id)],
+        )
+        .getSingle();
+    if (actives.read<int>('n') > 0) return 0;
+    final deja = await _faiteOperation(op.id);
+    final signale = await db
+        .customSelect(
+          'SELECT IFNULL(SUM(pt.ecart_flux), 0) AS e FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id '
+          "WHERE af.operation_id = ?1 AND pt.type = 'fin' AND pt.supprime = 0",
+          variables: [Variable.withString(op.id)],
+        )
+        .getSingle();
+    final e = deja + quantite - await pretesOperation(prec.id) - signale.read<int>('e');
+    return e > 0 ? e : 0;
+  }
+
+  /// Après une FIN (ou un envoi de téléphone) sur [op] : si l'opération suivante a déjà
+  /// déclaré plus que ce que [op] a finalement donné (rebuts), son dernier FIN passe
+  /// « à vérifier » avec l'excédent, et le bureau est prévenu.
+  Future<void> verifierSuivante(Operation op, Acteur acteur) async {
+    final suiv = await _suivante(op);
+    if (suiv == null || suiv.statut == 'terminee') return;
+    final e = await ecartFlux(suiv, 0);
+    if (e <= 0) return;
+    final dernier = await db
+        .customSelect(
+          'SELECT pt.id, IFNULL(pt.ecart_flux, 0) AS e FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id '
+          "WHERE af.operation_id = ?1 AND af.retouche = 0 AND pt.type = 'fin' AND pt.supprime = 0 ORDER BY pt.horodatage DESC LIMIT 1",
+          variables: [Variable.withString(suiv.id)],
+        )
+        .getSingleOrNull();
+    if (dernier == null) return;
+    await (db.update(db.pointages)..where((x) => x.id.equals(dernier.read<String>('id')))).write(
+      PointagesCompanion(
+        ecartFlux: Value(dernier.read<int>('e') + e),
+        aVerifier: const Value(true),
+        updatedAt: Value(horloge.maintenant()),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
+    await _signalerEcartFlux(suiv, e, acteur);
+  }
+
+  /// Serveur, après l'envoi d'un téléphone (qui ne voyait que sa copie) : recalcule les
+  /// excédents de chaque opération ; une opération avec un excédent à vérifier n'est pas
+  /// « terminée » (même si le téléphone l'a crue finie).
+  Future<void> reconcilierFlux(String pieceId, {required Acteur acteur}) async {
+    for (final op in await flux.operations(pieceId)) {
+      final e = await ecartFlux(op, 0);
+      if (e > 0) {
+        final dernier = await db
+            .customSelect(
+              'SELECT pt.id, IFNULL(pt.ecart_flux, 0) AS e FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id '
+              "WHERE af.operation_id = ?1 AND af.retouche = 0 AND pt.type = 'fin' AND pt.supprime = 0 ORDER BY pt.horodatage DESC LIMIT 1",
+              variables: [Variable.withString(op.id)],
+            )
+            .getSingleOrNull();
+        if (dernier != null) {
+          await (db.update(db.pointages)..where((x) => x.id.equals(dernier.read<String>('id')))).write(
+            PointagesCompanion(
+              ecartFlux: Value(dernier.read<int>('e') + e),
+              aVerifier: const Value(true),
+              updatedAt: Value(horloge.maintenant()),
+              appareilOrigine: Value(acteur.appareilId),
+            ),
+          );
+          await _signalerEcartFlux(op, e, acteur);
+        }
+      }
+      if (op.statut == 'terminee' && await ecartEnAttente(op.id) > 0) {
+        await (db.update(db.operations)..where((x) => x.id.equals(op.id))).write(
+          OperationsCompanion(statut: const Value('en_cours'), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+        );
+      }
+    }
+  }
+
+  Future<void> _signalerEcartFlux(Operation op, int ecart, Acteur acteur) async {
+    final prec = await _precedente(op);
+    await notifications.envoyer(
+      type: TypeNotification.conflitSynchro,
+      pieceId: op.pieceId,
+      texte: 'depasse_precedente:${op.description}|${prec?.description ?? ''}|$ecart',
+      acteur: acteur,
+    );
+  }
+
+  /// Le bureau corrige la quantité d'une FIN (Op.20 a déclaré 10, il n'y en avait que 8) :
+  /// une nouvelle ligne remplace l'ancienne (gardée, marquée supprimée). Puis la pièce
+  /// avance si tout est fait.
+  Future<void> corrigerQuantiteFin(String pointageId, {required int quantite, required Acteur acteur}) => db.transaction(() async {
+    final pt = await (db.select(db.pointages)..where((x) => x.id.equals(pointageId))).getSingle();
+    if (pt.type != 'fin' || quantite < 0 || quantite > (pt.quantiteFaite ?? 0)) throw const FluxException(ErreurFlux.quantiteInvalide);
+    final now = horloge.maintenant();
+    await (db.update(db.pointages)..where((x) => x.id.equals(pt.id))).write(
+      PointagesCompanion(supprime: const Value(true), aVerifier: const Value(false), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+    );
+    await db.into(db.pointages).insert(
+      pt.toCompanion(false).copyWith(
+        id: Value(nouvelId()),
+        quantiteFaite: Value(quantite),
+        ecartFlux: const Value(null),
+        aVerifier: const Value(false),
+        corrigeLigneId: Value(pt.id),
+        corrigeParId: Value(acteur.utilisateurId),
+        rev: const Value(0),
+        createdAt: Value(now),
+        updatedAt: Value(now),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
+    final a = await _affectation(pt.affectationId);
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'pointage',
+      entiteId: pt.id,
+      action: 'quantite_corrigee',
+      details: {'avant': pt.quantiteFaite, 'apres': quantite},
+    );
+    await _apresVerification(a, acteur);
+  });
+
+  /// Après validation / correction : l'opération peut se terminer, la pièce avancer, et
+  /// ce qui manque revient dans « À affecter ».
+  Future<void> _apresVerification(Affectation a, Acteur acteur) async {
+    final op = await (db.select(db.operations)..where((o) => o.id.equals(a.operationId))).getSingle();
+    final ops = await flux.operations(op.pieceId);
+    if (ops.isNotEmpty && ops.last.id == op.id) {
+      await (db.update(db.pieces)..where((x) => x.id.equals(op.pieceId))).write(
+        PiecesCompanion(quantiteFaite: Value(await _faiteOperation(op.id)), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+      );
+    }
+    await recalculerFabrication(op.pieceId, acteur: acteur);
+  }
+
   /// Termine, dans l'ordre de la gamme, chaque opération qui n'a plus de machine au
   /// travail et dont toute la quantité (+ à refaire) est faite. En flux, Op.20 peut avoir
   /// fini ses pièces avant que Op.10 soit terminée : elle se termine avec (ou après) Op.10.
@@ -1300,7 +1485,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
             variables: [Variable.withString(o.id)],
           )
           .getSingle();
-      if (r.read<int>('n') > 0 || await _faiteOperation(o.id) < cible) return;
+      if (r.read<int>('n') > 0 || await _faiteOperation(o.id) < cible || await ecartEnAttente(o.id) > 0) return;
       await (db.update(db.operations)..where((x) => x.id.equals(o.id))).write(
         OperationsCompanion(statut: const Value('terminee'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
       );
@@ -1350,6 +1535,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     int rebut = 0,
     String? motifRebut,
     bool fichePerdue = false,
+    bool forcer = false,
     required Acteur acteur,
   }) => db.transaction(() async {
     if (!fin.isAfter(debut)) throw const FluxException(ErreurFlux.heuresInvalides);
@@ -1377,6 +1563,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
       aVerifier: fichePerdue,
       note: fichePerdue ? 'fiche_perdue' : null,
       source: 'fiche_suiveuse',
+      forcer: forcer,
     );
   });
 
@@ -1855,6 +2042,9 @@ ORDER BY pt.horodatage DESC LIMIT 300''';
       PointagesCompanion(aVerifier: const Value(false), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
     );
     await historique.journaliser(acteur: acteur, entite: 'pointage', entiteId: pointageId, action: 'pointage_valide');
+    // J6 — un excédent vérifié (« oui, les pièces sont bien passées ») ne bloque plus la pièce.
+    final pt = await (db.select(db.pointages)..where((x) => x.id.equals(pointageId))).getSingle();
+    if ((pt.ecartFlux ?? 0) > 0) await _apresVerification(await _affectation(pt.affectationId), acteur);
   }
 
   /// Corrige l'heure d'un pointage : une NOUVELLE ligne remplace l'ancienne (qui reste,

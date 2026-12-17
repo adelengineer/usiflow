@@ -615,9 +615,9 @@ class _CarteTravail extends ConsumerWidget {
                   builder: (_) => _DialogQuantite(defaut: t.affectation.quantite, avecRebut: true),
                 );
                 if (r == null || !context.mounted) return;
-                final ok = await executer(
+                final ok = await executerFin(
                   context,
-                  () => repo.fin(t.affectation.id, quantite: r.bonnes, rebut: r.rebut, motifRebut: r.motif, acteur: acteur),
+                  (forcer) => repo.fin(t.affectation.id, quantite: r.bonnes, rebut: r.rebut, motifRebut: r.motif, acteur: acteur, forcer: forcer),
                   succes: l.travailTermine,
                 );
                 if (ok) {

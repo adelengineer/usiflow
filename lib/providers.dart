@@ -501,9 +501,15 @@ final planificateurSauvegardeProvider = Provider<void>((ref) {
   }
   Future<void> tic() async {
     try {
-      await service.sauvegarderSiNecessaire();
-    } on Object catch (_) {
-      // Dossier indisponible (clé USB retirée…) : l'écran Sauvegarde affiche l'état.
+      final faite = await service.sauvegarderSiNecessaire();
+      if (faite != null) {
+        ref.read(echecSauvegardeProvider.notifier).noter(null);
+        disquePleinSignale.value = false;
+      }
+    } on Object catch (e) {
+      // Dossier indisponible (clé USB retirée…) ou disque plein : alerte dans la barre du haut (J3).
+      signalerSiDisquePlein(e);
+      ref.read(echecSauvegardeProvider.notifier).noter(e);
     }
     ref.invalidate(sauvegardesListeProvider);
     // Export Excel une fois par jour, avec la sauvegarde.
@@ -564,6 +570,15 @@ final joursDepuisCopieExterneProvider = StreamProvider<int?>(
         return d == null ? null : ref.read(horlogeProvider).maintenant().difference(d).inDays;
       }),
 );
+
+/// J3 — dernière sauvegarde automatique ratée (null : la dernière a réussi).
+class EchecSauvegardeNotifier extends Notifier<Object?> {
+  @override
+  Object? build() => null;
+  void noter(Object? e) => state = e;
+}
+
+final echecSauvegardeProvider = NotifierProvider<EchecSauvegardeNotifier, Object?>(EchecSauvegardeNotifier.new);
 
 final sauvegardesListeProvider = FutureProvider<List<FichierSauvegarde>>((ref) async {
   final s = await ref.watch(sauvegardeServiceProvider.future);

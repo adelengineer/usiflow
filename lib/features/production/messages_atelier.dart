@@ -58,6 +58,7 @@ String? texteNotification(AppLocalizations l, NotificationAtelier n) {
     CodeConflit.finAnnuleeRefusee => l.conflitFinAnnuleeRefusee,
     CodeConflit.finDoublon => l.conflitFinDoublon,
     CodeConflit.tropPercu when args.length == 2 => l.conflitTropPercu(args[1], args[0]),
+    'depasse_precedente' when args.length == 3 => l.conflitDepassePrecedente(args[0], args[1], args[2]),
     CodeConflit.droitsRefuses when args.length == 2 => l.conflitDroitsRefuses(args[1], switch (args[0]) {
       'paiement' => l.droitPaiement,
       'facture' => l.droitFacture,

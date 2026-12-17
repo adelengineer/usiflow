@@ -256,6 +256,8 @@ class ReconciliationServeur {
         .getSingleOrNull();
     final acteur = _acteur(appareilId, dernierOuvrier?.read<String>('o'));
     if (!retouche) {
+      // J6 — Op.N qui a déclaré plus que Op.N-1 n'a donné (téléphones hors ligne).
+      await atelier.reconcilierFlux(pieceId, acteur: acteur);
       await atelier.recalculerFabrication(pieceId, acteur: acteur);
       return;
     }

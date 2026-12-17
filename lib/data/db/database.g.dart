@@ -18018,6 +18018,17 @@ class $PointagesTable extends Pointages
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _ecartFluxMeta = const VerificationMeta(
+    'ecartFlux',
+  );
+  @override
+  late final GeneratedColumn<int> ecartFlux = GeneratedColumn<int>(
+    'ecart_flux',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -18040,6 +18051,7 @@ class $PointagesTable extends Pointages
     aVerifier,
     quantiteRebut,
     motifRebut,
+    ecartFlux,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -18202,6 +18214,12 @@ class $PointagesTable extends Pointages
         motifRebut.isAcceptableOrUnknown(data['motif_rebut']!, _motifRebutMeta),
       );
     }
+    if (data.containsKey('ecart_flux')) {
+      context.handle(
+        _ecartFluxMeta,
+        ecartFlux.isAcceptableOrUnknown(data['ecart_flux']!, _ecartFluxMeta),
+      );
+    }
     return context;
   }
 
@@ -18291,6 +18309,10 @@ class $PointagesTable extends Pointages
         DriftSqlType.string,
         data['${effectivePrefix}motif_rebut'],
       ),
+      ecartFlux: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ecart_flux'],
+      ),
     );
   }
 
@@ -18334,6 +18356,11 @@ class Pointage extends DataClass implements Insertable<Pointage> {
   /// plus des bonnes ([quantiteFaite]) ; elles sont à refaire.
   final int? quantiteRebut;
   final String? motifRebut;
+
+  /// v16 — J6 : FIN d'une opération qui déclare PLUS de pièces que l'opération précédente
+  /// n'en a données (faites ou signalées « prêtes ») : l'excédent. Tant que le pointage est
+  /// « à vérifier », l'opération ne se termine pas (la pièce reste en Fabrication).
+  final int? ecartFlux;
   const Pointage({
     required this.id,
     required this.createdAt,
@@ -18355,6 +18382,7 @@ class Pointage extends DataClass implements Insertable<Pointage> {
     required this.aVerifier,
     this.quantiteRebut,
     this.motifRebut,
+    this.ecartFlux,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -18397,6 +18425,9 @@ class Pointage extends DataClass implements Insertable<Pointage> {
     if (!nullToAbsent || motifRebut != null) {
       map['motif_rebut'] = Variable<String>(motifRebut);
     }
+    if (!nullToAbsent || ecartFlux != null) {
+      map['ecart_flux'] = Variable<int>(ecartFlux);
+    }
     return map;
   }
 
@@ -18438,6 +18469,9 @@ class Pointage extends DataClass implements Insertable<Pointage> {
       motifRebut: motifRebut == null && nullToAbsent
           ? const Value.absent()
           : Value(motifRebut),
+      ecartFlux: ecartFlux == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ecartFlux),
     );
   }
 
@@ -18467,6 +18501,7 @@ class Pointage extends DataClass implements Insertable<Pointage> {
       aVerifier: serializer.fromJson<bool>(json['aVerifier']),
       quantiteRebut: serializer.fromJson<int?>(json['quantiteRebut']),
       motifRebut: serializer.fromJson<String?>(json['motifRebut']),
+      ecartFlux: serializer.fromJson<int?>(json['ecartFlux']),
     );
   }
   @override
@@ -18493,6 +18528,7 @@ class Pointage extends DataClass implements Insertable<Pointage> {
       'aVerifier': serializer.toJson<bool>(aVerifier),
       'quantiteRebut': serializer.toJson<int?>(quantiteRebut),
       'motifRebut': serializer.toJson<String?>(motifRebut),
+      'ecartFlux': serializer.toJson<int?>(ecartFlux),
     };
   }
 
@@ -18517,6 +18553,7 @@ class Pointage extends DataClass implements Insertable<Pointage> {
     bool? aVerifier,
     Value<int?> quantiteRebut = const Value.absent(),
     Value<String?> motifRebut = const Value.absent(),
+    Value<int?> ecartFlux = const Value.absent(),
   }) => Pointage(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -18546,6 +18583,7 @@ class Pointage extends DataClass implements Insertable<Pointage> {
         ? quantiteRebut.value
         : this.quantiteRebut,
     motifRebut: motifRebut.present ? motifRebut.value : this.motifRebut,
+    ecartFlux: ecartFlux.present ? ecartFlux.value : this.ecartFlux,
   );
   Pointage copyWithCompanion(PointagesCompanion data) {
     return Pointage(
@@ -18589,6 +18627,7 @@ class Pointage extends DataClass implements Insertable<Pointage> {
       motifRebut: data.motifRebut.present
           ? data.motifRebut.value
           : this.motifRebut,
+      ecartFlux: data.ecartFlux.present ? data.ecartFlux.value : this.ecartFlux,
     );
   }
 
@@ -18614,13 +18653,14 @@ class Pointage extends DataClass implements Insertable<Pointage> {
           ..write('saisiParId: $saisiParId, ')
           ..write('aVerifier: $aVerifier, ')
           ..write('quantiteRebut: $quantiteRebut, ')
-          ..write('motifRebut: $motifRebut')
+          ..write('motifRebut: $motifRebut, ')
+          ..write('ecartFlux: $ecartFlux')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     createdAt,
     updatedAt,
@@ -18641,7 +18681,8 @@ class Pointage extends DataClass implements Insertable<Pointage> {
     aVerifier,
     quantiteRebut,
     motifRebut,
-  );
+    ecartFlux,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -18665,7 +18706,8 @@ class Pointage extends DataClass implements Insertable<Pointage> {
           other.saisiParId == this.saisiParId &&
           other.aVerifier == this.aVerifier &&
           other.quantiteRebut == this.quantiteRebut &&
-          other.motifRebut == this.motifRebut);
+          other.motifRebut == this.motifRebut &&
+          other.ecartFlux == this.ecartFlux);
 }
 
 class PointagesCompanion extends UpdateCompanion<Pointage> {
@@ -18689,6 +18731,7 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
   final Value<bool> aVerifier;
   final Value<int?> quantiteRebut;
   final Value<String?> motifRebut;
+  final Value<int?> ecartFlux;
   final Value<int> rowid;
   const PointagesCompanion({
     this.id = const Value.absent(),
@@ -18711,6 +18754,7 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
     this.aVerifier = const Value.absent(),
     this.quantiteRebut = const Value.absent(),
     this.motifRebut = const Value.absent(),
+    this.ecartFlux = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PointagesCompanion.insert({
@@ -18734,6 +18778,7 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
     this.aVerifier = const Value.absent(),
     this.quantiteRebut = const Value.absent(),
     this.motifRebut = const Value.absent(),
+    this.ecartFlux = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : affectationId = Value(affectationId),
        ouvrierId = Value(ouvrierId),
@@ -18760,6 +18805,7 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
     Expression<bool>? aVerifier,
     Expression<int>? quantiteRebut,
     Expression<String>? motifRebut,
+    Expression<int>? ecartFlux,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -18783,6 +18829,7 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
       if (aVerifier != null) 'a_verifier': aVerifier,
       if (quantiteRebut != null) 'quantite_rebut': quantiteRebut,
       if (motifRebut != null) 'motif_rebut': motifRebut,
+      if (ecartFlux != null) 'ecart_flux': ecartFlux,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -18808,6 +18855,7 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
     Value<bool>? aVerifier,
     Value<int?>? quantiteRebut,
     Value<String?>? motifRebut,
+    Value<int?>? ecartFlux,
     Value<int>? rowid,
   }) {
     return PointagesCompanion(
@@ -18831,6 +18879,7 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
       aVerifier: aVerifier ?? this.aVerifier,
       quantiteRebut: quantiteRebut ?? this.quantiteRebut,
       motifRebut: motifRebut ?? this.motifRebut,
+      ecartFlux: ecartFlux ?? this.ecartFlux,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -18898,6 +18947,9 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
     if (motifRebut.present) {
       map['motif_rebut'] = Variable<String>(motifRebut.value);
     }
+    if (ecartFlux.present) {
+      map['ecart_flux'] = Variable<int>(ecartFlux.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -18927,6 +18979,7 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
           ..write('aVerifier: $aVerifier, ')
           ..write('quantiteRebut: $quantiteRebut, ')
           ..write('motifRebut: $motifRebut, ')
+          ..write('ecartFlux: $ecartFlux, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();

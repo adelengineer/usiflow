@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/util/disque_plein.dart';
 import '../../l10n/l10n.dart';
 import '../../network/synchronisation.dart';
 import '../../providers.dart';
@@ -28,6 +29,16 @@ class BandeauReseau extends ConsumerWidget {
       if (etat.miseAJourRequise) (const Key('bandeau-mise-a-jour'), Icons.system_update, l.miseAJourRequise),
       if (decalage >= 2) (const Key('bandeau-horloge'), Icons.schedule, l.horlogeDecalee(decalage)),
     ];
+    return ValueListenableBuilder<bool>(
+      valueListenable: disquePleinSignale,
+      builder: (context, plein, _) => _avecAlertes(bandeau, [
+        if (plein) (const Key('bandeau-disque-plein'), Icons.storage, l.disquePlein),
+        ...alertes,
+      ]),
+    );
+  }
+
+  Widget _avecAlertes(Widget bandeau, List<(Key, IconData, String)> alertes) {
     if (alertes.isEmpty) return bandeau;
     return Column(
       mainAxisSize: MainAxisSize.min,

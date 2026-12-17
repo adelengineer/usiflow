@@ -70,7 +70,7 @@ abstract final class AppConfig {
 
   // ------------------------------------------------------- Sauvegarde / n°
   /// Nombre de sauvegardes quotidiennes conservées par défaut (modifiable dans Paramètres).
-  static const int sauvegardesConservees = 14;
+  static const int sauvegardesConservees = 7;
 
   /// Alerte « bientôt en retard » : jours avant le délai (modifiable dans Paramètres → Entreprise).
   static const int alerteDelaiJours = 2;
