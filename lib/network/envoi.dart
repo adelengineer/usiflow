@@ -447,6 +447,14 @@ class FileEnvoi {
     return r.read<int>('n');
   }
 
+  /// J1 — heure de la plus ancienne action pas encore envoyée (null : tout est parti).
+  Future<DateTime?> plusAncienne() async =>
+      (await (db.select(db.syncFileAttente)
+                ..orderBy([(x) => OrderingTerm.asc(x.seq)])
+                ..limit(1))
+              .getSingleOrNull())
+          ?.creeLe;
+
   /// Rang d'une table : parents avant enfants (le client avant ses commandes),
   /// pour qu'une ligne n'arrive jamais au Serveur avant celle dont elle dépend,
   /// même si le parent a été modifié après (B6, simulation 2026-12-16).

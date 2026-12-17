@@ -3872,6 +3872,32 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String conflitSurplus(String piece, String n, String cible) {
+    return '$piece : $n pièce(s) déclarée(s) en plus des $cible demandées (un téléphone hors ligne a travaillé sur un travail retiré ou annulé). Rien n\'est compté deux fois : vérifiez la dernière FIN dans « Pointages à vérifier ».';
+  }
+
+  @override
+  String get erreurSynchroInterne =>
+      'Synchronisation impossible : erreur sur cet appareil (pas le réseau). Redémarrez l\'application ; si cela continue, appelez le responsable.';
+
+  @override
+  String travailNonEnvoye(int n, int min) {
+    return '$n action(s) pas encore envoyée(s) au PC depuis $min min. Ne désinstallez pas l\'application et rapprochez-vous du Wi-Fi de l\'atelier.';
+  }
+
+  @override
+  String appareilPasSynchro(int h) {
+    return 'pas synchronisé depuis $h h : son travail n\'est peut-être pas arrivé';
+  }
+
+  @override
+  String get exportExcelEchoueCourt => 'Excel non exporté';
+
+  @override
+  String get exportExcelEchoue =>
+      'L\'export Excel du jour a échoué (dossier introuvable ou clé USB retirée ?). Vérifiez le dossier dans Paramètres → Sauvegarde, puis « Exporter maintenant ».';
+
+  @override
   String get notifCommandeModifiee => 'Commande modifiée';
 
   @override

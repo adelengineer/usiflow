@@ -35,6 +35,12 @@ abstract final class AppConfig {
   /// rendre les lignes qu'il a perdues (R1), et ancienneté des lignes renvoyées.
   static const Duration dureeRenvoiRestauration = Duration(days: 3);
 
+  /// J1 — travail pas envoyé depuis plus longtemps : bandeau rouge sur l'appareil.
+  static const Duration alerteNonEnvoye = Duration(minutes: 15);
+
+  /// J1 — appareil actif pas synchronisé depuis plus longtemps : alerte au PC.
+  static const Duration alerteAppareilMuet = Duration(hours: 2);
+
   /// Durée de validité d'un code d'appairage affiché sur le Serveur.
   static const Duration validiteCodeAppairage = Duration(minutes: 10);
 

@@ -6817,6 +6817,42 @@ abstract class AppLocalizations {
   /// **'{n} de plus que l’opération précédente'**
   String excedentFlux(int n);
 
+  /// No description provided for @conflitSurplus.
+  ///
+  /// In fr, this message translates to:
+  /// **'{piece} : {n} pièce(s) déclarée(s) en plus des {cible} demandées (un téléphone hors ligne a travaillé sur un travail retiré ou annulé). Rien n\'est compté deux fois : vérifiez la dernière FIN dans « Pointages à vérifier ».'**
+  String conflitSurplus(String piece, String n, String cible);
+
+  /// No description provided for @erreurSynchroInterne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchronisation impossible : erreur sur cet appareil (pas le réseau). Redémarrez l\'application ; si cela continue, appelez le responsable.'**
+  String get erreurSynchroInterne;
+
+  /// No description provided for @travailNonEnvoye.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} action(s) pas encore envoyée(s) au PC depuis {min} min. Ne désinstallez pas l\'application et rapprochez-vous du Wi-Fi de l\'atelier.'**
+  String travailNonEnvoye(int n, int min);
+
+  /// No description provided for @appareilPasSynchro.
+  ///
+  /// In fr, this message translates to:
+  /// **'pas synchronisé depuis {h} h : son travail n\'est peut-être pas arrivé'**
+  String appareilPasSynchro(int h);
+
+  /// No description provided for @exportExcelEchoueCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Excel non exporté'**
+  String get exportExcelEchoueCourt;
+
+  /// No description provided for @exportExcelEchoue.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'export Excel du jour a échoué (dossier introuvable ou clé USB retirée ?). Vérifiez le dossier dans Paramètres → Sauvegarde, puis « Exporter maintenant ».'**
+  String get exportExcelEchoue;
+
   /// No description provided for @notifCommandeModifiee.
   ///
   /// In fr, this message translates to:

@@ -17,6 +17,7 @@ import 'package:usiflow/data/repositories/historique_repository.dart';
 
 import 'atelier_simule_test.dart' show Atelier, Appareil;
 
+final _tous = int.parse(Platform.environment['FUZZ_TOUS'] ?? '5');
 const _refusMetier = <Type>[FluxException, EncaissementException, CommandeException, ClientException];
 
 class Fuzz {
@@ -410,7 +411,7 @@ class Fuzz {
         await _faire('${a.id}:synchro', () async => a.synchro());
       }
       w.avancer(Duration(minutes: r.nextInt(30)));
-      if (i % 5 == 0) await invariants('pas $i');
+      if (i % _tous == 0) await invariants('pas $i');
     }
     await bilan();
   }

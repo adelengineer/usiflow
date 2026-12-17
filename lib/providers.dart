@@ -522,9 +522,13 @@ final planificateurSauvegardeProvider = Provider<void>((ref) {
       if (export != null && (der == null || maintenant.difference(der) >= const Duration(hours: 23))) {
         await export.exporter();
         await parametres.ecrire('dernier_export_excel', maintenant.toIso8601String());
+        ref.read(echecExportProvider.notifier).noter(null);
       }
-    } on Object catch (_) {
-      // Dossier indisponible : l'écran Sauvegarde affiche la date du dernier export.
+    } on Object catch (e) {
+      // S2 — dossier indisponible (clé USB retirée, dossier supprimé…) : alerte rouge
+      // dans la barre du haut au lieu d'un échec silencieux.
+      signalerSiDisquePlein(e);
+      ref.read(echecExportProvider.notifier).noter(e);
     }
     // Rapport de la semaine écoulée, enregistré chaque lundi dans <données>/Rapports.
     try {
@@ -579,6 +583,9 @@ class EchecSauvegardeNotifier extends Notifier<Object?> {
 }
 
 final echecSauvegardeProvider = NotifierProvider<EchecSauvegardeNotifier, Object?>(EchecSauvegardeNotifier.new);
+
+/// S2 — dernier export Excel quotidien échoué (null = réussi ou pas encore tenté).
+final echecExportProvider = NotifierProvider<EchecSauvegardeNotifier, Object?>(EchecSauvegardeNotifier.new);
 
 final sauvegardesListeProvider = FutureProvider<List<FichierSauvegarde>>((ref) async {
   final s = await ref.watch(sauvegardeServiceProvider.future);

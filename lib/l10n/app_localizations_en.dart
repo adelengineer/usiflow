@@ -3853,6 +3853,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String conflitSurplus(String piece, String n, String cible) {
+    return '$piece: $n part(s) declared beyond the $cible ordered (an offline phone worked on a removed or cancelled job). Nothing is counted twice: check the last FIN in “Clockings to check”.';
+  }
+
+  @override
+  String get erreurSynchroInterne =>
+      'Sync impossible: error on this device (not the network). Restart the app; if it persists, call the supervisor.';
+
+  @override
+  String travailNonEnvoye(int n, int min) {
+    return '$n action(s) not yet sent to the PC for $min min. Do not uninstall the app and move closer to the workshop Wi-Fi.';
+  }
+
+  @override
+  String appareilPasSynchro(int h) {
+    return 'not synced for $h h: its work may not have arrived';
+  }
+
+  @override
+  String get exportExcelEchoueCourt => 'Excel not exported';
+
+  @override
+  String get exportExcelEchoue =>
+      'Today\'s Excel export failed (folder missing or USB key removed?). Check the folder in Settings → Backup, then “Export now”.';
+
+  @override
   String get notifCommandeModifiee => 'Order changed';
 
   @override

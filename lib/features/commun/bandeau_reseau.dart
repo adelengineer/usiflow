@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/util/disque_plein.dart';
 import '../../l10n/l10n.dart';
@@ -25,7 +26,13 @@ class BandeauReseau extends ConsumerWidget {
     // B4 — heure de l'appareil décalée : les DÉBUT / FIN seraient faux.
     final decalage = etat.ecartHorloge.inMinutes.abs();
     final bandeau = _bande(context, ref, etat, couleur, enLigne, texte);
+    final depuis = etat.attenteDepuis;
+    final attente = depuis == null || etat.enAttente == 0 ? Duration.zero : ref.read(horlogeProvider).maintenant().difference(depuis);
     final alertes = [
+      if (etat.erreurInterne) (const Key('bandeau-erreur-synchro'), Icons.error_outline, l.erreurSynchroInterne),
+      // J1 — du travail reste sur ce seul appareil : s'il est perdu ou désinstallé, il est perdu.
+      if (attente >= AppConfig.alerteNonEnvoye)
+        (const Key('bandeau-non-envoye'), Icons.cloud_off, l.travailNonEnvoye(etat.enAttente, attente.inMinutes)),
       if (etat.miseAJourRequise) (const Key('bandeau-mise-a-jour'), Icons.system_update, l.miseAJourRequise),
       if (decalage >= 2) (const Key('bandeau-horloge'), Icons.schedule, l.horlogeDecalee(decalage)),
     ];

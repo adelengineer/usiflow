@@ -55,6 +55,7 @@ class AlerteSauvegarde extends ConsumerWidget {
     final l = context.l10n;
     final service = ref.watch(sauvegardeServiceProvider).value;
     final echec = ref.watch(echecSauvegardeProvider);
+    final echecExport = ref.watch(echecExportProvider);
     final liste = ref.watch(sauvegardesListeProvider).value;
     return ValueListenableBuilder<bool>(
       valueListenable: disquePleinSignale,
@@ -67,6 +68,8 @@ class AlerteSauvegarde extends ConsumerWidget {
             ? (l.sauvegardeEchoueeCourt, l.sauvegardeEchouee)
             : ancienne
             ? (l.sauvegardeEchoueeCourt, l.sauvegardeAncienne)
+            : echecExport != null
+            ? (l.exportExcelEchoueCourt, l.exportExcelEchoue)
             : (null, '');
         if (court == null) return const SizedBox.shrink();
         return Padding(

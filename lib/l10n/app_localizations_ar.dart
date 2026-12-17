@@ -3827,6 +3827,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String conflitSurplus(String piece, String n, String cible) {
+    return '$piece: $n قطعة أُعلنت زيادة على $cible المطلوبة (هاتف غير متصل عمل على مهمة سُحبت أو أُلغيت). لا شيء يُحسب مرتين: تحقق من آخر FIN في «Pointages à vérifier».';
+  }
+
+  @override
+  String get erreurSynchroInterne =>
+      'تعذّرت المزامنة: خطأ في هذا الجهاز (ليس الشبكة). أعد تشغيل التطبيق؛ وإن استمر فاتصل بالمسؤول.';
+
+  @override
+  String travailNonEnvoye(int n, int min) {
+    return '$n عملية لم تُرسل بعد إلى الـ PC منذ $min دقيقة. لا تحذف التطبيق واقترب من Wi-Fi الورشة.';
+  }
+
+  @override
+  String appareilPasSynchro(int h) {
+    return 'لم يتزامن منذ $h ساعة: ربما لم يصل عمله بعد';
+  }
+
+  @override
+  String get exportExcelEchoueCourt => 'لم يُصدَّر Excel';
+
+  @override
+  String get exportExcelEchoue =>
+      'فشل export Excel اليومي (المجلد غير موجود أو نُزع مفتاح USB؟). تحقق من المجلد في Paramètres → Sauvegarde ثم «Exporter maintenant».';
+
+  @override
   String get notifCommandeModifiee => 'الطلبية تغيّرت';
 
   @override

@@ -808,7 +808,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     if (operationId != null && ops.isNotEmpty && ops.last.id == operationId) {
       await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(
         PiecesCompanion(
-          quantiteFaite: Value(await _faiteOperation(operationId)),
+          quantiteFaite: Value(await faitePieceBornee(pieceId, operationId, acteur)),
           updatedAt: Value(horloge.maintenant()),
           appareilOrigine: Value(acteur.appareilId),
         ),
@@ -1010,8 +1010,23 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
         appareilOrigine: Value(acteur.appareilId),
       ),
     );
-    await historique.journaliser(acteur: acteur, entite: 'affectation', entiteId: affectationId, action: 'retrait');
+    final op = await (db.select(db.operations)..where((o) => o.id.equals(a.operationId))).getSingle();
+    await historique.journaliser(acteur: acteur, entite: 'affectation', entiteId: affectationId, pieceId: op.pieceId, action: 'retrait');
+    // F4 — le reste était déjà fait ailleurs : l'opération se termine, la pièce avance.
+    final p = await flux.piece(op.pieceId);
+    if (p.etapeActuelle == EtapeCode.fabrication.name && !a.retouche) await _terminerEtAvancer(p, acteur);
   });
+
+  Future<void> _terminerEtAvancer(Piece p, Acteur acteur) async {
+    await _terminerOperationsFinies(p, acteur);
+    final ops = await flux.operations(p.id);
+    if (ops.isNotEmpty && ops.every((o) => o.statut == 'terminee')) {
+      await (db.update(db.pieces)..where((x) => x.id.equals(p.id))).write(
+        PiecesCompanion(quantiteFaite: Value(await faitePieceBornee(p.id, ops.last.id, acteur)), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+      );
+      await flux.avancer(p.id, acteur: acteur);
+    }
+  }
 
   // ---------------------------------------------------------------- Pointage
   late final notifications = NotificationsRepository(db, historique, horloge: horloge);
@@ -1232,7 +1247,6 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     final ops = await flux.operations(op.pieceId);
     final estDerniere = ops.isNotEmpty && ops.last.id == op.id;
     // Quantité faite sur cette opération (hors retouches).
-    final qOp = await _faiteOperation(op.id);
     // Opération finie quand plus aucune machine n'y travaille ET que tout est fait
     // (partage : la dernière machine qui finit la termine). Retouche : quand toute
     // la quantité à retoucher a eu sa machine.
@@ -1255,7 +1269,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     }
     if (estDerniere && !a.retouche) {
       await (db.update(db.pieces)..where((x) => x.id.equals(p.id))).write(
-        PiecesCompanion(quantiteFaite: Value(qOp), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+        PiecesCompanion(quantiteFaite: Value(await faitePieceBornee(p.id, op.id, acteur)), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
       );
     }
     await historique.journaliser(
@@ -1423,6 +1437,38 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     );
   }
 
+  /// F2 — quantité faite de la pièce (dernière opération), bornée à quantité + à refaire.
+  /// Plus déclaré (téléphone hors ligne qui a travaillé sur un travail retiré ou annulé
+  /// pendant que le bureau réaffectait) : la dernière FIN passe « à vérifier » et le
+  /// bureau est prévenu ; rien n'est compté deux fois.
+  Future<int> faitePieceBornee(String pieceId, String operationId, Acteur acteur) async {
+    final q = await _faiteOperation(operationId);
+    final p = await flux.piece(pieceId);
+    final cible = p.quantite + p.quantiteARefaire;
+    if (q <= cible) return q;
+    final surplus = q - cible;
+    final derniere = await db
+        .customSelect(
+          "SELECT pt.id FROM pointage pt JOIN affectation a ON a.id = pt.affectation_id WHERE a.operation_id = ?1 AND a.supprime = 0 "
+          "AND a.retouche = 0 AND a.statut = 'terminee' AND pt.type = 'fin' AND pt.supprime = 0 ORDER BY pt.horodatage DESC LIMIT 1",
+          variables: [Variable.withString(operationId)],
+        )
+        .getSingleOrNull();
+    if (derniere != null) {
+      await (db.update(db.pointages)..where((x) => x.id.equals(derniere.read<String>('id')) & x.aVerifier.equals(false))).write(
+        PointagesCompanion(aVerifier: const Value(true), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+      );
+    }
+    final texte = 'surplus:${p.designation}|$surplus|$cible';
+    final deja = await db
+        .customSelect('SELECT 1 FROM notification WHERE piece_id = ?1 AND texte = ?2 LIMIT 1', variables: [Variable.withString(pieceId), Variable.withString(texte)])
+        .getSingleOrNull();
+    if (deja == null) {
+      await notifications.envoyer(type: TypeNotification.conflitSynchro, pieceId: pieceId, texte: texte, acteur: acteur);
+    }
+    return cible;
+  }
+
   /// Le bureau corrige la quantité d'une FIN (Op.20 a déclaré 10, il n'y en avait que 8) :
   /// une nouvelle ligne remplace l'ancienne (gardée, marquée supprimée). Puis la pièce
   /// avance si tout est fait.
@@ -1465,7 +1511,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     final ops = await flux.operations(op.pieceId);
     if (ops.isNotEmpty && ops.last.id == op.id) {
       await (db.update(db.pieces)..where((x) => x.id.equals(op.pieceId))).write(
-        PiecesCompanion(quantiteFaite: Value(await _faiteOperation(op.id)), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+        PiecesCompanion(quantiteFaite: Value(await faitePieceBornee(op.pieceId, op.id, acteur)), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
       );
     }
     await recalculerFabrication(op.pieceId, acteur: acteur);
@@ -1609,7 +1655,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     if (ops.isNotEmpty && ops.last.id == op.id && !a.retouche) {
       await (db.update(db.pieces)..where((x) => x.id.equals(p.id))).write(
         PiecesCompanion(
-          quantiteFaite: Value(await _faiteOperation(op.id)),
+          quantiteFaite: Value(await faitePieceBornee(p.id, op.id, acteur)),
           updatedAt: Value(now),
           appareilOrigine: Value(acteur.appareilId),
         ),

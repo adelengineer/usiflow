@@ -245,6 +245,18 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
           details: {...?details, if (sansTemps) 'sans_temps': true},
           tempsNonSaisi: sansTemps ? true : null,
         );
+        if (p.etapeActuelle == EtapeCode.fabrication.name) {
+          // F3 — la pièce quitte la Fabrication : ce qui attendait encore dans la file
+          // d'une machine (reste réaffecté, retouche en trop) en sort ; sinon l'ouvrier
+          // le voit toujours sur son téléphone et risque de faire des pièces en trop.
+          final now = horloge.maintenant();
+          await db.customUpdate(
+            "UPDATE affectation SET statut = 'retiree', updated_at = ?1, appareil_origine = ?2 "
+            "WHERE statut = 'en_file' AND supprime = 0 AND operation_id IN (SELECT id FROM operation WHERE piece_id = ?3)",
+            variables: [Variable.withString(now.toIso8601String()), Variable<String>(acteur.appareilId), Variable.withString(p.id)],
+            updates: {db.affectations},
+          );
+        }
         // Arrivée en Livraison alors que tout ce qui reste a déjà été livré en avance
         // (le reste au rebut) : rien à livrer, la pièce passe directement au Paiement.
         if (s == EtapeCode.livraison.name) {
@@ -274,6 +286,36 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
         variables: [Variable.withString(now.toIso8601String()), Variable<String>(acteur.appareilId), Variable.withString(p.id)],
         updates: {db.affectations},
       );
+    }
+    if (p.etapeActuelle == EtapeCode.controle.name && prec == EtapeCode.fabrication.name) {
+      // F1 — Contrôle → Fabrication : les pièces pas encore acceptées repartent en
+      // retouche (comme un rejet au contrôle), sinon la pièce resterait en Fabrication
+      // avec ses opérations « terminées » : impossible à réaffecter.
+      final aReprendre = (p.quantiteFaite - p.quantiteAcceptee).clamp(1, p.quantite + p.quantiteARefaire);
+      await db
+          .into(db.controles)
+          .insert(
+            ControlesCompanion.insert(
+              pieceId: p.id,
+              controleurId: acteur.utilisateurId ?? '',
+              resultat: 'non_conforme',
+              motifId: Value(motifId),
+              motifTexte: Value(motifTexte?.trim().isEmpty ?? true ? null : motifTexte!.trim()),
+              quantiteControlee: aReprendre,
+              quantiteRejetee: Value(aReprendre),
+              mode: p.modeControle,
+              date: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(acteur.appareilId),
+            ),
+          );
+      final ops = await operations(p.id);
+      if (ops.isNotEmpty) {
+        await (db.update(db.operations)..where((o) => o.id.equals(ops.last.id))).write(
+          OperationsCompanion(statut: const Value('en_cours'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+        );
+      }
     }
     if (prec == EtapeCode.achats.name) {
       // On revient à Achats : l'achat confirmé par erreur est annulé (jamais supprimé),

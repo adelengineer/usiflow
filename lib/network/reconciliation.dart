@@ -239,7 +239,13 @@ class ReconciliationServeur {
   /// finies, met à jour la quantité faite et passe la pièce au Contrôle.
   Future<void> _piece(String pieceId, String appareilId) async {
     final p = await flux.piece(pieceId);
-    if (p.etapeActuelle != EtapeCode.fabrication.name) return;
+    if (p.etapeActuelle != EtapeCode.fabrication.name) {
+      // F2 — FIN corrigée hors ligne alors que le reste a été refait ailleurs : la pièce
+      // est déjà plus loin ; le surplus est seulement signalé (rien n'est recompté).
+      final ops = await flux.operations(pieceId);
+      if (ops.isNotEmpty) await atelier.faitePieceBornee(pieceId, ops.last.id, _acteur(appareilId));
+      return;
+    }
     final dernierCtl = await db
         .customSelect(
           "SELECT resultat FROM controle WHERE piece_id = ?1 AND supprime = 0 AND type = 'final' ORDER BY date DESC LIMIT 1",

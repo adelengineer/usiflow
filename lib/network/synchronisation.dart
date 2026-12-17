@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../core/config/app_config.dart';
+import '../core/util/disque_plein.dart';
 import '../core/util/horloge.dart';
 import '../data/db/database.dart';
 import 'client_serveur.dart';
@@ -71,6 +73,8 @@ class EtatSynchro {
     this.ecartHorloge = Duration.zero,
     this.rejets = 0,
     this.miseAJourRequise = false,
+    this.erreurInterne = false,
+    this.attenteDepuis,
   });
   final EtatConnexion connexion;
   final DateTime? derniereSynchro;
@@ -87,6 +91,13 @@ class EtatSynchro {
   /// R2/R3 — le Serveur et cet appareil n'ont pas la même version : mettre à jour.
   final bool miseAJourRequise;
 
+  /// S1 — la dernière synchro a échoué pour une raison LOCALE (base, disque plein…),
+  /// pas le réseau : on le dit au lieu d'afficher seulement « hors ligne ».
+  final bool erreurInterne;
+
+  /// J1 — heure de la plus ancienne action pas encore envoyée au Serveur.
+  final DateTime? attenteDepuis;
+
   EtatSynchro copyWith({
     EtatConnexion? connexion,
     DateTime? derniereSynchro,
@@ -94,6 +105,8 @@ class EtatSynchro {
     Duration? ecartHorloge,
     int? rejets,
     bool? miseAJourRequise,
+    bool? erreurInterne,
+    DateTime? Function()? attenteDepuis,
   }) => EtatSynchro(
         connexion: connexion ?? this.connexion,
         derniereSynchro: derniereSynchro ?? this.derniereSynchro,
@@ -101,6 +114,8 @@ class EtatSynchro {
         ecartHorloge: ecartHorloge ?? this.ecartHorloge,
         rejets: rejets ?? this.rejets,
         miseAJourRequise: miseAJourRequise ?? this.miseAJourRequise,
+        erreurInterne: erreurInterne ?? this.erreurInterne,
+        attenteDepuis: attenteDepuis == null ? this.attenteDepuis : attenteDepuis(),
       );
 }
 
@@ -167,6 +182,8 @@ class ServiceSynchronisation {
           miseAJourRequise: _majRequise,
           enAttente: await file.taille(),
           rejets: int.tryParse(await db.lireEtat('rejets_envoi') ?? '0') ?? 0,
+          erreurInterne: false,
+          attenteDepuis: await _attente(file),
         ),
       );
     } on ReseauException catch (e) {
@@ -174,16 +191,39 @@ class ServiceSynchronisation {
         _dernier.copyWith(
           connexion: e.erreur == ErreurReseau.nonAutorise ? EtatConnexion.refuse : EtatConnexion.horsLigne,
           enAttente: await file.taille(),
+          erreurInterne: false,
+          attenteDepuis: await _attente(file),
         ),
       );
       if (e.erreur == ErreurReseau.nonAutorise) rethrow;
-    } catch (_) {
-      // Erreur inattendue (base, données) : on ne prétend pas être « connecté ».
-      _emettre(_dernier.copyWith(connexion: EtatConnexion.horsLigne, enAttente: await file.taille()));
+    } catch (e, st) {
+      // S1 — erreur inattendue (base, disque plein, données) : on ne prétend pas être
+      // « connecté », on ne l'avale pas non plus : bandeau rouge + trace.
+      signalerSiDisquePlein(e);
+      debugPrint('Synchro : erreur locale $e\n$st');
+      try {
+        await db.ecrireEtat('derniere_erreur_synchro', '${horloge.maintenant().toIso8601String()} $e');
+      } on Object {
+        // Base inutilisable : le bandeau suffit.
+      }
+      int? n;
+      DateTime? depuis;
+      try {
+        n = await file.taille();
+        depuis = await file.plusAncienne();
+      } on Object {
+        // idem
+      }
+      _emettre(_dernier.copyWith(connexion: EtatConnexion.horsLigne, enAttente: n, erreurInterne: true, attenteDepuis: () => depuis));
     } finally {
       _enCours = false;
     }
     return total;
+  }
+
+  Future<DateTime? Function()> _attente(FileEnvoi file) async {
+    final d = await file.plusAncienne();
+    return () => d;
   }
 
   Duration _ecart = Duration.zero;

@@ -1273,6 +1273,7 @@ class _CarteExportExcelState extends ConsumerState<_CarteExportExcel> {
     try {
       final r = await service.exporter();
       await ref.read(parametresRepoProvider).ecrire('dernier_export_excel', ref.read(horlogeProvider).maintenant().toIso8601String());
+      ref.read(echecExportProvider.notifier).noter(null);
       if (!mounted) return;
       if (r.verrouilles.isEmpty) {
         afficherMessage(context, l.exportFait(r.classeurs, r.fichiersCopies));

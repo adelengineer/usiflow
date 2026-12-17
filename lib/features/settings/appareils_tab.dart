@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/db/database.dart' show Appareil;
 import '../../l10n/l10n.dart';
 import '../../network/appairage.dart';
 import '../../network/decouverte.dart';
@@ -37,6 +38,13 @@ class _AppareilsTabState extends ConsumerState<AppareilsTab> {
     _minuterie?.cancel();
     _minuterie = Timer.periodic(const Duration(seconds: 15), (_) => mounted ? setState(() {}) : null);
     setState(() {});
+  }
+
+  /// J1 — heures sans synchro d'un appareil actif (null = rien à signaler).
+  int? _muet(Appareil a) {
+    if (!a.actif || a.derniereSynchro == null) return null;
+    final d = ref.read(horlogeProvider).maintenant().difference(a.derniereSynchro!);
+    return d >= AppConfig.alerteAppareilMuet ? d.inHours : null;
   }
 
   @override
@@ -214,7 +222,9 @@ class _AppareilsTabState extends ConsumerState<AppareilsTab> {
                         title: Text(a.nom, style: const TextStyle(fontWeight: FontWeight.w600)),
                         subtitle: Text(
                           '${type(a.type)} · ${l.colDerniereSynchro} : ${a.derniereSynchro == null ? l.jamais : format.format(a.derniereSynchro!.toLocal())}'
-                          '${a.versionApp == null ? '' : ' · v${a.versionApp}'}',
+                          '${a.versionApp == null ? '' : ' · v${a.versionApp}'}'
+                          '${_muet(a) == null ? '' : '\n⚠ ${l.appareilPasSynchro(_muet(a)!)}'}',
+                          style: _muet(a) == null ? null : const TextStyle(color: AppColors.rouge),
                         ),
                         trailing: !modifiable
                             ? null
