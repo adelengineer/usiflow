@@ -59,7 +59,15 @@ void main() {
   });
   tearDown(() async {
     await w.arreter();
-    await tmp.delete(recursive: true);
+    // Sous forte charge (suite complète en parallèle), un fichier -wal / -shm peut encore
+    // se fermer : on réessaie le nettoyage du dossier temporaire.
+    for (var i = 0; i < 10 && await tmp.exists(); i++) {
+      try {
+        await tmp.delete(recursive: true);
+      } on FileSystemException {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      }
+    }
   });
 
   test('R1 PC Serveur en panne → sauvegarde de 8 h restaurée ; les téléphones ont le travail de la matinée', () async {
