@@ -1,7 +1,6 @@
 // Jeu 3 (2026-12-17) — cas 6 : une pièce passe du tour (Op.10) à la fraiseuse (Op.20) en
 // chevauchement, avec la matière prise d'un reste d'une commande précédente + un achat.
 // Cas 5 (réimpression de fiche) à la fin.
-import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';

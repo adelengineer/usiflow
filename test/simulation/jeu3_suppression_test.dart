@@ -1,6 +1,5 @@
 // Jeu 3 de la simulation (2026-12-17) — cas 1 : l'application du téléphone est supprimée
 // (ou ses données effacées) alors qu'il reste du travail non envoyé.
-import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:usiflow/network/envoi.dart';
 
