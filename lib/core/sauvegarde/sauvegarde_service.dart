@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:drift/drift.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
@@ -110,6 +111,17 @@ class SauvegardeService {
         // Rien de plus à faire : supprimé au prochain essai.
       }
       throw SauvegardeEchouee(disquePlein: estDisquePlein(e), cause: e);
+    }
+    // Copie vérifiée avant de prendre la place d'une bonne : une base endommagée (disque
+    // qui lâche) est vue le jour même (alerte rouge), pas le jour où on veut restaurer.
+    final chemin = tmp.path;
+    if (!await Isolate.run(() => estIntacte(File(chemin)))) {
+      try {
+        await tmp.delete();
+      } on FileSystemException {
+        // Supprimé au prochain essai.
+      }
+      throw SauvegardeEchouee(disquePlein: false, cause: 'PRAGMA quick_check : copie endommagée');
     }
     if (await cible.exists()) await cible.delete();
     await tmp.rename(cible.path);

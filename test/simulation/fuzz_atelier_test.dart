@@ -15,6 +15,7 @@ import 'package:usiflow/data/repositories/encaissements_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/livraisons_repository.dart';
+import 'package:usiflow/network/envoi.dart';
 
 import 'atelier_simule_test.dart' show Atelier, Appareil;
 
@@ -78,7 +79,9 @@ class Fuzz {
   Acteur _acteurTel(Appareil t, String? ouvrierId) => Acteur(utilisateurId: ouvrierId, appareilId: t.id);
 
   Future<void> demarrer() async {
-    tels = [for (var i = 1; i <= 3; i++) await w.appareil('tel-$i', 'telephone')];
+    // Horloges : tel-2 retarde de 20 min, tel-3 avance de 7 min (B4).
+    const decalages = [Duration.zero, Duration(minutes: -20), Duration(minutes: 7)];
+    tels = [for (var i = 1; i <= 3; i++) await w.appareil('tel-$i', 'telephone', decalage: decalages[i - 1])];
     poste = await w.appareil('poste-1', 'poste_client');
     motifPause = (await _q(null, "SELECT id FROM motif WHERE type = 'pause' LIMIT 1")).firstOrNull?['id'] as String?;
   }
@@ -296,6 +299,17 @@ class Fuzz {
     if (bls.isEmpty) return;
     await _faire('srv:facture', () => w.encaissements.facturer(_pick(bls)['id'] as String, surServeur: true, acteur: w.resp));
   }
+  /// B10 — coupure pendant l'envoi : le Serveur applique, la réponse se perd ; l'appareil
+  /// renverra tout au prochain cycle.
+  Future<void> reponsePerdue() async {
+    final a = _pick(w.appareils);
+    await _faire('${a.id}:réponse perdue', () async {
+      final lot = await FileEnvoi(a.db).lot(500);
+      if (lot.isEmpty) return;
+      await RecepteurEnvois(w.s.db, horloge: w.s.horloge).appliquer(lot, appareilId: a.id, typeAppareil: a.type);
+    });
+  }
+
   // ------------------------------------------------------------------ actions téléphone
   Future<void> telephone(Appareil t) async {
     final a = await _affectation(t, "'en_file','en_cours','terminee'");
@@ -489,7 +503,7 @@ class Fuzz {
           4 => interrompreOuTransferer(),
           5 => pretes(_pick(tels)),
           6 => facturer(),
-          _ => cheque(),
+          _ => reponsePerdue(),
         };
       } else {
         final a = _pick(w.appareils);
