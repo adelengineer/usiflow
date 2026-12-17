@@ -24,12 +24,18 @@ void main() {
     expect(await nb("SELECT COUNT(*) AS n FROM piece WHERE supprime = 0"), 9);
     expect(await nb("SELECT COUNT(*) AS n FROM piece WHERE supprime = 0 AND numero LIKE 'DEMO-%'"), 9);
     expect(await nb("SELECT COUNT(*) AS n FROM machine WHERE supprime = 0"), 3);
-    final etapes = (await c.db.customSelect('SELECT DISTINCT etape_actuelle AS e FROM piece').get()).map((r) => r.read<String>('e')).toSet();
+    final etapes = (await c.db.customSelect('SELECT DISTINCT etape_actuelle AS e FROM piece').get())
+        .map((r) => r.read<String>('e'))
+        .toSet();
     expect(etapes, containsAll(['commande', 'ingenieur', 'achats', 'fabrication', 'controle']));
 
     // Machines en direct : une en marche, une en pause.
-    final atelier = AtelierRepository(c.db, HistoriqueRepository(c.db, horloge: c.horloge), FluxRepository(c.db, HistoriqueRepository(c.db)),
-        horloge: c.horloge);
+    final atelier = AtelierRepository(
+      c.db,
+      HistoriqueRepository(c.db, horloge: c.horloge),
+      FluxRepository(c.db, HistoriqueRepository(c.db)),
+      horloge: c.horloge,
+    );
     final files = await atelier.surveillerFiles().first;
     expect(files.expand((f) => f.travaux).where((t) => t.enCours), hasLength(1));
     expect(files.expand((f) => f.travaux).where((t) => t.enPause), hasLength(1));
@@ -39,10 +45,18 @@ void main() {
 
     // Une vraie commande prend toujours CMD-…-00001.
     final admin = Acteur(utilisateurId: await c.creerAdmin(), appareilId: 'pc');
-    final client = await ClientsRepository(c.db, c.historique, horloge: c.horloge).creer(const SaisieClient(societe: 'Vrai client'), acteur: admin);
+    final client = await ClientsRepository(
+      c.db,
+      c.historique,
+      horloge: c.horloge,
+    ).creer(const SaisieClient(societe: 'Vrai client'), acteur: admin);
     final commandes = CommandesRepository(c.db, c.historique, horloge: c.horloge);
     final id = await commandes.creer(
-      SaisieCommande(clientId: client, delai: DateTime.utc(2026, 12, 30), lignes: const [SaisieLigne(designation: 'X', quantite: 1)]),
+      SaisieCommande(
+        clientId: client,
+        delai: DateTime.utc(2026, 12, 30),
+        lignes: const [SaisieLigne(designation: 'X', quantite: 1)],
+      ),
       acteur: admin,
       surServeur: true,
     );

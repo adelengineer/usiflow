@@ -33,9 +33,9 @@ class RecuperationService {
     Hachage? hachage,
     Horloge? horloge,
     Random? aleatoire,
-  })  : hachage = hachage ?? const Hachage(),
-        horloge = horloge ?? const HorlogeSysteme(),
-        _aleatoire = aleatoire ?? Random.secure();
+  }) : hachage = hachage ?? const Hachage(),
+       horloge = horloge ?? const HorlogeSysteme(),
+       _aleatoire = aleatoire ?? Random.secure();
 
   static const nomFichier = 'CODE-RECUPERATION-USIFLOW.txt';
   static const validite = Duration(minutes: 15);
@@ -108,12 +108,14 @@ class RecuperationService {
     }
     final hash = await hachage.hacherMotDePasse(nouveauMotDePasse);
     final now = horloge.maintenant();
-    await (db.update(db.utilisateurs)..where((u) => u.id.equals(utilisateurId))).write(UtilisateursCompanion(
-          motDePasseHash: Value(hash),
-          echecsConnexion: const Value(0),
-          verrouilleJusqua: const Value(null),
-          updatedAt: Value(now),
-        ));
+    await (db.update(db.utilisateurs)..where((u) => u.id.equals(utilisateurId))).write(
+      UtilisateursCompanion(
+        motDePasseHash: Value(hash),
+        echecsConnexion: const Value(0),
+        verrouilleJusqua: const Value(null),
+        updatedAt: Value(now),
+      ),
+    );
     await historique.journaliser(
       acteur: Acteur.systeme,
       entite: 'utilisateur',

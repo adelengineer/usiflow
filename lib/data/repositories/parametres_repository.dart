@@ -17,27 +17,29 @@ class ParametresRepository {
     return p == null ? null : jsonDecode(p.valeur) as T?;
   }
 
-  Stream<T?> surveiller<T>(String cle) => (db.select(db.parametres)..where((x) => x.cle.equals(cle)))
-      .watchSingleOrNull()
-      .map((p) => p == null ? null : jsonDecode(p.valeur) as T?);
+  Stream<T?> surveiller<T>(String cle) => (db.select(
+    db.parametres,
+  )..where((x) => x.cle.equals(cle))).watchSingleOrNull().map((p) => p == null ? null : jsonDecode(p.valeur) as T?);
 
   Future<void> ecrire(String cle, Object? valeur, {String? appareilId}) async {
     final now = horloge.maintenant();
     final existant = await (db.select(db.parametres)..where((x) => x.cle.equals(cle))).getSingleOrNull();
     if (existant == null) {
-      await db.into(db.parametres).insert(ParametresCompanion.insert(
-            cle: cle,
-            valeur: jsonEncode(valeur),
-            createdAt: Value(now),
-            updatedAt: Value(now),
-            appareilOrigine: Value(appareilId),
-          ));
+      await db
+          .into(db.parametres)
+          .insert(
+            ParametresCompanion.insert(
+              cle: cle,
+              valeur: jsonEncode(valeur),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(appareilId),
+            ),
+          );
     } else {
-      await (db.update(db.parametres)..where((x) => x.id.equals(existant.id))).write(ParametresCompanion(
-            valeur: Value(jsonEncode(valeur)),
-            updatedAt: Value(now),
-            appareilOrigine: Value(appareilId),
-          ));
+      await (db.update(db.parametres)..where((x) => x.id.equals(existant.id))).write(
+        ParametresCompanion(valeur: Value(jsonEncode(valeur)), updatedAt: Value(now), appareilOrigine: Value(appareilId)),
+      );
     }
   }
 }

@@ -48,8 +48,11 @@ void main() {
       await c.auth.connexionPin(id, '0000');
     }
     expect(await c.auth.connexionPin(id, '1111'), isA<CompteVerrouille>());
-    await c.utilisateurs.modifier(id, SaisieUtilisateur(nom: 'Karim', pin: '2222', roleIds: {await c.roleId('ouvrier')}),
-        acteur: Acteur(utilisateurId: admin));
+    await c.utilisateurs.modifier(
+      id,
+      SaisieUtilisateur(nom: 'Karim', pin: '2222', roleIds: {await c.roleId('ouvrier')}),
+      acteur: Acteur(utilisateurId: admin),
+    );
     expect(await c.auth.connexionPin(id, '2222'), isA<ConnexionReussie>());
   });
 
@@ -65,7 +68,12 @@ void main() {
   test('compte archivé refusé', () async {
     final admin = await c.creerAdmin();
     final id = await c.creerOuvrier('Parti', pin: '1111');
-    await c.historique.journaliser(acteur: Acteur(utilisateurId: id), entite: 'piece', action: 'fin', type: 'avance');
+    await c.historique.journaliser(
+      acteur: Acteur(utilisateurId: id),
+      entite: 'piece',
+      action: 'fin',
+      type: 'avance',
+    );
     await c.utilisateurs.retirer(id, acteur: Acteur(utilisateurId: admin));
     expect(await c.auth.connexionPin(id, '1111'), isA<CompteArchive>());
   });

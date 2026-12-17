@@ -19,17 +19,18 @@ class MatieresRepository {
   final HistoriqueRepository historique;
   final Horloge horloge;
 
-  Stream<List<Matiere>> surveiller({bool inclureInactives = false}) => (db.select(db.matieres)
-        ..where((m) => m.supprime.equals(false) & (inclureInactives ? const Constant(true) : m.actif.equals(true)))
-        ..orderBy([(m) => OrderingTerm.desc(m.actif), (m) => OrderingTerm.asc(m.nom)]))
-      .watch();
+  Stream<List<Matiere>> surveiller({bool inclureInactives = false}) =>
+      (db.select(db.matieres)
+            ..where((m) => m.supprime.equals(false) & (inclureInactives ? const Constant(true) : m.actif.equals(true)))
+            ..orderBy([(m) => OrderingTerm.desc(m.actif), (m) => OrderingTerm.asc(m.nom)]))
+          .watch();
 
   Future<void> _verifier(String nom, double? prix, {String? sauf}) async {
     if (nom.trim().isEmpty) throw const MatiereException(ErreurMatiere.nomVide);
     if (prix != null && prix < 0) throw const MatiereException(ErreurMatiere.prixInvalide);
-    final meme = await (db.select(db.matieres)
-          ..where((m) => m.supprime.equals(false) & m.nom.lower().equals(nom.trim().toLowerCase())))
-        .get();
+    final meme = await (db.select(
+      db.matieres,
+    )..where((m) => m.supprime.equals(false) & m.nom.lower().equals(nom.trim().toLowerCase()))).get();
     if (meme.any((m) => m.id != sauf)) throw const MatiereException(ErreurMatiere.nomPris);
   }
 
@@ -40,40 +41,46 @@ class MatieresRepository {
     double? prixUnitaire,
     String unite = 'kg',
     required Acteur acteur,
-  }) =>
-      db.transaction(() async {
-        await _verifier(nom, prixUnitaire, sauf: id);
-        final now = horloge.maintenant();
-        final f = forme == null || forme.trim().isEmpty ? null : forme.trim();
-        if (id == null) {
-          final r = await db.into(db.matieres).insertReturning(MatieresCompanion.insert(
-                nom: nom.trim(),
-                forme: Value(f),
-                prixUnitaire: Value(prixUnitaire),
-                unite: Value(unite),
-                createdAt: Value(now),
-                updatedAt: Value(now),
-                appareilOrigine: Value(acteur.appareilId),
-              ));
-          await historique.journaliser(acteur: acteur, entite: 'matiere', entiteId: r.id, action: 'creation');
-          return r.id;
-        }
-        await (db.update(db.matieres)..where((m) => m.id.equals(id))).write(MatieresCompanion(
-          nom: Value(nom.trim()),
-          forme: Value(f),
-          prixUnitaire: Value(prixUnitaire),
-          unite: Value(unite),
-          updatedAt: Value(now),
-          appareilOrigine: Value(acteur.appareilId),
-        ));
-        await historique.journaliser(acteur: acteur, entite: 'matiere', entiteId: id, action: 'modification');
-        return id;
-      });
+  }) => db.transaction(() async {
+    await _verifier(nom, prixUnitaire, sauf: id);
+    final now = horloge.maintenant();
+    final f = forme == null || forme.trim().isEmpty ? null : forme.trim();
+    if (id == null) {
+      final r = await db
+          .into(db.matieres)
+          .insertReturning(
+            MatieresCompanion.insert(
+              nom: nom.trim(),
+              forme: Value(f),
+              prixUnitaire: Value(prixUnitaire),
+              unite: Value(unite),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(acteur.appareilId),
+            ),
+          );
+      await historique.journaliser(acteur: acteur, entite: 'matiere', entiteId: r.id, action: 'creation');
+      return r.id;
+    }
+    await (db.update(db.matieres)..where((m) => m.id.equals(id))).write(
+      MatieresCompanion(
+        nom: Value(nom.trim()),
+        forme: Value(f),
+        prixUnitaire: Value(prixUnitaire),
+        unite: Value(unite),
+        updatedAt: Value(now),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
+    await historique.journaliser(acteur: acteur, entite: 'matiere', entiteId: id, action: 'modification');
+    return id;
+  });
 
   /// Désactiver = n'est plus proposée ; jamais effacée (achats et pièces y font référence).
   Future<void> definirActive(String id, bool actif, {required Acteur acteur}) async {
     await (db.update(db.matieres)..where((m) => m.id.equals(id))).write(
-        MatieresCompanion(actif: Value(actif), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)));
+      MatieresCompanion(actif: Value(actif), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+    );
     await historique.journaliser(acteur: acteur, entite: 'matiere', entiteId: id, action: actif ? 'reactivation' : 'desactivation');
   }
 }

@@ -106,7 +106,9 @@ class _StockPageState extends ConsumerState<StockPage> {
             data: (tous) {
               final liste = t.isEmpty
                   ? tous
-                  : tous.where((a) => '${a.libelle} ${a.article.emplacement ?? ''} ${a.article.note ?? ''}'.toLowerCase().contains(t)).toList();
+                  : tous
+                        .where((a) => '${a.libelle} ${a.article.emplacement ?? ''} ${a.article.note ?? ''}'.toLowerCase().contains(t))
+                        .toList();
               if (liste.isEmpty) return ListeVide(l.aucunArticleStock, icone: Icons.warehouse_outlined);
               return Card(
                 child: ListView.separated(
@@ -138,11 +140,13 @@ class _LigneArticle extends ConsumerWidget {
       enabled: a.article.actif,
       leading: Icon(Icons.inventory_2_outlined, color: vide ? AppColors.texteSecondaire : AppColors.bleuAcier),
       title: Text(ltr(a.libelle), style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle: Text([
-        if (a.article.emplacement != null) '${l.emplacement} : ${a.article.emplacement}',
-        if (a.article.note != null) a.article.note!,
-        if (!a.article.actif) l.motifDesactive,
-      ].join(' · ')),
+      subtitle: Text(
+        [
+          if (a.article.emplacement != null) '${l.emplacement} : ${a.article.emplacement}',
+          if (a.article.note != null) a.article.note!,
+          if (!a.article.actif) l.motifDesactive,
+        ].join(' · '),
+      ),
       onTap: () => ouvrir(MouvementsArticleDialog(a: a)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -187,7 +191,10 @@ class _LigneArticle extends ConsumerWidget {
                   case 'modifier':
                     ouvrir(ArticleStockDialog(article: a.article));
                   case 'actif':
-                    executer(context, () => ref.read(stockRepoProvider).definirActif(a.article.id, !a.article.actif, acteur: ref.read(acteurProvider)));
+                    executer(
+                      context,
+                      () => ref.read(stockRepoProvider).definirActif(a.article.id, !a.article.actif, acteur: ref.read(acteurProvider)),
+                    );
                 }
               },
               itemBuilder: (_) => [
@@ -238,59 +245,76 @@ class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            DropdownButtonFormField<String?>(
-              key: const Key('article-matiere'),
-              initialValue: matieres.any((m) => m.id == _matiere) ? _matiere : null,
-              decoration: InputDecoration(labelText: l.matiere),
-              items: [
-                const DropdownMenuItem<String?>(value: null, child: Text('—')),
-                for (final m in matieres) DropdownMenuItem<String?>(value: m.id, child: Text(m.forme == null ? m.nom : '${m.nom} (${m.forme})')),
-              ],
-              onChanged: (v) => setState(() => _matiere = v),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('article-dimension'),
-              controller: _dimension,
-              autofocus: true,
-              decoration: InputDecoration(labelText: '${l.dimension} *', helperText: l.dimensionAide),
-            ),
-            const SizedBox(height: 12),
-            Row(children: [
-              Text(l.unite, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-              const SizedBox(width: 12),
-              SegmentedButton<String>(
-                segments: [
-                  ButtonSegment(value: 'm', label: Text(l.uniteM)),
-                  ButtonSegment(value: 'kg', label: Text(l.uniteKg)),
-                  ButtonSegment(value: 'piece', label: Text(l.unitePiece)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DropdownButtonFormField<String?>(
+                key: const Key('article-matiere'),
+                initialValue: matieres.any((m) => m.id == _matiere) ? _matiere : null,
+                decoration: InputDecoration(labelText: l.matiere),
+                items: [
+                  const DropdownMenuItem<String?>(value: null, child: Text('—')),
+                  for (final m in matieres)
+                    DropdownMenuItem<String?>(value: m.id, child: Text(m.forme == null ? m.nom : '${m.nom} (${m.forme})')),
                 ],
-                selected: {_unite},
-                onSelectionChanged: (s) => setState(() => _unite = s.first),
+                onChanged: (v) => setState(() => _matiere = v),
               ),
-            ]),
-            const SizedBox(height: 12),
-            TextField(controller: _emplacement, decoration: InputDecoration(labelText: l.emplacement)),
-            const SizedBox(height: 12),
-            TextField(controller: _note, decoration: InputDecoration(labelText: l.note)),
-            if (nouveau) ...[
-              const SizedBox(height: 16),
-              const Divider(),
-              Row(children: [
-                Expanded(
-                  child: TextField(
-                    key: const Key('article-quantite'),
-                    controller: _quantite,
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                    decoration: InputDecoration(labelText: l.quantite, suffixText: libelleUnite(l, _unite)),
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('article-dimension'),
+                controller: _dimension,
+                autofocus: true,
+                decoration: InputDecoration(labelText: '${l.dimension} *', helperText: l.dimensionAide),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Text(l.unite, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                  const SizedBox(width: 12),
+                  SegmentedButton<String>(
+                    segments: [
+                      ButtonSegment(value: 'm', label: Text(l.uniteM)),
+                      ButtonSegment(value: 'kg', label: Text(l.uniteKg)),
+                      ButtonSegment(value: 'piece', label: Text(l.unitePiece)),
+                    ],
+                    selected: {_unite},
+                    onSelectionChanged: (s) => setState(() => _unite = s.first),
                   ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _emplacement,
+                decoration: InputDecoration(labelText: l.emplacement),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _note,
+                decoration: InputDecoration(labelText: l.note),
+              ),
+              if (nouveau) ...[
+                const SizedBox(height: 16),
+                const Divider(),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: const Key('article-quantite'),
+                        controller: _quantite,
+                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        decoration: InputDecoration(labelText: l.quantite, suffixText: libelleUnite(l, _unite)),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _ChoixOrigine(valeur: _origine, onChanged: (v) => setState(() => _origine = v)),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(child: _ChoixOrigine(valeur: _origine, onChanged: (v) => setState(() => _origine = v))),
-              ]),
+              ],
             ],
-          ]),
+          ),
         ),
       ),
       actions: [
@@ -336,7 +360,11 @@ class _ChoixOrigine extends StatelessWidget {
       isExpanded: true,
       decoration: InputDecoration(labelText: l.origine),
       items: [
-        for (final o in const ['initial', 'reste', 'achat', 'manuel']) DropdownMenuItem(value: o, child: Text(libelleOrigine(l, o), overflow: TextOverflow.ellipsis)),
+        for (final o in const ['initial', 'reste', 'achat', 'manuel'])
+          DropdownMenuItem(
+            value: o,
+            child: Text(libelleOrigine(l, o), overflow: TextOverflow.ellipsis),
+          ),
       ],
       onChanged: (v) => onChanged(v ?? valeur),
     );
@@ -382,26 +410,34 @@ class _MouvementStockDialogState extends ConsumerState<MouvementStockDialog> {
       title: Text('$titre · ${a.libelle}'),
       content: SizedBox(
         width: 440,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(l.disponibleStock(quantiteStock(l, a.disponible, a.article.unite)), style: const TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('mouvement-quantite'),
-            controller: _quantite,
-            autofocus: true,
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            decoration: InputDecoration(
-              labelText: widget.sens == SensMouvement.inventaire ? l.quantiteComptee : l.quantite,
-              suffixText: libelleUnite(l, a.article.unite),
-            ),
-          ),
-          if (widget.sens == SensMouvement.entree) ...[
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.disponibleStock(quantiteStock(l, a.disponible, a.article.unite)), style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),
-            _ChoixOrigine(valeur: _origine, onChanged: (v) => setState(() => _origine = v)),
+            TextField(
+              key: const Key('mouvement-quantite'),
+              controller: _quantite,
+              autofocus: true,
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              decoration: InputDecoration(
+                labelText: widget.sens == SensMouvement.inventaire ? l.quantiteComptee : l.quantite,
+                suffixText: libelleUnite(l, a.article.unite),
+              ),
+            ),
+            if (widget.sens == SensMouvement.entree) ...[
+              const SizedBox(height: 12),
+              _ChoixOrigine(valeur: _origine, onChanged: (v) => setState(() => _origine = v)),
+            ],
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('mouvement-note'),
+              controller: _note,
+              decoration: InputDecoration(labelText: l.note),
+            ),
           ],
-          const SizedBox(height: 12),
-          TextField(key: const Key('mouvement-note'), controller: _note, decoration: InputDecoration(labelText: l.note)),
-        ]),
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
@@ -453,36 +489,44 @@ class MouvementsArticleDialog extends ConsumerWidget {
       content: SizedBox(
         width: 620,
         height: 460,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(l.disponibleStock(quantiteStock(l, a.disponible, a.article.unite)), style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 10),
-          Expanded(
-            child: Card(
-              child: ListView.separated(
-                itemCount: mvts.length,
-                separatorBuilder: (_, _) => const Divider(),
-                itemBuilder: (_, i) {
-                  final m = mvts[i].mouvement;
-                  final entree = m.quantite >= 0;
-                  return ListTile(
-                    dense: true,
-                    leading: Icon(entree ? Icons.add_circle_outline : Icons.remove_circle_outline, color: entree ? AppColors.vert : AppColors.orange),
-                    title: Text([
-                      libelleOrigine(l, m.origine),
-                      if (mvts[i].pieceNumero != null) mvts[i].pieceNumero!,
-                      if (m.note != null) m.note!,
-                    ].join(' · ')),
-                    subtitle: Text('${format.format(m.date.toLocal())} · ${mvts[i].auteur ?? l.systeme}'),
-                    trailing: Text(
-                      ltr('${entree ? '+' : '−'}${quantiteStock(l, m.quantite.abs(), a.article.unite)}'),
-                      style: TextStyle(fontWeight: FontWeight.w800, color: entree ? AppColors.vert : AppColors.orange),
-                    ),
-                  );
-                },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.disponibleStock(quantiteStock(l, a.disponible, a.article.unite)), style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Expanded(
+              child: Card(
+                child: ListView.separated(
+                  itemCount: mvts.length,
+                  separatorBuilder: (_, _) => const Divider(),
+                  itemBuilder: (_, i) {
+                    final m = mvts[i].mouvement;
+                    final entree = m.quantite >= 0;
+                    return ListTile(
+                      dense: true,
+                      leading: Icon(
+                        entree ? Icons.add_circle_outline : Icons.remove_circle_outline,
+                        color: entree ? AppColors.vert : AppColors.orange,
+                      ),
+                      title: Text(
+                        [
+                          libelleOrigine(l, m.origine),
+                          if (mvts[i].pieceNumero != null) mvts[i].pieceNumero!,
+                          if (m.note != null) m.note!,
+                        ].join(' · '),
+                      ),
+                      subtitle: Text('${format.format(m.date.toLocal())} · ${mvts[i].auteur ?? l.systeme}'),
+                      trailing: Text(
+                        ltr('${entree ? '+' : '−'}${quantiteStock(l, m.quantite.abs(), a.article.unite)}'),
+                        style: TextStyle(fontWeight: FontWeight.w800, color: entree ? AppColors.vert : AppColors.orange),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
       actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer))],
     );
@@ -523,38 +567,56 @@ class _ResteEnStockDialogState extends ConsumerState<ResteEnStockDialog> {
       title: Text(l.resteDeLaPiece(widget.numero)),
       content: SizedBox(
         width: 460,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                key: const Key('reste-article'),
-                initialValue: _article,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l.articleExistantOuNouveau),
-                items: [
-                  for (final a in articles)
-                    DropdownMenuItem(value: a.article.id, child: Text('${a.libelle} · ${quantiteStock(l, a.disponible, a.article.unite)}', overflow: TextOverflow.ellipsis)),
-                ],
-                onChanged: (v) => setState(() => _article = v),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    key: const Key('reste-article'),
+                    initialValue: _article,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l.articleExistantOuNouveau),
+                    items: [
+                      for (final a in articles)
+                        DropdownMenuItem(
+                          value: a.article.id,
+                          child: Text('${a.libelle} · ${quantiteStock(l, a.disponible, a.article.unite)}', overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() => _article = v),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('reste-nouvel-article'),
+                  tooltip: l.nouvelArticle,
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => ArticleStockDialog(matiereInitiale: widget.matiereId),
+                  ),
+                  icon: const Icon(Icons.add),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('reste-quantite'),
+              controller: _quantite,
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              decoration: InputDecoration(
+                labelText: '${l.quantite} *',
+                suffixText: choisi == null ? null : libelleUnite(l, choisi.article.unite),
               ),
             ),
-            IconButton(
-              key: const Key('reste-nouvel-article'),
-              tooltip: l.nouvelArticle,
-              onPressed: () => showDialog<void>(context: context, builder: (_) => ArticleStockDialog(matiereInitiale: widget.matiereId)),
-              icon: const Icon(Icons.add),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _note,
+              decoration: InputDecoration(labelText: l.note),
             ),
-          ]),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('reste-quantite'),
-            controller: _quantite,
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            decoration: InputDecoration(labelText: '${l.quantite} *', suffixText: choisi == null ? null : libelleUnite(l, choisi.article.unite)),
-          ),
-          const SizedBox(height: 12),
-          TextField(controller: _note, decoration: InputDecoration(labelText: l.note)),
-        ]),
+          ],
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
@@ -566,7 +628,16 @@ class _ResteEnStockDialogState extends ConsumerState<ResteEnStockDialog> {
                   final q = double.tryParse(_quantite.text.replaceAll(',', '.')) ?? -1;
                   final ok = await executer(
                     context,
-                    () => ref.read(stockRepoProvider).entree(_article!, quantite: q, origine: 'reste', pieceId: widget.pieceId, note: _note.text, acteur: ref.read(acteurProvider)),
+                    () => ref
+                        .read(stockRepoProvider)
+                        .entree(
+                          _article!,
+                          quantite: q,
+                          origine: 'reste',
+                          pieceId: widget.pieceId,
+                          note: _note.text,
+                          acteur: ref.read(acteurProvider),
+                        ),
                     succes: l.actionStockEntree,
                   );
                   if (ok && context.mounted) Navigator.of(context).pop();

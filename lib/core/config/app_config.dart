@@ -31,6 +31,19 @@ abstract final class AppConfig {
   /// Nombre de lignes maximum par table et par page de synchronisation.
   static const int tailleLotSynchronisation = 500;
 
+  /// Après une restauration du Serveur : délai pendant lequel les appareils peuvent lui
+  /// rendre les lignes qu'il a perdues (R1), et ancienneté des lignes renvoyées.
+  static const Duration dureeRenvoiRestauration = Duration(days: 3);
+
+  /// J1 — travail pas envoyé depuis plus longtemps : bandeau rouge sur l'appareil.
+  static const Duration alerteNonEnvoye = Duration(minutes: 15);
+
+  /// J1 — appareil actif pas synchronisé depuis plus longtemps : alerte au PC.
+  static const Duration alerteAppareilMuet = Duration(hours: 2);
+
+  /// J4 — le téléphone ne reçoit pas les pièces archivées depuis plus longtemps.
+  static const Duration historiqueTelephone = Duration(days: 30);
+
   /// Durée de validité d'un code d'appairage affiché sur le Serveur.
   static const Duration validiteCodeAppairage = Duration(minutes: 10);
 
@@ -66,7 +79,7 @@ abstract final class AppConfig {
 
   // ------------------------------------------------------- Sauvegarde / n°
   /// Nombre de sauvegardes quotidiennes conservées par défaut (modifiable dans Paramètres).
-  static const int sauvegardesConservees = 14;
+  static const int sauvegardesConservees = 7;
 
   /// Alerte « bientôt en retard » : jours avant le délai (modifiable dans Paramètres → Entreprise).
   static const int alerteDelaiJours = 2;

@@ -68,11 +68,13 @@ class RapportRepository {
 SELECT COUNT(DISTINCT c.id) AS n, COUNT(p.id) AS p FROM commande c LEFT JOIN piece p ON p.commande_id = c.id AND p.supprime = 0
 WHERE c.supprime = 0 AND c.date_commande >= ?1 AND c.date_commande < ?2''');
     final liv = await une('''
-SELECT COUNT(DISTINCT l.id) AS n, IFNULL(SUM(ll.quantite), 0) AS q, CAST(IFNULL(SUM(ll.quantite * IFNULL(ll.prix_unitaire, 0)), 0) AS REAL) AS m
+SELECT COUNT(DISTINCT l.id) AS n, IFNULL(SUM(ll.quantite), 0) AS q, CAST(IFNULL(SUM(ll.quantite * IFNULL(ll.prix_unitaire, 0)), 0)
+  - (SELECT IFNULL(SUM(l2.remise), 0) FROM livraison l2 WHERE l2.supprime = 0 AND l2.statut = 'valide' AND l2.date >= ?1 AND l2.date < ?2) AS REAL) AS m
 FROM livraison l LEFT JOIN livraison_ligne ll ON ll.livraison_id = l.id AND ll.supprime = 0
 WHERE l.supprime = 0 AND l.statut = 'valide' AND l.date >= ?1 AND l.date < ?2''');
     final pay = await une('''
-SELECT CAST(IFNULL(SUM(montant), 0) AS REAL) AS m FROM paiement WHERE supprime = 0 AND statut = 'valide' AND date >= ?1 AND date < ?2''');
+SELECT CAST(IFNULL(SUM(montant), 0) AS REAL) AS m FROM paiement WHERE supprime = 0 AND statut = 'valide'
+  AND mode NOT IN ('credit', 'avoir', 'perte') AND date >= ?1 AND date < ?2''');
     final ctl = await une('''
 SELECT IFNULL(SUM(quantite_controlee), 0) AS c, IFNULL(SUM(quantite_rejetee), 0) AS r FROM controle
 WHERE supprime = 0 AND date >= ?1 AND date < ?2''');

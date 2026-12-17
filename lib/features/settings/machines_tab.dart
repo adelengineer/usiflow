@@ -19,7 +19,8 @@ class _ArchivesMachines extends Notifier<bool> {
 final _archivesMachinesProvider = NotifierProvider<_ArchivesMachines, bool>(_ArchivesMachines.new);
 
 final machinesListeProvider = StreamProvider<List<MachineDetail>>(
-    (ref) => ref.watch(machinesRepoProvider).surveiller(inclureArchives: ref.watch(_archivesMachinesProvider)));
+  (ref) => ref.watch(machinesRepoProvider).surveiller(inclureArchives: ref.watch(_archivesMachinesProvider)),
+);
 
 /// Machines actives (fiche ouvrier, filtres).
 final machinesActivesProvider = StreamProvider<List<MachineDetail>>((ref) => ref.watch(machinesRepoProvider).surveiller());
@@ -28,10 +29,10 @@ final machinesActivesProvider = StreamProvider<List<MachineDetail>>((ref) => ref
 final utilisateursActifsProvider = StreamProvider<List<UtilisateurDetail>>((ref) => ref.watch(utilisateursRepoProvider).surveiller());
 
 String messageErreurMachine(AppLocalizations l, ErreurMachine e) => switch (e) {
-      ErreurMachine.nomVide || ErreurMachine.typeVide => l.champObligatoire,
-      ErreurMachine.nomPris => l.erreurMachineNomPris,
-      ErreurMachine.tauxNegatif => l.erreurValeurNegative,
-    };
+  ErreurMachine.nomVide || ErreurMachine.typeVide => l.champObligatoire,
+  ErreurMachine.nomPris => l.erreurMachineNomPris,
+  ErreurMachine.tauxNegatif => l.erreurValeurNegative,
+};
 
 /// « 1 500 DA/h ». Pas de valeur par défaut : non saisi = « Taux non saisi ».
 String libelleTaux(AppLocalizations l, double? taux, String locale) =>
@@ -42,7 +43,10 @@ class MachinesTab extends ConsumerWidget {
   const MachinesTab({super.key});
 
   Future<void> _ouvrir(BuildContext context, [MachineDetail? existante]) async {
-    final nom = await showDialog<String>(context: context, builder: (_) => MachineDialog(existante: existante));
+    final nom = await showDialog<String>(
+      context: context,
+      builder: (_) => MachineDialog(existante: existante),
+    );
     if (nom != null && context.mounted) afficherMessage(context, context.l10n.machineEnregistree(nom));
   }
 
@@ -55,118 +59,147 @@ class MachinesTab extends ConsumerWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final repo = ref.read(machinesRepoProvider);
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      BarreOnglet(
-        aide: l.aideMachines,
-        actions: [
-          FilledButton.icon(
-            key: const Key('ajouter-machine'),
-            onPressed: modifiable ? () => _ouvrir(context) : null,
-            icon: const Icon(Icons.add),
-            label: Text(l.nouvelleMachine),
-          ),
-          FilterChip(
-            label: Text(l.afficherArchives),
-            selected: archives,
-            onSelected: (_) => ref.read(_archivesMachinesProvider.notifier).basculer(),
-          ),
-        ],
-      ),
-      Expanded(
-        child: liste.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
-          data: (machines) => machines.isEmpty
-              ? Align(alignment: AlignmentDirectional.topStart, child: Bandeau(l.aucuneMachine))
-              : Card(
-                  child: ListView.separated(
-                    itemCount: machines.length,
-                    separatorBuilder: (_, _) => const Divider(),
-                    itemBuilder: (context, i) {
-                      final d = machines[i];
-                      final m = d.machine;
-                      final acteur = ref.read(acteurProvider);
-                      return ListTile(
-                        key: Key('machine-${m.id}'),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                        leading: CircleAvatar(
-                          backgroundColor: !m.actif
-                              ? AppColors.neutreFond
-                              : d.enPanne
-                                  ? AppColors.erreurFond
-                                  : AppColors.infoFond,
-                          child: Icon(Icons.precision_manufacturing_outlined,
-                              color: !m.actif ? AppColors.neutreTexte : (d.enPanne ? AppColors.rouge : AppColors.bleuNuit)),
-                        ),
-                        title: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                          Text(m.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          Text('· ${m.type}${m.commandeNum == null ? '' : ' · ${m.commandeNum}'}',
-                              style: const TextStyle(color: AppColors.texteSecondaire)),
-                        ]),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Wrap(spacing: 6, runSpacing: 6, children: [
-                            if (!m.actif)
-                              Etiquette(l.etatArchive, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte)
-                            else if (d.enPanne)
-                              Etiquette(l.machineEnPanne, fond: AppColors.erreurFond, couleur: AppColors.rouge)
-                            else
-                              Etiquette(l.machineActive, fond: AppColors.succesFond, couleur: AppColors.vert),
-                            Etiquette(libelleTaux(l, m.tauxHoraire, locale), fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-                            if (d.ouvriers.isEmpty)
-                              Etiquette(l.aucunOuvrierMachine, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte)
-                            else
-                              for (final u in d.ouvriers) Etiquette(u.nom),
-                          ]),
-                        ),
-                        trailing: !modifiable
-                            ? null
-                            : Row(mainAxisSize: MainAxisSize.min, children: [
-                                if (m.actif) ...[
-                                  IconButton(
-                                    key: Key('modifier-machine-${m.id}'),
-                                    tooltip: l.actionModifier,
-                                    onPressed: () => _ouvrir(context, d),
-                                    icon: const Icon(Icons.edit_outlined),
-                                  ),
-                                  IconButton(
-                                    key: Key('panne-${m.id}'),
-                                    tooltip: d.enPanne ? l.remettreEnService : l.declarerPanne,
-                                    onPressed: () async {
-                                      await repo.definirEnPanne(m.id, !d.enPanne, acteur: acteur);
-                                      if (context.mounted) {
-                                        afficherMessage(context, d.enPanne ? l.machineRemiseEnService(m.nom) : l.machineDeclareeEnPanne(m.nom),
-                                            onAnnuler: () => repo.definirEnPanne(m.id, d.enPanne, acteur: acteur));
-                                      }
-                                    },
-                                    icon: Icon(d.enPanne ? Icons.build_circle : Icons.build_circle_outlined,
-                                        color: d.enPanne ? AppColors.vert : AppColors.orange),
-                                  ),
-                                  IconButton(
-                                    key: Key('retirer-machine-${m.id}'),
-                                    tooltip: '${l.actionArchiver} / ${l.actionSupprimer}',
-                                    onPressed: () async {
-                                      final r = await repo.retirer(m.id, acteur: acteur);
-                                      if (context.mounted) {
-                                        afficherMessage(context,
-                                            r == ResultatRetraitMachine.supprimee ? l.machineSupprimee(m.nom) : l.machineArchivee(m.nom));
-                                      }
-                                    },
-                                    icon: const Icon(Icons.delete_outline, color: AppColors.rouge),
-                                  ),
-                                ] else
-                                  TextButton(
-                                    onPressed: () => repo.reactiver(m.id, acteur: acteur),
-                                    child: Text(l.actionReactiver),
-                                  ),
-                              ]),
-                      );
-                    },
-                  ),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BarreOnglet(
+          aide: l.aideMachines,
+          actions: [
+            FilledButton.icon(
+              key: const Key('ajouter-machine'),
+              onPressed: modifiable ? () => _ouvrir(context) : null,
+              icon: const Icon(Icons.add),
+              label: Text(l.nouvelleMachine),
+            ),
+            FilterChip(
+              label: Text(l.afficherArchives),
+              selected: archives,
+              onSelected: (_) => ref.read(_archivesMachinesProvider.notifier).basculer(),
+            ),
+          ],
         ),
-      ),
-    ]);
+        Expanded(
+          child: liste.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
+            data: (machines) => machines.isEmpty
+                ? Align(alignment: AlignmentDirectional.topStart, child: Bandeau(l.aucuneMachine))
+                : Card(
+                    child: ListView.separated(
+                      itemCount: machines.length,
+                      separatorBuilder: (_, _) => const Divider(),
+                      itemBuilder: (context, i) {
+                        final d = machines[i];
+                        final m = d.machine;
+                        final acteur = ref.read(acteurProvider);
+                        return ListTile(
+                          key: Key('machine-${m.id}'),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          leading: CircleAvatar(
+                            backgroundColor: !m.actif
+                                ? AppColors.neutreFond
+                                : d.enPanne
+                                ? AppColors.erreurFond
+                                : AppColors.infoFond,
+                            child: Icon(
+                              Icons.precision_manufacturing_outlined,
+                              color: !m.actif ? AppColors.neutreTexte : (d.enPanne ? AppColors.rouge : AppColors.bleuNuit),
+                            ),
+                          ),
+                          title: Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(m.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
+                              Text(
+                                '· ${m.type}${m.commandeNum == null ? '' : ' · ${m.commandeNum}'}',
+                                style: const TextStyle(color: AppColors.texteSecondaire),
+                              ),
+                            ],
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                if (!m.actif)
+                                  Etiquette(l.etatArchive, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte)
+                                else if (d.enPanne)
+                                  Etiquette(l.machineEnPanne, fond: AppColors.erreurFond, couleur: AppColors.rouge)
+                                else
+                                  Etiquette(l.machineActive, fond: AppColors.succesFond, couleur: AppColors.vert),
+                                Etiquette(
+                                  libelleTaux(l, m.tauxHoraire, locale),
+                                  fond: AppColors.neutreFond,
+                                  couleur: AppColors.neutreTexte,
+                                ),
+                                if (d.ouvriers.isEmpty)
+                                  Etiquette(l.aucunOuvrierMachine, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte)
+                                else
+                                  for (final u in d.ouvriers) Etiquette(u.nom),
+                              ],
+                            ),
+                          ),
+                          trailing: !modifiable
+                              ? null
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (m.actif) ...[
+                                      IconButton(
+                                        key: Key('modifier-machine-${m.id}'),
+                                        tooltip: l.actionModifier,
+                                        onPressed: () => _ouvrir(context, d),
+                                        icon: const Icon(Icons.edit_outlined),
+                                      ),
+                                      IconButton(
+                                        key: Key('panne-${m.id}'),
+                                        tooltip: d.enPanne ? l.remettreEnService : l.declarerPanne,
+                                        onPressed: () async {
+                                          await repo.definirEnPanne(m.id, !d.enPanne, acteur: acteur);
+                                          if (context.mounted) {
+                                            afficherMessage(
+                                              context,
+                                              d.enPanne ? l.machineRemiseEnService(m.nom) : l.machineDeclareeEnPanne(m.nom),
+                                              onAnnuler: () => repo.definirEnPanne(m.id, d.enPanne, acteur: acteur),
+                                            );
+                                          }
+                                        },
+                                        icon: Icon(
+                                          d.enPanne ? Icons.build_circle : Icons.build_circle_outlined,
+                                          color: d.enPanne ? AppColors.vert : AppColors.orange,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        key: Key('retirer-machine-${m.id}'),
+                                        tooltip: '${l.actionArchiver} / ${l.actionSupprimer}',
+                                        onPressed: () async {
+                                          final r = await repo.retirer(m.id, acteur: acteur);
+                                          if (context.mounted) {
+                                            afficherMessage(
+                                              context,
+                                              r == ResultatRetraitMachine.supprimee ? l.machineSupprimee(m.nom) : l.machineArchivee(m.nom),
+                                            );
+                                          }
+                                        },
+                                        icon: const Icon(Icons.delete_outline, color: AppColors.rouge),
+                                      ),
+                                    ] else
+                                      TextButton(
+                                        onPressed: () => repo.reactiver(m.id, acteur: acteur),
+                                        child: Text(l.actionReactiver),
+                                      ),
+                                  ],
+                                ),
+                        );
+                      },
+                    ),
+                  ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -252,90 +285,106 @@ class _MachineDialogState extends ConsumerState<MachineDialog> {
         child: Form(
           key: _form,
           child: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              TextFormField(
-                key: const Key('m-nom'),
-                controller: _nom,
-                autofocus: true,
-                decoration: InputDecoration(labelText: '${l.nomMachine} *', helperText: l.nomMachineAide),
-                validator: (v) => (v == null || v.trim().isEmpty) ? l.champObligatoire : null,
-              ),
-              const SizedBox(height: 12),
-              RawAutocomplete<String>(
-                textEditingController: _type,
-                focusNode: _focusType,
-                optionsBuilder: (v) {
-                  final q = v.text.trim().toLowerCase();
-                  return suggestions.where((s) => q.isEmpty || s.toLowerCase().contains(q));
-                },
-                fieldViewBuilder: (context, controller, focus, onSubmit) => TextFormField(
-                  key: const Key('m-type'),
-                  controller: controller,
-                  focusNode: focus,
-                  decoration: InputDecoration(labelText: '${l.typeMachine} *', helperText: l.typeMachineAide),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  key: const Key('m-nom'),
+                  controller: _nom,
+                  autofocus: true,
+                  decoration: InputDecoration(labelText: '${l.nomMachine} *', helperText: l.nomMachineAide),
                   validator: (v) => (v == null || v.trim().isEmpty) ? l.champObligatoire : null,
                 ),
-                optionsViewBuilder: (context, onSelected, options) => Align(
-                  alignment: AlignmentDirectional.topStart,
-                  child: Material(
-                    elevation: 4,
-                    borderRadius: BorderRadius.circular(AppSizes.rayon),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 240, maxWidth: 520),
-                      child: ListView(
-                        shrinkWrap: true,
-                        padding: EdgeInsets.zero,
-                        children: [for (final o in options) ListTile(dense: true, title: Text(o), onTap: () => onSelected(o))],
+                const SizedBox(height: 12),
+                RawAutocomplete<String>(
+                  textEditingController: _type,
+                  focusNode: _focusType,
+                  optionsBuilder: (v) {
+                    final q = v.text.trim().toLowerCase();
+                    return suggestions.where((s) => q.isEmpty || s.toLowerCase().contains(q));
+                  },
+                  fieldViewBuilder: (context, controller, focus, onSubmit) => TextFormField(
+                    key: const Key('m-type'),
+                    controller: controller,
+                    focusNode: focus,
+                    decoration: InputDecoration(labelText: '${l.typeMachine} *', helperText: l.typeMachineAide),
+                    validator: (v) => (v == null || v.trim().isEmpty) ? l.champObligatoire : null,
+                  ),
+                  optionsViewBuilder: (context, onSelected, options) => Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Material(
+                      elevation: 4,
+                      borderRadius: BorderRadius.circular(AppSizes.rayon),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 240, maxWidth: 520),
+                        child: ListView(
+                          shrinkWrap: true,
+                          padding: EdgeInsets.zero,
+                          children: [for (final o in options) ListTile(dense: true, title: Text(o), onTap: () => onSelected(o))],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                  child: TextFormField(
-                    key: const Key('m-cn'),
-                    controller: _cn,
-                    decoration: InputDecoration(labelText: l.commandeNumerique, helperText: l.commandeNumeriqueAide),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextFormField(
-                    key: const Key('m-taux'),
-                    controller: _taux,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]'))],
-                    decoration: InputDecoration(labelText: l.tauxHoraire, suffixText: 'DA/h', helperText: l.tauxHoraireAide, helperMaxLines: 2),
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) return null;
-                      final n = double.tryParse(v.replaceAll(',', '.').replaceAll(' ', ''));
-                      return (n == null || n < 0) ? l.erreurNombre : null;
-                    },
-                  ),
-                ),
-              ]),
-              const SizedBox(height: 16),
-              Text(l.ouvriersMachine, style: const TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Text(l.ouvriersMachineAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-              const SizedBox(height: 8),
-              if (utilisateurs.isEmpty)
-                Bandeau(l.aucunUtilisateur)
-              else
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  for (final d in utilisateurs)
-                    FilterChip(
-                      key: Key('m-ouvrier-${d.utilisateur.id}'),
-                      avatar: CircleAvatar(child: Text(initiales(d.utilisateur.nom), style: const TextStyle(fontSize: 10))),
-                      label: Text(d.utilisateur.nom),
-                      selected: _ouvriers.contains(d.utilisateur.id),
-                      onSelected: (v) => setState(() => v ? _ouvriers.add(d.utilisateur.id) : _ouvriers.remove(d.utilisateur.id)),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        key: const Key('m-cn'),
+                        controller: _cn,
+                        decoration: InputDecoration(labelText: l.commandeNumerique, helperText: l.commandeNumeriqueAide),
+                      ),
                     ),
-                ]),
-              if (_erreur != null) ...[const SizedBox(height: 12), Bandeau.erreur(_erreur!)],
-            ]),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        key: const Key('m-taux'),
+                        controller: _taux,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]'))],
+                        decoration: InputDecoration(
+                          labelText: l.tauxHoraire,
+                          suffixText: 'DA/h',
+                          helperText: l.tauxHoraireAide,
+                          helperMaxLines: 2,
+                        ),
+                        validator: (v) {
+                          if (v == null || v.trim().isEmpty) return null;
+                          final n = double.tryParse(v.replaceAll(',', '.').replaceAll(' ', ''));
+                          return (n == null || n < 0) ? l.erreurNombre : null;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(l.ouvriersMachine, style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(l.ouvriersMachineAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                const SizedBox(height: 8),
+                if (utilisateurs.isEmpty)
+                  Bandeau(l.aucunUtilisateur)
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final d in utilisateurs)
+                        FilterChip(
+                          key: Key('m-ouvrier-${d.utilisateur.id}'),
+                          avatar: CircleAvatar(child: Text(initiales(d.utilisateur.nom), style: const TextStyle(fontSize: 10))),
+                          label: Text(d.utilisateur.nom),
+                          selected: _ouvriers.contains(d.utilisateur.id),
+                          onSelected: (v) => setState(() => v ? _ouvriers.add(d.utilisateur.id) : _ouvriers.remove(d.utilisateur.id)),
+                        ),
+                    ],
+                  ),
+                if (_erreur != null) ...[const SizedBox(height: 12), Bandeau.erreur(_erreur!)],
+              ],
+            ),
           ),
         ),
       ),

@@ -1194,7 +1194,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get motifObligatoireAide => 'اختر سببًا أو اكتبه: يبقى في السجل.';
 
   @override
-  String get precision => 'توضيح (اختياري)';
+  String get precision => 'تفصيل';
 
   @override
   String get retourArriere => 'رجوع للخلف';
@@ -1409,7 +1409,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get operationEnCours => 'قيد التنفيذ';
 
   @override
-  String get operationParDefaut => 'Usinage';
+  String get operationParDefaut => 'تشغيل';
 
   @override
   String get aideAchats =>
@@ -3602,4 +3602,1440 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get actionStockSortie => 'إخراج من المخزن';
+
+  @override
+  String get motifAttenteIngenieur => 'انتظار المهندس (مشكلة مُبلَّغ عنها)';
+
+  @override
+  String get erreurPremiereNonValidee => 'يجب أولاً مراقبة القطعة الأولى.';
+
+  @override
+  String get erreurPremiereEnAttente =>
+      'القطعة الأولى عند المراقبة: انتظر الرد.';
+
+  @override
+  String get erreurHorodatage =>
+      'وقت غير ممكن (في المستقبل، أو قبل التسجيل السابق).';
+
+  @override
+  String get erreurDejaControlee =>
+      'المراقبة قررت بالفعل: اطلب من المسؤول (تراجع).';
+
+  @override
+  String get erreurMachineIdentique => 'اختر آلة أخرى أو عاملاً آخر.';
+
+  @override
+  String get erreurAccordObligatoire =>
+      'اذكر من قبِل الـ dérogation عند الزبون.';
+
+  @override
+  String get reglageBouton => 'RÉGLAGE';
+
+  @override
+  String get reglageAide =>
+      'تحضير الآلة (التركيب، الأدوات، البرنامج): زمن يُحسب منفصلاً.';
+
+  @override
+  String get enReglage => 'Réglage جارٍ';
+
+  @override
+  String get debutSerieBouton => 'DÉBUT السلسلة';
+
+  @override
+  String get jaiOublieDebut => 'نسيت DÉBUT: بدأت على الساعة…';
+
+  @override
+  String get heureDeclaree => 'وقت مُصرَّح به: سيتحقق منه المسؤول.';
+
+  @override
+  String get premierePreteBouton => 'القطعة الأولى جاهزة';
+
+  @override
+  String get premiereAFaireTexte =>
+      'اصنع القطعة الأولى ثم أرسلها للمراقبة قبل السلسلة.';
+
+  @override
+  String get premiereAttenteTexte => 'القطعة الأولى عند المراقبة: انتظر الرد.';
+
+  @override
+  String get premiereRefuseeTexte =>
+      'القطعة الأولى مرفوضة: صحّح ثم أرسل قطعة أولى من جديد.';
+
+  @override
+  String get premiereEnvoyee => 'أُرسلت القطعة الأولى للمراقبة.';
+
+  @override
+  String get piecesBonnes => 'القطع الجيدة';
+
+  @override
+  String get piecesRatees => 'القطع الفاسدة (rebut)';
+
+  @override
+  String get motifRebutLabel => 'لماذا؟ (أداة مكسورة، خطأ في الضبط…)';
+
+  @override
+  String get signalerProbleme => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get problemeAide =>
+      'صِف المشكلة: يصلها المكتب، وتتوقف الآلة في انتظار الرد.';
+
+  @override
+  String get problemeEnvoye => 'أُرسلت المشكلة إلى المكتب.';
+
+  @override
+  String get finParErreur => 'FIN بالخطأ؟ استئناف';
+
+  @override
+  String get finAnnulee => 'أُلغيت FIN: يستأنف العمل.';
+
+  @override
+  String get dernierTravailTermine => 'آخر عمل منتهٍ';
+
+  @override
+  String get releveTitre => 'Relève: آلات زملائي';
+
+  @override
+  String get prendreReleve => 'استلام العمل';
+
+  @override
+  String get releveCombien => 'كم قطعة صنعها الفريق السابق؟';
+
+  @override
+  String get relevePrise => 'تم الاستلام: يستمر العمل باسمك.';
+
+  @override
+  String get jaiVu => 'رأيت';
+
+  @override
+  String get notifReponse => 'رد المكتب';
+
+  @override
+  String get notifPlanModifie => 'الـ plan تغيّر';
+
+  @override
+  String get notifRetrait => 'سُحبت القطعة من قائمتك';
+
+  @override
+  String get notifTransfert => 'عمل محوَّل';
+
+  @override
+  String get notifInterruption => 'توقف العمل بسبب طلبية مستعجلة';
+
+  @override
+  String get notifPremiere => 'قطعة أولى للمراقبة';
+
+  @override
+  String get notifPremiereValidee => 'القطعة الأولى مقبولة: أكمل السلسلة';
+
+  @override
+  String get notifPremiereRefusee => 'القطعة الأولى مرفوضة';
+
+  @override
+  String get notifProbleme => 'مشكلة مُبلَّغ عنها';
+
+  @override
+  String get notifRebutMachine => 'قطع فاسدة في الآلة (تحضير المادة)';
+
+  @override
+  String get notifConflitSynchro => 'تعارض بين الأجهزة (بدون شبكة)';
+
+  @override
+  String get conflitTravailSurRetiree =>
+      'العامل سجّل هذا العمل بدون شبكة بينما المكتب كان قد سحبه. وقته محفوظ: تحقق هل هناك affectation أخرى ستصنع نفس القطع مرتين.';
+
+  @override
+  String get conflitFinAnnuleeRefusee =>
+      '«FIN par erreur» ضُغطت بدون شبكة بعد الـ Contrôle: رُفضت وبقيت FIN. استعمل «Retour arrière» إذا كان يجب أن تعود القطعة إلى Fabrication.';
+
+  @override
+  String get conflitFinDoublon =>
+      'FIN مرتين لنفس العمل (الهاتف والـ fiche الورقية). أُبقيت FIN الهاتف وأُلغيت الأخرى (ظاهرة في السجل).';
+
+  @override
+  String conflitTropPercu(String bl, String montant) {
+    return 'BL $bl دُفع مرتين من جهازين بدون شبكة: $montant DA زائدة، وُضعت في رصيد الـ client.';
+  }
+
+  @override
+  String horlogeDecalee(int minutes) {
+    return 'ساعة الجهاز مختلفة بـ $minutes دقيقة: فعّل «الوقت التلقائي».';
+  }
+
+  @override
+  String get codeAnnuleEssais =>
+      'أُلغي الرمز: وصلت رموز خاطئة كثيرة. ربما يحاول جهاز غريب الاتصال. اعرض رمزًا جديدًا.';
+
+  @override
+  String get miseAJourRequise =>
+      'الـ PC Serveur وهذا الجهاز ليس لهما نفس نسخة UsiFlow: حدّث الاثنين. لا يضيع شيء في الانتظار.';
+
+  @override
+  String get sauvegardeEndommagee =>
+      'هذه النسخة تالفة (انقطاع أثناء الكتابة؟): اختر نسخة أقدم.';
+
+  @override
+  String conflitDroitsRefuses(String qui, String quoi) {
+    return 'رفض الـ Serveur تعديلًا: $qui لا يملك صلاحية «$quoi». لم يُسجَّل شيء؛ أعطه الصلاحية في Paramètres ← Rôles أو أعد العملية بالحساب الصحيح.';
+  }
+
+  @override
+  String get droitPaiement => 'تسجيل دفعة';
+
+  @override
+  String get droitPrix => 'تحديد سعر';
+
+  @override
+  String get droitFacture => 'إصدار فاتورة';
+
+  @override
+  String get disquePlein =>
+      'القرص ممتلئ: لا يستطيع UsiFlow حفظ أي شيء. حرّر مساحة (صور، فيديو، Téléchargements، نسخ قديمة) ثم أعد المحاولة. لم يضع شيء.';
+
+  @override
+  String get disquePleinCourt => 'القرص ممتلئ';
+
+  @override
+  String get sauvegardeEchoueeCourt => 'النسخ الاحتياطي متوقف';
+
+  @override
+  String get sauvegardeEchouee =>
+      'فشلت آخر نسخة احتياطية تلقائية: افتح Paramètres ← Sauvegarde وتحقق من المجلد والمساحة الحرة.';
+
+  @override
+  String get erreurDepassePrecedente =>
+      'عدد أكبر مما أعطته العملية السابقة (منتهية أو مُعلنة «جاهزة»). تحقق من الكمية، أو اطلب من الآلة السابقة أن تعلن قطعها الجاهزة.';
+
+  @override
+  String get depassePrecedenteConfirmer =>
+      'العملية السابقة لم تُعطِ بعد هذا العدد من القطع. هل تعلنه رغم ذلك؟ سيتحقق المكتب.';
+
+  @override
+  String get declarerQuandMeme => 'أعلن رغم ذلك';
+
+  @override
+  String conflitDepassePrecedente(String op, String prec, String n) {
+    return '$op: $n قطعة أُعلنت زيادة على ما أعطته $prec. تبقى القطعة في Fabrication: تحقق في «Pointages à vérifier» (تأكيد أو تصحيح الكمية).';
+  }
+
+  @override
+  String get corrigerQuantite => 'تصحيح الكمية';
+
+  @override
+  String excedentFlux(int n) {
+    return '$n زيادة على العملية السابقة';
+  }
+
+  @override
+  String conflitSurplus(String piece, String n, String cible) {
+    return '$piece: $n قطعة أُعلنت زيادة على $cible المطلوبة (هاتف غير متصل عمل على مهمة سُحبت أو أُلغيت). لا شيء يُحسب مرتين: تحقق من آخر FIN في «Pointages à vérifier».';
+  }
+
+  @override
+  String get erreurSynchroInterne =>
+      'تعذّرت المزامنة: خطأ في هذا الجهاز (ليس الشبكة). أعد تشغيل التطبيق؛ وإن استمر فاتصل بالمسؤول.';
+
+  @override
+  String travailNonEnvoye(int n, int min) {
+    return '$n عملية لم تُرسل بعد إلى الـ PC منذ $min دقيقة. لا تحذف التطبيق واقترب من Wi-Fi الورشة.';
+  }
+
+  @override
+  String appareilPasSynchro(int h) {
+    return 'لم يتزامن منذ $h ساعة: ربما لم يصل عمله بعد';
+  }
+
+  @override
+  String get exportExcelEchoueCourt => 'لم يُصدَّر Excel';
+
+  @override
+  String get exportExcelEchoue =>
+      'فشل export Excel اليومي (المجلد غير موجود أو نُزع مفتاح USB؟). تحقق من المجلد في Paramètres → Sauvegarde ثم «Exporter maintenant».';
+
+  @override
+  String get erreurMachineAuTravail => 'آلة ما زالت تعمل على هذه القطعة.';
+
+  @override
+  String get machineAuTravailConfirmer =>
+      'آلة ما زالت تعمل على هذه القطعة (DÉBUT مسجّل). إذا رجعت، يُسحب عملها من الطابور ويُنبَّه العامل؛ وإن وصلت FIN بعد ذلك يُنبَّه المكتب. هل ترجع رغم ذلك؟';
+
+  @override
+  String get reculerQuandMeme => 'ارجع رغم ذلك';
+
+  @override
+  String get matiereRevientAuStock =>
+      'أُخذت مادة من المخزن لهذه القطعة. هل تعود إلى المخزن، أم قُطعت / استُعملت؟';
+
+  @override
+  String get matiereRemiseAuStock => 'تعود إلى المخزن';
+
+  @override
+  String get matiereDejaUtilisee => 'قُطعت / استُعملت';
+
+  @override
+  String synchroEnCours(int n) {
+    return 'جارٍ استلام البيانات… $n سطر';
+  }
+
+  @override
+  String get notifCommandeModifiee => 'الطلبية تغيّرت';
+
+  @override
+  String get interrompreUrgence => 'إيقاف من أجل طلبية مستعجلة…';
+
+  @override
+  String interrompreAide(int n) {
+    return 'الباقي ($n) يعود إلى القائمة، مباشرة بعد أول عمل منتظر.';
+  }
+
+  @override
+  String get dejaFaites => 'القطع المنجزة';
+
+  @override
+  String get travailInterrompu => 'توقف العمل: الباقي ينتظر في القائمة.';
+
+  @override
+  String get transferer => 'تحويل…';
+
+  @override
+  String get transfererTitre => 'تحويل العمل';
+
+  @override
+  String get transfererAide =>
+      'إذا بدأ: يُغلق الزمن بالكمية المنجزة، والباقي يذهب للعامل الجديد.';
+
+  @override
+  String get versOuvrier => 'إلى العامل';
+
+  @override
+  String get versMachine => 'على الآلة';
+
+  @override
+  String get transfertFait => 'تم تحويل العمل.';
+
+  @override
+  String get deplacerFile => 'نقل القائمة…';
+
+  @override
+  String get deplacerFileTitre => 'نقل القائمة إلى آلة أخرى';
+
+  @override
+  String get deplacerFileAide =>
+      'تتحرك فقط الأعمال التي لم تبدأ. العمل الذي بدأ يُحوَّل.';
+
+  @override
+  String get memesOuvriers => 'نفس العمال';
+
+  @override
+  String fileDeplacee(int n) {
+    return 'نُقل $n عمل.';
+  }
+
+  @override
+  String get annulerFinPc => 'إلغاء FIN (خطأ)';
+
+  @override
+  String get premieresAValider => 'قطع أولى للمصادقة';
+
+  @override
+  String get controlesIntermediaires => 'مراقبة بعد عملية';
+
+  @override
+  String controleApresOp(String op) {
+    return 'مراقبة بعد $op';
+  }
+
+  @override
+  String get refuser => 'رفض';
+
+  @override
+  String get premiereValideeMsg => 'القطعة الأولى مقبولة: يكمل العامل.';
+
+  @override
+  String get premiereRefuseeMsg => 'القطعة الأولى مرفوضة: تم إعلام العامل.';
+
+  @override
+  String get decisionRefaire => 'Rebut يُعاد صنعه';
+
+  @override
+  String get decisionDerogation => 'Dérogation من الزبون';
+
+  @override
+  String get derogationAccord => 'قبِلها (عند الزبون)';
+
+  @override
+  String rejetRefaireAide(int n) {
+    return '$n قطعة فاسدة ستُعاد: يعود التصنيع لها من العملية الأولى.';
+  }
+
+  @override
+  String derogationAide(int n) {
+    return '$n قطعة خارج التولرانس قبلها الزبون: تُحسب جيدة وتُذكر في BL.';
+  }
+
+  @override
+  String get passerEn100 => 'مراقبة الباقي 100 %';
+
+  @override
+  String controleIntermediaireRetoucheAide(int n) {
+    return '$n قطعة تعود للـ retouche على نفس الآلة؛ العملية التالية تنتظر.';
+  }
+
+  @override
+  String get controleFait => 'سُجلت المراقبة.';
+
+  @override
+  String sousDerogation(int n, String qui) {
+    return 'منها $n تحت dérogation ($qui)';
+  }
+
+  @override
+  String get optPremiere => 'القطعة الأولى';
+
+  @override
+  String get optPremiereAide => 'المراقب يصادق على القطعة الأولى قبل السلسلة.';
+
+  @override
+  String get optControleApres => 'مراقبة بعدها';
+
+  @override
+  String get optControleApresAide => 'مراقبة بعد هذه العملية وقبل التالية.';
+
+  @override
+  String get messagesAtelier => 'رسائل الورشة';
+
+  @override
+  String get aucunMessage => 'لا توجد رسائل من الورشة.';
+
+  @override
+  String get repondre => 'رد';
+
+  @override
+  String get reponseLabel => 'الرد على العامل';
+
+  @override
+  String get reponseEnvoyee => 'أُرسل الرد إلى العامل.';
+
+  @override
+  String get marquerVu => 'تمت المشاهدة';
+
+  @override
+  String get tuileMessages => 'رسائل الورشة';
+
+  @override
+  String get tuileAideMessages => 'مشاكل مُبلَّغ عنها، قطع فاسدة';
+
+  @override
+  String get tuileControlesAtelier => 'مراقبات في الورشة';
+
+  @override
+  String get tuileAideControlesAtelier => 'قطع أولى، مراقبة بعد عملية';
+
+  @override
+  String get pointagesAVerifier => 'تسجيلات للتحقق';
+
+  @override
+  String get pointagesAVerifierAide =>
+      'زمن خارج أوقات العمل (FIN منسية، ليل، يوم راحة) أو وقت مُعطى من الذاكرة.';
+
+  @override
+  String get aucunPointageAVerifier => 'لا توجد تسجيلات للتحقق.';
+
+  @override
+  String get corrigerHeure => 'تصحيح الوقت';
+
+  @override
+  String get cEstJuste => 'صحيح';
+
+  @override
+  String get pointageCorrige => 'صُحح الوقت (القديم يبقى في السجل).';
+
+  @override
+  String get travauxOuverts => 'أعمال بقيت مفتوحة (FIN منسية؟)';
+
+  @override
+  String get fermerALHeure => 'إغلاق على الساعة…';
+
+  @override
+  String depuisLe(String h) {
+    return 'منذ $h';
+  }
+
+  @override
+  String typePointage(String t, String h) {
+    return '$t على $h';
+  }
+
+  @override
+  String get pointageReglage => 'Réglage';
+
+  @override
+  String get pointageReprise => 'استئناف';
+
+  @override
+  String get pointagePause => 'توقف';
+
+  @override
+  String get pointageFin => 'نهاية';
+
+  @override
+  String get pointageDebut => 'بداية';
+
+  @override
+  String get noteFichePerdue => 'بطاقة ضائعة';
+
+  @override
+  String get noteHeureDeclaree => 'وقت مُصرَّح';
+
+  @override
+  String get fichePerdue => 'البطاقة ضائعة أو غير مقروءة: أوقات من الذاكرة';
+
+  @override
+  String get fichePerdueAide => 'ستُعلَّم الأوقات « للتحقق ».';
+
+  @override
+  String get horairesTitre => 'أوقات العمل';
+
+  @override
+  String get horairesAide =>
+      'أي زمن خارج هذه الأوقات (FIN منسية مساءً، عمل ليلاً أو في يوم راحة) يُعلَّم « للتحقق ».';
+
+  @override
+  String get heureDebut => 'البداية';
+
+  @override
+  String get heureFin => 'النهاية';
+
+  @override
+  String get pauseDejeuner => 'استراحة الغداء (اختيارية)';
+
+  @override
+  String get joursRepos => 'أيام الراحة';
+
+  @override
+  String get toleranceMinutes => 'هامش السماح (دقيقة)';
+
+  @override
+  String get horairesEnregistres => 'سُجلت الأوقات.';
+
+  @override
+  String get heureInvalide => 'الصيغة HH:MM';
+
+  @override
+  String get actionReglage => 'بدء الـ réglage';
+
+  @override
+  String get actionFinAnnulee => 'إلغاء FIN (خطأ)';
+
+  @override
+  String get actionPremierePrete => 'أُرسلت القطعة الأولى للمراقبة';
+
+  @override
+  String get actionPremiereValidee => 'القطعة الأولى مقبولة';
+
+  @override
+  String get actionPremiereRefusee => 'القطعة الأولى مرفوضة';
+
+  @override
+  String get actionInterruption => 'توقف بسبب طلبية مستعجلة';
+
+  @override
+  String get actionTransfert => 'تحويل العمل';
+
+  @override
+  String get actionReleve => 'تسليم بين الفرق';
+
+  @override
+  String get actionProblemeSignale => 'مشكلة من الورشة';
+
+  @override
+  String get actionProblemeTraite => 'المكتب عالج المشكلة';
+
+  @override
+  String get actionPointageCorrige => 'تصحيح وقت التسجيل';
+
+  @override
+  String get actionPointageValide => 'تم التحقق من التسجيل';
+
+  @override
+  String get actionControleDerogation => 'مراقبة: مقبول تحت dérogation';
+
+  @override
+  String get actionControleRebut => 'مراقبة: rebut';
+
+  @override
+  String get actionControle100 => 'المراقبة صارت 100 %';
+
+  @override
+  String get actionControleIntermediaire => 'مراقبة بعد عملية';
+
+  @override
+  String get natureUsinage => 'تشغيل (Usinage)';
+
+  @override
+  String get natureTraitementThermique =>
+      'معالجة حرارية (Traitement thermique)';
+
+  @override
+  String get natureTraitementSurface => 'معالجة السطح (Traitement de surface)';
+
+  @override
+  String get natureRectification => 'تجليخ (Rectification)';
+
+  @override
+  String get natureSoudure => 'لحام (Soudure)';
+
+  @override
+  String get naturePeinture => 'طلاء (Peinture)';
+
+  @override
+  String get natureMontage => 'تركيب (Montage)';
+
+  @override
+  String get natureAutre => 'أخرى';
+
+  @override
+  String get natureLabel => 'نوع العملية';
+
+  @override
+  String get dansAtelier => 'في الورشة';
+
+  @override
+  String get chezSousTraitant => 'Sous-traitance (خارج الورشة)';
+
+  @override
+  String get sousTraitantLabel => 'المناول (Sous-traitant)';
+
+  @override
+  String get ongletNaturesOperation => 'أنواع العمليات';
+
+  @override
+  String get naturesAide =>
+      'تشغيل، معالجة حرارية، معالجة السطح… حدّد لكل نوع إن كان يُنجز في الورشة أو خارجها افتراضياً (يمكن تغييره في كل gamme).';
+
+  @override
+  String get ajouterNature => 'إضافة نوع';
+
+  @override
+  String get nouvelleNatureTitre => 'نوع عملية جديد';
+
+  @override
+  String get dehorsParDefaut => 'خارج الورشة افتراضياً';
+
+  @override
+  String get sousTraitantHabituel => 'المناول المعتاد';
+
+  @override
+  String get naturesEnregistrees => 'تم حفظ أنواع العمليات.';
+
+  @override
+  String get navSousTraitance => 'Sous-traitance';
+
+  @override
+  String get sousTitreSousTraitance =>
+      'العمليات المنجزة خارج الورشة: الإرسال، الرجوع، التأخير';
+
+  @override
+  String get visiteSousTraitance =>
+      'على اليسار: القطع الجاهزة للإرسال إلى مناول (معالجة حرارية، زنك…).\nإرسال: الكمية، المناول، تاريخ الرجوع المتوقع.\nعلى اليمين: الدفعات الموجودة في الخارج؛ بالأحمر إذا تأخر الرجوع.\nاستلام: القطع الجيدة والمرفوضة؛ المرفوضة تُعاد.';
+
+  @override
+  String aEnvoyerTitre(int n) {
+    return 'للإرسال ($n)';
+  }
+
+  @override
+  String chezSousTraitantsTitre(int n) {
+    return 'عند المناولين ($n)';
+  }
+
+  @override
+  String get rienAEnvoyer => 'لا توجد قطع للإرسال.';
+
+  @override
+  String get aucunEnvoi => 'لا توجد دفعات عند المناولين.';
+
+  @override
+  String get envoyer => 'إرسال';
+
+  @override
+  String get envoyerTitre => 'إرسال إلى المناول';
+
+  @override
+  String get retourPrevu => 'الرجوع المتوقع';
+
+  @override
+  String get numeroBon => 'رقم الوصل (اختياري)';
+
+  @override
+  String get coutDa => 'التكلفة (دج)';
+
+  @override
+  String envoyablesTexte(int n) {
+    return '$n قطعة جاهزة للإرسال';
+  }
+
+  @override
+  String get envoiFait => 'تم إرسال الدفعة.';
+
+  @override
+  String get reception => 'استلام';
+
+  @override
+  String get receptionTitre => 'رجوع من عند المناول';
+
+  @override
+  String get recuesBonnes => 'المستلمة الجيدة';
+
+  @override
+  String get refuseesARenvoyer => 'المرفوضة (تُعاد)';
+
+  @override
+  String get defautConstate => 'العيب الملاحظ';
+
+  @override
+  String get receptionFaite => 'تم تسجيل الاستلام.';
+
+  @override
+  String resteChezSousTraitant(int n) {
+    return 'الباقي ($n) يبقى عند المناول.';
+  }
+
+  @override
+  String get annulerEnvoi => 'إلغاء الإرسال';
+
+  @override
+  String get envoiAnnule => 'أُلغي الإرسال.';
+
+  @override
+  String get retourEnRetard => 'الرجوع متأخر';
+
+  @override
+  String partiLe(String d) {
+    return 'أُرسل يوم $d';
+  }
+
+  @override
+  String retourLe(String d) {
+    return 'الرجوع المتوقع يوم $d';
+  }
+
+  @override
+  String get erreurOperationExterne =>
+      'هذه العملية تُنجز عند مناول: أرسلها من شاشة Sous-traitance.';
+
+  @override
+  String get erreurFournisseurObligatoire => 'اذكر المناول.';
+
+  @override
+  String get tuileSousTraitance => 'Sous-traitance';
+
+  @override
+  String get tuileAideSousTraitance => 'دفعات للإرسال أو رجوع متأخر';
+
+  @override
+  String etiquetteSousTraitance(String f) {
+    return 'Sous-traitance · $f';
+  }
+
+  @override
+  String get actionSousTraitanceEnvoi => 'أُرسلت إلى المناول';
+
+  @override
+  String get actionSousTraitanceReception => 'رجعت من عند المناول';
+
+  @override
+  String get actionSousTraitanceAnnulee => 'أُلغي الإرسال إلى المناول';
+
+  @override
+  String commandesFournisseurTitre(int n) {
+    return 'طلبيات الموردين الجارية ($n)';
+  }
+
+  @override
+  String get aucuneCommandeFournisseur => 'لا توجد طلبيات في انتظار الاستلام.';
+
+  @override
+  String get besoinAAcheter => 'احتياج للشراء (أدوات…)';
+
+  @override
+  String get besoinExemple => 'مثال: Plaquette CNMG 120408، foret Ø8,5';
+
+  @override
+  String get besoinNote => 'تم تسجيل الاحتياج في المشتريات';
+
+  @override
+  String get outillage => 'أدوات (Outillage)';
+
+  @override
+  String get aCommander => 'للطلب';
+
+  @override
+  String get commander => 'اطلب';
+
+  @override
+  String get commanderAuFournisseur => 'اطلب من المورد';
+
+  @override
+  String get commanderTitre => 'طلبية للمورد';
+
+  @override
+  String get commandeEnvoyee => 'تم تسجيل الطلبية';
+
+  @override
+  String get quantiteCommandee => 'الكمية المطلوبة';
+
+  @override
+  String get dateLivraisonPrevue => 'تاريخ الاستلام الموعود';
+
+  @override
+  String recuSur(String q) {
+    return 'استُلم $q';
+  }
+
+  @override
+  String prevuLe(String d) {
+    return 'موعود في $d';
+  }
+
+  @override
+  String get livraisonEnRetard => 'متأخر';
+
+  @override
+  String nonConformeTexte(String q, String motif) {
+    return '$q غير مطابق: $motif';
+  }
+
+  @override
+  String get bcfAide => 'اختر أسطرا لنفس المورد لإنشاء Bon de commande';
+
+  @override
+  String get bcfUnSeulFournisseur => 'Bon de commande واحد = مورد واحد فقط';
+
+  @override
+  String bcfBouton(int n) {
+    return 'Bon de commande ($n)';
+  }
+
+  @override
+  String get bcfCree => 'تم إنشاء Bon de commande';
+
+  @override
+  String get imprimerBcf => 'طباعة Bon de commande';
+
+  @override
+  String get bonCommandeFournisseur => 'Bon de commande';
+
+  @override
+  String get annulerAchat => 'إلغاء هذا السطر';
+
+  @override
+  String get achatAnnule => 'تم إلغاء السطر';
+
+  @override
+  String manqueMatiereTexte(
+    String numero,
+    String designation,
+    String machine,
+    String ouvrier,
+    String heure,
+  ) {
+    return 'نقص مادة: $numero · $designation — $machine ($ouvrier) منذ $heure';
+  }
+
+  @override
+  String resteARecevoir(String q) {
+    return 'المتبقي للاستلام $q';
+  }
+
+  @override
+  String get recuConforme => 'مستلم مطابق';
+
+  @override
+  String get recuNonConforme => 'مرفوض (غير مطابق)';
+
+  @override
+  String get nonConformeAide => 'على المورد تعويضها: تبقى للاستلام.';
+
+  @override
+  String resteAttendu(String q) {
+    return 'لا يزال منتظرا: $q';
+  }
+
+  @override
+  String get numeroCoulee => 'رقم الصب (Coulée)';
+
+  @override
+  String get numeroCertificat => 'رقم شهادة المادة';
+
+  @override
+  String get lancerPartielTitre => 'أطلق التصنيع بالمادة المستلمة';
+
+  @override
+  String get lancerPartielAide =>
+      'جزء فقط يذهب للتصنيع؛ باقي القطع تُوزّع عند استلام بقية المادة.';
+
+  @override
+  String get piecesALancer => 'عدد القطع التي تنطلق الآن';
+
+  @override
+  String piecesEnAttenteMatiere(int n) {
+    return '$n قطعة ستنتظر المادة';
+  }
+
+  @override
+  String get lancer => 'أطلق';
+
+  @override
+  String get plusDActions => 'إجراءات أخرى';
+
+  @override
+  String lanceePartiellement(int n, int total) {
+    return 'أُطلق: $n / $total (المادة منتظرة)';
+  }
+
+  @override
+  String get tuileAchatsRetard => 'مشتريات للمتابعة';
+
+  @override
+  String get histAchatBesoin => 'تسجيل احتياج للشراء';
+
+  @override
+  String get histAchatCommande => 'طُلب من المورد';
+
+  @override
+  String get histAchatReception => 'استلام المادة';
+
+  @override
+  String get histAchatReceptionNonConforme => 'استلام مادة غير مطابقة';
+
+  @override
+  String get histAchatAnnule => 'إلغاء سطر شراء';
+
+  @override
+  String get histBcfCree => 'إنشاء Bon de commande للمورد';
+
+  @override
+  String get histLancementComplet => 'كل المادة موجودة: انطلقت كل القطع';
+
+  @override
+  String get tuileAideAchatsRetard =>
+      'استلامات موردين متأخرة وآلات متوقفة بسبب نقص المادة';
+
+  @override
+  String get reparation => 'إصلاح';
+
+  @override
+  String get reparationAide => 'إصلاح / تعديل قطعة الزبون';
+
+  @override
+  String get reparationAideDetail =>
+      'قطعة جلبها الزبون: لا شراء للمادة. أضف صورة القطعة بزر Plan.';
+
+  @override
+  String get etatReception => 'حالة القطعة عند الاستلام';
+
+  @override
+  String get erreurTravailEnCours =>
+      'آلة تعمل على هذه القطعة: أنهِ أو أوقف العمل أولا.';
+
+  @override
+  String get erreurSousLeDejaFait => 'أقل مما أُنجز أو قيد الإنجاز.';
+
+  @override
+  String get erreurPieceTropAvancee =>
+      'القطعة متقدمة جدا لهذا التغيير (مراقَبة، مسلَّمة أو ملغاة).';
+
+  @override
+  String get prixConvenu => 'السعر المتفق عليه (للقطعة)';
+
+  @override
+  String prixConvenuGain(String cout, String ecart) {
+    return 'الكلفة الحقيقية $cout للقطعة: ربح $ecart للقطعة';
+  }
+
+  @override
+  String prixConvenuPerte(String cout, String ecart) {
+    return 'الكلفة الحقيقية $cout للقطعة: خسارة $ecart للقطعة';
+  }
+
+  @override
+  String get erreurDevisDejaConverti => 'هذا الـ devis تحوّل بالفعل إلى طلبية.';
+
+  @override
+  String get erreurDevisPasModifiable =>
+      'devis مستبدل أو مرفوض أو محوّل: أنشئ نسخة جديدة.';
+
+  @override
+  String get motifSaisie => 'السبب';
+
+  @override
+  String get modifierCommande => 'تعديل الكمية / الأجل / السعر';
+
+  @override
+  String get modifierCommandeAide =>
+      'قطع أكثر: تذهب إلى « À affecter » ويُسجَّل احتياج مادة في Achats. أقل: يُنقص طابور الآلات. يُشعَر العمال المعنيون.';
+
+  @override
+  String get modifierCommandeExemple =>
+      'مثال: الزبون غيّر من 50 إلى 80 (مكالمة 15/12)';
+
+  @override
+  String get commandeModifiee => 'تم تعديل الطلبية';
+
+  @override
+  String get delaiCommande => 'أجل الطلبية';
+
+  @override
+  String get delaiDeLaCommande => 'أجل الطلبية';
+
+  @override
+  String get delaiLigneAide => 'أجل خاص بهذا السطر (وإلا أجل الطلبية)';
+
+  @override
+  String dejaFaitOuEnCours(int n) {
+    return 'منجز / قيد الإنجاز: $n';
+  }
+
+  @override
+  String get annulerCommande => 'إلغاء الطلبية';
+
+  @override
+  String get annulerCommandeAide =>
+      'القطع التي لم تبدأ تُلغى؛ المادة المأخوذة من المخزن ترجع إليه والمشتريات المنتظرة تُلغى. للقطع المنجزة اختر:';
+
+  @override
+  String piecesFinies(int n) {
+    return '$n منجزة';
+  }
+
+  @override
+  String get sortLivrer => 'الزبون يأخذها';
+
+  @override
+  String get sortStock => 'إلى المخزن';
+
+  @override
+  String get sortRebut => 'Rebut (تالف)';
+
+  @override
+  String get commandeAnnulee => 'تم إلغاء الطلبية';
+
+  @override
+  String get commandeAnnuleeCourt => 'ملغاة';
+
+  @override
+  String get bcClient => 'Bon de commande الزبون';
+
+  @override
+  String get bcClientCourt => 'BC';
+
+  @override
+  String get bcClientNumero => 'رقم BC الزبون';
+
+  @override
+  String get bcClientAide => 'يمكن إضافته لاحقا؛ يُطبع في BL والفاتورة';
+
+  @override
+  String get bcClientManquant => 'BC الزبون ناقص';
+
+  @override
+  String get joindreBcClient => 'إرفاق BC (PDF / صورة)';
+
+  @override
+  String get bcClientJoint => 'تم إرفاق BC';
+
+  @override
+  String get ouvrirBcClient => 'فتح BC الزبون';
+
+  @override
+  String get commandeOuverte => 'طلبية مفتوحة (cadre)';
+
+  @override
+  String get commandeOuverteAide =>
+      'نفس القطعة تُسلَّم على دفعات، لكل دفعة أجلها';
+
+  @override
+  String get ajouterTranche => 'إضافة دفعة / سطر';
+
+  @override
+  String get reprendreLigne => 'انسخ السطر (plan، brut)';
+
+  @override
+  String get trancheAjoutee => 'أضيف السطر: صادق عليه لإطلاقه';
+
+  @override
+  String get repeterEnTranches => 'كرّر على دفعات…';
+
+  @override
+  String get tranchesAide => 'يُنسخ السطر: دفعة لكل أجل (نفس الكمية).';
+
+  @override
+  String get nombreTranches => 'عدد الدفعات';
+
+  @override
+  String get joursEntreTranches => 'عدد الأيام بين دفعتين';
+
+  @override
+  String get devisExpire => 'منتهي الصلاحية';
+
+  @override
+  String get devisRemplace => 'مستبدل';
+
+  @override
+  String get devisARelancer => 'للمتابعة مع الزبون';
+
+  @override
+  String get devisRelance => 'تمت متابعة الزبون';
+
+  @override
+  String get devisRelanceFaite => 'سُجّلت المتابعة';
+
+  @override
+  String get devisNouvelleVersion => 'نسخة جديدة';
+
+  @override
+  String get devisNouvelleVersionFaite => 'أُنشئت نسخة جديدة (مسودة)';
+
+  @override
+  String get devisModifierLignes => 'تعديل الكميات والأسعار';
+
+  @override
+  String get refusPourquoi => 'لماذا رفض الزبون؟';
+
+  @override
+  String get refusPrix => 'السعر مرتفع';
+
+  @override
+  String get refusDelai => 'الأجل طويل';
+
+  @override
+  String get refusConcurrent => 'ذهب لمنافس';
+
+  @override
+  String get refusProjetAnnule => 'المشروع أُلغي';
+
+  @override
+  String get refusSansReponse => 'لا رد';
+
+  @override
+  String get refusAutre => 'أخرى';
+
+  @override
+  String get refusExemple => 'مثال: المنافس بـ 4 000 DA';
+
+  @override
+  String get conversionAide =>
+      'ألغِ تحديد الأسطر التي لا يأخذها الزبون؛ غيّر الكمية عند الحاجة. سعر الـ devis يصبح السعر المتفق عليه.';
+
+  @override
+  String get tuileDevisARelancer => 'Devis للمتابعة';
+
+  @override
+  String get tuileAideDevisARelancer => 'أُرسلت بلا رد منذ أيام';
+
+  @override
+  String get joursRelanceDevis => 'متابعة devis بلا رد بعد (أيام)';
+
+  @override
+  String get histCommandeModifiee => 'تعديل الطلبية';
+
+  @override
+  String get histCommandeAnnulee => 'إلغاء الطلبية';
+
+  @override
+  String get histPieceAnnulee => 'إلغاء السطر';
+
+  @override
+  String get histLigneAjoutee => 'إضافة سطر';
+
+  @override
+  String get histBcClient => 'رقم BC الزبون';
+
+  @override
+  String get droitLivrerSansPrix => 'التسليم بدون سعر (يُحدَّد السعر لاحقًا)';
+
+  @override
+  String get acompte => 'تسبيق';
+
+  @override
+  String get acompteAide =>
+      'مال مستلم قبل التسليم. يصبح رصيدًا للزبون يُخصم تلقائيًا من وصولات التسليم القادمة.';
+
+  @override
+  String acompteEnregistre(String montant) {
+    return 'تم تسجيل تسبيق بقيمة $montant';
+  }
+
+  @override
+  String get ajouterFraisDivers => 'إضافة مصاريف متفرقة (نقل، تغليف…)';
+
+  @override
+  String get fraisDiversLibelle => 'مصاريف متفرقة';
+
+  @override
+  String facturerRetouche(String min) {
+    return 'فوترة إعادة التصحيح ($min د)';
+  }
+
+  @override
+  String get facturerRetoucheAide =>
+      'افتراضيًا، وقت إعادة التصحيح لا يُفوتر للزبون (خطأ الورشة).';
+
+  @override
+  String get annulerBl => 'إلغاء وصل التسليم';
+
+  @override
+  String get annulerBlAide =>
+      'يبقى الرقم مع عبارة « ملغى ». تعود القطع إلى « للتسليم ». تُلغى الفاتورة أيضًا. إن وُجدت دفعات ألغِها أولًا.';
+
+  @override
+  String get blAnnule => 'ملغى';
+
+  @override
+  String blAnnuleOk(String bl) {
+    return 'تم إلغاء $bl';
+  }
+
+  @override
+  String get aucunClientARelancer => 'لا يوجد زبون عليه دين';
+
+  @override
+  String get chequeEcheance => 'تاريخ الاستحقاق';
+
+  @override
+  String get chequeEncaisse => 'تم التحصيل';
+
+  @override
+  String get chequeNonEncaisse => 'شيك لم يُحصَّل بعد';
+
+  @override
+  String get chequeRejete => 'مرفوض';
+
+  @override
+  String chequesEnAttente(int n) {
+    return 'شيكات للإيداع في البنك ($n)';
+  }
+
+  @override
+  String get commandeFacultative => 'الطلبية (اختياري)';
+
+  @override
+  String get credit => 'رصيد';
+
+  @override
+  String get debit => 'مدين';
+
+  @override
+  String get solde => 'الرصيد';
+
+  @override
+  String get soldeDu => 'الرصيد المستحق';
+
+  @override
+  String get soldeInitial => 'الرصيد في البداية';
+
+  @override
+  String get decisionRetour => 'القرار';
+
+  @override
+  String get encaissementGlobal => 'تحصيل إجمالي';
+
+  @override
+  String get encaissementGlobalAide =>
+      'دفعة واحدة لعدة وصولات: تسدّد الأقدم أولًا. ما يزيد يصبح رصيدًا للزبون.';
+
+  @override
+  String versementReparti(int n, String credit) {
+    return 'وُزّع على $n وصل؛ رصيد الزبون: $credit';
+  }
+
+  @override
+  String get enregistrerQuandMeme => 'حفظ رغم ذلك';
+
+  @override
+  String get modifConcurrenteTitre => 'تم تعديلها في الأثناء';
+
+  @override
+  String modifConcurrenteTexte(String qui, String heure) {
+    return 'قام $qui بتعديل هذه القطعة على الساعة $heure بينما كانت هذه النافذة مفتوحة. قد تحلّ تغييراتك محل تغييراته.';
+  }
+
+  @override
+  String get erreurBlDejaFacture =>
+      'الوصل مفوتر بالفعل: لا يمكن تغيير التخفيض.';
+
+  @override
+  String get erreurBlDejaPaye => 'توجد دفعات على هذا الوصل: ألغِها أولًا.';
+
+  @override
+  String get erreurBlPrixManquant =>
+      'سطر في الوصل بدون سعر بعد: حدّده في Tarification قبل الفاتورة.';
+
+  @override
+  String get erreurLivraisonSansPrix =>
+      'قطعة بدون سعر: يلزم حق « التسليم بدون سعر » (اطلبه من المسؤول).';
+
+  @override
+  String get erreurPasUnCheque => 'هذه الدفعة ليست شيكًا في الانتظار.';
+
+  @override
+  String get erreurRemise =>
+      'تخفيض غير صالح (سالب أو أكبر من الوصل أو مما تبقى بعد الدفعات).';
+
+  @override
+  String get erreurRienARegler => 'لا شيء للتسوية في هذا الوصل.';
+
+  @override
+  String get licenceCopierDemandeTransfert => 'نسخ طلب النقل';
+
+  @override
+  String get licenceTransfertTitre => 'رخصة جهاز آخر';
+
+  @override
+  String get licenceTransfertAide =>
+      'البيانات قادمة من جهاز آخر (تغيير الجهاز، استرجاع). أرسل طلب النقل إلى الناشر: يرسل مفتاحًا لهذا الجهاز بنفس تاريخ النهاية. ثبّته أدناه.';
+
+  @override
+  String licenceTransfertAlerte(int n) {
+    return 'رخصة جهاز آخر: باقي $n يوم لنقلها';
+  }
+
+  @override
+  String licenceBandeauTransfert(int n) {
+    return 'رخصة للنقل: $n يوم';
+  }
+
+  @override
+  String get modeAvoir => 'تخفيض لصالح الزبون (Avoir)';
+
+  @override
+  String get modeCredit => 'رصيد الزبون';
+
+  @override
+  String get modePerte => 'سُجّل كخسارة';
+
+  @override
+  String get montantAvoir => 'مبلغ الـ avoir';
+
+  @override
+  String get ongletClientsARelancer => 'زبائن للتذكير';
+
+  @override
+  String get passerEnPerte => 'دين غير قابل للتحصيل';
+
+  @override
+  String passerEnPerteAide(String montant) {
+    return 'لن يدفع الزبون $montant المتبقية: تُسجَّل كخسارة، يُغلق الوصل وتُؤرشف قطعه. خارج مجموع المحصَّل.';
+  }
+
+  @override
+  String get piece => 'القطعة';
+
+  @override
+  String get quantiteRevenue => 'الكمية المرتجعة';
+
+  @override
+  String surLivrees(int n) {
+    return 'من $n مسلَّمة في هذا الوصل';
+  }
+
+  @override
+  String get recuLe => 'استُلم يوم';
+
+  @override
+  String get releveCompte => 'كشف حساب';
+
+  @override
+  String get remise => 'تخفيض';
+
+  @override
+  String get remiseAide => '0 = بدون تخفيض. يظهر في الوصل والفاتورة.';
+
+  @override
+  String get remiseBl => 'تخفيض على الوصل';
+
+  @override
+  String get remiseEnregistree => 'تم تسجيل التخفيض';
+
+  @override
+  String get resteDu => 'المتبقي';
+
+  @override
+  String get retourAvoir => 'Avoir (لا يُعاد شيء)';
+
+  @override
+  String get retourAvoirAide =>
+      'يُخصم المبلغ مما على الزبون؛ والزائد يصبح رصيدًا له.';
+
+  @override
+  String get retourClient => 'إرجاع من الزبون';
+
+  @override
+  String get retourEnregistre => 'تم تسجيل الإرجاع';
+
+  @override
+  String get retourRefabrication => 'إعادة صنع القطع';
+
+  @override
+  String get retourRefabricationAide =>
+      'تُعاد من العملية الأولى ثم تُسلَّم بدون فاتورة جديدة.';
+
+  @override
+  String get retourRetouche => 'إعادة التصحيح';
+
+  @override
+  String get retourRetoucheAide =>
+      'رجوع إلى Fabrication (مثل رفض في المراقبة) ثم مراقبة وإعادة تسليم بدون فاتورة جديدة.';
+
+  @override
+  String relivreesSansFacture(int n) {
+    return '$n لإعادة التسليم بدون فاتورة';
+  }
+
+  @override
+  String get sansPrix => 'بدون سعر';
+
+  @override
+  String get sansPrixAide =>
+      'يُحدَّد السعر لاحقًا في Tarification ويُنقل إلى هذا الوصل قبل الفاتورة.';
+
+  @override
+  String get total => 'المجموع';
+
+  @override
+  String get totalBrut => 'المجموع الخام';
+
+  @override
+  String get tranche0a30 => '0–30 يوم';
+
+  @override
+  String get tranche31a60 => '31–60 يوم';
+
+  @override
+  String get tranche61a90 => '61–90 يوم';
+
+  @override
+  String get trancheplus90 => '> 90 يوم';
+
+  @override
+  String utiliserCredit(String montant) {
+    return 'استعمال الرصيد ($montant)';
+  }
+
+  @override
+  String get chequesAEncaisser => 'شيكات للتحصيل';
+
+  @override
+  String get tuileAideChequesEchus =>
+      'شيكات حلّ أجلها: أودعها في البنك ثم « تم التحصيل » أو « مرفوض ».';
+
+  @override
+  String get histBlAnnule => 'إلغاء وصل التسليم';
+
+  @override
+  String get histChequeEncaisse => 'تحصيل شيك';
+
+  @override
+  String get histChequeRejete => 'رفض شيك';
 }

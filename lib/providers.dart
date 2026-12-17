@@ -12,8 +12,10 @@ import 'core/sauvegarde/sauvegarde_service.dart';
 import 'core/security/hachage.dart';
 import 'core/util/horloge.dart';
 import 'data/db/database.dart';
+import 'data/repositories/achats_repository.dart';
 import 'data/repositories/appareils_repository.dart';
 import 'data/repositories/atelier_repository.dart';
+import 'data/repositories/changements_commande_repository.dart';
 import 'data/repositories/clients_repository.dart';
 import 'data/repositories/commandes_repository.dart';
 import 'data/repositories/flux_repository.dart';
@@ -56,7 +58,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.25';
+const versionApplication = '0.3.33';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -71,36 +73,75 @@ final adminExisteInitialProvider = Provider<bool>((ref) => false);
 // ---------------------------------------------------------- repositories
 final historiqueRepoProvider = Provider((ref) => HistoriqueRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
 final rolesRepoProvider = Provider(
-    (ref) => RolesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
-final utilisateursRepoProvider = Provider((ref) => UtilisateursRepository(
-      ref.watch(databaseProvider),
-      ref.watch(historiqueRepoProvider),
-      ref.watch(rolesRepoProvider),
-      hachage: ref.watch(hachageProvider),
-      horloge: ref.watch(horlogeProvider),
-    ));
+  (ref) => RolesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
+final utilisateursRepoProvider = Provider(
+  (ref) => UtilisateursRepository(
+    ref.watch(databaseProvider),
+    ref.watch(historiqueRepoProvider),
+    ref.watch(rolesRepoProvider),
+    hachage: ref.watch(hachageProvider),
+    horloge: ref.watch(horlogeProvider),
+  ),
+);
 final parametresRepoProvider = Provider((ref) => ParametresRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
 final appareilsRepoProvider = Provider(
-    (ref) => AppareilsRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+  (ref) => AppareilsRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
 final sequencesRepoProvider = Provider((ref) => SequencesRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
 final machinesRepoProvider = Provider(
-    (ref) => MachinesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+  (ref) => MachinesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
 final clientsRepoProvider = Provider(
-    (ref) => ClientsRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+  (ref) => ClientsRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
 final listesRepoProvider = Provider(
-    (ref) => ListesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+  (ref) => ListesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
 final fluxRepoProvider = Provider(
-    (ref) => FluxRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+  (ref) => FluxRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
 final commandesRepoProvider = Provider(
-    (ref) => CommandesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
-final atelierRepoProvider = Provider((ref) => AtelierRepository(
-    ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), ref.watch(fluxRepoProvider),
-    horloge: ref.watch(horlogeProvider)));
-final demoServiceProvider = Provider((ref) =>
-    DemoService(ref.watch(databaseProvider),
-        hachage: ref.watch(hachageProvider), horloge: ref.watch(horlogeProvider), dossierPlans: ref.watch(dossierPlansProvider)));
+  (ref) => CommandesRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
+final atelierRepoProvider = Provider(
+  (ref) => AtelierRepository(
+    ref.watch(databaseProvider),
+    ref.watch(historiqueRepoProvider),
+    ref.watch(fluxRepoProvider),
+    horloge: ref.watch(horlogeProvider),
+  ),
+);
+final achatsRepoProvider = Provider(
+  (ref) => AchatsRepository(
+    ref.watch(databaseProvider),
+    ref.watch(historiqueRepoProvider),
+    ref.watch(fluxRepoProvider),
+    horloge: ref.watch(horlogeProvider),
+  ),
+);
+final changementsCommandeRepoProvider = Provider(
+  (ref) => ChangementsCommandeRepository(
+    ref.watch(databaseProvider),
+    ref.watch(historiqueRepoProvider),
+    ref.watch(fluxRepoProvider),
+    ref.watch(atelierRepoProvider),
+    horloge: ref.watch(horlogeProvider),
+  ),
+);
+final demoServiceProvider = Provider(
+  (ref) => DemoService(
+    ref.watch(databaseProvider),
+    hachage: ref.watch(hachageProvider),
+    horloge: ref.watch(horlogeProvider),
+    dossierPlans: ref.watch(dossierPlansProvider),
+  ),
+);
 final performanceRepoProvider = Provider((ref) => PerformanceRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
-final devisRepoProvider = Provider((ref) => DevisRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+final devisRepoProvider = Provider(
+  (ref) => DevisRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
+
 /// Licence : calculée sur le Serveur (toutes les heures), lue telle quelle sur les postes clients.
 final licenceServiceProvider = Provider<LicenceService?>((ref) {
   final d = ref.watch(dossierDonneesProvider);
@@ -124,34 +165,51 @@ final etatLicenceProvider = StreamProvider<EtatLicence?>((ref) async* {
 final lectureSeuleProvider = Provider<bool>((ref) => ref.watch(etatLicenceProvider).value?.lectureSeule ?? false);
 
 final journeeRepoProvider = Provider(
-    (ref) => JourneeRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
-final livraisonsRepoProvider = Provider((ref) => LivraisonsRepository(
-    ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), ref.watch(fluxRepoProvider),
-    horloge: ref.watch(horlogeProvider)));
-final encaissementsRepoProvider = Provider((ref) => EncaissementsRepository(
-    ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), ref.watch(fluxRepoProvider),
-    horloge: ref.watch(horlogeProvider)));
+  (ref) => JourneeRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
+final livraisonsRepoProvider = Provider(
+  (ref) => LivraisonsRepository(
+    ref.watch(databaseProvider),
+    ref.watch(historiqueRepoProvider),
+    ref.watch(fluxRepoProvider),
+    horloge: ref.watch(horlogeProvider),
+  ),
+);
+final encaissementsRepoProvider = Provider(
+  (ref) => EncaissementsRepository(
+    ref.watch(databaseProvider),
+    ref.watch(historiqueRepoProvider),
+    ref.watch(fluxRepoProvider),
+    horloge: ref.watch(horlogeProvider),
+  ),
+);
 final matieresRepoProvider = Provider(
-    (ref) => MatieresRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+  (ref) => MatieresRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
 final tarificationRepoProvider = Provider(
-    (ref) => TarificationRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+  (ref) => TarificationRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
 final stockRepoProvider = Provider(
-    (ref) => StockRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)));
+  (ref) => StockRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider), horloge: ref.watch(horlogeProvider)),
+);
 final suiviRepoProvider = Provider((ref) => SuiviRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
 
 /// Cet appareil est-il le Serveur (numéros définitifs, BL) ?
 final estServeurProvider = Provider<bool>((ref) => ref.watch(configAppareilProvider).mode == ModeAppareil.serveur);
 final rechercheRepoProvider = Provider((ref) => RechercheRepository(ref.watch(databaseProvider)));
-final tableauDeBordRepoProvider =
-    Provider((ref) => TableauDeBordRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)));
-final authServiceProvider = Provider((ref) => AuthService(
-      db: ref.watch(databaseProvider),
-      utilisateurs: ref.watch(utilisateursRepoProvider),
-      roles: ref.watch(rolesRepoProvider),
-      historique: ref.watch(historiqueRepoProvider),
-      hachage: ref.watch(hachageProvider),
-      horloge: ref.watch(horlogeProvider),
-    ));
+final tableauDeBordRepoProvider = Provider(
+  (ref) => TableauDeBordRepository(ref.watch(databaseProvider), horloge: ref.watch(horlogeProvider)),
+);
+final authServiceProvider = Provider(
+  (ref) => AuthService(
+    db: ref.watch(databaseProvider),
+    utilisateurs: ref.watch(utilisateursRepoProvider),
+    roles: ref.watch(rolesRepoProvider),
+    historique: ref.watch(historiqueRepoProvider),
+    hachage: ref.watch(hachageProvider),
+    horloge: ref.watch(horlogeProvider),
+  ),
+);
 
 // ------------------------------------------------------ appareil & session
 class ConfigAppareilNotifier extends Notifier<ConfigAppareil> {
@@ -194,8 +252,25 @@ class SessionNotifier extends Notifier<Session?> {
   @override
   Session? build() => null;
 
-  void ouvrir(Session s) => state = s;
-  void fermer() => state = null;
+  void ouvrir(Session s) {
+    state = s;
+    _noterSession(s.id);
+  }
+
+  void fermer() {
+    state = null;
+    _noterSession('');
+  }
+
+  /// R7 — chaque écriture mise dans la file d'envoi porte l'utilisateur connecté :
+  /// le Serveur vérifie SES droits (paiements, prix, factures) avant d'accepter.
+  void _noterSession(String id) {
+    try {
+      unawaited(ref.read(databaseProvider).ecrireEtat('utilisateur_session', id).catchError((_) {}));
+    } on UnimplementedError {
+      // Pas de base (tests d'écran sans base).
+    }
+  }
 
   /// Recharge l'utilisateur et ses droits (après modification de son compte).
   Future<void> rafraichir() async {
@@ -227,10 +302,9 @@ final localeProvider = Provider<Locale>((ref) {
 });
 
 /// Acteur courant pour l'historique.
-final acteurProvider = Provider<Acteur>((ref) => Acteur(
-      utilisateurId: ref.watch(sessionProvider)?.id,
-      appareilId: ref.watch(configAppareilProvider).appareilId,
-    ));
+final acteurProvider = Provider<Acteur>(
+  (ref) => Acteur(utilisateurId: ref.watch(sessionProvider)?.id, appareilId: ref.watch(configAppareilProvider).appareilId),
+);
 
 /// Les modifications de paramétrage se font sur le Serveur (phase 1).
 final peutModifierParametresProvider = Provider<bool>((ref) => ref.watch(configAppareilProvider).mode == ModeAppareil.serveur);
@@ -323,8 +397,14 @@ final dossierPlansProvider = Provider<Directory?>((ref) {
   return d == null ? null : Directory('${d.path}${Platform.pathSeparator}Plans');
 });
 
-final plansRepoProvider = Provider((ref) => PlansRepository(ref.watch(databaseProvider), ref.watch(historiqueRepoProvider),
-    dossier: ref.watch(dossierPlansProvider), horloge: ref.watch(horlogeProvider)));
+final plansRepoProvider = Provider(
+  (ref) => PlansRepository(
+    ref.watch(databaseProvider),
+    ref.watch(historiqueRepoProvider),
+    dossier: ref.watch(dossierPlansProvider),
+    horloge: ref.watch(horlogeProvider),
+  ),
+);
 
 /// Contenu d'un plan : fichier local, sinon téléchargé au Serveur puis gardé en cache.
 final contenuPlanProvider = FutureProvider.autoDispose.family<Uint8List, String>((ref, planId) async {
@@ -337,8 +417,12 @@ final contenuPlanProvider = FutureProvider.autoDispose.family<Uint8List, String>
   if (c.mode == ModeAppareil.serveur || c.hoteServeur == null || c.jeton == null) {
     throw const ReseauException(ErreurReseau.reponseInvalide, 'introuvable');
   }
-  final octets = Uint8List.fromList(await ClientServeur(hote: c.hoteServeur!, port: c.portServeur)
-      .telechargerPlan(planId: planId, appareilId: c.appareilId, jeton: c.jeton!));
+  final octets = Uint8List.fromList(
+    await ClientServeur(
+      hote: c.hoteServeur!,
+      port: c.portServeur,
+    ).telechargerPlan(planId: planId, appareilId: c.appareilId, jeton: c.jeton!),
+  );
   await repo.enregistrerCache(plan, octets);
   return octets;
 });
@@ -369,7 +453,9 @@ final sauvegardeServiceProvider = FutureProvider<SauvegardeService?>((ref) async
   final conserver = await parametres.lire<Object>('sauvegardes_conservees');
   return SauvegardeService(
     ref.watch(databaseProvider),
-    dossier: Directory(choisi is String && choisi.trim().isNotEmpty ? choisi.trim() : '${donnees.path}${Platform.pathSeparator}Sauvegardes'),
+    dossier: Directory(
+      choisi is String && choisi.trim().isNotEmpty ? choisi.trim() : '${donnees.path}${Platform.pathSeparator}Sauvegardes',
+    ),
     conserver: conserver is num ? conserver.toInt() : AppConfig.sauvegardesConservees,
     horloge: ref.watch(horlogeProvider),
   );
@@ -399,7 +485,12 @@ final dossierExportProvider = FutureProvider<Directory?>((ref) async {
 final exportExcelProvider = FutureProvider<ExportExcelService?>((ref) async {
   final dossier = await ref.watch(dossierExportProvider.future);
   if (dossier == null) return null;
-  return ExportExcelService(ref.watch(databaseProvider), dossier: dossier, dossierPlans: ref.watch(dossierPlansProvider), horloge: ref.watch(horlogeProvider));
+  return ExportExcelService(
+    ref.watch(databaseProvider),
+    dossier: dossier,
+    dossierPlans: ref.watch(dossierPlansProvider),
+    horloge: ref.watch(horlogeProvider),
+  );
 });
 
 final planificateurSauvegardeProvider = Provider<void>((ref) {
@@ -410,9 +501,15 @@ final planificateurSauvegardeProvider = Provider<void>((ref) {
   }
   Future<void> tic() async {
     try {
-      await service.sauvegarderSiNecessaire();
-    } on Object catch (_) {
-      // Dossier indisponible (clé USB retirée…) : l'écran Sauvegarde affiche l'état.
+      final faite = await service.sauvegarderSiNecessaire();
+      if (faite != null) {
+        ref.read(echecSauvegardeProvider.notifier).noter(null);
+        disquePleinSignale.value = false;
+      }
+    } on Object catch (e) {
+      // Dossier indisponible (clé USB retirée…) ou disque plein : alerte dans la barre du haut (J3).
+      signalerSiDisquePlein(e);
+      ref.read(echecSauvegardeProvider.notifier).noter(e);
     }
     ref.invalidate(sauvegardesListeProvider);
     // Export Excel une fois par jour, avec la sauvegarde.
@@ -425,9 +522,13 @@ final planificateurSauvegardeProvider = Provider<void>((ref) {
       if (export != null && (der == null || maintenant.difference(der) >= const Duration(hours: 23))) {
         await export.exporter();
         await parametres.ecrire('dernier_export_excel', maintenant.toIso8601String());
+        ref.read(echecExportProvider.notifier).noter(null);
       }
-    } on Object catch (_) {
-      // Dossier indisponible : l'écran Sauvegarde affiche la date du dernier export.
+    } on Object catch (e) {
+      // S2 — dossier indisponible (clé USB retirée, dossier supprimé…) : alerte rouge
+      // dans la barre du haut au lieu d'un échec silencieux.
+      signalerSiDisquePlein(e);
+      ref.read(echecExportProvider.notifier).noter(e);
     }
     // Rapport de la semaine écoulée, enregistré chaque lundi dans <données>/Rapports.
     try {
@@ -436,7 +537,9 @@ final planificateurSauvegardeProvider = Provider<void>((ref) {
       final maintenant = ref.read(horlogeProvider).maintenant();
       final lundiPasse = RapportRepository.lundi(maintenant.subtract(const Duration(days: 7)));
       final cle = lundiPasse.toIso8601String().substring(0, 10);
-      if (dossier != null && maintenant.toLocal().weekday == DateTime.monday && await parametres.lire<Object>('dernier_rapport_semaine') != cle) {
+      if (dossier != null &&
+          maintenant.toLocal().weekday == DateTime.monday &&
+          await parametres.lire<Object>('dernier_rapport_semaine') != cle) {
         final octets = await pdfRapportSemaine(
           db: ref.read(databaseProvider),
           parametres: parametres,
@@ -462,15 +565,30 @@ final planificateurSauvegardeProvider = Provider<void>((ref) {
 });
 
 /// Jours depuis la dernière copie sur clé USB / disque externe (null = jamais).
-final joursDepuisCopieExterneProvider = StreamProvider<int?>((ref) => ref
-    .watch(parametresRepoProvider)
-    .surveiller<Object>(SauvegardeService.cleDerniereCopieExterne(ref.watch(configAppareilProvider).appareilId))
-    .map((v) {
-      final d = v is String ? DateTime.tryParse(v) : null;
-      return d == null ? null : ref.read(horlogeProvider).maintenant().difference(d).inDays;
-    }));
+final joursDepuisCopieExterneProvider = StreamProvider<int?>(
+  (ref) => ref
+      .watch(parametresRepoProvider)
+      .surveiller<Object>(SauvegardeService.cleDerniereCopieExterne(ref.watch(configAppareilProvider).appareilId))
+      .map((v) {
+        final d = v is String ? DateTime.tryParse(v) : null;
+        return d == null ? null : ref.read(horlogeProvider).maintenant().difference(d).inDays;
+      }),
+);
+
+/// J3 — dernière sauvegarde automatique ratée (null : la dernière a réussi).
+class EchecSauvegardeNotifier extends Notifier<Object?> {
+  @override
+  Object? build() => null;
+  void noter(Object? e) => state = e;
+}
+
+final echecSauvegardeProvider = NotifierProvider<EchecSauvegardeNotifier, Object?>(EchecSauvegardeNotifier.new);
+
+/// S2 — dernier export Excel quotidien échoué (null = réussi ou pas encore tenté).
+final echecExportProvider = NotifierProvider<EchecSauvegardeNotifier, Object?>(EchecSauvegardeNotifier.new);
 
 final sauvegardesListeProvider = FutureProvider<List<FichierSauvegarde>>((ref) async {
   final s = await ref.watch(sauvegardeServiceProvider.future);
   return s == null ? const [] : s.lister();
 });
+final notificationsRepoProvider = Provider((ref) => ref.watch(atelierRepoProvider).notifications);

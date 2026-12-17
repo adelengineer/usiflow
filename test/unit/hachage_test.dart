@@ -8,13 +8,17 @@ String hex(List<int> b) => b.map((x) => x.toRadixString(16).padLeft(2, '0')).joi
 void main() {
   group('PBKDF2-HMAC-SHA256', () {
     test('vecteurs de référence (RFC 7914 § 11)', () {
-      expect(hex(Hachage.pbkdf2(utf8.encode('passwd'), utf8.encode('salt'), 1, 64)),
-          '55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc49ca9cccf179b645991664b39d77ef317c71b845b1e30bd509112041d3a19783');
+      expect(
+        hex(Hachage.pbkdf2(utf8.encode('passwd'), utf8.encode('salt'), 1, 64)),
+        '55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc49ca9cccf179b645991664b39d77ef317c71b845b1e30bd509112041d3a19783',
+      );
     });
 
     test('vecteur 1 itération, 32 octets', () {
-      expect(hex(Hachage.pbkdf2(utf8.encode('password'), utf8.encode('salt'), 1, 32)),
-          '120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b');
+      expect(
+        hex(Hachage.pbkdf2(utf8.encode('password'), utf8.encode('salt'), 1, 32)),
+        '120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b',
+      );
     });
   });
 

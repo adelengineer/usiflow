@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:usiflow/core/util/numerotation.dart';
 
 import '../helpers.dart';
+
 import 'package:usiflow/data/repositories/sequences_repository.dart';
 import 'package:usiflow/core/util/horloge.dart';
 

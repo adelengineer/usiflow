@@ -108,23 +108,24 @@ class JourneeRepository {
     return (debut.toUtc(), fin.toUtc());
   }
 
-  Future<Presence?> journeeOuverte(String ouvrierId) => (db.select(db.presences)
-        ..where((p) => p.ouvrierId.equals(ouvrierId) & p.fin.isNull() & p.supprime.equals(false))
-        ..orderBy([(p) => OrderingTerm.desc(p.debut)])
-        ..limit(1))
-      .getSingleOrNull();
+  Future<Presence?> journeeOuverte(String ouvrierId) =>
+      (db.select(db.presences)
+            ..where((p) => p.ouvrierId.equals(ouvrierId) & p.fin.isNull() & p.supprime.equals(false))
+            ..orderBy([(p) => OrderingTerm.desc(p.debut)])
+            ..limit(1))
+          .getSingleOrNull();
 
-  Stream<Presence?> surveillerJourneeOuverte(String ouvrierId) => (db.select(db.presences)
-        ..where((p) => p.ouvrierId.equals(ouvrierId) & p.fin.isNull() & p.supprime.equals(false))
-        ..orderBy([(p) => OrderingTerm.desc(p.debut)])
-        ..limit(1))
-      .watchSingleOrNull();
+  Stream<Presence?> surveillerJourneeOuverte(String ouvrierId) =>
+      (db.select(db.presences)
+            ..where((p) => p.ouvrierId.equals(ouvrierId) & p.fin.isNull() & p.supprime.equals(false))
+            ..orderBy([(p) => OrderingTerm.desc(p.debut)])
+            ..limit(1))
+          .watchSingleOrNull();
 
-  Future<String> commencerJournee(String ouvrierId, {required Acteur acteur, String source = 'application'}) =>
-      db.transaction(() async {
-        if (await journeeOuverte(ouvrierId) != null) throw const JourneeException(ErreurJournee.dejaCommencee);
-        return _ouvrir(ouvrierId, acteur, source);
-      });
+  Future<String> commencerJournee(String ouvrierId, {required Acteur acteur, String source = 'application'}) => db.transaction(() async {
+    if (await journeeOuverte(ouvrierId) != null) throw const JourneeException(ErreurJournee.dejaCommencee);
+    return _ouvrir(ouvrierId, acteur, source);
+  });
 
   /// Appelé au premier DÉBUT d'un travail : ouvre la journée si l'ouvrier a oublié.
   Future<void> commencerSiBesoin(String ouvrierId, {required Acteur acteur}) async {
@@ -135,51 +136,67 @@ class JourneeRepository {
 
   Future<String> _ouvrir(String ouvrierId, Acteur acteur, String source) async {
     final now = horloge.maintenant();
-    final id = (await db.into(db.presences).insertReturning(PresencesCompanion.insert(
-      ouvrierId: ouvrierId,
-      debut: now,
-      source: Value(source),
-      createdAt: Value(now),
-      updatedAt: Value(now),
-      appareilOrigine: Value(acteur.appareilId),
-    )))
-        .id;
+    final id =
+        (await db
+                .into(db.presences)
+                .insertReturning(
+                  PresencesCompanion.insert(
+                    ouvrierId: ouvrierId,
+                    debut: now,
+                    source: Value(source),
+                    createdAt: Value(now),
+                    updatedAt: Value(now),
+                    appareilOrigine: Value(acteur.appareilId),
+                  ),
+                ))
+            .id;
     await historique.journaliser(
-        acteur: acteur, entite: 'presence', entiteId: id, action: 'debut_journee', details: {'ouvrier': ouvrierId, 'source': source});
+      acteur: acteur,
+      entite: 'presence',
+      entiteId: id,
+      action: 'debut_journee',
+      details: {'ouvrier': ouvrierId, 'source': source},
+    );
     return id;
   }
 
   Future<void> terminerJournee(String ouvrierId, {required Acteur acteur}) => db.transaction(() async {
-        final p = await journeeOuverte(ouvrierId);
-        if (p == null) throw const JourneeException(ErreurJournee.pasCommencee);
-        final enCours = await db.customSelect(
+    final p = await journeeOuverte(ouvrierId);
+    if (p == null) throw const JourneeException(ErreurJournee.pasCommencee);
+    final enCours = await db
+        .customSelect(
           '''
 SELECT 1 FROM affectation a
 WHERE a.ouvrier_id = ?1 AND a.supprime = 0 AND a.statut = 'en_cours'
   AND (SELECT type FROM pointage pt WHERE pt.affectation_id = a.id AND pt.supprime = 0
-       ORDER BY pt.horodatage DESC LIMIT 1) IN ('debut','reprise')
+       ORDER BY pt.horodatage DESC LIMIT 1) IN ('reglage','debut','reprise')
 LIMIT 1''',
           variables: [Variable.withString(ouvrierId)],
-        ).getSingleOrNull();
-        if (enCours != null) throw const JourneeException(ErreurJournee.travailEnCours);
-        final now = horloge.maintenant();
-        await (db.update(db.presences)..where((x) => x.id.equals(p.id)))
-            .write(PresencesCompanion(fin: Value(now), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
-        await historique.journaliser(
-            acteur: acteur, entite: 'presence', entiteId: p.id, action: 'fin_journee', details: {'ouvrier': ouvrierId});
-      });
+        )
+        .getSingleOrNull();
+    if (enCours != null) throw const JourneeException(ErreurJournee.travailEnCours);
+    final now = horloge.maintenant();
+    await (db.update(db.presences)..where((x) => x.id.equals(p.id))).write(
+      PresencesCompanion(fin: Value(now), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+    );
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'presence',
+      entiteId: p.id,
+      action: 'fin_journee',
+      details: {'ouvrier': ouvrierId},
+    );
+  });
 
   /// Présences du jour local [jour], une ligne par ouvrier.
   Future<List<PresenceJour>> presencesDuJour(DateTime jour) async {
     final (d, f) = bornesJour(jour);
     final now = horloge.maintenant();
-    final lignes = await (db.select(db.presences)
-          ..where((p) =>
-              p.supprime.equals(false) &
-              p.debut.isSmallerThanValue(f) &
-              (p.fin.isNull() | p.fin.isBiggerOrEqualValue(d)))
-          ..orderBy([(p) => OrderingTerm.asc(p.debut)]))
-        .get();
+    final lignes =
+        await (db.select(db.presences)
+              ..where((p) => p.supprime.equals(false) & p.debut.isSmallerThanValue(f) & (p.fin.isNull() | p.fin.isBiggerOrEqualValue(d)))
+              ..orderBy([(p) => OrderingTerm.asc(p.debut)]))
+            .get();
     final noms = await _nomsUtilisateurs(lignes.map((p) => p.ouvrierId).toSet());
     final parOuvrier = <String, List<Presence>>{};
     for (final p in lignes) {
@@ -195,13 +212,15 @@ LIMIT 1''',
         if (b.isAfter(a)) duree += b.difference(a);
       }
       final ouverte = e.value.any((p) => p.fin == null);
-      res.add(PresenceJour(
-        ouvrierId: e.key,
-        nom: noms[e.key] ?? '?',
-        debut: e.value.first.debut,
-        fin: ouverte ? null : e.value.map((p) => p.fin!).reduce((a, b) => a.isAfter(b) ? a : b),
-        duree: duree,
-      ));
+      res.add(
+        PresenceJour(
+          ouvrierId: e.key,
+          nom: noms[e.key] ?? '?',
+          debut: e.value.first.debut,
+          fin: ouverte ? null : e.value.map((p) => p.fin!).reduce((a, b) => a.isAfter(b) ? a : b),
+          duree: duree,
+        ),
+      );
     }
     res.sort((a, b) => a.nom.toLowerCase().compareTo(b.nom.toLowerCase()));
     return res;
@@ -218,21 +237,25 @@ LIMIT 1''',
   /// Arrêts commencés dans [d, f) (UTC), même calcul que [arretsDuJour].
   Future<ArretsDuJour> arretsEntre(DateTime d, DateTime f) async {
     final now = horloge.maintenant();
-    final pauses = await (db.select(db.pointages)
-          ..where((p) =>
-              p.supprime.equals(false) &
-              p.type.equals('pause') &
-              p.horodatage.isBiggerOrEqualValue(d) &
-              p.horodatage.isSmallerThanValue(f))
-          ..orderBy([(p) => OrderingTerm.asc(p.horodatage)]))
-        .get();
+    final pauses =
+        await (db.select(db.pointages)
+              ..where(
+                (p) =>
+                    p.supprime.equals(false) &
+                    p.type.equals('pause') &
+                    p.horodatage.isBiggerOrEqualValue(d) &
+                    p.horodatage.isSmallerThanValue(f),
+              )
+              ..orderBy([(p) => OrderingTerm.asc(p.horodatage)]))
+            .get();
     if (pauses.isEmpty) return const ArretsDuJour(arrets: [], parMotif: [], parOuvrier: [], parMachine: []);
 
     final affIds = pauses.map((p) => p.affectationId).toSet().toList();
-    final suivants = await (db.select(db.pointages)
-          ..where((p) => p.supprime.equals(false) & p.affectationId.isIn(affIds) & p.horodatage.isBiggerOrEqualValue(d))
-          ..orderBy([(p) => OrderingTerm.asc(p.horodatage)]))
-        .get();
+    final suivants =
+        await (db.select(db.pointages)
+              ..where((p) => p.supprime.equals(false) & p.affectationId.isIn(affIds) & p.horodatage.isBiggerOrEqualValue(d))
+              ..orderBy([(p) => OrderingTerm.asc(p.horodatage)]))
+            .get();
     final parAff = <String, List<Pointage>>{};
     for (final p in suivants) {
       parAff.putIfAbsent(p.affectationId, () => []).add(p);
@@ -240,18 +263,18 @@ LIMIT 1''',
 
     final affs = {for (final a in await (db.select(db.affectations)..where((a) => a.id.isIn(affIds))).get()) a.id: a};
     final ops = {
-      for (final o in await (db.select(db.operations)..where((o) => o.id.isIn(affs.values.map((a) => a.operationId).toSet().toList())))
-          .get())
-        o.id: o
+      for (final o in await (db.select(
+        db.operations,
+      )..where((o) => o.id.isIn(affs.values.map((a) => a.operationId).toSet().toList()))).get())
+        o.id: o,
     };
     final pieces = {
       for (final p in await (db.select(db.pieces)..where((p) => p.id.isIn(ops.values.map((o) => o.pieceId).toSet().toList()))).get())
-        p.id: p
+        p.id: p,
     };
     final machines = {
-      for (final m in await (db.select(db.machines)..where((m) => m.id.isIn(affs.values.map((a) => a.machineId).toSet().toList())))
-          .get())
-        m.id: m
+      for (final m in await (db.select(db.machines)..where((m) => m.id.isIn(affs.values.map((a) => a.machineId).toSet().toList()))).get())
+        m.id: m,
     };
     final motifs = {for (final m in await db.select(db.motifs).get()) m.id: m};
     final noms = await _nomsUtilisateurs(pauses.map((p) => p.ouvrierId).toSet());
@@ -273,18 +296,20 @@ LIMIT 1''',
       final a = affs[p.affectationId];
       final o = a == null ? null : ops[a.operationId];
       final pc = o == null ? null : pieces[o.pieceId];
-      arrets.add(ArretJour(
-        ouvrierId: p.ouvrierId,
-        ouvrierNom: noms[p.ouvrierId] ?? '?',
-        machineId: a?.machineId ?? '',
-        machineNom: a == null ? '?' : (machines[a.machineId]?.nom ?? '?'),
-        pieceNumero: pc?.numero ?? '—',
-        designation: pc?.designation ?? '',
-        motif: p.motifPauseId == null ? null : motifs[p.motifPauseId],
-        debut: p.horodatage,
-        fin: fin,
-        enCours: enCours,
-      ));
+      arrets.add(
+        ArretJour(
+          ouvrierId: p.ouvrierId,
+          ouvrierNom: noms[p.ouvrierId] ?? '?',
+          machineId: a?.machineId ?? '',
+          machineNom: a == null ? '?' : (machines[a.machineId]?.nom ?? '?'),
+          pieceNumero: pc?.numero ?? '—',
+          designation: pc?.designation ?? '',
+          motif: p.motifPauseId == null ? null : motifs[p.motifPauseId],
+          debut: p.horodatage,
+          fin: fin,
+          enCours: enCours,
+        ),
+      );
     }
 
     List<TotalArret> totaux(String Function(ArretJour) cle, String? Function(ArretJour) libelle, {bool motif = false}) {
@@ -296,7 +321,13 @@ LIMIT 1''',
       }
       final l = [
         for (final e in m.entries)
-          TotalArret(cle: e.key, libelleBrut: libelle(e.value.$3), motif: motif ? e.value.$3.motif : null, duree: e.value.$1, nombre: e.value.$2)
+          TotalArret(
+            cle: e.key,
+            libelleBrut: libelle(e.value.$3),
+            motif: motif ? e.value.$3.motif : null,
+            duree: e.value.$1,
+            nombre: e.value.$2,
+          ),
       ]..sort((a, b) => b.duree.compareTo(a.duree));
       return l;
     }

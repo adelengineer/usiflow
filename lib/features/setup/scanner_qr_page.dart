@@ -22,26 +22,32 @@ class _ScannerQrPageState extends State<ScannerQrPage> {
     final l = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l.scannerQr)),
-      body: Stack(children: [
-        MobileScanner(
-          onDetect: (capture) {
-            if (_lu) return;
-            final texte = capture.barcodes.map((b) => b.rawValue).whereType<String>().firstOrNull;
-            if (texte == null) return;
-            _lu = true;
-            Navigator.of(context).pop(texte);
-          },
-        ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: Container(
-            width: double.infinity,
-            color: Colors.black54,
-            padding: const EdgeInsets.all(16),
-            child: Text(l.scannerQrConsigne, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16)),
+      body: Stack(
+        children: [
+          MobileScanner(
+            onDetect: (capture) {
+              if (_lu) return;
+              final texte = capture.barcodes.map((b) => b.rawValue).whereType<String>().firstOrNull;
+              if (texte == null) return;
+              _lu = true;
+              Navigator.of(context).pop(texte);
+            },
           ),
-        ),
-      ]),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              width: double.infinity,
+              color: Colors.black54,
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                l.scannerQrConsigne,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontSize: 16),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

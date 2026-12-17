@@ -90,27 +90,33 @@ class _BarreTitreState extends State<BarreTitre> with WindowListener {
         height: BarreTitre.hauteur,
         child: Directionality(
           textDirection: TextDirection.ltr, // boutons de fenêtre toujours à droite, comme Windows
-          child: Row(children: [
-            Expanded(
-              child: DragToMoveArea(
-                child: Row(children: [
-                  const SizedBox(width: 12),
-                  const LogoUsiFlow(taille: 16),
-                  const SizedBox(width: 8),
-                  const Text(AppConfig.nomProduit,
-                      style: TextStyle(color: AppColors.navTexte, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.3)),
-                  const Spacer(),
-                ]),
+          child: Row(
+            children: [
+              Expanded(
+                child: DragToMoveArea(
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 12),
+                      const LogoUsiFlow(taille: 16),
+                      const SizedBox(width: 8),
+                      const Text(
+                        AppConfig.nomProduit,
+                        style: TextStyle(color: AppColors.navTexte, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.3),
+                      ),
+                      const Spacer(),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            _BoutonFenetre(icone: Icons.remove, onTap: windowManager.minimize),
-            _BoutonFenetre(
-              icone: _agrandie ? Icons.filter_none : Icons.crop_square,
-              taille: _agrandie ? 13 : 15,
-              onTap: () async => await windowManager.isMaximized() ? windowManager.unmaximize() : windowManager.maximize(),
-            ),
-            _BoutonFenetre(icone: Icons.close, survol: const Color(0xFFC42B1C), onTap: windowManager.close),
-          ]),
+              _BoutonFenetre(icone: Icons.remove, onTap: windowManager.minimize),
+              _BoutonFenetre(
+                icone: _agrandie ? Icons.filter_none : Icons.crop_square,
+                taille: _agrandie ? 13 : 15,
+                onTap: () async => await windowManager.isMaximized() ? windowManager.unmaximize() : windowManager.maximize(),
+              ),
+              _BoutonFenetre(icone: Icons.close, survol: const Color(0xFFC42B1C), onTap: windowManager.close),
+            ],
+          ),
         ),
       ),
     );
@@ -126,8 +132,12 @@ class _BoutonFenetre extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        hoverColor: survol,
-        child: SizedBox(width: 46, height: BarreTitre.hauteur, child: Icon(icone, size: taille, color: Colors.white)),
-      );
+    onTap: onTap,
+    hoverColor: survol,
+    child: SizedBox(
+      width: 46,
+      height: BarreTitre.hauteur,
+      child: Icon(icone, size: taille, color: Colors.white),
+    ),
+  );
 }

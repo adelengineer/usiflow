@@ -18,6 +18,5 @@ abstract final class Numerotation {
 
   /// Numéro provisoire d'une commande créée hors ligne (jamais imprimé sur un BL) :
   /// le Serveur attribue le numéro définitif à la synchronisation.
-  static String provisoire(String prefixe, String appareilCourt, int compteurLocal) =>
-      '$prefixe-PROV-$appareilCourt-$compteurLocal';
+  static String provisoire(String prefixe, String appareilCourt, int compteurLocal) => '$prefixe-PROV-$appareilCourt-$compteurLocal';
 }

@@ -31,9 +31,7 @@ class UsiFlowApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) {
         final contenu = CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.f11): basculerPleinEcran,
-          },
+          bindings: {const SingleActivator(LogicalKeyboardKey.f11): basculerPleinEcran},
           child: child ?? const SizedBox.shrink(),
         );
         if (!fenetrePersonnalisee) return contenu;

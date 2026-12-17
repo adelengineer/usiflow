@@ -18,7 +18,10 @@ void main() {
       permissions: const Permissions(etapesVisibles: {EtapeCode.fabrication}, droits: {Droit.affecter}),
       acteur: Acteur.systeme,
     );
-    final u = await c.utilisateurs.creer(SaisieUtilisateur(nom: 'Rachid', pin: '1234', roleIds: {id}), acteur: Acteur.systeme);
+    final u = await c.utilisateurs.creer(
+      SaisieUtilisateur(nom: 'Rachid', pin: '1234', roleIds: {id}),
+      acteur: Acteur.systeme,
+    );
     final p = await c.roles.permissionsDe(u);
     expect(p.a(Droit.affecter), isTrue);
     expect(p.voit(EtapeCode.fabrication), isTrue);
@@ -50,10 +53,18 @@ void main() {
 
     final utilise = await c.roles.creer(nom: 'Régleur', permissions: Permissions.vide, acteur: Acteur.systeme);
     final admin = await c.creerAdmin();
-    final u = await c.utilisateurs.creer(SaisieUtilisateur(nom: 'R', pin: '1234', roleIds: {utilise}), acteur: Acteur.systeme);
+    final u = await c.utilisateurs.creer(
+      SaisieUtilisateur(nom: 'R', pin: '1234', roleIds: {utilise}),
+      acteur: Acteur.systeme,
+    );
     expect(await c.roles.supprimer(roleId: utilise, acteur: Acteur.systeme), ResultatSuppressionRole.encoreUtilise);
 
-    await c.historique.journaliser(acteur: Acteur(utilisateurId: u), entite: 'piece', action: 'x', type: 'avance');
+    await c.historique.journaliser(
+      acteur: Acteur(utilisateurId: u),
+      entite: 'piece',
+      action: 'x',
+      type: 'avance',
+    );
     await c.utilisateurs.retirer(u, acteur: Acteur(utilisateurId: admin));
     expect(await c.roles.supprimer(roleId: utilise, acteur: Acteur.systeme), ResultatSuppressionRole.archive);
 

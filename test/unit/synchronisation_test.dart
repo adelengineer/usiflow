@@ -56,7 +56,9 @@ void main() {
         depuis: 0,
         tables: tablesReferenceTelephone,
         limite: 500,
-        masquer: const {'utilisateur': {'mot_de_passe_hash', 'identifiant'}},
+        masquer: const {
+          'utilisateur': {'mot_de_passe_hash', 'identifiant'},
+        },
       );
       final u = p.tables['utilisateur']!.single;
       expect(u.containsKey('mot_de_passe_hash'), isFalse);
@@ -97,13 +99,13 @@ void main() {
     });
 
     Future<String> appairer(ClientServeur client, String appareilId, String type, AppDatabase db) => client.appairer(
-          code: appairage.generer().code,
-          appareilId: appareilId,
-          type: type,
-          nom: 'Appareil $appareilId',
-          versionSchema: db.schemaVersion,
-          versionApp: '0.1.0',
-        );
+      code: appairage.generer().code,
+      appareilId: appareilId,
+      type: type,
+      nom: 'Appareil $appareilId',
+      versionSchema: db.schemaVersion,
+      versionApp: '0.1.0',
+    );
 
     test('info : nom de l’atelier et versions', () async {
       final client = ClientServeur(hote: '127.0.0.1', port: port);
@@ -147,7 +149,9 @@ void main() {
       final sync = ServiceSynchronisation(db: db, client: client, appareilId: 'tel-1', jeton: jeton, versionApp: '0.1.0');
       await sync.synchroniser();
       final admin = await (db.select(db.utilisateurs)..where((u) => u.nom.equals('Adel Responsable'))).getSingle();
-      expect(admin.pinHash, isNotNull);
+      // R9 (v0.3.32) : le PIN n'est envoyé qu'aux ouvriers liés à une machine ; le
+      // responsable sans machine n'a pas son PIN sur le téléphone.
+      expect(admin.pinHash, isNull);
       expect(admin.motDePasseHash, isNull);
       expect(await db.select(db.historiques).get(), isEmpty, reason: 'historique non envoyé au téléphone');
       await sync.arreter();
@@ -164,8 +168,10 @@ void main() {
 
       final karim = (await (db.select(db.utilisateurs)..where((u) => u.nom.equals('Karim'))).getSingle()).id;
       final machines = MachinesRepository(db, HistoriqueRepository(db));
-      final id = await machines.creer(SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}),
-          acteur: const Acteur(appareilId: 'poste-2'));
+      final id = await machines.creer(
+        SaisieMachine(nom: 'Tour CN 1', type: 'Tour CN', ouvrierIds: {karim}),
+        acteur: const Acteur(appareilId: 'poste-2'),
+      );
       expect(await FileEnvoi(db).taille(), 3); // machine + lien + historique
       expect(sync.etat.enAttente, 0);
 
@@ -193,15 +199,26 @@ void main() {
       final jeton = await appairer(client, 'poste-3', 'poste_client', db);
       final sync = ServiceSynchronisation(db: db, client: client, appareilId: 'poste-3', jeton: jeton, versionApp: '0.1.0');
       final machinesSrv = MachinesRepository(serveur.db, serveur.historique, horloge: serveur.horloge);
-      final id = await machinesSrv.creer(const SaisieMachine(nom: 'F1', type: 'Fraiseuse', ouvrierIds: {}), acteur: Acteur.systeme);
+      final id = await machinesSrv.creer(
+        const SaisieMachine(nom: 'F1', type: 'Fraiseuse', ouvrierIds: {}),
+        acteur: Acteur.systeme,
+      );
       await sync.synchroniser();
 
       // Le poste modifie hors ligne avec une heure ANCIENNE ; le Serveur a modifié après.
       final ancienne = DateTime.utc(2026, 12, 11, 8);
       final machinesPoste = MachinesRepository(db, HistoriqueRepository(db), horloge: HorlogeFixe(ancienne));
-      await machinesPoste.modifier(id, const SaisieMachine(nom: 'F1 poste', type: 'Fraiseuse', ouvrierIds: {}), acteur: Acteur.systeme);
+      await machinesPoste.modifier(
+        id,
+        const SaisieMachine(nom: 'F1 poste', type: 'Fraiseuse', ouvrierIds: {}),
+        acteur: Acteur.systeme,
+      );
       serveur.horloge.avancer(const Duration(hours: 1));
-      await machinesSrv.modifier(id, const SaisieMachine(nom: 'F1 serveur', type: 'Fraiseuse', ouvrierIds: {}), acteur: Acteur.systeme);
+      await machinesSrv.modifier(
+        id,
+        const SaisieMachine(nom: 'F1 serveur', type: 'Fraiseuse', ouvrierIds: {}),
+        acteur: Acteur.systeme,
+      );
 
       await sync.synchroniser();
       expect((await (serveur.db.select(serveur.db.machines)..where((x) => x.id.equals(id))).getSingle()).nom, 'F1 serveur');
@@ -217,13 +234,20 @@ void main() {
       final jeton = await appairer(client, 'poste-4', 'poste_client', db);
       final sync = ServiceSynchronisation(db: db, client: client, appareilId: 'poste-4', jeton: jeton, versionApp: '0.1.0');
       final machinesSrv = MachinesRepository(serveur.db, serveur.historique, horloge: serveur.horloge);
-      final id = await machinesSrv.creer(const SaisieMachine(nom: 'T1', type: 'Tour', ouvrierIds: {}), acteur: Acteur.systeme);
+      final id = await machinesSrv.creer(
+        const SaisieMachine(nom: 'T1', type: 'Tour', ouvrierIds: {}),
+        acteur: Acteur.systeme,
+      );
       await sync.synchroniser();
-      await MachinesRepository(db, HistoriqueRepository(db), horloge: HorlogeFixe(DateTime.utc(2026, 12, 11, 12)))
-          .modifier(id, const SaisieMachine(nom: 'T1 local', type: 'Tour', ouvrierIds: {}), acteur: Acteur.systeme);
+      await MachinesRepository(db, HistoriqueRepository(db), horloge: HorlogeFixe(DateTime.utc(2026, 12, 11, 12))).modifier(
+        id,
+        const SaisieMachine(nom: 'T1 local', type: 'Tour', ouvrierIds: {}),
+        acteur: Acteur.systeme,
+      );
       // Le Serveur change autre chose entre-temps : la réception ne doit pas effacer le travail local.
       await machinesSrv.definirEnPanne(id, true, acteur: Acteur.systeme);
-      await ApplicateurRevisions(db).appliquer((await client.tirer(depuis: 0, appareilId: 'poste-4', jeton: jeton, versionApp: '0.1.0')).page);
+      await ApplicateurRevisions(db)
+          .appliquer((await client.tirer(depuis: 0, appareilId: 'poste-4', jeton: jeton, versionApp: '0.1.0')).page);
       expect((await (db.select(db.machines)..where((x) => x.id.equals(id))).getSingle()).nom, 'T1 local');
       await sync.synchroniser();
       expect((await (serveur.db.select(serveur.db.machines)..where((x) => x.id.equals(id))).getSingle()).nom, 'T1 local');
@@ -240,12 +264,14 @@ void main() {
       final karimSrv = await (serveur.db.select(serveur.db.utilisateurs)..where((u) => u.nom.equals('Karim'))).getSingle();
 
       // Le téléphone change la langue de Karim (permis) et tente de changer son PIN et son nom (ignorés).
-      await (db.update(db.utilisateurs)..where((u) => u.id.equals(karimSrv.id))).write(UtilisateursCompanion(
-        langue: const Value('ar'),
-        nom: const Value('Pirate'),
-        pinHash: const Value('faux'),
-        updatedAt: Value(DateTime.utc(2030)),
-      ));
+      await (db.update(db.utilisateurs)..where((u) => u.id.equals(karimSrv.id))).write(
+        UtilisateursCompanion(
+          langue: const Value('ar'),
+          nom: const Value('Pirate'),
+          pinHash: const Value('faux'),
+          updatedAt: Value(DateTime.utc(2030)),
+        ),
+      );
       // Il tente aussi une machine (table interdite au téléphone).
       await db.into(db.machines).insert(MachinesCompanion.insert(nom: 'X', type: 'Y'));
       await sync.synchroniser();
@@ -263,17 +289,24 @@ void main() {
 
     test('envoi : un poste client ne peut pas modifier les rôles', () async {
       final r = await RecepteurEnvois(serveur.db).appliquer(
-        [const LigneEnvoyee(seq: 1, table: 'role', donnees: {'id': 'r', 'nom': 'Pirate', 'permissions': '{}'})],
+        [
+          const LigneEnvoyee(seq: 1, table: 'role', donnees: {'id': 'r', 'nom': 'Pirate', 'permissions': '{}'}),
+        ],
         appareilId: 'p',
         typeAppareil: 'poste_client',
       );
       expect(r.rejetees.single.raison, RaisonRejet.tableInterdite);
       final r2 = await RecepteurEnvois(serveur.db).appliquer(
-        [const LigneEnvoyee(seq: 2, table: 'machine', donnees: {'id': 'm', 'nom; DROP TABLE x': 'a'})],
+        [
+          const LigneEnvoyee(seq: 2, table: 'machine', donnees: {'id': 'm', 'nom; DROP TABLE x': 'a'}),
+        ],
         appareilId: 'p',
         typeAppareil: 'poste_client',
       );
-      expect(r2.rejetees.single.raison, RaisonRejet.colonneInconnue);
+      // R3 (v0.3.32) : une colonne inconnue est écartée (jamais mise dans le SQL) ; la ligne,
+      // privée de son nom obligatoire, est refusée par la contrainte NOT NULL.
+      expect(r2.rejetees.single.raison, RaisonRejet.contrainte);
+      expect(await (serveur.db.select(serveur.db.machines)..where((m) => m.id.equals('m'))).getSingleOrNull(), isNull);
     });
 
     test('atelier : commande créée sur un poste hors ligne puis numérotée par le Serveur ; pointage du téléphone', () async {
@@ -284,9 +317,17 @@ void main() {
       final syncP = ServiceSynchronisation(db: poste, client: clientP, appareilId: 'poste-9', jeton: jetonP, versionApp: '0.1.0');
       await syncP.synchroniser();
       final histP = HistoriqueRepository(poste);
-      final clientId = await ClientsRepository(poste, histP).creer(const SaisieClient(societe: 'Cosider'), acteur: const Acteur(appareilId: 'poste-9'));
+      final clientId = await ClientsRepository(poste, histP).creer(
+        const SaisieClient(societe: 'Cosider'),
+        acteur: const Acteur(appareilId: 'poste-9'),
+      );
       final cmdId = await CommandesRepository(poste, histP).creer(
-        SaisieCommande(clientId: clientId, delai: DateTime.utc(2027, 1, 10), matiereClient: true, lignes: const [SaisieLigne(designation: 'Bride', quantite: 4)]),
+        SaisieCommande(
+          clientId: clientId,
+          delai: DateTime.utc(2027, 1, 10),
+          matiereClient: true,
+          lignes: const [SaisieLigne(designation: 'Bride', quantite: 4)],
+        ),
         acteur: const Acteur(appareilId: 'poste-9'),
         surServeur: false,
       );
@@ -302,7 +343,10 @@ void main() {
       final flux = FluxRepository(s.db, s.historique, horloge: s.horloge);
       final atelier = AtelierRepository(s.db, s.historique, flux, horloge: s.horloge);
       final karim = (await (s.db.select(s.db.utilisateurs)..where((u) => u.nom.equals('Karim'))).getSingle()).id;
-      final tour = await MachinesRepository(s.db, s.historique).creer(SaisieMachine(nom: 'T1', type: 'Tour', ouvrierIds: {karim}), acteur: Acteur.systeme);
+      final tour = await MachinesRepository(s.db, s.historique).creer(
+        SaisieMachine(nom: 'T1', type: 'Tour', ouvrierIds: {karim}),
+        acteur: Acteur.systeme,
+      );
       await flux.avancer(pieceLocale.id, acteur: Acteur.systeme);
       await flux.avancer(pieceLocale.id, acteur: Acteur.systeme);
       final af = await atelier.affecter(pieceId: pieceLocale.id, machineId: tour, ouvrierId: karim, acteur: Acteur.systeme);
@@ -328,6 +372,16 @@ void main() {
       expect(pieceSrv.quantiteFaite, 4);
       expect((await s.db.select(s.db.pointages).get()).length, 2);
       expect(syncT.etat.rejets, 0);
+
+      // v9 : FIN appuyé par erreur sur le téléphone, puis problème signalé → le Serveur suit.
+      await atelierT.annulerFin(af, acteur: acteurT);
+      await atelierT.signalerProbleme(af, texte: 'Cote 12 illisible', acteur: acteurT);
+      await syncT.synchroniser();
+      expect(syncT.etat.rejets, 0);
+      expect((await flux.piece(pieceLocale.id)).etapeActuelle, 'fabrication');
+      final finSrv = (await s.db.select(s.db.pointages).get()).where((p) => p.type == 'fin').single;
+      expect(finSrv.supprime, isTrue, reason: 'pointage annulé, jamais effacé');
+      expect((await s.db.select(s.db.notificationsAtelier).get()).map((n) => n.texte), contains('Cote 12 illisible'));
       await syncP.arreter();
       await syncT.arreter();
       await poste.close();
@@ -337,8 +391,8 @@ void main() {
     test('code invalide, puis code à usage unique', () async {
       final db = await baseDeTest(serveur: false);
       final client = ClientServeur(hote: '127.0.0.1', port: port);
-      Future<String> essai(String code) => client.appairer(
-          code: code, appareilId: 'x', type: 'telephone', nom: 'X', versionSchema: db.schemaVersion, versionApp: '0.1.0');
+      Future<String> essai(String code) =>
+          client.appairer(code: code, appareilId: 'x', type: 'telephone', nom: 'X', versionSchema: db.schemaVersion, versionApp: '0.1.0');
       await expectLater(essai('000000'), throwsA(isA<ReseauException>().having((e) => e.erreur, 'erreur', ErreurReseau.codeInvalide)));
       final code = appairage.generer().code;
       expect(await essai(code), isNotEmpty);

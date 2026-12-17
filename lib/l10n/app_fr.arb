@@ -583,7 +583,7 @@
   "erreurMatiereNomPris": "Une matière porte déjà ce nom",
   "erreurNumeroDescendant": "Le numéro doit être plus grand que le dernier utilisé (on ne réutilise jamais un numéro)",
   "motifObligatoireAide": "Choisissez un motif ou écrivez-le : il reste dans l’historique.",
-  "precision": "Précision (facultatif)",
+  "precision": "Précision",
   "retourArriere": "Retour arrière",
   "retourFait": "Pièce renvoyée à l’étape précédente",
   "matiereClientCourt": "Matière client",
@@ -1944,5 +1944,768 @@
   "pretesEnvoyees": "Signalé : la machine suivante voit ces pièces.",
   "actionPretesSuivante": "Pièces prêtes pour l’opération suivante",
   "actionStockEntree": "Entrée en stock",
-  "actionStockSortie": "Sortie de stock"
+  "actionStockSortie": "Sortie de stock",
+  "motifAttenteIngenieur": "Attente ingénieur (problème signalé)",
+  "erreurPremiereNonValidee": "Faites d’abord contrôler la 1ère pièce.",
+  "erreurPremiereEnAttente": "1ère pièce au contrôle : attendez la réponse.",
+  "erreurHorodatage": "Heure impossible (dans le futur, ou avant le pointage précédent).",
+  "erreurDejaControlee": "Le contrôle a déjà décidé : demandez au responsable (retour arrière).",
+  "erreurMachineIdentique": "Choisissez une autre machine ou un autre ouvrier.",
+  "erreurAccordObligatoire": "Indiquez qui a accepté la dérogation chez le client.",
+  "reglageBouton": "RÉGLAGE",
+  "reglageAide": "Mise en route (montage, outils, programme) : temps compté à part.",
+  "enReglage": "Réglage en cours",
+  "debutSerieBouton": "DÉBUT SÉRIE",
+  "jaiOublieDebut": "J’ai oublié DÉBUT : j’ai commencé à…",
+  "heureDeclaree": "Heure déclarée : le responsable la vérifiera.",
+  "premierePreteBouton": "1ÈRE PIÈCE PRÊTE",
+  "premiereAFaireTexte": "Faites la 1ère pièce, puis envoyez-la au contrôle avant la série.",
+  "premiereAttenteTexte": "1ère pièce au contrôle : attendez la réponse.",
+  "premiereRefuseeTexte": "1ère pièce refusée : corrigez, puis renvoyez une 1ère pièce.",
+  "premiereEnvoyee": "1ère pièce envoyée au contrôle.",
+  "piecesBonnes": "Pièces bonnes",
+  "piecesRatees": "Pièces ratées (rebut)",
+  "motifRebutLabel": "Pourquoi ? (outil cassé, erreur de réglage…)",
+  "signalerProbleme": "Signaler un problème",
+  "problemeAide": "Décrivez le problème : le bureau le reçoit, et la machine passe en attente.",
+  "problemeEnvoye": "Problème envoyé au bureau.",
+  "finParErreur": "FIN par erreur ? Reprendre",
+  "finAnnulee": "FIN annulée : le travail reprend.",
+  "dernierTravailTermine": "Dernier travail terminé",
+  "releveTitre": "Relève : machines de mes collègues",
+  "prendreReleve": "Prendre la relève",
+  "releveCombien": "Combien de pièces l’équipe précédente a-t-elle faites ?",
+  "relevePrise": "Relève prise : le travail continue à votre nom.",
+  "jaiVu": "J’ai vu",
+  "notifReponse": "Réponse du bureau",
+  "notifPlanModifie": "Plan modifié",
+  "notifRetrait": "Pièce retirée de votre file",
+  "notifTransfert": "Travail transféré",
+  "notifInterruption": "Travail interrompu pour une urgence",
+  "notifPremiere": "1ère pièce à contrôler",
+  "notifPremiereValidee": "1ère pièce validée : continuez la série",
+  "notifPremiereRefusee": "1ère pièce refusée",
+  "notifProbleme": "Problème signalé",
+  "notifRebutMachine": "Pièces ratées à la machine (matière à prévoir)",
+  "notifConflitSynchro": "Conflit entre appareils (hors ligne)",
+  "conflitTravailSurRetiree": "L’ouvrier a pointé ce travail hors ligne alors que le bureau l’avait retiré. Son temps est gardé : vérifiez si une autre affectation fait maintenant les mêmes pièces en double.",
+  "conflitFinAnnuleeRefusee": "« FIN par erreur » faite hors ligne après le contrôle : refusée, la FIN est gardée. Utilisez « Retour arrière » si la pièce doit revenir en fabrication.",
+  "conflitFinDoublon": "Deux FIN pour le même travail (téléphone et fiche papier). Celle du téléphone est gardée, l’autre est annulée (visible dans l’historique).",
+  "conflitTropPercu": "BL {bl} payé deux fois depuis deux postes hors ligne : {montant} DA en trop, mis au crédit du client.",
+  "@conflitTropPercu": {"placeholders": {"bl": {"type": "String"}, "montant": {"type": "String"}}},
+  "horlogeDecalee": "Heure de l’appareil décalée de {minutes} min : activez « Heure automatique ».",
+  "@horlogeDecalee": {"placeholders": {"minutes": {"type": "int"}}},
+  "codeAnnuleEssais": "Code annulé : trop de codes faux reçus. Un appareil inconnu essaie peut-être de se connecter. Affichez un nouveau code.",
+  "miseAJourRequise": "Le PC Serveur et cet appareil n’ont pas la même version d’UsiFlow : mettez à jour les deux. Rien n’est perdu en attendant.",
+  "sauvegardeEndommagee": "Cette copie est abîmée (coupure pendant l’écriture ?) : choisissez une copie plus ancienne.",
+  "conflitDroitsRefuses": "Modification refusée par le Serveur : {qui} n’a pas le droit « {quoi} ». Rien n’a été enregistré ; donnez-lui le droit dans Paramètres → Rôles ou refaites-la avec le bon compte.",
+  "@conflitDroitsRefuses": {"placeholders": {"qui": {"type": "String"}, "quoi": {"type": "String"}}},
+  "droitPaiement": "Encaisser un paiement",
+  "droitPrix": "Fixer un prix",
+  "droitFacture": "Faire une facture",
+  "disquePlein": "Disque plein : UsiFlow ne peut plus rien enregistrer. Libérez de la place (photos, vidéos, Téléchargements, anciennes copies), puis réessayez. Rien n’est perdu.",
+  "disquePleinCourt": "Disque plein",
+  "sauvegardeEchoueeCourt": "Sauvegarde en panne",
+  "sauvegardeEchouee": "La dernière sauvegarde automatique a échoué : ouvrez Paramètres → Sauvegarde et vérifiez le dossier et la place libre.",
+  "erreurDepassePrecedente": "Plus de pièces que l’opération précédente n’en a données (faites ou signalées « prêtes »). Vérifiez la quantité, ou demandez au poste précédent de signaler ses pièces prêtes.",
+  "depassePrecedenteConfirmer": "L’opération précédente n’a pas encore donné autant de pièces. Déclarer quand même ? Le bureau devra vérifier.",
+  "declarerQuandMeme": "Déclarer quand même",
+  "conflitDepassePrecedente": "{op} : {n} pièce(s) déclarée(s) de plus que ce que {prec} a donné. La pièce reste en Fabrication : vérifiez dans « Pointages à vérifier » (valider ou corriger la quantité).",
+  "@conflitDepassePrecedente": {"placeholders": {"op": {"type": "String"}, "prec": {"type": "String"}, "n": {"type": "String"}}},
+  "corrigerQuantite": "Corriger la quantité",
+  "excedentFlux": "{n} de plus que l’opération précédente",
+  "@excedentFlux": {"placeholders": {"n": {"type": "int"}}},
+  "conflitSurplus": "{piece} : {n} pièce(s) déclarée(s) en plus des {cible} demandées (un téléphone hors ligne a travaillé sur un travail retiré ou annulé). Rien n'est compté deux fois : vérifiez la dernière FIN dans « Pointages à vérifier ».",
+  "@conflitSurplus": {"placeholders": {"piece": {"type": "String"}, "n": {"type": "String"}, "cible": {"type": "String"}}},
+  "erreurSynchroInterne": "Synchronisation impossible : erreur sur cet appareil (pas le réseau). Redémarrez l'application ; si cela continue, appelez le responsable.",
+  "travailNonEnvoye": "{n} action(s) pas encore envoyée(s) au PC depuis {min} min. Ne désinstallez pas l'application et rapprochez-vous du Wi-Fi de l'atelier.",
+  "@travailNonEnvoye": {"placeholders": {"n": {"type": "int"}, "min": {"type": "int"}}},
+  "appareilPasSynchro": "pas synchronisé depuis {h} h : son travail n'est peut-être pas arrivé",
+  "@appareilPasSynchro": {"placeholders": {"h": {"type": "int"}}},
+  "exportExcelEchoueCourt": "Excel non exporté",
+  "exportExcelEchoue": "L'export Excel du jour a échoué (dossier introuvable ou clé USB retirée ?). Vérifiez le dossier dans Paramètres → Sauvegarde, puis « Exporter maintenant ».",
+  "erreurMachineAuTravail": "Une machine travaille encore sur cette pièce.",
+  "machineAuTravailConfirmer": "Une machine travaille encore sur cette pièce (DÉBUT pointé). Si vous reculez, son travail est retiré de la file et l'ouvrier est prévenu ; une FIN qui arriverait ensuite sera signalée au bureau. Reculer quand même ?",
+  "reculerQuandMeme": "Reculer quand même",
+  "matiereRevientAuStock": "De la matière a été prise du magasin pour cette pièce. Revient-elle au stock, ou est-elle déjà coupée / usinée ?",
+  "matiereRemiseAuStock": "Elle revient au stock",
+  "matiereDejaUtilisee": "Déjà coupée / utilisée",
+  "synchroEnCours": "Réception des données… {n} lignes",
+  "@synchroEnCours": {"placeholders": {"n": {"type": "int"}}},
+  "notifCommandeModifiee": "Commande modifiée",
+  "interrompreUrgence": "Interrompre pour urgence…",
+  "interrompreAide": "Le reste ({n}) revient dans la file, juste après le premier travail en attente.",
+  "@interrompreAide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dejaFaites": "Pièces déjà faites",
+  "travailInterrompu": "Travail interrompu : le reste attend dans la file.",
+  "transferer": "Transférer…",
+  "transfererTitre": "Transférer le travail",
+  "transfererAide": "Commencé : le temps est fermé avec la quantité faite, le reste part chez le nouvel ouvrier.",
+  "versOuvrier": "Vers l’ouvrier",
+  "versMachine": "Sur la machine",
+  "transfertFait": "Travail transféré.",
+  "deplacerFile": "Déplacer la file…",
+  "deplacerFileTitre": "Déplacer la file vers une autre machine",
+  "deplacerFileAide": "Seuls les travaux pas encore commencés bougent. Un travail commencé se transfère.",
+  "memesOuvriers": "Mêmes ouvriers",
+  "fileDeplacee": "{n} travaux déplacés.",
+  "@fileDeplacee": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "annulerFinPc": "Annuler la FIN (erreur)",
+  "premieresAValider": "1ères pièces à valider",
+  "controlesIntermediaires": "Contrôles après une opération",
+  "controleApresOp": "Contrôle après {op}",
+  "@controleApresOp": {
+    "placeholders": {
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "refuser": "Refuser",
+  "premiereValideeMsg": "1ère pièce validée : l’ouvrier continue.",
+  "premiereRefuseeMsg": "1ère pièce refusée : l’ouvrier est prévenu.",
+  "decisionRefaire": "Rebut à refaire",
+  "decisionDerogation": "Dérogation client",
+  "derogationAccord": "Accepté par (chez le client)",
+  "rejetRefaireAide": "{n} pièces perdues seront refaites : la fabrication repart pour elles depuis la 1ère opération.",
+  "@rejetRefaireAide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "derogationAide": "{n} pièces hors tolérance acceptées par le client : comptées comme bonnes, notées sur le BL.",
+  "@derogationAide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "passerEn100": "Passer le reste en contrôle 100 %",
+  "controleIntermediaireRetoucheAide": "{n} pièces repartent en retouche sur la même machine ; l’opération suivante attend.",
+  "@controleIntermediaireRetoucheAide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "controleFait": "Contrôle enregistré.",
+  "sousDerogation": "dont {n} sous dérogation ({qui})",
+  "@sousDerogation": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "optPremiere": "1ère pièce",
+  "optPremiereAide": "Le contrôleur valide la 1ère pièce avant la série.",
+  "optControleApres": "Contrôle après",
+  "optControleApresAide": "Contrôle après cette opération, avant la suivante.",
+  "messagesAtelier": "Messages de l’atelier",
+  "aucunMessage": "Aucun message de l’atelier.",
+  "repondre": "Répondre",
+  "reponseLabel": "Réponse à l’ouvrier",
+  "reponseEnvoyee": "Réponse envoyée à l’ouvrier.",
+  "marquerVu": "Vu",
+  "tuileMessages": "Messages de l’atelier",
+  "tuileAideMessages": "Problèmes signalés, pièces ratées",
+  "tuileControlesAtelier": "Contrôles en atelier",
+  "tuileAideControlesAtelier": "1ères pièces, contrôles après une opération",
+  "pointagesAVerifier": "Pointages à vérifier",
+  "pointagesAVerifierAide": "Temps hors des horaires de travail (FIN oubliée, nuit, jour de repos) ou heure donnée de mémoire.",
+  "aucunPointageAVerifier": "Aucun pointage à vérifier.",
+  "corrigerHeure": "Corriger l’heure",
+  "cEstJuste": "C’est juste",
+  "pointageCorrige": "Heure corrigée (l’ancienne reste dans l’historique).",
+  "travauxOuverts": "Travaux restés ouverts (FIN oubliée ?)",
+  "fermerALHeure": "Fermer à l’heure…",
+  "depuisLe": "depuis {h}",
+  "@depuisLe": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "typePointage": "{t} à {h}",
+  "@typePointage": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      },
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "pointageReglage": "Réglage",
+  "pointageReprise": "Reprise",
+  "pointagePause": "Pause",
+  "pointageFin": "Fin",
+  "pointageDebut": "Début",
+  "noteFichePerdue": "fiche perdue",
+  "noteHeureDeclaree": "heure déclarée",
+  "fichePerdue": "Fiche perdue ou illisible : heures données de mémoire",
+  "fichePerdueAide": "Les temps seront marqués « à vérifier ».",
+  "horairesTitre": "Horaires de travail",
+  "horairesAide": "Un temps qui sort de ces horaires (FIN oubliée le soir, travail la nuit ou un jour de repos) est marqué « à vérifier ».",
+  "heureDebut": "Début",
+  "heureFin": "Fin",
+  "pauseDejeuner": "Pause déjeuner (facultative)",
+  "joursRepos": "Jours de repos",
+  "toleranceMinutes": "Tolérance (min)",
+  "horairesEnregistres": "Horaires enregistrés.",
+  "heureInvalide": "Format HH:MM",
+  "actionReglage": "Réglage commencé",
+  "actionFinAnnulee": "FIN annulée (erreur)",
+  "actionPremierePrete": "1ère pièce envoyée au contrôle",
+  "actionPremiereValidee": "1ère pièce validée",
+  "actionPremiereRefusee": "1ère pièce refusée",
+  "actionInterruption": "Interrompu pour une urgence",
+  "actionTransfert": "Travail transféré",
+  "actionReleve": "Relève d’équipe",
+  "actionProblemeSignale": "Problème signalé par l’atelier",
+  "actionProblemeTraite": "Problème traité par le bureau",
+  "actionPointageCorrige": "Heure de pointage corrigée",
+  "actionPointageValide": "Pointage vérifié",
+  "actionControleDerogation": "Contrôle : accepté sous dérogation",
+  "actionControleRebut": "Contrôle : rebut",
+  "actionControle100": "Contrôle passé à 100 %",
+  "actionControleIntermediaire": "Contrôle après une opération",
+  "natureUsinage": "Usinage",
+  "natureTraitementThermique": "Traitement thermique",
+  "natureTraitementSurface": "Traitement de surface",
+  "natureRectification": "Rectification",
+  "natureSoudure": "Soudure",
+  "naturePeinture": "Peinture",
+  "natureMontage": "Montage",
+  "natureAutre": "Autre",
+  "natureLabel": "Type d’opération",
+  "dansAtelier": "Atelier",
+  "chezSousTraitant": "Sous-traitance",
+  "sousTraitantLabel": "Sous-traitant",
+  "ongletNaturesOperation": "Types d’opération",
+  "naturesAide": "Usinage, traitement thermique, traitement de surface… Choisissez pour chaque type s’il est fait dans l’atelier ou dehors par défaut (modifiable sur chaque gamme).",
+  "ajouterNature": "Ajouter un type",
+  "nouvelleNatureTitre": "Nouveau type d’opération",
+  "dehorsParDefaut": "Dehors par défaut",
+  "sousTraitantHabituel": "Sous-traitant habituel",
+  "naturesEnregistrees": "Types d’opération enregistrés.",
+  "navSousTraitance": "Sous-traitance",
+  "sousTitreSousTraitance": "Opérations faites dehors : envoi, retour, retards",
+  "visiteSousTraitance": "À gauche : les pièces prêtes à partir chez un sous-traitant (traitement thermique, zingage…).\nEnvoyer : quantité, sous-traitant, date de retour prévue.\nÀ droite : les lots dehors ; en rouge, le retour est en retard.\nRéception : pièces bonnes et refusées ; les refusées sont à renvoyer.",
+  "aEnvoyerTitre": "À envoyer ({n})",
+  "@aEnvoyerTitre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chezSousTraitantsTitre": "Chez les sous-traitants ({n})",
+  "@chezSousTraitantsTitre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rienAEnvoyer": "Aucune pièce à envoyer.",
+  "aucunEnvoi": "Aucun lot chez un sous-traitant.",
+  "envoyer": "Envoyer",
+  "envoyerTitre": "Envoyer chez le sous-traitant",
+  "retourPrevu": "Retour prévu",
+  "numeroBon": "N° de bon (facultatif)",
+  "coutDa": "Coût (DA)",
+  "envoyablesTexte": "{n} pièces prêtes à partir",
+  "@envoyablesTexte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "envoiFait": "Lot envoyé.",
+  "reception": "Réception",
+  "receptionTitre": "Retour du sous-traitant",
+  "recuesBonnes": "Reçues bonnes",
+  "refuseesARenvoyer": "Refusées (à renvoyer)",
+  "defautConstate": "Défaut constaté",
+  "receptionFaite": "Réception enregistrée.",
+  "resteChezSousTraitant": "Le reste ({n}) reste chez le sous-traitant.",
+  "@resteChezSousTraitant": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "annulerEnvoi": "Annuler l’envoi",
+  "envoiAnnule": "Envoi annulé.",
+  "retourEnRetard": "Retour en retard",
+  "partiLe": "parti le {d}",
+  "@partiLe": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "retourLe": "retour prévu le {d}",
+  "@retourLe": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "erreurOperationExterne": "Cette opération est faite chez un sous-traitant : envoyez-la depuis l’écran Sous-traitance.",
+  "erreurFournisseurObligatoire": "Indiquez le sous-traitant.",
+  "tuileSousTraitance": "Sous-traitance",
+  "tuileAideSousTraitance": "Lots à envoyer ou retours en retard",
+  "etiquetteSousTraitance": "Sous-traitance · {f}",
+  "@etiquetteSousTraitance": {
+    "placeholders": {
+      "f": {
+        "type": "String"
+      }
+    }
+  },
+  "actionSousTraitanceEnvoi": "Envoyée en sous-traitance",
+  "actionSousTraitanceReception": "Retour de sous-traitance",
+  "actionSousTraitanceAnnulee": "Envoi en sous-traitance annulé",
+  "commandesFournisseurTitre": "Commandes fournisseur en cours ({n})",
+  "@commandesFournisseurTitre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "aucuneCommandeFournisseur": "Aucune commande en attente de livraison.",
+  "besoinAAcheter": "Besoin à acheter (outillage…)",
+  "besoinExemple": "ex. Plaquette CNMG 120408, foret Ø8,5",
+  "besoinNote": "Besoin noté aux Achats",
+  "outillage": "Outillage",
+  "aCommander": "À commander",
+  "commander": "Commander",
+  "commanderAuFournisseur": "Commander au fournisseur",
+  "commanderTitre": "Commande au fournisseur",
+  "commandeEnvoyee": "Commande enregistrée",
+  "quantiteCommandee": "Quantité commandée",
+  "dateLivraisonPrevue": "Livraison promise le",
+  "recuSur": "reçu {q}",
+  "@recuSur": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "prevuLe": "prévu le {d}",
+  "@prevuLe": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "livraisonEnRetard": "EN RETARD",
+  "nonConformeTexte": "{q} non conforme : {motif}",
+  "@nonConformeTexte": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      },
+      "motif": {
+        "type": "String"
+      }
+    }
+  },
+  "bcfAide": "Cochez des lignes d’un même fournisseur pour faire un bon de commande",
+  "bcfUnSeulFournisseur": "Un bon de commande = un seul fournisseur",
+  "bcfBouton": "Bon de commande ({n})",
+  "@bcfBouton": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bcfCree": "Bon de commande créé",
+  "imprimerBcf": "Imprimer le bon de commande",
+  "bonCommandeFournisseur": "Bon de commande",
+  "annulerAchat": "Annuler cette ligne",
+  "achatAnnule": "Ligne annulée",
+  "manqueMatiereTexte": "Manque matière : {numero} · {designation} — {machine} ({ouvrier}) depuis {heure}",
+  "@manqueMatiereTexte": {
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      },
+      "designation": {
+        "type": "String"
+      },
+      "machine": {
+        "type": "String"
+      },
+      "ouvrier": {
+        "type": "String"
+      },
+      "heure": {
+        "type": "String"
+      }
+    }
+  },
+  "resteARecevoir": "reste à recevoir {q}",
+  "@resteARecevoir": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "recuConforme": "Reçu conforme",
+  "recuNonConforme": "Refusé (non conforme)",
+  "nonConformeAide": "Le fournisseur doit la remplacer : elle reste à recevoir.",
+  "resteAttendu": "Encore attendu : {q}",
+  "@resteAttendu": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "numeroCoulee": "N° de coulée",
+  "numeroCertificat": "N° de certificat matière",
+  "lancerPartielTitre": "Lancer avec la matière reçue",
+  "lancerPartielAide": "Une partie seulement part en Fabrication ; les autres pièces s’affectent dès que le reste de la matière est reçu.",
+  "piecesALancer": "Pièces à lancer maintenant",
+  "piecesEnAttenteMatiere": "{n} pièce(s) attendront la matière",
+  "@piecesEnAttenteMatiere": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lancer": "Lancer",
+  "plusDActions": "Plus d’actions",
+  "lanceePartiellement": "Lancée : {n} / {total} (matière attendue)",
+  "@lanceePartiellement": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tuileAchatsRetard": "Achats à relancer",
+  "histAchatBesoin": "Besoin à acheter noté",
+  "histAchatCommande": "Commandé au fournisseur",
+  "histAchatReception": "Matière reçue",
+  "histAchatReceptionNonConforme": "Matière reçue non conforme",
+  "histAchatAnnule": "Ligne d’achat annulée",
+  "histBcfCree": "Bon de commande fournisseur créé",
+  "histLancementComplet": "Toute la matière est là : toutes les pièces sont lancées",
+  "tuileAideAchatsRetard": "Livraisons fournisseur en retard et machines arrêtées pour manque matière",
+  "reparation": "Réparation",
+  "reparationAide": "Réparation / modification d’une pièce du client",
+  "reparationAideDetail": "Pièce apportée par le client : pas d’achat de matière. Ajoutez une photo de la pièce avec le bouton Plan.",
+  "etatReception": "État à la réception",
+  "erreurTravailEnCours": "Une machine travaille sur cette pièce : terminez ou interrompez d’abord.",
+  "erreurSousLeDejaFait": "Moins que ce qui est déjà fait ou en cours.",
+  "erreurPieceTropAvancee": "Pièce trop avancée pour ce changement (contrôlée, livrée ou annulée).",
+  "prixConvenu": "Prix convenu (par pièce)",
+  "prixConvenuGain": "Coût réel {cout} par pièce : gain {ecart} par pièce",
+  "@prixConvenuGain": {
+    "placeholders": {
+      "cout": {
+        "type": "String"
+      },
+      "ecart": {
+        "type": "String"
+      }
+    }
+  },
+  "prixConvenuPerte": "Coût réel {cout} par pièce : PERTE {ecart} par pièce",
+  "@prixConvenuPerte": {
+    "placeholders": {
+      "cout": {
+        "type": "String"
+      },
+      "ecart": {
+        "type": "String"
+      }
+    }
+  },
+  "erreurDevisDejaConverti": "Ce devis est déjà devenu une commande.",
+  "erreurDevisPasModifiable": "Devis remplacé, refusé ou déjà converti : faites une nouvelle version.",
+  "motifSaisie": "Motif",
+  "modifierCommande": "Modifier quantité / délai / prix",
+  "modifierCommandeAide": "Plus de pièces : elles arrivent dans « À affecter » et un besoin de matière est noté aux Achats. Moins : la file des machines est réduite. Les ouvriers concernés sont prévenus.",
+  "modifierCommandeExemple": "ex. Le client passe de 50 à 80 (appel du 15/12)",
+  "commandeModifiee": "Commande modifiée",
+  "delaiCommande": "Délai de la commande",
+  "delaiDeLaCommande": "Délai de la commande",
+  "delaiLigneAide": "Délai propre à cette ligne (sinon celui de la commande)",
+  "dejaFaitOuEnCours": "déjà fait / en cours : {n}",
+  "@dejaFaitOuEnCours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "annulerCommande": "Annuler la commande",
+  "annulerCommandeAide": "Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés. Pour les pièces déjà faites, choisissez :",
+  "piecesFinies": "{n} finie(s)",
+  "@piecesFinies": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sortLivrer": "Le client les prend",
+  "sortStock": "Au magasin",
+  "sortRebut": "Rebut",
+  "commandeAnnulee": "Commande annulée",
+  "commandeAnnuleeCourt": "Annulée",
+  "bcClient": "Bon de commande du client",
+  "bcClientCourt": "BC",
+  "bcClientNumero": "N° BC client",
+  "bcClientAide": "Peut être ajouté plus tard ; imprimé sur le BL et la facture",
+  "bcClientManquant": "BC client manquant",
+  "joindreBcClient": "Joindre le BC (PDF / photo)",
+  "bcClientJoint": "BC joint",
+  "ouvrirBcClient": "Ouvrir le BC du client",
+  "commandeOuverte": "Commande ouverte",
+  "commandeOuverteAide": "Même pièce livrée par tranches, chaque tranche avec son délai",
+  "ajouterTranche": "Ajouter une tranche / ligne",
+  "reprendreLigne": "Reprendre la ligne (plan, brut, gamme de départ)",
+  "trancheAjoutee": "Ligne ajoutée : validez-la pour la lancer",
+  "repeterEnTranches": "Répéter en tranches…",
+  "tranchesAide": "La ligne est copiée : une tranche par délai (même quantité).",
+  "nombreTranches": "Nombre de tranches",
+  "joursEntreTranches": "Jours entre deux tranches",
+  "devisExpire": "Expiré",
+  "devisRemplace": "Remplacé",
+  "devisARelancer": "À relancer",
+  "devisRelance": "Client relancé",
+  "devisRelanceFaite": "Relance notée",
+  "devisNouvelleVersion": "Nouvelle version",
+  "devisNouvelleVersionFaite": "Nouvelle version créée (brouillon)",
+  "devisModifierLignes": "Modifier quantités et prix",
+  "refusPourquoi": "Pourquoi le client refuse ?",
+  "refusPrix": "Prix trop élevé",
+  "refusDelai": "Délai trop long",
+  "refusConcurrent": "Pris chez un concurrent",
+  "refusProjetAnnule": "Projet annulé",
+  "refusSansReponse": "Pas de réponse",
+  "refusAutre": "Autre",
+  "refusExemple": "ex. Concurrent à 4 000 DA",
+  "conversionAide": "Décochez les lignes que le client ne prend pas ; changez la quantité si besoin. Le prix du devis devient le prix convenu.",
+  "tuileDevisARelancer": "Devis à relancer",
+  "tuileAideDevisARelancer": "Envoyés sans réponse depuis plusieurs jours",
+  "joursRelanceDevis": "Relancer un devis sans réponse après (jours)",
+  "histCommandeModifiee": "Commande modifiée",
+  "histCommandeAnnulee": "Commande annulée",
+  "histPieceAnnulee": "Ligne annulée",
+  "histLigneAjoutee": "Ligne ajoutée",
+  "histBcClient": "N° BC client",
+  "droitLivrerSansPrix": "Livrer sans prix (prix fixé plus tard)",
+  "acompte": "Acompte",
+  "acompteAide": "Argent reçu avant la livraison. Il devient du crédit client, déduit automatiquement de ses prochains BL.",
+  "acompteEnregistre": "Acompte de {montant} enregistré",
+  "@acompteEnregistre": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "ajouterFraisDivers": "Ajouter des frais divers (transport, emballage…)",
+  "fraisDiversLibelle": "Frais divers",
+  "facturerRetouche": "Facturer la retouche ({min} min)",
+  "@facturerRetouche": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "facturerRetoucheAide": "Par défaut, le temps de retouche n’est pas facturé au client (erreur de l’atelier).",
+  "annulerBl": "Annuler le BL",
+  "annulerBlAide": "Le numéro reste, marqué « annulé ». Les pièces redeviennent « à livrer ». Sa facture est annulée aussi. Si des paiements existent, annulez-les d’abord.",
+  "blAnnule": "ANNULÉ",
+  "blAnnuleOk": "{bl} annulé",
+  "@blAnnuleOk": {
+    "placeholders": {
+      "bl": {
+        "type": "String"
+      }
+    }
+  },
+  "aucunClientARelancer": "Aucun client ne doit d’argent",
+  "chequeEcheance": "Échéance",
+  "chequeEncaisse": "Encaissé",
+  "chequeNonEncaisse": "chèque pas encore encaissé",
+  "chequeRejete": "Rejeté",
+  "chequesEnAttente": "Chèques à passer à la banque ({n})",
+  "@chequesEnAttente": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "commandeFacultative": "Commande (facultatif)",
+  "credit": "Crédit",
+  "debit": "Débit",
+  "solde": "Solde",
+  "soldeDu": "Solde dû",
+  "soldeInitial": "Solde au début",
+  "decisionRetour": "Décision",
+  "encaissementGlobal": "Encaissement global",
+  "encaissementGlobalAide": "Un seul versement pour plusieurs BL : il règle les plus anciens d’abord. Ce qui dépasse devient du crédit client.",
+  "versementReparti": "Réparti sur {n} BL ; crédit client : {credit}",
+  "@versementReparti": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "enregistrerQuandMeme": "Enregistrer quand même",
+  "modifConcurrenteTitre": "Modifiée entre-temps",
+  "modifConcurrenteTexte": "{qui} a modifié cette pièce à {heure}, pendant que cette fenêtre était ouverte. Vos changements peuvent remplacer les siens.",
+  "@modifConcurrenteTexte": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      },
+      "heure": {
+        "type": "String"
+      }
+    }
+  },
+  "erreurBlDejaFacture": "BL déjà facturé : la remise ne peut plus changer.",
+  "erreurBlDejaPaye": "Des paiements existent sur ce BL : annulez-les d’abord.",
+  "erreurBlPrixManquant": "Une ligne du BL n’a pas encore de prix : fixez-le en Tarification avant la facture.",
+  "erreurLivraisonSansPrix": "Pièce sans prix : il faut le droit « Livrer sans prix » (demandez au responsable).",
+  "erreurPasUnCheque": "Ce paiement n’est pas un chèque en attente.",
+  "erreurRemise": "Remise invalide (négative, plus grande que le BL ou que ce qui reste après les paiements).",
+  "erreurRienARegler": "Rien à régler sur ce BL.",
+  "licenceCopierDemandeTransfert": "Copier la demande de transfert",
+  "licenceTransfertTitre": "Licence d’un autre PC",
+  "licenceTransfertAide": "Les données viennent d’un autre PC (changement de PC, restauration). Envoyez la demande de transfert à l’éditeur : il renvoie une clé pour ce PC, même date de fin. Installez-la ci-dessous.",
+  "licenceTransfertAlerte": "Licence d’un autre PC : encore {n} jour(s) pour la transférer",
+  "@licenceTransfertAlerte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "licenceBandeauTransfert": "Licence à transférer : {n} j",
+  "@licenceBandeauTransfert": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "modeAvoir": "Avoir",
+  "modeCredit": "Crédit client",
+  "modePerte": "Passé en perte",
+  "montantAvoir": "Montant de l’avoir",
+  "ongletClientsARelancer": "Clients à relancer",
+  "passerEnPerte": "Créance irrécouvrable",
+  "passerEnPerteAide": "Le client ne paiera pas les {montant} restants : ils sont passés en perte, le BL est clos et ses pièces archivées. Hors des totaux encaissés.",
+  "@passerEnPerteAide": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "piece": "Pièce",
+  "quantiteRevenue": "Quantité revenue",
+  "surLivrees": "sur {n} livrée(s) dans ce BL",
+  "@surLivrees": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recuLe": "reçu le",
+  "releveCompte": "Relevé de compte",
+  "remise": "Remise",
+  "remiseAide": "0 = pas de remise. Elle apparaît sur le BL et la facture.",
+  "remiseBl": "Remise sur le BL",
+  "remiseEnregistree": "Remise enregistrée",
+  "resteDu": "Reste dû",
+  "retourAvoir": "Avoir (rien n’est refait)",
+  "retourAvoirAide": "Le montant est déduit de ce que le client doit ; le surplus devient du crédit.",
+  "retourClient": "Retour client",
+  "retourEnregistre": "Retour client enregistré",
+  "retourRefabrication": "Refaire les pièces",
+  "retourRefabricationAide": "Refaites depuis la 1ère opération, puis relivrées sans nouvelle facture.",
+  "retourRetouche": "Retoucher",
+  "retourRetoucheAide": "Retour en Fabrication (comme un rejet au contrôle), puis contrôle et relivraison sans nouvelle facture.",
+  "relivreesSansFacture": "{n} à relivrer sans facture",
+  "@relivreesSansFacture": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sansPrix": "sans prix",
+  "sansPrixAide": "Le prix sera fixé plus tard en Tarification ; il sera reporté sur ce BL avant la facture.",
+  "total": "Total",
+  "totalBrut": "Total brut",
+  "tranche0a30": "0–30 j",
+  "tranche31a60": "31–60 j",
+  "tranche61a90": "61–90 j",
+  "trancheplus90": "> 90 j",
+  "utiliserCredit": "Utiliser le crédit ({montant})",
+  "@utiliserCredit": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "chequesAEncaisser": "Chèques à encaisser",
+  "tuileAideChequesEchus": "Chèques arrivés à échéance : passez-les à la banque, puis « Encaissé » ou « Rejeté ».",
+  "histBlAnnule": "BL annulé",
+  "histChequeEncaisse": "Chèque encaissé",
+  "histChequeRejete": "Chèque rejeté"
 }

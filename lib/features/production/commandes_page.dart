@@ -12,6 +12,7 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/clients_tab.dart';
+import 'commandes_changements.dart';
 import 'commun_production.dart';
 import '../../core/util/delais.dart';
 
@@ -23,7 +24,8 @@ class _FiltreCommandes extends Notifier<String> {
 
 final _filtreCommandesProvider = NotifierProvider<_FiltreCommandes, String>(_FiltreCommandes.new);
 final commandesListeProvider = StreamProvider<List<CommandeResume>>(
-    (ref) => ref.watch(commandesRepoProvider).surveiller(filtre: ref.watch(_filtreCommandesProvider)));
+  (ref) => ref.watch(commandesRepoProvider).surveiller(filtre: ref.watch(_filtreCommandesProvider)),
+);
 
 /// Commandes : la société d'abord, puis les pièces (maquette).
 class CommandesPage extends ConsumerWidget {
@@ -35,72 +37,113 @@ class CommandesPage extends ConsumerWidget {
     final session = ref.watch(sessionProvider)!;
     final peutValider = session.permissions.confirme(EtapeCode.commande);
     final liste = ref.watch(commandesListeProvider);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      BarreOnglet(actions: [
-        FilledButton.icon(
-          key: const Key('nouvelle-commande'),
-          onPressed: ref.watch(lectureSeuleProvider) ? null : () => ouvrirNouvelleCommande(context),
-          icon: const Icon(Icons.add),
-          label: Text(l.nouvelleCommande),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BarreOnglet(
+          actions: [
+            FilledButton.icon(
+              key: const Key('nouvelle-commande'),
+              onPressed: ref.watch(lectureSeuleProvider) ? null : () => ouvrirNouvelleCommande(context),
+              icon: const Icon(Icons.add),
+              label: Text(l.nouvelleCommande),
+            ),
+            SizedBox(
+              width: 300,
+              child: TextField(
+                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.rechercherCommande, isDense: true),
+                onChanged: ref.read(_filtreCommandesProvider.notifier).definir,
+              ),
+            ),
+          ],
         ),
-        SizedBox(
-          width: 300,
-          child: TextField(
-            decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.rechercherCommande, isDense: true),
-            onChanged: ref.read(_filtreCommandesProvider.notifier).definir,
+        Expanded(
+          child: liste.when(
+            skipLoadingOnReload: true,
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
+            data: (cmds) => cmds.isEmpty
+                ? ListeVide(l.aucuneCommande, icone: Icons.receipt_long_outlined)
+                : Card(
+                    child: ListView.separated(
+                      itemCount: cmds.length,
+                      separatorBuilder: (_, _) => const Divider(),
+                      itemBuilder: (context, i) {
+                        final c = cmds[i];
+                        return ListTile(
+                          key: Key('commande-${c.commande.id}'),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                          title: Wrap(
+                            spacing: 10,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                c.numeroAffiche,
+                                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                              ),
+                              Text(c.societe, style: const TextStyle(fontWeight: FontWeight.w600)),
+                              if (c.commande.numero == null)
+                                Etiquette(l.numeroProvisoire, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+                            ],
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Wrap(
+                              spacing: 12,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(l.nombrePieces(c.nombrePieces), style: const TextStyle(fontSize: 12)),
+                                TexteDelai(c.commande.delai, actif: c.piecesArchivees < c.nombrePieces),
+                                if (c.commande.matiereClient)
+                                  Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+                                if (c.commande.bcClient != null)
+                                  Etiquette(
+                                    '${l.bcClientCourt} ${c.commande.bcClient}',
+                                    icone: Icons.description_outlined,
+                                    couleur: AppColors.bleuAcier,
+                                  )
+                                else if (c.commande.statut != 'annulee')
+                                  Etiquette(l.bcClientManquant, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+                                if (c.commande.ouverte)
+                                  Etiquette(l.commandeOuverte, icone: Icons.view_week_outlined, couleur: AppColors.bleuAcier),
+                                if (c.commande.statut == 'annulee')
+                                  Etiquette(
+                                    '${l.commandeAnnuleeCourt}${c.commande.motifAnnulation == null ? '' : ' · ${c.commande.motifAnnulation}'}',
+                                    fond: AppColors.erreurFond,
+                                    couleur: AppColors.rouge,
+                                  ),
+                                if (c.piecesArchivees == c.nombrePieces && c.nombrePieces > 0)
+                                  Etiquette(l.commandeTerminee, fond: AppColors.succesFond, couleur: AppColors.vert),
+                              ],
+                            ),
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (c.piecesALaCommande > 0 && peutValider && c.commande.statut != 'annulee')
+                                FilledButton.tonal(
+                                  key: Key('valider-commande-${c.commande.id}'),
+                                  onPressed: () => executer(context, () async {
+                                    final flux = ref.read(fluxRepoProvider);
+                                    for (final p in await ref.read(commandesRepoProvider).pieces(c.commande.id)) {
+                                      if (p.etapeActuelle == EtapeCode.commande.name) {
+                                        await flux.avancer(p.id, acteur: ref.read(acteurProvider));
+                                      }
+                                    }
+                                  }, succes: l.commandeValidee(c.numeroAffiche)),
+                                  child: Text(l.validerCommande(c.piecesALaCommande)),
+                                ),
+                              if (peutValider) MenuCommande(c: c),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
           ),
         ),
-      ]),
-      Expanded(
-        child: liste.when(
-          skipLoadingOnReload: true,
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
-          data: (cmds) => cmds.isEmpty
-              ? ListeVide(l.aucuneCommande, icone: Icons.receipt_long_outlined)
-              : Card(
-                  child: ListView.separated(
-                    itemCount: cmds.length,
-                    separatorBuilder: (_, _) => const Divider(),
-                    itemBuilder: (context, i) {
-                      final c = cmds[i];
-                      return ListTile(
-                        key: Key('commande-${c.commande.id}'),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                        title: Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                          Text(c.numeroAffiche, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-                          Text(c.societe, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          if (c.commande.numero == null) Etiquette(l.numeroProvisoire, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
-                        ]),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                            Text(l.nombrePieces(c.nombrePieces), style: const TextStyle(fontSize: 12)),
-                            TexteDelai(c.commande.delai, actif: c.piecesArchivees < c.nombrePieces),
-                            if (c.commande.matiereClient) Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-                            if (c.piecesArchivees == c.nombrePieces && c.nombrePieces > 0)
-                              Etiquette(l.commandeTerminee, fond: AppColors.succesFond, couleur: AppColors.vert),
-                          ]),
-                        ),
-                        trailing: c.piecesALaCommande > 0 && peutValider
-                            ? FilledButton.tonal(
-                                key: Key('valider-commande-${c.commande.id}'),
-                                onPressed: () => executer(context, () async {
-                                  final flux = ref.read(fluxRepoProvider);
-                                  for (final p in await ref.read(commandesRepoProvider).pieces(c.commande.id)) {
-                                    if (p.etapeActuelle == EtapeCode.commande.name) await flux.avancer(p.id, acteur: ref.read(acteurProvider));
-                                  }
-                                }, succes: l.commandeValidee(c.numeroAffiche)),
-                                child: Text(l.validerCommande(c.piecesALaCommande)),
-                              )
-                            : null,
-                      );
-                    },
-                  ),
-                ),
-        ),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
@@ -116,11 +159,16 @@ class _Ligne {
   final reference = TextEditingController();
   final quantite = TextEditingController(text: '1');
   final brut = TextEditingController();
+  final etat = TextEditingController();
   String priorite = 'normale';
   String? articleId;
+  bool reparation = false;
+
+  /// C4 — délai propre à la ligne (null = celui de la commande).
+  DateTime? delai;
 
   void dispose() {
-    for (final c in [designation, reference, quantite, brut]) {
+    for (final c in [designation, reference, quantite, brut, etat]) {
       c.dispose();
     }
   }
@@ -141,6 +189,8 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
   String? _contactId;
   DateTime? _delai;
   bool _matiereClient = false;
+  bool _ouverte = false;
+  final _bc = TextEditingController();
   final _lignes = [_Ligne()];
   List<ArticlesClientData> _articles = const [];
   bool _enCours = false;
@@ -151,7 +201,31 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
     for (final l in _lignes) {
       l.dispose();
     }
+    _bc.dispose();
     super.dispose();
+  }
+
+  /// C8 — Répéter une ligne en tranches (même article, un délai par tranche).
+  Future<void> _tranches(int i) async {
+    final r = await showDialog<({int n, int jours})>(context: context, builder: (_) => const _TranchesDialog());
+    if (r == null || !mounted) return;
+    final x = _lignes[i];
+    final depart = x.delai ?? _delai ?? delaiDuJour(ref.read(horlogeProvider).maintenant().add(const Duration(days: 7)));
+    setState(() {
+      x.delai = depart;
+      for (var k = 1; k < r.n; k++) {
+        final t = _Ligne()
+          ..designation.text = x.designation.text
+          ..reference.text = x.reference.text
+          ..quantite.text = x.quantite.text
+          ..brut.text = x.brut.text
+          ..priorite = x.priorite
+          ..articleId = x.articleId
+          ..delai = depart.add(Duration(days: r.jours * k));
+        _lignes.insert(i + k, t);
+      }
+      _ouverte = true;
+    });
   }
 
   Future<void> _choisirClient(String? id) async {
@@ -183,12 +257,16 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
       _erreur = null;
     });
     final ok = await executer(context, () async {
-      await ref.read(commandesRepoProvider).creer(
+      await ref
+          .read(commandesRepoProvider)
+          .creer(
             SaisieCommande(
               clientId: _clientId!,
               contactId: _contactId,
               delai: _delai!,
               matiereClient: _matiereClient,
+              bcClient: _bc.text,
+              ouverte: _ouverte,
               lignes: [
                 for (final x in _lignes)
                   SaisieLigne(
@@ -198,6 +276,9 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
                     priorite: x.priorite,
                     brut: x.brut.text,
                     articleClientId: x.articleId,
+                    reparation: x.reparation,
+                    etatReception: x.reparation ? x.etat.text : null,
+                    delai: x.delai,
                   ),
               ],
             ),
@@ -222,86 +303,123 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
         child: Form(
           key: _form,
           child: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(l.etapeSociete, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-              const SizedBox(height: 8),
-              Row(children: [
-                Expanded(
-                  // Liste avec recherche : on tape quelques lettres de la société.
-                  child: DropdownMenu<String>(
-                    key: const Key('cmd-client'),
-                    initialSelection: _clientId,
-                    expandedInsets: EdgeInsets.zero,
-                    enableFilter: true,
-                    requestFocusOnTap: true,
-                    menuHeight: 320,
-                    leadingIcon: const Icon(Icons.search, size: 20),
-                    label: Text('${l.societe} *'),
-                    dropdownMenuEntries: [for (final c in clients) DropdownMenuEntry(value: c.client.id, label: c.client.societe)],
-                    onSelected: _choisirClient,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l.etapeSociete,
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      // Liste avec recherche : on tape quelques lettres de la société.
+                      child: DropdownMenu<String>(
+                        key: const Key('cmd-client'),
+                        initialSelection: _clientId,
+                        expandedInsets: EdgeInsets.zero,
+                        enableFilter: true,
+                        requestFocusOnTap: true,
+                        menuHeight: 320,
+                        leadingIcon: const Icon(Icons.search, size: 20),
+                        label: Text('${l.societe} *'),
+                        dropdownMenuEntries: [for (final c in clients) DropdownMenuEntry(value: c.client.id, label: c.client.societe)],
+                        onSelected: _choisirClient,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton.icon(
+                      key: const Key('cmd-nouveau-client'),
+                      onPressed: _nouveauClient,
+                      icon: const Icon(Icons.add_business_outlined, size: 18),
+                      label: Text(l.nouveauClient),
+                    ),
+                  ],
+                ),
+                if (client != null && client.contacts.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue: _contactId,
+                    decoration: InputDecoration(labelText: l.contact),
+                    items: [for (final k in client.contacts) DropdownMenuItem(value: k.id, child: Text(k.nom))],
+                    onChanged: (v) => setState(() => _contactId = v),
                   ),
-                ),
-                const SizedBox(width: 8),
-                TextButton.icon(
-                  key: const Key('cmd-nouveau-client'),
-                  onPressed: _nouveauClient,
-                  icon: const Icon(Icons.add_business_outlined, size: 18),
-                  label: Text(l.nouveauClient),
-                ),
-              ]),
-              if (client != null && client.contacts.isNotEmpty) ...[
+                ],
                 const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: _contactId,
-                  decoration: InputDecoration(labelText: l.contact),
-                  items: [for (final k in client.contacts) DropdownMenuItem(value: k.id, child: Text(k.nom))],
-                  onChanged: (v) => setState(() => _contactId = v),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const Key('cmd-delai'),
+                        onPressed: () async {
+                          final now = ref.read(horlogeProvider).maintenant();
+                          final d = await showDatePicker(
+                            context: context,
+                            initialDate: _delai ?? now.add(const Duration(days: 7)),
+                            firstDate: DateTime(now.year, now.month, now.day),
+                            lastDate: now.add(const Duration(days: 730)),
+                          );
+                          if (d != null) setState(() => _delai = delaiDuJour(d));
+                        },
+                        icon: const Icon(Icons.event),
+                        label: Text(_delai == null ? '${l.delai} *' : '${l.delai} : ${dateCourte(context, _delai!)}'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _matiereClient,
+                        onChanged: (v) => setState(() => _matiereClient = v ?? false),
+                        title: Text(l.matiereClient),
+                        subtitle: Text(l.matiereClientAide, style: const TextStyle(fontSize: 11)),
+                      ),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: const Key('cmd-bc-client'),
+                        controller: _bc,
+                        decoration: InputDecoration(labelText: l.bcClientNumero, helperText: l.bcClientAide, isDense: true),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CheckboxListTile(
+                        key: const Key('cmd-ouverte'),
+                        contentPadding: EdgeInsets.zero,
+                        value: _ouverte,
+                        onChanged: (v) => setState(() => _ouverte = v ?? false),
+                        title: Text(l.commandeOuverte),
+                        subtitle: Text(l.commandeOuverteAide, style: const TextStyle(fontSize: 11)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  l.etapePieces,
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                ),
+                for (final (i, x) in _lignes.indexed) _ligne(context, i, x),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: const Key('cmd-ajouter-ligne'),
+                    onPressed: () => setState(() => _lignes.add(_Ligne())),
+                    icon: const Icon(Icons.add),
+                    label: Text(l.ajouterPiece),
+                  ),
+                ),
+                if (_erreur != null) Bandeau.erreur(_erreur!),
               ],
-              const SizedBox(height: 10),
-              Row(children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const Key('cmd-delai'),
-                    onPressed: () async {
-                      final now = ref.read(horlogeProvider).maintenant();
-                      final d = await showDatePicker(
-                        context: context,
-                        initialDate: _delai ?? now.add(const Duration(days: 7)),
-                        firstDate: DateTime(now.year, now.month, now.day),
-                        lastDate: now.add(const Duration(days: 730)),
-                      );
-                      if (d != null) setState(() => _delai = delaiDuJour(d));
-                    },
-                    icon: const Icon(Icons.event),
-                    label: Text(_delai == null ? '${l.delai} *' : '${l.delai} : ${dateCourte(context, _delai!)}'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _matiereClient,
-                    onChanged: (v) => setState(() => _matiereClient = v ?? false),
-                    title: Text(l.matiereClient),
-                    subtitle: Text(l.matiereClientAide, style: const TextStyle(fontSize: 11)),
-                  ),
-                ),
-              ]),
-              const SizedBox(height: 14),
-              Text(l.etapePieces, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit)),
-              for (final (i, x) in _lignes.indexed) _ligne(context, i, x),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  key: const Key('cmd-ajouter-ligne'),
-                  onPressed: () => setState(() => _lignes.add(_Ligne())),
-                  icon: const Icon(Icons.add),
-                  label: Text(l.ajouterPiece),
-                ),
-              ),
-              if (_erreur != null) Bandeau.erreur(_erreur!),
-            ]),
+            ),
           ),
         ),
       ),
@@ -317,79 +435,151 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
     return Padding(
       key: ObjectKey(x),
       padding: const EdgeInsets.only(top: 10),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 26, child: Padding(padding: const EdgeInsets.only(top: 14), child: Text('${i + 1}.'))),
-        Expanded(
-          flex: 4,
-          child: Autocomplete<ArticlesClientData>(
-            displayStringForOption: (a) => a.designation,
-            optionsBuilder: (v) => _articles.where((a) => a.designation.toLowerCase().contains(v.text.toLowerCase())),
-            onSelected: (a) => setState(() {
-              x.designation.text = a.designation;
-              x.reference.text = a.reference ?? '';
-              x.brut.text = a.brut ?? '';
-              x.articleId = a.id;
-            }),
-            fieldViewBuilder: (context, controller, focus, submit) {
-              if (controller.text != x.designation.text && x.designation.text.isNotEmpty && controller.text.isEmpty) {
-                controller.text = x.designation.text;
-              }
-              return TextFormField(
-                key: Key('cmd-designation-$i'),
-                controller: controller,
-                focusNode: focus,
-                decoration: InputDecoration(labelText: '${l.designation} *', isDense: true, helperText: _articles.isEmpty ? null : l.suggestionsClient),
-                onChanged: (v) {
-                  x.designation.text = v;
-                  x.articleId = null;
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 26,
+                child: Padding(padding: const EdgeInsets.only(top: 14), child: Text('${i + 1}.')),
+              ),
+              Expanded(
+                flex: 4,
+                child: Autocomplete<ArticlesClientData>(
+                  displayStringForOption: (a) => a.designation,
+                  optionsBuilder: (v) => _articles.where((a) => a.designation.toLowerCase().contains(v.text.toLowerCase())),
+                  onSelected: (a) => setState(() {
+                    x.designation.text = a.designation;
+                    x.reference.text = a.reference ?? '';
+                    x.brut.text = a.brut ?? '';
+                    x.articleId = a.id;
+                  }),
+                  fieldViewBuilder: (context, controller, focus, submit) {
+                    if (controller.text != x.designation.text && x.designation.text.isNotEmpty && controller.text.isEmpty) {
+                      controller.text = x.designation.text;
+                    }
+                    return TextFormField(
+                      key: Key('cmd-designation-$i'),
+                      controller: controller,
+                      focusNode: focus,
+                      decoration: InputDecoration(
+                        labelText: '${l.designation} *',
+                        isDense: true,
+                        helperText: _articles.isEmpty ? null : l.suggestionsClient,
+                      ),
+                      onChanged: (v) {
+                        x.designation.text = v;
+                        x.articleId = null;
+                      },
+                      validator: (v) => (v == null || v.trim().isEmpty) ? l.champObligatoire : null,
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: TextFormField(
+                  controller: x.reference,
+                  decoration: InputDecoration(labelText: l.reference, isDense: true),
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 104,
+                child: TextFormField(
+                  key: Key('cmd-quantite-$i'),
+                  controller: x.quantite,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(labelText: '${l.quantite} *', isDense: true),
+                  validator: (v) => (int.tryParse(v ?? '') ?? 0) > 0 ? null : l.erreurQuantite,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 3,
+                child: TextFormField(
+                  controller: x.brut,
+                  decoration: InputDecoration(labelText: l.brut, hintText: 'Rond Ø50 × 120', isDense: true),
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 120,
+                child: DropdownButtonFormField<String>(
+                  initialValue: x.priorite,
+                  isDense: true,
+                  decoration: InputDecoration(labelText: l.prioriteLibelle, isDense: true),
+                  items: [
+                    for (final p in const ['urgente', 'normale', 'basse']) DropdownMenuItem(value: p, child: Text(l.priorite(p) ?? p)),
+                  ],
+                  onChanged: (v) => setState(() => x.priorite = v ?? 'normale'),
+                ),
+              ),
+              IconButton(
+                key: Key('cmd-delai-ligne-$i'),
+                tooltip: x.delai == null ? l.delaiLigneAide : '${l.delai} : ${dateCourte(context, x.delai!)}',
+                isSelected: x.delai != null,
+                selectedIcon: const Icon(Icons.event_available, color: AppColors.bleuAcier),
+                onPressed: () async {
+                  if (x.delai != null) return setState(() => x.delai = null);
+                  final now = ref.read(horlogeProvider).maintenant();
+                  final d = await showDatePicker(
+                    context: context,
+                    initialDate: _delai ?? now.add(const Duration(days: 7)),
+                    firstDate: DateTime(now.year, now.month, now.day),
+                    lastDate: now.add(const Duration(days: 730)),
+                  );
+                  if (d != null) setState(() => x.delai = delaiDuJour(d));
                 },
-                validator: (v) => (v == null || v.trim().isEmpty) ? l.champObligatoire : null,
-              );
-            },
+                icon: const Icon(Icons.event_outlined),
+              ),
+              IconButton(
+                key: Key('cmd-tranches-$i'),
+                tooltip: l.repeterEnTranches,
+                onPressed: () => _tranches(i),
+                icon: const Icon(Icons.view_week_outlined),
+              ),
+              IconButton(
+                key: Key('cmd-reparation-$i'),
+                tooltip: l.reparationAide,
+                isSelected: x.reparation,
+                selectedIcon: const Icon(Icons.handyman, color: AppColors.orange),
+                onPressed: () => setState(() => x.reparation = !x.reparation),
+                icon: const Icon(Icons.handyman_outlined),
+              ),
+              IconButton(
+                tooltip: l.actionSupprimer,
+                onPressed: _lignes.length == 1
+                    ? null
+                    : () {
+                        final r = _lignes.removeAt(i);
+                        setState(() {});
+                        WidgetsBinding.instance.addPostFrameCallback((_) => r.dispose());
+                      },
+                icon: const Icon(Icons.close),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(flex: 2, child: TextFormField(controller: x.reference, decoration: InputDecoration(labelText: l.reference, isDense: true))),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 104,
-          child: TextFormField(
-            key: Key('cmd-quantite-$i'),
-            controller: x.quantite,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(labelText: '${l.quantite} *', isDense: true),
-            validator: (v) => (int.tryParse(v ?? '') ?? 0) > 0 ? null : l.erreurQuantite,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          flex: 3,
-          child: TextFormField(controller: x.brut, decoration: InputDecoration(labelText: l.brut, hintText: 'Rond Ø50 × 120', isDense: true)),
-        ),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 120,
-          child: DropdownButtonFormField<String>(
-            initialValue: x.priorite,
-            isDense: true,
-            decoration: InputDecoration(labelText: l.prioriteLibelle, isDense: true),
-            items: [for (final p in const ['urgente', 'normale', 'basse']) DropdownMenuItem(value: p, child: Text(l.priorite(p) ?? p))],
-            onChanged: (v) => setState(() => x.priorite = v ?? 'normale'),
-          ),
-        ),
-        IconButton(
-          tooltip: l.actionSupprimer,
-          onPressed: _lignes.length == 1
-              ? null
-              : () {
-                  final r = _lignes.removeAt(i);
-                  setState(() {});
-                  WidgetsBinding.instance.addPostFrameCallback((_) => r.dispose());
-                },
-          icon: const Icon(Icons.close),
-        ),
-      ]),
+          if (x.reparation)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 26, top: 6),
+              child: TextFormField(
+                key: Key('cmd-etat-$i'),
+                controller: x.etat,
+                decoration: InputDecoration(
+                  isDense: true,
+                  prefixIcon: const Icon(Icons.handyman, color: AppColors.orange),
+                  labelText: l.etatReception,
+                  helperText: l.reparationAideDetail,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -398,3 +588,66 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
 bool peutConfirmer(WidgetRef ref, EtapeCode e) => ref.watch(sessionProvider)?.permissions.confirme(e) ?? false;
 
 bool aLeDroit(WidgetRef ref, Droit d) => ref.watch(sessionProvider)?.permissions.a(d) ?? false;
+
+/// Nombre de tranches et intervalle (jours) pour une commande ouverte.
+class _TranchesDialog extends StatefulWidget {
+  const _TranchesDialog();
+  @override
+  State<_TranchesDialog> createState() => _TranchesDialogState();
+}
+
+class _TranchesDialogState extends State<_TranchesDialog> {
+  final _n = TextEditingController(text: '6');
+  final _jours = TextEditingController(text: '30');
+
+  @override
+  void dispose() {
+    _n.dispose();
+    _jours.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final n = int.tryParse(_n.text) ?? 0;
+    final j = int.tryParse(_jours.text) ?? 0;
+    return AlertDialog(
+      title: Text(l.repeterEnTranches),
+      content: SizedBox(
+        width: 360,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.tranchesAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('tranches-n'),
+              controller: _n,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(labelText: l.nombreTranches),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('tranches-jours'),
+              controller: _jours,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(labelText: l.joursEntreTranches),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('tranches-valider'),
+          onPressed: n < 2 || n > 60 || j < 1 ? null : () => Navigator.of(context).pop((n: n, jours: j)),
+          child: Text(l.actionConfirmer),
+        ),
+      ],
+    );
+  }
+}

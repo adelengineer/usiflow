@@ -38,11 +38,11 @@ class Licence {
   Map<String, Object?> toJson() => {'v': 1, 'm': codeMachine, 's': societe, 'e': _jour(fin), 'i': _jour(emise)};
 
   static Licence fromJson(Map<String, Object?> j) => Licence(
-        codeMachine: j['m']! as String,
-        societe: j['s']! as String,
-        fin: DateTime.parse(j['e']! as String),
-        emise: DateTime.parse(j['i']! as String),
-      );
+    codeMachine: j['m']! as String,
+    societe: j['s']! as String,
+    fin: DateTime.parse(j['e']! as String),
+    emise: DateTime.parse(j['i']! as String),
+  );
 }
 
 enum ErreurLicence { format, signature, autreMachine }
@@ -67,7 +67,13 @@ abstract final class CodecLicence {
   }
 
   /// Vérifie la signature et la machine ; renvoie la licence.
-  static Future<Licence> verifier(String cle, {required String codeMachine, String clePublique = ReglesLicence.clePublique}) async {
+  /// [verifierMachine] = false : seule la signature compte (X1 : base déplacée sur un autre PC).
+  static Future<Licence> verifier(
+    String cle, {
+    required String codeMachine,
+    String clePublique = ReglesLicence.clePublique,
+    bool verifierMachine = true,
+  }) async {
     final morceaux = cle.trim().replaceAll(RegExp(r'\s'), '').split('.');
     if (morceaux.length != 3 || morceaux[0] != ReglesLicence.prefixe) throw const LicenceException(ErreurLicence.format);
     final List<int> contenu, sig;
@@ -86,7 +92,9 @@ abstract final class CodecLicence {
     } on Object {
       throw const LicenceException(ErreurLicence.format);
     }
-    if (normaliserCode(l.codeMachine) != normaliserCode(codeMachine)) throw const LicenceException(ErreurLicence.autreMachine);
+    if (verifierMachine && normaliserCode(l.codeMachine) != normaliserCode(codeMachine)) {
+      throw const LicenceException(ErreurLicence.autreMachine);
+    }
     return l;
   }
 
@@ -96,7 +104,7 @@ abstract final class CodecLicence {
 enum StatutLicence { essai, active, alerte, grace, expiree }
 
 class EtatLicence {
-  const EtatLicence({required this.statut, required this.joursRestants, this.licence, this.horlogeReculee = false});
+  const EtatLicence({required this.statut, required this.joursRestants, this.licence, this.horlogeReculee = false, this.transfertJours});
   final StatutLicence statut;
 
   /// Jours avant la fin (essai ou licence) ; négatif pendant la grâce.
@@ -106,15 +114,20 @@ class EtatLicence {
   /// L'heure du PC est antérieure à la dernière date vue : la date vue est utilisée.
   final bool horlogeReculee;
 
+  /// X1 — la licence installée est celle d'un AUTRE PC (base déplacée / restaurée) :
+  /// elle reste valable encore ce nombre de jours, le temps de demander le transfert.
+  final int? transfertJours;
+
   bool get lectureSeule => statut == StatutLicence.expiree;
 
   Map<String, Object?> toJson() => {
-        'statut': statut.name,
-        'jours': joursRestants,
-        'societe': licence?.societe,
-        'fin': licence == null ? null : Licence._jour(licence!.fin),
-        'horloge_reculee': horlogeReculee,
-      };
+    'statut': statut.name,
+    'jours': joursRestants,
+    'societe': licence?.societe,
+    'fin': licence == null ? null : Licence._jour(licence!.fin),
+    'horloge_reculee': horlogeReculee,
+    if (transfertJours != null) 'transfert': transfertJours,
+  };
 
   /// Règles pures (testées). [maintenant] et [derniereDateVue] en heure locale.
   static EtatLicence calculer({
@@ -136,10 +149,10 @@ class EtatLicence {
     final statut = reste > ReglesLicence.joursAlerte
         ? StatutLicence.active
         : reste >= 0
-            ? StatutLicence.alerte
-            : reste >= -ReglesLicence.joursGrace
-                ? StatutLicence.grace
-                : StatutLicence.expiree;
+        ? StatutLicence.alerte
+        : reste >= -ReglesLicence.joursGrace
+        ? StatutLicence.grace
+        : StatutLicence.expiree;
     return EtatLicence(statut: statut, joursRestants: reste, licence: licence, horlogeReculee: recul);
   }
 }

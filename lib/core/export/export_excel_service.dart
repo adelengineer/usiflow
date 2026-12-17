@@ -27,8 +27,8 @@ class ResultatExport {
 /// Les plans, photos et fichiers CAO sont copiés dans `Fichiers` et liés depuis Excel.
 class ExportExcelService {
   ExportExcelService(this.db, {required this.dossier, this.dossierPlans, Map<String, String>? libellesEtapes, Horloge? horloge})
-      : libellesEtapes = libellesEtapes ?? libellesFr,
-        horloge = horloge ?? const HorlogeSysteme();
+    : libellesEtapes = libellesEtapes ?? libellesFr,
+      horloge = horloge ?? const HorlogeSysteme();
 
   final AppDatabase db;
   final Directory dossier;
@@ -69,10 +69,11 @@ class ExportExcelService {
     await dossier.create(recursive: true);
     final clients = {for (final c in await db.select(db.clients).get()) c.id: c};
     final matieres = {for (final m in await db.select(db.matieres).get()) m.id: m.nom};
-    final commandes = await (db.select(db.commandes)
-          ..where((c) => c.supprime.equals(false))
-          ..orderBy([(c) => OrderingTerm.asc(c.dateCommande)]))
-        .get();
+    final commandes =
+        await (db.select(db.commandes)
+              ..where((c) => c.supprime.equals(false))
+              ..orderBy([(c) => OrderingTerm.asc(c.dateCommande)]))
+            .get();
     final pieces = await (db.select(db.pieces)..where((p) => p.supprime.equals(false))).get();
     final parCommande = <String, List<Piece>>{};
     for (final p in pieces) {
@@ -85,17 +86,18 @@ class ExportExcelService {
       (caoParPiece[p.pieceId!] ??= []).add(p);
     }
     final livraisons = {
-      for (final l in await (db.select(db.livraisons)..where((l) => l.supprime.equals(false) & l.statut.equals('valide'))).get()) l.id: l
+      for (final l in await (db.select(db.livraisons)..where((l) => l.supprime.equals(false) & l.statut.equals('valide'))).get()) l.id: l,
     };
     final lignesBl = await (db.select(db.livraisonLignes)..where((l) => l.supprime.equals(false))).get();
     final blParPiece = <String, List<LivraisonLigne>>{};
     for (final l in lignesBl.where((l) => livraisons.containsKey(l.livraisonId))) {
       (blParPiece[l.pieceId] ??= []).add(l);
     }
-    final paiements = await (db.select(db.paiements)
-          ..where((p) => p.supprime.equals(false) & p.statut.equals('valide'))
-          ..orderBy([(p) => OrderingTerm.asc(p.date)]))
-        .get();
+    final paiements =
+        await (db.select(db.paiements)
+              ..where((p) => p.supprime.equals(false) & p.statut.equals('valide'))
+              ..orderBy([(p) => OrderingTerm.asc(p.date)]))
+            .get();
     final payeParBl = <String, DateTime>{};
     for (final p in paiements.where((p) => p.livraisonId != null)) {
       payeParBl[p.livraisonId!] = p.date;
@@ -118,8 +120,11 @@ class ExportExcelService {
       await dossierSociete.create(recursive: true);
 
       final fCmd = FeuilleXlsx('Commandes', _entetesCommandes, largeurs: _largeurs);
-      final fBl = FeuilleXlsx('Livraisons', ['N° BL', 'Date', 'N° pièce', 'Désignation', 'Quantité', 'Prix unitaire (DA)', 'Montant (DA)', 'Reçu par'],
-          largeurs: <double>[20, 12, 18, 30, 10, 15, 14, 18]);
+      final fBl = FeuilleXlsx(
+        'Livraisons',
+        ['N° BL', 'Date', 'N° pièce', 'Désignation', 'Quantité', 'Prix unitaire (DA)', 'Montant (DA)', 'Reçu par'],
+        largeurs: <double>[20, 12, 18, 30, 10, 15, 14, 18],
+      );
       final fPay = FeuilleXlsx('Paiements', ['Date', 'Montant (DA)', 'Mode', 'BL', 'Note'], largeurs: <double>[12, 14, 14, 20, 40]);
 
       for (final c in cmds) {
@@ -167,7 +172,12 @@ class ExportExcelService {
             Nombre(p.quantiteFaite),
             Nombre(p.quantiteAcceptee),
             Nombre(p.quantiteLivree),
-            if (c.matiereClient) const Texte('Fournie par le client') else if (p.matiereId != null) Texte(matieres[p.matiereId] ?? '') else null,
+            if (c.matiereClient)
+              const Texte('Fournie par le client')
+            else if (p.matiereId != null)
+              Texte(matieres[p.matiereId] ?? '')
+            else
+              null,
             if (p.brut != null) Texte(p.brut!) else null,
             Texte(p.priorite),
             if (prix != null) Nombre(prix, decimales: true) else null,

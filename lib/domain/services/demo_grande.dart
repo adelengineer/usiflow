@@ -40,7 +40,7 @@ import '../permissions.dart';
 /// pas des références. Numéros « DEMO-… » : la numérotation réelle n'est jamais consommée.
 class SimulationGrandeDemo {
   SimulationGrandeDemo(this.db, {required this.hachage, required this.reel, this.dossierPlans, this.progression, int graine = 2026})
-      : _r = Random(graine);
+    : _r = Random(graine);
 
   final AppDatabase db;
   final Hachage hachage;
@@ -146,9 +146,16 @@ class SimulationGrandeDemo {
       }
       pris.add(ident);
       final id = await _utilisateurs.creer(
-          SaisieUtilisateur(
-              nom: nom, identifiant: ident, motDePasse: motDePasseBureau, pin: pin, fonction: fonction, roleIds: {await role(m)}),
-          acteur: sys);
+        SaisieUtilisateur(
+          nom: nom,
+          identifiant: ident,
+          motDePasse: motDePasseBureau,
+          pin: pin,
+          fonction: fonction,
+          roleIds: {await role(m)},
+        ),
+        acteur: sys,
+      );
       return _a(id);
     }
 
@@ -167,15 +174,16 @@ class SimulationGrandeDemo {
     for (var i = 0; i < _nomsOuvriers.length; i++) {
       final papier = i % 13 == 7; // quelques ouvriers sans téléphone : fiche papier saisie au PC
       final id = await _utilisateurs.creer(
-          SaisieUtilisateur(
-            nom: _nomsOuvriers[i],
-            pin: pin,
-            fonction: i < 32 ? 'Opérateur' : 'Opérateur polyvalent',
-            langue: i % 3 == 0 ? 'ar' : 'fr',
-            fichePapierDefaut: papier,
-            roleIds: {roleOuvrier},
-          ),
-          acteur: sys);
+        SaisieUtilisateur(
+          nom: _nomsOuvriers[i],
+          pin: pin,
+          fonction: i < 32 ? 'Opérateur' : 'Opérateur polyvalent',
+          langue: i % 3 == 0 ? 'ar' : 'fr',
+          fichePapierDefaut: papier,
+          roleIds: {roleOuvrier},
+        ),
+        acteur: sys,
+      );
       _ouvriers.add(id);
       if (papier) _papier.add(id);
     }
@@ -184,8 +192,10 @@ class SimulationGrandeDemo {
     for (var i = 0; i < _parcMachines.length; i++) {
       final (nom, type, cn, taux) = _parcMachines[i];
       final ouv = [_ouvriers[i], if (i < 8) _ouvriers[32 + i]];
-      final id = await _machinesRepo.creer(SaisieMachine(nom: nom, type: type, commandeNum: cn, tauxHoraire: taux, ouvrierIds: ouv.toSet()),
-          acteur: _resp);
+      final id = await _machinesRepo.creer(
+        SaisieMachine(nom: nom, type: type, commandeNum: cn, tauxHoraire: taux, ouvrierIds: ouv.toSet()),
+        acteur: _resp,
+      );
       _machines.add(_Machine(id, type, taux, ouv));
     }
 
@@ -210,34 +220,36 @@ class SimulationGrandeDemo {
     // --- Clients (25), tous les champs
     for (var i = 0; i < _clientsDemo.length; i++) {
       final (societe, ville) = _clientsDemo[i];
-      final tel = '0${[5, 6, 7][i % 3]}${(50 + i).toString().padLeft(2, '0')} 00 ${(10 + i).toString().padLeft(2, '0')} ${(20 + i * 3 % 70).toString().padLeft(2, '0')}';
+      final tel =
+          '0${[5, 6, 7][i % 3]}${(50 + i).toString().padLeft(2, '0')} 00 ${(10 + i).toString().padLeft(2, '0')} ${(20 + i * 3 % 70).toString().padLeft(2, '0')}';
       String chiffres(int n) => List.generate(n, (_) => _r.nextInt(10)).join();
       final id = await _clients.creer(
-          SaisieClient(
-            societe: societe,
-            telephone: tel,
-            adresse: 'Zone industrielle, lot ${_entre(1, 120)}, $ville',
-            nif: chiffres(15),
-            nis: chiffres(15),
-            rc: '${_entre(1, 48).toString().padLeft(2, '0')}/00-${chiffres(7)}B${_entre(10, 24)}',
-            articleImposition: chiffres(11),
-            margePct: i % 5 == 0 ? 20 : null,
-            contacts: [
-              SaisieContact(nom: _choix(_prenomsContacts), telephone: tel.replaceRange(tel.length - 2, tel.length, '9${i % 10}'),
-                  email: 'achats@client${i + 1}.exemple.dz'),
-              SaisieContact(nom: _choix(_prenomsContacts), email: 'methodes@client${i + 1}.exemple.dz'),
-            ],
-          ),
-          acteur: _resp);
+        SaisieClient(
+          societe: societe,
+          telephone: tel,
+          adresse: 'Zone industrielle, lot ${_entre(1, 120)}, $ville',
+          nif: chiffres(15),
+          nis: chiffres(15),
+          rc: '${_entre(1, 48).toString().padLeft(2, '0')}/00-${chiffres(7)}B${_entre(10, 24)}',
+          articleImposition: chiffres(11),
+          margePct: i % 5 == 0 ? 20 : null,
+          contacts: [
+            SaisieContact(
+              nom: _choix(_prenomsContacts),
+              telephone: tel.replaceRange(tel.length - 2, tel.length, '9${i % 10}'),
+              email: 'achats@client${i + 1}.exemple.dz',
+            ),
+            SaisieContact(nom: _choix(_prenomsContacts), email: 'methodes@client${i + 1}.exemple.dz'),
+          ],
+        ),
+        acteur: _resp,
+      );
       _clientsIds.add(id);
-      _contacts[id] = [
-        for (final c in await (db.select(db.clientContacts)..where((c) => c.clientId.equals(id))).get()) c.id,
-      ];
+      _contacts[id] = [for (final c in await (db.select(db.clientContacts)..where((c) => c.clientId.equals(id))).get()) c.id];
     }
 
     // --- Motifs par code
-    Future<Map<String, String>> motifs(TypeMotif t) async =>
-        {for (final m in await _listes.motifs(t)) m.code ?? m.id: m.id};
+    Future<Map<String, String>> motifs(TypeMotif t) async => {for (final m in await _listes.motifs(t)) m.code ?? m.id: m.id};
     _motifPause = await motifs(TypeMotif.pause);
     _motifRejet = await motifs(TypeMotif.rejet);
     _motifRetour = await motifs(TypeMotif.retour);
@@ -329,8 +341,15 @@ class SimulationGrandeDemo {
         final stock = double.parse((kg * 0.4).toStringAsFixed(1));
         final achete = double.parse((kg - stock).toStringAsFixed(1));
         final prixStock = (prix * 0.4).roundToDouble();
-        await _flux.confirmerAchat(p.id,
-            quantite: achete, quantiteStock: stock, fournisseur: fournisseur, prix: prix - prixStock, prixStock: prixStock, acteur: _ach);
+        await _flux.confirmerAchat(
+          p.id,
+          quantite: achete,
+          quantiteStock: stock,
+          fournisseur: fournisseur,
+          prix: prix - prixStock,
+          prixStock: prixStock,
+          acteur: _ach,
+        );
       } else {
         await _flux.confirmerAchat(p.id, quantite: kg, fournisseur: fournisseur, prix: prix, acteur: _ach);
       }
@@ -375,7 +394,9 @@ class SimulationGrandeDemo {
     }
     var k = 0;
     for (final e in aLivrer.entries) {
-      h.valeur = _quand(e.value.map((p) => p.pret).reduce((a, b) => a.isAfter(b) ? a : b), 0.7 + 0.002 * k++) ?? _we.subtract(const Duration(minutes: 1));
+      h.valeur =
+          _quand(e.value.map((p) => p.pret).reduce((a, b) => a.isAfter(b) ? a : b), 0.7 + 0.002 * k++) ??
+          _we.subtract(const Duration(minutes: 1));
       await _livrer(e.key, e.value);
     }
 
@@ -444,20 +465,21 @@ class SimulationGrandeDemo {
     for (var i = 0; i < pieces.length; i++) {
       final pn = '$numero-${(i + 1).toString().padLeft(2, '0')}';
       await (db.update(db.pieces)..where((p) => p.id.equals(pieces[i].id))).write(PiecesCompanion(numero: Value(pn)));
-      _pieces.add(_Piece(pieces[i].id, clientId, arts[i], pieces[i].quantite, urgente, matiereClient)
-        ..pret = now.add(_min(_entre(10, 60 * 30))));
+      _pieces.add(
+        _Piece(pieces[i].id, clientId, arts[i], pieces[i].quantite, urgente, matiereClient)..pret = now.add(_min(_entre(10, 60 * 30))),
+      );
     }
   }
 
   Future<void> _preparer(_Piece p) async {
     Future<void> gamme() => _flux.definirPreparation(
-          p.id,
-          operations: [for (final o in p.art.ops) (description: o.description, typeMachine: o.type)],
-          minutesEstimees: [for (final o in p.art.ops) o.minutes],
-          brut: p.art.brut,
-          matiereId: _matiereIds[p.art.matiere],
-          acteur: _ing,
-        );
+      p.id,
+      operations: [for (final o in p.art.ops) (description: o.description, typeMachine: o.type)],
+      minutesEstimees: [for (final o in p.art.ops) o.minutes],
+      brut: p.art.brut,
+      matiereId: _matiereIds[p.art.matiere],
+      acteur: _ing,
+    );
     await gamme();
     if (_r.nextDouble() < 0.7) {
       await _plans.ajouter(pieceId: p.id, nomFichier: '${p.art.ref}.pdf', contenu: _plansPdf[p.art.ref]!, acteur: _ing);
@@ -486,15 +508,19 @@ class SimulationGrandeDemo {
 
   Future<void> _commenter(_Piece p, String auteur, String texte) async {
     final now = h.valeur;
-    await db.into(db.commentaires).insert(CommentairesCompanion.insert(
-          pieceId: p.id,
-          auteurId: auteur,
-          texte: texte,
-          date: now,
-          createdAt: Value(now),
-          updatedAt: Value(now),
-          appareilOrigine: const Value(appareil),
-        ));
+    await db
+        .into(db.commentaires)
+        .insert(
+          CommentairesCompanion.insert(
+            pieceId: p.id,
+            auteurId: auteur,
+            texte: texte,
+            date: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            appareilOrigine: const Value(appareil),
+          ),
+        );
   }
 
   double _prixMatiere(String nom) => _matieresDemo.firstWhere((m) => m.$1 == nom).$3;
@@ -529,11 +555,26 @@ class SimulationGrandeDemo {
     var premier = true;
     for (final qte in lots) {
       final ouvrier = m.ouvriers[m.alt++ % m.ouvriers.length];
-      final id = await _atelier.affecter(pieceId: p.id, machineId: m.id, ouvrierId: ouvrier, quantite: qte, enPremier: p.urgente, acteur: _resp);
+      final id = await _atelier.affecter(
+        pieceId: p.id,
+        machineId: m.id,
+        ouvrierId: ouvrier,
+        quantite: qte,
+        enPremier: p.urgente,
+        acteur: _resp,
+      );
       final travail = qte * op.minutes * _reelEntre(0.85, 1.3) + (premier ? _entre(10, 35) : _entre(3, 10));
       final pause = _r.nextDouble() < 0.3 ? (apres: travail * _reelEntre(0.2, 0.8), duree: _entre(10, 75).toDouble()) : null;
-      final job = _Job(id, p, qte, ouvrier, quand, _min(travail), pause == null ? null : (apres: _min(pause.apres), duree: _min(pause.duree)),
-          retouche: quantiteRetouche != null);
+      final job = _Job(
+        id,
+        p,
+        qte,
+        ouvrier,
+        quand,
+        _min(travail),
+        pause == null ? null : (apres: _min(pause.apres), duree: _min(pause.duree)),
+        retouche: quantiteRetouche != null,
+      );
       if (p.urgente) {
         m.file.insert(0, job);
       } else {
@@ -634,14 +675,14 @@ class SimulationGrandeDemo {
     final code = x < 0.15
         ? 'panne'
         : x < 0.32
-            ? 'manque_matiere'
-            : x < 0.65
-                ? 'reglage'
-                : x < 0.8
-                    ? 'attente_controle'
-                    : x < 0.95
-                        ? 'pause'
-                        : 'coupure';
+        ? 'manque_matiere'
+        : x < 0.65
+        ? 'reglage'
+        : x < 0.8
+        ? 'attente_controle'
+        : x < 0.95
+        ? 'pause'
+        : 'coupure';
     return _motifPause[code] ?? _motifPause.values.first;
   }
 
@@ -698,34 +739,50 @@ class SimulationGrandeDemo {
     _numBl++;
     final l = now.toLocal();
     final numero = 'DEMO-BL-${l.year}-${_numBl.toString().padLeft(5, '0')}';
-    final id = (await db.into(db.livraisons).insertReturning(LivraisonsCompanion.insert(
-      numeroBl: numero,
-      clientId: clientId,
-      date: now,
-      recuPar: Value(_choix(_prenomsContacts)),
-      createdAt: Value(now),
-      updatedAt: Value(now),
-      appareilOrigine: const Value(appareil),
-    )))
-        .id;
+    final id =
+        (await db
+                .into(db.livraisons)
+                .insertReturning(
+                  LivraisonsCompanion.insert(
+                    numeroBl: numero,
+                    clientId: clientId,
+                    date: now,
+                    recuPar: Value(_choix(_prenomsContacts)),
+                    createdAt: Value(now),
+                    updatedAt: Value(now),
+                    appareilOrigine: const Value(appareil),
+                  ),
+                ))
+            .id;
     final bl = _Bl(id, clientId);
     for (final p in pieces) {
       final reste = p.acceptee - p.livree;
       final q = p.livree == 0 && reste > 4 && _r.nextDouble() < 0.15 ? (reste / 2).ceil() : reste;
-      await db.into(db.livraisonLignes).insert(LivraisonLignesCompanion.insert(
-            livraisonId: id,
-            pieceId: p.id,
-            quantite: q,
-            prixUnitaire: Value(p.prix),
-            createdAt: Value(now),
-            updatedAt: Value(now),
-            appareilOrigine: const Value(appareil),
-          ));
+      await db
+          .into(db.livraisonLignes)
+          .insert(
+            LivraisonLignesCompanion.insert(
+              livraisonId: id,
+              pieceId: p.id,
+              quantite: q,
+              prixUnitaire: Value(p.prix),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: const Value(appareil),
+            ),
+          );
       p.livree += q;
-      await (db.update(db.pieces)..where((x) => x.id.equals(p.id)))
-          .write(PiecesCompanion(quantiteLivree: Value(p.livree), updatedAt: Value(now), appareilOrigine: const Value(appareil)));
+      await (db.update(db.pieces)..where((x) => x.id.equals(p.id))).write(
+        PiecesCompanion(quantiteLivree: Value(p.livree), updatedAt: Value(now), appareilOrigine: const Value(appareil)),
+      );
       await _historique.journaliser(
-          acteur: _liv, entite: 'piece', entiteId: p.id, pieceId: p.id, action: 'livraison', details: {'bl': numero, 'quantite': q});
+        acteur: _liv,
+        entite: 'piece',
+        entiteId: p.id,
+        pieceId: p.id,
+        action: 'livraison',
+        details: {'bl': numero, 'quantite': q},
+      );
       bl.montant += q * (p.prix ?? 0);
       bl.pieces.add(p);
       p.bls.add(bl);
@@ -751,17 +808,21 @@ class SimulationGrandeDemo {
   Future<void> _payer(_Bl bl, double part) async {
     final now = h.valeur;
     final montant = (bl.montant * part).roundToDouble();
-    await db.into(db.paiements).insert(PaiementsCompanion.insert(
-          clientId: bl.clientId,
-          livraisonId: Value(bl.id),
-          montant: montant,
-          date: now,
-          mode: _choix(const ['especes', 'cheque', 'virement', 'virement']),
-          note: Value(part < 1 ? 'Acompte ${(part * 100).round()} %' : null),
-          createdAt: Value(now),
-          updatedAt: Value(now),
-          appareilOrigine: const Value(appareil),
-        ));
+    await db
+        .into(db.paiements)
+        .insert(
+          PaiementsCompanion.insert(
+            clientId: bl.clientId,
+            livraisonId: Value(bl.id),
+            montant: montant,
+            date: now,
+            mode: _choix(const ['especes', 'cheque', 'virement', 'virement']),
+            note: Value(part < 1 ? 'Acompte ${(part * 100).round()} %' : null),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            appareilOrigine: const Value(appareil),
+          ),
+        );
     await _historique.journaliser(acteur: _compta, entite: 'livraison', entiteId: bl.id, action: 'paiement', details: {'montant': montant});
     bl.paye += part;
     if (bl.paye < 0.999) return;
@@ -787,7 +848,14 @@ class SimulationGrandeDemo {
             final matiere = a.kgParPiece * _prixMatiere(a.matiere);
             final prix = ((minutes / 60 * 3500 + matiere) * 1.3 / 10).round() * 10.0;
             return SaisieLigneDevis(
-                designation: a.designation, reference: a.ref, quantite: q, prixUnitaire: prix, minutesParPiece: minutes, matiereParPiece: matiere, margePct: 30);
+              designation: a.designation,
+              reference: a.ref,
+              quantite: q,
+              prixUnitaire: prix,
+              minutesParPiece: minutes,
+              matiereParPiece: matiere,
+              margePct: 30,
+            );
           }(),
       ],
       note: 'Délai indicatif : 2 à 3 semaines après accord.',
@@ -796,79 +864,102 @@ class SimulationGrandeDemo {
     );
     _numDevis++;
     final l = h.valeur.toLocal();
-    await (db.update(db.devisEntetes)..where((d) => d.id.equals(id)))
-        .write(DevisEntetesCompanion(numero: Value('DEMO-DEV-${l.year}-${_numDevis.toString().padLeft(4, '0')}')));
+    await (db.update(db.devisEntetes)..where((d) => d.id.equals(id))).write(
+      DevisEntetesCompanion(numero: Value('DEMO-DEV-${l.year}-${_numDevis.toString().padLeft(4, '0')}')),
+    );
     final x = _r.nextDouble();
     final statut = dernier
         ? (x < 0.5 ? null : 'envoye')
         : x < 0.15
-            ? null
-            : x < 0.45
-                ? 'envoye'
-                : x < 0.8
-                    ? 'accepte'
-                    : 'refuse';
+        ? null
+        : x < 0.45
+        ? 'envoye'
+        : x < 0.8
+        ? 'accepte'
+        : 'refuse';
     if (statut != null) await _devis.changerStatut(id, statut, acteur: _resp);
   }
 
   // ================================================================ Plans PDF
   Future<Uint8List> _planPdf(_Article a) async {
     final doc = pw.Document(title: a.designation);
-    doc.addPage(pw.Page(
-      pageFormat: PdfPageFormat.a4.landscape,
-      margin: const pw.EdgeInsets.all(24),
-      build: (c) => pw.Container(
-        decoration: pw.BoxDecoration(border: pw.Border.all(width: 1.5)),
-        padding: const pw.EdgeInsets.all(16),
-        child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
-          pw.Expanded(
-            child: pw.Center(
-              child: pw.CustomPaint(
-                size: const PdfPoint(520, 260),
-                painter: (canvas, size) {
-                  canvas
-                    ..setStrokeColor(PdfColors.black)
-                    ..setLineWidth(1.6);
-                  // Profil simplifié : épaulements successifs.
-                  const etages = [(0.0, 0.25, 0.55), (0.25, 0.6, 0.85), (0.6, 0.85, 0.65), (0.85, 1.0, 0.4)];
-                  for (final (x0, x1, d) in etages) {
-                    final w = size.x * 0.85;
-                    final ox = size.x * 0.075;
-                    final hh = size.y * d;
-                    canvas
-                      ..drawRect(ox + x0 * w, (size.y - hh) / 2, (x1 - x0) * w, hh)
-                      ..strokePath();
-                  }
-                  canvas
-                    ..setLineDashPattern([6, 3, 1, 3])
-                    ..setLineWidth(0.6)
-                    ..moveTo(0, size.y / 2)
-                    ..lineTo(size.x, size.y / 2)
-                    ..strokePath();
-                },
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4.landscape,
+        margin: const pw.EdgeInsets.all(24),
+        build: (c) => pw.Container(
+          decoration: pw.BoxDecoration(border: pw.Border.all(width: 1.5)),
+          padding: const pw.EdgeInsets.all(16),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+            children: [
+              pw.Expanded(
+                child: pw.Center(
+                  child: pw.CustomPaint(
+                    size: const PdfPoint(520, 260),
+                    painter: (canvas, size) {
+                      canvas
+                        ..setStrokeColor(PdfColors.black)
+                        ..setLineWidth(1.6);
+                      // Profil simplifié : épaulements successifs.
+                      const etages = [(0.0, 0.25, 0.55), (0.25, 0.6, 0.85), (0.6, 0.85, 0.65), (0.85, 1.0, 0.4)];
+                      for (final (x0, x1, d) in etages) {
+                        final w = size.x * 0.85;
+                        final ox = size.x * 0.075;
+                        final hh = size.y * d;
+                        canvas
+                          ..drawRect(ox + x0 * w, (size.y - hh) / 2, (x1 - x0) * w, hh)
+                          ..strokePath();
+                      }
+                      canvas
+                        ..setLineDashPattern([6, 3, 1, 3])
+                        ..setLineWidth(0.6)
+                        ..moveTo(0, size.y / 2)
+                        ..lineTo(size.x, size.y / 2)
+                        ..strokePath();
+                    },
+                  ),
+                ),
               ),
-            ),
+              pw.Table(
+                border: pw.TableBorder.all(width: 0.8),
+                columnWidths: const {
+                  0: pw.FlexColumnWidth(3),
+                  1: pw.FlexColumnWidth(2),
+                  2: pw.FlexColumnWidth(2),
+                  3: pw.FlexColumnWidth(2),
+                },
+                children: [
+                  pw.TableRow(
+                    children: [
+                      for (final t in ['Désignation', 'Référence', 'Matière', 'Brut'])
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(t, style: const pw.TextStyle(fontSize: 8)),
+                        ),
+                    ],
+                  ),
+                  pw.TableRow(
+                    children: [
+                      for (final t in [a.designation, a.ref, a.matiere, a.brut])
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(t, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              pw.SizedBox(height: 4),
+              pw.Text(
+                'Plan d\'exemple (démo UsiFlow) - tolérances générales ISO 2768-m - indice A',
+                style: const pw.TextStyle(fontSize: 8),
+              ),
+            ],
           ),
-          pw.Table(border: pw.TableBorder.all(width: 0.8), columnWidths: const {
-            0: pw.FlexColumnWidth(3),
-            1: pw.FlexColumnWidth(2),
-            2: pw.FlexColumnWidth(2),
-            3: pw.FlexColumnWidth(2),
-          }, children: [
-            pw.TableRow(children: [
-              for (final t in ['Désignation', 'Référence', 'Matière', 'Brut'])
-                pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text(t, style: const pw.TextStyle(fontSize: 8))),
-            ]),
-            pw.TableRow(children: [
-              for (final t in [a.designation, a.ref, a.matiere, a.brut])
-                pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text(t, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold))),
-            ]),
-          ]),
-          pw.SizedBox(height: 4),
-          pw.Text('Plan d\'exemple (démo UsiFlow) - tolérances générales ISO 2768-m - indice A', style: const pw.TextStyle(fontSize: 8)),
-        ]),
+        ),
       ),
-    ));
+    );
     return doc.save();
   }
 }
@@ -1012,50 +1103,105 @@ const _matieresDemo = <(String, String, double)>[
 ];
 
 const _articles = <_Article>[
-  _Article('Arbre de transmission Ø40', 'ARB-040', 'Acier 42CrMo4', 'Ø45 × 320', 4.0, 4, 20,
-      [_Op('Débit', _scie, 1.5), _Op('Tournage ébauche + finition', _tcn, 9), _Op('Fraisage clavette', _cu, 4), _Op('Rectification portées', _rec, 5)]),
-  _Article('Pignon Z24 m2', 'PIG-224', 'Acier 42CrMo4', 'Ø60 × 30', 0.7, 10, 40, [_Op('Tournage', _tcn, 5), _Op('Taillage / fraisage dentures', _cu, 12)]),
+  _Article('Arbre de transmission Ø40', 'ARB-040', 'Acier 42CrMo4', 'Ø45 × 320', 4.0, 4, 20, [
+    _Op('Débit', _scie, 1.5),
+    _Op('Tournage ébauche + finition', _tcn, 9),
+    _Op('Fraisage clavette', _cu, 4),
+    _Op('Rectification portées', _rec, 5),
+  ]),
+  _Article('Pignon Z24 m2', 'PIG-224', 'Acier 42CrMo4', 'Ø60 × 30', 0.7, 10, 40, [
+    _Op('Tournage', _tcn, 5),
+    _Op('Taillage / fraisage dentures', _cu, 12),
+  ]),
   _Article('Douille bronze Ø35', 'DOU-035', 'Bronze CuSn12', 'Tube Ø40 × 25 × 50', 0.35, 10, 60, [_Op('Tournage + alésage', _tcn, 4)]),
-  _Article('Bride Ø120 PN16', 'BRI-120', 'Acier S235', 'Plat 130 × 20', 1.8, 4, 24,
-      [_Op('Débit', _scie, 1), _Op('Tournage', _tour, 12), _Op('Perçage 8 trous', _per, 3)]),
+  _Article('Bride Ø120 PN16', 'BRI-120', 'Acier S235', 'Plat 130 × 20', 1.8, 4, 24, [
+    _Op('Débit', _scie, 1),
+    _Op('Tournage', _tour, 12),
+    _Op('Perçage 8 trous', _per, 3),
+  ]),
   _Article('Axe Ø20 traité', 'AXE-020', 'Acier C45', 'Ø22 × 1000', 0.3, 20, 80, [_Op('Débit', _scie, 0.5), _Op('Tournage', _tcn, 3)]),
-  _Article('Support moteur', 'SUP-M01', 'Acier S235', 'Plat 150 × 15', 2.2, 4, 16, [_Op('Fraisage contour', _cu, 14), _Op('Perçage + taraudage', _per, 4)]),
+  _Article('Support moteur', 'SUP-M01', 'Acier S235', 'Plat 150 × 15', 2.2, 4, 16, [
+    _Op('Fraisage contour', _cu, 14),
+    _Op('Perçage + taraudage', _per, 4),
+  ]),
   _Article('Plaque de fixation', 'PLQ-080', 'Alu 6061', 'Plat 80 × 20', 0.5, 10, 50, [_Op('Fraisage + perçage', _cu, 6)]),
   _Article('Entretoise Ø30', 'ENT-030', 'Acier C45', 'Ø32 × 1000', 0.15, 30, 100, [_Op('Tournage', _tcn, 2)]),
-  _Article('Moyeu de roue', 'MOY-110', 'Fonte GS 400', 'Fonderie Ø115 × 75', 3.5, 4, 20, [_Op('Tournage', _tcn, 11), _Op('Perçage fixations', _per, 3)]),
+  _Article('Moyeu de roue', 'MOY-110', 'Fonte GS 400', 'Fonderie Ø115 × 75', 3.5, 4, 20, [
+    _Op('Tournage', _tcn, 11),
+    _Op('Perçage fixations', _per, 3),
+  ]),
   _Article('Galet de convoyeur', 'GAL-060', 'POM (Delrin)', 'Ø65 × 50', 0.2, 20, 80, [_Op('Tournage', _tour, 6)]),
   _Article('Bague d\'usure', 'BAG-050', 'Acier 100Cr6', 'Ø55 × 40', 0.4, 10, 40, [_Op('Tournage', _tcn, 4), _Op('Rectification', _rec, 6)]),
   _Article('Raccord hydraulique 1/2"', 'RAC-012', 'Laiton CuZn39Pb3', 'Hexagone 27', 0.15, 30, 100, [_Op('Décolletage', _tcn, 2.5)]),
-  _Article('Corps de vanne', 'VAN-025', 'Inox 316L', 'Ø60 × 90', 2.0, 4, 16, [_Op('Tournage', _tcn, 14), _Op('Fraisage + perçage', _cu, 10)]),
-  _Article('Matrice d\'emboutissage', 'MAT-200', 'Acier 42CrMo4', 'Bloc 200 × 150 × 60', 14.0, 1, 3,
-      [_Op('Fraisage ébauche', _cu, 90), _Op('Découpe fil', _ero, 120), _Op('Rectification', _rec, 45)]),
+  _Article('Corps de vanne', 'VAN-025', 'Inox 316L', 'Ø60 × 90', 2.0, 4, 16, [
+    _Op('Tournage', _tcn, 14),
+    _Op('Fraisage + perçage', _cu, 10),
+  ]),
+  _Article('Matrice d\'emboutissage', 'MAT-200', 'Acier 42CrMo4', 'Bloc 200 × 150 × 60', 14.0, 1, 3, [
+    _Op('Fraisage ébauche', _cu, 90),
+    _Op('Découpe fil', _ero, 120),
+    _Op('Rectification', _rec, 45),
+  ]),
   _Article('Poinçon Ø12', 'POI-012', 'Acier 100Cr6', 'Ø16 × 80', 0.12, 6, 30, [_Op('Tournage', _tcn, 4), _Op('Rectification', _rec, 5)]),
-  _Article('Chape de vérin', 'CHA-030', 'Acier C45', 'Plat 60 × 40', 0.6, 6, 30, [_Op('Fraisage', _fr, 15), _Op('Perçage + alésage', _per, 4)]),
+  _Article('Chape de vérin', 'CHA-030', 'Acier C45', 'Plat 60 × 40', 0.6, 6, 30, [
+    _Op('Fraisage', _fr, 15),
+    _Op('Perçage + alésage', _per, 4),
+  ]),
   _Article('Couvercle de palier', 'COU-090', 'Alu 2017A', 'Ø95 × 30', 0.5, 8, 40, [_Op('Tournage', _tcn, 6), _Op('Perçage', _per, 2)]),
-  _Article('Glissière', 'GLI-300', 'Acier C45', 'Plat 50 × 25 × 300', 3.0, 2, 10, [_Op('Fraisage', _fr, 30), _Op('Rectification plane', _rec, 20)]),
+  _Article('Glissière', 'GLI-300', 'Acier C45', 'Plat 50 × 25 × 300', 3.0, 2, 10, [
+    _Op('Fraisage', _fr, 30),
+    _Op('Rectification plane', _rec, 20),
+  ]),
   _Article('Écrou spécial M30', 'ECR-030', 'Acier C45', 'Hexagone 46', 0.25, 20, 60, [_Op('Tournage + filetage', _tour, 7)]),
   _Article('Tige filetée M16', 'TIG-016', 'Inox 304L', 'Ø16 × 1000', 0.4, 10, 50, [_Op('Débit', _scie, 0.5), _Op('Filetage', _tour, 5)]),
-  _Article('Poulie à gorge Ø150', 'POU-150', 'Fonte GS 400', 'Fonderie Ø155 × 50', 4.0, 2, 12, [_Op('Tournage', _tour, 22), _Op('Fraisage clavette', _fr, 8)]),
+  _Article('Poulie à gorge Ø150', 'POU-150', 'Fonte GS 400', 'Fonderie Ø155 × 50', 4.0, 2, 12, [
+    _Op('Tournage', _tour, 22),
+    _Op('Fraisage clavette', _fr, 8),
+  ]),
   _Article('Accouplement élastique', 'ACC-045', 'Acier C45', 'Ø80 × 60', 1.8, 4, 20, [_Op('Tournage', _tcn, 10), _Op('Perçage', _per, 3)]),
   _Article('Platine de montage', 'PLT-250', 'Alu 6061', 'Plat 250 × 15', 2.2, 2, 12, [_Op('Fraisage + perçages', _cu, 25)]),
-  _Article('Bielle', 'BIE-180', 'Acier 42CrMo4', 'Plat 200 × 40 × 30', 2.0, 2, 10, [_Op('Fraisage profil', _cu, 35), _Op('Alésage', _fr, 12)]),
+  _Article('Bielle', 'BIE-180', 'Acier 42CrMo4', 'Plat 200 × 40 × 30', 2.0, 2, 10, [
+    _Op('Fraisage profil', _cu, 35),
+    _Op('Alésage', _fr, 12),
+  ]),
   _Article('Fourreau', 'FOU-055', 'Acier 100Cr6', 'Ø60 × 150', 2.5, 4, 16, [_Op('Tournage', _tcn, 12), _Op('Rectification', _rec, 10)]),
-  _Article('Butée réglable', 'BUT-025', 'Acier C45', 'Ø30 × 1000', 0.2, 20, 60, [_Op('Tournage', _tcn, 3), _Op('Perçage + taraudage', _per, 1.5)]),
+  _Article('Butée réglable', 'BUT-025', 'Acier C45', 'Ø30 × 1000', 0.2, 20, 60, [
+    _Op('Tournage', _tcn, 3),
+    _Op('Perçage + taraudage', _per, 1.5),
+  ]),
   _Article('Bague PEHD', 'BAP-070', 'PEHD', 'Plaque 20 mm', 0.1, 20, 100, [_Op('Tournage', _tour, 4)]),
-  _Article('Carter réducteur', 'CAR-200', 'Fonte GS 400', 'Brut de fonderie', 12.0, 1, 4,
-      [_Op('Fraisage faces', _cu, 60), _Op('Alésages', _cu, 45), _Op('Perçage + taraudage', _per, 20)]),
-  _Article('Arbre cannelé', 'ARC-035', 'Acier 42CrMo4', 'Ø40 × 260', 2.6, 4, 16, [_Op('Tournage', _tcn, 10), _Op('Fraisage cannelures', _cu, 18)]),
+  _Article('Carter réducteur', 'CAR-200', 'Fonte GS 400', 'Brut de fonderie', 12.0, 1, 4, [
+    _Op('Fraisage faces', _cu, 60),
+    _Op('Alésages', _cu, 45),
+    _Op('Perçage + taraudage', _per, 20),
+  ]),
+  _Article('Arbre cannelé', 'ARC-035', 'Acier 42CrMo4', 'Ø40 × 260', 2.6, 4, 16, [
+    _Op('Tournage', _tcn, 10),
+    _Op('Fraisage cannelures', _cu, 18),
+  ]),
   _Article('Goupille épaulée', 'GOU-010', 'Acier C45', 'Ø12 × 1000', 0.03, 50, 150, [_Op('Décolletage', _tcn, 1)]),
-  _Article('Came de commande', 'CAM-080', 'Acier 42CrMo4', 'Plat 90 × 25', 1.0, 2, 10, [_Op('Découpe fil', _ero, 40), _Op('Rectification', _rec, 10)]),
+  _Article('Came de commande', 'CAM-080', 'Acier 42CrMo4', 'Plat 90 × 25', 1.0, 2, 10, [
+    _Op('Découpe fil', _ero, 40),
+    _Op('Rectification', _rec, 10),
+  ]),
   _Article('Rondelle d\'appui Ø60', 'RON-060', 'Acier S235', 'Plat 65 × 8', 0.15, 30, 100, [_Op('Tournage', _tour, 3)]),
   _Article('Mors de serrage', 'MOR-100', 'Acier C45', 'Plat 100 × 30', 1.2, 3, 12, [_Op('Fraisage', _fr, 25), _Op('Perçage', _per, 3)]),
   _Article('Embout de vérin', 'EMB-040', 'Inox 304L', 'Ø45 × 80', 0.9, 4, 24, [_Op('Tournage + filetage', _tcn, 7)]),
-  _Article('Pièce de rechange pompe', 'POM-075', 'Inox 316L', 'Ø80 × 60', 2.0, 2, 10, [_Op('Tournage', _tcn, 15), _Op('Fraisage', _cu, 12)]),
+  _Article('Pièce de rechange pompe', 'POM-075', 'Inox 316L', 'Ø80 × 60', 2.0, 2, 10, [
+    _Op('Tournage', _tcn, 15),
+    _Op('Fraisage', _cu, 12),
+  ]),
   _Article('Bouchon fileté 3/4"', 'BOU-034', 'Laiton CuZn39Pb3', 'Hexagone 32', 0.2, 20, 80, [_Op('Décolletage', _tcn, 2.5)]),
-  _Article('Équerre renforcée', 'EQU-120', 'Acier S235', 'Cornière 120 × 120 × 10', 1.5, 6, 30, [_Op('Débit', _scie, 2), _Op('Perçage', _per, 4)]),
+  _Article('Équerre renforcée', 'EQU-120', 'Acier S235', 'Cornière 120 × 120 × 10', 1.5, 6, 30, [
+    _Op('Débit', _scie, 2),
+    _Op('Perçage', _per, 4),
+  ]),
   _Article('Noix de vis trapézoïdale', 'NOI-030', 'Bronze CuSn12', 'Ø50 × 60', 0.8, 4, 16, [_Op('Tournage + filetage Tr30', _tour, 25)]),
   _Article('Plaque à trous (gabarit)', 'GAB-300', 'Alu 6061', 'Plat 300 × 20', 4.0, 1, 4, [_Op('Fraisage + perçages', _cu, 50)]),
-  _Article('Rouleau d\'entraînement', 'ROU-090', 'Acier C45', 'Ø95 × 400', 22.0, 2, 8, [_Op('Tournage', _tcn, 25), _Op('Rectification', _rec, 20)]),
+  _Article('Rouleau d\'entraînement', 'ROU-090', 'Acier C45', 'Ø95 × 400', 22.0, 2, 8, [
+    _Op('Tournage', _tcn, 25),
+    _Op('Rectification', _rec, 20),
+  ]),
 ];
 
 const _clientsDemo = <(String, String)>[
@@ -1087,12 +1233,46 @@ const _clientsDemo = <(String, String)>[
 ];
 
 const _nomsOuvriers = [
-  'Karim Benali', 'Yacine Boudiaf', 'Samir Mansouri', 'Mohamed Cherif', 'Abdelkader Haddad', 'Rabah Meziane', 'Fouad Laib', 'Nabil Saadi',
-  'Hamza Belkacem', 'Lotfi Zerrouki', 'Walid Brahimi', 'Ali Benyahia', 'Amine Hadj', 'Bilal Kaddour', 'Redouane Slimani', 'Tarek Amrani',
-  'Djamel Bouzid', 'Omar Touati', 'Mustapha Rezig', 'Sofiane Gharbi', 'Islam Bensaid', 'Riad Lounes', 'Farid Ait Ali', 'Khaled Djebbar',
-  'Ahmed Bouras', 'Mehdi Benaissa', 'Adel Kherbouche', 'Zoheir Mokrani', 'Nassim Ferroukhi', 'Hichem Bekkouche', 'Salim Rahal',
-  'Yahia Benamar', 'Ismail Merabet', 'Anis Bendjedid', 'Kamel Hamdi', 'Larbi Mebarki', 'Toufik Sahraoui', 'Abderrahmane Ziani',
-  'Said Boukhalfa', 'Noureddine Lakehal',
+  'Karim Benali',
+  'Yacine Boudiaf',
+  'Samir Mansouri',
+  'Mohamed Cherif',
+  'Abdelkader Haddad',
+  'Rabah Meziane',
+  'Fouad Laib',
+  'Nabil Saadi',
+  'Hamza Belkacem',
+  'Lotfi Zerrouki',
+  'Walid Brahimi',
+  'Ali Benyahia',
+  'Amine Hadj',
+  'Bilal Kaddour',
+  'Redouane Slimani',
+  'Tarek Amrani',
+  'Djamel Bouzid',
+  'Omar Touati',
+  'Mustapha Rezig',
+  'Sofiane Gharbi',
+  'Islam Bensaid',
+  'Riad Lounes',
+  'Farid Ait Ali',
+  'Khaled Djebbar',
+  'Ahmed Bouras',
+  'Mehdi Benaissa',
+  'Adel Kherbouche',
+  'Zoheir Mokrani',
+  'Nassim Ferroukhi',
+  'Hichem Bekkouche',
+  'Salim Rahal',
+  'Yahia Benamar',
+  'Ismail Merabet',
+  'Anis Bendjedid',
+  'Kamel Hamdi',
+  'Larbi Mebarki',
+  'Toufik Sahraoui',
+  'Abderrahmane Ziani',
+  'Said Boukhalfa',
+  'Noureddine Lakehal',
 ];
 
 const _prenomsContacts = ['M. Benmoussa', 'Mme Hadjadj', 'M. Larbi', 'Mme Ouadah', 'M. Chaib', 'M. Ferrah', 'Mme Bouchama', 'M. Aouadi'];

@@ -109,10 +109,18 @@ void main() {
 
     test('horloge reculée de plus de 24 h : la dernière date vue est utilisée', () {
       final e = EtatLicence.calculer(
-          maintenant: DateTime(2027, 1, 1), premierDemarrage: debut, derniereDateVue: DateTime(2028, 2, 1), licence: licence);
+        maintenant: DateTime(2027, 1, 1),
+        premierDemarrage: debut,
+        derniereDateVue: DateTime(2028, 2, 1),
+        licence: licence,
+      );
       expect((e.horlogeReculee, e.statut), (true, StatutLicence.expiree));
       final petit = EtatLicence.calculer(
-          maintenant: DateTime(2027, 1, 1, 0), premierDemarrage: debut, derniereDateVue: DateTime(2027, 1, 1, 20), licence: licence);
+        maintenant: DateTime(2027, 1, 1, 0),
+        premierDemarrage: debut,
+        derniereDateVue: DateTime(2027, 1, 1, 20),
+        licence: licence,
+      );
       expect(petit.horlogeReculee, isFalse); // changement d'heure / fuseau toléré
     });
   });
@@ -142,7 +150,9 @@ void main() {
       final codeServeur = await service.codeMachine();
       expect(await service.codeMachine(), codeServeur);
       final cle = await CodecLicence.signer(
-          Licence(codeMachine: codeServeur, societe: 'SARL Test', fin: DateTime(2027, 12, 11), emise: DateTime(2026, 12, 12)), graine);
+        Licence(codeMachine: codeServeur, societe: 'SARL Test', fin: DateTime(2027, 12, 11), emise: DateTime(2026, 12, 12)),
+        graine,
+      );
 
       await expectLater(service.installer('n\'importe quoi'), throwsA(isA<LicenceException>()));
       final l = await service.installer(cle);
@@ -163,6 +173,45 @@ void main() {
       await params.ecrire(LicenceService.cleLicence, 'USF1.abc.def');
       horloge.valeur = DateTime(2027, 2, 1);
       expect((await service.etat()).statut, StatutLicence.expiree);
+      await db.close();
+    });
+
+    test('X1 : base venue d\'un autre PC — licence gardée 7 jours, demande de transfert, puis nouvelle clé', () async {
+      final db = await baseDeTest();
+      final horloge = HorlogeFixe(DateTime(2026, 12, 12, 9));
+      final params = ParametresRepository(db, horloge: horloge);
+      final (graine, pub) = await paireDeTest();
+      final service = LicenceService(parametres: params, dossierDonnees: dossier, horloge: horloge, clePublique: pub);
+      await service.etat(); // premier démarrage : l'essai commence
+      // La base restaurée contient la clé de l'ANCIEN PC.
+      final ancienne = await CodecLicence.signer(
+        Licence(codeMachine: 'AAAA-BBBB-CCCC-DDDD', societe: 'SARL Test', fin: DateTime(2027, 12, 11), emise: DateTime(2026, 1, 1)),
+        graine,
+      );
+      await params.ecrire(LicenceService.cleLicence, ancienne);
+      horloge.valeur = DateTime(2027, 3, 1, 9); // essai fini depuis longtemps
+      var e = await service.etat();
+      expect((e.statut, e.transfertJours, e.licence?.societe), (StatutLicence.active, 7, 'SARL Test'));
+      final demande = (await service.demandeTransfert())!;
+      expect(demande, contains('AAAA-BBBB-CCCC-DDDD'));
+      expect(demande, contains(await service.codeMachine()));
+      expect(demande, contains('2027-12-11'));
+      expect(etatDepuisJson(await params.lire<Object>(LicenceService.cleEtat))?.transfertJours, 7);
+
+      horloge.valeur = DateTime(2027, 3, 6, 9);
+      expect((await service.etat()).transfertJours, 2);
+      horloge.valeur = DateTime(2027, 3, 8, 9);
+      e = await service.etat();
+      expect((e.statut, e.transfertJours), (StatutLicence.expiree, null), reason: 'plus de 7 jours : lecture seule');
+
+      // L'éditeur envoie une clé pour le nouveau code, même fin.
+      final nouvelle = await CodecLicence.signer(
+        Licence(codeMachine: await service.codeMachine(), societe: 'SARL Test', fin: DateTime(2027, 12, 11), emise: DateTime(2027, 3, 8)),
+        graine,
+      );
+      await service.installer(nouvelle);
+      e = await service.etat();
+      expect((e.statut, e.transfertJours), (StatutLicence.active, null));
       await db.close();
     });
   });

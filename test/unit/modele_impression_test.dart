@@ -20,7 +20,12 @@ final _png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQ
 
 PolicesPdf _polices() {
   pw.Font f(String n) => pw.Font.ttf(File('assets/fonts/$n.ttf').readAsBytesSync().buffer.asByteData());
-  return PolicesPdf(normal: f('IBMPlexSans-Regular'), gras: f('IBMPlexSans-Bold'), arabe: f('IBMPlexSansArabic-Regular'), arabeGras: f('IBMPlexSansArabic-Bold'));
+  return PolicesPdf(
+    normal: f('IBMPlexSans-Regular'),
+    gras: f('IBMPlexSans-Bold'),
+    arabe: f('IBMPlexSansArabic-Regular'),
+    arabeGras: f('IBMPlexSansArabic-Bold'),
+  );
 }
 
 void main() {
@@ -37,7 +42,11 @@ void main() {
       margeMm: 15,
       langue: LangueDocument.fr,
       montantLettres: false,
-      colonnes: const [ColonneModele('montant'), ColonneModele('designation', libelle: 'Article'), ColonneModele('numero', visible: false)],
+      colonnes: const [
+        ColonneModele('montant'),
+        ColonneModele('designation', libelle: 'Article'),
+        ColonneModele('numero', visible: false),
+      ],
     );
     final relu = ModeleImpression.fromJson(TypeDocument.facture, jsonDecode(jsonEncode(m.toJson())) as Map<String, Object?>);
     expect(relu.couleur, 0xFF15803D);
@@ -52,8 +61,14 @@ void main() {
     expect([for (final c in relu.colonnesVisibles) c.id], ['montant', 'designation', 'quantite', 'prixUnitaire']);
     expect(relu.colonnesVisibles[1].libelle, 'Article');
 
-    final abime = ModeleImpression.fromJson(TypeDocument.ficheSuiveuse,
-        {'taille': 'énorme', 'couleur': 'rouge', 'lignesFiche': 99, 'margeMm': 1, 'colonnes': 'x', 'hauteurLogo': 500});
+    final abime = ModeleImpression.fromJson(TypeDocument.ficheSuiveuse, {
+      'taille': 'énorme',
+      'couleur': 'rouge',
+      'lignesFiche': 99,
+      'margeMm': 1,
+      'colonnes': 'x',
+      'hauteurLogo': 500,
+    });
     expect(abime.taille, TaillePolice.normale);
     expect(abime.couleur, ModeleImpression.couleurParDefaut);
     expect(abime.lignesFiche, ModeleImpression.lignesFicheMax);
@@ -63,8 +78,13 @@ void main() {
   });
 
   test('colonnes obligatoires toujours imprimées', () {
-    final m = ModeleImpression.parDefaut(TypeDocument.facture)
-        .copie(colonnes: const [ColonneModele('designation', visible: false), ColonneModele('montant', visible: false), ColonneModele('prixUnitaire', visible: false)]);
+    final m = ModeleImpression.parDefaut(TypeDocument.facture).copie(
+      colonnes: const [
+        ColonneModele('designation', visible: false),
+        ColonneModele('montant', visible: false),
+        ColonneModele('prixUnitaire', visible: false),
+      ],
+    );
     expect([for (final c in m.colonnesVisibles) c.id], ['designation', 'montant', 'numero', 'quantite']);
   });
 
@@ -84,8 +104,10 @@ void main() {
 
     await repo.ecrireImage(ModelesImpressionRepository.cleLogo, _png);
     expect((await repo.charger()).logo, _png);
-    expect(() => repo.ecrireImage(ModelesImpressionRepository.cleCachet, Uint8List(ModelesImpressionRepository.tailleMaxImage + 1)),
-        throwsArgumentError);
+    expect(
+      () => repo.ecrireImage(ModelesImpressionRepository.cleCachet, Uint8List(ModelesImpressionRepository.tailleMaxImage + 1)),
+      throwsArgumentError,
+    );
     await repo.ecrireImage(ModelesImpressionRepository.cleLogo, null);
     expect((await repo.charger()).logo, isNull);
 
@@ -110,16 +132,20 @@ void main() {
             mentions: 'Garantie 3 mois.',
             format: t == TypeDocument.ficheSuiveuse ? FormatPapier.a4 : FormatPapier.a5,
             lignesFiche: 10,
-            colonnes: [for (final id in ModeleImpression.colonnesDisponibles(t).reversed) ColonneModele(id, libelle: id == 'quantite' ? 'Qté' : null)],
+            colonnes: [
+              for (final id in ModeleImpression.colonnesDisponibles(t).reversed)
+                ColonneModele(id, libelle: id == 'quantite' ? 'Qté' : null),
+            ],
           ),
       },
     );
     for (final langue in ['fr', 'ar']) {
       final docs = DocumentsPdf(
-          l: lookupAppLocalizations(Locale(langue)),
-          polices: _polices(),
-          atelier: const InfosAtelier({'nom_atelier': 'Atelier Blida', 'nif': '1', 'rib': '00799999000123456789'}),
-          reglages: reglages);
+        l: lookupAppLocalizations(Locale(langue)),
+        polices: _polices(),
+        atelier: const InfosAtelier({'nom_atelier': 'Atelier Blida', 'nif': '1', 'rib': '00799999000123456789'}),
+        reglages: reglages,
+      );
       for (final t in TypeDocument.values) {
         final octets = await ExemplesImpression(DateTime.utc(2026, 12, 13, 9)).pdf(docs, t, tvaPct: 19);
         expect(String.fromCharCodes(octets.take(5)), '%PDF-', reason: '$t $langue');
@@ -132,10 +158,11 @@ void main() {
     expect(imagePdf(Uint8List.fromList([1, 2, 3])), isNull);
     expect(imagePdf(_png), isNotNull);
     final docs = DocumentsPdf(
-        l: lookupAppLocalizations(const Locale('fr')),
-        polices: _polices(),
-        atelier: const InfosAtelier({}),
-        reglages: ReglagesImpression(logo: Uint8List.fromList([9, 9, 9])));
+      l: lookupAppLocalizations(const Locale('fr')),
+      polices: _polices(),
+      atelier: const InfosAtelier({}),
+      reglages: ReglagesImpression(logo: Uint8List.fromList([9, 9, 9])),
+    );
     final octets = await ExemplesImpression(DateTime.utc(2026, 12, 13)).pdf(docs, TypeDocument.bonLivraison);
     expect(String.fromCharCodes(octets.take(5)), '%PDF-');
 

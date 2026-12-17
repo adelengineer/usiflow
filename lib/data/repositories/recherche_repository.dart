@@ -22,8 +22,9 @@ class RechercheRepository {
     final t = texte.trim();
     if (t.length < 2) return const [];
     final motif = '%${t.replaceAll('%', r'\%').replaceAll('_', r'\_')}%';
-    final rows = await db.customSelect(
-      r'''
+    final rows = await db
+        .customSelect(
+          r'''
 SELECT p.id, p.numero, p.designation, p.etape_actuelle, c.societe
 FROM piece p
 JOIN commande cmd ON cmd.id = p.commande_id
@@ -35,9 +36,10 @@ WHERE p.supprime = 0 AND (
              WHERE ll.piece_id = p.id AND l.numero_bl LIKE ?1 ESCAPE '\'))
 ORDER BY p.updated_at DESC
 LIMIT ?2''',
-      variables: [Variable.withString(motif), Variable.withInt(limite)],
-      readsFrom: {db.pieces, db.commandes, db.clients, db.livraisonLignes, db.livraisons},
-    ).get();
+          variables: [Variable.withString(motif), Variable.withInt(limite)],
+          readsFrom: {db.pieces, db.commandes, db.clients, db.livraisonLignes, db.livraisons},
+        )
+        .get();
     return [
       for (final r in rows)
         ResultatRecherche(
