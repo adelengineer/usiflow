@@ -254,9 +254,14 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
           // d'une machine (reste réaffecté, retouche en trop) en sort ; sinon l'ouvrier
           // le voit toujours sur son téléphone et risque de faire des pièces en trop.
           final now = horloge.maintenant();
+          // Une machine encore « en cours » (le bureau a fait passer la pièce) : l'ouvrier
+          // est prévenu et son travail sort de la file aussi.
+          if (await machinesAuTravail(p.id) > 0) {
+            await NotificationsRepository(db, historique, horloge: horloge).envoyerAuxOuvriersDeLaPiece(p.id, TypeNotification.retrait, acteur: acteur);
+          }
           await db.customUpdate(
             "UPDATE affectation SET statut = 'retiree', updated_at = ?1, appareil_origine = ?2 "
-            "WHERE statut = 'en_file' AND supprime = 0 AND operation_id IN (SELECT id FROM operation WHERE piece_id = ?3)",
+            "WHERE statut IN ('en_file', 'en_cours') AND supprime = 0 AND operation_id IN (SELECT id FROM operation WHERE piece_id = ?3)",
             variables: [Variable.withString(now.toIso8601String()), Variable<String>(acteur.appareilId), Variable.withString(p.id)],
             updates: {db.affectations},
           );

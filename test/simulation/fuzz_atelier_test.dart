@@ -14,9 +14,11 @@ import 'package:usiflow/data/repositories/commandes_repository.dart';
 import 'package:usiflow/data/repositories/encaissements_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
+import 'package:usiflow/data/repositories/livraisons_repository.dart';
 
 import 'atelier_simule_test.dart' show Atelier, Appareil;
 
+final elargi = Platform.environment['FUZZ_ELARGI'] != '0';
 final _tous = int.parse(Platform.environment['FUZZ_TOUS'] ?? '5');
 const _refusMetier = <Type>[FluxException, EncaissementException, CommandeException, ClientException];
 
@@ -229,6 +231,71 @@ class Fuzz {
     await _faire('srv:annulerBL', () => w.livraisons.annulerBl(_pick(bls)['id'] as String, motif: 'erreur', acteur: w.resp));
   }
 
+
+  // ------------------------------------------------------------------ actions élargies
+  Future<void> cheque() async {
+    final l = await _q(null, "SELECT id FROM paiement WHERE mode = 'cheque' AND statut = 'valide' AND supprime = 0 AND IFNULL(cheque_statut, '') NOT IN ('encaisse','rejete')");
+    if (l.isEmpty) return;
+    final id = _pick(l)['id'] as String;
+    if (r.nextBool()) {
+      await _faire('srv:chèque encaissé', () => w.encaissements.encaisserCheque(id, acteur: w.resp));
+    } else {
+      await _faire('srv:chèque rejeté', () => w.encaissements.rejeterCheque(id, motif: 'sans provision', acteur: w.resp));
+    }
+  }
+
+  Future<void> paiementGlobal() async {
+    await _faire('srv:paiement global', () async {
+      await w.encaissements.enregistrerGlobal(clientId: w.clientId, montant: (1 + r.nextInt(40)) * 500.0, mode: r.nextInt(3) == 0 ? 'cheque' : 'especes', acteur: w.resp);
+    });
+  }
+
+  Future<void> acompte() async {
+    await _faire('srv:acompte', () async {
+      await w.encaissements.enregistrerAcompte(clientId: w.clientId, montant: (1 + r.nextInt(10)) * 1000.0, mode: 'especes', acteur: w.resp);
+    });
+  }
+
+  Future<void> retourClient() async {
+    final l = await _q(null, "SELECT l.livraison_id, l.piece_id, l.quantite FROM livraison_ligne l JOIN livraison b ON b.id = l.livraison_id WHERE b.statut = 'valide' AND l.supprime = 0 AND l.quantite > 0");
+    if (l.isEmpty) return;
+    final x = _pick(l);
+    final d = _pick(DecisionRetour.values);
+    await _faire('srv:retour client(${d.name})', () async {
+      await w.livraisons.enregistrerRetour(
+        livraisonId: x['livraison_id'] as String,
+        pieceId: x['piece_id'] as String,
+        quantite: 1 + r.nextInt(x['quantite'] as int),
+        motif: 'défaut',
+        decision: d,
+        montantAvoir: d == DecisionRetour.avoir ? 500 : null,
+        acteur: w.resp,
+      );
+    });
+  }
+
+  Future<void> interrompreOuTransferer() async {
+    final a = await _affectation(null, "'en_cours'");
+    if (a == null) return;
+    final q = r.nextInt((a['quantite'] as int) + 1);
+    if (r.nextBool()) {
+      await _faire('srv:interrompre', () => w.atelier.interrompre(a['id'] as String, quantiteFaite: q, acteur: w.resp));
+    } else {
+      await _faire('srv:transférer', () => w.atelier.transferer(a['id'] as String, ouvrierId: _pick(w.ouvriers.values.toList()), quantiteFaite: q, acteur: w.resp));
+    }
+  }
+
+  Future<void> pretes(Appareil t) async {
+    final a = await _affectation(t, "'en_cours'");
+    if (a == null) return;
+    await _faire('${t.id}:prêtes', () => t.atelier.signalerPretes(a['id'] as String, quantite: r.nextInt((a['quantite'] as int) + 1), acteur: _acteurTel(t, a['ouvrier_id'] as String?)));
+  }
+
+  Future<void> facturer() async {
+    final bls = await _q(null, "SELECT id FROM livraison WHERE statut = 'valide' AND supprime = 0");
+    if (bls.isEmpty) return;
+    await _faire('srv:facture', () => w.encaissements.facturer(_pick(bls)['id'] as String, surServeur: true, acteur: w.resp));
+  }
   // ------------------------------------------------------------------ actions téléphone
   Future<void> telephone(Appareil t) async {
     final a = await _affectation(t, "'en_file','en_cours','terminee'");
@@ -298,6 +365,13 @@ class Fuzz {
       "SELECT pc.id, pc.etape_actuelle, o.statut FROM piece pc JOIN operation o ON o.piece_id = pc.id AND o.supprime = 0 "
           "WHERE pc.etape_actuelle IN ('controle','tarification','livraison') AND o.statut NOT IN ('terminee') AND pc.quantite_a_refaire = 0",
     );
+    await regle(
+      'crédit client négatif',
+      "SELECT c.id, (SELECT IFNULL(SUM(montant),0) FROM paiement p WHERE p.client_id = c.id AND p.livraison_id IS NULL AND p.supprime = 0 AND p.statut = 'valide' AND p.mode <> 'credit') "
+          "- (SELECT IFNULL(SUM(montant),0) FROM paiement p WHERE p.client_id = c.id AND p.supprime = 0 AND p.statut = 'valide' AND p.mode = 'credit') AS credit FROM client c WHERE credit < -0.5",
+    );
+    await regle('montant négatif ou nul', "SELECT id, montant FROM paiement WHERE montant <= 0 AND supprime = 0");
+    await regle('quantité livrée nulle ou négative', "SELECT id, quantite FROM livraison_ligne WHERE quantite < 0 AND supprime = 0");
     final nPay = (await _q(null, 'SELECT COUNT(*) n FROM paiement')).single['n'] as int;
     if (nPay < maxPaiements) _bug('INVARIANT paiement disparu', '$quand : $nPay < $maxPaiements');
     maxPaiements = max(maxPaiements, nPay);
@@ -406,6 +480,17 @@ class Fuzz {
         await encaisser(r.nextBool() ? null : poste);
       } else if (x < 85) {
         await annulerBl();
+      } else if (x < 92 && elargi) {
+        await switch (r.nextInt(8)) {
+          0 => cheque(),
+          1 => paiementGlobal(),
+          2 => acompte(),
+          3 => retourClient(),
+          4 => interrompreOuTransferer(),
+          5 => pretes(_pick(tels)),
+          6 => facturer(),
+          _ => cheque(),
+        };
       } else {
         final a = _pick(w.appareils);
         await _faire('${a.id}:synchro', () async => a.synchro());

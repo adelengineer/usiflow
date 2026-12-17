@@ -1017,6 +1017,13 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     if (p.etapeActuelle == EtapeCode.fabrication.name && !a.retouche) await _terminerEtAvancer(p, acteur);
   });
 
+  /// G1 — le reste d'un travail interrompu / transféré ne repart en file que si la
+  /// pièce est encore en Fabrication (sinon : travail fantôme sur une pièce livrée).
+  Future<bool> _enFabrication(Affectation a) async {
+    final op = await (db.select(db.operations)..where((o) => o.id.equals(a.operationId))).getSingle();
+    return (await flux.piece(op.pieceId)).etapeActuelle == EtapeCode.fabrication.name;
+  }
+
   Future<void> _terminerEtAvancer(Piece p, Acteur acteur) async {
     await _terminerOperationsFinies(p, acteur);
     final ops = await flux.operations(p.id);
@@ -1788,7 +1795,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     await fin(affectationId, quantite: quantiteFaite, acteur: acteur, saisie: true, note: 'interruption', source: 'pc');
     final reste = a.quantite - quantiteFaite;
     String? id;
-    if (reste > 0) {
+    if (reste > 0 && await _enFabrication(a)) {
       id = await _copier(a, quantite: reste, acteur: acteur);
       // Juste après le premier travail en attente de la machine (l'urgence).
       final file =
@@ -1918,7 +1925,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
       if (quantiteFaite < 0 || quantiteFaite > a.quantite) throw const FluxException(ErreurFlux.quantiteInvalide);
       await fin(a.id, quantite: quantiteFaite, acteur: acteur, saisie: true, note: 'transfert', source: 'pc');
       final reste = a.quantite - quantiteFaite;
-      if (reste > 0) id = await _copier(a, quantite: reste, machineId: m, ouvrierId: ouvrierId, acteur: acteur);
+      if (reste > 0 && await _enFabrication(a)) id = await _copier(a, quantite: reste, machineId: m, ouvrierId: ouvrierId, acteur: acteur);
     }
     if (id != null && enTete) await mettreEnPremier(id, acteur: acteur);
     final ouvrier = await (db.select(db.utilisateurs)..where((u) => u.id.equals(ouvrierId))).getSingleOrNull();
