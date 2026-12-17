@@ -6,6 +6,7 @@ import '../../core/util/horloge.dart';
 import '../../domain/etapes.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
+import 'notifications_repository.dart';
 import 'stock_repository.dart';
 
 enum ErreurFlux {
@@ -30,6 +31,9 @@ enum ErreurFlux {
 
   /// J6 — Op.N : plus de pièces que l'opération précédente n'en a données.
   depassePrecedente,
+
+  /// J7 — reculer alors qu'une machine travaille encore sur la pièce.
+  machineAuTravail,
   machineEnDouble,
   provenanceInvalide,
   stockInsuffisant,
@@ -269,8 +273,42 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
         return s;
       });
 
+  /// J7 — affectations en cours (une machine travaille) sur la pièce.
+  Future<int> machinesAuTravail(String pieceId) async => (await db
+          .customSelect(
+            "SELECT COUNT(*) AS n FROM affectation a JOIN operation o ON o.id = a.operation_id "
+            "WHERE o.piece_id = ?1 AND a.supprime = 0 AND a.statut = 'en_cours'",
+            variables: [Variable.withString(pieceId)],
+          )
+          .getSingle())
+      .read<int>('n');
+
+  /// J7 — matière sortie du magasin pour cette pièce (achats valides « du stock »).
+  Future<bool> matiereDuStock(String pieceId) async =>
+      (await db
+          .customSelect(
+            "SELECT 1 FROM mouvement_stock m JOIN achat a ON a.id = m.achat_id WHERE a.piece_id = ?1 AND a.statut = 'valide' "
+            "AND m.supprime = 0 AND m.origine = 'piece' LIMIT 1",
+            variables: [Variable.withString(pieceId)],
+          )
+          .getSingleOrNull()) !=
+      null;
+
   /// Retour arrière (§ 3, toutes les étapes) : motif obligatoire, rien n'est effacé.
-  Future<String> reculer(String pieceId, {required Acteur acteur, String? motifId, String? motifTexte}) => db.transaction(() async {
+  Future<String> reculer(
+    String pieceId, {
+    required Acteur acteur,
+    String? motifId,
+    String? motifTexte,
+
+    /// J7 — une machine travaille encore sur la pièce : reculer quand même (son travail
+    /// est retiré ; une FIN qui arrive ensuite est signalée au bureau, pas perdue).
+    bool forcer = false,
+
+    /// J7 — retour à Achats : la matière prise du magasin y retourne-t-elle vraiment ?
+    /// (false = elle est déjà coupée / usinée : le stock ne bouge pas).
+    bool matiereRendue = true,
+  }) => db.transaction(() async {
     if (motifId == null && (motifTexte == null || motifTexte.trim().isEmpty)) {
       throw const FluxException(ErreurFlux.motifObligatoire);
     }
@@ -280,9 +318,12 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
     final now = horloge.maintenant();
     // Défaire proprement ce que l'étape quittée avait validé.
     if (p.etapeActuelle == EtapeCode.fabrication.name) {
+      if (!forcer && await machinesAuTravail(p.id) > 0) throw const FluxException(ErreurFlux.machineAuTravail);
+      // Les ouvriers qui avaient la pièce dans leur file sont prévenus : elle n'y est plus.
+      await NotificationsRepository(db, historique, horloge: horloge).envoyerAuxOuvriersDeLaPiece(p.id, TypeNotification.retrait, acteur: acteur);
       await db.customUpdate(
         "UPDATE affectation SET statut = 'retiree', updated_at = ?1, appareil_origine = ?2 "
-        "WHERE statut = 'en_file' AND operation_id IN (SELECT id FROM operation WHERE piece_id = ?3)",
+        "WHERE statut IN ('en_file', 'en_cours') AND operation_id IN (SELECT id FROM operation WHERE piece_id = ?3)",
         variables: [Variable.withString(now.toIso8601String()), Variable<String>(acteur.appareilId), Variable.withString(p.id)],
         updates: {db.affectations},
       );
@@ -321,7 +362,7 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
       // On revient à Achats : l'achat confirmé par erreur est annulé (jamais supprimé),
       // et la matière prise du magasin y retourne.
       final valides = await (db.select(db.achats)..where((a) => a.pieceId.equals(p.id) & a.statut.equals('valide'))).get();
-      await stock.annulerSortiesAchats([for (final a in valides) a.id], acteur: acteur);
+      if (matiereRendue) await stock.annulerSortiesAchats([for (final a in valides) a.id], acteur: acteur);
       await (db.update(db.achats)..where((a) => a.pieceId.equals(p.id) & a.statut.equals('valide'))).write(
         AchatsCompanion(statut: const Value('annule'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
       );

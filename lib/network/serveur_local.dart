@@ -134,6 +134,7 @@ class ServeurLocal {
               'piece': {'prix_final'},
             }
           : const {},
+      filtres: telephone ? filtresTelephone(horloge.maintenant().subtract(AppConfig.historiqueTelephone)) : const {},
     );
     if (telephone && page.tables['utilisateur_machine'] != null) {
       // Habilitation ajoutée / retirée : la ligne de l'ouvrier repart avec (ou sans) son PIN.
@@ -276,6 +277,9 @@ class LecteurRevisions {
     required List<String> tables,
     required int limite,
     Map<String, Set<String>> masquer = const {},
+
+    /// Condition SQL supplémentaire par table (J4 : le téléphone ne reçoit pas l'archive).
+    Map<String, String> filtres = const {},
   }) async {
     return db.transaction(() async {
       final courante = int.tryParse(await db.lireEtat('rev_courante') ?? '0') ?? 0;
@@ -285,7 +289,7 @@ class LecteurRevisions {
       for (final t in tables) {
         final rows = await db
             .customSelect(
-              'SELECT * FROM $t WHERE rev > ? AND rev <= ? ORDER BY rev LIMIT ?',
+              'SELECT * FROM $t WHERE rev > ? AND rev <= ?${filtres[t] == null ? '' : ' AND (${filtres[t]})'} ORDER BY rev LIMIT ?',
               variables: [Variable.withInt(depuis), Variable.withInt(courante), Variable.withInt(limite)],
             )
             .get();
@@ -305,4 +309,27 @@ class LecteurRevisions {
       return PageRevisions(jusqua: coupure, complet: complet, tables: tablesFinales);
     });
   }
+}
+
+/// J4 — un téléphone n'a besoin que du travail en cours : les pièces archivées depuis
+/// plus de [AppConfig.historiqueTelephone] (et tout ce qui en dépend) ne lui sont pas
+/// envoyées. Une ligne modifiée depuis repart normalement (sa date est récente).
+Map<String, String> filtresTelephone(DateTime avant) {
+  final d = "julianday('${avant.toUtc().toIso8601String()}')";
+  // Pièces sorties de l'atelier (Tarification et après) sans changement depuis 30 jours.
+  final anciennes =
+      "SELECT id FROM piece WHERE etape_actuelle IN ('tarification','livraison','paiement','archive') AND julianday(updated_at) < $d";
+  final ops = 'SELECT id FROM operation WHERE piece_id IN ($anciennes)';
+  final affs = 'SELECT id FROM affectation WHERE operation_id IN ($ops)';
+  return {
+    'commande': "julianday(updated_at) >= $d OR EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = commande.id AND p.id NOT IN ($anciennes)) "
+        'OR NOT EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = commande.id)',
+    'piece': 'id NOT IN ($anciennes)',
+    'plan': 'piece_id IS NULL OR piece_id NOT IN ($anciennes)',
+    'operation': 'piece_id NOT IN ($anciennes)',
+    'affectation': 'operation_id NOT IN ($ops)',
+    'pointage': 'affectation_id NOT IN ($affs)',
+    'transfert_operation': 'affectation_id NOT IN ($affs)',
+    'notification': "julianday(date) >= $d",
+  };
 }

@@ -149,11 +149,7 @@ class _Kanban extends ConsumerWidget {
       } else {
         final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.retourArriere);
         if (m == null || !context.mounted) return;
-        await executer(
-          context,
-          () => flux.reculer(p.piece.id, motifId: m.motifId, motifTexte: m.texte, acteur: acteur),
-          succes: l.retourFait,
-        );
+        await reculerPiece(context, ref, p.piece.id, m);
       }
     }
 

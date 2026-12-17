@@ -46,6 +46,7 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.dejaAffectee => l.erreurDejaAffectee,
   ErreurFlux.depasseReste => l.erreurQuantiteSansMachine,
   ErreurFlux.depassePrecedente => l.erreurDepassePrecedente,
+  ErreurFlux.machineAuTravail => l.erreurMachineAuTravail,
   ErreurFlux.machineEnDouble => l.erreurMachineEnDouble,
   ErreurFlux.provenanceInvalide => l.erreurProvenance,
   ErreurFlux.stockInsuffisant => l.erreurStockInsuffisant,
@@ -214,6 +215,58 @@ Future<bool> executerFin(BuildContext context, Future<void> Function(bool forcer
       await action(true);
     }
   }, succes: succes);
+}
+
+/// Retour arrière avec les deux questions de J7 : une machine travaille encore sur la
+/// pièce ? (on prévient, on retire son travail si le bureau confirme) ; retour à Achats
+/// avec de la matière prise du magasin ? (revient-elle vraiment au stock ?).
+Future<bool> reculerPiece(BuildContext context, WidgetRef ref, String pieceId, ({String? motifId, String? texte}) m) async {
+  final l = context.l10n;
+  final flux = ref.read(fluxRepoProvider);
+  final acteur = ref.read(acteurProvider);
+  final p = await flux.piece(pieceId);
+  var matiereRendue = true;
+  if (p.etapeActuelle == EtapeCode.fabrication.name && await flux.precedente(p) == EtapeCode.achats.name && await flux.matiereDuStock(pieceId)) {
+    if (!context.mounted) return false;
+    final r = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        key: const Key('matiere-rendue'),
+        icon: const Icon(Icons.inventory_2_outlined, color: AppColors.orange),
+        content: Text(l.matiereRevientAuStock),
+        actions: [
+          TextButton(key: const Key('matiere-rendue-non'), onPressed: () => Navigator.of(c).pop(false), child: Text(l.matiereDejaUtilisee)),
+          FilledButton(key: const Key('matiere-rendue-oui'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.matiereRemiseAuStock)),
+        ],
+      ),
+    );
+    if (r == null) return false;
+    matiereRendue = r;
+  }
+  if (!context.mounted) return false;
+  return executer(context, () async {
+    Future<void> faire(bool forcer) =>
+        flux.reculer(pieceId, motifId: m.motifId, motifTexte: m.texte, forcer: forcer, matiereRendue: matiereRendue, acteur: acteur);
+    try {
+      await faire(false);
+    } on FluxException catch (e) {
+      if (e.erreur != ErreurFlux.machineAuTravail || !context.mounted) rethrow;
+      final oui = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          key: const Key('machine-au-travail'),
+          icon: const Icon(Icons.precision_manufacturing_outlined, color: AppColors.rouge),
+          content: Text(l.machineAuTravailConfirmer),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
+            FilledButton(key: const Key('machine-au-travail-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.reculerQuandMeme)),
+          ],
+        ),
+      );
+      if (oui != true) rethrow;
+      await faire(true);
+    }
+  }, succes: l.retourFait);
 }
 
 /// Isole un texte technique latin (brut, cotes, références) dans une phrase arabe :
@@ -393,11 +446,7 @@ class BoutonRetour extends ConsumerWidget {
       onPressed: () async {
         final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.retourArriere);
         if (m == null || !context.mounted) return;
-        await executer(
-          context,
-          () => ref.read(fluxRepoProvider).reculer(pieceId, motifId: m.motifId, motifTexte: m.texte, acteur: ref.read(acteurProvider)),
-          succes: l.retourFait,
-        );
+        await reculerPiece(context, ref, pieceId, m);
       },
     );
   }

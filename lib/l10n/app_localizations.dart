@@ -6853,6 +6853,48 @@ abstract class AppLocalizations {
   /// **'L\'export Excel du jour a échoué (dossier introuvable ou clé USB retirée ?). Vérifiez le dossier dans Paramètres → Sauvegarde, puis « Exporter maintenant ».'**
   String get exportExcelEchoue;
 
+  /// No description provided for @erreurMachineAuTravail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une machine travaille encore sur cette pièce.'**
+  String get erreurMachineAuTravail;
+
+  /// No description provided for @machineAuTravailConfirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une machine travaille encore sur cette pièce (DÉBUT pointé). Si vous reculez, son travail est retiré de la file et l\'ouvrier est prévenu ; une FIN qui arriverait ensuite sera signalée au bureau. Reculer quand même ?'**
+  String get machineAuTravailConfirmer;
+
+  /// No description provided for @reculerQuandMeme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reculer quand même'**
+  String get reculerQuandMeme;
+
+  /// No description provided for @matiereRevientAuStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'De la matière a été prise du magasin pour cette pièce. Revient-elle au stock, ou est-elle déjà coupée / usinée ?'**
+  String get matiereRevientAuStock;
+
+  /// No description provided for @matiereRemiseAuStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle revient au stock'**
+  String get matiereRemiseAuStock;
+
+  /// No description provided for @matiereDejaUtilisee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà coupée / utilisée'**
+  String get matiereDejaUtilisee;
+
+  /// No description provided for @synchroEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception des données… {n} lignes'**
+  String synchroEnCours(int n);
+
   /// No description provided for @notifCommandeModifiee.
   ///
   /// In fr, this message translates to:

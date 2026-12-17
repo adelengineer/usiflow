@@ -92,7 +92,11 @@ class BandeauReseau extends ConsumerWidget {
                 ),
               ),
               Text(
-                etat.enAttente == 0 ? l.toutEstEnvoye : l.actionsEnAttente(etat.enAttente),
+                etat.recues > 0
+                    ? l.synchroEnCours(etat.recues)
+                    : etat.enAttente == 0
+                    ? l.toutEstEnvoye
+                    : l.actionsEnAttente(etat.enAttente),
                 style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
             ],

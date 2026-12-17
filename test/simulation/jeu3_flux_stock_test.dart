@@ -162,7 +162,9 @@ void main() {
     await tk.atelier.debut(a10, acteur: ouv(w, 'Karim', tk));
     await tk.synchro();
     final avant = await x.stock.disponible(x.article);
-    await w.flux.reculer(x.piece, motifTexte: 'mauvaise matière', acteur: w.resp);
+    // v0.3.33 (J7) : refusé tant que la machine travaille, sauf confirmation.
+    await expectLater(w.flux.reculer(x.piece, motifTexte: 'mauvaise matière', acteur: w.resp), throwsA(isA<FluxException>()));
+    await w.flux.reculer(x.piece, motifTexte: 'mauvaise matière', forcer: true, acteur: w.resp);
     final apres = await x.stock.disponible(x.article);
     final aff = await (w.s.db.select(w.s.db.affectations)..where((a) => a.id.equals(a10))).getSingle();
     // Le téléphone (hors ligne) finit quand même ses pièces.
@@ -175,6 +177,9 @@ void main() {
     // ignore: avoid_print
     print('J3-6b stock avant=$avant après retour=$apres ; affectation en cours après retour=${aff.statut} ; '
         'après FIN du téléphone : étape=${p.etapeActuelle} faite=${p.quantiteFaite} achats=${achats.map((a) => a.statut)} alertes=${alertes.map((a) => a.texte ?? a.type)}');
+    expect(aff.statut, 'retiree', reason: 'le travail de la machine est retiré');
+    expect(apres, greaterThan(avant), reason: 'matière rendue au stock (choix par défaut)');
+    expect(alertes.map((a) => a.texte), contains('travail_sur_retiree'), reason: 'la FIN tardive est signalée, pas perdue');
   });
 
   test('J3-5 fiche suiveuse : imprimante en panne puis réimpression → une seule fiche en attente', () async {

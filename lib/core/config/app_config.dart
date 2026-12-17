@@ -41,6 +41,9 @@ abstract final class AppConfig {
   /// J1 — appareil actif pas synchronisé depuis plus longtemps : alerte au PC.
   static const Duration alerteAppareilMuet = Duration(hours: 2);
 
+  /// J4 — le téléphone ne reçoit pas les pièces archivées depuis plus longtemps.
+  static const Duration historiqueTelephone = Duration(days: 30);
+
   /// Durée de validité d'un code d'appairage affiché sur le Serveur.
   static const Duration validiteCodeAppairage = Duration(minutes: 10);
 

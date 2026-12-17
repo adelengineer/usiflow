@@ -75,6 +75,7 @@ class EtatSynchro {
     this.miseAJourRequise = false,
     this.erreurInterne = false,
     this.attenteDepuis,
+    this.recues = 0,
   });
   final EtatConnexion connexion;
   final DateTime? derniereSynchro;
@@ -98,6 +99,9 @@ class EtatSynchro {
   /// J1 — heure de la plus ancienne action pas encore envoyée au Serveur.
   final DateTime? attenteDepuis;
 
+  /// J4 — lignes déjà reçues pendant une longue synchro (1re synchro d'un poste) ; 0 sinon.
+  final int recues;
+
   EtatSynchro copyWith({
     EtatConnexion? connexion,
     DateTime? derniereSynchro,
@@ -107,6 +111,7 @@ class EtatSynchro {
     bool? miseAJourRequise,
     bool? erreurInterne,
     DateTime? Function()? attenteDepuis,
+    int? recues,
   }) => EtatSynchro(
         connexion: connexion ?? this.connexion,
         derniereSynchro: derniereSynchro ?? this.derniereSynchro,
@@ -116,6 +121,7 @@ class EtatSynchro {
         miseAJourRequise: miseAJourRequise ?? this.miseAJourRequise,
         erreurInterne: erreurInterne ?? this.erreurInterne,
         attenteDepuis: attenteDepuis == null ? this.attenteDepuis : attenteDepuis(),
+        recues: recues ?? this.recues,
       );
 }
 
@@ -184,6 +190,7 @@ class ServiceSynchronisation {
           rejets: int.tryParse(await db.lireEtat('rejets_envoi') ?? '0') ?? 0,
           erreurInterne: false,
           attenteDepuis: await _attente(file),
+          recues: 0,
         ),
       );
     } on ReseauException catch (e) {
@@ -193,6 +200,7 @@ class ServiceSynchronisation {
           enAttente: await file.taille(),
           erreurInterne: false,
           attenteDepuis: await _attente(file),
+          recues: 0,
         ),
       );
       if (e.erreur == ErreurReseau.nonAutorise) rethrow;
@@ -214,7 +222,7 @@ class ServiceSynchronisation {
       } on Object {
         // idem
       }
-      _emettre(_dernier.copyWith(connexion: EtatConnexion.horsLigne, enAttente: n, erreurInterne: true, attenteDepuis: () => depuis));
+      _emettre(_dernier.copyWith(connexion: EtatConnexion.horsLigne, enAttente: n, erreurInterne: true, attenteDepuis: () => depuis, recues: 0));
     } finally {
       _enCours = false;
     }
@@ -269,6 +277,7 @@ class ServiceSynchronisation {
       await db.ecrireEtat('ecart_horloge_ms', '${ecart.inMilliseconds}');
       _ecart = ecart;
       if (r.page.complet) break;
+      _emettre(_dernier.copyWith(recues: total));
     }
     return (lignes: total, restaure: false);
   }

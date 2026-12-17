@@ -3898,6 +3898,32 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'export Excel du jour a échoué (dossier introuvable ou clé USB retirée ?). Vérifiez le dossier dans Paramètres → Sauvegarde, puis « Exporter maintenant ».';
 
   @override
+  String get erreurMachineAuTravail =>
+      'Une machine travaille encore sur cette pièce.';
+
+  @override
+  String get machineAuTravailConfirmer =>
+      'Une machine travaille encore sur cette pièce (DÉBUT pointé). Si vous reculez, son travail est retiré de la file et l\'ouvrier est prévenu ; une FIN qui arriverait ensuite sera signalée au bureau. Reculer quand même ?';
+
+  @override
+  String get reculerQuandMeme => 'Reculer quand même';
+
+  @override
+  String get matiereRevientAuStock =>
+      'De la matière a été prise du magasin pour cette pièce. Revient-elle au stock, ou est-elle déjà coupée / usinée ?';
+
+  @override
+  String get matiereRemiseAuStock => 'Elle revient au stock';
+
+  @override
+  String get matiereDejaUtilisee => 'Déjà coupée / utilisée';
+
+  @override
+  String synchroEnCours(int n) {
+    return 'Réception des données… $n lignes';
+  }
+
+  @override
   String get notifCommandeModifiee => 'Commande modifiée';
 
   @override

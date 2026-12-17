@@ -3853,6 +3853,31 @@ class AppLocalizationsAr extends AppLocalizations {
       'فشل export Excel اليومي (المجلد غير موجود أو نُزع مفتاح USB؟). تحقق من المجلد في Paramètres → Sauvegarde ثم «Exporter maintenant».';
 
   @override
+  String get erreurMachineAuTravail => 'آلة ما زالت تعمل على هذه القطعة.';
+
+  @override
+  String get machineAuTravailConfirmer =>
+      'آلة ما زالت تعمل على هذه القطعة (DÉBUT مسجّل). إذا رجعت، يُسحب عملها من الطابور ويُنبَّه العامل؛ وإن وصلت FIN بعد ذلك يُنبَّه المكتب. هل ترجع رغم ذلك؟';
+
+  @override
+  String get reculerQuandMeme => 'ارجع رغم ذلك';
+
+  @override
+  String get matiereRevientAuStock =>
+      'أُخذت مادة من المخزن لهذه القطعة. هل تعود إلى المخزن، أم قُطعت / استُعملت؟';
+
+  @override
+  String get matiereRemiseAuStock => 'تعود إلى المخزن';
+
+  @override
+  String get matiereDejaUtilisee => 'قُطعت / استُعملت';
+
+  @override
+  String synchroEnCours(int n) {
+    return 'جارٍ استلام البيانات… $n سطر';
+  }
+
+  @override
   String get notifCommandeModifiee => 'الطلبية تغيّرت';
 
   @override

@@ -3879,6 +3879,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Today\'s Excel export failed (folder missing or USB key removed?). Check the folder in Settings → Backup, then “Export now”.';
 
   @override
+  String get erreurMachineAuTravail =>
+      'A machine is still working on this part.';
+
+  @override
+  String get machineAuTravailConfirmer =>
+      'A machine is still working on this part (START recorded). If you go back, its job is removed from the queue and the worker is warned; a FIN arriving later will be reported to the office. Go back anyway?';
+
+  @override
+  String get reculerQuandMeme => 'Go back anyway';
+
+  @override
+  String get matiereRevientAuStock =>
+      'Material was taken from the store for this part. Does it go back to stock, or is it already cut / used?';
+
+  @override
+  String get matiereRemiseAuStock => 'It goes back to stock';
+
+  @override
+  String get matiereDejaUtilisee => 'Already cut / used';
+
+  @override
+  String synchroEnCours(int n) {
+    return 'Receiving data… $n rows';
+  }
+
+  @override
   String get notifCommandeModifiee => 'Order changed';
 
   @override
