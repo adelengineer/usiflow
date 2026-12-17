@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
+import 'package:sqlite3/sqlite3.dart' as sql;
 
 import '../../data/db/database.dart';
 import '../util/horloge.dart';
@@ -25,6 +26,11 @@ class FichierSauvegarde {
 /// - « Copie de protection des séquences » (`sequences-protection.json`) : mise à jour à
 ///   chaque numéro émis, pour qu'après la restauration d'une vieille sauvegarde on ne
 ///   réutilise JAMAIS un numéro de commande ou de BL déjà donné.
+/// La copie choisie est abîmée (coupure pendant l'écriture, disque) : pas de restauration.
+class SauvegardeEndommagee implements Exception {
+  const SauvegardeEndommagee();
+}
+
 class SauvegardeService {
   SauvegardeService(this.db, {required this.dossier, this.conserver = 14, Horloge? horloge}) : horloge = horloge ?? const HorlogeSysteme();
 
@@ -77,7 +83,12 @@ class SauvegardeService {
     final maintenant = horloge.maintenant().toLocal();
     final cible = File('${dossier.path}${Platform.pathSeparator}${nomPour(maintenant)}');
     if (await cible.exists()) await cible.delete();
-    await db.customStatement('VACUUM INTO ?', [cible.path]);
+    // R5 — écrite sous un nom temporaire puis renommée : une coupure de courant ne laisse
+    // jamais une copie « la plus récente » à moitié écrite dans la liste.
+    final tmp = File('${cible.path}.partiel');
+    if (await tmp.exists()) await tmp.delete();
+    await db.customStatement('VACUUM INTO ?', [tmp.path]);
+    await tmp.rename(cible.path);
     await ecrireProtection();
     await _nettoyer();
     return FichierSauvegarde(cible, maintenant, await cible.length());
@@ -180,9 +191,25 @@ class SauvegardeService {
     }
   }
 
+  /// R5 — la copie est-elle une base SQLite intacte (PRAGMA quick_check) ?
+  static bool estIntacte(File f) {
+    try {
+      final d = sql.sqlite3.open(f.path, mode: sql.OpenMode.readOnly);
+      try {
+        final r = d.select('PRAGMA quick_check');
+        return r.length == 1 && r.first.values.first == 'ok';
+      } finally {
+        d.close();
+      }
+    } catch (_) {
+      return false;
+    }
+  }
+
   // ------------------------------------------------------------------ Restauration
   /// Prépare la restauration : elle se fait au prochain démarrage, avant l'ouverture de la base.
   Future<void> preparerRestauration(FichierSauvegarde s, {required File base}) async {
+    if (!estIntacte(s.fichier)) throw const SauvegardeEndommagee();
     final marqueur = File('${base.parent.path}${Platform.pathSeparator}$marqueurRestauration');
     await marqueur.writeAsString(jsonEncode({'source': s.fichier.path, 'dossier': dossier.path}), flush: true);
   }
@@ -196,7 +223,7 @@ class SauvegardeService {
     final j = jsonDecode(await marqueur.readAsString()) as Map<String, dynamic>;
     await marqueur.delete();
     final source = File(j['source'] as String);
-    if (!await source.exists()) return null;
+    if (!await source.exists() || !estIntacte(source)) return null;
     if (await base.exists()) {
       final d = DateTime.now();
       await base.copy('${base.parent.path}${Platform.pathSeparator}avant-restauration-${nomPour(d).substring(prefixe.length)}');

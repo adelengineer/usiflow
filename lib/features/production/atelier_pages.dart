@@ -207,7 +207,7 @@ String? motifRejet(AppLocalizations l, PieceAAffecter p) {
 
 /// « Op. 1/2 · Tournage » quand la gamme a plusieurs opérations.
 String libelleOperation(AppLocalizations l, PieceAAffecter p) {
-  final nom = p.operation.isEmpty ? l.operationParDefaut : p.operation;
+  final nom = nomOperation(l, p.operation);
   return p.nbOperations > 1 ? l.operationNumero(p.rang, p.nbOperations, nom) : nom;
 }
 

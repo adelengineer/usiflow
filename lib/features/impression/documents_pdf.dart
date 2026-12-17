@@ -262,7 +262,17 @@ class DocumentsPdf {
     // Nombres alignés à droite (quantités, prix, montants), le reste au début de la ligne.
     final ordreIds = _ordre([for (final c in cols) c.id]);
     const numeriques = {'quantite', 'prixUnitaire', 'montant', 'quantiteOk'};
+    // R6 : les colonnes courtes (numéro, quantité, prix, montant…) prennent la largeur de leur
+    // contenu le plus long (titre compris) et ne passent jamais à la ligne ; la désignation
+    // (ou, sans elle, les colonnes de texte) prend le reste de la largeur.
+    final flexibles = ordreIds.contains('designation')
+        ? const {'designation'}
+        : {for (final id in ordreIds) if (!numeriques.contains(id) && id != 'numero') id};
     return pw.TableHelper.fromTextArray(
+      columnWidths: {
+        for (final (i, id) in ordreIds.indexed)
+          i: flexibles.contains(id) ? const pw.FlexColumnWidth() : const pw.IntrinsicColumnWidth(),
+      },
       cellAlignments: {
         for (final (i, id) in ordreIds.indexed)
           i: numeriques.contains(id)
@@ -384,7 +394,7 @@ class DocumentsPdf {
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
                         _info(s, l.designation, t.designation),
-                        _info(s, l.operations, t.operation),
+                        _info(s, l.operations, t.operation.isEmpty || t.operation == AtelierRepository.operationParDefaut ? l.operationParDefaut : t.operation),
                         _info(s, l.machine, t.machineNom),
                         _info(s, l.ouvrier, t.ouvrierNom ?? ''),
                         _info(s, l.quantite, '${t.affectation.quantite}'),
@@ -584,11 +594,19 @@ class DocumentsPdf {
           ),
           if (s.m.montantLettres) ...[
             pw.SizedBox(height: 14),
-            pw.Text(
-              'Arrêtée la présente facture à la somme de : ${MontantLettres.dinars(f.montantTtc + (timbre ?? 0))}.',
-              textDirection: pw.TextDirection.ltr,
-              style: pw.TextStyle(fontSize: s.fs(10)),
-            ),
+            // R10 : en arabe sur une facture arabe, en français sinon.
+            if (l.localeName == 'ar')
+              pw.Text(
+                'أوقفت هذه الفاتورة على مبلغ: ${MontantLettres.dinarsAr(f.montantTtc + (timbre ?? 0))}.',
+                textDirection: pw.TextDirection.rtl,
+                style: pw.TextStyle(fontSize: s.fs(10)),
+              )
+            else
+              pw.Text(
+                'Arrêtée la présente facture à la somme de : ${MontantLettres.dinars(f.montantTtc + (timbre ?? 0))}.',
+                textDirection: pw.TextDirection.ltr,
+                style: pw.TextStyle(fontSize: s.fs(10)),
+              ),
           ],
           if (s.m.rib && atelier.valeurs['rib'] != null) ...[
             pw.SizedBox(height: 10),

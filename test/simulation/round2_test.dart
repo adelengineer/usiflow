@@ -1,10 +1,10 @@
 // Jeu 2 de la simulation d'atelier (2026-12-17) : pannes et cas d'exploitation.
 import 'dart:io';
 
-import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:usiflow/core/util/horloge.dart';
+import 'package:usiflow/core/sauvegarde/sauvegarde_service.dart';
+import 'package:usiflow/data/repositories/sequences_repository.dart';
 import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/data/repositories/appareils_repository.dart';
 import 'package:usiflow/data/repositories/atelier_repository.dart';
@@ -28,6 +28,9 @@ Future<void> restaurer(Atelier w, File copie) async {
   final db = AppDatabase(NativeDatabase(copie), clesEtrangeres: true);
   await db.activerModeServeur();
   final h = w.s.horloge.maintenant();
+  // Comme main() : numéros protégés + nouvelle époque.
+  await SauvegardeService(db, dossier: copie.parent).appliquerProtection();
+  await db.nouvelleEpoque(h);
   w.s = Contexte(db, maintenant: h);
   w.flux = FluxRepository(db, w.s.historique, horloge: w.s.horloge);
   w.atelier = AtelierRepository(db, w.s.historique, w.flux, horloge: w.s.horloge);
@@ -63,6 +66,9 @@ void main() {
     final tel = await w.appareil('tel-karim', 'telephone');
     final copie = File('${tmp.path}/sauvegarde.sqlite');
     await w.s.db.customStatement('VACUUM INTO ?', [copie.path]);
+    final protection = SauvegardeService(w.s.db, dossier: tmp);
+    SequencesRepository.apresEmission = () => protection.ecrireProtection().catchError((Object _) {});
+    addTearDown(() => SequencesRepository.apresEmission = null);
     // Matinée après la sauvegarde : commande, affectation, Karim fait DÉBUT/FIN, tout est synchronisé.
     w.avancer(const Duration(hours: 1));
     final p = await w.pieceEnFabrication(quantite: 5, designation: 'Matin');
@@ -74,7 +80,10 @@ void main() {
     await tel.synchro();
     expect((await w.flux.piece(p)).etapeActuelle, 'controle');
     // Panne du disque : restauration de la copie de 8 h.
+    await protection.protectionsEcrites;
     await restaurer(w, copie);
+    final p2Protection = SauvegardeService(w.s.db, dossier: tmp);
+    SequencesRepository.apresEmission = () => p2Protection.ecrireProtection().catchError((Object _) {});
     // L'après-midi, le bureau crée une nouvelle commande et l'affecte à Karim.
     w.avancer(const Duration(hours: 2));
     final p2 = await w.pieceEnFabrication(quantite: 3, designation: 'Après-midi');
@@ -114,6 +123,7 @@ void main() {
     print('R2 erreur=${erreur.runtimeType} FIN reçues=${fins.length} connexion=${tel.sync.etat.connexion}');
     expect(fins, isNotEmpty, reason: 'la FIN du téléphone arrive');
     expect(erreur, isNull, reason: 'la synchro ne doit pas casser');
+    expect(tel.sync.etat.miseAJourRequise, isFalse, reason: 'même version de schéma déclarée ici');
     // Un 2e cycle : le téléphone reçoit-il encore quelque chose ?
     final p2 = await w.pieceEnFabrication(quantite: 1, designation: 'Après mise à jour');
     final a2 = await w.atelier.affecter(pieceId: p2, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, acteur: w.resp);

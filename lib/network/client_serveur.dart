@@ -77,6 +77,7 @@ class ClientServeur {
     required String nom,
     required int versionSchema,
     required String versionApp,
+    bool restauration = false,
   }) async {
     final j = await _envoyer(
       () => _client.post(
@@ -96,7 +97,7 @@ class ClientServeur {
     return j['jeton'] as String;
   }
 
-  Future<({PageRevisions page, DateTime heureServeur})> tirer({
+  Future<({PageRevisions page, DateTime heureServeur, String? epoque, bool reinitialiser, int? versionSchema})> tirer({
     required int depuis,
     required String appareilId,
     required String jeton,
@@ -108,7 +109,13 @@ class ClientServeur {
         headers: {Protocole.enteteAppareil: appareilId, HttpHeaders.authorizationHeader: 'Bearer $jeton', 'x-version-app': versionApp},
       ),
     );
-    return (page: PageRevisions.fromJson(j), heureServeur: DateTime.parse(j['heureServeur'] as String));
+    return (
+      page: PageRevisions.fromJson(j),
+      heureServeur: DateTime.parse(j['heureServeur'] as String),
+      epoque: j['epoque'] as String?,
+      reinitialiser: j['reinitialiser'] == true,
+      versionSchema: j['versionSchema'] as int?,
+    );
   }
 
   Future<ResultatEnvoi> pousser({
@@ -116,6 +123,7 @@ class ClientServeur {
     required String appareilId,
     required String jeton,
     required String versionApp,
+    bool restauration = false,
   }) async {
     final j = await _envoyer(
       () => _client.post(
@@ -128,6 +136,7 @@ class ClientServeur {
         },
         body: jsonEncode({
           'lignes': [for (final l in lignes) l.toJson()],
+          if (restauration) 'restauration': true,
         }),
       ),
     );

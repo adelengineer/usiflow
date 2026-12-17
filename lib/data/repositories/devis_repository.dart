@@ -216,7 +216,7 @@ LIMIT 400''',
   }
 
   Future<String> _numero(DateTime date) async {
-    final annee = date.year;
+    final annee = date.toLocal().year;
     return Numerotation.serie(await _prefixe(), annee, await sequences.prochain('DEV', annee: annee));
   }
 

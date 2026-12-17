@@ -39,4 +39,28 @@ void main() {
     expect(MontantLettres.dinars(95200), 'quatre-vingt-quinze mille deux cents dinars algériens');
     expect(MontantLettres.dinars(1190.5), 'mille cent quatre-vingt-dix dinars algériens et cinquante centimes');
   });
+
+  test('R10 : montant en lettres arabes', () {
+    const cas = {
+      1: 'واحد',
+      11: 'أحد عشر',
+      12: 'اثنا عشر',
+      15: 'خمسة عشر',
+      21: 'واحد وعشرون',
+      100: 'مائة',
+      250: 'مائتان وخمسون',
+      1000: 'ألف',
+      2000: 'ألفان',
+      3000: 'ثلاثة آلاف',
+      11000: 'أحد عشر ألف',
+      103000: 'مائة وثلاثة آلاف',
+      200000: 'مائتا ألف',
+      1000000: 'مليون',
+      5000000: 'خمسة ملايين',
+      123456: 'مائة وثلاثة وعشرون ألف وأربعمائة وستة وخمسون',
+    };
+    cas.forEach((n, t) => expect(MontantLettres.entierAr(n), t, reason: '$n'));
+    expect(MontantLettres.dinarsAr(95200), 'خمسة وتسعون ألف ومائتان دينار جزائري');
+    expect(MontantLettres.dinarsAr(1190.5), 'ألف ومائة وتسعون دينار جزائري وخمسون سنتيم');
+  });
 }

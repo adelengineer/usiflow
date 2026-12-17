@@ -514,7 +514,7 @@ class _NumerotationTabState extends ConsumerState<NumerotationTab> {
     _charger();
   }
 
-  int get _annee => ref.read(horlogeProvider).maintenant().year;
+  int get _annee => ref.read(horlogeProvider).maintenant().toLocal().year;
 
   Future<void> _charger() async {
     final repo = ref.read(parametresRepoProvider);
@@ -1092,7 +1092,13 @@ class _SauvegardeTabState extends ConsumerState<SauvegardeTab> {
     final s = await ref.read(sauvegardeServiceProvider.future);
     final donnees = ref.read(dossierDonneesProvider);
     if (s == null || donnees == null) return;
-    await s.preparerRestauration(f, base: File('${donnees.path}${Platform.pathSeparator}${AppConfig.nomBaseDeDonnees}.sqlite'));
+    try {
+      await s.preparerRestauration(f, base: File('${donnees.path}${Platform.pathSeparator}${AppConfig.nomBaseDeDonnees}.sqlite'));
+    } on SauvegardeEndommagee {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: AppColors.rouge, content: Text(l.sauvegardeEndommagee)));
+      return;
+    }
     if (!mounted) return;
     await showDialog<void>(
       context: context,

@@ -42,10 +42,11 @@ class BonLivraison {
   final List<String> bcClients;
 
   /// Montant du BL en DA (lignes avec prix seulement), remise (R1) déduite.
-  double get montant => brut - (livraison.remise ?? 0);
+  double get montant => ((brut - (livraison.remise ?? 0)) * 100).roundToDouble() / 100;
 
   /// Σ lignes avant remise (DA).
-  double get brut => lignes.fold(0, (s, l) => s + (l.prixUnitaire ?? 0) * l.quantite);
+  /// Arrondi au centime (R12) : évite 6 172 838,999999997 DA dans les comparaisons et les cumuls.
+  double get brut => (lignes.fold<double>(0, (s, l) => s + (l.prixUnitaire ?? 0) * l.quantite) * 100).roundToDouble() / 100;
 
   /// L3 — au moins une ligne sans prix (prix fixé plus tard en Tarification).
   bool get sansPrix => lignes.any((l) => l.prixUnitaire == null);

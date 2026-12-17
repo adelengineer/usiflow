@@ -5,6 +5,9 @@ import '../data/db/database.dart';
 import '../data/repositories/commandes_repository.dart';
 import '../data/repositories/devis_repository.dart';
 import '../data/repositories/historique_repository.dart';
+import '../data/repositories/roles_repository.dart';
+import '../domain/etapes.dart';
+import '../domain/permissions.dart';
 import '../core/util/horloge.dart';
 import 'reconciliation.dart';
 
@@ -76,18 +79,66 @@ abstract final class ReglesEnvoi {
 
 /// Une ligne envoyée : sa place dans la file ([seq]), sa table et ses colonnes.
 class LigneEnvoyee {
-  const LigneEnvoyee({required this.seq, required this.table, required this.donnees});
+  const LigneEnvoyee({required this.seq, required this.table, required this.donnees, this.utilisateurId});
   final int seq;
   final String table;
   final Map<String, Object?> donnees;
 
-  Map<String, Object?> toJson() => {'seq': seq, 'table': table, 'donnees': donnees};
+  /// R7 — utilisateur connecté quand la ligne a été écrite (null : inconnu, ancienne file).
+  final String? utilisateurId;
 
-  factory LigneEnvoyee.fromJson(Map<String, dynamic> j) =>
-      LigneEnvoyee(seq: j['seq'] as int, table: j['table'] as String, donnees: Map<String, Object?>.from(j['donnees'] as Map));
+  Map<String, Object?> toJson() => {'seq': seq, 'table': table, 'donnees': donnees, 'utilisateur': ?utilisateurId};
+
+  factory LigneEnvoyee.fromJson(Map<String, dynamic> j) => LigneEnvoyee(
+    seq: j['seq'] as int,
+    table: j['table'] as String,
+    donnees: Map<String, Object?>.from(j['donnees'] as Map),
+    utilisateurId: j['utilisateur'] as String?,
+  );
 }
 
-enum RaisonRejet { tableInterdite, colonneInconnue, contrainte, introuvable }
+/// [droits] (R7) : l'utilisateur qui a fait la modification sur le poste n'en a pas le droit.
+enum RaisonRejet { tableInterdite, colonneInconnue, contrainte, introuvable, droits }
+
+/// R7 — ce que le Serveur vérifie lui-même sur les envois d'un POSTE CLIENT (les
+/// écrans le vérifient déjà ; ceci protège contre un écran resté ouvert après un
+/// changement de rôle, une file écrite par un autre utilisateur, ou une erreur d'écran).
+/// Ce n'est pas une authentification : un programme modifié pourrait mentir sur
+/// l'utilisateur ; le jeton de l'appareil reste la vraie barrière.
+abstract final class DroitsEnvoi {
+  /// Ce que la ligne demande : `paiement`, `prix` ou `facture` ; null = rien de sensible.
+  static Future<String?> besoin(AppDatabase db, String table, Map<String, Object?> d, Map<String, Object?>? existante) async {
+    switch (table) {
+      case 'paiement':
+        return 'paiement';
+      case 'facture':
+        return 'facture';
+      case 'tarification':
+        return 'prix';
+      case 'piece':
+        final avant = existante?['prix_final'];
+        return d.containsKey('prix_final') && d['prix_final'] != avant && !(existante == null && d['prix_final'] == null) ? 'prix' : null;
+      case 'livraison_ligne':
+        final prix = d['prix_unitaire'];
+        if (existante != null) return prix != existante['prix_unitaire'] ? 'prix' : null;
+        if (prix == null) return null;
+        // Nouvelle ligne de BL : le prix doit être celui fixé en Tarification.
+        final p = await db
+            .customSelect('SELECT prix_final FROM piece WHERE id = ?', variables: [Variable(d['piece_id'])])
+            .getSingleOrNull();
+        final fixe = p?.data['prix_final'];
+        return fixe is num && prix is num && (fixe - prix).abs() < 0.005 ? null : 'prix';
+    }
+    return null;
+  }
+
+  static bool autorise(String besoin, Permissions p) => switch (besoin) {
+    'paiement' => p.confirme(EtapeCode.paiement) && p.a(Droit.voirPrix),
+    'facture' => p.a(Droit.voirPrix) && (p.confirme(EtapeCode.livraison) || p.confirme(EtapeCode.paiement)),
+    'prix' => p.confirme(EtapeCode.tarification) && p.a(Droit.voirPrix),
+    _ => true,
+  };
+}
 
 class RejetEnvoi {
   const RejetEnvoi(this.seq, this.raison);
@@ -137,29 +188,81 @@ class RecepteurEnvois {
   Future<Set<String>> _colonnesDe(String table) async =>
       _colonnes[table] ??= {for (final r in await db.customSelect('PRAGMA table_info($table)').get()) r.read<String>('name')};
 
-  Future<ResultatEnvoi> appliquer(List<LigneEnvoyee> lignes, {required String appareilId, required String typeAppareil}) async {
+  /// [restauration] : l'appareil rend au Serveur, juste après une restauration de
+  /// sauvegarde, les lignes que celui-ci a perdues (R1) : une ligne ABSENTE du Serveur
+  /// est recréée telle quelle, même d'une table que l'appareil n'écrit pas d'habitude ;
+  /// une ligne présente suit les règles normales.
+  Future<ResultatEnvoi> appliquer(
+    List<LigneEnvoyee> lignes, {
+    required String appareilId,
+    required String typeAppareil,
+    bool restauration = false,
+  }) async {
     final acceptees = <int>[];
     final rejetees = <RejetEnvoi>[];
     final versions = <String, List<Map<String, Object?>>>{};
+    final permissions = <String, Permissions>{};
     // Parents avant enfants (clés étrangères actives sur le Serveur).
     final triees = [...lignes]
       ..sort((a, b) {
         final c = tablesSynchronisees.indexOf(a.table).compareTo(tablesSynchronisees.indexOf(b.table));
         return c != 0 ? c : a.seq.compareTo(b.seq);
       });
-    for (final l in triees) {
-      if (!ReglesEnvoi.tableAutorisee(l.table, typeAppareil)) {
-        rejetees.add(RejetEnvoi(l.seq, RaisonRejet.tableInterdite));
+    for (final brute in triees) {
+      final autorisee = ReglesEnvoi.tableAutorisee(brute.table, typeAppareil);
+      final rendue =
+          !autorisee &&
+          restauration &&
+          tablesSynchronisees.contains(brute.table) &&
+          !ReglesEnvoi.tablesServeurSeul.contains(brute.table) &&
+          !(typeAppareil == 'telephone' && brute.table == 'utilisateur');
+      if (!autorisee && !rendue) {
+        rejetees.add(RejetEnvoi(brute.seq, RaisonRejet.tableInterdite));
         continue;
       }
-      final valides = await _colonnesDe(l.table);
-      final id = l.donnees['id'];
-      if (id is! String || l.donnees.keys.any((c) => !valides.contains(c))) {
-        rejetees.add(RejetEnvoi(l.seq, RaisonRejet.colonneInconnue));
+      final valides = await _colonnesDe(brute.table);
+      final id = brute.donnees['id'];
+      if (id is! String) {
+        rejetees.add(RejetEnvoi(brute.seq, RaisonRejet.colonneInconnue));
         continue;
+      }
+      // R3 — appareil plus récent que le Serveur : ses colonnes nouvelles sont ignorées,
+      // la ligne n'est pas perdue.
+      final l = LigneEnvoyee(
+        seq: brute.seq,
+        table: brute.table,
+        donnees: {
+          for (final e in brute.donnees.entries)
+            if (valides.contains(e.key)) e.key: e.value,
+        },
+        utilisateurId: brute.utilisateurId,
+      );
+      // R7 — droits de l'UTILISATEUR (poste client) : paiements, prix, factures.
+      final qui = brute.utilisateurId;
+      if (typeAppareil != 'telephone' && qui != null && qui.isNotEmpty && autorisee) {
+        final existante = await db
+            .customSelect('SELECT * FROM ${l.table} WHERE id = ?', variables: [Variable.withString(id)])
+            .getSingleOrNull();
+        final besoin = await DroitsEnvoi.besoin(db, l.table, l.donnees, existante?.data);
+        if (besoin != null && !DroitsEnvoi.autorise(besoin, permissions[qui] ??= await _permissions(qui))) {
+          rejetees.add(RejetEnvoi(l.seq, RaisonRejet.droits));
+          // L'appareil reprend la version du Serveur ; une ligne nouvelle est annulée chez lui.
+          (versions[l.table] ??= []).add(existante?.data ?? {...l.donnees, 'supprime': 1});
+          final nom = await db
+              .customSelect('SELECT nom FROM utilisateur WHERE id = ?', variables: [Variable.withString(qui)])
+              .getSingleOrNull();
+          await reconciliation.conflit(
+            CodeConflit.droitsRefuses,
+            arg: '$besoin|${nom?.read<String>('nom') ?? '?'}',
+            appareilId: appareilId,
+          );
+          continue;
+        }
       }
       try {
-        final garde = await db.transaction(() => _appliquerLigne(l, id, appareilId, typeAppareil));
+        final garde = await db.transaction(
+          () => _appliquerLigne(l, id, appareilId, typeAppareil, restauration: restauration, horsDroits: !autorisee),
+        );
         if (garde != null) (versions[l.table] ??= []).add(garde);
         acceptees.add(l.seq);
       } on SqliteException {
@@ -214,11 +317,32 @@ class RecepteurEnvois {
     return ResultatEnvoi(acceptees: acceptees, rejetees: rejetees, versionsServeur: versions);
   }
 
+  /// Droits d'un utilisateur (union de ses rôles) ; utilisateur inconnu ou désactivé : aucun.
+  Future<Permissions> _permissions(String utilisateurId) async {
+    final u = await db
+        .customSelect('SELECT actif, supprime FROM utilisateur WHERE id = ?', variables: [Variable.withString(utilisateurId)])
+        .getSingleOrNull();
+    if (u == null || u.read<int>('actif') != 1 || u.read<int>('supprime') == 1) return Permissions.vide;
+    return RolesRepository(db, HistoriqueRepository(db)).permissionsDe(utilisateurId);
+  }
+
   /// Renvoie la ligne du Serveur quand c'est elle qui est gardée, sinon null.
-  Future<Map<String, Object?>?> _appliquerLigne(LigneEnvoyee l, String id, String appareilId, String typeAppareil) async {
+  Future<Map<String, Object?>?> _appliquerLigne(
+    LigneEnvoyee l,
+    String id,
+    String appareilId,
+    String typeAppareil, {
+    bool restauration = false,
+    bool horsDroits = false,
+  }) async {
     final t = l.table;
     final existante = await db.customSelect('SELECT * FROM $t WHERE id = ?', variables: [Variable.withString(id)]).getSingleOrNull();
-    final limitees = ReglesEnvoi.colonnesPermises(t, typeAppareil);
+    // Ligne rendue après restauration : recréée si absente, sinon le Serveur garde la sienne.
+    if (horsDroits) {
+      if (existante != null) return null;
+      return _inserer(t, await _sansReferencesPerdues(t, {...l.donnees}), appareilId);
+    }
+    final limitees = restauration && existante == null ? null : ReglesEnvoi.colonnesPermises(t, typeAppareil);
 
     var permises = limitees;
     if (t == 'historique' && ReglesEnvoi.historiqueIgnore(l.donnees, typeAppareil)) return null;
@@ -256,11 +380,7 @@ class RecepteurEnvois {
     };
     donnees['appareil_origine'] ??= appareilId;
     if (existante == null) {
-      donnees['rev'] = 0; // la rev est donnée par le déclencheur du Serveur
-      final cols = donnees.keys.toList();
-      await db.customStatement('INSERT INTO $t (${cols.join(', ')}) VALUES (${List.filled(cols.length, '?').join(', ')})', [
-        for (final c in cols) donnees[c],
-      ]);
+      return _inserer(t, restauration ? await _sansReferencesPerdues(t, donnees) : donnees, appareilId);
     } else {
       final cols = donnees.keys.where((c) => c != 'id' && c != 'created_at').toList();
       if (cols.isEmpty) return null;
@@ -269,6 +389,38 @@ class RecepteurEnvois {
         id,
       ]);
     }
+    return null;
+  }
+
+  /// Ligne rendue après restauration : une référence facultative vers une ligne que
+  /// l'appareil n'a jamais reçue (ex. article mémorisé du client) est vidée plutôt que
+  /// de faire perdre la ligne.
+  Future<Map<String, Object?>> _sansReferencesPerdues(String t, Map<String, Object?> d) async {
+    final obligatoires = {
+      for (final r in await db.customSelect('PRAGMA table_info($t)').get())
+        if (r.read<int>('notnull') == 1) r.read<String>('name'),
+    };
+    for (final fk in await db.customSelect('PRAGMA foreign_key_list($t)').get()) {
+      final col = fk.read<String>('from');
+      final v = d[col];
+      if (v == null || obligatoires.contains(col)) continue;
+      final cible = fk.read<String>('table');
+      final existe = await db
+          .customSelect('SELECT 1 FROM $cible WHERE ${fk.read<String>('to')} = ? LIMIT 1', variables: [Variable(v)])
+          .getSingleOrNull();
+      if (existe == null) d[col] = null;
+    }
+    return d;
+  }
+
+  Future<Map<String, Object?>?> _inserer(String t, Map<String, Object?> donnees, String appareilId) async {
+    donnees.remove('rev');
+    donnees['appareil_origine'] ??= appareilId;
+    donnees['rev'] = 0; // la rev est donnée par le déclencheur du Serveur
+    final cols = donnees.keys.toList();
+    await db.customStatement('INSERT INTO $t (${cols.join(', ')}) VALUES (${List.filled(cols.length, '?').join(', ')})', [
+      for (final c in cols) donnees[c],
+    ]);
     return null;
   }
 
@@ -306,7 +458,7 @@ class FileEnvoi {
   Future<List<LigneEnvoyee>> lot(int limite, {Set<int> exclure = const {}}) async {
     final entrees = await db
         .customSelect(
-          'SELECT seq, nom_table, ligne_id FROM sync_file_attente '
+          'SELECT seq, nom_table, ligne_id, utilisateur_id FROM sync_file_attente '
           '${exclure.isEmpty ? '' : 'WHERE seq NOT IN (${exclure.join(', ')}) '}'
           'ORDER BY $_ordreTables, seq LIMIT ?',
           variables: [Variable.withInt(limite)],
@@ -324,7 +476,14 @@ class FileEnvoi {
       if (r == null) {
         disparues.add(seq);
       } else {
-        lignes.add(LigneEnvoyee(seq: seq, table: table, donnees: Map<String, Object?>.from(r.data)));
+        lignes.add(
+          LigneEnvoyee(
+            seq: seq,
+            table: table,
+            donnees: Map<String, Object?>.from(r.data),
+            utilisateurId: e.readNullable<String>('utilisateur_id'),
+          ),
+        );
       }
     }
     if (disparues.isNotEmpty) await (db.delete(db.syncFileAttente)..where((f) => f.seq.isIn(disparues))).go();

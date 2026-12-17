@@ -3789,6 +3789,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get codeAnnuleEssais =>
+      'Code cancelled: too many wrong codes received. An unknown device may be trying to connect. Show a new code.';
+
+  @override
+  String get miseAJourRequise =>
+      'The Server PC and this device don’t run the same UsiFlow version: update both. Nothing is lost meanwhile.';
+
+  @override
+  String get sauvegardeEndommagee =>
+      'This backup is damaged (power cut while writing?): choose an older one.';
+
+  @override
+  String conflitDroitsRefuses(String qui, String quoi) {
+    return 'Change refused by the Server: $qui does not have the “$quoi” right. Nothing was saved; grant it in Settings → Roles or redo it with the right account.';
+  }
+
+  @override
+  String get droitPaiement => 'Record a payment';
+
+  @override
+  String get droitPrix => 'Set a price';
+
+  @override
+  String get droitFacture => 'Issue an invoice';
+
+  @override
   String get notifCommandeModifiee => 'Order changed';
 
   @override

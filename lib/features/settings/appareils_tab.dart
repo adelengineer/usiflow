@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
+import '../../network/appairage.dart';
 import '../../network/decouverte.dart';
 import '../../network/serveur_local.dart';
 import '../../providers.dart';
@@ -106,6 +107,17 @@ class _AppareilsTabState extends ConsumerState<AppareilsTab> {
                         icon: const Icon(Icons.qr_code_2),
                         label: Text(l.appairerAppareil),
                       ),
+                      if (code == null && ref.read(appairageProvider).echecs >= GestionAppairage.essaisMax) ...[
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: 320,
+                          child: Text(
+                            l.codeAnnuleEssais,
+                            key: const Key('code-annule-essais'),
+                            style: const TextStyle(color: AppColors.rouge, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
                       if (code != null) ...[
                         const SizedBox(height: 10),
                         Text(

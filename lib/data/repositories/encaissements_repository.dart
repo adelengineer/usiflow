@@ -138,8 +138,8 @@ class EncaissementsRepository {
   Future<double> montantBl(String livraisonId) async =>
       (await db
               .customSelect(
-                'SELECT CAST(IFNULL((SELECT SUM(quantite * IFNULL(prix_unitaire, 0)) FROM livraison_ligne WHERE livraison_id = ?1 AND supprime = 0), 0) '
-                '- IFNULL((SELECT remise FROM livraison WHERE id = ?1), 0) AS REAL) AS m',
+                'SELECT ROUND(CAST(IFNULL((SELECT SUM(quantite * IFNULL(prix_unitaire, 0)) FROM livraison_ligne WHERE livraison_id = ?1 AND supprime = 0), 0) '
+                '- IFNULL((SELECT remise FROM livraison WHERE id = ?1), 0) AS REAL), 2) AS m',
                 variables: [Variable.withString(livraisonId)],
               )
               .getSingle())
@@ -147,7 +147,7 @@ class EncaissementsRepository {
 
   /// Expression SQL du montant HT d'un BL `l` (lignes − remise).
   static const sqlMontant =
-      '((SELECT IFNULL(SUM(ll.quantite * IFNULL(ll.prix_unitaire, 0)), 0) FROM livraison_ligne ll WHERE ll.livraison_id = l.id AND ll.supprime = 0) - IFNULL(l.remise, 0))';
+      'ROUND((SELECT IFNULL(SUM(ll.quantite * IFNULL(ll.prix_unitaire, 0)), 0) FROM livraison_ligne ll WHERE ll.livraison_id = l.id AND ll.supprime = 0) - IFNULL(l.remise, 0), 2)';
 
   Future<double> payeBl(String livraisonId) async =>
       (await db

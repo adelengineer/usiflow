@@ -58,7 +58,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.31';
+const versionApplication = '0.3.32';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -252,8 +252,25 @@ class SessionNotifier extends Notifier<Session?> {
   @override
   Session? build() => null;
 
-  void ouvrir(Session s) => state = s;
-  void fermer() => state = null;
+  void ouvrir(Session s) {
+    state = s;
+    _noterSession(s.id);
+  }
+
+  void fermer() {
+    state = null;
+    _noterSession('');
+  }
+
+  /// R7 — chaque écriture mise dans la file d'envoi porte l'utilisateur connecté :
+  /// le Serveur vérifie SES droits (paiements, prix, factures) avant d'accepter.
+  void _noterSession(String id) {
+    try {
+      unawaited(ref.read(databaseProvider).ecrireEtat('utilisateur_session', id).catchError((_) {}));
+    } on UnimplementedError {
+      // Pas de base (tests d'écran sans base).
+    }
+  }
 
   /// Recharge l'utilisateur et ses droits (après modification de son compte).
   Future<void> rafraichir() async {

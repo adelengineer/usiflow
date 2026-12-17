@@ -3808,6 +3808,32 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get codeAnnuleEssais =>
+      'Code annulé : trop de codes faux reçus. Un appareil inconnu essaie peut-être de se connecter. Affichez un nouveau code.';
+
+  @override
+  String get miseAJourRequise =>
+      'Le PC Serveur et cet appareil n’ont pas la même version d’UsiFlow : mettez à jour les deux. Rien n’est perdu en attendant.';
+
+  @override
+  String get sauvegardeEndommagee =>
+      'Cette copie est abîmée (coupure pendant l’écriture ?) : choisissez une copie plus ancienne.';
+
+  @override
+  String conflitDroitsRefuses(String qui, String quoi) {
+    return 'Modification refusée par le Serveur : $qui n’a pas le droit « $quoi ». Rien n’a été enregistré ; donnez-lui le droit dans Paramètres → Rôles ou refaites-la avec le bon compte.';
+  }
+
+  @override
+  String get droitPaiement => 'Encaisser un paiement';
+
+  @override
+  String get droitPrix => 'Fixer un prix';
+
+  @override
+  String get droitFacture => 'Faire une facture';
+
+  @override
   String get notifCommandeModifiee => 'Commande modifiée';
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
@@ -19,12 +21,16 @@ class SequencesRepository {
 
   Future<int> prochain(String serie, {int? annee, int plancher = 0}) async {
     final n = await _prochain(serie, annee: annee, plancher: plancher);
-    apresEmission?.call();
+    // Hors de la transaction appelante (R13) : sinon la copie de protection est lue avec
+    // une transaction déjà fermée et n'est jamais écrite. Drift attend la fin de la
+    // transaction avant cette lecture : la copie voit le numéro validé.
+    final rappel = apresEmission;
+    if (rappel != null) Zone.root.run(rappel);
     return n;
   }
 
   Future<int> _prochain(String serie, {int? annee, int plancher = 0}) => db.transaction(() async {
-    final a = annee ?? horloge.maintenant().year;
+    final a = annee ?? horloge.maintenant().toLocal().year;
     final s = await (db.select(db.sequences)..where((x) => x.serie.equals(serie) & x.annee.equals(a))).getSingleOrNull();
     final now = horloge.maintenant();
     if (s == null) {

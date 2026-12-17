@@ -1409,7 +1409,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get operationEnCours => 'قيد التنفيذ';
 
   @override
-  String get operationParDefaut => 'Usinage';
+  String get operationParDefaut => 'تشغيل';
 
   @override
   String get aideAchats =>
@@ -3761,6 +3761,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String horlogeDecalee(int minutes) {
     return 'ساعة الجهاز مختلفة بـ $minutes دقيقة: فعّل «الوقت التلقائي».';
   }
+
+  @override
+  String get codeAnnuleEssais =>
+      'أُلغي الرمز: وصلت رموز خاطئة كثيرة. ربما يحاول جهاز غريب الاتصال. اعرض رمزًا جديدًا.';
+
+  @override
+  String get miseAJourRequise =>
+      'الـ PC Serveur وهذا الجهاز ليس لهما نفس نسخة UsiFlow: حدّث الاثنين. لا يضيع شيء في الانتظار.';
+
+  @override
+  String get sauvegardeEndommagee =>
+      'هذه النسخة تالفة (انقطاع أثناء الكتابة؟): اختر نسخة أقدم.';
+
+  @override
+  String conflitDroitsRefuses(String qui, String quoi) {
+    return 'رفض الـ Serveur تعديلًا: $qui لا يملك صلاحية «$quoi». لم يُسجَّل شيء؛ أعطه الصلاحية في Paramètres ← Rôles أو أعد العملية بالحساب الصحيح.';
+  }
+
+  @override
+  String get droitPaiement => 'تسجيل دفعة';
+
+  @override
+  String get droitPrix => 'تحديد سعر';
+
+  @override
+  String get droitFacture => 'إصدار فاتورة';
 
   @override
   String get notifCommandeModifiee => 'الطلبية تغيّرت';

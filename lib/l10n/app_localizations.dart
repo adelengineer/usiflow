@@ -6715,6 +6715,48 @@ abstract class AppLocalizations {
   /// **'Heure de l’appareil décalée de {minutes} min : activez « Heure automatique ».'**
   String horlogeDecalee(int minutes);
 
+  /// No description provided for @codeAnnuleEssais.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code annulé : trop de codes faux reçus. Un appareil inconnu essaie peut-être de se connecter. Affichez un nouveau code.'**
+  String get codeAnnuleEssais;
+
+  /// No description provided for @miseAJourRequise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le PC Serveur et cet appareil n’ont pas la même version d’UsiFlow : mettez à jour les deux. Rien n’est perdu en attendant.'**
+  String get miseAJourRequise;
+
+  /// No description provided for @sauvegardeEndommagee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette copie est abîmée (coupure pendant l’écriture ?) : choisissez une copie plus ancienne.'**
+  String get sauvegardeEndommagee;
+
+  /// No description provided for @conflitDroitsRefuses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modification refusée par le Serveur : {qui} n’a pas le droit « {quoi} ». Rien n’a été enregistré ; donnez-lui le droit dans Paramètres → Rôles ou refaites-la avec le bon compte.'**
+  String conflitDroitsRefuses(String qui, String quoi);
+
+  /// No description provided for @droitPaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaisser un paiement'**
+  String get droitPaiement;
+
+  /// No description provided for @droitPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fixer un prix'**
+  String get droitPrix;
+
+  /// No description provided for @droitFacture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire une facture'**
+  String get droitFacture;
+
   /// No description provided for @notifCommandeModifiee.
   ///
   /// In fr, this message translates to:

@@ -37179,6 +37179,17 @@ class $SyncFileAttenteTable extends SyncFileAttente
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta(
+    'utilisateurId',
+  );
+  @override
+  late final GeneratedColumn<String> utilisateurId = GeneratedColumn<String>(
+    'utilisateur_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     seq,
@@ -37187,6 +37198,7 @@ class $SyncFileAttenteTable extends SyncFileAttente
     donnees,
     creeLe,
     tentatives,
+    utilisateurId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -37244,6 +37256,15 @@ class $SyncFileAttenteTable extends SyncFileAttente
         tentatives.isAcceptableOrUnknown(data['tentatives']!, _tentativesMeta),
       );
     }
+    if (data.containsKey('utilisateur_id')) {
+      context.handle(
+        _utilisateurIdMeta,
+        utilisateurId.isAcceptableOrUnknown(
+          data['utilisateur_id']!,
+          _utilisateurIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -37277,6 +37298,10 @@ class $SyncFileAttenteTable extends SyncFileAttente
         DriftSqlType.int,
         data['${effectivePrefix}tentatives'],
       )!,
+      utilisateurId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}utilisateur_id'],
+      ),
     );
   }
 
@@ -37294,6 +37319,10 @@ class SyncFileAttenteData extends DataClass
   final String donnees;
   final DateTime creeLe;
   final int tentatives;
+
+  /// v15 — R7 : utilisateur connecté sur l'appareil quand la ligne a été écrite
+  /// (`sync_etat.utilisateur_session`), pour que le Serveur vérifie SES droits.
+  final String? utilisateurId;
   const SyncFileAttenteData({
     required this.seq,
     required this.nomTable,
@@ -37301,6 +37330,7 @@ class SyncFileAttenteData extends DataClass
     required this.donnees,
     required this.creeLe,
     required this.tentatives,
+    this.utilisateurId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -37311,6 +37341,9 @@ class SyncFileAttenteData extends DataClass
     map['donnees'] = Variable<String>(donnees);
     map['cree_le'] = Variable<DateTime>(creeLe);
     map['tentatives'] = Variable<int>(tentatives);
+    if (!nullToAbsent || utilisateurId != null) {
+      map['utilisateur_id'] = Variable<String>(utilisateurId);
+    }
     return map;
   }
 
@@ -37322,6 +37355,9 @@ class SyncFileAttenteData extends DataClass
       donnees: Value(donnees),
       creeLe: Value(creeLe),
       tentatives: Value(tentatives),
+      utilisateurId: utilisateurId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(utilisateurId),
     );
   }
 
@@ -37337,6 +37373,7 @@ class SyncFileAttenteData extends DataClass
       donnees: serializer.fromJson<String>(json['donnees']),
       creeLe: serializer.fromJson<DateTime>(json['creeLe']),
       tentatives: serializer.fromJson<int>(json['tentatives']),
+      utilisateurId: serializer.fromJson<String?>(json['utilisateurId']),
     );
   }
   @override
@@ -37349,6 +37386,7 @@ class SyncFileAttenteData extends DataClass
       'donnees': serializer.toJson<String>(donnees),
       'creeLe': serializer.toJson<DateTime>(creeLe),
       'tentatives': serializer.toJson<int>(tentatives),
+      'utilisateurId': serializer.toJson<String?>(utilisateurId),
     };
   }
 
@@ -37359,6 +37397,7 @@ class SyncFileAttenteData extends DataClass
     String? donnees,
     DateTime? creeLe,
     int? tentatives,
+    Value<String?> utilisateurId = const Value.absent(),
   }) => SyncFileAttenteData(
     seq: seq ?? this.seq,
     nomTable: nomTable ?? this.nomTable,
@@ -37366,6 +37405,9 @@ class SyncFileAttenteData extends DataClass
     donnees: donnees ?? this.donnees,
     creeLe: creeLe ?? this.creeLe,
     tentatives: tentatives ?? this.tentatives,
+    utilisateurId: utilisateurId.present
+        ? utilisateurId.value
+        : this.utilisateurId,
   );
   SyncFileAttenteData copyWithCompanion(SyncFileAttenteCompanion data) {
     return SyncFileAttenteData(
@@ -37377,6 +37419,9 @@ class SyncFileAttenteData extends DataClass
       tentatives: data.tentatives.present
           ? data.tentatives.value
           : this.tentatives,
+      utilisateurId: data.utilisateurId.present
+          ? data.utilisateurId.value
+          : this.utilisateurId,
     );
   }
 
@@ -37388,14 +37433,22 @@ class SyncFileAttenteData extends DataClass
           ..write('ligneId: $ligneId, ')
           ..write('donnees: $donnees, ')
           ..write('creeLe: $creeLe, ')
-          ..write('tentatives: $tentatives')
+          ..write('tentatives: $tentatives, ')
+          ..write('utilisateurId: $utilisateurId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(seq, nomTable, ligneId, donnees, creeLe, tentatives);
+  int get hashCode => Object.hash(
+    seq,
+    nomTable,
+    ligneId,
+    donnees,
+    creeLe,
+    tentatives,
+    utilisateurId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -37405,7 +37458,8 @@ class SyncFileAttenteData extends DataClass
           other.ligneId == this.ligneId &&
           other.donnees == this.donnees &&
           other.creeLe == this.creeLe &&
-          other.tentatives == this.tentatives);
+          other.tentatives == this.tentatives &&
+          other.utilisateurId == this.utilisateurId);
 }
 
 class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
@@ -37415,6 +37469,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
   final Value<String> donnees;
   final Value<DateTime> creeLe;
   final Value<int> tentatives;
+  final Value<String?> utilisateurId;
   const SyncFileAttenteCompanion({
     this.seq = const Value.absent(),
     this.nomTable = const Value.absent(),
@@ -37422,6 +37477,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
     this.donnees = const Value.absent(),
     this.creeLe = const Value.absent(),
     this.tentatives = const Value.absent(),
+    this.utilisateurId = const Value.absent(),
   });
   SyncFileAttenteCompanion.insert({
     this.seq = const Value.absent(),
@@ -37430,6 +37486,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
     required String donnees,
     required DateTime creeLe,
     this.tentatives = const Value.absent(),
+    this.utilisateurId = const Value.absent(),
   }) : nomTable = Value(nomTable),
        ligneId = Value(ligneId),
        donnees = Value(donnees),
@@ -37441,6 +37498,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
     Expression<String>? donnees,
     Expression<DateTime>? creeLe,
     Expression<int>? tentatives,
+    Expression<String>? utilisateurId,
   }) {
     return RawValuesInsertable({
       if (seq != null) 'seq': seq,
@@ -37449,6 +37507,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
       if (donnees != null) 'donnees': donnees,
       if (creeLe != null) 'cree_le': creeLe,
       if (tentatives != null) 'tentatives': tentatives,
+      if (utilisateurId != null) 'utilisateur_id': utilisateurId,
     });
   }
 
@@ -37459,6 +37518,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
     Value<String>? donnees,
     Value<DateTime>? creeLe,
     Value<int>? tentatives,
+    Value<String?>? utilisateurId,
   }) {
     return SyncFileAttenteCompanion(
       seq: seq ?? this.seq,
@@ -37467,6 +37527,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
       donnees: donnees ?? this.donnees,
       creeLe: creeLe ?? this.creeLe,
       tentatives: tentatives ?? this.tentatives,
+      utilisateurId: utilisateurId ?? this.utilisateurId,
     );
   }
 
@@ -37491,6 +37552,9 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
     if (tentatives.present) {
       map['tentatives'] = Variable<int>(tentatives.value);
     }
+    if (utilisateurId.present) {
+      map['utilisateur_id'] = Variable<String>(utilisateurId.value);
+    }
     return map;
   }
 
@@ -37502,7 +37566,8 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
           ..write('ligneId: $ligneId, ')
           ..write('donnees: $donnees, ')
           ..write('creeLe: $creeLe, ')
-          ..write('tentatives: $tentatives')
+          ..write('tentatives: $tentatives, ')
+          ..write('utilisateurId: $utilisateurId')
           ..write(')'))
         .toString();
   }

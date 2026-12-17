@@ -149,7 +149,9 @@ void main() {
       final sync = ServiceSynchronisation(db: db, client: client, appareilId: 'tel-1', jeton: jeton, versionApp: '0.1.0');
       await sync.synchroniser();
       final admin = await (db.select(db.utilisateurs)..where((u) => u.nom.equals('Adel Responsable'))).getSingle();
-      expect(admin.pinHash, isNotNull);
+      // R9 (v0.3.32) : le PIN n'est envoyé qu'aux ouvriers liés à une machine ; le
+      // responsable sans machine n'a pas son PIN sur le téléphone.
+      expect(admin.pinHash, isNull);
       expect(admin.motDePasseHash, isNull);
       expect(await db.select(db.historiques).get(), isEmpty, reason: 'historique non envoyé au téléphone');
       await sync.arreter();
@@ -301,7 +303,10 @@ void main() {
         appareilId: 'p',
         typeAppareil: 'poste_client',
       );
-      expect(r2.rejetees.single.raison, RaisonRejet.colonneInconnue);
+      // R3 (v0.3.32) : une colonne inconnue est écartée (jamais mise dans le SQL) ; la ligne,
+      // privée de son nom obligatoire, est refusée par la contrainte NOT NULL.
+      expect(r2.rejetees.single.raison, RaisonRejet.contrainte);
+      expect(await (serveur.db.select(serveur.db.machines)..where((m) => m.id.equals('m'))).getSingleOrNull(), isNull);
     });
 
     test('atelier : commande créée sur un poste hors ligne puis numérotée par le Serveur ; pointage du téléphone', () async {

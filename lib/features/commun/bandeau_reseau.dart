@@ -24,31 +24,33 @@ class BandeauReseau extends ConsumerWidget {
     // B4 — heure de l'appareil décalée : les DÉBUT / FIN seraient faux.
     final decalage = etat.ecartHorloge.inMinutes.abs();
     final bandeau = _bande(context, ref, etat, couleur, enLigne, texte);
-    if (decalage < 2) return bandeau;
+    final alertes = [
+      if (etat.miseAJourRequise) (const Key('bandeau-mise-a-jour'), Icons.system_update, l.miseAJourRequise),
+      if (decalage >= 2) (const Key('bandeau-horloge'), Icons.schedule, l.horlogeDecalee(decalage)),
+    ];
+    if (alertes.isEmpty) return bandeau;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         bandeau,
-        Material(
-          key: const Key('bandeau-horloge'),
-          color: AppColors.rouge,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            child: Row(
-              children: [
-                const Icon(Icons.schedule, color: Colors.white, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l.horlogeDecalee(decalage),
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        for (final (cle, icone, texte) in alertes)
+          Material(
+            key: cle,
+            color: AppColors.rouge,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              child: Row(
+                children: [
+                  Icon(icone, color: Colors.white, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(texte, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }

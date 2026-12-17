@@ -21,6 +21,10 @@ abstract final class CodeConflit {
 
   /// Paiements de deux appareils hors ligne : le BL est payé plus que son montant.
   static const tropPercu = 'trop_percu';
+
+  /// R7 — modification d'un poste refusée : l'utilisateur n'en a pas le droit
+  /// (`droits_refuses:paiement|prix|facture|nom`).
+  static const droitsRefuses = 'droits_refuses';
 }
 
 /// Côté Serveur, après un envoi d'appareil (simulation d'atelier 2026-12-16).
@@ -119,7 +123,7 @@ class ReconciliationServeur {
     ),
   );
 
-  Future<void> _conflit(String code, {String? pieceId, String? affectationId, String? arg, required String appareilId}) async {
+  Future<void> conflit(String code, {String? pieceId, String? affectationId, String? arg, required String appareilId}) async {
     final texte = arg == null ? code : '$code:$arg';
     final deja =
         await (db.select(db.notificationsAtelier)
@@ -163,7 +167,7 @@ class ReconciliationServeur {
           await _supprimerPointage(d.id, note: 'doublon');
         }
       }
-      await _conflit(CodeConflit.finDoublon, pieceId: p.id, affectationId: id, appareilId: appareilId);
+      await conflit(CodeConflit.finDoublon, pieceId: p.id, affectationId: id, appareilId: appareilId);
       pts = await _pointages(id);
     }
 
@@ -192,7 +196,7 @@ class ReconciliationServeur {
         for (final x in pts.skip(iReprise + 1)) {
           await _supprimerPointage(x.id, note: 'fin_annulee_refusee');
         }
-        await _conflit(CodeConflit.finAnnuleeRefusee, pieceId: p.id, affectationId: id, appareilId: appareilId);
+        await conflit(CodeConflit.finAnnuleeRefusee, pieceId: p.id, affectationId: id, appareilId: appareilId);
         pts = await _pointages(id);
       } else if (f != null) {
         // Annulation valable : l'opération (et les suivantes) ne sont plus finies.
@@ -214,7 +218,7 @@ class ReconciliationServeur {
       // B3 / B8 — le bureau avait retiré ce travail, l'ouvrier l'a fait quand même :
       // son temps est gardé, le bureau décide (retirer l'autre affectation, etc.).
       if (derive != 'en_file') {
-        await _conflit(CodeConflit.travailSurRetiree, pieceId: p.id, affectationId: id, appareilId: appareilId);
+        await conflit(CodeConflit.travailSurRetiree, pieceId: p.id, affectationId: id, appareilId: appareilId);
       }
       return;
     }
@@ -329,7 +333,7 @@ class ReconciliationServeur {
         surplus = 0;
       }
     }
-    await _conflit(
+    await conflit(
       CodeConflit.tropPercu,
       arg: '${total.toStringAsFixed(2)}|${l.numeroBl}',
       pieceId: null,

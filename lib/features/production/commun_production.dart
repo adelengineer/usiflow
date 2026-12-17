@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
+import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/devis_repository.dart';
 import '../../data/repositories/encaissements_repository.dart';
 import '../../data/repositories/journee_repository.dart';
@@ -680,6 +681,11 @@ class ListeVide extends StatelessWidget {
 }
 
 /// Libellé d'un type d'opération (types de base traduits, types de l'atelier tels quels).
+/// Nom affiché d'une opération : l'opération créée d'office (« Usinage », gamme vide) est
+/// traduite dans la langue de l'utilisateur (R11) ; les autres noms sont ceux saisis.
+String nomOperation(AppLocalizations l, String description) =>
+    description.isEmpty || description == AtelierRepository.operationParDefaut ? l.operationParDefaut : description;
+
 String libelleNature(AppLocalizations l, String code, [List<NatureOperation> natures = const []]) => switch (code) {
   'usinage' => l.natureUsinage,
   'traitement_thermique' => l.natureTraitementThermique,

@@ -115,7 +115,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -288,6 +288,12 @@ class AppDatabase extends _$AppDatabase {
         await colonnes(retoursClient, [retoursClient.date, retoursClient.montantAvoir]);
         await colonnes(pieces, [pieces.quantiteSansFacture]);
       }
+      if (from < 15) {
+        final cols = await customSelect('PRAGMA table_info(sync_file_attente)').get();
+        if (!cols.any((x) => x.read<String>('name') == 'utilisateur_id')) {
+          await m.addColumn(syncFileAttente, syncFileAttente.utilisateurId);
+        }
+      }
       // Toujours : déclencheurs recréés avec les nouvelles colonnes.
       await installerDeclencheursRevision();
     },
@@ -333,8 +339,9 @@ END''');
       final file =
           '''
   DELETE FROM sync_file_attente WHERE nom_table = '$t' AND ligne_id = NEW.id;
-  INSERT INTO sync_file_attente (nom_table, ligne_id, donnees, cree_le, tentatives)
-  VALUES ('$t', NEW.id, '', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 0);''';
+  INSERT INTO sync_file_attente (nom_table, ligne_id, donnees, cree_le, tentatives, utilisateur_id)
+  VALUES ('$t', NEW.id, '', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 0,
+    NULLIF((SELECT valeur FROM sync_etat WHERE cle = 'utilisateur_session'), ''));''';
       await customStatement('DROP TRIGGER IF EXISTS trg_${t}_file_ins');
       await customStatement('DROP TRIGGER IF EXISTS trg_${t}_file_upd');
       await customStatement('CREATE TRIGGER trg_${t}_file_ins AFTER INSERT ON $t WHEN $ecritureLocale BEGIN $file END');
@@ -352,6 +359,23 @@ END''');
   }
 
   Future<void> ecrireEtat(String cle, String valeur) => into(syncEtat).insertOnConflictUpdate(SyncEtatData(cle: cle, valeur: valeur));
+
+  /// « Époque » de la base du Serveur : change à chaque restauration d'une sauvegarde.
+  /// Un appareil qui voit une autre époque renvoie ce qu'il a et reprend la synchro à zéro (R1).
+  Future<String> epoque() async {
+    final e = await lireEtat('epoque');
+    if (e != null) return e;
+    final n = nouvelId();
+    await ecrireEtat('epoque', n);
+    return n;
+  }
+
+  /// Après une restauration : nouvelle époque ; pendant `AppConfig.dureeRenvoiRestauration`
+  /// le Serveur accepte que les appareils lui rendent les lignes perdues.
+  Future<void> nouvelleEpoque(DateTime maintenant) async {
+    await ecrireEtat('epoque', nouvelId());
+    await ecrireEtat('epoque_depuis', maintenant.toUtc().toIso8601String());
+  }
 
   /// Fait de cette base celle du Serveur : crée les données initiales, active
   /// les révisions et donne une rev unique à chaque ligne déjà présente.

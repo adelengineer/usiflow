@@ -324,7 +324,7 @@ class _MonTravail extends ConsumerWidget {
               succes: l.finAnnulee,
             ),
             icon: const Icon(Icons.undo),
-            label: Text('${l.finParErreur} · ${dernier.numero} (${dernier.operation})', overflow: TextOverflow.ellipsis),
+            label: Text('${l.finParErreur} · ${dernier.numero} (${nomOperation(l, dernier.operation)})', overflow: TextOverflow.ellipsis),
           ),
         ],
         if (travaux.length > 1) ...[
@@ -339,7 +339,7 @@ class _MonTravail extends ConsumerWidget {
               margin: const EdgeInsets.only(bottom: 8),
               child: ListTile(
                 title: Text('${t.numero} · ${t.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('${t.operation} · ${t.machineNom}'),
+                subtitle: Text('${nomOperation(l, t.operation)} · ${t.machineNom}'),
                 trailing: t.enPause ? Etiquette(l.enPause, fond: AppColors.statutPauseFond, couleur: AppColors.statutPause) : null,
               ),
             ),
@@ -357,7 +357,7 @@ class _MonTravail extends ConsumerWidget {
               margin: const EdgeInsets.only(bottom: 8),
               child: ListTile(
                 title: Text('${t.machineNom} · ${t.numero}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('${t.designation} · ${t.operation} · ${t.ouvrierNom ?? '—'}'),
+                subtitle: Text('${t.designation} · ${nomOperation(l, t.operation)} · ${t.ouvrierNom ?? '—'}'),
                 trailing: FilledButton.tonal(
                   key: Key('releve-${t.affectation.id}'),
                   onPressed: () async {
@@ -435,7 +435,7 @@ class _CarteTravail extends ConsumerWidget {
             const SizedBox(height: 6),
             Text(t.designation, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
-            Text('${t.operation} · ${t.machineNom}', style: const TextStyle(fontSize: 16)),
+            Text('${nomOperation(l, t.operation)} · ${t.machineNom}', style: const TextStyle(fontSize: 16)),
             Text(
               '${l.quantite} : ${t.affectation.quantite}'
               '${t.brut == null ? '' : ' · ${l.brut} : ${ltr(t.brut!)}'}',

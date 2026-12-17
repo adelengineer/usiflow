@@ -124,7 +124,7 @@ class NumerotationServeur {
             .get();
     final prefixe = await _prefixe('prefixe_commande', AppConfig.prefixeCommande);
     for (final c in sans) {
-      final annee = c.dateCommande.year;
+      final annee = c.dateCommande.toLocal().year;
       final n = await sequences.prochain('CMD', annee: annee);
       await (db.update(db.commandes)..where((x) => x.id.equals(c.id))).write(
         CommandesCompanion(numero: Value(Numerotation.serie(prefixe, annee, n)), updatedAt: Value(horloge.maintenant())),
@@ -148,20 +148,20 @@ class NumerotationServeur {
 
   Future<String> prochainBl() async {
     final prefixe = await _prefixe('prefixe_bl', AppConfig.prefixeBonLivraison);
-    final annee = horloge.maintenant().year;
+    final annee = horloge.maintenant().toLocal().year;
     return Numerotation.serie(prefixe, annee, await sequences.prochain('BL', annee: annee));
   }
 
   Future<String> prochaineFacture() async {
     final prefixe = await _prefixe('prefixe_facture', AppConfig.prefixeFacture);
-    final annee = horloge.maintenant().year;
+    final annee = horloge.maintenant().toLocal().year;
     return Numerotation.serie(prefixe, annee, await sequences.prochain('FAC', annee: annee));
   }
 
   /// Bon de commande fournisseur : BCF-AAAA-NNNNN.
   Future<String> prochainBcf() async {
     final prefixe = await _prefixe('prefixe_bcf', 'BCF');
-    final annee = horloge.maintenant().year;
+    final annee = horloge.maintenant().toLocal().year;
     return Numerotation.serie(prefixe, annee, await sequences.prochain('BCF', annee: annee));
   }
 }

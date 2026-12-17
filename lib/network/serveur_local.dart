@@ -135,22 +135,64 @@ class ServeurLocal {
             }
           : const {},
     );
+    if (telephone && page.tables['utilisateur_machine'] != null) {
+      // Habilitation ajoutée / retirée : la ligne de l'ouvrier repart avec (ou sans) son PIN.
+      final ids = {for (final l in page.tables['utilisateur_machine']!) l['utilisateur_id'] as String};
+      final deja = {for (final u in page.tables['utilisateur'] ?? const <Map<String, Object?>>[]) u['id']};
+      final manquants = ids.where((i) => !deja.contains(i)).toList();
+      if (manquants.isNotEmpty) {
+        final rows = await db
+            .customSelect(
+              'SELECT * FROM utilisateur WHERE id IN (${List.filled(manquants.length, '?').join(', ')})',
+              variables: [for (final i in manquants) Variable.withString(i)],
+            )
+            .get();
+        (page.tables['utilisateur'] ??= []).addAll([
+          for (final r in rows) {...r.data}..removeWhere((k, _) => k == 'mot_de_passe_hash' || k == 'identifiant'),
+        ]);
+      }
+    }
+    if (telephone && page.tables['utilisateur'] != null) {
+      // R9 — un téléphone ne reçoit le PIN que des ouvriers (habilités sur une machine) :
+      // un téléphone volé ne donne pas le PIN du responsable.
+      final ouvriers = {
+        for (final r in await db.customSelect('SELECT DISTINCT utilisateur_id AS u FROM utilisateur_machine WHERE supprime = 0').get())
+          r.read<String>('u'),
+      };
+      for (final u in page.tables['utilisateur']!) {
+        if (!ouvriers.contains(u['id'])) u['pin_hash'] = null;
+      }
+    }
     await appareils.noterSynchro(appareil.id, version: req.headers['x-version-app']);
-    return _json({...page.toJson(), 'heureServeur': horloge.maintenant().toIso8601String()});
+    // R1 — l'appareil connaît une rev plus haute que la nôtre : la base a été restaurée.
+    final courante = int.tryParse(await db.lireEtat('rev_courante') ?? '0') ?? 0;
+    return _json({
+      ...page.toJson(),
+      'heureServeur': horloge.maintenant().toIso8601String(),
+      'epoque': await db.epoque(),
+      'reinitialiser': depuis > courante,
+      'versionSchema': db.schemaVersion,
+    });
   }
 
   Future<Response> _pousser(Request req) async {
     final appareil = await _authentifier(req);
     if (appareil == null) return _erreur(401, Protocole.erreurNonAutorise);
     final List<LigneEnvoyee> lignes;
+    final bool renvoi;
     try {
       final corps = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
       lignes = [for (final l in corps['lignes'] as List) LigneEnvoyee.fromJson(Map<String, dynamic>.from(l as Map))];
+      renvoi = corps['restauration'] == true;
     } catch (_) {
       return _erreur(400, Protocole.erreurRequete);
     }
     if (lignes.length > AppConfig.tailleLotSynchronisation) return _erreur(400, Protocole.erreurRequete);
-    final r = await _recepteur.appliquer(lignes, appareilId: appareil.id, typeAppareil: appareil.type);
+    // R1 — lignes rendues après une restauration : acceptées seulement peu après celle-ci.
+    final depuisEpoque = DateTime.tryParse(await db.lireEtat('epoque_depuis') ?? '');
+    final restauration =
+        renvoi && depuisEpoque != null && horloge.maintenant().difference(depuisEpoque) < AppConfig.dureeRenvoiRestauration;
+    final r = await _recepteur.appliquer(lignes, appareilId: appareil.id, typeAppareil: appareil.type, restauration: restauration);
     await appareils.noterSynchro(appareil.id, version: req.headers['x-version-app']);
     return _json(r.toJson());
   }

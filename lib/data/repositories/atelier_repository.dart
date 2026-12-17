@@ -277,6 +277,9 @@ class FileMachine {
 
 /// Affectation (files par machine) et pointage des ouvriers (Début / Pause / Fin).
 class AtelierRepository {
+  /// Nom stocké de l'opération créée d'office quand la gamme est vide (traduit à l'affichage).
+  static const operationParDefaut = 'Usinage';
+
   AtelierRepository(this.db, this.historique, this.flux, {Horloge? horloge}) : horloge = horloge ?? const HorlogeSysteme();
 
   final AppDatabase db;
@@ -861,7 +864,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
                     OperationsCompanion.insert(
                       pieceId: pieceId,
                       ordre: 10,
-                      description: 'Usinage',
+                      description: operationParDefaut,
                       createdAt: Value(now),
                       updatedAt: Value(now),
                       appareilOrigine: Value(acteur.appareilId),

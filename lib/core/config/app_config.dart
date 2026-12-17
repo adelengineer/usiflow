@@ -31,6 +31,10 @@ abstract final class AppConfig {
   /// Nombre de lignes maximum par table et par page de synchronisation.
   static const int tailleLotSynchronisation = 500;
 
+  /// Après une restauration du Serveur : délai pendant lequel les appareils peuvent lui
+  /// rendre les lignes qu'il a perdues (R1), et ancienneté des lignes renvoyées.
+  static const Duration dureeRenvoiRestauration = Duration(days: 3);
+
   /// Durée de validité d'un code d'appairage affiché sur le Serveur.
   static const Duration validiteCodeAppairage = Duration(minutes: 10);
 

@@ -48,6 +48,8 @@ Future<void> main() async {
   if (dossierRestaure != null) {
     // Jamais de numéro réutilisé : les séquences remontent au niveau de la copie de protection.
     await SauvegardeService(db, dossier: dossierRestaure).appliquerProtection();
+    // R1 — nouvelle époque : les appareils rendent au Serveur ce qu'il a perdu.
+    await db.nouvelleEpoque(DateTime.now());
   }
 
   final historique = HistoriqueRepository(db);
