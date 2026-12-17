@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:usiflow/core/export/export_excel_service.dart';
 import 'package:usiflow/core/security/hachage.dart';
 import 'package:usiflow/core/util/horloge.dart';
 import 'package:usiflow/data/db/database.dart';
@@ -85,6 +86,20 @@ void main() {
       await sync.arreter();
       await local.close();
     }
+    final sortie = await Directory.systemTemp.createTemp('usiflow-xlsx');
+    final c1 = Stopwatch()..start();
+    await ExportExcelService(db, dossier: sortie, dossierPlans: dossier, horloge: h).exporter();
+    final fichiers = await sortie.list(recursive: true).where((e) => e is File).length;
+    var taille = 0;
+    await for (final e in sortie.list(recursive: true)) {
+      if (e is File) taille += await e.length();
+    }
+    out.writeln('Export Excel : ${c1.elapsedMilliseconds} ms, $fichiers fichiers, ${taille ~/ 1024} Ko');
+    c1.reset();
+    final copie = '${sortie.path}/copie.sqlite';
+    await db.customStatement('VACUUM INTO ?', [copie]);
+    out.writeln('Sauvegarde : ${c1.elapsedMilliseconds} ms, ${File(copie).lengthSync() ~/ 1024} Ko');
+    await sortie.delete(recursive: true);
     // ignore: avoid_print
     print(out);
     await http.arreter();
