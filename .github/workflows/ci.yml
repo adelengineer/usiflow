@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+jobs:
+  tests:
+    name: Analyse + tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Code généré à jour (Drift + traductions)
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          flutter gen-l10n
+          git diff --exit-code -- lib
+      - run: flutter analyze
+      - run: flutter test
+
+  android:
+    name: APK Android
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      # Clé de signature stable depuis les secrets du dépôt (voir docs/cle-signature-android.md).
+      # Absente : signature de test (il faut alors désinstaller avant chaque mise à jour).
+      - name: Clé de signature
+        env:
+          USIFLOW_KEYSTORE_B64: ${{ secrets.USIFLOW_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$USIFLOW_KEYSTORE_B64" ]; then
+            echo "$USIFLOW_KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/usiflow.jks"
+            echo "USIFLOW_KEYSTORE_FILE=$RUNNER_TEMP/usiflow.jks" >> "$GITHUB_ENV"
+            echo "Signature : clé UsiFlow stable."
+          else
+            echo "::warning::Secret USIFLOW_KEYSTORE_B64 absent : APK signé avec la clé de test."
+          fi
+      - run: flutter build apk --release
+        env:
+          USIFLOW_KEYSTORE_PASSWORD: ${{ secrets.USIFLOW_KEYSTORE_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UsiFlow-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+      # Dernier APK de test aussi en pré-version « apk-test » (téléchargement direct, sans zip).
+      - name: Publier l'APK de test
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          USIFLOW_KEYSTORE_PASSWORD: ${{ secrets.USIFLOW_KEYSTORE_PASSWORD }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk UsiFlow-test.apk
+          # Libère la mémoire du premier build (le runner était arrêté faute de mémoire).
+          (cd android && ./gradlew --stop) || true
+          pkill -f KotlinCompileDaemon || true
+          # APK léger pour les téléphones arm64 (presque tous les téléphones récents).
+          flutter build apk --release --split-per-abi --target-platform android-arm64
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk UsiFlow-test-arm64.apk
+          gh release view apk-test >/dev/null 2>&1 || gh release create apk-test --prerelease --title "APK de test" --notes "Dernier APK construit par la CI (signature de test)." --target "$GITHUB_SHA"
+          gh release upload apk-test UsiFlow-test.apk UsiFlow-test-arm64.apk --clobber
+
+  windows:
+    name: Windows
+    needs: tests
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # L'image windows-latest n'a plus `unzip` : on installe Flutter par git.
+      - name: Installer Flutter
+        shell: bash
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - name: Installateur (Inno Setup)
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "/DVersion=$version" installer\usiflow.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UsiFlow-Setup-Windows
+          path: installer/Output/*.exe
+      # Installateur Windows aussi dans la pré-version « apk-test » (même page que les APK).
+      - name: Publier l'installateur de test
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp installer/Output/*.exe UsiFlow-Setup-test.exe
+          gh release view apk-test >/dev/null 2>&1 || gh release create apk-test --prerelease --title "APK de test" --notes "Dernier APK construit par la CI (signature de test)." --target "$GITHUB_SHA" || true
+          gh release upload apk-test UsiFlow-Setup-test.exe --clobber

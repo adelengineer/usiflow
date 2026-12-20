@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Dates stockées en texte ISO-8601 (lisible, précis à la ms, stable pour la synchronisation).
+          store_date_time_values_as_text: true
+          named_parameters: true
+          data_class_to_companions: true
+          generate_manager: false

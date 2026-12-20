@@ -1,0 +1,3372 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'UsiFlow';
+
+  @override
+  String get actionEnregistrer => 'Save';
+
+  @override
+  String get actionAnnuler => 'Cancel';
+
+  @override
+  String get actionFermer => 'Close';
+
+  @override
+  String get actionModifier => 'Edit';
+
+  @override
+  String get actionSupprimer => 'Delete';
+
+  @override
+  String get actionArchiver => 'Archive';
+
+  @override
+  String get actionReactiver => 'Reactivate';
+
+  @override
+  String get actionAjouter => '+ Add';
+
+  @override
+  String get actionContinuer => 'Continue';
+
+  @override
+  String get actionRetour => 'Back';
+
+  @override
+  String get actionReessayer => 'Retry';
+
+  @override
+  String get actionConfirmer => 'Confirm';
+
+  @override
+  String get actionAnnulerToast => 'Undo';
+
+  @override
+  String get champObligatoire => 'Required field';
+
+  @override
+  String get marqueObligatoire => '* required';
+
+  @override
+  String get optionnel => 'optional';
+
+  @override
+  String get oui => 'Yes';
+
+  @override
+  String get non => 'No';
+
+  @override
+  String get jamais => 'Never';
+
+  @override
+  String get langue => 'Language';
+
+  @override
+  String get langueFr => 'Français';
+
+  @override
+  String get langueAr => 'العربية';
+
+  @override
+  String get langueEn => 'English';
+
+  @override
+  String erreurInattendue(String detail) {
+    return 'An error occurred: $detail';
+  }
+
+  @override
+  String get chargement => 'Loading…';
+
+  @override
+  String get modeTitre => 'How will this device be used?';
+
+  @override
+  String get modeSousTitre =>
+      'You choose this once. It can be changed later in Settings → Devices.';
+
+  @override
+  String get modeServeur => 'Server (main PC)';
+
+  @override
+  String get modeServeurDesc =>
+      'Holds the database, drawings and licence. Only one Server per workshop; other devices connect to it over the local network, no internet needed.';
+
+  @override
+  String get modePosteClient => 'Client workstation (another office PC)';
+
+  @override
+  String get modePosteClientDesc =>
+      'Connects to the Server. Keeps working offline with a local copy and sends actions when the network is back.';
+
+  @override
+  String get modeTelephone => 'Workshop phone / tablet';
+
+  @override
+  String get modeTelephoneDesc =>
+      'For operators: PIN login, large buttons, works offline.';
+
+  @override
+  String get modeUnSeulServeur =>
+      'Note: only one Server per workshop. If one already exists, choose “Client workstation”.';
+
+  @override
+  String get assistantTitre => 'First Server start-up';
+
+  @override
+  String get assistantSousTitre =>
+      'Two pieces of information are enough to start. Machines, operators and clients are added later in Settings.';
+
+  @override
+  String get assistantAtelier => 'Your workshop';
+
+  @override
+  String get nomAtelier => 'Workshop name';
+
+  @override
+  String get assistantResponsable => 'Manager account (administrator)';
+
+  @override
+  String get assistantCreer => 'Create and open UsiFlow';
+
+  @override
+  String get nom => 'Name';
+
+  @override
+  String get nomComplet => 'Full name';
+
+  @override
+  String get identifiant => 'Username (PC login)';
+
+  @override
+  String get motDePasse => 'Password';
+
+  @override
+  String get motDePasseConfirmation => 'Confirm password';
+
+  @override
+  String get motDePasseConserver => 'Leave empty to keep it';
+
+  @override
+  String pin(int longueur) {
+    return 'Phone PIN ($longueur digits)';
+  }
+
+  @override
+  String get fonction => 'Job title (free text)';
+
+  @override
+  String get roles => 'Roles';
+
+  @override
+  String get fichePapierDefaut => 'Paper sheet by default';
+
+  @override
+  String get fichePapierDefautAide =>
+      'Opens the job-sheet printout on each assignment. Does not prevent printing for others.';
+
+  @override
+  String erreurMotDePasseCourt(int min) {
+    return 'At least $min characters.';
+  }
+
+  @override
+  String get erreurMotsDePasseDifferents => 'The two passwords differ.';
+
+  @override
+  String erreurPin(int longueur) {
+    return 'The PIN must be exactly $longueur digits.';
+  }
+
+  @override
+  String get erreurIdentifiantPris => 'This username is already taken.';
+
+  @override
+  String get erreurAucunAcces =>
+      'At least one login method is needed: password (PC) or PIN (phone).';
+
+  @override
+  String get erreurMotDePasseSansIdentifiant =>
+      'A PC password needs a username.';
+
+  @override
+  String get erreurAucunRole => 'Choose at least one role.';
+
+  @override
+  String get connexionServeurTitre => 'Connect to the Server';
+
+  @override
+  String get connexionServeurSousTitre =>
+      'The Server is the main workshop PC. It must be on and on the same network (Wi-Fi or cable).';
+
+  @override
+  String get adresseServeur => 'Server IP address';
+
+  @override
+  String get adresseServeurExemple => 'e.g. 192.168.1.10';
+
+  @override
+  String get port => 'Port';
+
+  @override
+  String get nomAppareil => 'Name of this device';
+
+  @override
+  String get nomAppareilExemple => 'e.g. Phone Lathe CN 1';
+
+  @override
+  String get codeAppairage => 'Pairing code';
+
+  @override
+  String get codeAppairageAide =>
+      'Shown on the Server: Settings → Devices → Pair a device.';
+
+  @override
+  String get testerConnexion => 'Test connection';
+
+  @override
+  String serveurTrouve(String atelier) {
+    return 'Server found: $atelier';
+  }
+
+  @override
+  String get serveurInjoignable =>
+      'Server unreachable. Check the address, the Wi-Fi and that UsiFlow is open on the Server.';
+
+  @override
+  String versionIncompatible(String serveur, String local) {
+    return 'Different versions: update UsiFlow on this device (Server: $serveur, device: $local).';
+  }
+
+  @override
+  String get appairer => 'Pair and sync';
+
+  @override
+  String get codeInvalide =>
+      'Invalid or expired pairing code. Generate a new one on the Server.';
+
+  @override
+  String get appareilDesactive => 'This device was disabled by the manager.';
+
+  @override
+  String get synchronisationEnCours => 'Syncing…';
+
+  @override
+  String synchronisationReussie(int lignes) {
+    return '$lignes items received from the Server.';
+  }
+
+  @override
+  String get connexionTitre => 'Sign in';
+
+  @override
+  String get seConnecter => 'Sign in';
+
+  @override
+  String get erreurIdentifiants => 'Incorrect username or password.';
+
+  @override
+  String erreurVerrouille(int minutes) {
+    return 'Too many attempts. Try again in $minutes min or ask the manager.';
+  }
+
+  @override
+  String get erreurCompteArchive => 'This account is archived.';
+
+  @override
+  String erreurPinIncorrect(int restants) {
+    return 'Wrong PIN. $restants attempt(s) left.';
+  }
+
+  @override
+  String get quiEtesVous => 'Who are you?';
+
+  @override
+  String get dernier => 'Last';
+
+  @override
+  String get codePin => 'PIN code';
+
+  @override
+  String get effacer => 'Clear';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get aucunUtilisateurPin =>
+      'No user has a PIN yet. The manager adds it in Settings → Users.';
+
+  @override
+  String get changerUtilisateur => 'Switch user';
+
+  @override
+  String get deconnexion => 'Sign out';
+
+  @override
+  String get rechercher => 'Search: order no., part, delivery note, company…';
+
+  @override
+  String get rechercheAucun => 'No results.';
+
+  @override
+  String get rechercheAide => 'Results as you type · Enter opens the record';
+
+  @override
+  String get nouvelleCommande => 'New order';
+
+  @override
+  String serveurActif(int appareils) {
+    return 'Server running · $appareils paired device(s)';
+  }
+
+  @override
+  String get posteConnecte => 'Connected to the Server';
+
+  @override
+  String get horsLigne => 'Offline';
+
+  @override
+  String actionsEnAttente(int n) {
+    return '$n action(s) waiting to be sent';
+  }
+
+  @override
+  String get toutEstEnvoye => 'Everything is sent';
+
+  @override
+  String get sauvegardeNonConfiguree => 'Backup: to be set up';
+
+  @override
+  String get moduleAVenirTitre => 'Module under construction';
+
+  @override
+  String get moduleAVenir =>
+      'This screen comes in the next build phase. The database is already prepared for it.';
+
+  @override
+  String get accesRefuse => 'You do not have access to this screen.';
+
+  @override
+  String get navTodo => 'To do now';
+
+  @override
+  String get sousTitreTodo => 'What needs action now';
+
+  @override
+  String get navSuivi => 'Parts tracking';
+
+  @override
+  String get sousTitreSuivi => 'All active parts, by stage';
+
+  @override
+  String get navCommandes => 'Orders';
+
+  @override
+  String get sousTitreCommandes => 'Company first, then the part';
+
+  @override
+  String get navAffectation => 'Assignment';
+
+  @override
+  String get sousTitreAffectation => 'Drag a part onto a machine';
+
+  @override
+  String get navSaisie => 'Job-sheet entry';
+
+  @override
+  String get sousTitreSaisie =>
+      'Paper sheet filled at the machine, entered here afterwards';
+
+  @override
+  String get navAchats => 'Purchasing';
+
+  @override
+  String get sousTitreAchats => 'Materials to buy, grouped by material';
+
+  @override
+  String get navControle => 'Inspection';
+
+  @override
+  String get sousTitreControle => 'Finished parts, oldest and urgent first';
+
+  @override
+  String get navTarification => 'Pricing';
+
+  @override
+  String get sousTitreTarification =>
+      'Accepted parts: calculate, then set the price';
+
+  @override
+  String get navLivraison => 'Delivery & payment';
+
+  @override
+  String get sousTitreLivraison =>
+      'Delivery notes per client, then full or partial payments';
+
+  @override
+  String get navArchive => 'Archive';
+
+  @override
+  String get sousTitreArchive => 'Delivered and paid parts';
+
+  @override
+  String get navNotifications => 'Notifications';
+
+  @override
+  String get sousTitreNotifications => 'Rejected parts to reassign, and alerts';
+
+  @override
+  String get navParametres => 'Settings';
+
+  @override
+  String get sousTitreParametres =>
+      'Everything is editable, nothing is hard-coded';
+
+  @override
+  String get tuileAAffecter => 'To assign';
+
+  @override
+  String get tuileAideAAffecter => 'Ready, no machine';
+
+  @override
+  String get tuileRejetees => 'Rejected';
+
+  @override
+  String get tuileAideRejetees => 'Back from inspection';
+
+  @override
+  String get tuileEnRetard => 'Late';
+
+  @override
+  String get tuileAideEnRetard => 'Due date passed';
+
+  @override
+  String get tuileTempsAVerifier => 'Times to check';
+
+  @override
+  String get tuileAideTempsAVerifier => 'Not entered or outside hours';
+
+  @override
+  String get tuileMatiereNonAchetee => 'Material not bought';
+
+  @override
+  String get tuileAideMatiereNonAchetee => 'Waiting for Purchasing';
+
+  @override
+  String get tuileFichesNonRendues => 'Sheets not returned';
+
+  @override
+  String get tuileAideFichesNonRendues => 'Printed, not entered yet';
+
+  @override
+  String get machines => 'Machines';
+
+  @override
+  String get aucuneMachine =>
+      'No machines yet. Add them in Settings → Machines.';
+
+  @override
+  String get machineActive => 'In service';
+
+  @override
+  String get machineEnPanne => 'Broken down';
+
+  @override
+  String bienvenue(String nom) {
+    return 'Hello $nom';
+  }
+
+  @override
+  String get etapeCommande => 'Order';
+
+  @override
+  String get etapeIngenieur => 'Preparation';
+
+  @override
+  String get etapeAchats => 'Material purchasing';
+
+  @override
+  String get etapeFabrication => 'Manufacturing';
+
+  @override
+  String get etapeControle => 'Inspection';
+
+  @override
+  String get etapeTarification => 'Pricing';
+
+  @override
+  String get etapeLivraison => 'Delivery';
+
+  @override
+  String get etapePaiement => 'Payment';
+
+  @override
+  String get etapeArchive => 'Archive';
+
+  @override
+  String get roleResponsable => 'Manager';
+
+  @override
+  String get roleIngenieur => 'Engineer / Methods';
+
+  @override
+  String get roleAchats => 'Purchasing';
+
+  @override
+  String get roleOuvrier => 'Operator';
+
+  @override
+  String get roleControle => 'Quality inspection';
+
+  @override
+  String get roleFacturation => 'Pricing / Invoicing';
+
+  @override
+  String get roleLivraison => 'Delivery';
+
+  @override
+  String get droitAdmin => 'All rights (administrator)';
+
+  @override
+  String get droitVoirPrix => 'See prices';
+
+  @override
+  String get droitVoirClients => 'See clients';
+
+  @override
+  String get droitAffecter => 'Assign';
+
+  @override
+  String get droitRetourArriere => 'Step back';
+
+  @override
+  String get droitParametres => 'Settings';
+
+  @override
+  String get motifPanne => 'Breakdown';
+
+  @override
+  String get motifManqueMatiere => 'Material shortage';
+
+  @override
+  String get motifReglage => 'Setup';
+
+  @override
+  String get motifAttenteControle => 'Waiting for inspection';
+
+  @override
+  String get motifPause => 'Break';
+
+  @override
+  String get motifCoupure => 'Power cut';
+
+  @override
+  String get motifCoteHorsTolerance => 'Dimension out of tolerance';
+
+  @override
+  String get motifEtatSurface => 'Surface finish';
+
+  @override
+  String get motifConfirmeParErreur => 'Confirmed by mistake';
+
+  @override
+  String get motifErreurSaisie => 'Entry error';
+
+  @override
+  String get motifDemandeClient => 'Client request';
+
+  @override
+  String get motifAutre => 'Other';
+
+  @override
+  String get prioriteUrgente => 'Urgent';
+
+  @override
+  String get prioriteNormale => 'Normal';
+
+  @override
+  String get prioriteBasse => 'Low';
+
+  @override
+  String get ongletUtilisateurs => 'Users';
+
+  @override
+  String get ongletRoles => 'Roles';
+
+  @override
+  String get ongletAppareils => 'Devices';
+
+  @override
+  String get ongletMachines => 'Machines';
+
+  @override
+  String get ongletEtapes => 'Stages';
+
+  @override
+  String get ongletMotifs => 'Reasons';
+
+  @override
+  String get ongletTarification => 'Pricing';
+
+  @override
+  String get ongletNumerotation => 'Numbering';
+
+  @override
+  String get ongletEntreprise => 'Company';
+
+  @override
+  String get colNom => 'Name';
+
+  @override
+  String get colFonction => 'Job title';
+
+  @override
+  String get colRoles => 'Roles';
+
+  @override
+  String get colConnexion => 'Login';
+
+  @override
+  String get colEtat => 'Status';
+
+  @override
+  String get colType => 'Type';
+
+  @override
+  String get colDerniereSynchro => 'Last sync';
+
+  @override
+  String get etatActif => 'Active';
+
+  @override
+  String get etatArchive => 'Archived';
+
+  @override
+  String get etatDesactive => 'Disabled';
+
+  @override
+  String get connexionPc => 'PC';
+
+  @override
+  String get connexionPin => 'PIN';
+
+  @override
+  String get afficherArchives => 'Show archived';
+
+  @override
+  String get nouvelUtilisateur => 'New user';
+
+  @override
+  String get modifierUtilisateur => 'Edit user';
+
+  @override
+  String get regleSuppression =>
+      'A user without history is deleted; with history they are archived (their parts and times keep their name).';
+
+  @override
+  String get dernierAdmin =>
+      'Not possible: this is the last active manager. Give the Manager role to someone else first.';
+
+  @override
+  String get pasSoiMeme => 'You cannot archive or delete your own account.';
+
+  @override
+  String utilisateurEnregistre(String nom) {
+    return 'User saved: $nom';
+  }
+
+  @override
+  String utilisateurSupprime(String nom) {
+    return 'User deleted: $nom';
+  }
+
+  @override
+  String utilisateurArchive(String nom) {
+    return 'User archived: $nom';
+  }
+
+  @override
+  String utilisateurReactive(String nom) {
+    return 'User reactivated: $nom';
+  }
+
+  @override
+  String get aucunUtilisateur => 'No users.';
+
+  @override
+  String get rolesAide =>
+      'The 7 base roles are editable templates. The job title is free text; rights come from the role.';
+
+  @override
+  String get nouveauRole => 'New role (free name)';
+
+  @override
+  String get creerRole => '+ Create role';
+
+  @override
+  String get nomRole => 'Role name';
+
+  @override
+  String get rolePersonnalise => 'custom';
+
+  @override
+  String get roleSysteme =>
+      'All rights, not editable (the manager must always be able to manage everything).';
+
+  @override
+  String get etapesVisibles => 'See stages';
+
+  @override
+  String get etapesConfirmables => 'Confirm stages';
+
+  @override
+  String get droitsGlobaux => 'Rights';
+
+  @override
+  String roleUtilisePar(int n) {
+    return 'Used by $n user(s)';
+  }
+
+  @override
+  String get roleEnregistre => 'Role saved';
+
+  @override
+  String get roleSupprime => 'Role deleted';
+
+  @override
+  String get roleArchive => 'Role archived (still linked to history)';
+
+  @override
+  String get roleUtiliseImpossible =>
+      'This role is still assigned to active users.';
+
+  @override
+  String get appairerAppareil => 'Pair a device';
+
+  @override
+  String codeAffiche(String code, int minutes) {
+    return 'Code: $code · valid $minutes min';
+  }
+
+  @override
+  String get codeAppairageExplication =>
+      'On the phone or client PC, choose its mode then enter the address and this code.';
+
+  @override
+  String get adresseCeServeur => 'This Server’s address';
+
+  @override
+  String get aucunAppareil => 'No paired device.';
+
+  @override
+  String get typeTelephone => 'Phone';
+
+  @override
+  String get typePosteClient => 'Client workstation';
+
+  @override
+  String get typePosteAdmin => 'Admin workstation';
+
+  @override
+  String get typeServeur => 'Server';
+
+  @override
+  String get desactiverAppareil => 'Disable';
+
+  @override
+  String get activerAppareil => 'Enable';
+
+  @override
+  String get appareilDesactiveOk => 'Device disabled: it can no longer sync.';
+
+  @override
+  String get modificationSurServeur =>
+      'Read-only on this workstation: changes are made on the Server. Sending from client workstations comes with the full sync module.';
+
+  @override
+  String get synchroniserMaintenant => 'Sync now';
+
+  @override
+  String get pieceSuivante => 'NEXT PART';
+
+  @override
+  String get aucunePiece => 'No parts in your queue right now.';
+
+  @override
+  String get aucunePieceAide =>
+      'The manager assigns parts from the PC. They will appear here at the next sync.';
+
+  @override
+  String get scannerFiche => 'Scan a job card';
+
+  @override
+  String get connecteAuPc => 'Connected to the PC';
+
+  @override
+  String get actionDesactiver => 'Disable';
+
+  @override
+  String get actionFusionner => 'Merge into…';
+
+  @override
+  String get actionRenommer => 'Rename';
+
+  @override
+  String get monter => 'Move up';
+
+  @override
+  String get descendre => 'Move down';
+
+  @override
+  String get libelle => 'Label';
+
+  @override
+  String get telephone => 'Phone';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get adresse => 'Address';
+
+  @override
+  String get erreurNombre => 'Invalid number';
+
+  @override
+  String get erreurValeurNegative => 'The value cannot be negative';
+
+  @override
+  String get ongletClients => 'Clients';
+
+  @override
+  String get modificationPartielleSurPoste =>
+      'On this workstation you can edit Machines, Clients, Steps and Reasons. Users, Roles and Devices are edited on the Server.';
+
+  @override
+  String get nouvelleMachine => 'New machine';
+
+  @override
+  String get modifierMachine => 'Edit machine';
+
+  @override
+  String get aideMachines =>
+      'Each machine has its qualified operators: only they can be assigned to it. A machine already used is archived, never erased.';
+
+  @override
+  String get nomMachine => 'Machine name';
+
+  @override
+  String get nomMachineAide => 'As operators call it (e.g. CNC lathe 1)';
+
+  @override
+  String get typeMachine => 'Type';
+
+  @override
+  String get typeMachineAide => 'Pick one or type your own';
+
+  @override
+  String get typesMachineSuggeres =>
+      'CNC lathe|Manual lathe|Machining centre|CNC milling machine|Manual milling machine|Grinder|Drill press|EDM';
+
+  @override
+  String get commandeNumerique => 'CNC control';
+
+  @override
+  String get commandeNumeriqueAide =>
+      'E.g. Fanuc 0i-TF. Empty = manual machine';
+
+  @override
+  String get tauxHoraire => 'Hourly rate';
+
+  @override
+  String get tauxHoraireAide => 'Used to compute prices. No default value.';
+
+  @override
+  String get tauxNonSaisi => 'Rate not set';
+
+  @override
+  String tauxParHeure(String taux) {
+    return '$taux DA/h';
+  }
+
+  @override
+  String get ouvriersMachine => 'Qualified operators';
+
+  @override
+  String get ouvriersMachineAide => 'Operators who can work on this machine.';
+
+  @override
+  String get aucunOuvrierMachine => 'No qualified operator';
+
+  @override
+  String get declarerPanne => 'Mark as broken down';
+
+  @override
+  String get remettreEnService => 'Back in service';
+
+  @override
+  String machineEnregistree(String nom) {
+    return 'Machine “$nom” saved';
+  }
+
+  @override
+  String machineDeclareeEnPanne(String nom) {
+    return '“$nom” marked as broken down';
+  }
+
+  @override
+  String machineRemiseEnService(String nom) {
+    return '“$nom” back in service';
+  }
+
+  @override
+  String machineSupprimee(String nom) {
+    return 'Machine “$nom” deleted (never used)';
+  }
+
+  @override
+  String machineArchivee(String nom) {
+    return 'Machine “$nom” archived (history kept)';
+  }
+
+  @override
+  String get erreurMachineNomPris => 'A machine already has this name';
+
+  @override
+  String get machinesOuvrier => 'This operator’s machines';
+
+  @override
+  String get machinesOuvrierAide =>
+      'Tick the machines this person can work on.';
+
+  @override
+  String get machinesOuvrierAucune =>
+      'No machines: add them in the Machines tab.';
+
+  @override
+  String get nouveauClient => 'New client';
+
+  @override
+  String get modifierClient => 'Edit client';
+
+  @override
+  String get aideClients =>
+      'Tax details are optional. A client with orders is archived, never erased. Duplicates (“X Ltd” and “X”): use Merge.';
+
+  @override
+  String get aucunClient => 'No clients.';
+
+  @override
+  String get rechercherClient => 'Company, phone, tax ID…';
+
+  @override
+  String get societe => 'Company';
+
+  @override
+  String get margePropre => 'Client-specific margin';
+
+  @override
+  String get margePropreAide => 'Empty = pricing method margin';
+
+  @override
+  String margeClient(String pct) {
+    return 'Margin $pct %';
+  }
+
+  @override
+  String get infosFiscales => 'Tax details';
+
+  @override
+  String get infosFiscalesAide =>
+      'Optional: only needed for official invoices.';
+
+  @override
+  String get articleImposition => 'Tax article (AI)';
+
+  @override
+  String get contacts => 'Contacts';
+
+  @override
+  String get ajouterContact => 'Add contact';
+
+  @override
+  String get aucunContact => 'No contact (optional).';
+
+  @override
+  String nombreCommandes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n orders',
+      one: '1 order',
+      zero: 'No orders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientEnregistre(String nom) {
+    return 'Client “$nom” saved';
+  }
+
+  @override
+  String clientSupprime(String nom) {
+    return 'Client “$nom” deleted (no documents)';
+  }
+
+  @override
+  String clientArchive(String nom) {
+    return 'Client “$nom” archived (documents kept)';
+  }
+
+  @override
+  String get erreurClientDoublon =>
+      'This client already exists (same name). Edit it or use Merge.';
+
+  @override
+  String get erreurFusionIdentique => 'Pick another client';
+
+  @override
+  String fusionnerTitre(String nom) {
+    return 'Merge “$nom” into…';
+  }
+
+  @override
+  String get fusionnerAide =>
+      'Its orders, contacts, parts and payments move to the chosen client. It leaves the lists but stays in the history.';
+
+  @override
+  String clientsFusionnes(String source, String cible) {
+    return '“$source” merged into “$cible”';
+  }
+
+  @override
+  String get aideEtapes =>
+      'Rename, reorder or stop using a step to fit your workshop. Order, Production and Inspection are locked. Optional step = can be skipped for a part.';
+
+  @override
+  String get etapeVerrouillee => 'Locked step: always used and required';
+
+  @override
+  String get etapeUtilisee => 'Used';
+
+  @override
+  String get etapeObligatoire => 'Required';
+
+  @override
+  String get renommerEtape => 'Rename step';
+
+  @override
+  String get renommerEtapeAide =>
+      'Leave empty to restore the original translated name.';
+
+  @override
+  String get erreurEtapeVerrouillee => 'This step is locked';
+
+  @override
+  String get erreurOrdreEtapes =>
+      'Not allowed: Order stays first, Archive last, Production before Inspection.';
+
+  @override
+  String get aideMotifs =>
+      'These lists are offered to operators (pause), inspectors (reject), step-back and cancellation. A disabled reason is no longer offered but stays in the history.';
+
+  @override
+  String get typeMotifPause => 'Pause';
+
+  @override
+  String get typeMotifRejet => 'Reject';
+
+  @override
+  String get typeMotifRetour => 'Step back';
+
+  @override
+  String get typeMotifAnnulation => 'Cancellation';
+
+  @override
+  String get nouveauMotif => 'New reason…';
+
+  @override
+  String get aucunMotif => 'No reason in this list.';
+
+  @override
+  String get motifDesactive => 'Disabled: no longer offered';
+
+  @override
+  String get renommerMotif => 'Rename reason';
+
+  @override
+  String get renommerMotifAide =>
+      'Leave empty to restore the original translated label.';
+
+  @override
+  String get erreurMotifDoublon => 'This reason already exists';
+
+  @override
+  String get badgeMetier => 'Your job in UsiFlow (from your roles)';
+
+  @override
+  String get navPreparation => 'Preparation';
+
+  @override
+  String get sousTitrePreparation =>
+      'Routing, blank and material for each part';
+
+  @override
+  String get erreurEtapeIntrouvable => 'Step not found';
+
+  @override
+  String get erreurDejaDerniere => 'The part is already at the last step';
+
+  @override
+  String get erreurDejaPremiere => 'The part is already at the first step';
+
+  @override
+  String get erreurMotifObligatoire => 'A reason is required';
+
+  @override
+  String get erreurQuantite => 'Invalid quantity';
+
+  @override
+  String get erreurAchatObligatoire =>
+      'Enter the purchased material quantity first';
+
+  @override
+  String get erreurFabricationNonTerminee =>
+      'Not all operations are finished (on PC: “Skip without time”)';
+
+  @override
+  String get erreurPrixObligatoire => 'Set the price first';
+
+  @override
+  String get erreurMachineEnPanne => 'This machine is broken down';
+
+  @override
+  String get erreurOuvrierNonHabilite =>
+      'This operator is not qualified on this machine';
+
+  @override
+  String get erreurAffectationTerminee =>
+      'This job is already finished or removed';
+
+  @override
+  String get erreurPasEnCours => 'This job is not in progress';
+
+  @override
+  String get erreurDejaEnCours => 'This job is already in progress';
+
+  @override
+  String get erreurLivraisonServeurSeul =>
+      'Delivery notes are created on the Server (single numbering)';
+
+  @override
+  String get erreurRienALivrer => 'No quantity to deliver';
+
+  @override
+  String get erreurHeures => 'End time must be after start time';
+
+  @override
+  String get erreurCommandeSansClient => 'Choose the client';
+
+  @override
+  String get erreurCommandeSansLigne => 'Add at least one part';
+
+  @override
+  String get erreurDelai => 'The due date cannot be before the order date';
+
+  @override
+  String get erreurDelaiManquant => 'Choose the due date';
+
+  @override
+  String get erreurMatiereNomPris => 'A material already has this name';
+
+  @override
+  String get erreurNumeroDescendant =>
+      'The number must be greater than the last one used (numbers are never reused)';
+
+  @override
+  String get motifObligatoireAide =>
+      'Pick a reason or type it: it stays in the history.';
+
+  @override
+  String get precision => 'Details (optional)';
+
+  @override
+  String get retourArriere => 'Step back';
+
+  @override
+  String get retourFait => 'Part sent back to the previous step';
+
+  @override
+  String get matiereClientCourt => 'Client material';
+
+  @override
+  String get tempsNonSaisi => 'Time not entered';
+
+  @override
+  String get quantite => 'Quantity';
+
+  @override
+  String get quantiteFaite => 'Quantity made';
+
+  @override
+  String get quantiteAcceptee => 'Accepted';
+
+  @override
+  String get quantiteLivree => 'Delivered';
+
+  @override
+  String get delai => 'Due date';
+
+  @override
+  String get reference => 'Reference';
+
+  @override
+  String get brut => 'Blank';
+
+  @override
+  String get brutAide => 'E.g. Round Ø40 × 120, 42CrMo4';
+
+  @override
+  String get tempsReel => 'Actual time';
+
+  @override
+  String minutes(String m) {
+    return '$m min';
+  }
+
+  @override
+  String get historique => 'History';
+
+  @override
+  String get systeme => 'System';
+
+  @override
+  String get numero => 'No.';
+
+  @override
+  String get colonneEtape => 'Step';
+
+  @override
+  String get designation => 'Description';
+
+  @override
+  String get prioriteLibelle => 'Priority';
+
+  @override
+  String get rechercherPiece => 'No., part, client, reference…';
+
+  @override
+  String pieceAvancee(String numero) {
+    return '$numero → next step';
+  }
+
+  @override
+  String get etapeSuivante => 'Next step';
+
+  @override
+  String get aucunePieceEtape => 'No parts at this step.';
+
+  @override
+  String get aucunePieceActive =>
+      'No parts in progress. Create an order to start.';
+
+  @override
+  String get valider => 'Confirm';
+
+  @override
+  String get enregistre => 'Saved';
+
+  @override
+  String get aucune => 'None';
+
+  @override
+  String get indifferent => 'Any';
+
+  @override
+  String get actionPreparation => 'Routing prepared';
+
+  @override
+  String get actionAffectation => 'Assigned to a machine';
+
+  @override
+  String get actionAffectationRetouche => 'Assigned for rework';
+
+  @override
+  String get actionFinPointage => 'Job finished (clocking)';
+
+  @override
+  String get actionControleConforme => 'Inspection passed';
+
+  @override
+  String get actionControleRejet => 'Inspection: rejected';
+
+  @override
+  String get actionLivraison => 'Delivered (delivery note)';
+
+  @override
+  String get rechercherCommande => 'No., client…';
+
+  @override
+  String get aucuneCommande => 'No orders. Click “New order”.';
+
+  @override
+  String get numeroProvisoire => 'Provisional no.';
+
+  @override
+  String nombrePieces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n parts',
+      one: '1 part',
+      zero: 'no parts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandeTerminee => 'Completed';
+
+  @override
+  String commandeValidee(String numero) {
+    return 'Order $numero confirmed';
+  }
+
+  @override
+  String validerCommande(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Confirm $n parts',
+      one: 'Confirm 1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandeCreee => 'Order created';
+
+  @override
+  String get contact => 'Contact';
+
+  @override
+  String get matiereClient => 'Material supplied by client';
+
+  @override
+  String get matiereClientAide => 'The Purchasing step will be skipped';
+
+  @override
+  String get etapeSociete => '1. Company';
+
+  @override
+  String get etapePieces => '2. Parts';
+
+  @override
+  String get ajouterPiece => 'Add a part';
+
+  @override
+  String get creerCommande => 'Create order';
+
+  @override
+  String get suggestionsClient =>
+      'Parts already made for this client are suggested';
+
+  @override
+  String get aidePreparation =>
+      'Describe the operations in order (e.g. Turning, Milling) and the blank. The dispatcher will choose each operation’s machine.';
+
+  @override
+  String get gamme => 'Routing';
+
+  @override
+  String get gammeEnregistree => 'Routing saved';
+
+  @override
+  String get matiere => 'Material';
+
+  @override
+  String get operations => 'Operations';
+
+  @override
+  String get operationsAide =>
+      'One line per operation. Empty = a single “Machining” operation.';
+
+  @override
+  String get operationExemple => 'E.g. Rough + finish turning';
+
+  @override
+  String get ajouterOperation => 'Add an operation';
+
+  @override
+  String get operationTerminee => 'Finished';
+
+  @override
+  String get operationEnCours => 'In progress';
+
+  @override
+  String get operationParDefaut => 'Machining';
+
+  @override
+  String get aideAchats =>
+      'Enter the quantity actually bought: it is used for the real cost.';
+
+  @override
+  String get aucunAchat => 'No material to buy.';
+
+  @override
+  String get matiereAchetee => 'Material bought';
+
+  @override
+  String get quantiteAchetee => 'Quantity bought';
+
+  @override
+  String get uniteKg => 'kg';
+
+  @override
+  String get uniteM => 'm';
+
+  @override
+  String get unitePiece => 'pc';
+
+  @override
+  String get fournisseur => 'Supplier';
+
+  @override
+  String get prixAchatTotal => 'Total price paid';
+
+  @override
+  String get prixAchatAide => 'Optional';
+
+  @override
+  String get aideControle =>
+      '100 % or sample inspection. A rejected quantity sends the part back to Production for rework (reason required).';
+
+  @override
+  String get aucunControle => 'No parts to inspect.';
+
+  @override
+  String get controler => 'Inspect';
+
+  @override
+  String get controle100 => '100 %';
+
+  @override
+  String get controleEchantillon => 'Sample';
+
+  @override
+  String get quantiteControlee => 'Quantity inspected';
+
+  @override
+  String get quantiteRejetee => 'Quantity rejected';
+
+  @override
+  String get motifRejet => 'Reject reason';
+
+  @override
+  String get rejetRetourFabrication =>
+      'The part will go back to Production and appear in Notifications for reassignment.';
+
+  @override
+  String get rejeter => 'Reject';
+
+  @override
+  String get controleConforme => 'Inspection saved: passed';
+
+  @override
+  String get controleRejete =>
+      'Rejection saved: the part goes back to Production';
+
+  @override
+  String faiteAcceptee(int faite, int acceptee) {
+    return 'Made: $faite · Accepted: $acceptee';
+  }
+
+  @override
+  String get aideTarification =>
+      'You decide the unit price. The actual clocked time is shown to help you.';
+
+  @override
+  String get fixerPrix => 'Set price';
+
+  @override
+  String get prixUnitaire => 'Unit price';
+
+  @override
+  String get prixUnitaireDa => 'Price per part (DA)';
+
+  @override
+  String get prixUnitaireAide => 'Excluding tax';
+
+  @override
+  String get prixNonSaisi => 'Price not set';
+
+  @override
+  String get aucuneArchive => 'No archived parts.';
+
+  @override
+  String aAffecterTitre(int n) {
+    return 'To assign ($n)';
+  }
+
+  @override
+  String piecesRejetees(int n) {
+    return 'Rejected parts to reassign ($n)';
+  }
+
+  @override
+  String get rienAAffecter => 'Everything is assigned.';
+
+  @override
+  String get aucuneRejetee => 'No rejected parts.';
+
+  @override
+  String get rejetee => 'Rejected';
+
+  @override
+  String get affecter => 'Assign';
+
+  @override
+  String get affectationFaite => 'Part added to the machine queue';
+
+  @override
+  String get machine => 'Machine';
+
+  @override
+  String get ouvrier => 'Operator';
+
+  @override
+  String get enPremier => '⚡ First';
+
+  @override
+  String get enPremierAide => 'Jumps the queue (urgent)';
+
+  @override
+  String get fileVide => 'Empty queue';
+
+  @override
+  String get enCours => 'In progress';
+
+  @override
+  String get enPause => 'Paused';
+
+  @override
+  String get enFile => 'Queued';
+
+  @override
+  String get retouche => 'Rework';
+
+  @override
+  String get retirerDeLaFile => 'Remove from queue';
+
+  @override
+  String get aideSaisie =>
+      'Copy paper job cards here (Start, End, Quantity written by the operator). Time is credited to the card’s operator.';
+
+  @override
+  String fichesASaisir(int n) {
+    return 'Queued jobs ($n)';
+  }
+
+  @override
+  String get aucuneFiche => 'No queued jobs.';
+
+  @override
+  String get saisirFiche => 'Enter card';
+
+  @override
+  String get pointeSurTelephone => 'Clocked on phone';
+
+  @override
+  String get ficheSaisie => 'Card entered';
+
+  @override
+  String get debut => 'Start';
+
+  @override
+  String get fin => 'End';
+
+  @override
+  String get passerSansTemps => 'Skip without time';
+
+  @override
+  String get passerSansTempsAide =>
+      'For a finished part whose time was not clocked: it goes to Inspection, flagged “time not entered”.';
+
+  @override
+  String get sansTempsAvertissement =>
+      'This part’s actual time will be unknown: time reports and real cost will be wrong for it. This action is logged in the history.';
+
+  @override
+  String get jaiCompris => 'I understand';
+
+  @override
+  String get ongletALivrer => 'To deliver';
+
+  @override
+  String get ongletBons => 'Delivery notes';
+
+  @override
+  String get ongletAEncaisser => 'To collect';
+
+  @override
+  String get rienALivrer => 'Nothing to deliver for now.';
+
+  @override
+  String get blSurServeur =>
+      'Delivery notes are created on the Server (single numbering). Here you can view them.';
+
+  @override
+  String disponibleSur(int dispo, int total) {
+    return '$dispo ready / $total';
+  }
+
+  @override
+  String get aLivrer => 'To deliver';
+
+  @override
+  String get recuPar => 'Received by';
+
+  @override
+  String get creerBl => 'Create delivery note';
+
+  @override
+  String blCree(String numero) {
+    return 'Delivery note $numero created';
+  }
+
+  @override
+  String get aucunBl => 'No delivery notes.';
+
+  @override
+  String get rienAEncaisser => 'Nothing to collect.';
+
+  @override
+  String get marquerPayee => 'Paid';
+
+  @override
+  String marqueePayee(String numero) {
+    return '$numero paid → archived';
+  }
+
+  @override
+  String ensuite(int n) {
+    return 'NEXT ($n)';
+  }
+
+  @override
+  String get pasCommence => 'Not started';
+
+  @override
+  String get debutBouton => 'START';
+
+  @override
+  String get repriseBouton => 'RESUME';
+
+  @override
+  String get pauseBouton => 'PAUSE';
+
+  @override
+  String get finBouton => 'END';
+
+  @override
+  String get pourquoiPause => 'Why the pause?';
+
+  @override
+  String get combienFaites => 'How many good parts?';
+
+  @override
+  String get travailTermine => 'Job finished';
+
+  @override
+  String get vueKanban => 'Kanban';
+
+  @override
+  String get vueTableau => 'Table';
+
+  @override
+  String get ongletMatieres => 'Materials';
+
+  @override
+  String get aideEntreprise =>
+      'This information will appear on delivery notes and invoices. Everything is optional.';
+
+  @override
+  String get aideNumerotation =>
+      'Numbers are given by the Server only. If you already had numbering (book, old software), enter the last number used this year: numbering continues after it. It can never go down.';
+
+  @override
+  String get serieCommandes => 'Orders';
+
+  @override
+  String get serieBl => 'Delivery notes';
+
+  @override
+  String get serieFactures => 'Invoices';
+
+  @override
+  String prochainNumero(String numero) {
+    return 'Next: $numero';
+  }
+
+  @override
+  String get prefixe => 'Prefix';
+
+  @override
+  String get reprendreNumerotation => 'Continue existing numbering';
+
+  @override
+  String get dernierNumeroUtilise => 'Last number used this year';
+
+  @override
+  String get dernierNumeroAide => 'E.g. 154 → the next will be 155';
+
+  @override
+  String get aideMatieres =>
+      'Your material grades and their last known price (DA per kg or metre). No default price. A disabled material stays in the history.';
+
+  @override
+  String get nouvelleMatiere => 'New material';
+
+  @override
+  String get modifierMatiere => 'Edit material';
+
+  @override
+  String get aucuneMatiere => 'No materials.';
+
+  @override
+  String get nomMatiere => 'Grade';
+
+  @override
+  String get nomMatiereAide => 'E.g. 42CrMo4, C45, 304L stainless, AlMg3';
+
+  @override
+  String get forme => 'Shape';
+
+  @override
+  String get formeAide => 'E.g. round, flat, tube, hexagon';
+
+  @override
+  String get ficheSuiveuse => 'Job card';
+
+  @override
+  String get bonLivraison => 'Delivery note';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get motifCode => 'Reason (code)';
+
+  @override
+  String get quantiteOk => 'Good qty';
+
+  @override
+  String get signature => 'Signature';
+
+  @override
+  String get ficheAideImpression =>
+      'Fill in at every stop and at the end. Hand in to the office for entry before inspection.';
+
+  @override
+  String get client => 'Client';
+
+  @override
+  String get montant => 'Amount (DA)';
+
+  @override
+  String get totalHt => 'Total excl. tax';
+
+  @override
+  String get signatureAtelier => 'Workshop signature and stamp';
+
+  @override
+  String get signatureClient => 'Received by (name, signature)';
+
+  @override
+  String fichesImprimees(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n cards printed: enter them when returned',
+      one: '1 card printed: enter it when returned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String erreurImpression(String detail) {
+    return 'Printing failed: $detail';
+  }
+
+  @override
+  String get imprimer => 'Print';
+
+  @override
+  String get imprimerFiche => 'Print card';
+
+  @override
+  String get imprimerFiles => 'Print this machine’s cards';
+
+  @override
+  String get imprimerToutes => 'Print all cards';
+
+  @override
+  String get ficheImprimee => 'Card printed, to enter';
+
+  @override
+  String get aideMethodeTarif =>
+      'The final price is always decided by a person. If you enable the calculation, UsiFlow suggests a price from YOUR rates and YOUR purchases. Each change creates a new version: existing prices keep theirs.';
+
+  @override
+  String get proposerPrix => 'Suggest a calculated price';
+
+  @override
+  String get proposerPrixAide => 'Off = price entirely entered by hand';
+
+  @override
+  String get elementTemps => 'Machine time';
+
+  @override
+  String get elementTempsAide =>
+      'Actual clocked time × each machine’s hourly rate (Settings → Machines)';
+
+  @override
+  String get elementMatiere => 'Material';
+
+  @override
+  String get elementMatiereAide => 'Prices paid entered in Purchasing';
+
+  @override
+  String get elementExterieur => 'External costs (subcontracting)';
+
+  @override
+  String get margeParDefaut => 'Default margin';
+
+  @override
+  String get margeParDefautAide =>
+      'Empty = 0 %. A client’s own margin (Settings → Clients) replaces it.';
+
+  @override
+  String get formuleTarif =>
+      'Suggested price per part = (Σ minutes ÷ 60 × rate DA/h + material DA + external DA) × (1 + margin %) ÷ quantity';
+
+  @override
+  String get aucuneMethodeTarif =>
+      'No calculation method: the price is entered by hand (Settings → Pricing).';
+
+  @override
+  String margeLibelle(String pct) {
+    return 'Margin $pct %';
+  }
+
+  @override
+  String totalPieces(int n) {
+    return 'Total ($n parts)';
+  }
+
+  @override
+  String get prixPropose => 'Suggested price per part';
+
+  @override
+  String get manqueTaux =>
+      'A machine used has no hourly rate: its time is not counted.';
+
+  @override
+  String get manqueTemps =>
+      'Time not entered for this part: time cost is incomplete.';
+
+  @override
+  String get manquePrixMatiere =>
+      'A purchase has no price: material cost is incomplete.';
+
+  @override
+  String get ongletSauvegarde => 'Backup';
+
+  @override
+  String get aideSauvegarde =>
+      'The Server backs itself up once a day into this folder (a second disk is recommended). Also copy this folder to a USB stick regularly.';
+
+  @override
+  String get sauvegardeSurServeur => 'Backup is set up on the Server.';
+
+  @override
+  String get sauvegardeAncienne =>
+      'No backup for more than 48 h: click “Back up now” and check the folder.';
+
+  @override
+  String derniereSauvegarde(String date) {
+    return 'Last backup: $date';
+  }
+
+  @override
+  String get dossierSauvegarde => 'Backup folder';
+
+  @override
+  String get dossierSauvegardeAide =>
+      'E.g. D:\\UsiFlow-Backups (a disk other than Windows)';
+
+  @override
+  String get sauvegardesConservees => 'Number kept';
+
+  @override
+  String get sauvegarderMaintenant => 'Back up now';
+
+  @override
+  String sauvegardeFaite(String nom) {
+    return 'Backup done: $nom';
+  }
+
+  @override
+  String erreurSauvegarde(String detail) {
+    return 'Backup failed: $detail';
+  }
+
+  @override
+  String get aucuneSauvegarde => 'No backups yet.';
+
+  @override
+  String get restaurer => 'Restore';
+
+  @override
+  String restaurerTitre(String nom) {
+    return 'Restore $nom?';
+  }
+
+  @override
+  String get restaurerAvertissement =>
+      'Everything done after this backup will be lost on the Server. The current database is kept alongside (“avant-restauration”). Numbers already issued will never be reused.';
+
+  @override
+  String get restaurationPrete => 'Restore ready';
+
+  @override
+  String get restaurationPreteAide =>
+      'UsiFlow will close. Start it again: the backup will be restored before opening.';
+
+  @override
+  String get fermerUsiflow => 'Close UsiFlow';
+
+  @override
+  String get erreurIpVide =>
+      'Enter the Server’s IP address (shown on the Server PC: Settings → Devices).';
+
+  @override
+  String get erreurIpInvalide =>
+      'Invalid IP address: 4 numbers from 0 to 255 (e.g. 192.168.1.10). Copy the one shown on the Server PC.';
+
+  @override
+  String get erreurNomAppareilVide =>
+      'Give this device a name (e.g. Lathe 1 phone).';
+
+  @override
+  String get erreurCodeSixChiffres =>
+      'The pairing code has 6 digits (shown for 10 minutes on the Server PC).';
+
+  @override
+  String get adresseADistance => 'Remote (NetBird)';
+
+  @override
+  String get accesDistance => 'Remote access';
+
+  @override
+  String get accesDistanceInactif =>
+      'For a phone outside the workshop (4G, other Wi-Fi): free NetBird private network.';
+
+  @override
+  String accesDistanceActif(String adresse) {
+    return 'Active. Address for remote devices: $adresse';
+  }
+
+  @override
+  String get commentFaire => 'How?';
+
+  @override
+  String get guideNetbirdIntro =>
+      'NetBird creates an encrypted private network between this PC and remote phones, as if they were in the workshop. No port to open, works on 4G too.';
+
+  @override
+  String get guideNetbird1 =>
+      'Create a free account at app.netbird.io (with Google or an email).';
+
+  @override
+  String get guideNetbird2 =>
+      'On THIS Server PC: download NetBird from netbird.io/download, install it and sign in with that account. Let it start with Windows.';
+
+  @override
+  String get guideNetbird3 =>
+      'On each remote phone: install “NetBird” from the Play Store and sign in with the same account (or invite the person from app.netbird.io → Users).';
+
+  @override
+  String get guideNetbird4 =>
+      'Come back here: the “Remote” address (100.x.x.x) appears in green. On the phone, enter THIS address with the 6-digit code. It also works inside the workshop.';
+
+  @override
+  String get guideNetbird5 =>
+      'NetBird must stay on, on both the PC and the phone. Otherwise the phone works offline and sends everything when back.';
+
+  @override
+  String get guideNetbirdNote =>
+      'NetBird free plan: 5 users, 100 devices (NetBird’s published pricing, December 2026; check netbird.io/pricing). Only devices in your account can reach the Server.';
+
+  @override
+  String get adresseServeurDistanceAide =>
+      'Outside the workshop: use the “Remote” address 100.x.x.x (NetBird).';
+
+  @override
+  String get motDePasseOublie => 'Forgot password?';
+
+  @override
+  String get recuperationTitre => 'Recover an administrator account';
+
+  @override
+  String get recuperationExplication =>
+      'To prove you have access to this Server PC, UsiFlow wrote an 8-digit code into a file in its data folder. Open that file and type the code below (valid 15 min).';
+
+  @override
+  String get ouvrirDossier => 'Open folder';
+
+  @override
+  String get codeRecuperation => '8-digit code';
+
+  @override
+  String get verifier => 'Verify';
+
+  @override
+  String get recuperationChoisirCompte =>
+      'Choose the administrator account and its new password.';
+
+  @override
+  String get nouveauMotDePasse => 'New password';
+
+  @override
+  String get confirmerMotDePasse => 'Confirm password';
+
+  @override
+  String get erreurCodeRecuperation => 'Wrong code.';
+
+  @override
+  String get erreurCodeExpire =>
+      'Code expired or cancelled. A new code was written to the file.';
+
+  @override
+  String recuperationReussie(String identifiant) {
+    return 'Password changed. Sign in with the username “$identifiant”.';
+  }
+
+  @override
+  String get recuperationAucunAdmin =>
+      'No active administrator found in the database.';
+
+  @override
+  String get recuperationPosteClient =>
+      'The password is recovered on the Server PC.';
+
+  @override
+  String get ajouterPlan => 'Add drawing';
+
+  @override
+  String get voirPlan => 'View drawing';
+
+  @override
+  String get remplacerPlan => 'Replace (new revision)';
+
+  @override
+  String planIndice(String indice) {
+    return 'Drawing · rev. $indice';
+  }
+
+  @override
+  String planEnregistre(String indice) {
+    return 'Drawing saved (rev. $indice).';
+  }
+
+  @override
+  String get erreurFormatPlan =>
+      'Unsupported format: PDF, image (JPG, PNG…) or CAD (DXF, DWG, STEP, IGES, STL, SolidWorks…).';
+
+  @override
+  String erreurPlanTropGros(int max) {
+    return 'File too large (maximum $max MB).';
+  }
+
+  @override
+  String get chargementPlan => 'Loading drawing…';
+
+  @override
+  String get erreurPlanServeur =>
+      'Drawing unavailable: Server unreachable. Retry on the workshop Wi-Fi.';
+
+  @override
+  String get erreurPlanIntrouvable => 'Drawing file not found on this PC.';
+
+  @override
+  String get actionPlanAjoute => 'Drawing added';
+
+  @override
+  String get actionPlanRemplace => 'Drawing replaced (new revision)';
+
+  @override
+  String get scannerQr => 'Scan QR code';
+
+  @override
+  String get scannerQrServeur => 'Scan the Server QR code';
+
+  @override
+  String get scannerQrConsigne =>
+      'Point at the QR shown on the Server PC: Settings → Devices → Pair a device.';
+
+  @override
+  String get scannerQrAide =>
+      'Or scan this QR with the phone: address and code filled in automatically.';
+
+  @override
+  String get qrNonReconnu => 'This QR is not a UsiFlow pairing code.';
+
+  @override
+  String get qrLuSuite => 'Type the device name, then “Pair”.';
+
+  @override
+  String get rechercheServeur => 'Looking for the Server on the Wi-Fi…';
+
+  @override
+  String get aucunServeurTrouve =>
+      'Server not found automatically: scan the QR or type the address.';
+
+  @override
+  String get serveursTrouves => 'Server found on the Wi-Fi:';
+
+  @override
+  String get rechercherANouveau => 'Search';
+
+  @override
+  String get pointAccesPc => 'PC hotspot (no router)';
+
+  @override
+  String get pointAccesInactif =>
+      'No router? This PC can create the workshop Wi-Fi itself for the phones.';
+
+  @override
+  String pointAccesActif(String adresse) {
+    return 'Active: phones on the PC’s Wi-Fi use $adresse.';
+  }
+
+  @override
+  String get ouvrirReglagesWindows => 'Open Windows setting';
+
+  @override
+  String get guidePointAccesIntro =>
+      'Windows can turn this PC into a Wi-Fi hotspot (“Mobile hotspot”): phones connect to it directly, without a router.';
+
+  @override
+  String get guidePointAcces1 =>
+      'Click “Open Windows setting” (Settings → Network & Internet → Mobile hotspot).';
+
+  @override
+  String get guidePointAcces2 =>
+      'Note the network name and password (“Edit” to change them), then turn the hotspot on.';
+
+  @override
+  String get guidePointAcces3 =>
+      'On each phone: connect the Wi-Fi to this network.';
+
+  @override
+  String get guidePointAcces4 =>
+      'In UsiFlow on the phone: the Server is found automatically (or scan the QR). Usual address: 192.168.137.1.';
+
+  @override
+  String get guidePointAccesNote =>
+      'Limits: 8 devices by default (Windows), the PC needs a Wi-Fi adapter, shorter range than a router. Windows may require the PC to be on a network to turn the hotspot on.';
+
+  @override
+  String fichierCaoAjoute(String nom) {
+    return 'CAD file attached: $nom';
+  }
+
+  @override
+  String get fichierCaoSurPc =>
+      'CAD file: open it on a PC (SolidWorks, AutoCAD, CAM software…).';
+
+  @override
+  String get ouvrirAvecLogiciel => 'Open with the PC software';
+
+  @override
+  String get fichiersJoints => 'Drawings and files';
+
+  @override
+  String get ajouterFichier => 'Add (PDF, photo, CAD)';
+
+  @override
+  String get actionFichierCaoAjoute => 'CAD file attached';
+
+  @override
+  String get exportExcelTitre => 'Excel export per company';
+
+  @override
+  String get exportExcelAide =>
+      'One folder per company: its Excel file (orders, status, deliveries, payments) with linked drawings / CAD files. Updated daily, readable even without UsiFlow.';
+
+  @override
+  String get dossierExport => 'Excel data folder';
+
+  @override
+  String get exporterMaintenant => 'Export now';
+
+  @override
+  String get changerDossier => 'Change folder';
+
+  @override
+  String get exportJamais => 'Not exported yet.';
+
+  @override
+  String dernierExport(String date) {
+    return 'Last export: $date';
+  }
+
+  @override
+  String exportFait(int classeurs, int fichiers) {
+    return 'Export done: $classeurs Excel file(s), $fichiers drawing(s) / file(s) copied.';
+  }
+
+  @override
+  String exportFichiersOuverts(int n) {
+    return '$n Excel file(s) open: close Excel and export again.';
+  }
+
+  @override
+  String get navJournee => 'Day';
+
+  @override
+  String get sousTitreJournee =>
+      'Worker presence and today\'s stops with their reasons.';
+
+  @override
+  String get jourPrecedent => 'Previous day';
+
+  @override
+  String get jourSuivant => 'Next day';
+
+  @override
+  String get aujourdhui => 'Today';
+
+  @override
+  String get presenceTitre => 'Presence';
+
+  @override
+  String presentsCompte(int n) {
+    return '$n present';
+  }
+
+  @override
+  String get aucunePresence => 'Nobody has started their day.';
+
+  @override
+  String presentDepuis(String heure) {
+    return 'Present since $heure';
+  }
+
+  @override
+  String get arretsDuJour => 'Today\'s stops';
+
+  @override
+  String totalArrets(String duree) {
+    return 'Total $duree';
+  }
+
+  @override
+  String get aucunArret => 'No stops that day.';
+
+  @override
+  String get parMotif => 'By reason';
+
+  @override
+  String get parOuvrier => 'By worker';
+
+  @override
+  String get parMachine => 'By machine';
+
+  @override
+  String get detailArrets => 'Detail';
+
+  @override
+  String get motifInconnu => 'Unknown reason';
+
+  @override
+  String get debutJournee => 'Start of day';
+
+  @override
+  String get finJournee => 'End of day';
+
+  @override
+  String get finJourneeQuestion => 'End your day?';
+
+  @override
+  String get bonneJournee => 'Have a good day!';
+
+  @override
+  String get aDemain => 'See you tomorrow!';
+
+  @override
+  String get erreurJourneeTravailEnCours =>
+      'A job is running: press PAUSE or FIN first.';
+
+  @override
+  String get erreurJourneeDejaCommencee => 'Your day has already started.';
+
+  @override
+  String get erreurJourneePasCommencee => 'Your day has not started.';
+
+  @override
+  String get alertesDelaiTitre => 'Due-date alerts';
+
+  @override
+  String enRetardCompte(int n) {
+    return '$n late';
+  }
+
+  @override
+  String bientotCompte(int n) {
+    return '$n due soon';
+  }
+
+  @override
+  String bientotTitre(int n) {
+    return 'Due within $n day(s)';
+  }
+
+  @override
+  String nouvellePieceEnRetard(String piece) {
+    return 'Late part: $piece';
+  }
+
+  @override
+  String get joursAlerteDelai => 'Warn before due date (days)';
+
+  @override
+  String get joursAlerteDelaiAide => '0 = only when the due date is passed';
+
+  @override
+  String get enMarche => 'Running';
+
+  @override
+  String get machineLibre => 'Idle';
+
+  @override
+  String get travailCommence => 'Started!';
+
+  @override
+  String get glisserIci => 'Drop here to assign';
+
+  @override
+  String get prevenirClient => 'Notify client (WhatsApp)';
+
+  @override
+  String get modeleWhatsApp => 'WhatsApp message template';
+
+  @override
+  String get aucunTelephoneClient =>
+      'No number saved for this client: type it (also add it in Settings → Clients).';
+
+  @override
+  String get numeroInvalide => 'Invalid number';
+
+  @override
+  String get message => 'Message';
+
+  @override
+  String get whatsAppAide =>
+      'WhatsApp opens with the message ready: check it, then press Send.';
+
+  @override
+  String get ouvrirWhatsApp => 'Open WhatsApp';
+
+  @override
+  String get whatsAppIndisponible =>
+      'Could not open WhatsApp or the browser on this device.';
+
+  @override
+  String get modeleWhatsAppDefaut =>
+      'Hello [client],\nYour parts are ready:\n[pieces]\nYou can come and collect them.\n[atelier]';
+
+  @override
+  String get modeleWhatsAppAide =>
+      'Empty = default message. Replaced fields: [client], [pieces], [atelier].';
+
+  @override
+  String get modeDemo => 'Demo mode';
+
+  @override
+  String get demoAide =>
+      'Loads a fictitious workshop (clients, machines, workers, parts at every stage, time entries) to try everything without typing. DEMO-… numbers: your numbering is untouched.';
+
+  @override
+  String demoChargeeAide(String pin) {
+    return 'Demo data present. Demo workers on the phone: PIN $pin. Remove it before real work.';
+  }
+
+  @override
+  String get demoSuffixe => 'demo';
+
+  @override
+  String get demoCharger => 'Load demo';
+
+  @override
+  String get demoChargee =>
+      'Demo loaded: open To do, Assignment, Tracking and Day.';
+
+  @override
+  String get demoRetirer => 'Remove demo';
+
+  @override
+  String get demoRetirerQuestion =>
+      'All demo data will be removed (your real data stays).';
+
+  @override
+  String get demoRetiree => 'Demo removed.';
+
+  @override
+  String get ecranAtelier => 'Shop-floor screen (TV)';
+
+  @override
+  String get machinesArretees => 'stopped';
+
+  @override
+  String enFileCompte(int n) {
+    return '$n queued';
+  }
+
+  @override
+  String get aucuneAlerteDelai => 'No late parts.';
+
+  @override
+  String get visiteTitre => 'How to use this screen';
+
+  @override
+  String get visiteCompris => 'Got it';
+
+  @override
+  String get visiteRevoir => 'Help for this screen';
+
+  @override
+  String get visiteTodo =>
+      'Each tile counts what needs an action: click it to go there.\nMachines change colour live: green running, orange paused, red broken.\n“Shop-floor screen (TV)” shows everything large on a workshop screen.';
+
+  @override
+  String get visiteSuivi =>
+      'Kanban or Table: your choice is remembered.\nDrag a card to the next column to advance the part, to the previous one to step back (reason asked).\nClick a part to see its sheet, drawing and history.';
+
+  @override
+  String get visiteCommandes =>
+      'New order: Ctrl+N. Pick the client, their previous parts are suggested.\nAn order can have several lines (parts) with quantity, due date and priority.\n“Validate” sends the parts to the next stage.';
+
+  @override
+  String get visitePreparation =>
+      'Add the drawing (PDF, photo or CAD file): visible at every stage and on the phone.\nEnter the operations (routing) and machine type.\nThe raw stock size helps Purchasing.';
+
+  @override
+  String get visiteAffectation =>
+      'Drag a part from “To assign” onto a machine queue to assign it.\nIn a queue, drag lines to reorder; “First” for an emergency.\nEach machine header shows its state and live timer.';
+
+  @override
+  String get visiteSaisie =>
+      'Enter here the paper sheets returned by workers without a phone.\nEnter the date, start and end time and quantity done.\nA sheet not entered keeps the part in Manufacturing (unless “skip without time”).';
+
+  @override
+  String get visiteJournee =>
+      'Presence: who started and ended their day on the phone.\nToday\'s stops: each PAUSE and its duration, totals by reason, worker and machine.\nChange day with the arrows.';
+
+  @override
+  String get visiteAchats =>
+      'Each part waits for its material: enter the quantity bought (required) and supplier.\nClient-supplied material: the stage is skipped.\nA mistake? Step back cancels the purchase without deleting anything.';
+
+  @override
+  String get visiteControle =>
+      'Inspect the quantity: all good → next stage.\nReject: reason required; the part goes back to Manufacturing and appears in Notifications.\nMissing time is flagged here.';
+
+  @override
+  String get visiteTarification =>
+      'The suggested price comes from the real recorded times (method set in Settings).\nYou can change it: the final price is kept with its method.\nThe client margin wins over the general margin.';
+
+  @override
+  String get visiteLivraison =>
+      'Ready parts grouped by client: partial delivery possible, the delivery note is numbered by the Server.\n“Notify client” opens WhatsApp with the message ready.\n“To collect” tab: record payments, even partial.';
+
+  @override
+  String get visiteArchive =>
+      'Delivered and paid parts are here with their full history.\nSearch (Ctrl+K) finds a part by number, name or client.\nThe Excel export per company is in Settings → Backup.';
+
+  @override
+  String get visiteNotifications =>
+      'Parts rejected at inspection, to reassign.\nClick “Assign” to choose a machine and worker for the rework.\nRework time is counted separately.';
+
+  @override
+  String get visiteParametres =>
+      'Start with Company, Machines and Users (workers with a PIN).\nDevices: the QR code to scan with phones.\n“Load demo” in Company to try with a fictitious workshop.';
+
+  @override
+  String get minParPiece => 'min/part';
+
+  @override
+  String get minParPieceAide =>
+      'Estimated time per part (optional): used to compare estimated vs real and for OEE.';
+
+  @override
+  String get tempsEstime => 'Estimated time';
+
+  @override
+  String get ecartEstime => 'Real vs estimated';
+
+  @override
+  String get trsTitre => 'Machine OEE';
+
+  @override
+  String get periodeJour => 'Day';
+
+  @override
+  String periodeJours(int n) {
+    return '$n days';
+  }
+
+  @override
+  String get trsFormules =>
+      'Availability = run / (run + recorded stops) · Performance = Σ(qty done × estimated min per part) / run · Quality = (inspected − rejected) / inspected · OEE = A × P × Q (Q = 100 % if no inspection).';
+
+  @override
+  String get trsAucuneDonnee => 'No time entries in this period.';
+
+  @override
+  String get trsSansEstimation =>
+      'Performance “—”: add estimated minutes per part in the routing (Preparation).';
+
+  @override
+  String get trsDisponibilite => 'Availability';
+
+  @override
+  String get trsPerformance => 'Performance';
+
+  @override
+  String get trsQualite => 'Quality';
+
+  @override
+  String get arrets => 'Stops';
+
+  @override
+  String get navDevis => 'Quotes';
+
+  @override
+  String get sousTitreDevis =>
+      'Price suggested from the real times of parts already made.';
+
+  @override
+  String get visiteDevis =>
+      'Pick the client, type the part name then “Calculate”: UsiFlow finds the latest identical parts and their real times.\nSuggested price = (time cost + material) per part × (1 + margin); you can change it.\nPrint the quote as PDF; once accepted it becomes an order in one click.';
+
+  @override
+  String get devisAide =>
+      'The calculation uses recorded times, machine hourly rates (Settings → Machines), purchased material price and the margin (client, else pricing method).';
+
+  @override
+  String get nouveauDevis => 'New quote';
+
+  @override
+  String get aucunDevis => 'No quotes yet.';
+
+  @override
+  String get devisBrouillon => 'Draft';
+
+  @override
+  String get devisEnvoye => 'Sent';
+
+  @override
+  String get devisAccepte => 'Accepted';
+
+  @override
+  String get devisRefuse => 'Refused';
+
+  @override
+  String get devisMarquerEnvoye => 'Mark sent';
+
+  @override
+  String get devisMarquerAccepte => 'Mark accepted';
+
+  @override
+  String get devisMarquerRefuse => 'Mark refused';
+
+  @override
+  String get devisVersCommande => 'Create the order';
+
+  @override
+  String get devisConverti => 'Order created from the quote.';
+
+  @override
+  String get devisEnregistre => 'Quote saved.';
+
+  @override
+  String get ajouterLigne => 'Add a line';
+
+  @override
+  String get calculer => 'Calculate';
+
+  @override
+  String get jours => 'days';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get marge => 'Margin';
+
+  @override
+  String get devisValidite => 'Validity';
+
+  @override
+  String devisValiditeJours(int n) {
+    return '$n days';
+  }
+
+  @override
+  String devisBase(int n) {
+    return 'Average of $n part(s) already made';
+  }
+
+  @override
+  String get devisCoutTemps => 'time';
+
+  @override
+  String get devisAucuneReference =>
+      'No identical part already made with recorded times: enter the price.';
+
+  @override
+  String get devisTauxManquant =>
+      'hourly rate missing on a machine (time cost incomplete)';
+
+  @override
+  String get devisTitre => 'QUOTE';
+
+  @override
+  String get devisProvisoire => 'Quote (number pending)';
+
+  @override
+  String get devisBonPourAccord => 'Approved by (client)';
+
+  @override
+  String get serieDevis => 'Quotes';
+
+  @override
+  String get rapportSemaineTitre => 'Weekly report';
+
+  @override
+  String get rapportSemaineBouton => 'Weekly report (PDF)';
+
+  @override
+  String get rapportCommandesRecues => 'Orders received';
+
+  @override
+  String get rapportPieces => 'parts';
+
+  @override
+  String get rapportPiecesLivrees => 'Parts delivered';
+
+  @override
+  String get rapportMontantLivre => 'Delivered amount (excl. tax)';
+
+  @override
+  String get rapportEncaisse => 'Collected';
+
+  @override
+  String get rapportTempsArret => 'Stop time';
+
+  @override
+  String get rapportArretsParMotif => 'Stops by reason';
+
+  @override
+  String get rapportMotif => 'Reason';
+
+  @override
+  String get rapportNombre => 'Count';
+
+  @override
+  String get rapportDuree => 'Duration';
+
+  @override
+  String rapportEnregistre(String chemin) {
+    return 'Report saved: $chemin';
+  }
+
+  @override
+  String get ongletLicence => 'Licence';
+
+  @override
+  String get licenceStatutEssai => 'Trial period';
+
+  @override
+  String get licenceStatutActive => 'Licence active';
+
+  @override
+  String get licenceStatutAlerte => 'Licence expiring soon';
+
+  @override
+  String get licenceStatutGrace => 'Licence expired: grace period';
+
+  @override
+  String get licenceStatutExpiree => 'Licence expired: read-only';
+
+  @override
+  String licenceJoursRestants(int n) {
+    return '$n day(s) left';
+  }
+
+  @override
+  String licenceGraceRestante(int n) {
+    return 'Read-only in $n day(s)';
+  }
+
+  @override
+  String licenceFinLe(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String licenceSociete(String nom) {
+    return 'Company: $nom';
+  }
+
+  @override
+  String get licenceLectureSeuleAide =>
+      'You can view, print and export everything, and finish parts in progress. New orders and quotes are blocked until renewal.';
+
+  @override
+  String get licenceHorlogeReculee =>
+      'This PC\'s clock is earlier than the last date seen: check the Windows date.';
+
+  @override
+  String get licenceCodeMachine => 'Machine code';
+
+  @override
+  String get licenceCodeMachineAide =>
+      'Send this code with your payment receipt to receive your licence key.';
+
+  @override
+  String licencePrix(String prix) {
+    return 'Price: $prix DA per year, everything unlimited (users, machines, devices).';
+  }
+
+  @override
+  String get licenceCopier => 'Copy';
+
+  @override
+  String get licenceCopie => 'Copied';
+
+  @override
+  String get licenceImporter => 'Install licence';
+
+  @override
+  String get licenceCleChamp => 'Licence key (USF1…)';
+
+  @override
+  String get licenceFichier => 'Open a .lic file';
+
+  @override
+  String licenceInstallee(String date) {
+    return 'Licence installed: valid until $date';
+  }
+
+  @override
+  String get licenceErreurFormat =>
+      'Unreadable key: copy it entirely (it starts with USF1).';
+
+  @override
+  String get licenceErreurSignature => 'Invalid key: signature does not match.';
+
+  @override
+  String get licenceErreurMachine =>
+      'This key was made for another PC (different machine code).';
+
+  @override
+  String get licencePosteClient =>
+      'The licence is installed on the Server. This device follows its status.';
+
+  @override
+  String get licenceEditeurTitre => 'Publisher: generate a licence';
+
+  @override
+  String get licenceEditeurAide =>
+      'Only visible on the PC holding usiflow-editeur.key. Never give this file away.';
+
+  @override
+  String get licenceEditeurCodeClient => 'Customer machine code';
+
+  @override
+  String get licenceEditeurSociete => 'Customer company';
+
+  @override
+  String get licenceEditeurFin => 'Last valid day';
+
+  @override
+  String get licenceEditeurGenerer => 'Generate key';
+
+  @override
+  String licenceEditeurEnregistre(String chemin) {
+    return 'File saved: $chemin';
+  }
+
+  @override
+  String licenceBandeauEssai(int n) {
+    return 'Trial: $n day(s) left';
+  }
+
+  @override
+  String licenceBandeauAlerte(int n) {
+    return 'Licence: $n day(s) left';
+  }
+
+  @override
+  String licenceBandeauGrace(int n) {
+    return 'Licence expired: read-only in $n day(s)';
+  }
+
+  @override
+  String get licenceBandeauExpiree => 'Licence expired: read-only';
+
+  @override
+  String get licenceRenouveler => 'Renew';
+
+  @override
+  String get licenceBloque =>
+      'Licence expired: creation blocked (Settings → Licence).';
+
+  @override
+  String get demoGrande => 'Large demo (load test)';
+
+  @override
+  String get demoGrandeAide =>
+      '32 machines, 40 workers, 520 orders over 2 months: every stage filled up to the archive, machines running now. About 30 seconds to 2 minutes.';
+
+  @override
+  String get demoGrandeCharger => 'Load the large demo';
+
+  @override
+  String demoGrandeProgression(int fait, int total) {
+    return 'Simulating the workshop: day $fait of $total';
+  }
+
+  @override
+  String get demoGrandeChargee =>
+      'Large demo loaded. Office: login demo.chef, password demo1234. Workers: PIN 1111.';
+
+  @override
+  String get factureTitre => 'Invoice';
+
+  @override
+  String get dateLivraison => 'Delivered on';
+
+  @override
+  String get tva => 'VAT';
+
+  @override
+  String get totalTtc => 'Total incl. tax';
+
+  @override
+  String get netAPayer => 'Net payable';
+
+  @override
+  String get erreurMontant => 'Invalid amount.';
+
+  @override
+  String get erreurDepasseReste =>
+      'The amount exceeds what remains to pay on this delivery note.';
+
+  @override
+  String get erreurBlAnnule => 'This delivery note is cancelled.';
+
+  @override
+  String get erreurFactureServeur =>
+      'Invoices are numbered by the Server: create it on the Server PC.';
+
+  @override
+  String get erreurBlSansPrix =>
+      'This delivery note has no prices: set prices in Pricing.';
+
+  @override
+  String get modeEspeces => 'Cash';
+
+  @override
+  String get modeCcp => 'CCP';
+
+  @override
+  String get modeCheque => 'Cheque';
+
+  @override
+  String get modeVirement => 'Bank transfer';
+
+  @override
+  String get modeBaridiMob => 'BaridiMob';
+
+  @override
+  String piecesSoldeesAArchiver(int n) {
+    return '$n paid part(s) waiting to be archived';
+  }
+
+  @override
+  String get archiver => 'Archive';
+
+  @override
+  String resteAEncaisserTotal(String montant, int n) {
+    return 'Left to collect: $montant ($n delivery notes)';
+  }
+
+  @override
+  String get aPayerTtc => 'To pay (incl. tax)';
+
+  @override
+  String get dejaPaye => 'Paid';
+
+  @override
+  String get reste => 'Remaining';
+
+  @override
+  String get annulerPaiement => 'Cancel this payment';
+
+  @override
+  String get encaisser => 'Collect payment';
+
+  @override
+  String get paiementPartielAide =>
+      'Partial payment allowed: the rest stays to collect.';
+
+  @override
+  String get modePaiement => 'Payment method';
+
+  @override
+  String get notePaiement => 'Cheque no., reference…';
+
+  @override
+  String paiementEnregistre(String montant) {
+    return 'Payment of $montant recorded';
+  }
+
+  @override
+  String get factureParametres => 'Invoice';
+
+  @override
+  String get tvaPct => 'VAT rate';
+
+  @override
+  String get tvaPctAide =>
+      'Empty = invoice without VAT. Example: 19 (standard rate in Algeria).';
+
+  @override
+  String get mentionsFacture => 'Invoice footer notes';
+
+  @override
+  String get mentionsFactureAide =>
+      'Payment terms, penalties, share capital… (optional).';
+
+  @override
+  String get ficheInconnue =>
+      'Unknown card on this phone: wait for sync and try again.';
+
+  @override
+  String get ficheTerminee => 'This job is already finished.';
+
+  @override
+  String ficheAutreOuvrier(String nom) {
+    return 'This card is assigned to $nom.';
+  }
+
+  @override
+  String get qrFicheNonReconnu => 'This QR is not a UsiFlow job card.';
+
+  @override
+  String get copieExterneTitre => 'Copy to USB key / external disk';
+
+  @override
+  String get copieExterneAide =>
+      'Plug in a USB key or external disk and choose it: UsiFlow creates the UsiFlow-Sauvegardes folder there with a fresh backup. Keep the key outside the workshop. Reminder after 7 days without a copy.';
+
+  @override
+  String get copierSurCle => 'Copy to a USB key…';
+
+  @override
+  String copieExterneFaite(String chemin) {
+    return 'Copy saved: $chemin';
+  }
+
+  @override
+  String derniereCopieExterne(String date) {
+    return 'Last external copy: $date';
+  }
+
+  @override
+  String get aucuneCopieExterne => 'No external copy yet.';
+
+  @override
+  String get rappelCopieExterne => 'USB copy due';
+
+  @override
+  String get rappelCopieExterneAide =>
+      'No USB copy for 7 days or more: Settings → Backup.';
+
+  @override
+  String get sauvegardePosteAide =>
+      'This workstation keeps a daily backup of its synced database in the Sauvegardes folder of its data. If the Server PC is lost: install UsiFlow in Server mode on another PC, put this workstation\'s latest copy in its Sauvegardes folder, then Restore.';
+
+  @override
+  String get ongletImpression => 'Printing';
+
+  @override
+  String get impressionVoirOnglet =>
+      'Logo, stamp, notes, columns and invoice layout: Settings → Printing.';
+
+  @override
+  String get impReinitialiser => 'Back to original layout';
+
+  @override
+  String get impReinitialiserTitre => 'Back to the original layout?';
+
+  @override
+  String get impReinitialiserAide =>
+      'This document goes back to the original UsiFlow layout (logo and stamp are kept). Save afterwards to apply.';
+
+  @override
+  String get impLogo => 'Workshop logo';
+
+  @override
+  String get impCachet => 'Stamp / scanned signature';
+
+  @override
+  String impImageTropLourde(int ko) {
+    return 'Image too large: $ko KB maximum. Shrink it and try again.';
+  }
+
+  @override
+  String get impImageIllisible =>
+      'Unreadable image: choose a PNG or JPEG file.';
+
+  @override
+  String get impExemple => 'Print sample';
+
+  @override
+  String get impImprimerExemple => 'Print a sample';
+
+  @override
+  String get impNonEnregistre => 'Unsaved changes';
+
+  @override
+  String get impApercuExemple => 'Preview on sample data (nothing is saved)';
+
+  @override
+  String get impImagesCommunes => 'Images (all documents)';
+
+  @override
+  String get impImagesAide =>
+      'PNG or JPEG, 400 KB maximum. The stamp prints under the workshop signature.';
+
+  @override
+  String get impChoisirImage => 'Choose…';
+
+  @override
+  String get impRetirerImage => 'Remove';
+
+  @override
+  String get impApparence => 'Appearance';
+
+  @override
+  String get impCouleur => 'Colour';
+
+  @override
+  String get impTaille => 'Text size';
+
+  @override
+  String get impTaillePetite => 'Small';
+
+  @override
+  String get impTailleNormale => 'Normal';
+
+  @override
+  String get impTailleGrande => 'Large';
+
+  @override
+  String get impAfficherLogo => 'Show logo';
+
+  @override
+  String get impPositionDebut => 'Start';
+
+  @override
+  String get impPositionCentre => 'Centre';
+
+  @override
+  String get impPositionFin => 'End';
+
+  @override
+  String get impHauteurLogo => 'Logo size';
+
+  @override
+  String get impPapier => 'Paper';
+
+  @override
+  String get impMarges => 'Margins';
+
+  @override
+  String get impLangue => 'Document language';
+
+  @override
+  String get impLangueAide =>
+      '“User language”: the language of whoever prints.';
+
+  @override
+  String get impLangueUtilisateur => 'User language';
+
+  @override
+  String get impTextes => 'Texts';
+
+  @override
+  String get impTitre => 'Document title';
+
+  @override
+  String impTitreAide(String nom) {
+    return 'Empty = “$nom”.';
+  }
+
+  @override
+  String get impTexteEntete => 'Text under the workshop name';
+
+  @override
+  String get impTexteEnteteAide => 'E.g. business activity, slogan, approval.';
+
+  @override
+  String get impPiedPage => 'Footer';
+
+  @override
+  String get impPiedPageAide => 'Printed at the bottom of every page.';
+
+  @override
+  String get impMentions => 'Notes';
+
+  @override
+  String get impMentionsAide => 'Printed after the table (terms, warranty…).';
+
+  @override
+  String get impContenu => 'Content';
+
+  @override
+  String get impCoordonnees => 'Workshop address, phone and e-mail';
+
+  @override
+  String get impFiscal => 'Workshop NIF, NIS, RC, AI';
+
+  @override
+  String get impRib => 'RIB';
+
+  @override
+  String get impMontantLettres => 'Amount in words';
+
+  @override
+  String get impSignatures => 'Signature area';
+
+  @override
+  String get impAfficherCachet => 'Stamp under the workshop signature';
+
+  @override
+  String get impNumeroPage => 'Page number';
+
+  @override
+  String get impQr => 'QR code (phone scan)';
+
+  @override
+  String get impLegendeMotifs => 'Reason code legend';
+
+  @override
+  String get impLignesFiche => 'Rows to fill in';
+
+  @override
+  String get impColonnes => 'Table columns';
+
+  @override
+  String get impColonnesAide =>
+      'Drag ⠿ to reorder, untick to hide, type another title if needed. Greyed columns are required.';
+
+  @override
+  String get impTitreColonne => 'Custom title (empty = standard)';
+
+  @override
+  String get demoGrandeRemplacer => 'Replace with the large demo';
+
+  @override
+  String autresMachines(int n) {
+    return 'Other machines ($n)';
+  }
+
+  @override
+  String operationNumero(int n, int total, String nom) {
+    return 'Op. $n/$total · $nom';
+  }
+
+  @override
+  String get operationsSuivantesAide =>
+      'The next operations are assigned once this one is finished.';
+
+  @override
+  String get decisionRetouche => 'Rework';
+
+  @override
+  String get decisionRebut => 'Scrap';
+
+  @override
+  String rejetRetoucheAide(int n, int ok) {
+    return '$ok accepted continue; $n go back to Fabrication for rework (shown in Notifications). The accepted ones can already be delivered.';
+  }
+
+  @override
+  String rejetRebutAide(int n, int ok) {
+    return '$ok accepted continue; $n scrapped, not remade. The part moves on when accepted + scrap = quantity.';
+  }
+
+  @override
+  String controleRebut(int n) {
+    return '$n scrapped, good ones continue';
+  }
+
+  @override
+  String aRetoucherSur(int n, int total) {
+    return '$n to rework (of $total)';
+  }
+
+  @override
+  String erreurQuantiteFaite(int max) {
+    return 'Quantity made too high: $max at most for this job.';
+  }
+
+  @override
+  String get fermer => 'Close';
+
+  @override
+  String get enregistrerPdf => 'Save as PDF';
+
+  @override
+  String get pdfEnregistre => 'PDF saved.';
+
+  @override
+  String get droitTimbre => 'Stamp duty';
+
+  @override
+  String get totalAvecTimbre => 'Total to pay (cash)';
+
+  @override
+  String get timbreTitre => 'Stamp duty (cash payment)';
+
+  @override
+  String get timbrePct => 'Rate';
+
+  @override
+  String get timbreMin => 'Minimum';
+
+  @override
+  String get timbreMax => 'Maximum';
+
+  @override
+  String get timbreAide =>
+      'Set according to the current finance law (empty = no stamp). Added to the invoice when the delivery note is paid in cash: stamp = incl. tax × rate / 100, within minimum and maximum, rounded to the dinar.';
+
+  @override
+  String impInfosManquantes(String liste) {
+    return 'To complete in Settings → Company for official documents: $liste.';
+  }
+
+  @override
+  String get impTvaNonReglee =>
+      'VAT not set: the invoice shows “Net payable” without VAT. Set the rate in Settings → Company.';
+
+  @override
+  String pieceAvanceeVers(String numero, String etape) {
+    return '$numero → $etape';
+  }
+
+  @override
+  String pageEcran(int page, int total) {
+    return 'Page $page / $total';
+  }
+
+  @override
+  String get glisserPourRedimensionner =>
+      'Drag to resize (double-click: original size)';
+
+  @override
+  String get colonnes => 'Columns';
+
+  @override
+  String colonnesMasquees(int n) {
+    return 'Columns ($n hidden)';
+  }
+
+  @override
+  String get disposition => 'Layout';
+
+  @override
+  String get reinitialiserDisposition => 'Reset layout';
+
+  @override
+  String get dispositionReinitialisee => 'Original layout restored';
+
+  @override
+  String get replierMenu => 'Collapse menu';
+
+  @override
+  String get deplierMenu => 'Expand menu';
+
+  @override
+  String get groupeGeneral => 'General';
+
+  @override
+  String get groupeBureau => 'Office';
+
+  @override
+  String get groupePreparation => 'Preparation';
+
+  @override
+  String get groupeProduction => 'Production';
+
+  @override
+  String get groupeCloture => 'Closing';
+
+  @override
+  String get fournisseursConnus => 'Suppliers already used';
+
+  @override
+  String quantiteProposee(String calcul) {
+    return 'Suggested: $calcul';
+  }
+
+  @override
+  String get utiliser => 'Use';
+
+  @override
+  String get precedent => 'Previous';
+
+  @override
+  String get suivant => 'Next';
+
+  @override
+  String get afficherMotDePasse => 'Show / hide password';
+
+  @override
+  String get ouvrirMenu => 'Open menu';
+
+  @override
+  String get moinsUn => 'Minus 1';
+
+  @override
+  String get plusUn => 'Plus 1';
+}
