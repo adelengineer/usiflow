@@ -1479,5 +1479,6 @@
   "tuileAideChequesEchus": "شيكات حلّ أجلها: أودعها في البنك ثم « تم التحصيل » أو « مرفوض ».",
   "histBlAnnule": "إلغاء وصل التسليم",
   "histChequeEncaisse": "تحصيل شيك",
-  "histChequeRejete": "رفض شيك"
+  "histChequeRejete": "رفض شيك",
+  "afficherPlus": "عرض المزيد ({n} معروضة)"
 }

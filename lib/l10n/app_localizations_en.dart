@@ -5075,4 +5075,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get histChequeRejete => 'Cheque bounced';
+
+  @override
+  String afficherPlus(int n) {
+    return 'Show more ($n shown)';
+  }
 }

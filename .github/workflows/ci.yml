@@ -111,6 +111,23 @@ jobs:
           }
           & $iscc "/DVersion=$version" installer\usiflow.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # Générateur de licences de l'ÉDITEUR (inutile sans la clé privée usiflow-editeur.key,
+      # qui n'est jamais dans le dépôt). Pas dans l'installateur des clients.
+      - name: Générateur de licences (éditeur)
+        shell: bash
+        run: dart compile exe tool/generateur_licence.dart -o UsiFlow-Generateur-Licence.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UsiFlow-Generateur-Licence
+          path: UsiFlow-Generateur-Licence.exe
+      - name: Publier le générateur (pré-version « outils-editeur »)
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view outils-editeur >/dev/null 2>&1 || gh release create outils-editeur --prerelease --title "Outils éditeur" --notes "Réservé à l'éditeur d'UsiFlow. Inutile sans la clé privée de l'éditeur." --target "$GITHUB_SHA" || true
+          gh release upload outils-editeur UsiFlow-Generateur-Licence.exe --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: UsiFlow-Setup-Windows
