@@ -86,14 +86,14 @@ class ServeurLocal {
 
   // ------------------------------------------------------------------ routes
   Future<Response> _info(Request req) async => _json({
-        'produit': AppConfig.nomProduit,
-        'nomAtelier': await parametres.lire<String>('nom_atelier') ?? '',
-        'versionProtocole': AppConfig.versionProtocole,
-        'versionSchema': db.schemaVersion,
-        'versionApp': versionApp,
-        'serveurId': appareilServeurId,
-        'heure': horloge.maintenant().toIso8601String(),
-      });
+    'produit': AppConfig.nomProduit,
+    'nomAtelier': await parametres.lire<String>('nom_atelier') ?? '',
+    'versionProtocole': AppConfig.versionProtocole,
+    'versionSchema': db.schemaVersion,
+    'versionApp': versionApp,
+    'serveurId': appareilServeurId,
+    'heure': horloge.maintenant().toIso8601String(),
+  });
 
   Future<Response> _appairer(Request req) async {
     final Map<String, dynamic> corps;
@@ -134,28 +134,71 @@ class ServeurLocal {
               'piece': {'prix_final'},
             }
           : const {},
+      filtres: telephone ? filtresTelephone(horloge.maintenant().subtract(AppConfig.historiqueTelephone)) : const {},
     );
+    if (telephone && page.tables['utilisateur_machine'] != null) {
+      // Habilitation ajoutée / retirée : la ligne de l'ouvrier repart avec (ou sans) son PIN.
+      final ids = {for (final l in page.tables['utilisateur_machine']!) l['utilisateur_id'] as String};
+      final deja = {for (final u in page.tables['utilisateur'] ?? const <Map<String, Object?>>[]) u['id']};
+      final manquants = ids.where((i) => !deja.contains(i)).toList();
+      if (manquants.isNotEmpty) {
+        final rows = await db
+            .customSelect(
+              'SELECT * FROM utilisateur WHERE id IN (${List.filled(manquants.length, '?').join(', ')})',
+              variables: [for (final i in manquants) Variable.withString(i)],
+            )
+            .get();
+        (page.tables['utilisateur'] ??= []).addAll([
+          for (final r in rows) {...r.data}..removeWhere((k, _) => k == 'mot_de_passe_hash' || k == 'identifiant'),
+        ]);
+      }
+    }
+    if (telephone && page.tables['utilisateur'] != null) {
+      // R9 — un téléphone ne reçoit le PIN que des ouvriers (habilités sur une machine) :
+      // un téléphone volé ne donne pas le PIN du responsable.
+      final ouvriers = {
+        for (final r in await db.customSelect('SELECT DISTINCT utilisateur_id AS u FROM utilisateur_machine WHERE supprime = 0').get())
+          r.read<String>('u'),
+      };
+      for (final u in page.tables['utilisateur']!) {
+        if (!ouvriers.contains(u['id'])) u['pin_hash'] = null;
+      }
+    }
     await appareils.noterSynchro(appareil.id, version: req.headers['x-version-app']);
-    return _json({...page.toJson(), 'heureServeur': horloge.maintenant().toIso8601String()});
+    // R1 — l'appareil connaît une rev plus haute que la nôtre : la base a été restaurée.
+    final courante = int.tryParse(await db.lireEtat('rev_courante') ?? '0') ?? 0;
+    return _json({
+      ...page.toJson(),
+      'heureServeur': horloge.maintenant().toIso8601String(),
+      'epoque': await db.epoque(),
+      'reinitialiser': depuis > courante,
+      'versionSchema': db.schemaVersion,
+    });
   }
 
   Future<Response> _pousser(Request req) async {
     final appareil = await _authentifier(req);
     if (appareil == null) return _erreur(401, Protocole.erreurNonAutorise);
     final List<LigneEnvoyee> lignes;
+    final bool renvoi;
     try {
       final corps = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
       lignes = [for (final l in corps['lignes'] as List) LigneEnvoyee.fromJson(Map<String, dynamic>.from(l as Map))];
+      renvoi = corps['restauration'] == true;
     } catch (_) {
       return _erreur(400, Protocole.erreurRequete);
     }
     if (lignes.length > AppConfig.tailleLotSynchronisation) return _erreur(400, Protocole.erreurRequete);
-    final r = await _recepteur.appliquer(lignes, appareilId: appareil.id, typeAppareil: appareil.type);
+    // R1 — lignes rendues après une restauration : acceptées seulement peu après celle-ci.
+    final depuisEpoque = DateTime.tryParse(await db.lireEtat('epoque_depuis') ?? '');
+    final restauration =
+        renvoi && depuisEpoque != null && horloge.maintenant().difference(depuisEpoque) < AppConfig.dureeRenvoiRestauration;
+    final r = await _recepteur.appliquer(lignes, appareilId: appareil.id, typeAppareil: appareil.type, restauration: restauration);
     await appareils.noterSynchro(appareil.id, version: req.headers['x-version-app']);
     return _json(r.toJson());
   }
 
-  late final _recepteur = RecepteurEnvois(db);
+  late final _recepteur = RecepteurEnvois(db, horloge: horloge);
 
   Future<Response> _plan(Request req, String id) async {
     final appareil = await _authentifier(req);
@@ -168,10 +211,13 @@ class ServeurLocal {
     }
     final f = File('${dossier.path}${Platform.pathSeparator}${plan.fichier}');
     if (!await f.exists()) return _erreur(404, Protocole.erreurIntrouvable);
-    return Response.ok(f.openRead(), headers: {
-      HttpHeaders.contentTypeHeader: plan.typeFichier == 'pdf' ? 'application/pdf' : 'application/octet-stream',
-      HttpHeaders.contentLengthHeader: '${await f.length()}',
-    });
+    return Response.ok(
+      f.openRead(),
+      headers: {
+        HttpHeaders.contentTypeHeader: plan.typeFichier == 'pdf' ? 'application/pdf' : 'application/octet-stream',
+        HttpHeaders.contentLengthHeader: '${await f.length()}',
+      },
+    );
   }
 
   Future<Appareil?> _authentifier(Request req) async {
@@ -181,7 +227,8 @@ class ServeurLocal {
     return appareils.authentifier(id, auth.substring(7));
   }
 
-  Middleware _erreurs() => (inner) => (req) async {
+  Middleware _erreurs() =>
+      (inner) => (req) async {
         try {
           return await inner(req);
         } catch (e) {
@@ -189,8 +236,8 @@ class ServeurLocal {
         }
       };
 
-  static Response _json(Object body, {int status = 200}) => Response(status,
-      body: jsonEncode(body), headers: {HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'});
+  static Response _json(Object body, {int status = 200}) =>
+      Response(status, body: jsonEncode(body), headers: {HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'});
 
   static Response _erreur(int status, String code) => _json({'erreur': code}, status: status);
 }
@@ -207,13 +254,13 @@ class PageRevisions {
   Map<String, Object?> toJson() => {'jusqua': jusqua, 'complet': complet, 'tables': tables};
 
   factory PageRevisions.fromJson(Map<String, dynamic> j) => PageRevisions(
-        jusqua: j['jusqua'] as int,
-        complet: j['complet'] as bool,
-        tables: {
-          for (final e in (j['tables'] as Map<String, dynamic>).entries)
-            e.key: [for (final r in e.value as List) Map<String, Object?>.from(r as Map)],
-        },
-      );
+    jusqua: j['jusqua'] as int,
+    complet: j['complet'] as bool,
+    tables: {
+      for (final e in (j['tables'] as Map<String, dynamic>).entries)
+        e.key: [for (final r in e.value as List) Map<String, Object?>.from(r as Map)],
+    },
+  );
 }
 
 /// Lit les lignes modifiées par ordre de révision, table par table.
@@ -230,6 +277,9 @@ class LecteurRevisions {
     required List<String> tables,
     required int limite,
     Map<String, Set<String>> masquer = const {},
+
+    /// Condition SQL supplémentaire par table (J4 : le téléphone ne reçoit pas l'archive).
+    Map<String, String> filtres = const {},
   }) async {
     return db.transaction(() async {
       final courante = int.tryParse(await db.lireEtat('rev_courante') ?? '0') ?? 0;
@@ -237,10 +287,12 @@ class LecteurRevisions {
       var coupure = courante;
       var complet = true;
       for (final t in tables) {
-        final rows = await db.customSelect(
-          'SELECT * FROM $t WHERE rev > ? AND rev <= ? ORDER BY rev LIMIT ?',
-          variables: [Variable.withInt(depuis), Variable.withInt(courante), Variable.withInt(limite)],
-        ).get();
+        final rows = await db
+            .customSelect(
+              'SELECT * FROM $t WHERE rev > ? AND rev <= ?${filtres[t] == null ? '' : ' AND (${filtres[t]})'} ORDER BY rev LIMIT ?',
+              variables: [Variable.withInt(depuis), Variable.withInt(courante), Variable.withInt(limite)],
+            )
+            .get();
         final lignes = [for (final r in rows) Map<String, Object?>.from(r.data)..removeWhere((k, _) => masquer[t]?.contains(k) ?? false)];
         if (rows.length == limite) {
           complet = false;
@@ -257,4 +309,27 @@ class LecteurRevisions {
       return PageRevisions(jusqua: coupure, complet: complet, tables: tablesFinales);
     });
   }
+}
+
+/// J4 — un téléphone n'a besoin que du travail en cours : les pièces archivées depuis
+/// plus de [AppConfig.historiqueTelephone] (et tout ce qui en dépend) ne lui sont pas
+/// envoyées. Une ligne modifiée depuis repart normalement (sa date est récente).
+Map<String, String> filtresTelephone(DateTime avant) {
+  final d = "julianday('${avant.toUtc().toIso8601String()}')";
+  // Pièces sorties de l'atelier (Tarification et après) sans changement depuis 30 jours.
+  final anciennes =
+      "SELECT id FROM piece WHERE etape_actuelle IN ('tarification','livraison','paiement','archive') AND julianday(updated_at) < $d";
+  final ops = 'SELECT id FROM operation WHERE piece_id IN ($anciennes)';
+  final affs = 'SELECT id FROM affectation WHERE operation_id IN ($ops)';
+  return {
+    'commande': "julianday(updated_at) >= $d OR EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = commande.id AND p.id NOT IN ($anciennes)) "
+        'OR NOT EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = commande.id)',
+    'piece': 'id NOT IN ($anciennes)',
+    'plan': 'piece_id IS NULL OR piece_id NOT IN ($anciennes)',
+    'operation': 'piece_id NOT IN ($anciennes)',
+    'affectation': 'operation_id NOT IN ($ops)',
+    'pointage': 'affectation_id NOT IN ($affs)',
+    'transfert_operation': 'affectation_id NOT IN ($affs)',
+    'notification': "julianday(date) >= $d",
+  };
 }

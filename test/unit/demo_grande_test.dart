@@ -21,7 +21,12 @@ void main() {
     final dossier = await Directory.systemTemp.createTemp('usiflow-grande-demo');
     addTearDown(() => dossier.delete(recursive: true));
     // Un mardi à 15 h (heure locale).
-    final demo = DemoService(db, hachage: const Hachage.rapide(), horloge: HorlogeFixe(DateTime(2026, 12, 15, 15).toUtc()), dossierPlans: dossier);
+    final demo = DemoService(
+      db,
+      hachage: const Hachage.rapide(),
+      horloge: HorlogeFixe(DateTime(2026, 12, 15, 15).toUtc()),
+      dossierPlans: dossier,
+    );
     final chrono = Stopwatch()..start();
     var dernier = 0;
     await demo.chargerGrande(progression: (f, t) => dernier = f * 100 ~/ t);
@@ -45,10 +50,12 @@ void main() {
     }
     expect(parEtape['archive']!, greaterThan(200));
     // ignore: avoid_print
-    print('BL: ${await nb('SELECT COUNT(*) AS n FROM livraison')}, paiements: ${await nb('SELECT COUNT(*) AS n FROM paiement')}, '
-        'en cours: ${await nb("SELECT COUNT(*) AS n FROM affectation WHERE statut = 'en_cours'")}, '
-        'en file: ${await nb("SELECT COUNT(*) AS n FROM affectation WHERE statut = 'en_file'")}, '
-        'pièces en paiement dont tous les BL sont payés: ${await nb("SELECT COUNT(*) AS n FROM piece p WHERE etape_actuelle = 'paiement' AND NOT EXISTS (SELECT 1 FROM livraison_ligne ll JOIN livraison l ON l.id = ll.livraison_id WHERE ll.piece_id = p.id AND (SELECT IFNULL(SUM(montant),0) FROM paiement pa WHERE pa.livraison_id = l.id) = 0)")}');
+    print(
+      'BL: ${await nb('SELECT COUNT(*) AS n FROM livraison')}, paiements: ${await nb('SELECT COUNT(*) AS n FROM paiement')}, '
+      'en cours: ${await nb("SELECT COUNT(*) AS n FROM affectation WHERE statut = 'en_cours'")}, '
+      'en file: ${await nb("SELECT COUNT(*) AS n FROM affectation WHERE statut = 'en_file'")}, '
+      'pièces en paiement dont tous les BL sont payés: ${await nb("SELECT COUNT(*) AS n FROM piece p WHERE etape_actuelle = 'paiement' AND NOT EXISTS (SELECT 1 FROM livraison_ligne ll JOIN livraison l ON l.id = ll.livraison_id WHERE ll.piece_id = p.id AND (SELECT IFNULL(SUM(montant),0) FROM paiement pa WHERE pa.livraison_id = l.id) = 0)")}',
+    );
 
     // En ce moment : machines en marche, en pause, une en panne ; ouvriers présents.
     expect(await nb("SELECT COUNT(*) AS n FROM affectation WHERE statut = 'en_cours' AND supprime = 0"), greaterThan(10));
@@ -85,7 +92,10 @@ void main() {
     await mesurer('Suivi (Kanban)', () => suivi.surveiller().first);
     await mesurer('Alertes délai', () => suivi.surveillerAlertesDelai(joursAvant: 2).first);
     await mesurer('À faire maintenant', () => TableauDeBordRepository(db, horloge: horloge).surveillerCompteurs().first);
-    await mesurer('TRS 30 jours', () => PerformanceRepository(db, horloge: horloge).trs(horloge.maintenant().subtract(const Duration(days: 30)), horloge.maintenant()));
+    await mesurer(
+      'TRS 30 jours',
+      () => PerformanceRepository(db, horloge: horloge).trs(horloge.maintenant().subtract(const Duration(days: 30)), horloge.maintenant()),
+    );
     await mesurer('Rapport semaine', () => RapportRepository(db, horloge: horloge).semaine(horloge.maintenant()));
 
     // Numérotation réelle jamais consommée.
@@ -104,7 +114,12 @@ void main() {
     addTearDown(db.close);
     final dossier = await Directory.systemTemp.createTemp('usiflow-grande-demo-2');
     addTearDown(() => dossier.delete(recursive: true));
-    final demo = DemoService(db, hachage: const Hachage.rapide(), horloge: HorlogeFixe(DateTime(2026, 12, 15, 15).toUtc()), dossierPlans: dossier);
+    final demo = DemoService(
+      db,
+      hachage: const Hachage.rapide(),
+      horloge: HorlogeFixe(DateTime(2026, 12, 15, 15).toUtc()),
+      dossierPlans: dossier,
+    );
     await demo.charger();
     final petite = await demo.nombreCommandes();
     expect(petite, lessThan(DemoService.seuilGrande));
@@ -115,4 +130,3 @@ void main() {
     expect(await demo.nombreCommandes(), 0);
   });
 }
-

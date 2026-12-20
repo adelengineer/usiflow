@@ -15,7 +15,13 @@ void main() {
 
   test('création : secrets hachés, identifiant en minuscules, historique écrit', () async {
     final id = await c.utilisateurs.creer(
-      SaisieUtilisateur(nom: '  Karim B. ', identifiant: 'Karim', motDePasse: 'motdepasse', pin: '1111', roleIds: {await c.roleId('ouvrier')}),
+      SaisieUtilisateur(
+        nom: '  Karim B. ',
+        identifiant: 'Karim',
+        motDePasse: 'motdepasse',
+        pin: '1111',
+        roleIds: {await c.roleId('ouvrier')},
+      ),
       acteur: Acteur.systeme,
     );
     final d = (await c.utilisateurs.detail(id))!;
@@ -29,35 +35,59 @@ void main() {
 
   group('validations', () {
     test('au moins un moyen de connexion', () async {
-      expect(c.utilisateurs.creer(SaisieUtilisateur(nom: 'X', roleIds: {await c.roleId('ouvrier')}), acteur: Acteur.systeme),
-          erreur(ErreurUtilisateur.aucunAcces));
+      expect(
+        c.utilisateurs.creer(
+          SaisieUtilisateur(nom: 'X', roleIds: {await c.roleId('ouvrier')}),
+          acteur: Acteur.systeme,
+        ),
+        erreur(ErreurUtilisateur.aucunAcces),
+      );
     });
     test('au moins un rôle', () async {
-      expect(c.utilisateurs.creer(const SaisieUtilisateur(nom: 'X', pin: '1234', roleIds: {}), acteur: Acteur.systeme),
-          erreur(ErreurUtilisateur.aucunRole));
+      expect(
+        c.utilisateurs.creer(
+          const SaisieUtilisateur(nom: 'X', pin: '1234', roleIds: {}),
+          acteur: Acteur.systeme,
+        ),
+        erreur(ErreurUtilisateur.aucunRole),
+      );
     });
     test('PIN de 4 chiffres', () async {
-      expect(c.utilisateurs.creer(SaisieUtilisateur(nom: 'X', pin: '12', roleIds: {await c.roleId('ouvrier')}), acteur: Acteur.systeme),
-          erreur(ErreurUtilisateur.pinInvalide));
+      expect(
+        c.utilisateurs.creer(
+          SaisieUtilisateur(nom: 'X', pin: '12', roleIds: {await c.roleId('ouvrier')}),
+          acteur: Acteur.systeme,
+        ),
+        erreur(ErreurUtilisateur.pinInvalide),
+      );
     });
     test('mot de passe trop court', () async {
       expect(
-          c.utilisateurs.creer(SaisieUtilisateur(nom: 'X', identifiant: 'x', motDePasse: '123', roleIds: {await c.roleId('ouvrier')}),
-              acteur: Acteur.systeme),
-          erreur(ErreurUtilisateur.motDePasseCourt));
+        c.utilisateurs.creer(
+          SaisieUtilisateur(nom: 'X', identifiant: 'x', motDePasse: '123', roleIds: {await c.roleId('ouvrier')}),
+          acteur: Acteur.systeme,
+        ),
+        erreur(ErreurUtilisateur.motDePasseCourt),
+      );
     });
     test('mot de passe sans identifiant', () async {
       expect(
-          c.utilisateurs.creer(SaisieUtilisateur(nom: 'X', motDePasse: '123456', roleIds: {await c.roleId('ouvrier')}),
-              acteur: Acteur.systeme),
-          erreur(ErreurUtilisateur.motDePasseSansIdentifiant));
+        c.utilisateurs.creer(
+          SaisieUtilisateur(nom: 'X', motDePasse: '123456', roleIds: {await c.roleId('ouvrier')}),
+          acteur: Acteur.systeme,
+        ),
+        erreur(ErreurUtilisateur.motDePasseSansIdentifiant),
+      );
     });
     test('identifiant unique, sans tenir compte des majuscules', () async {
       await c.creerAdmin(identifiant: 'Adel');
       expect(
-          c.utilisateurs.creer(SaisieUtilisateur(nom: 'Autre', identifiant: 'ADEL', motDePasse: '123456', roleIds: {await c.roleId('achats')}),
-              acteur: Acteur.systeme),
-          erreur(ErreurUtilisateur.identifiantPris));
+        c.utilisateurs.creer(
+          SaisieUtilisateur(nom: 'Autre', identifiant: 'ADEL', motDePasse: '123456', roleIds: {await c.roleId('achats')}),
+          acteur: Acteur.systeme,
+        ),
+        erreur(ErreurUtilisateur.identifiantPris),
+      );
     });
   });
 
@@ -92,7 +122,12 @@ void main() {
       final admin = await c.creerAdmin();
       final id = await c.creerOuvrier('Ancien');
       // L'ouvrier a fait une action tracée.
-      await c.historique.journaliser(acteur: Acteur(utilisateurId: id), entite: 'piece', action: 'debut', type: 'avance');
+      await c.historique.journaliser(
+        acteur: Acteur(utilisateurId: id),
+        entite: 'piece',
+        action: 'debut',
+        type: 'avance',
+      );
       expect(await c.utilisateurs.retirer(id, acteur: Acteur(utilisateurId: admin)), ResultatRetrait.archive);
       final u = (await c.utilisateurs.detail(id))!.utilisateur;
       expect(u.actif, isFalse);
@@ -121,8 +156,11 @@ void main() {
     test('ne peut pas perdre son rôle Responsable', () async {
       final admin = await c.creerAdmin();
       expect(
-        c.utilisateurs.modifier(admin, SaisieUtilisateur(nom: 'Adel', identifiant: 'admin', roleIds: {await c.roleId('ouvrier')}),
-            acteur: Acteur.systeme),
+        c.utilisateurs.modifier(
+          admin,
+          SaisieUtilisateur(nom: 'Adel', identifiant: 'admin', roleIds: {await c.roleId('ouvrier')}),
+          acteur: Acteur.systeme,
+        ),
         erreur(ErreurUtilisateur.dernierAdmin),
       );
     });

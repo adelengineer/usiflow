@@ -12509,6 +12509,43 @@ class $CommandesTable extends Commandes
       'REFERENCES utilisateur (id)',
     ),
   );
+  static const VerificationMeta _bcClientMeta = const VerificationMeta(
+    'bcClient',
+  );
+  @override
+  late final GeneratedColumn<String> bcClient = GeneratedColumn<String>(
+    'bc_client',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bcClientFichierMeta = const VerificationMeta(
+    'bcClientFichier',
+  );
+  @override
+  late final GeneratedColumn<String> bcClientFichier = GeneratedColumn<String>(
+    'bc_client_fichier',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ouverteMeta = const VerificationMeta(
+    'ouverte',
+  );
+  @override
+  late final GeneratedColumn<bool> ouverte = GeneratedColumn<bool>(
+    'ouverte',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ouverte" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -12527,6 +12564,9 @@ class $CommandesTable extends Commandes
     statut,
     motifAnnulation,
     creeParId,
+    bcClient,
+    bcClientFichier,
+    ouverte,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -12654,6 +12694,27 @@ class $CommandesTable extends Commandes
         creeParId.isAcceptableOrUnknown(data['cree_par_id']!, _creeParIdMeta),
       );
     }
+    if (data.containsKey('bc_client')) {
+      context.handle(
+        _bcClientMeta,
+        bcClient.isAcceptableOrUnknown(data['bc_client']!, _bcClientMeta),
+      );
+    }
+    if (data.containsKey('bc_client_fichier')) {
+      context.handle(
+        _bcClientFichierMeta,
+        bcClientFichier.isAcceptableOrUnknown(
+          data['bc_client_fichier']!,
+          _bcClientFichierMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ouverte')) {
+      context.handle(
+        _ouverteMeta,
+        ouverte.isAcceptableOrUnknown(data['ouverte']!, _ouverteMeta),
+      );
+    }
     return context;
   }
 
@@ -12727,6 +12788,18 @@ class $CommandesTable extends Commandes
         DriftSqlType.string,
         data['${effectivePrefix}cree_par_id'],
       ),
+      bcClient: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bc_client'],
+      ),
+      bcClientFichier: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bc_client_fichier'],
+      ),
+      ouverte: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ouverte'],
+      )!,
     );
   }
 
@@ -12761,6 +12834,15 @@ class Commande extends DataClass implements Insertable<Commande> {
   final String statut;
   final String? motifAnnulation;
   final String? creeParId;
+
+  /// v13 — C3 : N° du bon de commande du client (arrive souvent après l'appel) et son
+  /// fichier (PDF / photo, chemin relatif au dossier Plans). Imprimé sur le BL et la facture.
+  final String? bcClient;
+  final String? bcClientFichier;
+
+  /// v13 — C8 : commande ouverte (cadre) : une quantité totale livrée par tranches,
+  /// chaque tranche est une ligne avec son propre délai.
+  final bool ouverte;
   const Commande({
     required this.id,
     required this.createdAt,
@@ -12778,6 +12860,9 @@ class Commande extends DataClass implements Insertable<Commande> {
     required this.statut,
     this.motifAnnulation,
     this.creeParId,
+    this.bcClient,
+    this.bcClientFichier,
+    required this.ouverte,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -12810,6 +12895,13 @@ class Commande extends DataClass implements Insertable<Commande> {
     if (!nullToAbsent || creeParId != null) {
       map['cree_par_id'] = Variable<String>(creeParId);
     }
+    if (!nullToAbsent || bcClient != null) {
+      map['bc_client'] = Variable<String>(bcClient);
+    }
+    if (!nullToAbsent || bcClientFichier != null) {
+      map['bc_client_fichier'] = Variable<String>(bcClientFichier);
+    }
+    map['ouverte'] = Variable<bool>(ouverte);
     return map;
   }
 
@@ -12843,6 +12935,13 @@ class Commande extends DataClass implements Insertable<Commande> {
       creeParId: creeParId == null && nullToAbsent
           ? const Value.absent()
           : Value(creeParId),
+      bcClient: bcClient == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bcClient),
+      bcClientFichier: bcClientFichier == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bcClientFichier),
+      ouverte: Value(ouverte),
     );
   }
 
@@ -12868,6 +12967,9 @@ class Commande extends DataClass implements Insertable<Commande> {
       statut: serializer.fromJson<String>(json['statut']),
       motifAnnulation: serializer.fromJson<String?>(json['motifAnnulation']),
       creeParId: serializer.fromJson<String?>(json['creeParId']),
+      bcClient: serializer.fromJson<String?>(json['bcClient']),
+      bcClientFichier: serializer.fromJson<String?>(json['bcClientFichier']),
+      ouverte: serializer.fromJson<bool>(json['ouverte']),
     );
   }
   @override
@@ -12890,6 +12992,9 @@ class Commande extends DataClass implements Insertable<Commande> {
       'statut': serializer.toJson<String>(statut),
       'motifAnnulation': serializer.toJson<String?>(motifAnnulation),
       'creeParId': serializer.toJson<String?>(creeParId),
+      'bcClient': serializer.toJson<String?>(bcClient),
+      'bcClientFichier': serializer.toJson<String?>(bcClientFichier),
+      'ouverte': serializer.toJson<bool>(ouverte),
     };
   }
 
@@ -12910,6 +13015,9 @@ class Commande extends DataClass implements Insertable<Commande> {
     String? statut,
     Value<String?> motifAnnulation = const Value.absent(),
     Value<String?> creeParId = const Value.absent(),
+    Value<String?> bcClient = const Value.absent(),
+    Value<String?> bcClientFichier = const Value.absent(),
+    bool? ouverte,
   }) => Commande(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -12933,6 +13041,11 @@ class Commande extends DataClass implements Insertable<Commande> {
         ? motifAnnulation.value
         : this.motifAnnulation,
     creeParId: creeParId.present ? creeParId.value : this.creeParId,
+    bcClient: bcClient.present ? bcClient.value : this.bcClient,
+    bcClientFichier: bcClientFichier.present
+        ? bcClientFichier.value
+        : this.bcClientFichier,
+    ouverte: ouverte ?? this.ouverte,
   );
   Commande copyWithCompanion(CommandesCompanion data) {
     return Commande(
@@ -12962,6 +13075,11 @@ class Commande extends DataClass implements Insertable<Commande> {
           ? data.motifAnnulation.value
           : this.motifAnnulation,
       creeParId: data.creeParId.present ? data.creeParId.value : this.creeParId,
+      bcClient: data.bcClient.present ? data.bcClient.value : this.bcClient,
+      bcClientFichier: data.bcClientFichier.present
+          ? data.bcClientFichier.value
+          : this.bcClientFichier,
+      ouverte: data.ouverte.present ? data.ouverte.value : this.ouverte,
     );
   }
 
@@ -12983,7 +13101,10 @@ class Commande extends DataClass implements Insertable<Commande> {
           ..write('matiereClient: $matiereClient, ')
           ..write('statut: $statut, ')
           ..write('motifAnnulation: $motifAnnulation, ')
-          ..write('creeParId: $creeParId')
+          ..write('creeParId: $creeParId, ')
+          ..write('bcClient: $bcClient, ')
+          ..write('bcClientFichier: $bcClientFichier, ')
+          ..write('ouverte: $ouverte')
           ..write(')'))
         .toString();
   }
@@ -13006,6 +13127,9 @@ class Commande extends DataClass implements Insertable<Commande> {
     statut,
     motifAnnulation,
     creeParId,
+    bcClient,
+    bcClientFichier,
+    ouverte,
   );
   @override
   bool operator ==(Object other) =>
@@ -13026,7 +13150,10 @@ class Commande extends DataClass implements Insertable<Commande> {
           other.matiereClient == this.matiereClient &&
           other.statut == this.statut &&
           other.motifAnnulation == this.motifAnnulation &&
-          other.creeParId == this.creeParId);
+          other.creeParId == this.creeParId &&
+          other.bcClient == this.bcClient &&
+          other.bcClientFichier == this.bcClientFichier &&
+          other.ouverte == this.ouverte);
 }
 
 class CommandesCompanion extends UpdateCompanion<Commande> {
@@ -13046,6 +13173,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
   final Value<String> statut;
   final Value<String?> motifAnnulation;
   final Value<String?> creeParId;
+  final Value<String?> bcClient;
+  final Value<String?> bcClientFichier;
+  final Value<bool> ouverte;
   final Value<int> rowid;
   const CommandesCompanion({
     this.id = const Value.absent(),
@@ -13064,6 +13194,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     this.statut = const Value.absent(),
     this.motifAnnulation = const Value.absent(),
     this.creeParId = const Value.absent(),
+    this.bcClient = const Value.absent(),
+    this.bcClientFichier = const Value.absent(),
+    this.ouverte = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CommandesCompanion.insert({
@@ -13083,6 +13216,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     this.statut = const Value.absent(),
     this.motifAnnulation = const Value.absent(),
     this.creeParId = const Value.absent(),
+    this.bcClient = const Value.absent(),
+    this.bcClientFichier = const Value.absent(),
+    this.ouverte = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : clientId = Value(clientId),
        dateCommande = Value(dateCommande),
@@ -13104,6 +13240,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     Expression<String>? statut,
     Expression<String>? motifAnnulation,
     Expression<String>? creeParId,
+    Expression<String>? bcClient,
+    Expression<String>? bcClientFichier,
+    Expression<bool>? ouverte,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -13123,6 +13262,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
       if (statut != null) 'statut': statut,
       if (motifAnnulation != null) 'motif_annulation': motifAnnulation,
       if (creeParId != null) 'cree_par_id': creeParId,
+      if (bcClient != null) 'bc_client': bcClient,
+      if (bcClientFichier != null) 'bc_client_fichier': bcClientFichier,
+      if (ouverte != null) 'ouverte': ouverte,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -13144,6 +13286,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     Value<String>? statut,
     Value<String?>? motifAnnulation,
     Value<String?>? creeParId,
+    Value<String?>? bcClient,
+    Value<String?>? bcClientFichier,
+    Value<bool>? ouverte,
     Value<int>? rowid,
   }) {
     return CommandesCompanion(
@@ -13163,6 +13308,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
       statut: statut ?? this.statut,
       motifAnnulation: motifAnnulation ?? this.motifAnnulation,
       creeParId: creeParId ?? this.creeParId,
+      bcClient: bcClient ?? this.bcClient,
+      bcClientFichier: bcClientFichier ?? this.bcClientFichier,
+      ouverte: ouverte ?? this.ouverte,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -13218,6 +13366,15 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     if (creeParId.present) {
       map['cree_par_id'] = Variable<String>(creeParId.value);
     }
+    if (bcClient.present) {
+      map['bc_client'] = Variable<String>(bcClient.value);
+    }
+    if (bcClientFichier.present) {
+      map['bc_client_fichier'] = Variable<String>(bcClientFichier.value);
+    }
+    if (ouverte.present) {
+      map['ouverte'] = Variable<bool>(ouverte.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -13243,6 +13400,9 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
           ..write('statut: $statut, ')
           ..write('motifAnnulation: $motifAnnulation, ')
           ..write('creeParId: $creeParId, ')
+          ..write('bcClient: $bcClient, ')
+          ..write('bcClientFichier: $bcClientFichier, ')
+          ..write('ouverte: $ouverte, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -13552,6 +13712,86 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _quantiteARefaireMeta = const VerificationMeta(
+    'quantiteARefaire',
+  );
+  @override
+  late final GeneratedColumn<int> quantiteARefaire = GeneratedColumn<int>(
+    'quantite_a_refaire',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _quantiteLanceeMeta = const VerificationMeta(
+    'quantiteLancee',
+  );
+  @override
+  late final GeneratedColumn<int> quantiteLancee = GeneratedColumn<int>(
+    'quantite_lancee',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reparationMeta = const VerificationMeta(
+    'reparation',
+  );
+  @override
+  late final GeneratedColumn<bool> reparation = GeneratedColumn<bool>(
+    'reparation',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reparation" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _etatReceptionMeta = const VerificationMeta(
+    'etatReception',
+  );
+  @override
+  late final GeneratedColumn<String> etatReception = GeneratedColumn<String>(
+    'etat_reception',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _delaiMeta = const VerificationMeta('delai');
+  @override
+  late final GeneratedColumn<DateTime> delai = GeneratedColumn<DateTime>(
+    'delai',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _prixConvenuMeta = const VerificationMeta(
+    'prixConvenu',
+  );
+  @override
+  late final GeneratedColumn<double> prixConvenu = GeneratedColumn<double>(
+    'prix_convenu',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _quantiteSansFactureMeta =
+      const VerificationMeta('quantiteSansFacture');
+  @override
+  late final GeneratedColumn<int> quantiteSansFacture = GeneratedColumn<int>(
+    'quantite_sans_facture',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _prixFinalMeta = const VerificationMeta(
     'prixFinal',
   );
@@ -13600,6 +13840,13 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
     quantiteFaite,
     quantiteAcceptee,
     quantiteLivree,
+    quantiteARefaire,
+    quantiteLancee,
+    reparation,
+    etatReception,
+    delai,
+    prixConvenu,
+    quantiteSansFacture,
     prixFinal,
     statut,
   ];
@@ -13803,6 +14050,63 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
         ),
       );
     }
+    if (data.containsKey('quantite_a_refaire')) {
+      context.handle(
+        _quantiteARefaireMeta,
+        quantiteARefaire.isAcceptableOrUnknown(
+          data['quantite_a_refaire']!,
+          _quantiteARefaireMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quantite_lancee')) {
+      context.handle(
+        _quantiteLanceeMeta,
+        quantiteLancee.isAcceptableOrUnknown(
+          data['quantite_lancee']!,
+          _quantiteLanceeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reparation')) {
+      context.handle(
+        _reparationMeta,
+        reparation.isAcceptableOrUnknown(data['reparation']!, _reparationMeta),
+      );
+    }
+    if (data.containsKey('etat_reception')) {
+      context.handle(
+        _etatReceptionMeta,
+        etatReception.isAcceptableOrUnknown(
+          data['etat_reception']!,
+          _etatReceptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('delai')) {
+      context.handle(
+        _delaiMeta,
+        delai.isAcceptableOrUnknown(data['delai']!, _delaiMeta),
+      );
+    }
+    if (data.containsKey('prix_convenu')) {
+      context.handle(
+        _prixConvenuMeta,
+        prixConvenu.isAcceptableOrUnknown(
+          data['prix_convenu']!,
+          _prixConvenuMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quantite_sans_facture')) {
+      context.handle(
+        _quantiteSansFactureMeta,
+        quantiteSansFacture.isAcceptableOrUnknown(
+          data['quantite_sans_facture']!,
+          _quantiteSansFactureMeta,
+        ),
+      );
+    }
     if (data.containsKey('prix_final')) {
       context.handle(
         _prixFinalMeta,
@@ -13924,6 +14228,34 @@ class $PiecesTable extends Pieces with TableInfo<$PiecesTable, Piece> {
         DriftSqlType.int,
         data['${effectivePrefix}quantite_livree'],
       )!,
+      quantiteARefaire: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantite_a_refaire'],
+      )!,
+      quantiteLancee: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantite_lancee'],
+      ),
+      reparation: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reparation'],
+      )!,
+      etatReception: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}etat_reception'],
+      ),
+      delai: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}delai'],
+      ),
+      prixConvenu: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}prix_convenu'],
+      ),
+      quantiteSansFacture: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantite_sans_facture'],
+      )!,
       prixFinal: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}prix_final'],
@@ -13980,6 +14312,29 @@ class Piece extends DataClass implements Insertable<Piece> {
   final int quantiteAcceptee;
   final int quantiteLivree;
 
+  /// v9 — Pièces à refaire en plus de [quantite] (rebut au contrôle ou à la machine,
+  /// retour client) : la fabrication vise quantite + quantiteARefaire.
+  final int quantiteARefaire;
+
+  /// v11 — Lancée avec une partie de la matière seulement (elle arrive par lots) :
+  /// la fabrication ne vise que ce nombre ; null = toute la quantité.
+  final int? quantiteLancee;
+
+  /// v12 — Réparation / modification d'une pièce apportée par le client (sans plan
+  /// souvent) : pas d'achat de matière ; état noté à la réception.
+  final bool reparation;
+  final String? etatReception;
+
+  /// v13 — C4 : délai propre à la ligne (null = délai de la commande).
+  final DateTime? delai;
+
+  /// v13 — D4 / R3 : prix unitaire convenu (devis accepté, prix fixe) : proposé en premier en Tarification.
+  final double? prixConvenu;
+
+  /// v14 — L2 : pièces revenues du client et refaites / retouchées : relivrées sans
+  /// être facturées une 2e fois (ligne de BL à 0 DA).
+  final int quantiteSansFacture;
+
   /// Prix final en DA, écrit par une personne (la méthode ne fait que proposer).
   final double? prixFinal;
 
@@ -14011,6 +14366,13 @@ class Piece extends DataClass implements Insertable<Piece> {
     required this.quantiteFaite,
     required this.quantiteAcceptee,
     required this.quantiteLivree,
+    required this.quantiteARefaire,
+    this.quantiteLancee,
+    required this.reparation,
+    this.etatReception,
+    this.delai,
+    this.prixConvenu,
+    required this.quantiteSansFacture,
     this.prixFinal,
     required this.statut,
   });
@@ -14058,6 +14420,21 @@ class Piece extends DataClass implements Insertable<Piece> {
     map['quantite_faite'] = Variable<int>(quantiteFaite);
     map['quantite_acceptee'] = Variable<int>(quantiteAcceptee);
     map['quantite_livree'] = Variable<int>(quantiteLivree);
+    map['quantite_a_refaire'] = Variable<int>(quantiteARefaire);
+    if (!nullToAbsent || quantiteLancee != null) {
+      map['quantite_lancee'] = Variable<int>(quantiteLancee);
+    }
+    map['reparation'] = Variable<bool>(reparation);
+    if (!nullToAbsent || etatReception != null) {
+      map['etat_reception'] = Variable<String>(etatReception);
+    }
+    if (!nullToAbsent || delai != null) {
+      map['delai'] = Variable<DateTime>(delai);
+    }
+    if (!nullToAbsent || prixConvenu != null) {
+      map['prix_convenu'] = Variable<double>(prixConvenu);
+    }
+    map['quantite_sans_facture'] = Variable<int>(quantiteSansFacture);
     if (!nullToAbsent || prixFinal != null) {
       map['prix_final'] = Variable<double>(prixFinal);
     }
@@ -14106,6 +14483,21 @@ class Piece extends DataClass implements Insertable<Piece> {
       quantiteFaite: Value(quantiteFaite),
       quantiteAcceptee: Value(quantiteAcceptee),
       quantiteLivree: Value(quantiteLivree),
+      quantiteARefaire: Value(quantiteARefaire),
+      quantiteLancee: quantiteLancee == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quantiteLancee),
+      reparation: Value(reparation),
+      etatReception: etatReception == null && nullToAbsent
+          ? const Value.absent()
+          : Value(etatReception),
+      delai: delai == null && nullToAbsent
+          ? const Value.absent()
+          : Value(delai),
+      prixConvenu: prixConvenu == null && nullToAbsent
+          ? const Value.absent()
+          : Value(prixConvenu),
+      quantiteSansFacture: Value(quantiteSansFacture),
       prixFinal: prixFinal == null && nullToAbsent
           ? const Value.absent()
           : Value(prixFinal),
@@ -14144,6 +14536,15 @@ class Piece extends DataClass implements Insertable<Piece> {
       quantiteFaite: serializer.fromJson<int>(json['quantiteFaite']),
       quantiteAcceptee: serializer.fromJson<int>(json['quantiteAcceptee']),
       quantiteLivree: serializer.fromJson<int>(json['quantiteLivree']),
+      quantiteARefaire: serializer.fromJson<int>(json['quantiteARefaire']),
+      quantiteLancee: serializer.fromJson<int?>(json['quantiteLancee']),
+      reparation: serializer.fromJson<bool>(json['reparation']),
+      etatReception: serializer.fromJson<String?>(json['etatReception']),
+      delai: serializer.fromJson<DateTime?>(json['delai']),
+      prixConvenu: serializer.fromJson<double?>(json['prixConvenu']),
+      quantiteSansFacture: serializer.fromJson<int>(
+        json['quantiteSansFacture'],
+      ),
       prixFinal: serializer.fromJson<double?>(json['prixFinal']),
       statut: serializer.fromJson<String>(json['statut']),
     );
@@ -14177,6 +14578,13 @@ class Piece extends DataClass implements Insertable<Piece> {
       'quantiteFaite': serializer.toJson<int>(quantiteFaite),
       'quantiteAcceptee': serializer.toJson<int>(quantiteAcceptee),
       'quantiteLivree': serializer.toJson<int>(quantiteLivree),
+      'quantiteARefaire': serializer.toJson<int>(quantiteARefaire),
+      'quantiteLancee': serializer.toJson<int?>(quantiteLancee),
+      'reparation': serializer.toJson<bool>(reparation),
+      'etatReception': serializer.toJson<String?>(etatReception),
+      'delai': serializer.toJson<DateTime?>(delai),
+      'prixConvenu': serializer.toJson<double?>(prixConvenu),
+      'quantiteSansFacture': serializer.toJson<int>(quantiteSansFacture),
       'prixFinal': serializer.toJson<double?>(prixFinal),
       'statut': serializer.toJson<String>(statut),
     };
@@ -14208,6 +14616,13 @@ class Piece extends DataClass implements Insertable<Piece> {
     int? quantiteFaite,
     int? quantiteAcceptee,
     int? quantiteLivree,
+    int? quantiteARefaire,
+    Value<int?> quantiteLancee = const Value.absent(),
+    bool? reparation,
+    Value<String?> etatReception = const Value.absent(),
+    Value<DateTime?> delai = const Value.absent(),
+    Value<double?> prixConvenu = const Value.absent(),
+    int? quantiteSansFacture,
     Value<double?> prixFinal = const Value.absent(),
     String? statut,
   }) => Piece(
@@ -14240,6 +14655,17 @@ class Piece extends DataClass implements Insertable<Piece> {
     quantiteFaite: quantiteFaite ?? this.quantiteFaite,
     quantiteAcceptee: quantiteAcceptee ?? this.quantiteAcceptee,
     quantiteLivree: quantiteLivree ?? this.quantiteLivree,
+    quantiteARefaire: quantiteARefaire ?? this.quantiteARefaire,
+    quantiteLancee: quantiteLancee.present
+        ? quantiteLancee.value
+        : this.quantiteLancee,
+    reparation: reparation ?? this.reparation,
+    etatReception: etatReception.present
+        ? etatReception.value
+        : this.etatReception,
+    delai: delai.present ? delai.value : this.delai,
+    prixConvenu: prixConvenu.present ? prixConvenu.value : this.prixConvenu,
+    quantiteSansFacture: quantiteSansFacture ?? this.quantiteSansFacture,
     prixFinal: prixFinal.present ? prixFinal.value : this.prixFinal,
     statut: statut ?? this.statut,
   );
@@ -14294,6 +14720,25 @@ class Piece extends DataClass implements Insertable<Piece> {
       quantiteLivree: data.quantiteLivree.present
           ? data.quantiteLivree.value
           : this.quantiteLivree,
+      quantiteARefaire: data.quantiteARefaire.present
+          ? data.quantiteARefaire.value
+          : this.quantiteARefaire,
+      quantiteLancee: data.quantiteLancee.present
+          ? data.quantiteLancee.value
+          : this.quantiteLancee,
+      reparation: data.reparation.present
+          ? data.reparation.value
+          : this.reparation,
+      etatReception: data.etatReception.present
+          ? data.etatReception.value
+          : this.etatReception,
+      delai: data.delai.present ? data.delai.value : this.delai,
+      prixConvenu: data.prixConvenu.present
+          ? data.prixConvenu.value
+          : this.prixConvenu,
+      quantiteSansFacture: data.quantiteSansFacture.present
+          ? data.quantiteSansFacture.value
+          : this.quantiteSansFacture,
       prixFinal: data.prixFinal.present ? data.prixFinal.value : this.prixFinal,
       statut: data.statut.present ? data.statut.value : this.statut,
     );
@@ -14327,6 +14772,13 @@ class Piece extends DataClass implements Insertable<Piece> {
           ..write('quantiteFaite: $quantiteFaite, ')
           ..write('quantiteAcceptee: $quantiteAcceptee, ')
           ..write('quantiteLivree: $quantiteLivree, ')
+          ..write('quantiteARefaire: $quantiteARefaire, ')
+          ..write('quantiteLancee: $quantiteLancee, ')
+          ..write('reparation: $reparation, ')
+          ..write('etatReception: $etatReception, ')
+          ..write('delai: $delai, ')
+          ..write('prixConvenu: $prixConvenu, ')
+          ..write('quantiteSansFacture: $quantiteSansFacture, ')
           ..write('prixFinal: $prixFinal, ')
           ..write('statut: $statut')
           ..write(')'))
@@ -14360,6 +14812,13 @@ class Piece extends DataClass implements Insertable<Piece> {
     quantiteFaite,
     quantiteAcceptee,
     quantiteLivree,
+    quantiteARefaire,
+    quantiteLancee,
+    reparation,
+    etatReception,
+    delai,
+    prixConvenu,
+    quantiteSansFacture,
     prixFinal,
     statut,
   ]);
@@ -14392,6 +14851,13 @@ class Piece extends DataClass implements Insertable<Piece> {
           other.quantiteFaite == this.quantiteFaite &&
           other.quantiteAcceptee == this.quantiteAcceptee &&
           other.quantiteLivree == this.quantiteLivree &&
+          other.quantiteARefaire == this.quantiteARefaire &&
+          other.quantiteLancee == this.quantiteLancee &&
+          other.reparation == this.reparation &&
+          other.etatReception == this.etatReception &&
+          other.delai == this.delai &&
+          other.prixConvenu == this.prixConvenu &&
+          other.quantiteSansFacture == this.quantiteSansFacture &&
           other.prixFinal == this.prixFinal &&
           other.statut == this.statut);
 }
@@ -14422,6 +14888,13 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
   final Value<int> quantiteFaite;
   final Value<int> quantiteAcceptee;
   final Value<int> quantiteLivree;
+  final Value<int> quantiteARefaire;
+  final Value<int?> quantiteLancee;
+  final Value<bool> reparation;
+  final Value<String?> etatReception;
+  final Value<DateTime?> delai;
+  final Value<double?> prixConvenu;
+  final Value<int> quantiteSansFacture;
   final Value<double?> prixFinal;
   final Value<String> statut;
   final Value<int> rowid;
@@ -14451,6 +14924,13 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     this.quantiteFaite = const Value.absent(),
     this.quantiteAcceptee = const Value.absent(),
     this.quantiteLivree = const Value.absent(),
+    this.quantiteARefaire = const Value.absent(),
+    this.quantiteLancee = const Value.absent(),
+    this.reparation = const Value.absent(),
+    this.etatReception = const Value.absent(),
+    this.delai = const Value.absent(),
+    this.prixConvenu = const Value.absent(),
+    this.quantiteSansFacture = const Value.absent(),
     this.prixFinal = const Value.absent(),
     this.statut = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -14481,6 +14961,13 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     this.quantiteFaite = const Value.absent(),
     this.quantiteAcceptee = const Value.absent(),
     this.quantiteLivree = const Value.absent(),
+    this.quantiteARefaire = const Value.absent(),
+    this.quantiteLancee = const Value.absent(),
+    this.reparation = const Value.absent(),
+    this.etatReception = const Value.absent(),
+    this.delai = const Value.absent(),
+    this.prixConvenu = const Value.absent(),
+    this.quantiteSansFacture = const Value.absent(),
     this.prixFinal = const Value.absent(),
     this.statut = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -14514,6 +15001,13 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     Expression<int>? quantiteFaite,
     Expression<int>? quantiteAcceptee,
     Expression<int>? quantiteLivree,
+    Expression<int>? quantiteARefaire,
+    Expression<int>? quantiteLancee,
+    Expression<bool>? reparation,
+    Expression<String>? etatReception,
+    Expression<DateTime>? delai,
+    Expression<double>? prixConvenu,
+    Expression<int>? quantiteSansFacture,
     Expression<double>? prixFinal,
     Expression<String>? statut,
     Expression<int>? rowid,
@@ -14544,6 +15038,14 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
       if (quantiteFaite != null) 'quantite_faite': quantiteFaite,
       if (quantiteAcceptee != null) 'quantite_acceptee': quantiteAcceptee,
       if (quantiteLivree != null) 'quantite_livree': quantiteLivree,
+      if (quantiteARefaire != null) 'quantite_a_refaire': quantiteARefaire,
+      if (quantiteLancee != null) 'quantite_lancee': quantiteLancee,
+      if (reparation != null) 'reparation': reparation,
+      if (etatReception != null) 'etat_reception': etatReception,
+      if (delai != null) 'delai': delai,
+      if (prixConvenu != null) 'prix_convenu': prixConvenu,
+      if (quantiteSansFacture != null)
+        'quantite_sans_facture': quantiteSansFacture,
       if (prixFinal != null) 'prix_final': prixFinal,
       if (statut != null) 'statut': statut,
       if (rowid != null) 'rowid': rowid,
@@ -14576,6 +15078,13 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     Value<int>? quantiteFaite,
     Value<int>? quantiteAcceptee,
     Value<int>? quantiteLivree,
+    Value<int>? quantiteARefaire,
+    Value<int?>? quantiteLancee,
+    Value<bool>? reparation,
+    Value<String?>? etatReception,
+    Value<DateTime?>? delai,
+    Value<double?>? prixConvenu,
+    Value<int>? quantiteSansFacture,
     Value<double?>? prixFinal,
     Value<String>? statut,
     Value<int>? rowid,
@@ -14606,6 +15115,13 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
       quantiteFaite: quantiteFaite ?? this.quantiteFaite,
       quantiteAcceptee: quantiteAcceptee ?? this.quantiteAcceptee,
       quantiteLivree: quantiteLivree ?? this.quantiteLivree,
+      quantiteARefaire: quantiteARefaire ?? this.quantiteARefaire,
+      quantiteLancee: quantiteLancee ?? this.quantiteLancee,
+      reparation: reparation ?? this.reparation,
+      etatReception: etatReception ?? this.etatReception,
+      delai: delai ?? this.delai,
+      prixConvenu: prixConvenu ?? this.prixConvenu,
+      quantiteSansFacture: quantiteSansFacture ?? this.quantiteSansFacture,
       prixFinal: prixFinal ?? this.prixFinal,
       statut: statut ?? this.statut,
       rowid: rowid ?? this.rowid,
@@ -14690,6 +15206,27 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
     if (quantiteLivree.present) {
       map['quantite_livree'] = Variable<int>(quantiteLivree.value);
     }
+    if (quantiteARefaire.present) {
+      map['quantite_a_refaire'] = Variable<int>(quantiteARefaire.value);
+    }
+    if (quantiteLancee.present) {
+      map['quantite_lancee'] = Variable<int>(quantiteLancee.value);
+    }
+    if (reparation.present) {
+      map['reparation'] = Variable<bool>(reparation.value);
+    }
+    if (etatReception.present) {
+      map['etat_reception'] = Variable<String>(etatReception.value);
+    }
+    if (delai.present) {
+      map['delai'] = Variable<DateTime>(delai.value);
+    }
+    if (prixConvenu.present) {
+      map['prix_convenu'] = Variable<double>(prixConvenu.value);
+    }
+    if (quantiteSansFacture.present) {
+      map['quantite_sans_facture'] = Variable<int>(quantiteSansFacture.value);
+    }
     if (prixFinal.present) {
       map['prix_final'] = Variable<double>(prixFinal.value);
     }
@@ -14730,6 +15267,13 @@ class PiecesCompanion extends UpdateCompanion<Piece> {
           ..write('quantiteFaite: $quantiteFaite, ')
           ..write('quantiteAcceptee: $quantiteAcceptee, ')
           ..write('quantiteLivree: $quantiteLivree, ')
+          ..write('quantiteARefaire: $quantiteARefaire, ')
+          ..write('quantiteLancee: $quantiteLancee, ')
+          ..write('reparation: $reparation, ')
+          ..write('etatReception: $etatReception, ')
+          ..write('delai: $delai, ')
+          ..write('prixConvenu: $prixConvenu, ')
+          ..write('quantiteSansFacture: $quantiteSansFacture, ')
           ..write('prixFinal: $prixFinal, ')
           ..write('statut: $statut, ')
           ..write('rowid: $rowid')
@@ -15500,6 +16044,72 @@ class $OperationsTable extends Operations
     requiredDuringInsert: false,
     defaultValue: const Constant('a_faire'),
   );
+  static const VerificationMeta _controlePremiereMeta = const VerificationMeta(
+    'controlePremiere',
+  );
+  @override
+  late final GeneratedColumn<bool> controlePremiere = GeneratedColumn<bool>(
+    'controle_premiere',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("controle_premiere" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _controleApresMeta = const VerificationMeta(
+    'controleApres',
+  );
+  @override
+  late final GeneratedColumn<bool> controleApres = GeneratedColumn<bool>(
+    'controle_apres',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("controle_apres" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _natureMeta = const VerificationMeta('nature');
+  @override
+  late final GeneratedColumn<String> nature = GeneratedColumn<String>(
+    'nature',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('usinage'),
+  );
+  static const VerificationMeta _externeMeta = const VerificationMeta(
+    'externe',
+  );
+  @override
+  late final GeneratedColumn<bool> externe = GeneratedColumn<bool>(
+    'externe',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("externe" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _fournisseurMeta = const VerificationMeta(
+    'fournisseur',
+  );
+  @override
+  late final GeneratedColumn<String> fournisseur = GeneratedColumn<String>(
+    'fournisseur',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -15514,6 +16124,11 @@ class $OperationsTable extends Operations
     typeMachine,
     minutesEstimees,
     statut,
+    controlePremiere,
+    controleApres,
+    nature,
+    externe,
+    fournisseur,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -15614,6 +16229,45 @@ class $OperationsTable extends Operations
         statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
       );
     }
+    if (data.containsKey('controle_premiere')) {
+      context.handle(
+        _controlePremiereMeta,
+        controlePremiere.isAcceptableOrUnknown(
+          data['controle_premiere']!,
+          _controlePremiereMeta,
+        ),
+      );
+    }
+    if (data.containsKey('controle_apres')) {
+      context.handle(
+        _controleApresMeta,
+        controleApres.isAcceptableOrUnknown(
+          data['controle_apres']!,
+          _controleApresMeta,
+        ),
+      );
+    }
+    if (data.containsKey('nature')) {
+      context.handle(
+        _natureMeta,
+        nature.isAcceptableOrUnknown(data['nature']!, _natureMeta),
+      );
+    }
+    if (data.containsKey('externe')) {
+      context.handle(
+        _externeMeta,
+        externe.isAcceptableOrUnknown(data['externe']!, _externeMeta),
+      );
+    }
+    if (data.containsKey('fournisseur')) {
+      context.handle(
+        _fournisseurMeta,
+        fournisseur.isAcceptableOrUnknown(
+          data['fournisseur']!,
+          _fournisseurMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -15671,6 +16325,26 @@ class $OperationsTable extends Operations
         DriftSqlType.string,
         data['${effectivePrefix}statut'],
       )!,
+      controlePremiere: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}controle_premiere'],
+      )!,
+      controleApres: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}controle_apres'],
+      )!,
+      nature: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nature'],
+      )!,
+      externe: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}externe'],
+      )!,
+      fournisseur: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fournisseur'],
+      ),
     );
   }
 
@@ -15700,6 +16374,24 @@ class Operation extends DataClass implements Insertable<Operation> {
 
   /// `a_faire`, `en_cours`, `terminee`.
   final String statut;
+
+  /// v9 — Contrôle de la 1ère pièce : l'ouvrier fait une pièce, le contrôleur la
+  /// valide, puis la série continue.
+  final bool controlePremiere;
+
+  /// v9 — Contrôle après cette opération (avant la suivante), ex. après tournage.
+  final bool controleApres;
+
+  /// v10 — Nature : `usinage`, `traitement_thermique`, `traitement_surface`… ou un
+  /// type ajouté par l'atelier (Paramètres → Types d'opération).
+  final String nature;
+
+  /// v10 — Faite hors de l'atelier, chez un sous-traitant (pas de machine, pas
+  /// d'ouvrier) : envoi puis réception dans l'écran Sous-traitance.
+  final bool externe;
+
+  /// v10 — Sous-traitant prévu (proposé à l'envoi).
+  final String? fournisseur;
   const Operation({
     required this.id,
     required this.createdAt,
@@ -15713,6 +16405,11 @@ class Operation extends DataClass implements Insertable<Operation> {
     this.typeMachine,
     this.minutesEstimees,
     required this.statut,
+    required this.controlePremiere,
+    required this.controleApres,
+    required this.nature,
+    required this.externe,
+    this.fournisseur,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -15735,6 +16432,13 @@ class Operation extends DataClass implements Insertable<Operation> {
       map['minutes_estimees'] = Variable<double>(minutesEstimees);
     }
     map['statut'] = Variable<String>(statut);
+    map['controle_premiere'] = Variable<bool>(controlePremiere);
+    map['controle_apres'] = Variable<bool>(controleApres);
+    map['nature'] = Variable<String>(nature);
+    map['externe'] = Variable<bool>(externe);
+    if (!nullToAbsent || fournisseur != null) {
+      map['fournisseur'] = Variable<String>(fournisseur);
+    }
     return map;
   }
 
@@ -15758,6 +16462,13 @@ class Operation extends DataClass implements Insertable<Operation> {
           ? const Value.absent()
           : Value(minutesEstimees),
       statut: Value(statut),
+      controlePremiere: Value(controlePremiere),
+      controleApres: Value(controleApres),
+      nature: Value(nature),
+      externe: Value(externe),
+      fournisseur: fournisseur == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fournisseur),
     );
   }
 
@@ -15779,6 +16490,11 @@ class Operation extends DataClass implements Insertable<Operation> {
       typeMachine: serializer.fromJson<String?>(json['typeMachine']),
       minutesEstimees: serializer.fromJson<double?>(json['minutesEstimees']),
       statut: serializer.fromJson<String>(json['statut']),
+      controlePremiere: serializer.fromJson<bool>(json['controlePremiere']),
+      controleApres: serializer.fromJson<bool>(json['controleApres']),
+      nature: serializer.fromJson<String>(json['nature']),
+      externe: serializer.fromJson<bool>(json['externe']),
+      fournisseur: serializer.fromJson<String?>(json['fournisseur']),
     );
   }
   @override
@@ -15797,6 +16513,11 @@ class Operation extends DataClass implements Insertable<Operation> {
       'typeMachine': serializer.toJson<String?>(typeMachine),
       'minutesEstimees': serializer.toJson<double?>(minutesEstimees),
       'statut': serializer.toJson<String>(statut),
+      'controlePremiere': serializer.toJson<bool>(controlePremiere),
+      'controleApres': serializer.toJson<bool>(controleApres),
+      'nature': serializer.toJson<String>(nature),
+      'externe': serializer.toJson<bool>(externe),
+      'fournisseur': serializer.toJson<String?>(fournisseur),
     };
   }
 
@@ -15813,6 +16534,11 @@ class Operation extends DataClass implements Insertable<Operation> {
     Value<String?> typeMachine = const Value.absent(),
     Value<double?> minutesEstimees = const Value.absent(),
     String? statut,
+    bool? controlePremiere,
+    bool? controleApres,
+    String? nature,
+    bool? externe,
+    Value<String?> fournisseur = const Value.absent(),
   }) => Operation(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -15830,6 +16556,11 @@ class Operation extends DataClass implements Insertable<Operation> {
         ? minutesEstimees.value
         : this.minutesEstimees,
     statut: statut ?? this.statut,
+    controlePremiere: controlePremiere ?? this.controlePremiere,
+    controleApres: controleApres ?? this.controleApres,
+    nature: nature ?? this.nature,
+    externe: externe ?? this.externe,
+    fournisseur: fournisseur.present ? fournisseur.value : this.fournisseur,
   );
   Operation copyWithCompanion(OperationsCompanion data) {
     return Operation(
@@ -15853,6 +16584,17 @@ class Operation extends DataClass implements Insertable<Operation> {
           ? data.minutesEstimees.value
           : this.minutesEstimees,
       statut: data.statut.present ? data.statut.value : this.statut,
+      controlePremiere: data.controlePremiere.present
+          ? data.controlePremiere.value
+          : this.controlePremiere,
+      controleApres: data.controleApres.present
+          ? data.controleApres.value
+          : this.controleApres,
+      nature: data.nature.present ? data.nature.value : this.nature,
+      externe: data.externe.present ? data.externe.value : this.externe,
+      fournisseur: data.fournisseur.present
+          ? data.fournisseur.value
+          : this.fournisseur,
     );
   }
 
@@ -15870,7 +16612,12 @@ class Operation extends DataClass implements Insertable<Operation> {
           ..write('description: $description, ')
           ..write('typeMachine: $typeMachine, ')
           ..write('minutesEstimees: $minutesEstimees, ')
-          ..write('statut: $statut')
+          ..write('statut: $statut, ')
+          ..write('controlePremiere: $controlePremiere, ')
+          ..write('controleApres: $controleApres, ')
+          ..write('nature: $nature, ')
+          ..write('externe: $externe, ')
+          ..write('fournisseur: $fournisseur')
           ..write(')'))
         .toString();
   }
@@ -15889,6 +16636,11 @@ class Operation extends DataClass implements Insertable<Operation> {
     typeMachine,
     minutesEstimees,
     statut,
+    controlePremiere,
+    controleApres,
+    nature,
+    externe,
+    fournisseur,
   );
   @override
   bool operator ==(Object other) =>
@@ -15905,7 +16657,12 @@ class Operation extends DataClass implements Insertable<Operation> {
           other.description == this.description &&
           other.typeMachine == this.typeMachine &&
           other.minutesEstimees == this.minutesEstimees &&
-          other.statut == this.statut);
+          other.statut == this.statut &&
+          other.controlePremiere == this.controlePremiere &&
+          other.controleApres == this.controleApres &&
+          other.nature == this.nature &&
+          other.externe == this.externe &&
+          other.fournisseur == this.fournisseur);
 }
 
 class OperationsCompanion extends UpdateCompanion<Operation> {
@@ -15921,6 +16678,11 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
   final Value<String?> typeMachine;
   final Value<double?> minutesEstimees;
   final Value<String> statut;
+  final Value<bool> controlePremiere;
+  final Value<bool> controleApres;
+  final Value<String> nature;
+  final Value<bool> externe;
+  final Value<String?> fournisseur;
   final Value<int> rowid;
   const OperationsCompanion({
     this.id = const Value.absent(),
@@ -15935,6 +16697,11 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
     this.typeMachine = const Value.absent(),
     this.minutesEstimees = const Value.absent(),
     this.statut = const Value.absent(),
+    this.controlePremiere = const Value.absent(),
+    this.controleApres = const Value.absent(),
+    this.nature = const Value.absent(),
+    this.externe = const Value.absent(),
+    this.fournisseur = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   OperationsCompanion.insert({
@@ -15950,6 +16717,11 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
     this.typeMachine = const Value.absent(),
     this.minutesEstimees = const Value.absent(),
     this.statut = const Value.absent(),
+    this.controlePremiere = const Value.absent(),
+    this.controleApres = const Value.absent(),
+    this.nature = const Value.absent(),
+    this.externe = const Value.absent(),
+    this.fournisseur = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : pieceId = Value(pieceId),
        ordre = Value(ordre),
@@ -15967,6 +16739,11 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
     Expression<String>? typeMachine,
     Expression<double>? minutesEstimees,
     Expression<String>? statut,
+    Expression<bool>? controlePremiere,
+    Expression<bool>? controleApres,
+    Expression<String>? nature,
+    Expression<bool>? externe,
+    Expression<String>? fournisseur,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -15982,6 +16759,11 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
       if (typeMachine != null) 'type_machine': typeMachine,
       if (minutesEstimees != null) 'minutes_estimees': minutesEstimees,
       if (statut != null) 'statut': statut,
+      if (controlePremiere != null) 'controle_premiere': controlePremiere,
+      if (controleApres != null) 'controle_apres': controleApres,
+      if (nature != null) 'nature': nature,
+      if (externe != null) 'externe': externe,
+      if (fournisseur != null) 'fournisseur': fournisseur,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -15999,6 +16781,11 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
     Value<String?>? typeMachine,
     Value<double?>? minutesEstimees,
     Value<String>? statut,
+    Value<bool>? controlePremiere,
+    Value<bool>? controleApres,
+    Value<String>? nature,
+    Value<bool>? externe,
+    Value<String?>? fournisseur,
     Value<int>? rowid,
   }) {
     return OperationsCompanion(
@@ -16014,6 +16801,11 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
       typeMachine: typeMachine ?? this.typeMachine,
       minutesEstimees: minutesEstimees ?? this.minutesEstimees,
       statut: statut ?? this.statut,
+      controlePremiere: controlePremiere ?? this.controlePremiere,
+      controleApres: controleApres ?? this.controleApres,
+      nature: nature ?? this.nature,
+      externe: externe ?? this.externe,
+      fournisseur: fournisseur ?? this.fournisseur,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -16057,6 +16849,21 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
     if (statut.present) {
       map['statut'] = Variable<String>(statut.value);
     }
+    if (controlePremiere.present) {
+      map['controle_premiere'] = Variable<bool>(controlePremiere.value);
+    }
+    if (controleApres.present) {
+      map['controle_apres'] = Variable<bool>(controleApres.value);
+    }
+    if (nature.present) {
+      map['nature'] = Variable<String>(nature.value);
+    }
+    if (externe.present) {
+      map['externe'] = Variable<bool>(externe.value);
+    }
+    if (fournisseur.present) {
+      map['fournisseur'] = Variable<String>(fournisseur.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -16078,6 +16885,11 @@ class OperationsCompanion extends UpdateCompanion<Operation> {
           ..write('typeMachine: $typeMachine, ')
           ..write('minutesEstimees: $minutesEstimees, ')
           ..write('statut: $statut, ')
+          ..write('controlePremiere: $controlePremiere, ')
+          ..write('controleApres: $controleApres, ')
+          ..write('nature: $nature, ')
+          ..write('externe: $externe, ')
+          ..write('fournisseur: $fournisseur, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -16261,6 +17073,17 @@ class $AffectationsTable extends Affectations
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _premiereStatutMeta = const VerificationMeta(
+    'premiereStatut',
+  );
+  @override
+  late final GeneratedColumn<String> premiereStatut = GeneratedColumn<String>(
+    'premiere_statut',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -16277,6 +17100,7 @@ class $AffectationsTable extends Affectations
     rangFile,
     statut,
     retouche,
+    premiereStatut,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -16385,6 +17209,15 @@ class $AffectationsTable extends Affectations
         retouche.isAcceptableOrUnknown(data['retouche']!, _retoucheMeta),
       );
     }
+    if (data.containsKey('premiere_statut')) {
+      context.handle(
+        _premiereStatutMeta,
+        premiereStatut.isAcceptableOrUnknown(
+          data['premiere_statut']!,
+          _premiereStatutMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -16450,6 +17283,10 @@ class $AffectationsTable extends Affectations
         DriftSqlType.bool,
         data['${effectivePrefix}retouche'],
       )!,
+      premiereStatut: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}premiere_statut'],
+      ),
     );
   }
 
@@ -16480,6 +17317,10 @@ class Affectation extends DataClass implements Insertable<Affectation> {
 
   /// Affectation de retouche après rejet (temps compté séparément).
   final bool retouche;
+
+  /// v9 — Contrôle de la 1ère pièce : null (pas demandé ou pas encore), `attente`,
+  /// `validee`, `refusee`.
+  final String? premiereStatut;
   const Affectation({
     required this.id,
     required this.createdAt,
@@ -16495,6 +17336,7 @@ class Affectation extends DataClass implements Insertable<Affectation> {
     required this.rangFile,
     required this.statut,
     required this.retouche,
+    this.premiereStatut,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -16519,6 +17361,9 @@ class Affectation extends DataClass implements Insertable<Affectation> {
     map['rang_file'] = Variable<int>(rangFile);
     map['statut'] = Variable<String>(statut);
     map['retouche'] = Variable<bool>(retouche);
+    if (!nullToAbsent || premiereStatut != null) {
+      map['premiere_statut'] = Variable<String>(premiereStatut);
+    }
     return map;
   }
 
@@ -16544,6 +17389,9 @@ class Affectation extends DataClass implements Insertable<Affectation> {
       rangFile: Value(rangFile),
       statut: Value(statut),
       retouche: Value(retouche),
+      premiereStatut: premiereStatut == null && nullToAbsent
+          ? const Value.absent()
+          : Value(premiereStatut),
     );
   }
 
@@ -16567,6 +17415,7 @@ class Affectation extends DataClass implements Insertable<Affectation> {
       rangFile: serializer.fromJson<int>(json['rangFile']),
       statut: serializer.fromJson<String>(json['statut']),
       retouche: serializer.fromJson<bool>(json['retouche']),
+      premiereStatut: serializer.fromJson<String?>(json['premiereStatut']),
     );
   }
   @override
@@ -16587,6 +17436,7 @@ class Affectation extends DataClass implements Insertable<Affectation> {
       'rangFile': serializer.toJson<int>(rangFile),
       'statut': serializer.toJson<String>(statut),
       'retouche': serializer.toJson<bool>(retouche),
+      'premiereStatut': serializer.toJson<String?>(premiereStatut),
     };
   }
 
@@ -16605,6 +17455,7 @@ class Affectation extends DataClass implements Insertable<Affectation> {
     int? rangFile,
     String? statut,
     bool? retouche,
+    Value<String?> premiereStatut = const Value.absent(),
   }) => Affectation(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -16622,6 +17473,9 @@ class Affectation extends DataClass implements Insertable<Affectation> {
     rangFile: rangFile ?? this.rangFile,
     statut: statut ?? this.statut,
     retouche: retouche ?? this.retouche,
+    premiereStatut: premiereStatut.present
+        ? premiereStatut.value
+        : this.premiereStatut,
   );
   Affectation copyWithCompanion(AffectationsCompanion data) {
     return Affectation(
@@ -16643,6 +17497,9 @@ class Affectation extends DataClass implements Insertable<Affectation> {
       rangFile: data.rangFile.present ? data.rangFile.value : this.rangFile,
       statut: data.statut.present ? data.statut.value : this.statut,
       retouche: data.retouche.present ? data.retouche.value : this.retouche,
+      premiereStatut: data.premiereStatut.present
+          ? data.premiereStatut.value
+          : this.premiereStatut,
     );
   }
 
@@ -16662,7 +17519,8 @@ class Affectation extends DataClass implements Insertable<Affectation> {
           ..write('quantite: $quantite, ')
           ..write('rangFile: $rangFile, ')
           ..write('statut: $statut, ')
-          ..write('retouche: $retouche')
+          ..write('retouche: $retouche, ')
+          ..write('premiereStatut: $premiereStatut')
           ..write(')'))
         .toString();
   }
@@ -16683,6 +17541,7 @@ class Affectation extends DataClass implements Insertable<Affectation> {
     rangFile,
     statut,
     retouche,
+    premiereStatut,
   );
   @override
   bool operator ==(Object other) =>
@@ -16701,7 +17560,8 @@ class Affectation extends DataClass implements Insertable<Affectation> {
           other.quantite == this.quantite &&
           other.rangFile == this.rangFile &&
           other.statut == this.statut &&
-          other.retouche == this.retouche);
+          other.retouche == this.retouche &&
+          other.premiereStatut == this.premiereStatut);
 }
 
 class AffectationsCompanion extends UpdateCompanion<Affectation> {
@@ -16719,6 +17579,7 @@ class AffectationsCompanion extends UpdateCompanion<Affectation> {
   final Value<int> rangFile;
   final Value<String> statut;
   final Value<bool> retouche;
+  final Value<String?> premiereStatut;
   final Value<int> rowid;
   const AffectationsCompanion({
     this.id = const Value.absent(),
@@ -16735,6 +17596,7 @@ class AffectationsCompanion extends UpdateCompanion<Affectation> {
     this.rangFile = const Value.absent(),
     this.statut = const Value.absent(),
     this.retouche = const Value.absent(),
+    this.premiereStatut = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AffectationsCompanion.insert({
@@ -16752,6 +17614,7 @@ class AffectationsCompanion extends UpdateCompanion<Affectation> {
     required int rangFile,
     this.statut = const Value.absent(),
     this.retouche = const Value.absent(),
+    this.premiereStatut = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : operationId = Value(operationId),
        machineId = Value(machineId),
@@ -16772,6 +17635,7 @@ class AffectationsCompanion extends UpdateCompanion<Affectation> {
     Expression<int>? rangFile,
     Expression<String>? statut,
     Expression<bool>? retouche,
+    Expression<String>? premiereStatut,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -16789,6 +17653,7 @@ class AffectationsCompanion extends UpdateCompanion<Affectation> {
       if (rangFile != null) 'rang_file': rangFile,
       if (statut != null) 'statut': statut,
       if (retouche != null) 'retouche': retouche,
+      if (premiereStatut != null) 'premiere_statut': premiereStatut,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -16808,6 +17673,7 @@ class AffectationsCompanion extends UpdateCompanion<Affectation> {
     Value<int>? rangFile,
     Value<String>? statut,
     Value<bool>? retouche,
+    Value<String?>? premiereStatut,
     Value<int>? rowid,
   }) {
     return AffectationsCompanion(
@@ -16825,6 +17691,7 @@ class AffectationsCompanion extends UpdateCompanion<Affectation> {
       rangFile: rangFile ?? this.rangFile,
       statut: statut ?? this.statut,
       retouche: retouche ?? this.retouche,
+      premiereStatut: premiereStatut ?? this.premiereStatut,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -16874,6 +17741,9 @@ class AffectationsCompanion extends UpdateCompanion<Affectation> {
     if (retouche.present) {
       map['retouche'] = Variable<bool>(retouche.value);
     }
+    if (premiereStatut.present) {
+      map['premiere_statut'] = Variable<String>(premiereStatut.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -16897,6 +17767,7 @@ class AffectationsCompanion extends UpdateCompanion<Affectation> {
           ..write('rangFile: $rangFile, ')
           ..write('statut: $statut, ')
           ..write('retouche: $retouche, ')
+          ..write('premiereStatut: $premiereStatut, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -17125,6 +17996,39 @@ class $PointagesTable extends Pointages
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _quantiteRebutMeta = const VerificationMeta(
+    'quantiteRebut',
+  );
+  @override
+  late final GeneratedColumn<int> quantiteRebut = GeneratedColumn<int>(
+    'quantite_rebut',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _motifRebutMeta = const VerificationMeta(
+    'motifRebut',
+  );
+  @override
+  late final GeneratedColumn<String> motifRebut = GeneratedColumn<String>(
+    'motif_rebut',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ecartFluxMeta = const VerificationMeta(
+    'ecartFlux',
+  );
+  @override
+  late final GeneratedColumn<int> ecartFlux = GeneratedColumn<int>(
+    'ecart_flux',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -17145,6 +18049,9 @@ class $PointagesTable extends Pointages
     source,
     saisiParId,
     aVerifier,
+    quantiteRebut,
+    motifRebut,
+    ecartFlux,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -17292,6 +18199,27 @@ class $PointagesTable extends Pointages
         aVerifier.isAcceptableOrUnknown(data['a_verifier']!, _aVerifierMeta),
       );
     }
+    if (data.containsKey('quantite_rebut')) {
+      context.handle(
+        _quantiteRebutMeta,
+        quantiteRebut.isAcceptableOrUnknown(
+          data['quantite_rebut']!,
+          _quantiteRebutMeta,
+        ),
+      );
+    }
+    if (data.containsKey('motif_rebut')) {
+      context.handle(
+        _motifRebutMeta,
+        motifRebut.isAcceptableOrUnknown(data['motif_rebut']!, _motifRebutMeta),
+      );
+    }
+    if (data.containsKey('ecart_flux')) {
+      context.handle(
+        _ecartFluxMeta,
+        ecartFlux.isAcceptableOrUnknown(data['ecart_flux']!, _ecartFluxMeta),
+      );
+    }
     return context;
   }
 
@@ -17373,6 +18301,18 @@ class $PointagesTable extends Pointages
         DriftSqlType.bool,
         data['${effectivePrefix}a_verifier'],
       )!,
+      quantiteRebut: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantite_rebut'],
+      ),
+      motifRebut: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}motif_rebut'],
+      ),
+      ecartFlux: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ecart_flux'],
+      ),
     );
   }
 
@@ -17392,7 +18332,7 @@ class Pointage extends DataClass implements Insertable<Pointage> {
   final String affectationId;
   final String ouvrierId;
 
-  /// `debut`, `pause`, `reprise`, `fin`.
+  /// `reglage` (v9 : mise en route de la machine), `debut`, `pause`, `reprise`, `fin`.
   final String type;
   final String? motifPauseId;
 
@@ -17411,6 +18351,16 @@ class Pointage extends DataClass implements Insertable<Pointage> {
 
   /// Hors des horaires de travail : « à vérifier ».
   final bool aVerifier;
+
+  /// v9 — FIN : pièces ratées sur la machine (outil cassé, erreur de réglage), en
+  /// plus des bonnes ([quantiteFaite]) ; elles sont à refaire.
+  final int? quantiteRebut;
+  final String? motifRebut;
+
+  /// v16 — J6 : FIN d'une opération qui déclare PLUS de pièces que l'opération précédente
+  /// n'en a données (faites ou signalées « prêtes ») : l'excédent. Tant que le pointage est
+  /// « à vérifier », l'opération ne se termine pas (la pièce reste en Fabrication).
+  final int? ecartFlux;
   const Pointage({
     required this.id,
     required this.createdAt,
@@ -17430,6 +18380,9 @@ class Pointage extends DataClass implements Insertable<Pointage> {
     required this.source,
     this.saisiParId,
     required this.aVerifier,
+    this.quantiteRebut,
+    this.motifRebut,
+    this.ecartFlux,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -17466,6 +18419,15 @@ class Pointage extends DataClass implements Insertable<Pointage> {
       map['saisi_par_id'] = Variable<String>(saisiParId);
     }
     map['a_verifier'] = Variable<bool>(aVerifier);
+    if (!nullToAbsent || quantiteRebut != null) {
+      map['quantite_rebut'] = Variable<int>(quantiteRebut);
+    }
+    if (!nullToAbsent || motifRebut != null) {
+      map['motif_rebut'] = Variable<String>(motifRebut);
+    }
+    if (!nullToAbsent || ecartFlux != null) {
+      map['ecart_flux'] = Variable<int>(ecartFlux);
+    }
     return map;
   }
 
@@ -17501,6 +18463,15 @@ class Pointage extends DataClass implements Insertable<Pointage> {
           ? const Value.absent()
           : Value(saisiParId),
       aVerifier: Value(aVerifier),
+      quantiteRebut: quantiteRebut == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quantiteRebut),
+      motifRebut: motifRebut == null && nullToAbsent
+          ? const Value.absent()
+          : Value(motifRebut),
+      ecartFlux: ecartFlux == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ecartFlux),
     );
   }
 
@@ -17528,6 +18499,9 @@ class Pointage extends DataClass implements Insertable<Pointage> {
       source: serializer.fromJson<String>(json['source']),
       saisiParId: serializer.fromJson<String?>(json['saisiParId']),
       aVerifier: serializer.fromJson<bool>(json['aVerifier']),
+      quantiteRebut: serializer.fromJson<int?>(json['quantiteRebut']),
+      motifRebut: serializer.fromJson<String?>(json['motifRebut']),
+      ecartFlux: serializer.fromJson<int?>(json['ecartFlux']),
     );
   }
   @override
@@ -17552,6 +18526,9 @@ class Pointage extends DataClass implements Insertable<Pointage> {
       'source': serializer.toJson<String>(source),
       'saisiParId': serializer.toJson<String?>(saisiParId),
       'aVerifier': serializer.toJson<bool>(aVerifier),
+      'quantiteRebut': serializer.toJson<int?>(quantiteRebut),
+      'motifRebut': serializer.toJson<String?>(motifRebut),
+      'ecartFlux': serializer.toJson<int?>(ecartFlux),
     };
   }
 
@@ -17574,6 +18551,9 @@ class Pointage extends DataClass implements Insertable<Pointage> {
     String? source,
     Value<String?> saisiParId = const Value.absent(),
     bool? aVerifier,
+    Value<int?> quantiteRebut = const Value.absent(),
+    Value<String?> motifRebut = const Value.absent(),
+    Value<int?> ecartFlux = const Value.absent(),
   }) => Pointage(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -17599,6 +18579,11 @@ class Pointage extends DataClass implements Insertable<Pointage> {
     source: source ?? this.source,
     saisiParId: saisiParId.present ? saisiParId.value : this.saisiParId,
     aVerifier: aVerifier ?? this.aVerifier,
+    quantiteRebut: quantiteRebut.present
+        ? quantiteRebut.value
+        : this.quantiteRebut,
+    motifRebut: motifRebut.present ? motifRebut.value : this.motifRebut,
+    ecartFlux: ecartFlux.present ? ecartFlux.value : this.ecartFlux,
   );
   Pointage copyWithCompanion(PointagesCompanion data) {
     return Pointage(
@@ -17636,6 +18621,13 @@ class Pointage extends DataClass implements Insertable<Pointage> {
           ? data.saisiParId.value
           : this.saisiParId,
       aVerifier: data.aVerifier.present ? data.aVerifier.value : this.aVerifier,
+      quantiteRebut: data.quantiteRebut.present
+          ? data.quantiteRebut.value
+          : this.quantiteRebut,
+      motifRebut: data.motifRebut.present
+          ? data.motifRebut.value
+          : this.motifRebut,
+      ecartFlux: data.ecartFlux.present ? data.ecartFlux.value : this.ecartFlux,
     );
   }
 
@@ -17659,13 +18651,16 @@ class Pointage extends DataClass implements Insertable<Pointage> {
           ..write('corrigeParId: $corrigeParId, ')
           ..write('source: $source, ')
           ..write('saisiParId: $saisiParId, ')
-          ..write('aVerifier: $aVerifier')
+          ..write('aVerifier: $aVerifier, ')
+          ..write('quantiteRebut: $quantiteRebut, ')
+          ..write('motifRebut: $motifRebut, ')
+          ..write('ecartFlux: $ecartFlux')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     createdAt,
     updatedAt,
@@ -17684,7 +18679,10 @@ class Pointage extends DataClass implements Insertable<Pointage> {
     source,
     saisiParId,
     aVerifier,
-  );
+    quantiteRebut,
+    motifRebut,
+    ecartFlux,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -17706,7 +18704,10 @@ class Pointage extends DataClass implements Insertable<Pointage> {
           other.corrigeParId == this.corrigeParId &&
           other.source == this.source &&
           other.saisiParId == this.saisiParId &&
-          other.aVerifier == this.aVerifier);
+          other.aVerifier == this.aVerifier &&
+          other.quantiteRebut == this.quantiteRebut &&
+          other.motifRebut == this.motifRebut &&
+          other.ecartFlux == this.ecartFlux);
 }
 
 class PointagesCompanion extends UpdateCompanion<Pointage> {
@@ -17728,6 +18729,9 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
   final Value<String> source;
   final Value<String?> saisiParId;
   final Value<bool> aVerifier;
+  final Value<int?> quantiteRebut;
+  final Value<String?> motifRebut;
+  final Value<int?> ecartFlux;
   final Value<int> rowid;
   const PointagesCompanion({
     this.id = const Value.absent(),
@@ -17748,6 +18752,9 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
     this.source = const Value.absent(),
     this.saisiParId = const Value.absent(),
     this.aVerifier = const Value.absent(),
+    this.quantiteRebut = const Value.absent(),
+    this.motifRebut = const Value.absent(),
+    this.ecartFlux = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PointagesCompanion.insert({
@@ -17769,6 +18776,9 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
     this.source = const Value.absent(),
     this.saisiParId = const Value.absent(),
     this.aVerifier = const Value.absent(),
+    this.quantiteRebut = const Value.absent(),
+    this.motifRebut = const Value.absent(),
+    this.ecartFlux = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : affectationId = Value(affectationId),
        ouvrierId = Value(ouvrierId),
@@ -17793,6 +18803,9 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
     Expression<String>? source,
     Expression<String>? saisiParId,
     Expression<bool>? aVerifier,
+    Expression<int>? quantiteRebut,
+    Expression<String>? motifRebut,
+    Expression<int>? ecartFlux,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -17814,6 +18827,9 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
       if (source != null) 'source': source,
       if (saisiParId != null) 'saisi_par_id': saisiParId,
       if (aVerifier != null) 'a_verifier': aVerifier,
+      if (quantiteRebut != null) 'quantite_rebut': quantiteRebut,
+      if (motifRebut != null) 'motif_rebut': motifRebut,
+      if (ecartFlux != null) 'ecart_flux': ecartFlux,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -17837,6 +18853,9 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
     Value<String>? source,
     Value<String?>? saisiParId,
     Value<bool>? aVerifier,
+    Value<int?>? quantiteRebut,
+    Value<String?>? motifRebut,
+    Value<int?>? ecartFlux,
     Value<int>? rowid,
   }) {
     return PointagesCompanion(
@@ -17858,6 +18877,9 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
       source: source ?? this.source,
       saisiParId: saisiParId ?? this.saisiParId,
       aVerifier: aVerifier ?? this.aVerifier,
+      quantiteRebut: quantiteRebut ?? this.quantiteRebut,
+      motifRebut: motifRebut ?? this.motifRebut,
+      ecartFlux: ecartFlux ?? this.ecartFlux,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -17919,6 +18941,15 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
     if (aVerifier.present) {
       map['a_verifier'] = Variable<bool>(aVerifier.value);
     }
+    if (quantiteRebut.present) {
+      map['quantite_rebut'] = Variable<int>(quantiteRebut.value);
+    }
+    if (motifRebut.present) {
+      map['motif_rebut'] = Variable<String>(motifRebut.value);
+    }
+    if (ecartFlux.present) {
+      map['ecart_flux'] = Variable<int>(ecartFlux.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -17946,6 +18977,9 @@ class PointagesCompanion extends UpdateCompanion<Pointage> {
           ..write('source: $source, ')
           ..write('saisiParId: $saisiParId, ')
           ..write('aVerifier: $aVerifier, ')
+          ..write('quantiteRebut: $quantiteRebut, ')
+          ..write('motifRebut: $motifRebut, ')
+          ..write('ecartFlux: $ecartFlux, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -18156,6 +19190,64 @@ class $ControlesTable extends Controles
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('final'),
+  );
+  static const VerificationMeta _operationIdMeta = const VerificationMeta(
+    'operationId',
+  );
+  @override
+  late final GeneratedColumn<String> operationId = GeneratedColumn<String>(
+    'operation_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _affectationIdMeta = const VerificationMeta(
+    'affectationId',
+  );
+  @override
+  late final GeneratedColumn<String> affectationId = GeneratedColumn<String>(
+    'affectation_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _refaireMeta = const VerificationMeta(
+    'refaire',
+  );
+  @override
+  late final GeneratedColumn<bool> refaire = GeneratedColumn<bool>(
+    'refaire',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("refaire" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _derogationAccordMeta = const VerificationMeta(
+    'derogationAccord',
+  );
+  @override
+  late final GeneratedColumn<String> derogationAccord = GeneratedColumn<String>(
+    'derogation_accord',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -18175,6 +19267,11 @@ class $ControlesTable extends Controles
     mode,
     photoDefaut,
     date,
+    type,
+    operationId,
+    affectationId,
+    refaire,
+    derogationAccord,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -18314,6 +19411,45 @@ class $ControlesTable extends Controles
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    }
+    if (data.containsKey('operation_id')) {
+      context.handle(
+        _operationIdMeta,
+        operationId.isAcceptableOrUnknown(
+          data['operation_id']!,
+          _operationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('affectation_id')) {
+      context.handle(
+        _affectationIdMeta,
+        affectationId.isAcceptableOrUnknown(
+          data['affectation_id']!,
+          _affectationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('refaire')) {
+      context.handle(
+        _refaireMeta,
+        refaire.isAcceptableOrUnknown(data['refaire']!, _refaireMeta),
+      );
+    }
+    if (data.containsKey('derogation_accord')) {
+      context.handle(
+        _derogationAccordMeta,
+        derogationAccord.isAcceptableOrUnknown(
+          data['derogation_accord']!,
+          _derogationAccordMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -18391,6 +19527,26 @@ class $ControlesTable extends Controles
         DriftSqlType.dateTime,
         data['${effectivePrefix}date'],
       )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      operationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation_id'],
+      ),
+      affectationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}affectation_id'],
+      ),
+      refaire: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}refaire'],
+      )!,
+      derogationAccord: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}derogation_accord'],
+      ),
     );
   }
 
@@ -18411,7 +19567,7 @@ class Controle extends DataClass implements Insertable<Controle> {
   final String? lotId;
   final String controleurId;
 
-  /// `conforme`, `non_conforme`, `rebut`.
+  /// `conforme`, `non_conforme`, `rebut`, `derogation` (v9 : hors tolérance accepté par le client).
   final String resultat;
 
   /// Motif obligatoire pour un rejet (liste + texte libre).
@@ -18424,6 +19580,20 @@ class Controle extends DataClass implements Insertable<Controle> {
   final String mode;
   final String? photoDefaut;
   final DateTime date;
+
+  /// v9 — `final` (avant Tarification), `intermediaire` (après une opération),
+  /// `premiere` (1ère pièce d'une affectation).
+  final String type;
+
+  /// v9 — Opération contrôlée (contrôle intermédiaire / 1ère pièce).
+  final String? operationId;
+  final String? affectationId;
+
+  /// v9 — Rebut : les pièces sont à refaire (sinon on livre moins).
+  final bool refaire;
+
+  /// v9 — Dérogation : qui, chez le client, a accepté la pièce hors tolérance.
+  final String? derogationAccord;
   const Controle({
     required this.id,
     required this.createdAt,
@@ -18442,6 +19612,11 @@ class Controle extends DataClass implements Insertable<Controle> {
     required this.mode,
     this.photoDefaut,
     required this.date,
+    required this.type,
+    this.operationId,
+    this.affectationId,
+    required this.refaire,
+    this.derogationAccord,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -18473,6 +19648,17 @@ class Controle extends DataClass implements Insertable<Controle> {
       map['photo_defaut'] = Variable<String>(photoDefaut);
     }
     map['date'] = Variable<DateTime>(date);
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || operationId != null) {
+      map['operation_id'] = Variable<String>(operationId);
+    }
+    if (!nullToAbsent || affectationId != null) {
+      map['affectation_id'] = Variable<String>(affectationId);
+    }
+    map['refaire'] = Variable<bool>(refaire);
+    if (!nullToAbsent || derogationAccord != null) {
+      map['derogation_accord'] = Variable<String>(derogationAccord);
+    }
     return map;
   }
 
@@ -18505,6 +19691,17 @@ class Controle extends DataClass implements Insertable<Controle> {
           ? const Value.absent()
           : Value(photoDefaut),
       date: Value(date),
+      type: Value(type),
+      operationId: operationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(operationId),
+      affectationId: affectationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(affectationId),
+      refaire: Value(refaire),
+      derogationAccord: derogationAccord == null && nullToAbsent
+          ? const Value.absent()
+          : Value(derogationAccord),
     );
   }
 
@@ -18531,6 +19728,11 @@ class Controle extends DataClass implements Insertable<Controle> {
       mode: serializer.fromJson<String>(json['mode']),
       photoDefaut: serializer.fromJson<String?>(json['photoDefaut']),
       date: serializer.fromJson<DateTime>(json['date']),
+      type: serializer.fromJson<String>(json['type']),
+      operationId: serializer.fromJson<String?>(json['operationId']),
+      affectationId: serializer.fromJson<String?>(json['affectationId']),
+      refaire: serializer.fromJson<bool>(json['refaire']),
+      derogationAccord: serializer.fromJson<String?>(json['derogationAccord']),
     );
   }
   @override
@@ -18554,6 +19756,11 @@ class Controle extends DataClass implements Insertable<Controle> {
       'mode': serializer.toJson<String>(mode),
       'photoDefaut': serializer.toJson<String?>(photoDefaut),
       'date': serializer.toJson<DateTime>(date),
+      'type': serializer.toJson<String>(type),
+      'operationId': serializer.toJson<String?>(operationId),
+      'affectationId': serializer.toJson<String?>(affectationId),
+      'refaire': serializer.toJson<bool>(refaire),
+      'derogationAccord': serializer.toJson<String?>(derogationAccord),
     };
   }
 
@@ -18575,6 +19782,11 @@ class Controle extends DataClass implements Insertable<Controle> {
     String? mode,
     Value<String?> photoDefaut = const Value.absent(),
     DateTime? date,
+    String? type,
+    Value<String?> operationId = const Value.absent(),
+    Value<String?> affectationId = const Value.absent(),
+    bool? refaire,
+    Value<String?> derogationAccord = const Value.absent(),
   }) => Controle(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -18595,6 +19807,15 @@ class Controle extends DataClass implements Insertable<Controle> {
     mode: mode ?? this.mode,
     photoDefaut: photoDefaut.present ? photoDefaut.value : this.photoDefaut,
     date: date ?? this.date,
+    type: type ?? this.type,
+    operationId: operationId.present ? operationId.value : this.operationId,
+    affectationId: affectationId.present
+        ? affectationId.value
+        : this.affectationId,
+    refaire: refaire ?? this.refaire,
+    derogationAccord: derogationAccord.present
+        ? derogationAccord.value
+        : this.derogationAccord,
   );
   Controle copyWithCompanion(ControlesCompanion data) {
     return Controle(
@@ -18627,6 +19848,17 @@ class Controle extends DataClass implements Insertable<Controle> {
           ? data.photoDefaut.value
           : this.photoDefaut,
       date: data.date.present ? data.date.value : this.date,
+      type: data.type.present ? data.type.value : this.type,
+      operationId: data.operationId.present
+          ? data.operationId.value
+          : this.operationId,
+      affectationId: data.affectationId.present
+          ? data.affectationId.value
+          : this.affectationId,
+      refaire: data.refaire.present ? data.refaire.value : this.refaire,
+      derogationAccord: data.derogationAccord.present
+          ? data.derogationAccord.value
+          : this.derogationAccord,
     );
   }
 
@@ -18649,13 +19881,18 @@ class Controle extends DataClass implements Insertable<Controle> {
           ..write('quantiteRejetee: $quantiteRejetee, ')
           ..write('mode: $mode, ')
           ..write('photoDefaut: $photoDefaut, ')
-          ..write('date: $date')
+          ..write('date: $date, ')
+          ..write('type: $type, ')
+          ..write('operationId: $operationId, ')
+          ..write('affectationId: $affectationId, ')
+          ..write('refaire: $refaire, ')
+          ..write('derogationAccord: $derogationAccord')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     createdAt,
     updatedAt,
@@ -18673,7 +19910,12 @@ class Controle extends DataClass implements Insertable<Controle> {
     mode,
     photoDefaut,
     date,
-  );
+    type,
+    operationId,
+    affectationId,
+    refaire,
+    derogationAccord,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -18694,7 +19936,12 @@ class Controle extends DataClass implements Insertable<Controle> {
           other.quantiteRejetee == this.quantiteRejetee &&
           other.mode == this.mode &&
           other.photoDefaut == this.photoDefaut &&
-          other.date == this.date);
+          other.date == this.date &&
+          other.type == this.type &&
+          other.operationId == this.operationId &&
+          other.affectationId == this.affectationId &&
+          other.refaire == this.refaire &&
+          other.derogationAccord == this.derogationAccord);
 }
 
 class ControlesCompanion extends UpdateCompanion<Controle> {
@@ -18715,6 +19962,11 @@ class ControlesCompanion extends UpdateCompanion<Controle> {
   final Value<String> mode;
   final Value<String?> photoDefaut;
   final Value<DateTime> date;
+  final Value<String> type;
+  final Value<String?> operationId;
+  final Value<String?> affectationId;
+  final Value<bool> refaire;
+  final Value<String?> derogationAccord;
   final Value<int> rowid;
   const ControlesCompanion({
     this.id = const Value.absent(),
@@ -18734,6 +19986,11 @@ class ControlesCompanion extends UpdateCompanion<Controle> {
     this.mode = const Value.absent(),
     this.photoDefaut = const Value.absent(),
     this.date = const Value.absent(),
+    this.type = const Value.absent(),
+    this.operationId = const Value.absent(),
+    this.affectationId = const Value.absent(),
+    this.refaire = const Value.absent(),
+    this.derogationAccord = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ControlesCompanion.insert({
@@ -18754,6 +20011,11 @@ class ControlesCompanion extends UpdateCompanion<Controle> {
     required String mode,
     this.photoDefaut = const Value.absent(),
     required DateTime date,
+    this.type = const Value.absent(),
+    this.operationId = const Value.absent(),
+    this.affectationId = const Value.absent(),
+    this.refaire = const Value.absent(),
+    this.derogationAccord = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : pieceId = Value(pieceId),
        controleurId = Value(controleurId),
@@ -18779,6 +20041,11 @@ class ControlesCompanion extends UpdateCompanion<Controle> {
     Expression<String>? mode,
     Expression<String>? photoDefaut,
     Expression<DateTime>? date,
+    Expression<String>? type,
+    Expression<String>? operationId,
+    Expression<String>? affectationId,
+    Expression<bool>? refaire,
+    Expression<String>? derogationAccord,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -18799,6 +20066,11 @@ class ControlesCompanion extends UpdateCompanion<Controle> {
       if (mode != null) 'mode': mode,
       if (photoDefaut != null) 'photo_defaut': photoDefaut,
       if (date != null) 'date': date,
+      if (type != null) 'type': type,
+      if (operationId != null) 'operation_id': operationId,
+      if (affectationId != null) 'affectation_id': affectationId,
+      if (refaire != null) 'refaire': refaire,
+      if (derogationAccord != null) 'derogation_accord': derogationAccord,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -18821,6 +20093,11 @@ class ControlesCompanion extends UpdateCompanion<Controle> {
     Value<String>? mode,
     Value<String?>? photoDefaut,
     Value<DateTime>? date,
+    Value<String>? type,
+    Value<String?>? operationId,
+    Value<String?>? affectationId,
+    Value<bool>? refaire,
+    Value<String?>? derogationAccord,
     Value<int>? rowid,
   }) {
     return ControlesCompanion(
@@ -18841,6 +20118,11 @@ class ControlesCompanion extends UpdateCompanion<Controle> {
       mode: mode ?? this.mode,
       photoDefaut: photoDefaut ?? this.photoDefaut,
       date: date ?? this.date,
+      type: type ?? this.type,
+      operationId: operationId ?? this.operationId,
+      affectationId: affectationId ?? this.affectationId,
+      refaire: refaire ?? this.refaire,
+      derogationAccord: derogationAccord ?? this.derogationAccord,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -18899,6 +20181,21 @@ class ControlesCompanion extends UpdateCompanion<Controle> {
     if (date.present) {
       map['date'] = Variable<DateTime>(date.value);
     }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (operationId.present) {
+      map['operation_id'] = Variable<String>(operationId.value);
+    }
+    if (affectationId.present) {
+      map['affectation_id'] = Variable<String>(affectationId.value);
+    }
+    if (refaire.present) {
+      map['refaire'] = Variable<bool>(refaire.value);
+    }
+    if (derogationAccord.present) {
+      map['derogation_accord'] = Variable<String>(derogationAccord.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -18925,6 +20222,11 @@ class ControlesCompanion extends UpdateCompanion<Controle> {
           ..write('mode: $mode, ')
           ..write('photoDefaut: $photoDefaut, ')
           ..write('date: $date, ')
+          ..write('type: $type, ')
+          ..write('operationId: $operationId, ')
+          ..write('affectationId: $affectationId, ')
+          ..write('refaire: $refaire, ')
+          ..write('derogationAccord: $derogationAccord, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -19837,6 +21139,106 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     requiredDuringInsert: false,
     defaultValue: const Constant('achat'),
   );
+  static const VerificationMeta _natureMeta = const VerificationMeta('nature');
+  @override
+  late final GeneratedColumn<String> nature = GeneratedColumn<String>(
+    'nature',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('matiere'),
+  );
+  static const VerificationMeta _designationMeta = const VerificationMeta(
+    'designation',
+  );
+  @override
+  late final GeneratedColumn<String> designation = GeneratedColumn<String>(
+    'designation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateLivraisonPrevueMeta =
+      const VerificationMeta('dateLivraisonPrevue');
+  @override
+  late final GeneratedColumn<DateTime> dateLivraisonPrevue =
+      GeneratedColumn<DateTime>(
+        'date_livraison_prevue',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _quantiteRecueMeta = const VerificationMeta(
+    'quantiteRecue',
+  );
+  @override
+  late final GeneratedColumn<double> quantiteRecue = GeneratedColumn<double>(
+    'quantite_recue',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _quantiteNonConformeMeta =
+      const VerificationMeta('quantiteNonConforme');
+  @override
+  late final GeneratedColumn<double> quantiteNonConforme =
+      GeneratedColumn<double>(
+        'quantite_non_conforme',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _motifNonConformeMeta = const VerificationMeta(
+    'motifNonConforme',
+  );
+  @override
+  late final GeneratedColumn<String> motifNonConforme = GeneratedColumn<String>(
+    'motif_non_conforme',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _numeroCouleeMeta = const VerificationMeta(
+    'numeroCoulee',
+  );
+  @override
+  late final GeneratedColumn<String> numeroCoulee = GeneratedColumn<String>(
+    'numero_coulee',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _numeroCertificatMeta = const VerificationMeta(
+    'numeroCertificat',
+  );
+  @override
+  late final GeneratedColumn<String> numeroCertificat = GeneratedColumn<String>(
+    'numero_certificat',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _commandeFournisseurIdMeta =
+      const VerificationMeta('commandeFournisseurId');
+  @override
+  late final GeneratedColumn<String> commandeFournisseurId =
+      GeneratedColumn<String>(
+        'commande_fournisseur_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -19854,6 +21256,15 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     dateReception,
     statut,
     origine,
+    nature,
+    designation,
+    dateLivraisonPrevue,
+    quantiteRecue,
+    quantiteNonConforme,
+    motifNonConforme,
+    numeroCoulee,
+    numeroCertificat,
+    commandeFournisseurId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -19965,6 +21376,84 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
         origine.isAcceptableOrUnknown(data['origine']!, _origineMeta),
       );
     }
+    if (data.containsKey('nature')) {
+      context.handle(
+        _natureMeta,
+        nature.isAcceptableOrUnknown(data['nature']!, _natureMeta),
+      );
+    }
+    if (data.containsKey('designation')) {
+      context.handle(
+        _designationMeta,
+        designation.isAcceptableOrUnknown(
+          data['designation']!,
+          _designationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('date_livraison_prevue')) {
+      context.handle(
+        _dateLivraisonPrevueMeta,
+        dateLivraisonPrevue.isAcceptableOrUnknown(
+          data['date_livraison_prevue']!,
+          _dateLivraisonPrevueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quantite_recue')) {
+      context.handle(
+        _quantiteRecueMeta,
+        quantiteRecue.isAcceptableOrUnknown(
+          data['quantite_recue']!,
+          _quantiteRecueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quantite_non_conforme')) {
+      context.handle(
+        _quantiteNonConformeMeta,
+        quantiteNonConforme.isAcceptableOrUnknown(
+          data['quantite_non_conforme']!,
+          _quantiteNonConformeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('motif_non_conforme')) {
+      context.handle(
+        _motifNonConformeMeta,
+        motifNonConforme.isAcceptableOrUnknown(
+          data['motif_non_conforme']!,
+          _motifNonConformeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('numero_coulee')) {
+      context.handle(
+        _numeroCouleeMeta,
+        numeroCoulee.isAcceptableOrUnknown(
+          data['numero_coulee']!,
+          _numeroCouleeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('numero_certificat')) {
+      context.handle(
+        _numeroCertificatMeta,
+        numeroCertificat.isAcceptableOrUnknown(
+          data['numero_certificat']!,
+          _numeroCertificatMeta,
+        ),
+      );
+    }
+    if (data.containsKey('commande_fournisseur_id')) {
+      context.handle(
+        _commandeFournisseurIdMeta,
+        commandeFournisseurId.isAcceptableOrUnknown(
+          data['commande_fournisseur_id']!,
+          _commandeFournisseurIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -20034,6 +21523,42 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
         DriftSqlType.string,
         data['${effectivePrefix}origine'],
       )!,
+      nature: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nature'],
+      )!,
+      designation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}designation'],
+      ),
+      dateLivraisonPrevue: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date_livraison_prevue'],
+      ),
+      quantiteRecue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quantite_recue'],
+      )!,
+      quantiteNonConforme: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quantite_non_conforme'],
+      )!,
+      motifNonConforme: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}motif_non_conforme'],
+      ),
+      numeroCoulee: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}numero_coulee'],
+      ),
+      numeroCertificat: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}numero_certificat'],
+      ),
+      commandeFournisseurId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}commande_fournisseur_id'],
+      ),
     );
   }
 
@@ -20069,6 +21594,26 @@ class Achat extends DataClass implements Insertable<Achat> {
   /// (prise dans le magasin de l'atelier ; [prix] = valeur du stock utilisé, optionnelle).
   /// Une pièce peut avoir les deux : 2 m du stock + 1 m acheté.
   final String origine;
+
+  /// v11 — `matiere` ou `outillage` (outil, montage spécial à acheter pour la pièce).
+  final String nature;
+
+  /// v11 — Ce qu'il faut acheter (outillage : « Foret Ø6,8 carbure »).
+  final String? designation;
+
+  /// v11 — Commandé chez le fournisseur (statut `commande`) : date promise, puis
+  /// réceptions (bonnes / non conformes avec motif). `besoin` = à commander.
+  final DateTime? dateLivraisonPrevue;
+  final double quantiteRecue;
+  final double quantiteNonConforme;
+  final String? motifNonConforme;
+
+  /// v11 — Traçabilité : N° de coulée et N° du certificat matière (3.1).
+  final String? numeroCoulee;
+  final String? numeroCertificat;
+
+  /// v11 — Bon de commande fournisseur (BCF-AAAA-NNNNN) qui regroupe la ligne.
+  final String? commandeFournisseurId;
   const Achat({
     required this.id,
     required this.createdAt,
@@ -20085,6 +21630,15 @@ class Achat extends DataClass implements Insertable<Achat> {
     this.dateReception,
     required this.statut,
     required this.origine,
+    required this.nature,
+    this.designation,
+    this.dateLivraisonPrevue,
+    required this.quantiteRecue,
+    required this.quantiteNonConforme,
+    this.motifNonConforme,
+    this.numeroCoulee,
+    this.numeroCertificat,
+    this.commandeFournisseurId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -20116,6 +21670,27 @@ class Achat extends DataClass implements Insertable<Achat> {
     }
     map['statut'] = Variable<String>(statut);
     map['origine'] = Variable<String>(origine);
+    map['nature'] = Variable<String>(nature);
+    if (!nullToAbsent || designation != null) {
+      map['designation'] = Variable<String>(designation);
+    }
+    if (!nullToAbsent || dateLivraisonPrevue != null) {
+      map['date_livraison_prevue'] = Variable<DateTime>(dateLivraisonPrevue);
+    }
+    map['quantite_recue'] = Variable<double>(quantiteRecue);
+    map['quantite_non_conforme'] = Variable<double>(quantiteNonConforme);
+    if (!nullToAbsent || motifNonConforme != null) {
+      map['motif_non_conforme'] = Variable<String>(motifNonConforme);
+    }
+    if (!nullToAbsent || numeroCoulee != null) {
+      map['numero_coulee'] = Variable<String>(numeroCoulee);
+    }
+    if (!nullToAbsent || numeroCertificat != null) {
+      map['numero_certificat'] = Variable<String>(numeroCertificat);
+    }
+    if (!nullToAbsent || commandeFournisseurId != null) {
+      map['commande_fournisseur_id'] = Variable<String>(commandeFournisseurId);
+    }
     return map;
   }
 
@@ -20146,6 +21721,27 @@ class Achat extends DataClass implements Insertable<Achat> {
           : Value(dateReception),
       statut: Value(statut),
       origine: Value(origine),
+      nature: Value(nature),
+      designation: designation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(designation),
+      dateLivraisonPrevue: dateLivraisonPrevue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dateLivraisonPrevue),
+      quantiteRecue: Value(quantiteRecue),
+      quantiteNonConforme: Value(quantiteNonConforme),
+      motifNonConforme: motifNonConforme == null && nullToAbsent
+          ? const Value.absent()
+          : Value(motifNonConforme),
+      numeroCoulee: numeroCoulee == null && nullToAbsent
+          ? const Value.absent()
+          : Value(numeroCoulee),
+      numeroCertificat: numeroCertificat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(numeroCertificat),
+      commandeFournisseurId: commandeFournisseurId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(commandeFournisseurId),
     );
   }
 
@@ -20170,6 +21766,21 @@ class Achat extends DataClass implements Insertable<Achat> {
       dateReception: serializer.fromJson<DateTime?>(json['dateReception']),
       statut: serializer.fromJson<String>(json['statut']),
       origine: serializer.fromJson<String>(json['origine']),
+      nature: serializer.fromJson<String>(json['nature']),
+      designation: serializer.fromJson<String?>(json['designation']),
+      dateLivraisonPrevue: serializer.fromJson<DateTime?>(
+        json['dateLivraisonPrevue'],
+      ),
+      quantiteRecue: serializer.fromJson<double>(json['quantiteRecue']),
+      quantiteNonConforme: serializer.fromJson<double>(
+        json['quantiteNonConforme'],
+      ),
+      motifNonConforme: serializer.fromJson<String?>(json['motifNonConforme']),
+      numeroCoulee: serializer.fromJson<String?>(json['numeroCoulee']),
+      numeroCertificat: serializer.fromJson<String?>(json['numeroCertificat']),
+      commandeFournisseurId: serializer.fromJson<String?>(
+        json['commandeFournisseurId'],
+      ),
     );
   }
   @override
@@ -20191,6 +21802,17 @@ class Achat extends DataClass implements Insertable<Achat> {
       'dateReception': serializer.toJson<DateTime?>(dateReception),
       'statut': serializer.toJson<String>(statut),
       'origine': serializer.toJson<String>(origine),
+      'nature': serializer.toJson<String>(nature),
+      'designation': serializer.toJson<String?>(designation),
+      'dateLivraisonPrevue': serializer.toJson<DateTime?>(dateLivraisonPrevue),
+      'quantiteRecue': serializer.toJson<double>(quantiteRecue),
+      'quantiteNonConforme': serializer.toJson<double>(quantiteNonConforme),
+      'motifNonConforme': serializer.toJson<String?>(motifNonConforme),
+      'numeroCoulee': serializer.toJson<String?>(numeroCoulee),
+      'numeroCertificat': serializer.toJson<String?>(numeroCertificat),
+      'commandeFournisseurId': serializer.toJson<String?>(
+        commandeFournisseurId,
+      ),
     };
   }
 
@@ -20210,6 +21832,15 @@ class Achat extends DataClass implements Insertable<Achat> {
     Value<DateTime?> dateReception = const Value.absent(),
     String? statut,
     String? origine,
+    String? nature,
+    Value<String?> designation = const Value.absent(),
+    Value<DateTime?> dateLivraisonPrevue = const Value.absent(),
+    double? quantiteRecue,
+    double? quantiteNonConforme,
+    Value<String?> motifNonConforme = const Value.absent(),
+    Value<String?> numeroCoulee = const Value.absent(),
+    Value<String?> numeroCertificat = const Value.absent(),
+    Value<String?> commandeFournisseurId = const Value.absent(),
   }) => Achat(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -20230,6 +21861,23 @@ class Achat extends DataClass implements Insertable<Achat> {
         : this.dateReception,
     statut: statut ?? this.statut,
     origine: origine ?? this.origine,
+    nature: nature ?? this.nature,
+    designation: designation.present ? designation.value : this.designation,
+    dateLivraisonPrevue: dateLivraisonPrevue.present
+        ? dateLivraisonPrevue.value
+        : this.dateLivraisonPrevue,
+    quantiteRecue: quantiteRecue ?? this.quantiteRecue,
+    quantiteNonConforme: quantiteNonConforme ?? this.quantiteNonConforme,
+    motifNonConforme: motifNonConforme.present
+        ? motifNonConforme.value
+        : this.motifNonConforme,
+    numeroCoulee: numeroCoulee.present ? numeroCoulee.value : this.numeroCoulee,
+    numeroCertificat: numeroCertificat.present
+        ? numeroCertificat.value
+        : this.numeroCertificat,
+    commandeFournisseurId: commandeFournisseurId.present
+        ? commandeFournisseurId.value
+        : this.commandeFournisseurId,
   );
   Achat copyWithCompanion(AchatsCompanion data) {
     return Achat(
@@ -20254,6 +21902,31 @@ class Achat extends DataClass implements Insertable<Achat> {
           : this.dateReception,
       statut: data.statut.present ? data.statut.value : this.statut,
       origine: data.origine.present ? data.origine.value : this.origine,
+      nature: data.nature.present ? data.nature.value : this.nature,
+      designation: data.designation.present
+          ? data.designation.value
+          : this.designation,
+      dateLivraisonPrevue: data.dateLivraisonPrevue.present
+          ? data.dateLivraisonPrevue.value
+          : this.dateLivraisonPrevue,
+      quantiteRecue: data.quantiteRecue.present
+          ? data.quantiteRecue.value
+          : this.quantiteRecue,
+      quantiteNonConforme: data.quantiteNonConforme.present
+          ? data.quantiteNonConforme.value
+          : this.quantiteNonConforme,
+      motifNonConforme: data.motifNonConforme.present
+          ? data.motifNonConforme.value
+          : this.motifNonConforme,
+      numeroCoulee: data.numeroCoulee.present
+          ? data.numeroCoulee.value
+          : this.numeroCoulee,
+      numeroCertificat: data.numeroCertificat.present
+          ? data.numeroCertificat.value
+          : this.numeroCertificat,
+      commandeFournisseurId: data.commandeFournisseurId.present
+          ? data.commandeFournisseurId.value
+          : this.commandeFournisseurId,
     );
   }
 
@@ -20274,13 +21947,22 @@ class Achat extends DataClass implements Insertable<Achat> {
           ..write('prix: $prix, ')
           ..write('dateReception: $dateReception, ')
           ..write('statut: $statut, ')
-          ..write('origine: $origine')
+          ..write('origine: $origine, ')
+          ..write('nature: $nature, ')
+          ..write('designation: $designation, ')
+          ..write('dateLivraisonPrevue: $dateLivraisonPrevue, ')
+          ..write('quantiteRecue: $quantiteRecue, ')
+          ..write('quantiteNonConforme: $quantiteNonConforme, ')
+          ..write('motifNonConforme: $motifNonConforme, ')
+          ..write('numeroCoulee: $numeroCoulee, ')
+          ..write('numeroCertificat: $numeroCertificat, ')
+          ..write('commandeFournisseurId: $commandeFournisseurId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     createdAt,
     updatedAt,
@@ -20296,7 +21978,16 @@ class Achat extends DataClass implements Insertable<Achat> {
     dateReception,
     statut,
     origine,
-  );
+    nature,
+    designation,
+    dateLivraisonPrevue,
+    quantiteRecue,
+    quantiteNonConforme,
+    motifNonConforme,
+    numeroCoulee,
+    numeroCertificat,
+    commandeFournisseurId,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -20315,7 +22006,16 @@ class Achat extends DataClass implements Insertable<Achat> {
           other.prix == this.prix &&
           other.dateReception == this.dateReception &&
           other.statut == this.statut &&
-          other.origine == this.origine);
+          other.origine == this.origine &&
+          other.nature == this.nature &&
+          other.designation == this.designation &&
+          other.dateLivraisonPrevue == this.dateLivraisonPrevue &&
+          other.quantiteRecue == this.quantiteRecue &&
+          other.quantiteNonConforme == this.quantiteNonConforme &&
+          other.motifNonConforme == this.motifNonConforme &&
+          other.numeroCoulee == this.numeroCoulee &&
+          other.numeroCertificat == this.numeroCertificat &&
+          other.commandeFournisseurId == this.commandeFournisseurId);
 }
 
 class AchatsCompanion extends UpdateCompanion<Achat> {
@@ -20334,6 +22034,15 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
   final Value<DateTime?> dateReception;
   final Value<String> statut;
   final Value<String> origine;
+  final Value<String> nature;
+  final Value<String?> designation;
+  final Value<DateTime?> dateLivraisonPrevue;
+  final Value<double> quantiteRecue;
+  final Value<double> quantiteNonConforme;
+  final Value<String?> motifNonConforme;
+  final Value<String?> numeroCoulee;
+  final Value<String?> numeroCertificat;
+  final Value<String?> commandeFournisseurId;
   final Value<int> rowid;
   const AchatsCompanion({
     this.id = const Value.absent(),
@@ -20351,6 +22060,15 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     this.dateReception = const Value.absent(),
     this.statut = const Value.absent(),
     this.origine = const Value.absent(),
+    this.nature = const Value.absent(),
+    this.designation = const Value.absent(),
+    this.dateLivraisonPrevue = const Value.absent(),
+    this.quantiteRecue = const Value.absent(),
+    this.quantiteNonConforme = const Value.absent(),
+    this.motifNonConforme = const Value.absent(),
+    this.numeroCoulee = const Value.absent(),
+    this.numeroCertificat = const Value.absent(),
+    this.commandeFournisseurId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AchatsCompanion.insert({
@@ -20369,6 +22087,15 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     this.dateReception = const Value.absent(),
     this.statut = const Value.absent(),
     this.origine = const Value.absent(),
+    this.nature = const Value.absent(),
+    this.designation = const Value.absent(),
+    this.dateLivraisonPrevue = const Value.absent(),
+    this.quantiteRecue = const Value.absent(),
+    this.quantiteNonConforme = const Value.absent(),
+    this.motifNonConforme = const Value.absent(),
+    this.numeroCoulee = const Value.absent(),
+    this.numeroCertificat = const Value.absent(),
+    this.commandeFournisseurId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : quantite = Value(quantite);
   static Insertable<Achat> custom({
@@ -20387,6 +22114,15 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     Expression<DateTime>? dateReception,
     Expression<String>? statut,
     Expression<String>? origine,
+    Expression<String>? nature,
+    Expression<String>? designation,
+    Expression<DateTime>? dateLivraisonPrevue,
+    Expression<double>? quantiteRecue,
+    Expression<double>? quantiteNonConforme,
+    Expression<String>? motifNonConforme,
+    Expression<String>? numeroCoulee,
+    Expression<String>? numeroCertificat,
+    Expression<String>? commandeFournisseurId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -20405,6 +22141,18 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
       if (dateReception != null) 'date_reception': dateReception,
       if (statut != null) 'statut': statut,
       if (origine != null) 'origine': origine,
+      if (nature != null) 'nature': nature,
+      if (designation != null) 'designation': designation,
+      if (dateLivraisonPrevue != null)
+        'date_livraison_prevue': dateLivraisonPrevue,
+      if (quantiteRecue != null) 'quantite_recue': quantiteRecue,
+      if (quantiteNonConforme != null)
+        'quantite_non_conforme': quantiteNonConforme,
+      if (motifNonConforme != null) 'motif_non_conforme': motifNonConforme,
+      if (numeroCoulee != null) 'numero_coulee': numeroCoulee,
+      if (numeroCertificat != null) 'numero_certificat': numeroCertificat,
+      if (commandeFournisseurId != null)
+        'commande_fournisseur_id': commandeFournisseurId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -20425,6 +22173,15 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     Value<DateTime?>? dateReception,
     Value<String>? statut,
     Value<String>? origine,
+    Value<String>? nature,
+    Value<String?>? designation,
+    Value<DateTime?>? dateLivraisonPrevue,
+    Value<double>? quantiteRecue,
+    Value<double>? quantiteNonConforme,
+    Value<String?>? motifNonConforme,
+    Value<String?>? numeroCoulee,
+    Value<String?>? numeroCertificat,
+    Value<String?>? commandeFournisseurId,
     Value<int>? rowid,
   }) {
     return AchatsCompanion(
@@ -20443,6 +22200,16 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
       dateReception: dateReception ?? this.dateReception,
       statut: statut ?? this.statut,
       origine: origine ?? this.origine,
+      nature: nature ?? this.nature,
+      designation: designation ?? this.designation,
+      dateLivraisonPrevue: dateLivraisonPrevue ?? this.dateLivraisonPrevue,
+      quantiteRecue: quantiteRecue ?? this.quantiteRecue,
+      quantiteNonConforme: quantiteNonConforme ?? this.quantiteNonConforme,
+      motifNonConforme: motifNonConforme ?? this.motifNonConforme,
+      numeroCoulee: numeroCoulee ?? this.numeroCoulee,
+      numeroCertificat: numeroCertificat ?? this.numeroCertificat,
+      commandeFournisseurId:
+          commandeFournisseurId ?? this.commandeFournisseurId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -20495,6 +22262,39 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     if (origine.present) {
       map['origine'] = Variable<String>(origine.value);
     }
+    if (nature.present) {
+      map['nature'] = Variable<String>(nature.value);
+    }
+    if (designation.present) {
+      map['designation'] = Variable<String>(designation.value);
+    }
+    if (dateLivraisonPrevue.present) {
+      map['date_livraison_prevue'] = Variable<DateTime>(
+        dateLivraisonPrevue.value,
+      );
+    }
+    if (quantiteRecue.present) {
+      map['quantite_recue'] = Variable<double>(quantiteRecue.value);
+    }
+    if (quantiteNonConforme.present) {
+      map['quantite_non_conforme'] = Variable<double>(
+        quantiteNonConforme.value,
+      );
+    }
+    if (motifNonConforme.present) {
+      map['motif_non_conforme'] = Variable<String>(motifNonConforme.value);
+    }
+    if (numeroCoulee.present) {
+      map['numero_coulee'] = Variable<String>(numeroCoulee.value);
+    }
+    if (numeroCertificat.present) {
+      map['numero_certificat'] = Variable<String>(numeroCertificat.value);
+    }
+    if (commandeFournisseurId.present) {
+      map['commande_fournisseur_id'] = Variable<String>(
+        commandeFournisseurId.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -20519,6 +22319,15 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
           ..write('dateReception: $dateReception, ')
           ..write('statut: $statut, ')
           ..write('origine: $origine, ')
+          ..write('nature: $nature, ')
+          ..write('designation: $designation, ')
+          ..write('dateLivraisonPrevue: $dateLivraisonPrevue, ')
+          ..write('quantiteRecue: $quantiteRecue, ')
+          ..write('quantiteNonConforme: $quantiteNonConforme, ')
+          ..write('motifNonConforme: $motifNonConforme, ')
+          ..write('numeroCoulee: $numeroCoulee, ')
+          ..write('numeroCertificat: $numeroCertificat, ')
+          ..write('commandeFournisseurId: $commandeFournisseurId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -20677,6 +22486,88 @@ class $SousTraitancesTable extends SousTraitances
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _operationIdMeta = const VerificationMeta(
+    'operationId',
+  );
+  @override
+  late final GeneratedColumn<String> operationId = GeneratedColumn<String>(
+    'operation_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES operation (id)',
+    ),
+  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta(
+    'quantite',
+  );
+  @override
+  late final GeneratedColumn<int> quantite = GeneratedColumn<int>(
+    'quantite',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _quantiteRecueMeta = const VerificationMeta(
+    'quantiteRecue',
+  );
+  @override
+  late final GeneratedColumn<int> quantiteRecue = GeneratedColumn<int>(
+    'quantite_recue',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _quantiteRejeteeMeta = const VerificationMeta(
+    'quantiteRejetee',
+  );
+  @override
+  late final GeneratedColumn<int> quantiteRejetee = GeneratedColumn<int>(
+    'quantite_rejetee',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _motifRejetMeta = const VerificationMeta(
+    'motifRejet',
+  );
+  @override
+  late final GeneratedColumn<String> motifRejet = GeneratedColumn<String>(
+    'motif_rejet',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statutMeta = const VerificationMeta('statut');
+  @override
+  late final GeneratedColumn<String> statut = GeneratedColumn<String>(
+    'statut',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('envoye'),
+  );
+  static const VerificationMeta _numeroBonMeta = const VerificationMeta(
+    'numeroBon',
+  );
+  @override
+  late final GeneratedColumn<String> numeroBon = GeneratedColumn<String>(
+    'numero_bon',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -20692,6 +22583,13 @@ class $SousTraitancesTable extends SousTraitances
     retourPrevu,
     dateRetour,
     cout,
+    operationId,
+    quantite,
+    quantiteRecue,
+    quantiteRejetee,
+    motifRejet,
+    statut,
+    numeroBon,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -20795,6 +22693,57 @@ class $SousTraitancesTable extends SousTraitances
         cout.isAcceptableOrUnknown(data['cout']!, _coutMeta),
       );
     }
+    if (data.containsKey('operation_id')) {
+      context.handle(
+        _operationIdMeta,
+        operationId.isAcceptableOrUnknown(
+          data['operation_id']!,
+          _operationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quantite')) {
+      context.handle(
+        _quantiteMeta,
+        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
+      );
+    }
+    if (data.containsKey('quantite_recue')) {
+      context.handle(
+        _quantiteRecueMeta,
+        quantiteRecue.isAcceptableOrUnknown(
+          data['quantite_recue']!,
+          _quantiteRecueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quantite_rejetee')) {
+      context.handle(
+        _quantiteRejeteeMeta,
+        quantiteRejetee.isAcceptableOrUnknown(
+          data['quantite_rejetee']!,
+          _quantiteRejeteeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('motif_rejet')) {
+      context.handle(
+        _motifRejetMeta,
+        motifRejet.isAcceptableOrUnknown(data['motif_rejet']!, _motifRejetMeta),
+      );
+    }
+    if (data.containsKey('statut')) {
+      context.handle(
+        _statutMeta,
+        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
+      );
+    }
+    if (data.containsKey('numero_bon')) {
+      context.handle(
+        _numeroBonMeta,
+        numeroBon.isAcceptableOrUnknown(data['numero_bon']!, _numeroBonMeta),
+      );
+    }
     return context;
   }
 
@@ -20856,6 +22805,34 @@ class $SousTraitancesTable extends SousTraitances
         DriftSqlType.double,
         data['${effectivePrefix}cout'],
       ),
+      operationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation_id'],
+      ),
+      quantite: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantite'],
+      )!,
+      quantiteRecue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantite_recue'],
+      )!,
+      quantiteRejetee: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantite_rejetee'],
+      )!,
+      motifRejet: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}motif_rejet'],
+      ),
+      statut: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}statut'],
+      )!,
+      numeroBon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}numero_bon'],
+      ),
     );
   }
 
@@ -20881,6 +22858,22 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
 
   /// Coût en DA (entre dans les frais externes).
   final double? cout;
+
+  /// v10 — Opération de la gamme faite chez le sous-traitant (un envoi par lot :
+  /// 100 pièces peuvent partir en 2 fois).
+  final String? operationId;
+
+  /// v10 — Pièces envoyées, reçues bonnes, reçues refusées (à renvoyer).
+  final int quantite;
+  final int quantiteRecue;
+  final int quantiteRejetee;
+  final String? motifRejet;
+
+  /// v10 — `envoye`, `recu`, `annule`.
+  final String statut;
+
+  /// v10 — N° du bon d'envoi (BE-AAAA-NNNNN) ou du bon du sous-traitant.
+  final String? numeroBon;
   const SousTraitance({
     required this.id,
     required this.createdAt,
@@ -20895,6 +22888,13 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
     this.retourPrevu,
     this.dateRetour,
     this.cout,
+    this.operationId,
+    required this.quantite,
+    required this.quantiteRecue,
+    required this.quantiteRejetee,
+    this.motifRejet,
+    required this.statut,
+    this.numeroBon,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -20922,6 +22922,19 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
     if (!nullToAbsent || cout != null) {
       map['cout'] = Variable<double>(cout);
     }
+    if (!nullToAbsent || operationId != null) {
+      map['operation_id'] = Variable<String>(operationId);
+    }
+    map['quantite'] = Variable<int>(quantite);
+    map['quantite_recue'] = Variable<int>(quantiteRecue);
+    map['quantite_rejetee'] = Variable<int>(quantiteRejetee);
+    if (!nullToAbsent || motifRejet != null) {
+      map['motif_rejet'] = Variable<String>(motifRejet);
+    }
+    map['statut'] = Variable<String>(statut);
+    if (!nullToAbsent || numeroBon != null) {
+      map['numero_bon'] = Variable<String>(numeroBon);
+    }
     return map;
   }
 
@@ -20948,6 +22961,19 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
           ? const Value.absent()
           : Value(dateRetour),
       cout: cout == null && nullToAbsent ? const Value.absent() : Value(cout),
+      operationId: operationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(operationId),
+      quantite: Value(quantite),
+      quantiteRecue: Value(quantiteRecue),
+      quantiteRejetee: Value(quantiteRejetee),
+      motifRejet: motifRejet == null && nullToAbsent
+          ? const Value.absent()
+          : Value(motifRejet),
+      statut: Value(statut),
+      numeroBon: numeroBon == null && nullToAbsent
+          ? const Value.absent()
+          : Value(numeroBon),
     );
   }
 
@@ -20970,6 +22996,13 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
       retourPrevu: serializer.fromJson<DateTime?>(json['retourPrevu']),
       dateRetour: serializer.fromJson<DateTime?>(json['dateRetour']),
       cout: serializer.fromJson<double?>(json['cout']),
+      operationId: serializer.fromJson<String?>(json['operationId']),
+      quantite: serializer.fromJson<int>(json['quantite']),
+      quantiteRecue: serializer.fromJson<int>(json['quantiteRecue']),
+      quantiteRejetee: serializer.fromJson<int>(json['quantiteRejetee']),
+      motifRejet: serializer.fromJson<String?>(json['motifRejet']),
+      statut: serializer.fromJson<String>(json['statut']),
+      numeroBon: serializer.fromJson<String?>(json['numeroBon']),
     );
   }
   @override
@@ -20989,6 +23022,13 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
       'retourPrevu': serializer.toJson<DateTime?>(retourPrevu),
       'dateRetour': serializer.toJson<DateTime?>(dateRetour),
       'cout': serializer.toJson<double?>(cout),
+      'operationId': serializer.toJson<String?>(operationId),
+      'quantite': serializer.toJson<int>(quantite),
+      'quantiteRecue': serializer.toJson<int>(quantiteRecue),
+      'quantiteRejetee': serializer.toJson<int>(quantiteRejetee),
+      'motifRejet': serializer.toJson<String?>(motifRejet),
+      'statut': serializer.toJson<String>(statut),
+      'numeroBon': serializer.toJson<String?>(numeroBon),
     };
   }
 
@@ -21006,6 +23046,13 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
     Value<DateTime?> retourPrevu = const Value.absent(),
     Value<DateTime?> dateRetour = const Value.absent(),
     Value<double?> cout = const Value.absent(),
+    Value<String?> operationId = const Value.absent(),
+    int? quantite,
+    int? quantiteRecue,
+    int? quantiteRejetee,
+    Value<String?> motifRejet = const Value.absent(),
+    String? statut,
+    Value<String?> numeroBon = const Value.absent(),
   }) => SousTraitance(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -21022,6 +23069,13 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
     retourPrevu: retourPrevu.present ? retourPrevu.value : this.retourPrevu,
     dateRetour: dateRetour.present ? dateRetour.value : this.dateRetour,
     cout: cout.present ? cout.value : this.cout,
+    operationId: operationId.present ? operationId.value : this.operationId,
+    quantite: quantite ?? this.quantite,
+    quantiteRecue: quantiteRecue ?? this.quantiteRecue,
+    quantiteRejetee: quantiteRejetee ?? this.quantiteRejetee,
+    motifRejet: motifRejet.present ? motifRejet.value : this.motifRejet,
+    statut: statut ?? this.statut,
+    numeroBon: numeroBon.present ? numeroBon.value : this.numeroBon,
   );
   SousTraitance copyWithCompanion(SousTraitancesCompanion data) {
     return SousTraitance(
@@ -21048,6 +23102,21 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
           ? data.dateRetour.value
           : this.dateRetour,
       cout: data.cout.present ? data.cout.value : this.cout,
+      operationId: data.operationId.present
+          ? data.operationId.value
+          : this.operationId,
+      quantite: data.quantite.present ? data.quantite.value : this.quantite,
+      quantiteRecue: data.quantiteRecue.present
+          ? data.quantiteRecue.value
+          : this.quantiteRecue,
+      quantiteRejetee: data.quantiteRejetee.present
+          ? data.quantiteRejetee.value
+          : this.quantiteRejetee,
+      motifRejet: data.motifRejet.present
+          ? data.motifRejet.value
+          : this.motifRejet,
+      statut: data.statut.present ? data.statut.value : this.statut,
+      numeroBon: data.numeroBon.present ? data.numeroBon.value : this.numeroBon,
     );
   }
 
@@ -21066,7 +23135,14 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
           ..write('dateSortie: $dateSortie, ')
           ..write('retourPrevu: $retourPrevu, ')
           ..write('dateRetour: $dateRetour, ')
-          ..write('cout: $cout')
+          ..write('cout: $cout, ')
+          ..write('operationId: $operationId, ')
+          ..write('quantite: $quantite, ')
+          ..write('quantiteRecue: $quantiteRecue, ')
+          ..write('quantiteRejetee: $quantiteRejetee, ')
+          ..write('motifRejet: $motifRejet, ')
+          ..write('statut: $statut, ')
+          ..write('numeroBon: $numeroBon')
           ..write(')'))
         .toString();
   }
@@ -21086,6 +23162,13 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
     retourPrevu,
     dateRetour,
     cout,
+    operationId,
+    quantite,
+    quantiteRecue,
+    quantiteRejetee,
+    motifRejet,
+    statut,
+    numeroBon,
   );
   @override
   bool operator ==(Object other) =>
@@ -21103,7 +23186,14 @@ class SousTraitance extends DataClass implements Insertable<SousTraitance> {
           other.dateSortie == this.dateSortie &&
           other.retourPrevu == this.retourPrevu &&
           other.dateRetour == this.dateRetour &&
-          other.cout == this.cout);
+          other.cout == this.cout &&
+          other.operationId == this.operationId &&
+          other.quantite == this.quantite &&
+          other.quantiteRecue == this.quantiteRecue &&
+          other.quantiteRejetee == this.quantiteRejetee &&
+          other.motifRejet == this.motifRejet &&
+          other.statut == this.statut &&
+          other.numeroBon == this.numeroBon);
 }
 
 class SousTraitancesCompanion extends UpdateCompanion<SousTraitance> {
@@ -21120,6 +23210,13 @@ class SousTraitancesCompanion extends UpdateCompanion<SousTraitance> {
   final Value<DateTime?> retourPrevu;
   final Value<DateTime?> dateRetour;
   final Value<double?> cout;
+  final Value<String?> operationId;
+  final Value<int> quantite;
+  final Value<int> quantiteRecue;
+  final Value<int> quantiteRejetee;
+  final Value<String?> motifRejet;
+  final Value<String> statut;
+  final Value<String?> numeroBon;
   final Value<int> rowid;
   const SousTraitancesCompanion({
     this.id = const Value.absent(),
@@ -21135,6 +23232,13 @@ class SousTraitancesCompanion extends UpdateCompanion<SousTraitance> {
     this.retourPrevu = const Value.absent(),
     this.dateRetour = const Value.absent(),
     this.cout = const Value.absent(),
+    this.operationId = const Value.absent(),
+    this.quantite = const Value.absent(),
+    this.quantiteRecue = const Value.absent(),
+    this.quantiteRejetee = const Value.absent(),
+    this.motifRejet = const Value.absent(),
+    this.statut = const Value.absent(),
+    this.numeroBon = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SousTraitancesCompanion.insert({
@@ -21151,6 +23255,13 @@ class SousTraitancesCompanion extends UpdateCompanion<SousTraitance> {
     this.retourPrevu = const Value.absent(),
     this.dateRetour = const Value.absent(),
     this.cout = const Value.absent(),
+    this.operationId = const Value.absent(),
+    this.quantite = const Value.absent(),
+    this.quantiteRecue = const Value.absent(),
+    this.quantiteRejetee = const Value.absent(),
+    this.motifRejet = const Value.absent(),
+    this.statut = const Value.absent(),
+    this.numeroBon = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : pieceId = Value(pieceId),
        fournisseur = Value(fournisseur),
@@ -21169,6 +23280,13 @@ class SousTraitancesCompanion extends UpdateCompanion<SousTraitance> {
     Expression<DateTime>? retourPrevu,
     Expression<DateTime>? dateRetour,
     Expression<double>? cout,
+    Expression<String>? operationId,
+    Expression<int>? quantite,
+    Expression<int>? quantiteRecue,
+    Expression<int>? quantiteRejetee,
+    Expression<String>? motifRejet,
+    Expression<String>? statut,
+    Expression<String>? numeroBon,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -21185,6 +23303,13 @@ class SousTraitancesCompanion extends UpdateCompanion<SousTraitance> {
       if (retourPrevu != null) 'retour_prevu': retourPrevu,
       if (dateRetour != null) 'date_retour': dateRetour,
       if (cout != null) 'cout': cout,
+      if (operationId != null) 'operation_id': operationId,
+      if (quantite != null) 'quantite': quantite,
+      if (quantiteRecue != null) 'quantite_recue': quantiteRecue,
+      if (quantiteRejetee != null) 'quantite_rejetee': quantiteRejetee,
+      if (motifRejet != null) 'motif_rejet': motifRejet,
+      if (statut != null) 'statut': statut,
+      if (numeroBon != null) 'numero_bon': numeroBon,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -21203,6 +23328,13 @@ class SousTraitancesCompanion extends UpdateCompanion<SousTraitance> {
     Value<DateTime?>? retourPrevu,
     Value<DateTime?>? dateRetour,
     Value<double?>? cout,
+    Value<String?>? operationId,
+    Value<int>? quantite,
+    Value<int>? quantiteRecue,
+    Value<int>? quantiteRejetee,
+    Value<String?>? motifRejet,
+    Value<String>? statut,
+    Value<String?>? numeroBon,
     Value<int>? rowid,
   }) {
     return SousTraitancesCompanion(
@@ -21219,6 +23351,13 @@ class SousTraitancesCompanion extends UpdateCompanion<SousTraitance> {
       retourPrevu: retourPrevu ?? this.retourPrevu,
       dateRetour: dateRetour ?? this.dateRetour,
       cout: cout ?? this.cout,
+      operationId: operationId ?? this.operationId,
+      quantite: quantite ?? this.quantite,
+      quantiteRecue: quantiteRecue ?? this.quantiteRecue,
+      quantiteRejetee: quantiteRejetee ?? this.quantiteRejetee,
+      motifRejet: motifRejet ?? this.motifRejet,
+      statut: statut ?? this.statut,
+      numeroBon: numeroBon ?? this.numeroBon,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -21265,6 +23404,27 @@ class SousTraitancesCompanion extends UpdateCompanion<SousTraitance> {
     if (cout.present) {
       map['cout'] = Variable<double>(cout.value);
     }
+    if (operationId.present) {
+      map['operation_id'] = Variable<String>(operationId.value);
+    }
+    if (quantite.present) {
+      map['quantite'] = Variable<int>(quantite.value);
+    }
+    if (quantiteRecue.present) {
+      map['quantite_recue'] = Variable<int>(quantiteRecue.value);
+    }
+    if (quantiteRejetee.present) {
+      map['quantite_rejetee'] = Variable<int>(quantiteRejetee.value);
+    }
+    if (motifRejet.present) {
+      map['motif_rejet'] = Variable<String>(motifRejet.value);
+    }
+    if (statut.present) {
+      map['statut'] = Variable<String>(statut.value);
+    }
+    if (numeroBon.present) {
+      map['numero_bon'] = Variable<String>(numeroBon.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -21287,6 +23447,13 @@ class SousTraitancesCompanion extends UpdateCompanion<SousTraitance> {
           ..write('retourPrevu: $retourPrevu, ')
           ..write('dateRetour: $dateRetour, ')
           ..write('cout: $cout, ')
+          ..write('operationId: $operationId, ')
+          ..write('quantite: $quantite, ')
+          ..write('quantiteRecue: $quantiteRecue, ')
+          ..write('quantiteRejetee: $quantiteRejetee, ')
+          ..write('motifRejet: $motifRejet, ')
+          ..write('statut: $statut, ')
+          ..write('numeroBon: $numeroBon, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -25426,6 +27593,1677 @@ class TransfertsOperationCompanion extends UpdateCompanion<TransfertOperation> {
   }
 }
 
+class $NotificationsAtelierTable extends NotificationsAtelier
+    with TableInfo<$NotificationsAtelierTable, NotificationAtelier> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NotificationsAtelierTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: nouvelId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
+    'appareilOrigine',
+  );
+  @override
+  late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
+    'appareil_origine',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta(
+    'supprime',
+  );
+  @override
+  late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
+    'supprime',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("supprime" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _destinataireIdMeta = const VerificationMeta(
+    'destinataireId',
+  );
+  @override
+  late final GeneratedColumn<String> destinataireId = GeneratedColumn<String>(
+    'destinataire_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES utilisateur (id)',
+    ),
+  );
+  static const VerificationMeta _auteurIdMeta = const VerificationMeta(
+    'auteurId',
+  );
+  @override
+  late final GeneratedColumn<String> auteurId = GeneratedColumn<String>(
+    'auteur_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES utilisateur (id)',
+    ),
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
+    'pieceId',
+  );
+  @override
+  late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
+    'piece_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES piece (id)',
+    ),
+  );
+  static const VerificationMeta _affectationIdMeta = const VerificationMeta(
+    'affectationId',
+  );
+  @override
+  late final GeneratedColumn<String> affectationId = GeneratedColumn<String>(
+    'affectation_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _texteMeta = const VerificationMeta('texte');
+  @override
+  late final GeneratedColumn<String> texte = GeneratedColumn<String>(
+    'texte',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _photoMeta = const VerificationMeta('photo');
+  @override
+  late final GeneratedColumn<String> photo = GeneratedColumn<String>(
+    'photo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _luMeta = const VerificationMeta('lu');
+  @override
+  late final GeneratedColumn<bool> lu = GeneratedColumn<bool>(
+    'lu',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("lu" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _statutMeta = const VerificationMeta('statut');
+  @override
+  late final GeneratedColumn<String> statut = GeneratedColumn<String>(
+    'statut',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('ouvert'),
+  );
+  static const VerificationMeta _reponseMeta = const VerificationMeta(
+    'reponse',
+  );
+  @override
+  late final GeneratedColumn<String> reponse = GeneratedColumn<String>(
+    'reponse',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _traiteParIdMeta = const VerificationMeta(
+    'traiteParId',
+  );
+  @override
+  late final GeneratedColumn<String> traiteParId = GeneratedColumn<String>(
+    'traite_par_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    destinataireId,
+    auteurId,
+    type,
+    pieceId,
+    affectationId,
+    texte,
+    photo,
+    date,
+    lu,
+    statut,
+    reponse,
+    traiteParId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'notification';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NotificationAtelier> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('appareil_origine')) {
+      context.handle(
+        _appareilOrigineMeta,
+        appareilOrigine.isAcceptableOrUnknown(
+          data['appareil_origine']!,
+          _appareilOrigineMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supprime')) {
+      context.handle(
+        _supprimeMeta,
+        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
+      );
+    }
+    if (data.containsKey('destinataire_id')) {
+      context.handle(
+        _destinataireIdMeta,
+        destinataireId.isAcceptableOrUnknown(
+          data['destinataire_id']!,
+          _destinataireIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('auteur_id')) {
+      context.handle(
+        _auteurIdMeta,
+        auteurId.isAcceptableOrUnknown(data['auteur_id']!, _auteurIdMeta),
+      );
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('piece_id')) {
+      context.handle(
+        _pieceIdMeta,
+        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
+      );
+    }
+    if (data.containsKey('affectation_id')) {
+      context.handle(
+        _affectationIdMeta,
+        affectationId.isAcceptableOrUnknown(
+          data['affectation_id']!,
+          _affectationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('texte')) {
+      context.handle(
+        _texteMeta,
+        texte.isAcceptableOrUnknown(data['texte']!, _texteMeta),
+      );
+    }
+    if (data.containsKey('photo')) {
+      context.handle(
+        _photoMeta,
+        photo.isAcceptableOrUnknown(data['photo']!, _photoMeta),
+      );
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('lu')) {
+      context.handle(_luMeta, lu.isAcceptableOrUnknown(data['lu']!, _luMeta));
+    }
+    if (data.containsKey('statut')) {
+      context.handle(
+        _statutMeta,
+        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
+      );
+    }
+    if (data.containsKey('reponse')) {
+      context.handle(
+        _reponseMeta,
+        reponse.isAcceptableOrUnknown(data['reponse']!, _reponseMeta),
+      );
+    }
+    if (data.containsKey('traite_par_id')) {
+      context.handle(
+        _traiteParIdMeta,
+        traiteParId.isAcceptableOrUnknown(
+          data['traite_par_id']!,
+          _traiteParIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NotificationAtelier map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NotificationAtelier(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      appareilOrigine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}appareil_origine'],
+      ),
+      supprime: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}supprime'],
+      )!,
+      destinataireId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}destinataire_id'],
+      ),
+      auteurId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}auteur_id'],
+      ),
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      pieceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}piece_id'],
+      ),
+      affectationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}affectation_id'],
+      ),
+      texte: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}texte'],
+      ),
+      photo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo'],
+      ),
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+      lu: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}lu'],
+      )!,
+      statut: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}statut'],
+      )!,
+      reponse: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reponse'],
+      ),
+      traiteParId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}traite_par_id'],
+      ),
+    );
+  }
+
+  @override
+  $NotificationsAtelierTable createAlias(String alias) {
+    return $NotificationsAtelierTable(attachedDatabase, alias);
+  }
+}
+
+class NotificationAtelier extends DataClass
+    implements Insertable<NotificationAtelier> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int rev;
+  final String? appareilOrigine;
+  final bool supprime;
+  final String? destinataireId;
+  final String? auteurId;
+
+  /// `probleme`, `reponse`, `plan_modifie`, `retrait`, `premiere_refusee`,
+  /// `premiere_validee`, `transfert`, `commande_modifiee`.
+  final String type;
+  final String? pieceId;
+  final String? affectationId;
+  final String? texte;
+  final String? photo;
+  final DateTime date;
+  final bool lu;
+
+  /// Problème signalé : `ouvert` puis `traite` (avec la réponse du bureau).
+  final String statut;
+  final String? reponse;
+  final String? traiteParId;
+  const NotificationAtelier({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.rev,
+    this.appareilOrigine,
+    required this.supprime,
+    this.destinataireId,
+    this.auteurId,
+    required this.type,
+    this.pieceId,
+    this.affectationId,
+    this.texte,
+    this.photo,
+    required this.date,
+    required this.lu,
+    required this.statut,
+    this.reponse,
+    this.traiteParId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['rev'] = Variable<int>(rev);
+    if (!nullToAbsent || appareilOrigine != null) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine);
+    }
+    map['supprime'] = Variable<bool>(supprime);
+    if (!nullToAbsent || destinataireId != null) {
+      map['destinataire_id'] = Variable<String>(destinataireId);
+    }
+    if (!nullToAbsent || auteurId != null) {
+      map['auteur_id'] = Variable<String>(auteurId);
+    }
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || pieceId != null) {
+      map['piece_id'] = Variable<String>(pieceId);
+    }
+    if (!nullToAbsent || affectationId != null) {
+      map['affectation_id'] = Variable<String>(affectationId);
+    }
+    if (!nullToAbsent || texte != null) {
+      map['texte'] = Variable<String>(texte);
+    }
+    if (!nullToAbsent || photo != null) {
+      map['photo'] = Variable<String>(photo);
+    }
+    map['date'] = Variable<DateTime>(date);
+    map['lu'] = Variable<bool>(lu);
+    map['statut'] = Variable<String>(statut);
+    if (!nullToAbsent || reponse != null) {
+      map['reponse'] = Variable<String>(reponse);
+    }
+    if (!nullToAbsent || traiteParId != null) {
+      map['traite_par_id'] = Variable<String>(traiteParId);
+    }
+    return map;
+  }
+
+  NotificationsAtelierCompanion toCompanion(bool nullToAbsent) {
+    return NotificationsAtelierCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      rev: Value(rev),
+      appareilOrigine: appareilOrigine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appareilOrigine),
+      supprime: Value(supprime),
+      destinataireId: destinataireId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(destinataireId),
+      auteurId: auteurId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(auteurId),
+      type: Value(type),
+      pieceId: pieceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pieceId),
+      affectationId: affectationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(affectationId),
+      texte: texte == null && nullToAbsent
+          ? const Value.absent()
+          : Value(texte),
+      photo: photo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photo),
+      date: Value(date),
+      lu: Value(lu),
+      statut: Value(statut),
+      reponse: reponse == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reponse),
+      traiteParId: traiteParId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(traiteParId),
+    );
+  }
+
+  factory NotificationAtelier.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NotificationAtelier(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      appareilOrigine: serializer.fromJson<String?>(json['appareilOrigine']),
+      supprime: serializer.fromJson<bool>(json['supprime']),
+      destinataireId: serializer.fromJson<String?>(json['destinataireId']),
+      auteurId: serializer.fromJson<String?>(json['auteurId']),
+      type: serializer.fromJson<String>(json['type']),
+      pieceId: serializer.fromJson<String?>(json['pieceId']),
+      affectationId: serializer.fromJson<String?>(json['affectationId']),
+      texte: serializer.fromJson<String?>(json['texte']),
+      photo: serializer.fromJson<String?>(json['photo']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      lu: serializer.fromJson<bool>(json['lu']),
+      statut: serializer.fromJson<String>(json['statut']),
+      reponse: serializer.fromJson<String?>(json['reponse']),
+      traiteParId: serializer.fromJson<String?>(json['traiteParId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'rev': serializer.toJson<int>(rev),
+      'appareilOrigine': serializer.toJson<String?>(appareilOrigine),
+      'supprime': serializer.toJson<bool>(supprime),
+      'destinataireId': serializer.toJson<String?>(destinataireId),
+      'auteurId': serializer.toJson<String?>(auteurId),
+      'type': serializer.toJson<String>(type),
+      'pieceId': serializer.toJson<String?>(pieceId),
+      'affectationId': serializer.toJson<String?>(affectationId),
+      'texte': serializer.toJson<String?>(texte),
+      'photo': serializer.toJson<String?>(photo),
+      'date': serializer.toJson<DateTime>(date),
+      'lu': serializer.toJson<bool>(lu),
+      'statut': serializer.toJson<String>(statut),
+      'reponse': serializer.toJson<String?>(reponse),
+      'traiteParId': serializer.toJson<String?>(traiteParId),
+    };
+  }
+
+  NotificationAtelier copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? rev,
+    Value<String?> appareilOrigine = const Value.absent(),
+    bool? supprime,
+    Value<String?> destinataireId = const Value.absent(),
+    Value<String?> auteurId = const Value.absent(),
+    String? type,
+    Value<String?> pieceId = const Value.absent(),
+    Value<String?> affectationId = const Value.absent(),
+    Value<String?> texte = const Value.absent(),
+    Value<String?> photo = const Value.absent(),
+    DateTime? date,
+    bool? lu,
+    String? statut,
+    Value<String?> reponse = const Value.absent(),
+    Value<String?> traiteParId = const Value.absent(),
+  }) => NotificationAtelier(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    rev: rev ?? this.rev,
+    appareilOrigine: appareilOrigine.present
+        ? appareilOrigine.value
+        : this.appareilOrigine,
+    supprime: supprime ?? this.supprime,
+    destinataireId: destinataireId.present
+        ? destinataireId.value
+        : this.destinataireId,
+    auteurId: auteurId.present ? auteurId.value : this.auteurId,
+    type: type ?? this.type,
+    pieceId: pieceId.present ? pieceId.value : this.pieceId,
+    affectationId: affectationId.present
+        ? affectationId.value
+        : this.affectationId,
+    texte: texte.present ? texte.value : this.texte,
+    photo: photo.present ? photo.value : this.photo,
+    date: date ?? this.date,
+    lu: lu ?? this.lu,
+    statut: statut ?? this.statut,
+    reponse: reponse.present ? reponse.value : this.reponse,
+    traiteParId: traiteParId.present ? traiteParId.value : this.traiteParId,
+  );
+  NotificationAtelier copyWithCompanion(NotificationsAtelierCompanion data) {
+    return NotificationAtelier(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      appareilOrigine: data.appareilOrigine.present
+          ? data.appareilOrigine.value
+          : this.appareilOrigine,
+      supprime: data.supprime.present ? data.supprime.value : this.supprime,
+      destinataireId: data.destinataireId.present
+          ? data.destinataireId.value
+          : this.destinataireId,
+      auteurId: data.auteurId.present ? data.auteurId.value : this.auteurId,
+      type: data.type.present ? data.type.value : this.type,
+      pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
+      affectationId: data.affectationId.present
+          ? data.affectationId.value
+          : this.affectationId,
+      texte: data.texte.present ? data.texte.value : this.texte,
+      photo: data.photo.present ? data.photo.value : this.photo,
+      date: data.date.present ? data.date.value : this.date,
+      lu: data.lu.present ? data.lu.value : this.lu,
+      statut: data.statut.present ? data.statut.value : this.statut,
+      reponse: data.reponse.present ? data.reponse.value : this.reponse,
+      traiteParId: data.traiteParId.present
+          ? data.traiteParId.value
+          : this.traiteParId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotificationAtelier(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('destinataireId: $destinataireId, ')
+          ..write('auteurId: $auteurId, ')
+          ..write('type: $type, ')
+          ..write('pieceId: $pieceId, ')
+          ..write('affectationId: $affectationId, ')
+          ..write('texte: $texte, ')
+          ..write('photo: $photo, ')
+          ..write('date: $date, ')
+          ..write('lu: $lu, ')
+          ..write('statut: $statut, ')
+          ..write('reponse: $reponse, ')
+          ..write('traiteParId: $traiteParId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    destinataireId,
+    auteurId,
+    type,
+    pieceId,
+    affectationId,
+    texte,
+    photo,
+    date,
+    lu,
+    statut,
+    reponse,
+    traiteParId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NotificationAtelier &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.rev == this.rev &&
+          other.appareilOrigine == this.appareilOrigine &&
+          other.supprime == this.supprime &&
+          other.destinataireId == this.destinataireId &&
+          other.auteurId == this.auteurId &&
+          other.type == this.type &&
+          other.pieceId == this.pieceId &&
+          other.affectationId == this.affectationId &&
+          other.texte == this.texte &&
+          other.photo == this.photo &&
+          other.date == this.date &&
+          other.lu == this.lu &&
+          other.statut == this.statut &&
+          other.reponse == this.reponse &&
+          other.traiteParId == this.traiteParId);
+}
+
+class NotificationsAtelierCompanion
+    extends UpdateCompanion<NotificationAtelier> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rev;
+  final Value<String?> appareilOrigine;
+  final Value<bool> supprime;
+  final Value<String?> destinataireId;
+  final Value<String?> auteurId;
+  final Value<String> type;
+  final Value<String?> pieceId;
+  final Value<String?> affectationId;
+  final Value<String?> texte;
+  final Value<String?> photo;
+  final Value<DateTime> date;
+  final Value<bool> lu;
+  final Value<String> statut;
+  final Value<String?> reponse;
+  final Value<String?> traiteParId;
+  final Value<int> rowid;
+  const NotificationsAtelierCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    this.destinataireId = const Value.absent(),
+    this.auteurId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.pieceId = const Value.absent(),
+    this.affectationId = const Value.absent(),
+    this.texte = const Value.absent(),
+    this.photo = const Value.absent(),
+    this.date = const Value.absent(),
+    this.lu = const Value.absent(),
+    this.statut = const Value.absent(),
+    this.reponse = const Value.absent(),
+    this.traiteParId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NotificationsAtelierCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    this.destinataireId = const Value.absent(),
+    this.auteurId = const Value.absent(),
+    required String type,
+    this.pieceId = const Value.absent(),
+    this.affectationId = const Value.absent(),
+    this.texte = const Value.absent(),
+    this.photo = const Value.absent(),
+    required DateTime date,
+    this.lu = const Value.absent(),
+    this.statut = const Value.absent(),
+    this.reponse = const Value.absent(),
+    this.traiteParId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : type = Value(type),
+       date = Value(date);
+  static Insertable<NotificationAtelier> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rev,
+    Expression<String>? appareilOrigine,
+    Expression<bool>? supprime,
+    Expression<String>? destinataireId,
+    Expression<String>? auteurId,
+    Expression<String>? type,
+    Expression<String>? pieceId,
+    Expression<String>? affectationId,
+    Expression<String>? texte,
+    Expression<String>? photo,
+    Expression<DateTime>? date,
+    Expression<bool>? lu,
+    Expression<String>? statut,
+    Expression<String>? reponse,
+    Expression<String>? traiteParId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rev != null) 'rev': rev,
+      if (appareilOrigine != null) 'appareil_origine': appareilOrigine,
+      if (supprime != null) 'supprime': supprime,
+      if (destinataireId != null) 'destinataire_id': destinataireId,
+      if (auteurId != null) 'auteur_id': auteurId,
+      if (type != null) 'type': type,
+      if (pieceId != null) 'piece_id': pieceId,
+      if (affectationId != null) 'affectation_id': affectationId,
+      if (texte != null) 'texte': texte,
+      if (photo != null) 'photo': photo,
+      if (date != null) 'date': date,
+      if (lu != null) 'lu': lu,
+      if (statut != null) 'statut': statut,
+      if (reponse != null) 'reponse': reponse,
+      if (traiteParId != null) 'traite_par_id': traiteParId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NotificationsAtelierCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rev,
+    Value<String?>? appareilOrigine,
+    Value<bool>? supprime,
+    Value<String?>? destinataireId,
+    Value<String?>? auteurId,
+    Value<String>? type,
+    Value<String?>? pieceId,
+    Value<String?>? affectationId,
+    Value<String?>? texte,
+    Value<String?>? photo,
+    Value<DateTime>? date,
+    Value<bool>? lu,
+    Value<String>? statut,
+    Value<String?>? reponse,
+    Value<String?>? traiteParId,
+    Value<int>? rowid,
+  }) {
+    return NotificationsAtelierCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rev: rev ?? this.rev,
+      appareilOrigine: appareilOrigine ?? this.appareilOrigine,
+      supprime: supprime ?? this.supprime,
+      destinataireId: destinataireId ?? this.destinataireId,
+      auteurId: auteurId ?? this.auteurId,
+      type: type ?? this.type,
+      pieceId: pieceId ?? this.pieceId,
+      affectationId: affectationId ?? this.affectationId,
+      texte: texte ?? this.texte,
+      photo: photo ?? this.photo,
+      date: date ?? this.date,
+      lu: lu ?? this.lu,
+      statut: statut ?? this.statut,
+      reponse: reponse ?? this.reponse,
+      traiteParId: traiteParId ?? this.traiteParId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (appareilOrigine.present) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine.value);
+    }
+    if (supprime.present) {
+      map['supprime'] = Variable<bool>(supprime.value);
+    }
+    if (destinataireId.present) {
+      map['destinataire_id'] = Variable<String>(destinataireId.value);
+    }
+    if (auteurId.present) {
+      map['auteur_id'] = Variable<String>(auteurId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (pieceId.present) {
+      map['piece_id'] = Variable<String>(pieceId.value);
+    }
+    if (affectationId.present) {
+      map['affectation_id'] = Variable<String>(affectationId.value);
+    }
+    if (texte.present) {
+      map['texte'] = Variable<String>(texte.value);
+    }
+    if (photo.present) {
+      map['photo'] = Variable<String>(photo.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (lu.present) {
+      map['lu'] = Variable<bool>(lu.value);
+    }
+    if (statut.present) {
+      map['statut'] = Variable<String>(statut.value);
+    }
+    if (reponse.present) {
+      map['reponse'] = Variable<String>(reponse.value);
+    }
+    if (traiteParId.present) {
+      map['traite_par_id'] = Variable<String>(traiteParId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotificationsAtelierCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('destinataireId: $destinataireId, ')
+          ..write('auteurId: $auteurId, ')
+          ..write('type: $type, ')
+          ..write('pieceId: $pieceId, ')
+          ..write('affectationId: $affectationId, ')
+          ..write('texte: $texte, ')
+          ..write('photo: $photo, ')
+          ..write('date: $date, ')
+          ..write('lu: $lu, ')
+          ..write('statut: $statut, ')
+          ..write('reponse: $reponse, ')
+          ..write('traiteParId: $traiteParId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CommandesFournisseurTable extends CommandesFournisseur
+    with TableInfo<$CommandesFournisseurTable, CommandeFournisseur> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CommandesFournisseurTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: nouvelId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
+    'appareilOrigine',
+  );
+  @override
+  late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
+    'appareil_origine',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta(
+    'supprime',
+  );
+  @override
+  late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
+    'supprime',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("supprime" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _numeroMeta = const VerificationMeta('numero');
+  @override
+  late final GeneratedColumn<String> numero = GeneratedColumn<String>(
+    'numero',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fournisseurMeta = const VerificationMeta(
+    'fournisseur',
+  );
+  @override
+  late final GeneratedColumn<String> fournisseur = GeneratedColumn<String>(
+    'fournisseur',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statutMeta = const VerificationMeta('statut');
+  @override
+  late final GeneratedColumn<String> statut = GeneratedColumn<String>(
+    'statut',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('envoyee'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    numero,
+    fournisseur,
+    date,
+    note,
+    statut,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'commande_fournisseur';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CommandeFournisseur> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('appareil_origine')) {
+      context.handle(
+        _appareilOrigineMeta,
+        appareilOrigine.isAcceptableOrUnknown(
+          data['appareil_origine']!,
+          _appareilOrigineMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supprime')) {
+      context.handle(
+        _supprimeMeta,
+        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
+      );
+    }
+    if (data.containsKey('numero')) {
+      context.handle(
+        _numeroMeta,
+        numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_numeroMeta);
+    }
+    if (data.containsKey('fournisseur')) {
+      context.handle(
+        _fournisseurMeta,
+        fournisseur.isAcceptableOrUnknown(
+          data['fournisseur']!,
+          _fournisseurMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_fournisseurMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('statut')) {
+      context.handle(
+        _statutMeta,
+        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CommandeFournisseur map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CommandeFournisseur(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      appareilOrigine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}appareil_origine'],
+      ),
+      supprime: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}supprime'],
+      )!,
+      numero: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}numero'],
+      )!,
+      fournisseur: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fournisseur'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      statut: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}statut'],
+      )!,
+    );
+  }
+
+  @override
+  $CommandesFournisseurTable createAlias(String alias) {
+    return $CommandesFournisseurTable(attachedDatabase, alias);
+  }
+}
+
+class CommandeFournisseur extends DataClass
+    implements Insertable<CommandeFournisseur> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int rev;
+  final String? appareilOrigine;
+  final bool supprime;
+  final String numero;
+  final String fournisseur;
+  final DateTime date;
+  final String? note;
+
+  /// `envoyee`, `annulee`.
+  final String statut;
+  const CommandeFournisseur({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.rev,
+    this.appareilOrigine,
+    required this.supprime,
+    required this.numero,
+    required this.fournisseur,
+    required this.date,
+    this.note,
+    required this.statut,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['rev'] = Variable<int>(rev);
+    if (!nullToAbsent || appareilOrigine != null) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine);
+    }
+    map['supprime'] = Variable<bool>(supprime);
+    map['numero'] = Variable<String>(numero);
+    map['fournisseur'] = Variable<String>(fournisseur);
+    map['date'] = Variable<DateTime>(date);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['statut'] = Variable<String>(statut);
+    return map;
+  }
+
+  CommandesFournisseurCompanion toCompanion(bool nullToAbsent) {
+    return CommandesFournisseurCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      rev: Value(rev),
+      appareilOrigine: appareilOrigine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appareilOrigine),
+      supprime: Value(supprime),
+      numero: Value(numero),
+      fournisseur: Value(fournisseur),
+      date: Value(date),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      statut: Value(statut),
+    );
+  }
+
+  factory CommandeFournisseur.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CommandeFournisseur(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      appareilOrigine: serializer.fromJson<String?>(json['appareilOrigine']),
+      supprime: serializer.fromJson<bool>(json['supprime']),
+      numero: serializer.fromJson<String>(json['numero']),
+      fournisseur: serializer.fromJson<String>(json['fournisseur']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      note: serializer.fromJson<String?>(json['note']),
+      statut: serializer.fromJson<String>(json['statut']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'rev': serializer.toJson<int>(rev),
+      'appareilOrigine': serializer.toJson<String?>(appareilOrigine),
+      'supprime': serializer.toJson<bool>(supprime),
+      'numero': serializer.toJson<String>(numero),
+      'fournisseur': serializer.toJson<String>(fournisseur),
+      'date': serializer.toJson<DateTime>(date),
+      'note': serializer.toJson<String?>(note),
+      'statut': serializer.toJson<String>(statut),
+    };
+  }
+
+  CommandeFournisseur copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? rev,
+    Value<String?> appareilOrigine = const Value.absent(),
+    bool? supprime,
+    String? numero,
+    String? fournisseur,
+    DateTime? date,
+    Value<String?> note = const Value.absent(),
+    String? statut,
+  }) => CommandeFournisseur(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    rev: rev ?? this.rev,
+    appareilOrigine: appareilOrigine.present
+        ? appareilOrigine.value
+        : this.appareilOrigine,
+    supprime: supprime ?? this.supprime,
+    numero: numero ?? this.numero,
+    fournisseur: fournisseur ?? this.fournisseur,
+    date: date ?? this.date,
+    note: note.present ? note.value : this.note,
+    statut: statut ?? this.statut,
+  );
+  CommandeFournisseur copyWithCompanion(CommandesFournisseurCompanion data) {
+    return CommandeFournisseur(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      appareilOrigine: data.appareilOrigine.present
+          ? data.appareilOrigine.value
+          : this.appareilOrigine,
+      supprime: data.supprime.present ? data.supprime.value : this.supprime,
+      numero: data.numero.present ? data.numero.value : this.numero,
+      fournisseur: data.fournisseur.present
+          ? data.fournisseur.value
+          : this.fournisseur,
+      date: data.date.present ? data.date.value : this.date,
+      note: data.note.present ? data.note.value : this.note,
+      statut: data.statut.present ? data.statut.value : this.statut,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CommandeFournisseur(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('numero: $numero, ')
+          ..write('fournisseur: $fournisseur, ')
+          ..write('date: $date, ')
+          ..write('note: $note, ')
+          ..write('statut: $statut')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    numero,
+    fournisseur,
+    date,
+    note,
+    statut,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CommandeFournisseur &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.rev == this.rev &&
+          other.appareilOrigine == this.appareilOrigine &&
+          other.supprime == this.supprime &&
+          other.numero == this.numero &&
+          other.fournisseur == this.fournisseur &&
+          other.date == this.date &&
+          other.note == this.note &&
+          other.statut == this.statut);
+}
+
+class CommandesFournisseurCompanion
+    extends UpdateCompanion<CommandeFournisseur> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rev;
+  final Value<String?> appareilOrigine;
+  final Value<bool> supprime;
+  final Value<String> numero;
+  final Value<String> fournisseur;
+  final Value<DateTime> date;
+  final Value<String?> note;
+  final Value<String> statut;
+  final Value<int> rowid;
+  const CommandesFournisseurCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    this.numero = const Value.absent(),
+    this.fournisseur = const Value.absent(),
+    this.date = const Value.absent(),
+    this.note = const Value.absent(),
+    this.statut = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CommandesFournisseurCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    required String numero,
+    required String fournisseur,
+    required DateTime date,
+    this.note = const Value.absent(),
+    this.statut = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : numero = Value(numero),
+       fournisseur = Value(fournisseur),
+       date = Value(date);
+  static Insertable<CommandeFournisseur> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rev,
+    Expression<String>? appareilOrigine,
+    Expression<bool>? supprime,
+    Expression<String>? numero,
+    Expression<String>? fournisseur,
+    Expression<DateTime>? date,
+    Expression<String>? note,
+    Expression<String>? statut,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rev != null) 'rev': rev,
+      if (appareilOrigine != null) 'appareil_origine': appareilOrigine,
+      if (supprime != null) 'supprime': supprime,
+      if (numero != null) 'numero': numero,
+      if (fournisseur != null) 'fournisseur': fournisseur,
+      if (date != null) 'date': date,
+      if (note != null) 'note': note,
+      if (statut != null) 'statut': statut,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CommandesFournisseurCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rev,
+    Value<String?>? appareilOrigine,
+    Value<bool>? supprime,
+    Value<String>? numero,
+    Value<String>? fournisseur,
+    Value<DateTime>? date,
+    Value<String?>? note,
+    Value<String>? statut,
+    Value<int>? rowid,
+  }) {
+    return CommandesFournisseurCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rev: rev ?? this.rev,
+      appareilOrigine: appareilOrigine ?? this.appareilOrigine,
+      supprime: supprime ?? this.supprime,
+      numero: numero ?? this.numero,
+      fournisseur: fournisseur ?? this.fournisseur,
+      date: date ?? this.date,
+      note: note ?? this.note,
+      statut: statut ?? this.statut,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (appareilOrigine.present) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine.value);
+    }
+    if (supprime.present) {
+      map['supprime'] = Variable<bool>(supprime.value);
+    }
+    if (numero.present) {
+      map['numero'] = Variable<String>(numero.value);
+    }
+    if (fournisseur.present) {
+      map['fournisseur'] = Variable<String>(fournisseur.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (statut.present) {
+      map['statut'] = Variable<String>(statut.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CommandesFournisseurCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('numero: $numero, ')
+          ..write('fournisseur: $fournisseur, ')
+          ..write('date: $date, ')
+          ..write('note: $note, ')
+          ..write('statut: $statut, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $TarificationsTable extends Tarifications
     with TableInfo<$TarificationsTable, Tarification> {
   @override
@@ -26392,6 +30230,26 @@ class $LivraisonsTable extends Livraisons
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _remiseMeta = const VerificationMeta('remise');
+  @override
+  late final GeneratedColumn<double> remise = GeneratedColumn<double>(
+    'remise',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remiseMotifMeta = const VerificationMeta(
+    'remiseMotif',
+  );
+  @override
+  late final GeneratedColumn<String> remiseMotif = GeneratedColumn<String>(
+    'remise_motif',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -26406,6 +30264,8 @@ class $LivraisonsTable extends Livraisons
     recuPar,
     statut,
     motifAnnulation,
+    remise,
+    remiseMotif,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -26500,6 +30360,21 @@ class $LivraisonsTable extends Livraisons
         ),
       );
     }
+    if (data.containsKey('remise')) {
+      context.handle(
+        _remiseMeta,
+        remise.isAcceptableOrUnknown(data['remise']!, _remiseMeta),
+      );
+    }
+    if (data.containsKey('remise_motif')) {
+      context.handle(
+        _remiseMotifMeta,
+        remiseMotif.isAcceptableOrUnknown(
+          data['remise_motif']!,
+          _remiseMotifMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -26557,6 +30432,14 @@ class $LivraisonsTable extends Livraisons
         DriftSqlType.string,
         data['${effectivePrefix}motif_annulation'],
       ),
+      remise: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}remise'],
+      ),
+      remiseMotif: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remise_motif'],
+      ),
     );
   }
 
@@ -26583,6 +30466,10 @@ class Livraison extends DataClass implements Insertable<Livraison> {
   /// `valide` ou `annule` (un BL n'est jamais supprimé).
   final String statut;
   final String? motifAnnulation;
+
+  /// v14 — R1 : remise sur le BL (DA, HT) et sa raison.
+  final double? remise;
+  final String? remiseMotif;
   const Livraison({
     required this.id,
     required this.createdAt,
@@ -26596,6 +30483,8 @@ class Livraison extends DataClass implements Insertable<Livraison> {
     this.recuPar,
     required this.statut,
     this.motifAnnulation,
+    this.remise,
+    this.remiseMotif,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -26617,6 +30506,12 @@ class Livraison extends DataClass implements Insertable<Livraison> {
     map['statut'] = Variable<String>(statut);
     if (!nullToAbsent || motifAnnulation != null) {
       map['motif_annulation'] = Variable<String>(motifAnnulation);
+    }
+    if (!nullToAbsent || remise != null) {
+      map['remise'] = Variable<double>(remise);
+    }
+    if (!nullToAbsent || remiseMotif != null) {
+      map['remise_motif'] = Variable<String>(remiseMotif);
     }
     return map;
   }
@@ -26641,6 +30536,12 @@ class Livraison extends DataClass implements Insertable<Livraison> {
       motifAnnulation: motifAnnulation == null && nullToAbsent
           ? const Value.absent()
           : Value(motifAnnulation),
+      remise: remise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remise),
+      remiseMotif: remiseMotif == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remiseMotif),
     );
   }
 
@@ -26662,6 +30563,8 @@ class Livraison extends DataClass implements Insertable<Livraison> {
       recuPar: serializer.fromJson<String?>(json['recuPar']),
       statut: serializer.fromJson<String>(json['statut']),
       motifAnnulation: serializer.fromJson<String?>(json['motifAnnulation']),
+      remise: serializer.fromJson<double?>(json['remise']),
+      remiseMotif: serializer.fromJson<String?>(json['remiseMotif']),
     );
   }
   @override
@@ -26680,6 +30583,8 @@ class Livraison extends DataClass implements Insertable<Livraison> {
       'recuPar': serializer.toJson<String?>(recuPar),
       'statut': serializer.toJson<String>(statut),
       'motifAnnulation': serializer.toJson<String?>(motifAnnulation),
+      'remise': serializer.toJson<double?>(remise),
+      'remiseMotif': serializer.toJson<String?>(remiseMotif),
     };
   }
 
@@ -26696,6 +30601,8 @@ class Livraison extends DataClass implements Insertable<Livraison> {
     Value<String?> recuPar = const Value.absent(),
     String? statut,
     Value<String?> motifAnnulation = const Value.absent(),
+    Value<double?> remise = const Value.absent(),
+    Value<String?> remiseMotif = const Value.absent(),
   }) => Livraison(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -26713,6 +30620,8 @@ class Livraison extends DataClass implements Insertable<Livraison> {
     motifAnnulation: motifAnnulation.present
         ? motifAnnulation.value
         : this.motifAnnulation,
+    remise: remise.present ? remise.value : this.remise,
+    remiseMotif: remiseMotif.present ? remiseMotif.value : this.remiseMotif,
   );
   Livraison copyWithCompanion(LivraisonsCompanion data) {
     return Livraison(
@@ -26732,6 +30641,10 @@ class Livraison extends DataClass implements Insertable<Livraison> {
       motifAnnulation: data.motifAnnulation.present
           ? data.motifAnnulation.value
           : this.motifAnnulation,
+      remise: data.remise.present ? data.remise.value : this.remise,
+      remiseMotif: data.remiseMotif.present
+          ? data.remiseMotif.value
+          : this.remiseMotif,
     );
   }
 
@@ -26749,7 +30662,9 @@ class Livraison extends DataClass implements Insertable<Livraison> {
           ..write('date: $date, ')
           ..write('recuPar: $recuPar, ')
           ..write('statut: $statut, ')
-          ..write('motifAnnulation: $motifAnnulation')
+          ..write('motifAnnulation: $motifAnnulation, ')
+          ..write('remise: $remise, ')
+          ..write('remiseMotif: $remiseMotif')
           ..write(')'))
         .toString();
   }
@@ -26768,6 +30683,8 @@ class Livraison extends DataClass implements Insertable<Livraison> {
     recuPar,
     statut,
     motifAnnulation,
+    remise,
+    remiseMotif,
   );
   @override
   bool operator ==(Object other) =>
@@ -26784,7 +30701,9 @@ class Livraison extends DataClass implements Insertable<Livraison> {
           other.date == this.date &&
           other.recuPar == this.recuPar &&
           other.statut == this.statut &&
-          other.motifAnnulation == this.motifAnnulation);
+          other.motifAnnulation == this.motifAnnulation &&
+          other.remise == this.remise &&
+          other.remiseMotif == this.remiseMotif);
 }
 
 class LivraisonsCompanion extends UpdateCompanion<Livraison> {
@@ -26800,6 +30719,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
   final Value<String?> recuPar;
   final Value<String> statut;
   final Value<String?> motifAnnulation;
+  final Value<double?> remise;
+  final Value<String?> remiseMotif;
   final Value<int> rowid;
   const LivraisonsCompanion({
     this.id = const Value.absent(),
@@ -26814,6 +30735,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
     this.recuPar = const Value.absent(),
     this.statut = const Value.absent(),
     this.motifAnnulation = const Value.absent(),
+    this.remise = const Value.absent(),
+    this.remiseMotif = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LivraisonsCompanion.insert({
@@ -26829,6 +30752,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
     this.recuPar = const Value.absent(),
     this.statut = const Value.absent(),
     this.motifAnnulation = const Value.absent(),
+    this.remise = const Value.absent(),
+    this.remiseMotif = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : numeroBl = Value(numeroBl),
        clientId = Value(clientId),
@@ -26846,6 +30771,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
     Expression<String>? recuPar,
     Expression<String>? statut,
     Expression<String>? motifAnnulation,
+    Expression<double>? remise,
+    Expression<String>? remiseMotif,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -26861,6 +30788,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
       if (recuPar != null) 'recu_par': recuPar,
       if (statut != null) 'statut': statut,
       if (motifAnnulation != null) 'motif_annulation': motifAnnulation,
+      if (remise != null) 'remise': remise,
+      if (remiseMotif != null) 'remise_motif': remiseMotif,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -26878,6 +30807,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
     Value<String?>? recuPar,
     Value<String>? statut,
     Value<String?>? motifAnnulation,
+    Value<double?>? remise,
+    Value<String?>? remiseMotif,
     Value<int>? rowid,
   }) {
     return LivraisonsCompanion(
@@ -26893,6 +30824,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
       recuPar: recuPar ?? this.recuPar,
       statut: statut ?? this.statut,
       motifAnnulation: motifAnnulation ?? this.motifAnnulation,
+      remise: remise ?? this.remise,
+      remiseMotif: remiseMotif ?? this.remiseMotif,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -26936,6 +30869,12 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
     if (motifAnnulation.present) {
       map['motif_annulation'] = Variable<String>(motifAnnulation.value);
     }
+    if (remise.present) {
+      map['remise'] = Variable<double>(remise.value);
+    }
+    if (remiseMotif.present) {
+      map['remise_motif'] = Variable<String>(remiseMotif.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -26957,6 +30896,8 @@ class LivraisonsCompanion extends UpdateCompanion<Livraison> {
           ..write('recuPar: $recuPar, ')
           ..write('statut: $statut, ')
           ..write('motifAnnulation: $motifAnnulation, ')
+          ..write('remise: $remise, ')
+          ..write('remiseMotif: $remiseMotif, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -28618,6 +32559,50 @@ class $PaiementsTable extends Paiements
     requiredDuringInsert: false,
     defaultValue: const Constant('valide'),
   );
+  static const VerificationMeta _commandeIdMeta = const VerificationMeta(
+    'commandeId',
+  );
+  @override
+  late final GeneratedColumn<String> commandeId = GeneratedColumn<String>(
+    'commande_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _echeanceMeta = const VerificationMeta(
+    'echeance',
+  );
+  @override
+  late final GeneratedColumn<DateTime> echeance = GeneratedColumn<DateTime>(
+    'echeance',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chequeStatutMeta = const VerificationMeta(
+    'chequeStatut',
+  );
+  @override
+  late final GeneratedColumn<String> chequeStatut = GeneratedColumn<String>(
+    'cheque_statut',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _groupeIdMeta = const VerificationMeta(
+    'groupeId',
+  );
+  @override
+  late final GeneratedColumn<String> groupeId = GeneratedColumn<String>(
+    'groupe_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -28634,6 +32619,10 @@ class $PaiementsTable extends Paiements
     mode,
     note,
     statut,
+    commandeId,
+    echeance,
+    chequeStatut,
+    groupeId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -28742,6 +32731,33 @@ class $PaiementsTable extends Paiements
         statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
       );
     }
+    if (data.containsKey('commande_id')) {
+      context.handle(
+        _commandeIdMeta,
+        commandeId.isAcceptableOrUnknown(data['commande_id']!, _commandeIdMeta),
+      );
+    }
+    if (data.containsKey('echeance')) {
+      context.handle(
+        _echeanceMeta,
+        echeance.isAcceptableOrUnknown(data['echeance']!, _echeanceMeta),
+      );
+    }
+    if (data.containsKey('cheque_statut')) {
+      context.handle(
+        _chequeStatutMeta,
+        chequeStatut.isAcceptableOrUnknown(
+          data['cheque_statut']!,
+          _chequeStatutMeta,
+        ),
+      );
+    }
+    if (data.containsKey('groupe_id')) {
+      context.handle(
+        _groupeIdMeta,
+        groupeId.isAcceptableOrUnknown(data['groupe_id']!, _groupeIdMeta),
+      );
+    }
     return context;
   }
 
@@ -28807,6 +32823,22 @@ class $PaiementsTable extends Paiements
         DriftSqlType.string,
         data['${effectivePrefix}statut'],
       )!,
+      commandeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}commande_id'],
+      ),
+      echeance: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}echeance'],
+      ),
+      chequeStatut: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cheque_statut'],
+      ),
+      groupeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}groupe_id'],
+      ),
     );
   }
 
@@ -28835,6 +32867,16 @@ class Paiement extends DataClass implements Insertable<Paiement> {
   final String mode;
   final String? note;
   final String statut;
+
+  /// v14 — Y2 : acompte reçu sur une commande (pas encore de BL).
+  final String? commandeId;
+
+  /// v14 — Y4 : chèque : date d'échéance et état `recu` → `encaisse` ou `rejete`.
+  final DateTime? echeance;
+  final String? chequeStatut;
+
+  /// v14 — Y3 : paiements d'un même encaissement réparti sur plusieurs BL.
+  final String? groupeId;
   const Paiement({
     required this.id,
     required this.createdAt,
@@ -28850,6 +32892,10 @@ class Paiement extends DataClass implements Insertable<Paiement> {
     required this.mode,
     this.note,
     required this.statut,
+    this.commandeId,
+    this.echeance,
+    this.chequeStatut,
+    this.groupeId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -28876,6 +32922,18 @@ class Paiement extends DataClass implements Insertable<Paiement> {
       map['note'] = Variable<String>(note);
     }
     map['statut'] = Variable<String>(statut);
+    if (!nullToAbsent || commandeId != null) {
+      map['commande_id'] = Variable<String>(commandeId);
+    }
+    if (!nullToAbsent || echeance != null) {
+      map['echeance'] = Variable<DateTime>(echeance);
+    }
+    if (!nullToAbsent || chequeStatut != null) {
+      map['cheque_statut'] = Variable<String>(chequeStatut);
+    }
+    if (!nullToAbsent || groupeId != null) {
+      map['groupe_id'] = Variable<String>(groupeId);
+    }
     return map;
   }
 
@@ -28901,6 +32959,18 @@ class Paiement extends DataClass implements Insertable<Paiement> {
       mode: Value(mode),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       statut: Value(statut),
+      commandeId: commandeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(commandeId),
+      echeance: echeance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(echeance),
+      chequeStatut: chequeStatut == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chequeStatut),
+      groupeId: groupeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(groupeId),
     );
   }
 
@@ -28924,6 +32994,10 @@ class Paiement extends DataClass implements Insertable<Paiement> {
       mode: serializer.fromJson<String>(json['mode']),
       note: serializer.fromJson<String?>(json['note']),
       statut: serializer.fromJson<String>(json['statut']),
+      commandeId: serializer.fromJson<String?>(json['commandeId']),
+      echeance: serializer.fromJson<DateTime?>(json['echeance']),
+      chequeStatut: serializer.fromJson<String?>(json['chequeStatut']),
+      groupeId: serializer.fromJson<String?>(json['groupeId']),
     );
   }
   @override
@@ -28944,6 +33018,10 @@ class Paiement extends DataClass implements Insertable<Paiement> {
       'mode': serializer.toJson<String>(mode),
       'note': serializer.toJson<String?>(note),
       'statut': serializer.toJson<String>(statut),
+      'commandeId': serializer.toJson<String?>(commandeId),
+      'echeance': serializer.toJson<DateTime?>(echeance),
+      'chequeStatut': serializer.toJson<String?>(chequeStatut),
+      'groupeId': serializer.toJson<String?>(groupeId),
     };
   }
 
@@ -28962,6 +33040,10 @@ class Paiement extends DataClass implements Insertable<Paiement> {
     String? mode,
     Value<String?> note = const Value.absent(),
     String? statut,
+    Value<String?> commandeId = const Value.absent(),
+    Value<DateTime?> echeance = const Value.absent(),
+    Value<String?> chequeStatut = const Value.absent(),
+    Value<String?> groupeId = const Value.absent(),
   }) => Paiement(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -28979,6 +33061,10 @@ class Paiement extends DataClass implements Insertable<Paiement> {
     mode: mode ?? this.mode,
     note: note.present ? note.value : this.note,
     statut: statut ?? this.statut,
+    commandeId: commandeId.present ? commandeId.value : this.commandeId,
+    echeance: echeance.present ? echeance.value : this.echeance,
+    chequeStatut: chequeStatut.present ? chequeStatut.value : this.chequeStatut,
+    groupeId: groupeId.present ? groupeId.value : this.groupeId,
   );
   Paiement copyWithCompanion(PaiementsCompanion data) {
     return Paiement(
@@ -29000,6 +33086,14 @@ class Paiement extends DataClass implements Insertable<Paiement> {
       mode: data.mode.present ? data.mode.value : this.mode,
       note: data.note.present ? data.note.value : this.note,
       statut: data.statut.present ? data.statut.value : this.statut,
+      commandeId: data.commandeId.present
+          ? data.commandeId.value
+          : this.commandeId,
+      echeance: data.echeance.present ? data.echeance.value : this.echeance,
+      chequeStatut: data.chequeStatut.present
+          ? data.chequeStatut.value
+          : this.chequeStatut,
+      groupeId: data.groupeId.present ? data.groupeId.value : this.groupeId,
     );
   }
 
@@ -29019,7 +33113,11 @@ class Paiement extends DataClass implements Insertable<Paiement> {
           ..write('date: $date, ')
           ..write('mode: $mode, ')
           ..write('note: $note, ')
-          ..write('statut: $statut')
+          ..write('statut: $statut, ')
+          ..write('commandeId: $commandeId, ')
+          ..write('echeance: $echeance, ')
+          ..write('chequeStatut: $chequeStatut, ')
+          ..write('groupeId: $groupeId')
           ..write(')'))
         .toString();
   }
@@ -29040,6 +33138,10 @@ class Paiement extends DataClass implements Insertable<Paiement> {
     mode,
     note,
     statut,
+    commandeId,
+    echeance,
+    chequeStatut,
+    groupeId,
   );
   @override
   bool operator ==(Object other) =>
@@ -29058,7 +33160,11 @@ class Paiement extends DataClass implements Insertable<Paiement> {
           other.date == this.date &&
           other.mode == this.mode &&
           other.note == this.note &&
-          other.statut == this.statut);
+          other.statut == this.statut &&
+          other.commandeId == this.commandeId &&
+          other.echeance == this.echeance &&
+          other.chequeStatut == this.chequeStatut &&
+          other.groupeId == this.groupeId);
 }
 
 class PaiementsCompanion extends UpdateCompanion<Paiement> {
@@ -29076,6 +33182,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
   final Value<String> mode;
   final Value<String?> note;
   final Value<String> statut;
+  final Value<String?> commandeId;
+  final Value<DateTime?> echeance;
+  final Value<String?> chequeStatut;
+  final Value<String?> groupeId;
   final Value<int> rowid;
   const PaiementsCompanion({
     this.id = const Value.absent(),
@@ -29092,6 +33202,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
     this.mode = const Value.absent(),
     this.note = const Value.absent(),
     this.statut = const Value.absent(),
+    this.commandeId = const Value.absent(),
+    this.echeance = const Value.absent(),
+    this.chequeStatut = const Value.absent(),
+    this.groupeId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PaiementsCompanion.insert({
@@ -29109,6 +33223,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
     required String mode,
     this.note = const Value.absent(),
     this.statut = const Value.absent(),
+    this.commandeId = const Value.absent(),
+    this.echeance = const Value.absent(),
+    this.chequeStatut = const Value.absent(),
+    this.groupeId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : clientId = Value(clientId),
        montant = Value(montant),
@@ -29129,6 +33247,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
     Expression<String>? mode,
     Expression<String>? note,
     Expression<String>? statut,
+    Expression<String>? commandeId,
+    Expression<DateTime>? echeance,
+    Expression<String>? chequeStatut,
+    Expression<String>? groupeId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -29146,6 +33268,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
       if (mode != null) 'mode': mode,
       if (note != null) 'note': note,
       if (statut != null) 'statut': statut,
+      if (commandeId != null) 'commande_id': commandeId,
+      if (echeance != null) 'echeance': echeance,
+      if (chequeStatut != null) 'cheque_statut': chequeStatut,
+      if (groupeId != null) 'groupe_id': groupeId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -29165,6 +33291,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
     Value<String>? mode,
     Value<String?>? note,
     Value<String>? statut,
+    Value<String?>? commandeId,
+    Value<DateTime?>? echeance,
+    Value<String?>? chequeStatut,
+    Value<String?>? groupeId,
     Value<int>? rowid,
   }) {
     return PaiementsCompanion(
@@ -29182,6 +33312,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
       mode: mode ?? this.mode,
       note: note ?? this.note,
       statut: statut ?? this.statut,
+      commandeId: commandeId ?? this.commandeId,
+      echeance: echeance ?? this.echeance,
+      chequeStatut: chequeStatut ?? this.chequeStatut,
+      groupeId: groupeId ?? this.groupeId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -29231,6 +33365,18 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
     if (statut.present) {
       map['statut'] = Variable<String>(statut.value);
     }
+    if (commandeId.present) {
+      map['commande_id'] = Variable<String>(commandeId.value);
+    }
+    if (echeance.present) {
+      map['echeance'] = Variable<DateTime>(echeance.value);
+    }
+    if (chequeStatut.present) {
+      map['cheque_statut'] = Variable<String>(chequeStatut.value);
+    }
+    if (groupeId.present) {
+      map['groupe_id'] = Variable<String>(groupeId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -29254,6 +33400,10 @@ class PaiementsCompanion extends UpdateCompanion<Paiement> {
           ..write('mode: $mode, ')
           ..write('note: $note, ')
           ..write('statut: $statut, ')
+          ..write('commandeId: $commandeId, ')
+          ..write('echeance: $echeance, ')
+          ..write('chequeStatut: $chequeStatut, ')
+          ..write('groupeId: $groupeId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -29395,6 +33545,26 @@ class $RetoursClientTable extends RetoursClient
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _montantAvoirMeta = const VerificationMeta(
+    'montantAvoir',
+  );
+  @override
+  late final GeneratedColumn<double> montantAvoir = GeneratedColumn<double>(
+    'montant_avoir',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -29408,6 +33578,8 @@ class $RetoursClientTable extends RetoursClient
     quantite,
     motif,
     decision,
+    date,
+    montantAvoir,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -29498,6 +33670,21 @@ class $RetoursClientTable extends RetoursClient
         decision.isAcceptableOrUnknown(data['decision']!, _decisionMeta),
       );
     }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    }
+    if (data.containsKey('montant_avoir')) {
+      context.handle(
+        _montantAvoirMeta,
+        montantAvoir.isAcceptableOrUnknown(
+          data['montant_avoir']!,
+          _montantAvoirMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -29551,6 +33738,14 @@ class $RetoursClientTable extends RetoursClient
         DriftSqlType.string,
         data['${effectivePrefix}decision'],
       ),
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      ),
+      montantAvoir: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}montant_avoir'],
+      ),
     );
   }
 
@@ -29575,6 +33770,10 @@ class RetoursClientData extends DataClass
 
   /// `retouche`, `refabrication`, `avoir`.
   final String? decision;
+
+  /// v14 — L2 : date du retour et montant de l'avoir (DA) s'il y en a un.
+  final DateTime? date;
+  final double? montantAvoir;
   const RetoursClientData({
     required this.id,
     required this.createdAt,
@@ -29587,6 +33786,8 @@ class RetoursClientData extends DataClass
     required this.quantite,
     required this.motif,
     this.decision,
+    this.date,
+    this.montantAvoir,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -29605,6 +33806,12 @@ class RetoursClientData extends DataClass
     map['motif'] = Variable<String>(motif);
     if (!nullToAbsent || decision != null) {
       map['decision'] = Variable<String>(decision);
+    }
+    if (!nullToAbsent || date != null) {
+      map['date'] = Variable<DateTime>(date);
+    }
+    if (!nullToAbsent || montantAvoir != null) {
+      map['montant_avoir'] = Variable<double>(montantAvoir);
     }
     return map;
   }
@@ -29626,6 +33833,10 @@ class RetoursClientData extends DataClass
       decision: decision == null && nullToAbsent
           ? const Value.absent()
           : Value(decision),
+      date: date == null && nullToAbsent ? const Value.absent() : Value(date),
+      montantAvoir: montantAvoir == null && nullToAbsent
+          ? const Value.absent()
+          : Value(montantAvoir),
     );
   }
 
@@ -29646,6 +33857,8 @@ class RetoursClientData extends DataClass
       quantite: serializer.fromJson<int>(json['quantite']),
       motif: serializer.fromJson<String>(json['motif']),
       decision: serializer.fromJson<String?>(json['decision']),
+      date: serializer.fromJson<DateTime?>(json['date']),
+      montantAvoir: serializer.fromJson<double?>(json['montantAvoir']),
     );
   }
   @override
@@ -29663,6 +33876,8 @@ class RetoursClientData extends DataClass
       'quantite': serializer.toJson<int>(quantite),
       'motif': serializer.toJson<String>(motif),
       'decision': serializer.toJson<String?>(decision),
+      'date': serializer.toJson<DateTime?>(date),
+      'montantAvoir': serializer.toJson<double?>(montantAvoir),
     };
   }
 
@@ -29678,6 +33893,8 @@ class RetoursClientData extends DataClass
     int? quantite,
     String? motif,
     Value<String?> decision = const Value.absent(),
+    Value<DateTime?> date = const Value.absent(),
+    Value<double?> montantAvoir = const Value.absent(),
   }) => RetoursClientData(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -29692,6 +33909,8 @@ class RetoursClientData extends DataClass
     quantite: quantite ?? this.quantite,
     motif: motif ?? this.motif,
     decision: decision.present ? decision.value : this.decision,
+    date: date.present ? date.value : this.date,
+    montantAvoir: montantAvoir.present ? montantAvoir.value : this.montantAvoir,
   );
   RetoursClientData copyWithCompanion(RetoursClientCompanion data) {
     return RetoursClientData(
@@ -29710,6 +33929,10 @@ class RetoursClientData extends DataClass
       quantite: data.quantite.present ? data.quantite.value : this.quantite,
       motif: data.motif.present ? data.motif.value : this.motif,
       decision: data.decision.present ? data.decision.value : this.decision,
+      date: data.date.present ? data.date.value : this.date,
+      montantAvoir: data.montantAvoir.present
+          ? data.montantAvoir.value
+          : this.montantAvoir,
     );
   }
 
@@ -29726,7 +33949,9 @@ class RetoursClientData extends DataClass
           ..write('pieceId: $pieceId, ')
           ..write('quantite: $quantite, ')
           ..write('motif: $motif, ')
-          ..write('decision: $decision')
+          ..write('decision: $decision, ')
+          ..write('date: $date, ')
+          ..write('montantAvoir: $montantAvoir')
           ..write(')'))
         .toString();
   }
@@ -29744,6 +33969,8 @@ class RetoursClientData extends DataClass
     quantite,
     motif,
     decision,
+    date,
+    montantAvoir,
   );
   @override
   bool operator ==(Object other) =>
@@ -29759,7 +33986,9 @@ class RetoursClientData extends DataClass
           other.pieceId == this.pieceId &&
           other.quantite == this.quantite &&
           other.motif == this.motif &&
-          other.decision == this.decision);
+          other.decision == this.decision &&
+          other.date == this.date &&
+          other.montantAvoir == this.montantAvoir);
 }
 
 class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
@@ -29774,6 +34003,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
   final Value<int> quantite;
   final Value<String> motif;
   final Value<String?> decision;
+  final Value<DateTime?> date;
+  final Value<double?> montantAvoir;
   final Value<int> rowid;
   const RetoursClientCompanion({
     this.id = const Value.absent(),
@@ -29787,6 +34018,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
     this.quantite = const Value.absent(),
     this.motif = const Value.absent(),
     this.decision = const Value.absent(),
+    this.date = const Value.absent(),
+    this.montantAvoir = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RetoursClientCompanion.insert({
@@ -29801,6 +34034,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
     required int quantite,
     required String motif,
     this.decision = const Value.absent(),
+    this.date = const Value.absent(),
+    this.montantAvoir = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : livraisonId = Value(livraisonId),
        pieceId = Value(pieceId),
@@ -29818,6 +34053,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
     Expression<int>? quantite,
     Expression<String>? motif,
     Expression<String>? decision,
+    Expression<DateTime>? date,
+    Expression<double>? montantAvoir,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -29832,6 +34069,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
       if (quantite != null) 'quantite': quantite,
       if (motif != null) 'motif': motif,
       if (decision != null) 'decision': decision,
+      if (date != null) 'date': date,
+      if (montantAvoir != null) 'montant_avoir': montantAvoir,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -29848,6 +34087,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
     Value<int>? quantite,
     Value<String>? motif,
     Value<String?>? decision,
+    Value<DateTime?>? date,
+    Value<double?>? montantAvoir,
     Value<int>? rowid,
   }) {
     return RetoursClientCompanion(
@@ -29862,6 +34103,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
       quantite: quantite ?? this.quantite,
       motif: motif ?? this.motif,
       decision: decision ?? this.decision,
+      date: date ?? this.date,
+      montantAvoir: montantAvoir ?? this.montantAvoir,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -29902,6 +34145,12 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
     if (decision.present) {
       map['decision'] = Variable<String>(decision.value);
     }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (montantAvoir.present) {
+      map['montant_avoir'] = Variable<double>(montantAvoir.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -29922,6 +34171,8 @@ class RetoursClientCompanion extends UpdateCompanion<RetoursClientData> {
           ..write('quantite: $quantite, ')
           ..write('motif: $motif, ')
           ..write('decision: $decision, ')
+          ..write('date: $date, ')
+          ..write('montantAvoir: $montantAvoir, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -30082,6 +34333,63 @@ class $DevisEntetesTable extends DevisEntetes
       'REFERENCES commande (id)',
     ),
   );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _remplaceIdMeta = const VerificationMeta(
+    'remplaceId',
+  );
+  @override
+  late final GeneratedColumn<String> remplaceId = GeneratedColumn<String>(
+    'remplace_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _motifRefusMeta = const VerificationMeta(
+    'motifRefus',
+  );
+  @override
+  late final GeneratedColumn<String> motifRefus = GeneratedColumn<String>(
+    'motif_refus',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _motifRefusTexteMeta = const VerificationMeta(
+    'motifRefusTexte',
+  );
+  @override
+  late final GeneratedColumn<String> motifRefusTexte = GeneratedColumn<String>(
+    'motif_refus_texte',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _derniereRelanceMeta = const VerificationMeta(
+    'derniereRelance',
+  );
+  @override
+  late final GeneratedColumn<DateTime> derniereRelance =
+      GeneratedColumn<DateTime>(
+        'derniere_relance',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -30097,6 +34405,11 @@ class $DevisEntetesTable extends DevisEntetes
     statut,
     note,
     commandeId,
+    version,
+    remplaceId,
+    motifRefus,
+    motifRefusTexte,
+    derniereRelance,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -30195,6 +34508,42 @@ class $DevisEntetesTable extends DevisEntetes
         commandeId.isAcceptableOrUnknown(data['commande_id']!, _commandeIdMeta),
       );
     }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('remplace_id')) {
+      context.handle(
+        _remplaceIdMeta,
+        remplaceId.isAcceptableOrUnknown(data['remplace_id']!, _remplaceIdMeta),
+      );
+    }
+    if (data.containsKey('motif_refus')) {
+      context.handle(
+        _motifRefusMeta,
+        motifRefus.isAcceptableOrUnknown(data['motif_refus']!, _motifRefusMeta),
+      );
+    }
+    if (data.containsKey('motif_refus_texte')) {
+      context.handle(
+        _motifRefusTexteMeta,
+        motifRefusTexte.isAcceptableOrUnknown(
+          data['motif_refus_texte']!,
+          _motifRefusTexteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('derniere_relance')) {
+      context.handle(
+        _derniereRelanceMeta,
+        derniereRelance.isAcceptableOrUnknown(
+          data['derniere_relance']!,
+          _derniereRelanceMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -30256,6 +34605,26 @@ class $DevisEntetesTable extends DevisEntetes
         DriftSqlType.string,
         data['${effectivePrefix}commande_id'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      remplaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remplace_id'],
+      ),
+      motifRefus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}motif_refus'],
+      ),
+      motifRefusTexte: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}motif_refus_texte'],
+      ),
+      derniereRelance: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}derniere_relance'],
+      ),
     );
   }
 
@@ -30285,6 +34654,17 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
 
   /// Commande créée depuis ce devis accepté.
   final String? commandeId;
+
+  /// v13 — D1 : version (DEV-…-v2) et devis remplacé ; l'ancien passe en `remplace`.
+  final int version;
+  final String? remplaceId;
+
+  /// v13 — D5 : pourquoi le client a refusé (code de la liste + texte libre).
+  final String? motifRefus;
+  final String? motifRefusTexte;
+
+  /// v13 — D2 : dernière relance du client.
+  final DateTime? derniereRelance;
   const DevisEntete({
     required this.id,
     required this.createdAt,
@@ -30299,6 +34679,11 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     required this.statut,
     this.note,
     this.commandeId,
+    required this.version,
+    this.remplaceId,
+    this.motifRefus,
+    this.motifRefusTexte,
+    this.derniereRelance,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -30324,6 +34709,19 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     if (!nullToAbsent || commandeId != null) {
       map['commande_id'] = Variable<String>(commandeId);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || remplaceId != null) {
+      map['remplace_id'] = Variable<String>(remplaceId);
+    }
+    if (!nullToAbsent || motifRefus != null) {
+      map['motif_refus'] = Variable<String>(motifRefus);
+    }
+    if (!nullToAbsent || motifRefusTexte != null) {
+      map['motif_refus_texte'] = Variable<String>(motifRefusTexte);
+    }
+    if (!nullToAbsent || derniereRelance != null) {
+      map['derniere_relance'] = Variable<DateTime>(derniereRelance);
+    }
     return map;
   }
 
@@ -30348,6 +34746,19 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
       commandeId: commandeId == null && nullToAbsent
           ? const Value.absent()
           : Value(commandeId),
+      version: Value(version),
+      remplaceId: remplaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remplaceId),
+      motifRefus: motifRefus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(motifRefus),
+      motifRefusTexte: motifRefusTexte == null && nullToAbsent
+          ? const Value.absent()
+          : Value(motifRefusTexte),
+      derniereRelance: derniereRelance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(derniereRelance),
     );
   }
 
@@ -30370,6 +34781,11 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
       statut: serializer.fromJson<String>(json['statut']),
       note: serializer.fromJson<String?>(json['note']),
       commandeId: serializer.fromJson<String?>(json['commandeId']),
+      version: serializer.fromJson<int>(json['version']),
+      remplaceId: serializer.fromJson<String?>(json['remplaceId']),
+      motifRefus: serializer.fromJson<String?>(json['motifRefus']),
+      motifRefusTexte: serializer.fromJson<String?>(json['motifRefusTexte']),
+      derniereRelance: serializer.fromJson<DateTime?>(json['derniereRelance']),
     );
   }
   @override
@@ -30389,6 +34805,11 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
       'statut': serializer.toJson<String>(statut),
       'note': serializer.toJson<String?>(note),
       'commandeId': serializer.toJson<String?>(commandeId),
+      'version': serializer.toJson<int>(version),
+      'remplaceId': serializer.toJson<String?>(remplaceId),
+      'motifRefus': serializer.toJson<String?>(motifRefus),
+      'motifRefusTexte': serializer.toJson<String?>(motifRefusTexte),
+      'derniereRelance': serializer.toJson<DateTime?>(derniereRelance),
     };
   }
 
@@ -30406,6 +34827,11 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     String? statut,
     Value<String?> note = const Value.absent(),
     Value<String?> commandeId = const Value.absent(),
+    int? version,
+    Value<String?> remplaceId = const Value.absent(),
+    Value<String?> motifRefus = const Value.absent(),
+    Value<String?> motifRefusTexte = const Value.absent(),
+    Value<DateTime?> derniereRelance = const Value.absent(),
   }) => DevisEntete(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -30422,6 +34848,15 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     statut: statut ?? this.statut,
     note: note.present ? note.value : this.note,
     commandeId: commandeId.present ? commandeId.value : this.commandeId,
+    version: version ?? this.version,
+    remplaceId: remplaceId.present ? remplaceId.value : this.remplaceId,
+    motifRefus: motifRefus.present ? motifRefus.value : this.motifRefus,
+    motifRefusTexte: motifRefusTexte.present
+        ? motifRefusTexte.value
+        : this.motifRefusTexte,
+    derniereRelance: derniereRelance.present
+        ? derniereRelance.value
+        : this.derniereRelance,
   );
   DevisEntete copyWithCompanion(DevisEntetesCompanion data) {
     return DevisEntete(
@@ -30444,6 +34879,19 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
       commandeId: data.commandeId.present
           ? data.commandeId.value
           : this.commandeId,
+      version: data.version.present ? data.version.value : this.version,
+      remplaceId: data.remplaceId.present
+          ? data.remplaceId.value
+          : this.remplaceId,
+      motifRefus: data.motifRefus.present
+          ? data.motifRefus.value
+          : this.motifRefus,
+      motifRefusTexte: data.motifRefusTexte.present
+          ? data.motifRefusTexte.value
+          : this.motifRefusTexte,
+      derniereRelance: data.derniereRelance.present
+          ? data.derniereRelance.value
+          : this.derniereRelance,
     );
   }
 
@@ -30462,7 +34910,12 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
           ..write('validiteJours: $validiteJours, ')
           ..write('statut: $statut, ')
           ..write('note: $note, ')
-          ..write('commandeId: $commandeId')
+          ..write('commandeId: $commandeId, ')
+          ..write('version: $version, ')
+          ..write('remplaceId: $remplaceId, ')
+          ..write('motifRefus: $motifRefus, ')
+          ..write('motifRefusTexte: $motifRefusTexte, ')
+          ..write('derniereRelance: $derniereRelance')
           ..write(')'))
         .toString();
   }
@@ -30482,6 +34935,11 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
     statut,
     note,
     commandeId,
+    version,
+    remplaceId,
+    motifRefus,
+    motifRefusTexte,
+    derniereRelance,
   );
   @override
   bool operator ==(Object other) =>
@@ -30499,7 +34957,12 @@ class DevisEntete extends DataClass implements Insertable<DevisEntete> {
           other.validiteJours == this.validiteJours &&
           other.statut == this.statut &&
           other.note == this.note &&
-          other.commandeId == this.commandeId);
+          other.commandeId == this.commandeId &&
+          other.version == this.version &&
+          other.remplaceId == this.remplaceId &&
+          other.motifRefus == this.motifRefus &&
+          other.motifRefusTexte == this.motifRefusTexte &&
+          other.derniereRelance == this.derniereRelance);
 }
 
 class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
@@ -30516,6 +34979,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
   final Value<String> statut;
   final Value<String?> note;
   final Value<String?> commandeId;
+  final Value<int> version;
+  final Value<String?> remplaceId;
+  final Value<String?> motifRefus;
+  final Value<String?> motifRefusTexte;
+  final Value<DateTime?> derniereRelance;
   final Value<int> rowid;
   const DevisEntetesCompanion({
     this.id = const Value.absent(),
@@ -30531,6 +34999,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
     this.statut = const Value.absent(),
     this.note = const Value.absent(),
     this.commandeId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.remplaceId = const Value.absent(),
+    this.motifRefus = const Value.absent(),
+    this.motifRefusTexte = const Value.absent(),
+    this.derniereRelance = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DevisEntetesCompanion.insert({
@@ -30547,6 +35020,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
     this.statut = const Value.absent(),
     this.note = const Value.absent(),
     this.commandeId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.remplaceId = const Value.absent(),
+    this.motifRefus = const Value.absent(),
+    this.motifRefusTexte = const Value.absent(),
+    this.derniereRelance = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : clientId = Value(clientId),
        date = Value(date);
@@ -30564,6 +35042,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
     Expression<String>? statut,
     Expression<String>? note,
     Expression<String>? commandeId,
+    Expression<int>? version,
+    Expression<String>? remplaceId,
+    Expression<String>? motifRefus,
+    Expression<String>? motifRefusTexte,
+    Expression<DateTime>? derniereRelance,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -30580,6 +35063,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
       if (statut != null) 'statut': statut,
       if (note != null) 'note': note,
       if (commandeId != null) 'commande_id': commandeId,
+      if (version != null) 'version': version,
+      if (remplaceId != null) 'remplace_id': remplaceId,
+      if (motifRefus != null) 'motif_refus': motifRefus,
+      if (motifRefusTexte != null) 'motif_refus_texte': motifRefusTexte,
+      if (derniereRelance != null) 'derniere_relance': derniereRelance,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -30598,6 +35086,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
     Value<String>? statut,
     Value<String?>? note,
     Value<String?>? commandeId,
+    Value<int>? version,
+    Value<String?>? remplaceId,
+    Value<String?>? motifRefus,
+    Value<String?>? motifRefusTexte,
+    Value<DateTime?>? derniereRelance,
     Value<int>? rowid,
   }) {
     return DevisEntetesCompanion(
@@ -30614,6 +35107,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
       statut: statut ?? this.statut,
       note: note ?? this.note,
       commandeId: commandeId ?? this.commandeId,
+      version: version ?? this.version,
+      remplaceId: remplaceId ?? this.remplaceId,
+      motifRefus: motifRefus ?? this.motifRefus,
+      motifRefusTexte: motifRefusTexte ?? this.motifRefusTexte,
+      derniereRelance: derniereRelance ?? this.derniereRelance,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -30660,6 +35158,21 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
     if (commandeId.present) {
       map['commande_id'] = Variable<String>(commandeId.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (remplaceId.present) {
+      map['remplace_id'] = Variable<String>(remplaceId.value);
+    }
+    if (motifRefus.present) {
+      map['motif_refus'] = Variable<String>(motifRefus.value);
+    }
+    if (motifRefusTexte.present) {
+      map['motif_refus_texte'] = Variable<String>(motifRefusTexte.value);
+    }
+    if (derniereRelance.present) {
+      map['derniere_relance'] = Variable<DateTime>(derniereRelance.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -30682,6 +35195,11 @@ class DevisEntetesCompanion extends UpdateCompanion<DevisEntete> {
           ..write('statut: $statut, ')
           ..write('note: $note, ')
           ..write('commandeId: $commandeId, ')
+          ..write('version: $version, ')
+          ..write('remplaceId: $remplaceId, ')
+          ..write('motifRefus: $motifRefus, ')
+          ..write('motifRefusTexte: $motifRefusTexte, ')
+          ..write('derniereRelance: $derniereRelance, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -32714,6 +37232,17 @@ class $SyncFileAttenteTable extends SyncFileAttente
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta(
+    'utilisateurId',
+  );
+  @override
+  late final GeneratedColumn<String> utilisateurId = GeneratedColumn<String>(
+    'utilisateur_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     seq,
@@ -32722,6 +37251,7 @@ class $SyncFileAttenteTable extends SyncFileAttente
     donnees,
     creeLe,
     tentatives,
+    utilisateurId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -32779,6 +37309,15 @@ class $SyncFileAttenteTable extends SyncFileAttente
         tentatives.isAcceptableOrUnknown(data['tentatives']!, _tentativesMeta),
       );
     }
+    if (data.containsKey('utilisateur_id')) {
+      context.handle(
+        _utilisateurIdMeta,
+        utilisateurId.isAcceptableOrUnknown(
+          data['utilisateur_id']!,
+          _utilisateurIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -32812,6 +37351,10 @@ class $SyncFileAttenteTable extends SyncFileAttente
         DriftSqlType.int,
         data['${effectivePrefix}tentatives'],
       )!,
+      utilisateurId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}utilisateur_id'],
+      ),
     );
   }
 
@@ -32829,6 +37372,10 @@ class SyncFileAttenteData extends DataClass
   final String donnees;
   final DateTime creeLe;
   final int tentatives;
+
+  /// v15 — R7 : utilisateur connecté sur l'appareil quand la ligne a été écrite
+  /// (`sync_etat.utilisateur_session`), pour que le Serveur vérifie SES droits.
+  final String? utilisateurId;
   const SyncFileAttenteData({
     required this.seq,
     required this.nomTable,
@@ -32836,6 +37383,7 @@ class SyncFileAttenteData extends DataClass
     required this.donnees,
     required this.creeLe,
     required this.tentatives,
+    this.utilisateurId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -32846,6 +37394,9 @@ class SyncFileAttenteData extends DataClass
     map['donnees'] = Variable<String>(donnees);
     map['cree_le'] = Variable<DateTime>(creeLe);
     map['tentatives'] = Variable<int>(tentatives);
+    if (!nullToAbsent || utilisateurId != null) {
+      map['utilisateur_id'] = Variable<String>(utilisateurId);
+    }
     return map;
   }
 
@@ -32857,6 +37408,9 @@ class SyncFileAttenteData extends DataClass
       donnees: Value(donnees),
       creeLe: Value(creeLe),
       tentatives: Value(tentatives),
+      utilisateurId: utilisateurId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(utilisateurId),
     );
   }
 
@@ -32872,6 +37426,7 @@ class SyncFileAttenteData extends DataClass
       donnees: serializer.fromJson<String>(json['donnees']),
       creeLe: serializer.fromJson<DateTime>(json['creeLe']),
       tentatives: serializer.fromJson<int>(json['tentatives']),
+      utilisateurId: serializer.fromJson<String?>(json['utilisateurId']),
     );
   }
   @override
@@ -32884,6 +37439,7 @@ class SyncFileAttenteData extends DataClass
       'donnees': serializer.toJson<String>(donnees),
       'creeLe': serializer.toJson<DateTime>(creeLe),
       'tentatives': serializer.toJson<int>(tentatives),
+      'utilisateurId': serializer.toJson<String?>(utilisateurId),
     };
   }
 
@@ -32894,6 +37450,7 @@ class SyncFileAttenteData extends DataClass
     String? donnees,
     DateTime? creeLe,
     int? tentatives,
+    Value<String?> utilisateurId = const Value.absent(),
   }) => SyncFileAttenteData(
     seq: seq ?? this.seq,
     nomTable: nomTable ?? this.nomTable,
@@ -32901,6 +37458,9 @@ class SyncFileAttenteData extends DataClass
     donnees: donnees ?? this.donnees,
     creeLe: creeLe ?? this.creeLe,
     tentatives: tentatives ?? this.tentatives,
+    utilisateurId: utilisateurId.present
+        ? utilisateurId.value
+        : this.utilisateurId,
   );
   SyncFileAttenteData copyWithCompanion(SyncFileAttenteCompanion data) {
     return SyncFileAttenteData(
@@ -32912,6 +37472,9 @@ class SyncFileAttenteData extends DataClass
       tentatives: data.tentatives.present
           ? data.tentatives.value
           : this.tentatives,
+      utilisateurId: data.utilisateurId.present
+          ? data.utilisateurId.value
+          : this.utilisateurId,
     );
   }
 
@@ -32923,14 +37486,22 @@ class SyncFileAttenteData extends DataClass
           ..write('ligneId: $ligneId, ')
           ..write('donnees: $donnees, ')
           ..write('creeLe: $creeLe, ')
-          ..write('tentatives: $tentatives')
+          ..write('tentatives: $tentatives, ')
+          ..write('utilisateurId: $utilisateurId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(seq, nomTable, ligneId, donnees, creeLe, tentatives);
+  int get hashCode => Object.hash(
+    seq,
+    nomTable,
+    ligneId,
+    donnees,
+    creeLe,
+    tentatives,
+    utilisateurId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -32940,7 +37511,8 @@ class SyncFileAttenteData extends DataClass
           other.ligneId == this.ligneId &&
           other.donnees == this.donnees &&
           other.creeLe == this.creeLe &&
-          other.tentatives == this.tentatives);
+          other.tentatives == this.tentatives &&
+          other.utilisateurId == this.utilisateurId);
 }
 
 class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
@@ -32950,6 +37522,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
   final Value<String> donnees;
   final Value<DateTime> creeLe;
   final Value<int> tentatives;
+  final Value<String?> utilisateurId;
   const SyncFileAttenteCompanion({
     this.seq = const Value.absent(),
     this.nomTable = const Value.absent(),
@@ -32957,6 +37530,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
     this.donnees = const Value.absent(),
     this.creeLe = const Value.absent(),
     this.tentatives = const Value.absent(),
+    this.utilisateurId = const Value.absent(),
   });
   SyncFileAttenteCompanion.insert({
     this.seq = const Value.absent(),
@@ -32965,6 +37539,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
     required String donnees,
     required DateTime creeLe,
     this.tentatives = const Value.absent(),
+    this.utilisateurId = const Value.absent(),
   }) : nomTable = Value(nomTable),
        ligneId = Value(ligneId),
        donnees = Value(donnees),
@@ -32976,6 +37551,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
     Expression<String>? donnees,
     Expression<DateTime>? creeLe,
     Expression<int>? tentatives,
+    Expression<String>? utilisateurId,
   }) {
     return RawValuesInsertable({
       if (seq != null) 'seq': seq,
@@ -32984,6 +37560,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
       if (donnees != null) 'donnees': donnees,
       if (creeLe != null) 'cree_le': creeLe,
       if (tentatives != null) 'tentatives': tentatives,
+      if (utilisateurId != null) 'utilisateur_id': utilisateurId,
     });
   }
 
@@ -32994,6 +37571,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
     Value<String>? donnees,
     Value<DateTime>? creeLe,
     Value<int>? tentatives,
+    Value<String?>? utilisateurId,
   }) {
     return SyncFileAttenteCompanion(
       seq: seq ?? this.seq,
@@ -33002,6 +37580,7 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
       donnees: donnees ?? this.donnees,
       creeLe: creeLe ?? this.creeLe,
       tentatives: tentatives ?? this.tentatives,
+      utilisateurId: utilisateurId ?? this.utilisateurId,
     );
   }
 
@@ -33026,6 +37605,9 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
     if (tentatives.present) {
       map['tentatives'] = Variable<int>(tentatives.value);
     }
+    if (utilisateurId.present) {
+      map['utilisateur_id'] = Variable<String>(utilisateurId.value);
+    }
     return map;
   }
 
@@ -33037,7 +37619,8 @@ class SyncFileAttenteCompanion extends UpdateCompanion<SyncFileAttenteData> {
           ..write('ligneId: $ligneId, ')
           ..write('donnees: $donnees, ')
           ..write('creeLe: $creeLe, ')
-          ..write('tentatives: $tentatives')
+          ..write('tentatives: $tentatives, ')
+          ..write('utilisateurId: $utilisateurId')
           ..write(')'))
         .toString();
   }
@@ -33299,6 +37882,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $TransfertsOperationTable transfertsOperation =
       $TransfertsOperationTable(this);
+  late final $NotificationsAtelierTable notificationsAtelier =
+      $NotificationsAtelierTable(this);
+  late final $CommandesFournisseurTable commandesFournisseur =
+      $CommandesFournisseurTable(this);
   late final $TarificationsTable tarifications = $TarificationsTable(this);
   late final $LivraisonsTable livraisons = $LivraisonsTable(this);
   late final $LivraisonLignesTable livraisonLignes = $LivraisonLignesTable(
@@ -33454,6 +38041,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_achat_piece',
     'CREATE INDEX idx_achat_piece ON achat (piece_id)',
   );
+  late final Index idxSousTraitanceOp = Index(
+    'idx_sous_traitance_op',
+    'CREATE INDEX idx_sous_traitance_op ON sous_traitance (operation_id, statut)',
+  );
   late final Index idxFicheStatut = Index(
     'idx_fiche_statut',
     'CREATE INDEX idx_fiche_statut ON fiche_imprimee (statut)',
@@ -33477,6 +38068,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxTransfertAffectation = Index(
     'idx_transfert_affectation',
     'CREATE INDEX idx_transfert_affectation ON transfert_operation (affectation_id, date)',
+  );
+  late final Index idxNotificationDest = Index(
+    'idx_notification_dest',
+    'CREATE INDEX idx_notification_dest ON notification (destinataire_id, lu)',
   );
   late final Index idxLivraisonClient = Index(
     'idx_livraison_client',
@@ -33557,6 +38152,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     articlesStock,
     mouvementsStock,
     transfertsOperation,
+    notificationsAtelier,
+    commandesFournisseur,
     tarifications,
     livraisons,
     livraisonLignes,
@@ -33603,12 +38200,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxPointageRev,
     idxControlePiece,
     idxAchatPiece,
+    idxSousTraitanceOp,
     idxFicheStatut,
     idxPresenceOuvrier,
     idxArticleStockMatiere,
     idxMouvementStockArticle,
     idxMouvementStockAchat,
     idxTransfertAffectation,
+    idxNotificationDest,
     idxLivraisonClient,
     idxLivraisonLigneL,
     idxLivraisonLigneP,

@@ -28,8 +28,8 @@ import 'demo_grande.dart';
 /// propagée aux téléphones par la synchronisation).
 class DemoService {
   DemoService(this.db, {Hachage? hachage, Horloge? horloge, this.dossierPlans})
-      : hachage = hachage ?? const Hachage(),
-        horloge = horloge ?? const HorlogeSysteme();
+    : hachage = hachage ?? const Hachage(),
+      horloge = horloge ?? const HorlogeSysteme();
   final AppDatabase db;
 
   /// Dossier des plans (PDF de la grande démo) ; null = plans en base seulement.
@@ -55,10 +55,14 @@ class DemoService {
   static const seuilGrande = 100;
 
   /// Nombre de commandes de démonstration actuellement chargées.
-  Future<int> nombreCommandes() async => (await db
-          .customSelect("SELECT COUNT(*) AS n FROM commande WHERE supprime = 0 AND appareil_origine = ?1", variables: [Variable.withString(appareil)])
-          .getSingle())
-      .read<int>('n');
+  Future<int> nombreCommandes() async =>
+      (await db
+              .customSelect(
+                "SELECT COUNT(*) AS n FROM commande WHERE supprime = 0 AND appareil_origine = ?1",
+                variables: [Variable.withString(appareil)],
+              )
+              .getSingle())
+          .read<int>('n');
 
   Future<void> charger({String suffixe = 'démo'}) async {
     if (await estChargee()) return;
@@ -82,35 +86,62 @@ class DemoService {
 
     // --- Personnes
     final roleOuvrier = await role('ouvrier');
-    Future<String> ouvrier(String nom) =>
-        utilisateurs.creer(SaisieUtilisateur(nom: '$nom ($suffixe)', pin: pinOuvriers, roleIds: {roleOuvrier}), acteur: acteurSys);
+    Future<String> ouvrier(String nom) => utilisateurs.creer(
+      SaisieUtilisateur(nom: '$nom ($suffixe)', pin: pinOuvriers, roleIds: {roleOuvrier}),
+      acteur: acteurSys,
+    );
     final karim = await ouvrier('Karim');
     final yacine = await ouvrier('Yacine');
     final samir = await ouvrier('Samir');
     final chef = await utilisateurs.creer(
-        SaisieUtilisateur(nom: 'Chef d\'atelier ($suffixe)', pin: pinOuvriers, roleIds: {await role('responsable')}),
-        acteur: acteurSys);
+      SaisieUtilisateur(nom: 'Chef d\'atelier ($suffixe)', pin: pinOuvriers, roleIds: {await role('responsable')}),
+      acteur: acteurSys,
+    );
     final resp = Acteur(utilisateurId: chef, appareilId: appareil);
 
     // --- Machines
-    final tourCn = await machines.creer(SaisieMachine(nom: 'Tour CN 1 ($suffixe)', type: 'Tour CN', ouvrierIds: {karim, samir}), acteur: resp);
-    final fraiseuse =
-        await machines.creer(SaisieMachine(nom: 'Fraiseuse 3 axes ($suffixe)', type: 'Fraiseuse CN', ouvrierIds: {yacine}), acteur: resp);
-    final tourConv = await machines.creer(SaisieMachine(nom: 'Tour conventionnel ($suffixe)', type: 'Tour', ouvrierIds: {samir, karim}), acteur: resp);
+    final tourCn = await machines.creer(
+      SaisieMachine(nom: 'Tour CN 1 ($suffixe)', type: 'Tour CN', ouvrierIds: {karim, samir}),
+      acteur: resp,
+    );
+    final fraiseuse = await machines.creer(
+      SaisieMachine(nom: 'Fraiseuse 3 axes ($suffixe)', type: 'Fraiseuse CN', ouvrierIds: {yacine}),
+      acteur: resp,
+    );
+    final tourConv = await machines.creer(
+      SaisieMachine(nom: 'Tour conventionnel ($suffixe)', type: 'Tour', ouvrierIds: {samir, karim}),
+      acteur: resp,
+    );
 
     // --- Clients
-    final meca = await clients.creer(SaisieClient(societe: 'SARL Méca Blida ($suffixe)', telephone: '0555 00 00 01'), acteur: resp);
-    final hydro = await clients.creer(SaisieClient(societe: 'EURL Hydro Mitidja ($suffixe)', telephone: '0661 00 00 02'), acteur: resp);
-    final agri = await clients.creer(SaisieClient(societe: 'Agri Pièces ($suffixe)', telephone: '0770 00 00 03'), acteur: resp);
+    final meca = await clients.creer(
+      SaisieClient(societe: 'SARL Méca Blida ($suffixe)', telephone: '0555 00 00 01'),
+      acteur: resp,
+    );
+    final hydro = await clients.creer(
+      SaisieClient(societe: 'EURL Hydro Mitidja ($suffixe)', telephone: '0661 00 00 02'),
+      acteur: resp,
+    );
+    final agri = await clients.creer(
+      SaisieClient(societe: 'Agri Pièces ($suffixe)', telephone: '0770 00 00 03'),
+      acteur: resp,
+    );
 
     final jour = DateTime(reel.toLocal().year, reel.toLocal().month, reel.toLocal().day);
     // Les numéros DEMO-… d'une démo retirée restent en base (suppression logique) : on continue après.
     var n = (await db.customSelect("SELECT COUNT(*) AS n FROM commande WHERE numero LIKE 'DEMO-%'").getSingle()).read<int>('n');
-    Future<String> piece(String clientId, String designation, int quantite, {int delaiJours = 7, String priorite = 'normale', String? brut}) async {
+    Future<String> piece(
+      String clientId,
+      String designation,
+      int quantite, {
+      int delaiJours = 7,
+      String priorite = 'normale',
+      String? brut,
+    }) async {
       n++;
       // Une seule transaction : la numérotation du Serveur ne peut pas passer entre deux.
       return db.transaction(() async {
-      final cmd = await commandes.creer(
+        final cmd = await commandes.creer(
           SaisieCommande(
             clientId: clientId,
             dateCommande: jour.subtract(const Duration(days: 8)).toUtc(),
@@ -130,8 +161,13 @@ class DemoService {
 
     Future<void> jusquaFabrication(String p, String operation, String typeMachine, {String? brut, double? minutes}) async {
       await flux.avancer(p, acteur: resp);
-      await flux.definirPreparation(p,
-          operations: [(description: operation, typeMachine: typeMachine)], minutesEstimees: [minutes], brut: brut, acteur: resp);
+      await flux.definirPreparation(
+        p,
+        operations: [(description: operation, typeMachine: typeMachine)],
+        minutesEstimees: [minutes],
+        brut: brut,
+        acteur: resp,
+      );
       await flux.avancer(p, acteur: resp);
       await flux.confirmerAchat(p, quantite: 5, fournisseur: 'Métaux Démo', acteur: resp);
     }
@@ -141,7 +177,10 @@ class DemoService {
 
     // Journées des ouvriers
     for (final o in [karim, yacine, samir]) {
-      await journee.commencerJournee(o, acteur: Acteur(utilisateurId: o, appareilId: appareil));
+      await journee.commencerJournee(
+        o,
+        acteur: Acteur(utilisateurId: o, appareilId: appareil),
+      );
       h.avancer(const Duration(minutes: 4));
     }
     Acteur ouv(String id) => Acteur(utilisateurId: id, appareilId: appareil);
@@ -214,8 +253,13 @@ class DemoService {
   Future<void> chargerGrande({void Function(int fait, int total)? progression}) async {
     if (await estChargee()) await retirer();
     try {
-      await SimulationGrandeDemo(db, hachage: hachage, reel: horloge.maintenant(), dossierPlans: dossierPlans, progression: progression)
-          .executer();
+      await SimulationGrandeDemo(
+        db,
+        hachage: hachage,
+        reel: horloge.maintenant(),
+        dossierPlans: dossierPlans,
+        progression: progression,
+      ).executer();
     } finally {
       // Même en cas d'erreur, tout ce qui a été créé reste retirable d'un clic.
       await _memoriser();
@@ -226,7 +270,9 @@ class DemoService {
   Future<void> _memoriser() async {
     final lignes = <String, List<String>>{};
     for (final t in tablesSynchronisees) {
-      final ids = await db.customSelect('SELECT id FROM "$t" WHERE appareil_origine = ?1', variables: [Variable.withString(appareil)]).get();
+      final ids = await db
+          .customSelect('SELECT id FROM "$t" WHERE appareil_origine = ?1', variables: [Variable.withString(appareil)])
+          .get();
       if (ids.isNotEmpty) lignes[t] = [for (final r in ids) r.read<String>('id')];
     }
     await _ecrire(lignes);
@@ -234,29 +280,29 @@ class DemoService {
 
   /// Retire toutes les données de démonstration (suppression logique, synchronisée).
   Future<int> retirer() => db.transaction(() async {
-        final r = await (db.select(db.parametres)..where((p) => p.cle.equals(cle))).getSingleOrNull();
-        if (r == null) return 0;
-        final v = jsonDecode(r.valeur);
-        if (v is! Map) return 0;
-        final now = horloge.maintenant().toIso8601String();
-        var total = 0;
-        for (final e in v.entries) {
-          if (!tablesSynchronisees.contains(e.key)) continue;
-          final ids = (e.value as List).cast<String>();
-          for (var i = 0; i < ids.length; i += 500) {
-            final lot = ids.sublist(i, (i + 500).clamp(0, ids.length));
-            final marques = List.filled(lot.length, '?').join(',');
-            total += await db.customUpdate(
-              'UPDATE "${e.key}" SET supprime = 1, updated_at = ? WHERE id IN ($marques)',
-              variables: [Variable.withString(now), for (final id in lot) Variable.withString(id)],
-              updates: db.allTables.toSet(),
-              updateKind: UpdateKind.update,
-            );
-          }
-        }
-        await _ecrire(const {});
-        return total;
-      });
+    final r = await (db.select(db.parametres)..where((p) => p.cle.equals(cle))).getSingleOrNull();
+    if (r == null) return 0;
+    final v = jsonDecode(r.valeur);
+    if (v is! Map) return 0;
+    final now = horloge.maintenant().toIso8601String();
+    var total = 0;
+    for (final e in v.entries) {
+      if (!tablesSynchronisees.contains(e.key)) continue;
+      final ids = (e.value as List).cast<String>();
+      for (var i = 0; i < ids.length; i += 500) {
+        final lot = ids.sublist(i, (i + 500).clamp(0, ids.length));
+        final marques = List.filled(lot.length, '?').join(',');
+        total += await db.customUpdate(
+          'UPDATE "${e.key}" SET supprime = 1, updated_at = ? WHERE id IN ($marques)',
+          variables: [Variable.withString(now), for (final id in lot) Variable.withString(id)],
+          updates: db.allTables.toSet(),
+          updateKind: UpdateKind.update,
+        );
+      }
+    }
+    await _ecrire(const {});
+    return total;
+  });
 
   Future<void> _ecrire(Map<String, List<String>> lignes) =>
       ParametresRepository(db, horloge: horloge).ecrire(cle, lignes, appareilId: appareil);

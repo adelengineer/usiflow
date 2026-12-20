@@ -47,6 +47,10 @@ class SyncFileAttente extends Table {
   TextColumn get donnees => text()();
   DateTimeColumn get creeLe => dateTime()();
   IntColumn get tentatives => integer().withDefault(const Constant(0))();
+
+  /// v15 — R7 : utilisateur connecté sur l'appareil quand la ligne a été écrite
+  /// (`sync_etat.utilisateur_session`), pour que le Serveur vérifie SES droits.
+  TextColumn get utilisateurId => text().nullable()();
 }
 
 /// État de synchronisation local (clé → valeur) :

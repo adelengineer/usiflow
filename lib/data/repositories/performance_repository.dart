@@ -55,8 +55,7 @@ class TrsMachine {
     return t.inSeconds == 0 ? null : marche.inSeconds / t.inSeconds;
   }
 
-  double? get performance =>
-      marcheEstimable.inSeconds == 0 ? null : minutesEstimeesProduites * 60 / marcheEstimable.inSeconds;
+  double? get performance => marcheEstimable.inSeconds == 0 ? null : minutesEstimeesProduites * 60 / marcheEstimable.inSeconds;
 
   double? get qualite => quantiteControlee == 0 ? null : (quantiteControlee - quantiteRejetee) / quantiteControlee;
 
@@ -77,7 +76,8 @@ class EstimeReel {
   final int quantite;
 
   /// Écart en % du réel par rapport à l'estimé (+ = plus long que prévu).
-  double? get ecartPct => minutesEstimees == null || minutesEstimees == 0 ? null : (minutesReelles - minutesEstimees!) / minutesEstimees! * 100;
+  double? get ecartPct =>
+      minutesEstimees == null || minutesEstimees == 0 ? null : (minutesReelles - minutesEstimees!) / minutesEstimees! * 100;
 }
 
 /// Estimé vs réel et TRS (OEE) par machine.
@@ -93,22 +93,26 @@ class PerformanceRepository {
     Pointage? ouvert;
     for (final p in pointages) {
       if (ouvert != null && p.horodatage.isAfter(ouvert.horodatage)) {
-        res.add(Segment(
-          enMarche: ouvert.type != 'pause',
-          debut: ouvert.horodatage,
-          fin: p.horodatage,
-          motifId: ouvert.type == 'pause' ? ouvert.motifPauseId : null,
-        ));
+        res.add(
+          Segment(
+            enMarche: ouvert.type != 'pause',
+            debut: ouvert.horodatage,
+            fin: p.horodatage,
+            motifId: ouvert.type == 'pause' ? ouvert.motifPauseId : null,
+          ),
+        );
       }
       ouvert = p.type == 'fin' ? null : p;
     }
     if (ouvert != null && maintenant.isAfter(ouvert.horodatage)) {
-      res.add(Segment(
-        enMarche: ouvert.type != 'pause',
-        debut: ouvert.horodatage,
-        fin: maintenant,
-        motifId: ouvert.type == 'pause' ? ouvert.motifPauseId : null,
-      ));
+      res.add(
+        Segment(
+          enMarche: ouvert.type != 'pause',
+          debut: ouvert.horodatage,
+          fin: maintenant,
+          motifId: ouvert.type == 'pause' ? ouvert.motifPauseId : null,
+        ),
+      );
     }
     return res;
   }
@@ -117,14 +121,15 @@ class PerformanceRepository {
     final piece = await (db.select(db.pieces)..where((p) => p.id.equals(pieceId))).getSingle();
     final ops = await (db.select(db.operations)..where((o) => o.pieceId.equals(pieceId) & o.supprime.equals(false))).get();
     final estimees = ops.where((o) => o.minutesEstimees != null).toList();
-    final aff = await (db.select(db.affectations)..where((a) => a.operationId.isIn(ops.map((o) => o.id).toList()) & a.supprime.equals(false)))
-        .get();
+    final aff = await (db.select(
+      db.affectations,
+    )..where((a) => a.operationId.isIn(ops.map((o) => o.id).toList()) & a.supprime.equals(false))).get();
     final pts = aff.isEmpty
         ? <Pointage>[]
         : await (db.select(db.pointages)
-              ..where((p) => p.affectationId.isIn(aff.map((a) => a.id).toList()) & p.supprime.equals(false))
-              ..orderBy([(p) => OrderingTerm.asc(p.horodatage)]))
-            .get();
+                ..where((p) => p.affectationId.isIn(aff.map((a) => a.id).toList()) & p.supprime.equals(false))
+                ..orderBy([(p) => OrderingTerm.asc(p.horodatage)]))
+              .get();
     final maintenant = horloge.maintenant();
     var reel = Duration.zero;
     for (final a in aff) {
@@ -145,28 +150,33 @@ class PerformanceRepository {
   Future<List<TrsMachine>> trs(DateTime debut, DateTime fin) async {
     final maintenant = horloge.maintenant();
     final borne = maintenant.isBefore(fin) ? maintenant : fin;
-    final machines = await (db.select(db.machines)
-          ..where((m) => m.supprime.equals(false))
-          ..orderBy([(m) => OrderingTerm.asc(m.nom)]))
-        .get();
-    final pts = await (db.select(db.pointages)
-          ..where((p) =>
-              p.supprime.equals(false) &
-              p.horodatage.isBiggerOrEqualValue(debut.subtract(const Duration(days: 2))) &
-              p.horodatage.isSmallerThanValue(fin))
-          ..orderBy([(p) => OrderingTerm.asc(p.horodatage)]))
-        .get();
+    final machines =
+        await (db.select(db.machines)
+              ..where((m) => m.supprime.equals(false))
+              ..orderBy([(m) => OrderingTerm.asc(m.nom)]))
+            .get();
+    final pts =
+        await (db.select(db.pointages)
+              ..where(
+                (p) =>
+                    p.supprime.equals(false) &
+                    p.horodatage.isBiggerOrEqualValue(debut.subtract(const Duration(days: 2))) &
+                    p.horodatage.isSmallerThanValue(fin),
+              )
+              ..orderBy([(p) => OrderingTerm.asc(p.horodatage)]))
+            .get();
     final affIds = pts.map((p) => p.affectationId).toSet().toList();
     final affs = affIds.isEmpty ? <Affectation>[] : await (db.select(db.affectations)..where((a) => a.id.isIn(affIds))).get();
     final ops = {
-      for (final o in affs.isEmpty
-          ? <Operation>[]
-          : await (db.select(db.operations)..where((o) => o.id.isIn(affs.map((a) => a.operationId).toSet().toList()))).get())
+      for (final o
+          in affs.isEmpty
+              ? <Operation>[]
+              : await (db.select(db.operations)..where((o) => o.id.isIn(affs.map((a) => a.operationId).toSet().toList()))).get())
         o.id: o,
     };
-    final controles = await (db.select(db.controles)
-          ..where((c) => c.supprime.equals(false) & c.date.isBiggerOrEqualValue(debut) & c.date.isSmallerThanValue(fin)))
-        .get();
+    final controles = await (db.select(
+      db.controles,
+    )..where((c) => c.supprime.equals(false) & c.date.isBiggerOrEqualValue(debut) & c.date.isSmallerThanValue(fin))).get();
 
     final res = <TrsMachine>[];
     for (final m in machines) {
@@ -196,16 +206,18 @@ class PerformanceRepository {
         if (op?.minutesEstimees != null) marcheEstimable += marcheA;
       }
       final ctl = controles.where((c) => piecesMachine.contains(c.pieceId));
-      res.add(TrsMachine(
-        machine: m,
-        marche: marche,
-        arret: arret,
-        marcheEstimable: marcheEstimable,
-        minutesEstimeesProduites: estimeProduit,
-        quantiteFaite: faite,
-        quantiteControlee: ctl.fold(0, (t, c) => t + c.quantiteControlee),
-        quantiteRejetee: ctl.fold(0, (t, c) => t + c.quantiteRejetee),
-      ));
+      res.add(
+        TrsMachine(
+          machine: m,
+          marche: marche,
+          arret: arret,
+          marcheEstimable: marcheEstimable,
+          minutesEstimeesProduites: estimeProduit,
+          quantiteFaite: faite,
+          quantiteControlee: ctl.fold(0, (t, c) => t + c.quantiteControlee),
+          quantiteRejetee: ctl.fold(0, (t, c) => t + c.quantiteRejetee),
+        ),
+      );
     }
     return res;
   }

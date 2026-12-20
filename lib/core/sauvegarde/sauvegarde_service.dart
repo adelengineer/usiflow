@@ -1,10 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:drift/drift.dart';
+import 'package:sqlite3/sqlite3.dart' as sql;
 
 import '../../data/db/database.dart';
+import '../util/disque_plein.dart';
 import '../util/horloge.dart';
+
+export '../util/disque_plein.dart';
 
 /// Une sauvegarde présente dans le dossier.
 class FichierSauvegarde {
@@ -25,9 +30,24 @@ class FichierSauvegarde {
 /// - « Copie de protection des séquences » (`sequences-protection.json`) : mise à jour à
 ///   chaque numéro émis, pour qu'après la restauration d'une vieille sauvegarde on ne
 ///   réutilise JAMAIS un numéro de commande ou de BL déjà donné.
+/// La copie choisie est abîmée (coupure pendant l'écriture, disque) : pas de restauration.
+class SauvegardeEndommagee implements Exception {
+  const SauvegardeEndommagee();
+}
+
+/// J3 — la sauvegarde n'a pas pu être écrite ([disquePlein] : plus de place sur le disque).
+/// Rien n'est laissé derrière (pas de fichier `.partiel`) ; les copies précédentes sont gardées.
+class SauvegardeEchouee implements Exception, EchecDisquePlein {
+  const SauvegardeEchouee({required this.disquePlein, this.cause});
+  @override
+  final bool disquePlein;
+  final Object? cause;
+  @override
+  String toString() => 'SauvegardeEchouee(disquePlein: $disquePlein, $cause)';
+}
+
 class SauvegardeService {
-  SauvegardeService(this.db, {required this.dossier, this.conserver = 14, Horloge? horloge})
-      : horloge = horloge ?? const HorlogeSysteme();
+  SauvegardeService(this.db, {required this.dossier, this.conserver = 7, Horloge? horloge}) : horloge = horloge ?? const HorlogeSysteme();
 
   final AppDatabase db;
   final Directory dossier;
@@ -75,19 +95,95 @@ class SauvegardeService {
 
   Future<FichierSauvegarde> sauvegarder() async {
     await dossier.create(recursive: true);
+    // J3 — restes d'essais ratés (disque plein, coupure) : ils prennent la place d'une copie entière.
+    await supprimerPartiels();
     final maintenant = horloge.maintenant().toLocal();
     final cible = File('${dossier.path}${Platform.pathSeparator}${nomPour(maintenant)}');
+    // R5 — écrite sous un nom temporaire puis renommée : une coupure de courant ne laisse
+    // jamais une copie « la plus récente » à moitié écrite dans la liste.
+    final tmp = File('${cible.path}.partiel');
+    try {
+      await db.customStatement('VACUUM INTO ?', [tmp.path]);
+    } catch (e) {
+      try {
+        if (await tmp.exists()) await tmp.delete();
+      } on FileSystemException {
+        // Rien de plus à faire : supprimé au prochain essai.
+      }
+      throw SauvegardeEchouee(disquePlein: estDisquePlein(e), cause: e);
+    }
+    // Copie vérifiée avant de prendre la place d'une bonne : une base endommagée (disque
+    // qui lâche) est vue le jour même (alerte rouge), pas le jour où on veut restaurer.
+    final chemin = tmp.path;
+    if (!await Isolate.run(() => estIntacte(File(chemin)))) {
+      try {
+        await tmp.delete();
+      } on FileSystemException {
+        // Supprimé au prochain essai.
+      }
+      throw SauvegardeEchouee(disquePlein: false, cause: 'PRAGMA quick_check : copie endommagée');
+    }
     if (await cible.exists()) await cible.delete();
-    await db.customStatement('VACUUM INTO ?', [cible.path]);
+    await tmp.rename(cible.path);
     await ecrireProtection();
     await _nettoyer();
     return FichierSauvegarde(cible, maintenant, await cible.length());
   }
 
+  /// Supprime les fichiers `.partiel` laissés par une sauvegarde interrompue.
+  Future<int> supprimerPartiels() async {
+    if (!await dossier.exists()) return 0;
+    var n = 0;
+    await for (final e in dossier.list()) {
+      if (e is File && e.path.endsWith('$extension.partiel')) {
+        try {
+          await e.delete();
+          n++;
+        } on FileSystemException {
+          // Fichier verrouillé : réessayé la prochaine fois.
+        }
+      }
+    }
+    return n;
+  }
+
+  /// J4 — copies gardées : les [conserver] plus récentes (une par jour), puis la plus
+  /// récente de chacune des [semainesGardees] semaines et des [moisGardes] mois précédents.
+  /// Un an d'historique avec ~23 copies au lieu de 365.
+  static const semainesGardees = 4;
+  static const moisGardes = 12;
+
+  static Set<String> aGarder(List<FichierSauvegarde> liste, int conserver) {
+    final triee = [...liste]..sort((a, b) => b.date.compareTo(a.date));
+    final n = conserver < 1 ? 1 : conserver;
+    String semaine(DateTime d) {
+      final lundi = DateTime(d.year, d.month, d.day - (d.weekday - 1));
+      return '${lundi.year}-${lundi.month}-${lundi.day}';
+    }
+
+    String mois(DateTime d) => '${d.year}-${d.month}';
+    final garder = <String>{};
+    final semaines = <String>{}, moisVus = <String>{};
+    for (final (i, f) in triee.indexed) {
+      final s = semaine(f.date), m = mois(f.date);
+      var garde = i < n;
+      // Les copies quotidiennes couvrent déjà leur semaine et leur mois.
+      if (!garde && !semaines.contains(s) && semaines.length < semainesGardees + 1) garde = true;
+      if (!garde && !moisVus.contains(m) && moisVus.length < moisGardes + 1) garde = true;
+      if (garde) {
+        garder.add(f.fichier.path);
+        semaines.add(s);
+        moisVus.add(m);
+      }
+    }
+    return garder;
+  }
+
   Future<void> _nettoyer() async {
     final liste = await lister();
-    for (final f in liste.skip(conserver < 1 ? 1 : conserver)) {
-      await f.fichier.delete();
+    final garder = aGarder(liste, conserver);
+    for (final f in liste) {
+      if (!garder.contains(f.fichier.path)) await f.fichier.delete();
     }
   }
 
@@ -162,18 +258,44 @@ class SauvegardeService {
       if (annee == null) continue;
       final s = await (db.select(db.sequences)..where((x) => x.serie.equals(serie) & x.annee.equals(annee))).getSingleOrNull();
       if (s == null) {
-        await db.into(db.sequences).insert(
-            SequencesCompanion.insert(serie: serie, annee: annee, dernierNumero: Value(e.value), createdAt: Value(now), updatedAt: Value(now)));
+        await db
+            .into(db.sequences)
+            .insert(
+              SequencesCompanion.insert(
+                serie: serie,
+                annee: annee,
+                dernierNumero: Value(e.value),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+              ),
+            );
       } else if (s.dernierNumero < e.value) {
-        await (db.update(db.sequences)..where((x) => x.id.equals(s.id)))
-            .write(SequencesCompanion(dernierNumero: Value(e.value), updatedAt: Value(now)));
+        await (db.update(
+          db.sequences,
+        )..where((x) => x.id.equals(s.id))).write(SequencesCompanion(dernierNumero: Value(e.value), updatedAt: Value(now)));
       }
+    }
+  }
+
+  /// R5 — la copie est-elle une base SQLite intacte (PRAGMA quick_check) ?
+  static bool estIntacte(File f) {
+    try {
+      final d = sql.sqlite3.open(f.path, mode: sql.OpenMode.readOnly);
+      try {
+        final r = d.select('PRAGMA quick_check');
+        return r.length == 1 && r.first.values.first == 'ok';
+      } finally {
+        d.close();
+      }
+    } catch (_) {
+      return false;
     }
   }
 
   // ------------------------------------------------------------------ Restauration
   /// Prépare la restauration : elle se fait au prochain démarrage, avant l'ouverture de la base.
   Future<void> preparerRestauration(FichierSauvegarde s, {required File base}) async {
+    if (!estIntacte(s.fichier)) throw const SauvegardeEndommagee();
     final marqueur = File('${base.parent.path}${Platform.pathSeparator}$marqueurRestauration');
     await marqueur.writeAsString(jsonEncode({'source': s.fichier.path, 'dossier': dossier.path}), flush: true);
   }
@@ -187,7 +309,7 @@ class SauvegardeService {
     final j = jsonDecode(await marqueur.readAsString()) as Map<String, dynamic>;
     await marqueur.delete();
     final source = File(j['source'] as String);
-    if (!await source.exists()) return null;
+    if (!await source.exists() || !estIntacte(source)) return null;
     if (await base.exists()) {
       final d = DateTime.now();
       await base.copy('${base.parent.path}${Platform.pathSeparator}avant-restauration-${nomPour(d).substring(prefixe.length)}');

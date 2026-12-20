@@ -6,6 +6,7 @@ import '../../core/util/horloge.dart';
 import '../../core/util/ids.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
+import 'notifications_repository.dart';
 
 enum ErreurPlan { formatNonSupporte, fichierVide, fichierTropGros, pieceInconnue }
 
@@ -75,10 +76,11 @@ class PlansRepository {
   }
 
   /// Tous les fichiers joints à la pièce (plans de tous indices, photos, CAO), du plus récent au plus ancien.
-  Stream<List<Plan>> surveillerFichiersPiece(String pieceId) => (db.select(db.plans)
-        ..where((p) => p.pieceId.equals(pieceId) & p.supprime.equals(false))
-        ..orderBy([(p) => OrderingTerm.desc(p.date)]))
-      .watch();
+  Stream<List<Plan>> surveillerFichiersPiece(String pieceId) =>
+      (db.select(db.plans)
+            ..where((p) => p.pieceId.equals(pieceId) & p.supprime.equals(false))
+            ..orderBy([(p) => OrderingTerm.desc(p.date)]))
+          .watch();
 
   Future<Plan?> parId(String id) => (db.select(db.plans)..where((p) => p.id.equals(id))).getSingleOrNull();
 
@@ -142,6 +144,14 @@ class PlansRepository {
         action: cao ? 'fichier_cao_ajoute' : (ancien == null ? 'plan_ajoute' : 'plan_remplace'),
         details: {'planId': plan.id, 'indice': plan.indice, 'nom': nomFichier},
       );
+      // Nouvel indice : les ouvriers qui ont la pièce dans leur file sont prévenus.
+      if (!cao && ancien != null) {
+        await NotificationsRepository(
+          db,
+          historique,
+          horloge: horloge,
+        ).envoyerAuxOuvriersDeLaPiece(pieceId, TypeNotification.planModifie, texte: '${ancien.indice} → ${plan.indice}', acteur: acteur);
+      }
       return plan;
     });
   }

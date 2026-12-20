@@ -55,15 +55,15 @@ FROM article_stock a LEFT JOIN matiere m ON m.id = a.matiere_id
 WHERE a.supprime = 0''';
 
   ArticleStockDetail _detail(QueryRow r) => ArticleStockDetail(
-        article: db.articlesStock.map(r.data),
-        // Arrondi au millième : 0,1 + 0,2 ne doit pas afficher 0,30000000000000004.
-        disponible: (r.read<double>('dispo') * 1000).roundToDouble() / 1000,
-        matiereNom: r.readNullable<String>('matiere_nom'),
-        dernierMouvement: switch (r.readNullable<String>('dernier')) {
-          null => null,
-          final d => DateTime.parse(d),
-        },
-      );
+    article: db.articlesStock.map(r.data),
+    // Arrondi au millième : 0,1 + 0,2 ne doit pas afficher 0,30000000000000004.
+    disponible: (r.read<double>('dispo') * 1000).roundToDouble() / 1000,
+    matiereNom: r.readNullable<String>('matiere_nom'),
+    dernierMouvement: switch (r.readNullable<String>('dernier')) {
+      null => null,
+      final d => DateTime.parse(d),
+    },
+  );
 
   /// Articles actifs (ou tous), triés par matière puis dimension.
   Stream<List<ArticleStockDetail>> surveiller({bool inclureInactifs = false}) => db
@@ -90,10 +90,16 @@ WHERE mv.article_id = ?1 AND mv.supprime = 0 ORDER BY mv.date DESC, mv.created_a
         readsFrom: {db.mouvementsStock, db.utilisateurs, db.pieces},
       )
       .watch()
-      .map((rows) => [
-            for (final r in rows)
-              MouvementDetail(db.mouvementsStock.map(r.data), auteur: r.readNullable<String>('auteur'), pieceNumero: r.readNullable<String>('piece_numero')),
-          ]);
+      .map(
+        (rows) => [
+          for (final r in rows)
+            MouvementDetail(
+              db.mouvementsStock.map(r.data),
+              auteur: r.readNullable<String>('auteur'),
+              pieceNumero: r.readNullable<String>('piece_numero'),
+            ),
+        ],
+      );
 
   // ------------------------------------------------------------ Articles
   /// Crée ou modifie un article. Même matière + même dimension + même unité = doublon
@@ -106,51 +112,67 @@ WHERE mv.article_id = ?1 AND mv.supprime = 0 ORDER BY mv.date DESC, mv.created_a
     String? emplacement,
     String? note,
     required Acteur acteur,
-  }) =>
-      db.transaction(() async {
-        final dim = dimension.trim().replaceAll(RegExp(r'\s+'), ' ');
-        if (dim.isEmpty) throw const StockException(ErreurStock.dimensionVide);
-        final existants = await (db.select(db.articlesStock)
-              ..where((a) => a.supprime.equals(false) & a.unite.equals(unite) &
-                  (matiereId == null ? a.matiereId.isNull() : a.matiereId.equals(matiereId))))
+  }) => db.transaction(() async {
+    final dim = dimension.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (dim.isEmpty) throw const StockException(ErreurStock.dimensionVide);
+    final existants =
+        await (db.select(db.articlesStock)..where(
+              (a) =>
+                  a.supprime.equals(false) &
+                  a.unite.equals(unite) &
+                  (matiereId == null ? a.matiereId.isNull() : a.matiereId.equals(matiereId)),
+            ))
             .get();
-        // Comparaison en Dart : lower() de SQLite ignore « Ø / ø ».
-        if (existants.any((a) => a.id != id && a.dimension.toLowerCase() == dim.toLowerCase())) {
-          throw const StockException(ErreurStock.doublon);
-        }
-        final now = horloge.maintenant();
-        String? vide(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
-        if (id == null) {
-          final r = await db.into(db.articlesStock).insertReturning(ArticlesStockCompanion.insert(
-                matiereId: Value(matiereId),
-                dimension: dim,
-                unite: Value(unite),
-                emplacement: Value(vide(emplacement)),
-                note: Value(vide(note)),
-                createdAt: Value(now),
-                updatedAt: Value(now),
-                appareilOrigine: Value(acteur.appareilId),
-              ));
-          await historique.journaliser(acteur: acteur, entite: 'article_stock', entiteId: r.id, action: 'creation', details: {'dimension': dim});
-          return r.id;
-        }
-        await (db.update(db.articlesStock)..where((a) => a.id.equals(id))).write(ArticlesStockCompanion(
-          matiereId: Value(matiereId),
-          dimension: Value(dim),
-          unite: Value(unite),
-          emplacement: Value(vide(emplacement)),
-          note: Value(vide(note)),
-          updatedAt: Value(now),
-          appareilOrigine: Value(acteur.appareilId),
-        ));
-        await historique.journaliser(acteur: acteur, entite: 'article_stock', entiteId: id, action: 'modification');
-        return id;
-      });
+    // Comparaison en Dart : lower() de SQLite ignore « Ø / ø ».
+    if (existants.any((a) => a.id != id && a.dimension.toLowerCase() == dim.toLowerCase())) {
+      throw const StockException(ErreurStock.doublon);
+    }
+    final now = horloge.maintenant();
+    String? vide(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
+    if (id == null) {
+      final r = await db
+          .into(db.articlesStock)
+          .insertReturning(
+            ArticlesStockCompanion.insert(
+              matiereId: Value(matiereId),
+              dimension: dim,
+              unite: Value(unite),
+              emplacement: Value(vide(emplacement)),
+              note: Value(vide(note)),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              appareilOrigine: Value(acteur.appareilId),
+            ),
+          );
+      await historique.journaliser(
+        acteur: acteur,
+        entite: 'article_stock',
+        entiteId: r.id,
+        action: 'creation',
+        details: {'dimension': dim},
+      );
+      return r.id;
+    }
+    await (db.update(db.articlesStock)..where((a) => a.id.equals(id))).write(
+      ArticlesStockCompanion(
+        matiereId: Value(matiereId),
+        dimension: Value(dim),
+        unite: Value(unite),
+        emplacement: Value(vide(emplacement)),
+        note: Value(vide(note)),
+        updatedAt: Value(now),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
+    await historique.journaliser(acteur: acteur, entite: 'article_stock', entiteId: id, action: 'modification');
+    return id;
+  });
 
   /// Désactiver = n'est plus proposé aux Achats ; jamais effacé (les mouvements y font référence).
   Future<void> definirActif(String id, bool actif, {required Acteur acteur}) async {
-    await (db.update(db.articlesStock)..where((a) => a.id.equals(id)))
-        .write(ArticlesStockCompanion(actif: Value(actif), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)));
+    await (db.update(db.articlesStock)..where((a) => a.id.equals(id))).write(
+      ArticlesStockCompanion(actif: Value(actif), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+    );
     await historique.journaliser(acteur: acteur, entite: 'article_stock', entiteId: id, action: actif ? 'reactivation' : 'desactivation');
   }
 
@@ -165,19 +187,23 @@ WHERE mv.article_id = ?1 AND mv.supprime = 0 ORDER BY mv.date DESC, mv.created_a
     required Acteur acteur,
   }) async {
     final now = horloge.maintenant();
-    final r = await db.into(db.mouvementsStock).insertReturning(MouvementsStockCompanion.insert(
-          articleId: articleId,
-          quantite: quantite,
-          origine: origine,
-          pieceId: Value(pieceId),
-          achatId: Value(achatId),
-          note: Value(note == null || note.trim().isEmpty ? null : note.trim()),
-          date: now,
-          utilisateurId: Value(acteur.utilisateurId),
-          createdAt: Value(now),
-          updatedAt: Value(now),
-          appareilOrigine: Value(acteur.appareilId),
-        ));
+    final r = await db
+        .into(db.mouvementsStock)
+        .insertReturning(
+          MouvementsStockCompanion.insert(
+            articleId: articleId,
+            quantite: quantite,
+            origine: origine,
+            pieceId: Value(pieceId),
+            achatId: Value(achatId),
+            note: Value(note == null || note.trim().isEmpty ? null : note.trim()),
+            date: now,
+            utilisateurId: Value(acteur.utilisateurId),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            appareilOrigine: Value(acteur.appareilId),
+          ),
+        );
     await historique.journaliser(
       acteur: acteur,
       entite: 'mouvement_stock',
@@ -198,13 +224,12 @@ WHERE mv.article_id = ?1 AND mv.supprime = 0 ORDER BY mv.date DESC, mv.created_a
     String? pieceId,
     String? note,
     required Acteur acteur,
-  }) =>
-      db.transaction(() async {
-        if (!(quantite > 0) || quantite.isInfinite) throw const StockException(ErreurStock.quantiteInvalide);
-        final a = await article(articleId);
-        if (!a.article.actif) throw const StockException(ErreurStock.articleInactif);
-        return _mouvement(articleId, quantite, origine, pieceId: pieceId, note: note, acteur: acteur);
-      });
+  }) => db.transaction(() async {
+    if (!(quantite > 0) || quantite.isInfinite) throw const StockException(ErreurStock.quantiteInvalide);
+    final a = await article(articleId);
+    if (!a.article.actif) throw const StockException(ErreurStock.articleInactif);
+    return _mouvement(articleId, quantite, origine, pieceId: pieceId, note: note, acteur: acteur);
+  });
 
   /// Sortie : jamais plus que le disponible (le stock ne descend pas sous zéro).
   Future<String> sortie(
@@ -215,13 +240,12 @@ WHERE mv.article_id = ?1 AND mv.supprime = 0 ORDER BY mv.date DESC, mv.created_a
     String? achatId,
     String? note,
     required Acteur acteur,
-  }) =>
-      db.transaction(() async {
-        if (!(quantite > 0) || quantite.isInfinite) throw const StockException(ErreurStock.quantiteInvalide);
-        final dispo = await disponible(articleId);
-        if (quantite > dispo + 1e-9) throw const StockException(ErreurStock.insuffisant);
-        return _mouvement(articleId, -quantite, origine, pieceId: pieceId, achatId: achatId, note: note, acteur: acteur);
-      });
+  }) => db.transaction(() async {
+    if (!(quantite > 0) || quantite.isInfinite) throw const StockException(ErreurStock.quantiteInvalide);
+    final dispo = await disponible(articleId);
+    if (quantite > dispo + 1e-9) throw const StockException(ErreurStock.insuffisant);
+    return _mouvement(articleId, -quantite, origine, pieceId: pieceId, achatId: achatId, note: note, acteur: acteur);
+  });
 
   /// Inventaire : la quantité comptée devient le disponible ; l'écart est écrit
   /// (origine `inventaire`). Rien n'est écrit si l'écart est nul.
@@ -238,9 +262,9 @@ WHERE mv.article_id = ?1 AND mv.supprime = 0 ORDER BY mv.date DESC, mv.created_a
   /// Retour arrière des Achats : chaque sortie liée à ces lignes d'achat revient au stock.
   Future<void> annulerSortiesAchats(List<String> achatIds, {required Acteur acteur}) async {
     if (achatIds.isEmpty) return;
-    final sorties = await (db.select(db.mouvementsStock)
-          ..where((m) => m.achatId.isIn(achatIds) & m.supprime.equals(false) & m.origine.equals('piece')))
-        .get();
+    final sorties = await (db.select(
+      db.mouvementsStock,
+    )..where((m) => m.achatId.isIn(achatIds) & m.supprime.equals(false) & m.origine.equals('piece'))).get();
     for (final s in sorties) {
       await _mouvement(s.articleId, -s.quantite, 'annulation', pieceId: s.pieceId, achatId: s.achatId, acteur: acteur);
     }

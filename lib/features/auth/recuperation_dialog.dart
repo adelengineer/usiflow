@@ -85,13 +85,13 @@ class _RecuperationDialogState extends State<_RecuperationDialog> {
   }
 
   Future<void> _verifierCode() => _executer(() async {
-        final admins = await widget.service.verifierCode(_code.text);
-        setState(() {
-          _admins = admins;
-          _choisi = admins.isEmpty ? null : admins.first.id;
-          if (admins.isEmpty) _erreur = context.l10n.recuperationAucunAdmin;
-        });
-      });
+    final admins = await widget.service.verifierCode(_code.text);
+    setState(() {
+      _admins = admins;
+      _choisi = admins.isEmpty ? null : admins.first.id;
+      if (admins.isEmpty) _erreur = context.l10n.recuperationAucunAdmin;
+    });
+  });
 
   Future<void> _valider() async {
     final l = context.l10n;
@@ -120,74 +120,85 @@ class _RecuperationDialogState extends State<_RecuperationDialog> {
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (admins == null) ...[
-              Text(l.recuperationExplication),
-              const SizedBox(height: 12),
-              Row(children: [
-                Expanded(
-                  child: SelectableText(widget.fichier.path,
-                      key: const Key('recup-chemin'), style: const TextStyle(fontSize: 12, fontFamily: 'monospace')),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (admins == null) ...[
+                Text(l.recuperationExplication),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SelectableText(
+                        widget.fichier.path,
+                        key: const Key('recup-chemin'),
+                        style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: MaterialLocalizations.of(context).copyButtonLabel,
+                      onPressed: () => Clipboard.setData(ClipboardData(text: widget.fichier.path)),
+                      icon: const Icon(Icons.copy, size: 18),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  tooltip: MaterialLocalizations.of(context).copyButtonLabel,
-                  onPressed: () => Clipboard.setData(ClipboardData(text: widget.fichier.path)),
-                  icon: const Icon(Icons.copy, size: 18),
+                if (Platform.isWindows)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton.icon(
+                      onPressed: _ouvrirDossier,
+                      icon: const Icon(Icons.folder_open_outlined),
+                      label: Text(l.ouvrirDossier),
+                    ),
+                  ),
+                const SizedBox(height: 14),
+                TextField(
+                  key: const Key('recup-code'),
+                  controller: _code,
+                  autofocus: true,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)],
+                  onSubmitted: (_) => _verifierCode(),
+                  decoration: InputDecoration(labelText: l.codeRecuperation, prefixIcon: const Icon(Icons.pin_outlined)),
                 ),
-              ]),
-              if (Platform.isWindows)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: OutlinedButton.icon(
-                    onPressed: _ouvrirDossier,
-                    icon: const Icon(Icons.folder_open_outlined),
-                    label: Text(l.ouvrirDossier),
+              ] else ...[
+                Text(l.recuperationChoisirCompte),
+                const SizedBox(height: 12),
+                RadioGroup<String>(
+                  groupValue: _choisi,
+                  onChanged: (v) => setState(() => _choisi = v),
+                  child: Column(
+                    children: [
+                      for (final u in admins)
+                        RadioListTile<String>(
+                          key: Key('recup-admin-${u.identifiant}'),
+                          value: u.id,
+                          title: Text(u.nom),
+                          subtitle: Text('${l.identifiant} : ${u.identifiant ?? '—'}'),
+                        ),
+                    ],
                   ),
                 ),
-              const SizedBox(height: 14),
-              TextField(
-                key: const Key('recup-code'),
-                controller: _code,
-                autofocus: true,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)],
-                onSubmitted: (_) => _verifierCode(),
-                decoration: InputDecoration(labelText: l.codeRecuperation, prefixIcon: const Icon(Icons.pin_outlined)),
-              ),
-            ] else ...[
-              Text(l.recuperationChoisirCompte),
-              const SizedBox(height: 12),
-              RadioGroup<String>(
-                groupValue: _choisi,
-                onChanged: (v) => setState(() => _choisi = v),
-                child: Column(children: [
-                  for (final u in admins)
-                    RadioListTile<String>(
-                      key: Key('recup-admin-${u.identifiant}'),
-                      value: u.id,
-                      title: Text(u.nom),
-                      subtitle: Text('${l.identifiant} : ${u.identifiant ?? '—'}'),
-                    ),
-                ]),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                key: const Key('recup-mdp'),
-                controller: _mdp,
-                obscureText: true,
-                decoration: InputDecoration(labelText: l.nouveauMotDePasse, prefixIcon: const Icon(Icons.lock_outline)),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                key: const Key('recup-confirmation'),
-                controller: _confirmation,
-                obscureText: true,
-                onSubmitted: (_) => _valider(),
-                decoration: InputDecoration(labelText: l.confirmerMotDePasse, prefixIcon: const Icon(Icons.lock_outline)),
-              ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const Key('recup-mdp'),
+                  controller: _mdp,
+                  obscureText: true,
+                  decoration: InputDecoration(labelText: l.nouveauMotDePasse, prefixIcon: const Icon(Icons.lock_outline)),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  key: const Key('recup-confirmation'),
+                  controller: _confirmation,
+                  obscureText: true,
+                  onSubmitted: (_) => _valider(),
+                  decoration: InputDecoration(labelText: l.confirmerMotDePasse, prefixIcon: const Icon(Icons.lock_outline)),
+                ),
+              ],
+              if (_erreur != null) ...[const SizedBox(height: 12), Bandeau.erreur(_erreur!)],
             ],
-            if (_erreur != null) ...[const SizedBox(height: 12), Bandeau.erreur(_erreur!)],
-          ]),
+          ),
         ),
       ),
       actions: [

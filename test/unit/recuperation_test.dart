@@ -42,8 +42,10 @@ void main() {
     expect(() => r.verifierCode('00000000x'), throwsA(isA<RecuperationException>()));
     final admins = await r.verifierCode(codeDuFichier());
     expect(admins.map((u) => u.id), [admin]);
-    await expectLater(() => r.reinitialiser(admin, '123'),
-        throwsA(isA<RecuperationException>().having((e) => e.erreur, 'erreur', ErreurRecuperation.motDePasseCourt)));
+    await expectLater(
+      () => r.reinitialiser(admin, '123'),
+      throwsA(isA<RecuperationException>().having((e) => e.erreur, 'erreur', ErreurRecuperation.motDePasseCourt)),
+    );
     await r.reinitialiser(admin, 'nouveau1');
 
     expect(r.fichier.existsSync(), isFalse);
@@ -56,8 +58,10 @@ void main() {
     await c.creerAdmin();
     await r.genererCode();
     c.horloge.avancer(RecuperationService.validite + const Duration(seconds: 1));
-    await expectLater(() => r.verifierCode(codeDuFichier()),
-        throwsA(isA<RecuperationException>().having((e) => e.erreur, 'erreur', ErreurRecuperation.codeExpire)));
+    await expectLater(
+      () => r.verifierCode(codeDuFichier()),
+      throwsA(isA<RecuperationException>().having((e) => e.erreur, 'erreur', ErreurRecuperation.codeExpire)),
+    );
 
     await r.genererCode();
     final bon = codeDuFichier();
@@ -65,8 +69,10 @@ void main() {
     for (var i = 0; i < RecuperationService.essaisMax - 1; i++) {
       await expectLater(() => r.verifierCode(faux), throwsA(isA<RecuperationException>()));
     }
-    await expectLater(() => r.verifierCode(faux),
-        throwsA(isA<RecuperationException>().having((e) => e.erreur, 'erreur', ErreurRecuperation.tropDEssais)));
+    await expectLater(
+      () => r.verifierCode(faux),
+      throwsA(isA<RecuperationException>().having((e) => e.erreur, 'erreur', ErreurRecuperation.tropDEssais)),
+    );
     await expectLater(() => r.verifierCode(bon), throwsA(isA<RecuperationException>()));
   });
 }

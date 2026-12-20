@@ -13,6 +13,7 @@ enum Section {
   preparation('preparation', Icons.architecture),
   affectation('affectation', Icons.precision_manufacturing_outlined),
   saisie('saisie', Icons.edit_note_outlined),
+  sousTraitance('sous-traitance', Icons.outbound_outlined),
   journee('journee', Icons.today_outlined),
   achats('achats', Icons.shopping_cart_outlined),
   stock('stock', Icons.warehouse_outlined),
@@ -35,7 +36,7 @@ enum Section {
     devis => 'tarification',
     preparation => 'ingenieur',
     achats || stock => 'achats',
-    affectation || saisie || journee => 'fabrication',
+    affectation || saisie || journee || sousTraitance => 'fabrication',
     controle => 'controle',
     tarification => 'tarification',
     livraison => 'livraison',
@@ -59,6 +60,7 @@ enum Section {
     preparation => p.voit(EtapeCode.ingenieur),
     affectation => p.a(Droit.affecter),
     saisie => p.a(Droit.affecter),
+    sousTraitance => p.a(Droit.affecter),
     journee => p.a(Droit.affecter),
     achats => p.voit(EtapeCode.achats),
     stock => p.voit(EtapeCode.achats),
@@ -78,6 +80,7 @@ enum Section {
     preparation => l.navPreparation,
     affectation => l.navAffectation,
     saisie => l.navSaisie,
+    sousTraitance => l.navSousTraitance,
     journee => l.navJournee,
     achats => l.navAchats,
     stock => l.navStock,
@@ -97,6 +100,7 @@ enum Section {
     preparation => l.sousTitrePreparation,
     affectation => l.sousTitreAffectation,
     saisie => l.sousTitreSaisie,
+    sousTraitance => l.sousTitreSousTraitance,
     journee => l.sousTitreJournee,
     achats => l.sousTitreAchats,
     stock => l.sousTitreStock,
@@ -110,23 +114,24 @@ enum Section {
 
   /// Conseils de la visite guidée (une ligne = un conseil).
   String visite(AppLocalizations l) => switch (this) {
-        todo => l.visiteTodo,
-        suivi => l.visiteSuivi,
-        commandes => l.visiteCommandes,
-        devis => l.visiteDevis,
-        preparation => l.visitePreparation,
-        affectation => l.visiteAffectation,
-        saisie => l.visiteSaisie,
-        journee => l.visiteJournee,
-        achats => l.visiteAchats,
-        stock => l.visiteStock,
-        controle => l.visiteControle,
-        tarification => l.visiteTarification,
-        livraison => l.visiteLivraison,
-        archive => l.visiteArchive,
-        notifications => l.visiteNotifications,
-        parametres => l.visiteParametres,
-      };
+    todo => l.visiteTodo,
+    suivi => l.visiteSuivi,
+    commandes => l.visiteCommandes,
+    devis => l.visiteDevis,
+    preparation => l.visitePreparation,
+    affectation => l.visiteAffectation,
+    saisie => l.visiteSaisie,
+    sousTraitance => l.visiteSousTraitance,
+    journee => l.visiteJournee,
+    achats => l.visiteAchats,
+    stock => l.visiteStock,
+    controle => l.visiteControle,
+    tarification => l.visiteTarification,
+    livraison => l.visiteLivraison,
+    archive => l.visiteArchive,
+    notifications => l.visiteNotifications,
+    parametres => l.visiteParametres,
+  };
 
   /// Premier écran après connexion = « que dois-je faire maintenant » pour CE rôle (§ 5).
   static Section accueil(Permissions p) {
@@ -157,7 +162,7 @@ enum GroupeNav {
   general([Section.todo, Section.suivi]),
   bureau([Section.devis, Section.commandes]),
   preparation([Section.preparation, Section.achats, Section.stock]),
-  production([Section.affectation, Section.saisie, Section.journee]),
+  production([Section.affectation, Section.saisie, Section.sousTraitance, Section.journee]),
   cloture([Section.controle, Section.tarification, Section.livraison, Section.archive]);
 
   const GroupeNav(this.sections);

@@ -10,7 +10,12 @@ void main() {
   testWidgets('Menu en groupes, cloche, menu replié + disposition enregistrée par utilisateur puis réinitialisée', (tester) async {
     final c = await tester.runAsync(Contexte.creer);
     await tester.runAsync(() => c!.creerAdmin());
-    await lancer(tester, c!.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c!.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
     await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
     await tester.tap(find.byKey(const Key('login-valider')));
@@ -22,8 +27,11 @@ void main() {
     }
     double y(String k) => tester.getTopLeft(find.byKey(Key(k))).dy;
     expect(y('nav-devis'), lessThan(y('nav-commandes')));
-    await tester.scrollUntilVisible(find.byKey(const Key('nav-affectation')), 100,
-        scrollable: find.descendant(of: find.byKey(const Key('menu-lateral')), matching: find.byType(Scrollable)).first);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('nav-affectation')),
+      100,
+      scrollable: find.descendant(of: find.byKey(const Key('menu-lateral')), matching: find.byType(Scrollable)).first,
+    );
     expect(y('nav-achats'), lessThan(y('nav-affectation')));
     // Notifications = cloche en haut, Paramètres fixé en bas.
     expect(find.byKey(const Key('nav-notifications')), findsOneWidget);

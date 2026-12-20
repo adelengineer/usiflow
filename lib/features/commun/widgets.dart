@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/util/disque_plein.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
 
@@ -191,7 +192,11 @@ class Etiquette extends StatelessWidget {
           ? t
           : Row(
               mainAxisSize: MainAxisSize.min,
-              children: [Icon(icone, size: 14, color: couleur), const SizedBox(width: 4), Flexible(child: t)],
+              children: [
+                Icon(icone, size: 14, color: couleur),
+                const SizedBox(width: 4),
+                Flexible(child: t),
+              ],
             ),
     );
   }
@@ -306,6 +311,8 @@ String codeLangue(String code) => switch (code) {
 
 /// Message bref en bas d'écran, avec « Annuler » optionnel (au lieu de « Êtes-vous sûr ? », § 5).
 void afficherMessage(BuildContext context, String texte, {VoidCallback? onAnnuler, bool erreur = false}) {
+  // J3 — erreur technique « database or disk is full » : message clair à la place.
+  if (erreur && signalerSiDisquePlein(texte)) texte = context.l10n.disquePlein;
   final m = ScaffoldMessenger.of(context);
   m.hideCurrentSnackBar();
   m.showSnackBar(
@@ -559,7 +566,7 @@ class _DefilementHorizontalState extends State<DefilementHorizontal> {
           children: [
             IconButton.filledTonal(
               key: const Key('defiler-precedent'),
-            tooltip: Localizations.of<AppLocalizations>(context, AppLocalizations)?.precedent,
+              tooltip: Localizations.of<AppLocalizations>(context, AppLocalizations)?.precedent,
               visualDensity: VisualDensity.compact,
               onPressed: _c.position.pixels <= 0 ? null : () => _aller(-largeur),
               icon: Icon(rtl ? Icons.chevron_right : Icons.chevron_left),
@@ -567,7 +574,7 @@ class _DefilementHorizontalState extends State<DefilementHorizontal> {
             const SizedBox(width: 6),
             IconButton.filledTonal(
               key: const Key('defiler-suivant'),
-            tooltip: Localizations.of<AppLocalizations>(context, AppLocalizations)?.suivant,
+              tooltip: Localizations.of<AppLocalizations>(context, AppLocalizations)?.suivant,
               visualDensity: VisualDensity.compact,
               onPressed: _c.position.pixels >= _c.position.maxScrollExtent ? null : () => _aller(largeur),
               icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),

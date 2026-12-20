@@ -64,8 +64,8 @@ class UtilisateurRoles extends Table with ColonnesSync {
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [
-        {utilisateurId, roleId},
-      ];
+    {utilisateurId, roleId},
+  ];
 }
 
 @TableIndex(name: 'idx_machine_rev', columns: {#rev})
@@ -99,8 +99,8 @@ class UtilisateurMachines extends Table with ColonnesSync {
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [
-        {utilisateurId, machineId},
-      ];
+    {utilisateurId, machineId},
+  ];
 }
 
 /// Société cliente. Les informations fiscales sont toutes optionnelles (§ 4 Facturation ouverte).
@@ -228,8 +228,8 @@ class PreferencesUtilisateur extends Table with ColonnesSync {
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [
-        {utilisateurId, cle},
-      ];
+    {utilisateurId, cle},
+  ];
 }
 
 /// Appareil connu du Serveur (téléphone, poste client, poste admin, serveur).
@@ -263,8 +263,8 @@ class Sequences extends Table with ColonnesSync {
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [
-        {serie, annee},
-      ];
+    {serie, annee},
+  ];
 }
 
 /// Méthode de tarification versionnée : chaque prix garde la version utilisée.

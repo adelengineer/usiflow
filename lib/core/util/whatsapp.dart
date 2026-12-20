@@ -27,6 +27,5 @@ abstract final class WhatsApp {
   static String remplir(String modele, Map<String, String> valeurs) =>
       modele.replaceAllMapped(RegExp(r'\[(\w+)\]'), (m) => valeurs[m.group(1)] ?? m.group(0)!);
 
-  static Uri lien(String numeroInternational, String texte) =>
-      Uri.https('wa.me', '/$numeroInternational', {'text': texte});
+  static Uri lien(String numeroInternational, String texte) => Uri.https('wa.me', '/$numeroInternational', {'text': texte});
 }

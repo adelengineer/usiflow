@@ -111,10 +111,7 @@ class PoigneeLargeur extends ConsumerWidget {
               child: Container(
                 width: visible ? 4 : 2,
                 height: visible ? 48 : double.infinity,
-                decoration: BoxDecoration(
-                  color: visible ? AppColors.bordure : Colors.transparent,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+                decoration: BoxDecoration(color: visible ? AppColors.bordure : Colors.transparent, borderRadius: BorderRadius.circular(2)),
               ),
             ),
           ),
@@ -195,4 +192,3 @@ bool estMasquee(WidgetRef ref, String cle, String code) {
   ref.watch(dispositionProvider);
   return ref.read(dispositionProvider.notifier).ensemble(cle).contains(code);
 }
-

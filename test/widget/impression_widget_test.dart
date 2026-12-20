@@ -8,8 +8,11 @@ import '../helpers.dart';
 import 'app_test.dart' show fermer, lancer, stabiliser;
 
 Future<void> _voir(WidgetTester tester, String cle) async {
-  await tester.scrollUntilVisible(find.byKey(Key(cle)), 150,
-      scrollable: find.descendant(of: find.byKey(const Key('impression-formulaire')), matching: find.byType(Scrollable)).first);
+  await tester.scrollUntilVisible(
+    find.byKey(Key(cle)),
+    150,
+    scrollable: find.descendant(of: find.byKey(const Key('impression-formulaire')), matching: find.byType(Scrollable)).first,
+  );
   await stabiliser(tester);
 }
 
@@ -17,7 +20,12 @@ void main() {
   testWidgets('Paramètres → Impression : titre, colonne masquée, couleur, enregistrés pour le devis', (tester) async {
     final c = await tester.runAsync(Contexte.creer);
     await tester.runAsync(() => c!.creerAdmin());
-    await lancer(tester, c!.db, config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), adminExiste: true);
+    await lancer(
+      tester,
+      c!.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
     await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
     await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
     await tester.tap(find.byKey(const Key('login-valider')));
@@ -33,7 +41,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byKey(const Key('impression-apercu')), findsOneWidget);
-    expect(tester.widget<ButtonStyleButton>(find.byKey(const Key('impression-enregistrer'))).onPressed, isNull, reason: 'rien à enregistrer');
+    expect(
+      tester.widget<ButtonStyleButton>(find.byKey(const Key('impression-enregistrer'))).onPressed,
+      isNull,
+      reason: 'rien à enregistrer',
+    );
 
     await tester.tap(find.byKey(const Key('impression-doc-devis')));
     await stabiliser(tester);

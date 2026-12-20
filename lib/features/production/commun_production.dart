@@ -3,7 +3,10 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/util/disque_plein.dart';
 import '../../data/db/database.dart';
+import '../../data/repositories/atelier_repository.dart';
+import '../../data/repositories/devis_repository.dart';
 import '../../data/repositories/encaissements_repository.dart';
 import '../../data/repositories/journee_repository.dart';
 import '../../data/repositories/performance_repository.dart';
@@ -12,6 +15,7 @@ import '../../data/repositories/commandes_repository.dart';
 import '../../data/repositories/flux_repository.dart';
 import '../../data/repositories/listes_repository.dart';
 import '../../data/repositories/suivi_repository.dart';
+import '../../domain/natures_operation.dart';
 import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
@@ -41,11 +45,63 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.heuresInvalides => l.erreurHeures,
   ErreurFlux.dejaAffectee => l.erreurDejaAffectee,
   ErreurFlux.depasseReste => l.erreurQuantiteSansMachine,
+  ErreurFlux.depassePrecedente => l.erreurDepassePrecedente,
+  ErreurFlux.machineAuTravail => l.erreurMachineAuTravail,
   ErreurFlux.machineEnDouble => l.erreurMachineEnDouble,
   ErreurFlux.provenanceInvalide => l.erreurProvenance,
   ErreurFlux.stockInsuffisant => l.erreurStockInsuffisant,
   ErreurFlux.operationPrecedenteNonAffectee => l.erreurOperationPrecedente,
+  ErreurFlux.premiereNonValidee => l.erreurPremiereNonValidee,
+  ErreurFlux.premiereEnAttente => l.erreurPremiereEnAttente,
+  ErreurFlux.horodatageInvalide => l.erreurHorodatage,
+  ErreurFlux.dejaControlee => l.erreurDejaControlee,
+  ErreurFlux.machineIdentique => l.erreurMachineIdentique,
+  ErreurFlux.accordObligatoire => l.erreurAccordObligatoire,
+  ErreurFlux.operationExterne => l.erreurOperationExterne,
+  ErreurFlux.fournisseurObligatoire => l.erreurFournisseurObligatoire,
+  ErreurFlux.travailEnCours => l.erreurTravailEnCours,
+  ErreurFlux.sousLeDejaFait => l.erreurSousLeDejaFait,
+  ErreurFlux.pieceTropAvancee => l.erreurPieceTropAvancee,
+  ErreurFlux.blDejaPaye => l.erreurBlDejaPaye,
+  ErreurFlux.blDejaFacture => l.erreurBlDejaFacture,
+  ErreurFlux.remiseInvalide => l.erreurRemise,
+  ErreurFlux.blAnnule => l.erreurBlAnnule,
+  ErreurFlux.livraisonSansPrix => l.erreurLivraisonSansPrix,
 };
+
+/// X3 — avant d'enregistrer une fenêtre ouverte à [ouverteA] : si quelqu'un d'autre a
+/// changé ces pièces entre-temps, on prévient (« modifiée par X à 10:42 ») et on demande.
+Future<bool> verifierModifConcurrente(
+  BuildContext context,
+  WidgetRef ref, {
+  List<String> pieceIds = const [],
+  String? entiteId,
+  required DateTime ouverteA,
+}) async {
+  final m = await ref
+      .read(historiqueRepoProvider)
+      .modifieeDepuis(pieceIds: pieceIds, entiteId: entiteId, depuis: ouverteA, moi: ref.read(acteurProvider));
+  if (m == null || !context.mounted) return m == null;
+  final l = context.l10n;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      key: const Key('modif-concurrente'),
+      icon: const Icon(Icons.group_outlined, color: AppColors.orange),
+      title: Text(l.modifConcurrenteTitre),
+      content: Text(l.modifConcurrenteTexte(m.qui, DateFormat.Hm().format(m.quand))),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('modif-concurrente-ok'),
+          onPressed: () => Navigator.of(c).pop(true),
+          child: Text(l.enregistrerQuandMeme),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
 
 String messageErreurStock(AppLocalizations l, ErreurStock e) => switch (e) {
   ErreurStock.dimensionVide => l.erreurStockDimension,
@@ -65,8 +121,13 @@ String messageErreurCommande(AppLocalizations l, ErreurCommande e) => switch (e)
 
 /// Exécute une action métier et affiche l'erreur traduite si elle est refusée.
 /// Exécute une action qui fait avancer une pièce, puis dit où elle est partie (« CMD-… → Achats »).
-Future<bool> executerAvance(BuildContext context, WidgetRef ref, Future<void> Function() action,
-    {required String pieceId, required String numero}) async {
+Future<bool> executerAvance(
+  BuildContext context,
+  WidgetRef ref,
+  Future<void> Function() action, {
+  required String pieceId,
+  required String numero,
+}) async {
   final ok = await executer(context, action);
   if (!ok || !context.mounted) return ok;
   final l = context.l10n;
@@ -94,6 +155,21 @@ Future<bool> executer(BuildContext context, Future<void> Function() action, {Str
         ErreurEncaissement.blAnnule => l.erreurBlAnnule,
         ErreurEncaissement.factureServeurSeul => l.erreurFactureServeur,
         ErreurEncaissement.blSansPrix => l.erreurBlSansPrix,
+        ErreurEncaissement.prixManquant => l.erreurBlPrixManquant,
+        ErreurEncaissement.pasUnCheque => l.erreurPasUnCheque,
+        ErreurEncaissement.motifObligatoire => l.erreurMotifObligatoire,
+        ErreurEncaissement.rienARegler => l.erreurRienARegler,
+      }, erreur: true);
+    }
+  } on DevisException catch (e) {
+    if (context.mounted) {
+      afficherMessage(context, switch (e.erreur) {
+        ErreurDevis.sansClient => l.erreurCommandeSansClient,
+        ErreurDevis.sansLigne => l.erreurCommandeSansLigne,
+        ErreurDevis.ligneInvalide => l.erreurQuantite,
+        ErreurDevis.dejaConverti => l.erreurDevisDejaConverti,
+        ErreurDevis.motifRefusObligatoire => l.motifObligatoireAide,
+        ErreurDevis.pasModifiable => l.erreurDevisPasModifiable,
       }, erreur: true);
     }
   } on StockException catch (e) {
@@ -106,8 +182,91 @@ Future<bool> executer(BuildContext context, Future<void> Function() action, {Str
         ErreurJournee.pasCommencee => l.erreurJourneePasCommencee,
       }, erreur: true);
     }
+  } catch (e) {
+    // J3 — disque plein : message clair au lieu de l'erreur technique.
+    if (!signalerSiDisquePlein(e)) rethrow;
+    if (context.mounted) afficherMessage(context, l.disquePlein, erreur: true);
   }
   return false;
+}
+
+/// J6 — FIN (téléphone ou fiche papier) : si l'opération précédente n'a pas encore donné
+/// autant de pièces, on demande « Déclarer quand même ? » (le bureau vérifiera).
+Future<bool> executerFin(BuildContext context, Future<void> Function(bool forcer) action, {String? succes}) {
+  final l = context.l10n;
+  return executer(context, () async {
+    try {
+      await action(false);
+    } on FluxException catch (e) {
+      if (e.erreur != ErreurFlux.depassePrecedente || !context.mounted) rethrow;
+      final oui = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          key: const Key('depasse-precedente'),
+          icon: const Icon(Icons.call_split, color: AppColors.orange),
+          content: Text(l.depassePrecedenteConfirmer),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
+            FilledButton(key: const Key('depasse-precedente-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.declarerQuandMeme)),
+          ],
+        ),
+      );
+      if (oui != true) rethrow;
+      await action(true);
+    }
+  }, succes: succes);
+}
+
+/// Retour arrière avec les deux questions de J7 : une machine travaille encore sur la
+/// pièce ? (on prévient, on retire son travail si le bureau confirme) ; retour à Achats
+/// avec de la matière prise du magasin ? (revient-elle vraiment au stock ?).
+Future<bool> reculerPiece(BuildContext context, WidgetRef ref, String pieceId, ({String? motifId, String? texte}) m) async {
+  final l = context.l10n;
+  final flux = ref.read(fluxRepoProvider);
+  final acteur = ref.read(acteurProvider);
+  final p = await flux.piece(pieceId);
+  var matiereRendue = true;
+  if (p.etapeActuelle == EtapeCode.fabrication.name && await flux.precedente(p) == EtapeCode.achats.name && await flux.matiereDuStock(pieceId)) {
+    if (!context.mounted) return false;
+    final r = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        key: const Key('matiere-rendue'),
+        icon: const Icon(Icons.inventory_2_outlined, color: AppColors.orange),
+        content: Text(l.matiereRevientAuStock),
+        actions: [
+          TextButton(key: const Key('matiere-rendue-non'), onPressed: () => Navigator.of(c).pop(false), child: Text(l.matiereDejaUtilisee)),
+          FilledButton(key: const Key('matiere-rendue-oui'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.matiereRemiseAuStock)),
+        ],
+      ),
+    );
+    if (r == null) return false;
+    matiereRendue = r;
+  }
+  if (!context.mounted) return false;
+  return executer(context, () async {
+    Future<void> faire(bool forcer) =>
+        flux.reculer(pieceId, motifId: m.motifId, motifTexte: m.texte, forcer: forcer, matiereRendue: matiereRendue, acteur: acteur);
+    try {
+      await faire(false);
+    } on FluxException catch (e) {
+      if (e.erreur != ErreurFlux.machineAuTravail || !context.mounted) rethrow;
+      final oui = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          key: const Key('machine-au-travail'),
+          icon: const Icon(Icons.precision_manufacturing_outlined, color: AppColors.rouge),
+          content: Text(l.machineAuTravailConfirmer),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
+            FilledButton(key: const Key('machine-au-travail-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.reculerQuandMeme)),
+          ],
+        ),
+      );
+      if (oui != true) rethrow;
+      await faire(true);
+    }
+  }, succes: l.retourFait);
 }
 
 /// Isole un texte technique latin (brut, cotes, références) dans une phrase arabe :
@@ -287,11 +446,7 @@ class BoutonRetour extends ConsumerWidget {
       onPressed: () async {
         final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.retourArriere);
         if (m == null || !context.mounted) return;
-        await executer(
-          context,
-          () => ref.read(fluxRepoProvider).reculer(pieceId, motifId: m.motifId, motifTexte: m.texte, acteur: ref.read(acteurProvider)),
-          succes: l.retourFait,
-        );
+        await reculerPiece(context, ref, pieceId, m);
       },
     );
   }
@@ -332,9 +487,24 @@ class LignePiece extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(p.societe, style: const TextStyle(fontSize: 12)),
-            TexteDelai(p.delai, actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle)),
-            if (p.piece.priorite != 'normale' && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle)) EtiquettePriorite(p.piece.priorite),
-            if (p.matiereClient) Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+            TexteDelai(
+              p.delai,
+              actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle),
+            ),
+            if (p.piece.priorite != 'normale' && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle))
+              EtiquettePriorite(p.piece.priorite),
+            if (p.piece.reparation)
+              Tooltip(
+                message: p.piece.etatReception ?? '',
+                child: Etiquette(
+                  p.piece.etatReception == null ? l.reparation : '${l.reparation} · ${p.piece.etatReception}',
+                  icone: Icons.handyman,
+                  fond: AppColors.alerteFond,
+                  couleur: AppColors.orange,
+                ),
+              )
+            else if (p.matiereClient)
+              Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
             if (p.piece.tempsNonSaisi) Etiquette(l.tempsNonSaisi, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
             ?sousTitre,
           ],
@@ -364,9 +534,7 @@ Future<void> ouvrirFichePiece(BuildContext context, PieceSuivi p) => showDialog<
 final _historiqueProvider = StreamProvider.family<List<EvenementPiece>, String>(
   (ref, id) => ref.watch(suiviRepoProvider).surveillerHistorique(id),
 );
-final _matiereProvider = StreamProvider.family<List<Achat>, String>(
-  (ref, id) => ref.watch(suiviRepoProvider).surveillerMatierePiece(id),
-);
+final _matiereProvider = StreamProvider.family<List<Achat>, String>((ref, id) => ref.watch(suiviRepoProvider).surveillerMatierePiece(id));
 final _tempsProvider = FutureProvider.family<EstimeReel, String>((ref, id) => ref.watch(performanceRepoProvider).estimeReel(id));
 
 class FichePiece extends ConsumerWidget {
@@ -380,7 +548,12 @@ class FichePiece extends ConsumerWidget {
     final evts = ref.watch(_historiqueProvider(p.piece.id)).value ?? const [];
     final temps = ref.watch(_tempsProvider(p.piece.id)).value;
     final matiere = ref.watch(_matiereProvider(p.piece.id)).value ?? const <Achat>[];
-    String unite(String u) => switch (u) { 'kg' => l.uniteKg, 'm' => l.uniteM, 'piece' => l.unitePiece, _ => u };
+    String unite(String u) => switch (u) {
+      'kg' => l.uniteKg,
+      'm' => l.uniteM,
+      'piece' => l.unitePiece,
+      _ => u,
+    };
     String qte(Achat a) => '${a.quantite.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',')} ${unite(a.unite)}';
     final format = DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_Hm();
     return AlertDialog(
@@ -500,6 +673,47 @@ class FichePiece extends ConsumerWidget {
       'plan_ajoute' => l.actionPlanAjoute,
       'plan_remplace' => l.actionPlanRemplace,
       'fichier_cao_ajoute' => l.actionFichierCaoAjoute,
+      'reglage' => l.actionReglage,
+      'fin_annulee' => l.actionFinAnnulee,
+      'premiere_prete' => l.actionPremierePrete,
+      'premiere_validee' => l.actionPremiereValidee,
+      'premiere_refusee' => l.actionPremiereRefusee,
+      'interruption_urgence' => l.actionInterruption,
+      'transfert' => l.actionTransfert,
+      'releve' => l.actionReleve,
+      'probleme_signale' => l.actionProblemeSignale,
+      'probleme_traite' => l.actionProblemeTraite,
+      'pointage_corrige' => l.actionPointageCorrige,
+      'pointage_valide' => l.actionPointageValide,
+      'controle_derogation' => l.actionControleDerogation,
+      'controle_rebut' => l.actionControleRebut,
+      'controle_passe_100' => l.actionControle100,
+      'sous_traitance_envoi' => l.actionSousTraitanceEnvoi,
+      'sous_traitance_reception' => l.actionSousTraitanceReception,
+      'sous_traitance_annulee' => l.actionSousTraitanceAnnulee,
+      'achat_besoin' => l.histAchatBesoin,
+      'achat_commande' => l.histAchatCommande,
+      'achat_reception' => l.histAchatReception,
+      'achat_reception_non_conforme' => l.histAchatReceptionNonConforme,
+      'achat_annule' => l.histAchatAnnule,
+      'bcf_cree' => l.histBcfCree,
+      'lancement_complet' => l.histLancementComplet,
+      'commande_modifiee' => l.histCommandeModifiee,
+      'commande_annulee' => l.histCommandeAnnulee,
+      'piece_annulee' => l.histPieceAnnulee,
+      'ligne_ajoutee' => l.histLigneAjoutee,
+      'bc_client' => l.histBcClient,
+      'retour_client' => l.retourClient,
+      'remise' => l.remiseBl,
+      'bl_annule' => l.histBlAnnule,
+      'creance_perte' => l.passerEnPerte,
+      'cheque_encaisse' => l.histChequeEncaisse,
+      'cheque_rejete' => l.histChequeRejete,
+      'credit_impute' => l.modeCredit,
+      'acompte' => l.acompte,
+      'avoir' => l.modeAvoir,
+      'retrait' => l.retirerDeLaFile,
+      final a when a.startsWith('controle_intermediaire_') => l.actionControleIntermediaire,
       _ => h.action,
     };
   }
@@ -517,7 +731,10 @@ class _Info extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(libelle, style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire)),
-      Text(valeur, style: TextStyle(fontWeight: FontWeight.w700, color: couleur)),
+      Text(
+        valeur,
+        style: TextStyle(fontWeight: FontWeight.w700, color: couleur),
+      ),
     ],
   );
 }
@@ -544,3 +761,26 @@ class ListeVide extends StatelessWidget {
     ),
   );
 }
+
+/// Libellé d'un type d'opération (types de base traduits, types de l'atelier tels quels).
+/// Nom affiché d'une opération : l'opération créée d'office (« Usinage », gamme vide) est
+/// traduite dans la langue de l'utilisateur (R11) ; les autres noms sont ceux saisis.
+String nomOperation(AppLocalizations l, String description) =>
+    description.isEmpty || description == AtelierRepository.operationParDefaut ? l.operationParDefaut : description;
+
+String libelleNature(AppLocalizations l, String code, [List<NatureOperation> natures = const []]) => switch (code) {
+  'usinage' => l.natureUsinage,
+  'traitement_thermique' => l.natureTraitementThermique,
+  'traitement_surface' => l.natureTraitementSurface,
+  'rectification' => l.natureRectification,
+  'soudure' => l.natureSoudure,
+  'peinture' => l.naturePeinture,
+  'montage' => l.natureMontage,
+  'autre' => l.natureAutre,
+  _ => natures.where((n) => n.code == code).firstOrNull?.libelle ?? code,
+};
+
+/// Types d'opération de l'atelier (Paramètres → Types d'opération).
+final naturesOperationProvider = StreamProvider<List<NatureOperation>>(
+  (ref) => ref.watch(parametresRepoProvider).surveiller<Object?>(NaturesOperation.cle).map(NaturesOperation.depuisJson),
+);

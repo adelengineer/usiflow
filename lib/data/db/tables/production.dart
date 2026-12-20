@@ -74,6 +74,15 @@ class Commandes extends Table with ColonnesSync {
   TextColumn get statut => text().withDefault(const Constant('active'))();
   TextColumn get motifAnnulation => text().nullable()();
   TextColumn get creeParId => text().nullable().references(Utilisateurs, #id)();
+
+  /// v13 — C3 : N° du bon de commande du client (arrive souvent après l'appel) et son
+  /// fichier (PDF / photo, chemin relatif au dossier Plans). Imprimé sur le BL et la facture.
+  TextColumn get bcClient => text().nullable()();
+  TextColumn get bcClientFichier => text().nullable()();
+
+  /// v13 — C8 : commande ouverte (cadre) : une quantité totale livrée par tranches,
+  /// chaque tranche est une ligne avec son propre délai.
+  BoolColumn get ouverte => boolean().withDefault(const Constant(false))();
 }
 
 @TableIndex(name: 'idx_piece_etape', columns: {#etapeActuelle})
@@ -116,6 +125,29 @@ class Pieces extends Table with ColonnesSync {
   IntColumn get quantiteAcceptee => integer().withDefault(const Constant(0))();
   IntColumn get quantiteLivree => integer().withDefault(const Constant(0))();
 
+  /// v9 — Pièces à refaire en plus de [quantite] (rebut au contrôle ou à la machine,
+  /// retour client) : la fabrication vise quantite + quantiteARefaire.
+  IntColumn get quantiteARefaire => integer().withDefault(const Constant(0))();
+
+  /// v11 — Lancée avec une partie de la matière seulement (elle arrive par lots) :
+  /// la fabrication ne vise que ce nombre ; null = toute la quantité.
+  IntColumn get quantiteLancee => integer().nullable()();
+
+  /// v12 — Réparation / modification d'une pièce apportée par le client (sans plan
+  /// souvent) : pas d'achat de matière ; état noté à la réception.
+  BoolColumn get reparation => boolean().withDefault(const Constant(false))();
+  TextColumn get etatReception => text().nullable()();
+
+  /// v13 — C4 : délai propre à la ligne (null = délai de la commande).
+  DateTimeColumn get delai => dateTime().nullable()();
+
+  /// v13 — D4 / R3 : prix unitaire convenu (devis accepté, prix fixe) : proposé en premier en Tarification.
+  RealColumn get prixConvenu => real().nullable()();
+
+  /// v14 — L2 : pièces revenues du client et refaites / retouchées : relivrées sans
+  /// être facturées une 2e fois (ligne de BL à 0 DA).
+  IntColumn get quantiteSansFacture => integer().withDefault(const Constant(0))();
+
   /// Prix final en DA, écrit par une personne (la méthode ne fait que proposer).
   RealColumn get prixFinal => real().nullable()();
 
@@ -155,6 +187,24 @@ class Operations extends Table with ColonnesSync {
 
   /// `a_faire`, `en_cours`, `terminee`.
   TextColumn get statut => text().withDefault(const Constant('a_faire'))();
+
+  /// v9 — Contrôle de la 1ère pièce : l'ouvrier fait une pièce, le contrôleur la
+  /// valide, puis la série continue.
+  BoolColumn get controlePremiere => boolean().withDefault(const Constant(false))();
+
+  /// v9 — Contrôle après cette opération (avant la suivante), ex. après tournage.
+  BoolColumn get controleApres => boolean().withDefault(const Constant(false))();
+
+  /// v10 — Nature : `usinage`, `traitement_thermique`, `traitement_surface`… ou un
+  /// type ajouté par l'atelier (Paramètres → Types d'opération).
+  TextColumn get nature => text().withDefault(const Constant('usinage'))();
+
+  /// v10 — Faite hors de l'atelier, chez un sous-traitant (pas de machine, pas
+  /// d'ouvrier) : envoi puis réception dans l'écran Sous-traitance.
+  BoolColumn get externe => boolean().withDefault(const Constant(false))();
+
+  /// v10 — Sous-traitant prévu (proposé à l'envoi).
+  TextColumn get fournisseur => text().nullable()();
 }
 
 /// Affectation : (opération, lot) → machine + ouvrier + rang dans la file.
@@ -181,6 +231,10 @@ class Affectations extends Table with ColonnesSync {
 
   /// Affectation de retouche après rejet (temps compté séparément).
   BoolColumn get retouche => boolean().withDefault(const Constant(false))();
+
+  /// v9 — Contrôle de la 1ère pièce : null (pas demandé ou pas encore), `attente`,
+  /// `validee`, `refusee`.
+  TextColumn get premiereStatut => text().nullable()();
 }
 
 /// Pointage : AJOUT seulement, jamais modifié (pas de conflit de synchronisation).
@@ -195,7 +249,7 @@ class Pointages extends Table with ColonnesSync {
   TextColumn get affectationId => text().references(Affectations, #id)();
   TextColumn get ouvrierId => text().references(Utilisateurs, #id)();
 
-  /// `debut`, `pause`, `reprise`, `fin`.
+  /// `reglage` (v9 : mise en route de la machine), `debut`, `pause`, `reprise`, `fin`.
   TextColumn get type => text()();
   TextColumn get motifPauseId => text().nullable().references(Motifs, #id)();
 
@@ -214,6 +268,16 @@ class Pointages extends Table with ColonnesSync {
 
   /// Hors des horaires de travail : « à vérifier ».
   BoolColumn get aVerifier => boolean().withDefault(const Constant(false))();
+
+  /// v9 — FIN : pièces ratées sur la machine (outil cassé, erreur de réglage), en
+  /// plus des bonnes ([quantiteFaite]) ; elles sont à refaire.
+  IntColumn get quantiteRebut => integer().nullable()();
+  TextColumn get motifRebut => text().nullable()();
+
+  /// v16 — J6 : FIN d'une opération qui déclare PLUS de pièces que l'opération précédente
+  /// n'en a données (faites ou signalées « prêtes ») : l'excédent. Tant que le pointage est
+  /// « à vérifier », l'opération ne se termine pas (la pièce reste en Fabrication).
+  IntColumn get ecartFlux => integer().nullable()();
 }
 
 /// Présence de l'ouvrier (v4) : « Début de journée » / « Fin de journée » sur le téléphone.
@@ -239,7 +303,7 @@ class Controles extends Table with ColonnesSync {
   TextColumn get lotId => text().nullable().references(Lots, #id)();
   TextColumn get controleurId => text().references(Utilisateurs, #id)();
 
-  /// `conforme`, `non_conforme`, `rebut`.
+  /// `conforme`, `non_conforme`, `rebut`, `derogation` (v9 : hors tolérance accepté par le client).
   TextColumn get resultat => text()();
 
   /// Motif obligatoire pour un rejet (liste + texte libre).
@@ -252,6 +316,20 @@ class Controles extends Table with ColonnesSync {
   TextColumn get mode => text()();
   TextColumn get photoDefaut => text().nullable()();
   DateTimeColumn get date => dateTime()();
+
+  /// v9 — `final` (avant Tarification), `intermediaire` (après une opération),
+  /// `premiere` (1ère pièce d'une affectation).
+  TextColumn get type => text().withDefault(const Constant('final'))();
+
+  /// v9 — Opération contrôlée (contrôle intermédiaire / 1ère pièce).
+  TextColumn get operationId => text().nullable()();
+  TextColumn get affectationId => text().nullable()();
+
+  /// v9 — Rebut : les pièces sont à refaire (sinon on livre moins).
+  BoolColumn get refaire => boolean().withDefault(const Constant(false))();
+
+  /// v9 — Dérogation : qui, chez le client, a accepté la pièce hors tolérance.
+  TextColumn get derogationAccord => text().nullable()();
 }
 
 /// Cote mesurée (optionnelle), toutes les valeurs en mm.
@@ -291,9 +369,45 @@ class Achats extends Table with ColonnesSync {
   /// (prise dans le magasin de l'atelier ; [prix] = valeur du stock utilisé, optionnelle).
   /// Une pièce peut avoir les deux : 2 m du stock + 1 m acheté.
   TextColumn get origine => text().withDefault(const Constant('achat'))();
+
+  /// v11 — `matiere` ou `outillage` (outil, montage spécial à acheter pour la pièce).
+  TextColumn get nature => text().withDefault(const Constant('matiere'))();
+
+  /// v11 — Ce qu'il faut acheter (outillage : « Foret Ø6,8 carbure »).
+  TextColumn get designation => text().nullable()();
+
+  /// v11 — Commandé chez le fournisseur (statut `commande`) : date promise, puis
+  /// réceptions (bonnes / non conformes avec motif). `besoin` = à commander.
+  DateTimeColumn get dateLivraisonPrevue => dateTime().nullable()();
+  RealColumn get quantiteRecue => real().withDefault(const Constant(0))();
+  RealColumn get quantiteNonConforme => real().withDefault(const Constant(0))();
+  TextColumn get motifNonConforme => text().nullable()();
+
+  /// v11 — Traçabilité : N° de coulée et N° du certificat matière (3.1).
+  TextColumn get numeroCoulee => text().nullable()();
+  TextColumn get numeroCertificat => text().nullable()();
+
+  /// v11 — Bon de commande fournisseur (BCF-AAAA-NNNNN) qui regroupe la ligne.
+  TextColumn get commandeFournisseurId => text().nullable()();
+}
+
+/// v11 — Bon de commande fournisseur : plusieurs lignes d'achat chez un même fournisseur.
+@DataClassName('CommandeFournisseur')
+class CommandesFournisseur extends Table with ColonnesSync {
+  @override
+  String get tableName => 'commande_fournisseur';
+
+  TextColumn get numero => text()();
+  TextColumn get fournisseur => text()();
+  DateTimeColumn get date => dateTime()();
+  TextColumn get note => text().nullable()();
+
+  /// `envoyee`, `annulee`.
+  TextColumn get statut => text().withDefault(const Constant('envoyee'))();
 }
 
 /// Hors atelier : traitement thermique, zingage… chez un sous-traitant.
+@TableIndex(name: 'idx_sous_traitance_op', columns: {#operationId, #statut})
 class SousTraitances extends Table with ColonnesSync {
   @override
   String get tableName => 'sous_traitance';
@@ -307,6 +421,22 @@ class SousTraitances extends Table with ColonnesSync {
 
   /// Coût en DA (entre dans les frais externes).
   RealColumn get cout => real().nullable()();
+
+  /// v10 — Opération de la gamme faite chez le sous-traitant (un envoi par lot :
+  /// 100 pièces peuvent partir en 2 fois).
+  TextColumn get operationId => text().nullable().references(Operations, #id)();
+
+  /// v10 — Pièces envoyées, reçues bonnes, reçues refusées (à renvoyer).
+  IntColumn get quantite => integer().withDefault(const Constant(0))();
+  IntColumn get quantiteRecue => integer().withDefault(const Constant(0))();
+  IntColumn get quantiteRejetee => integer().withDefault(const Constant(0))();
+  TextColumn get motifRejet => text().nullable()();
+
+  /// v10 — `envoye`, `recu`, `annule`.
+  TextColumn get statut => text().withDefault(const Constant('envoye'))();
+
+  /// v10 — N° du bon d'envoi (BE-AAAA-NNNNN) ou du bon du sous-traitant.
+  TextColumn get numeroBon => text().nullable()();
 }
 
 /// Fiche suiveuse papier imprimée, à saisir ensuite sur le PC.
@@ -398,4 +528,32 @@ class TransfertsOperation extends Table with ColonnesSync {
   /// Total fait jusqu'ici sur cette affectation (pas un ajout : 4 puis 7 = 7 prêtes).
   IntColumn get quantite => integer()();
   DateTimeColumn get date => dateTime()();
+}
+
+/// v9 — Message de l'atelier : problème signalé par un ouvrier (au bureau), plan
+/// modifié, pièce retirée, 1ère pièce refusée, réponse du bureau (à un ouvrier)…
+/// [destinataireId] null = pour le bureau.
+@DataClassName('NotificationAtelier')
+@TableIndex(name: 'idx_notification_dest', columns: {#destinataireId, #lu})
+class NotificationsAtelier extends Table with ColonnesSync {
+  @override
+  String get tableName => 'notification';
+
+  TextColumn get destinataireId => text().nullable().references(Utilisateurs, #id)();
+  TextColumn get auteurId => text().nullable().references(Utilisateurs, #id)();
+
+  /// `probleme`, `reponse`, `plan_modifie`, `retrait`, `premiere_refusee`,
+  /// `premiere_validee`, `transfert`, `commande_modifiee`.
+  TextColumn get type => text()();
+  TextColumn get pieceId => text().nullable().references(Pieces, #id)();
+  TextColumn get affectationId => text().nullable()();
+  TextColumn get texte => text().nullable()();
+  TextColumn get photo => text().nullable()();
+  DateTimeColumn get date => dateTime()();
+  BoolColumn get lu => boolean().withDefault(const Constant(false))();
+
+  /// Problème signalé : `ouvert` puis `traite` (avec la réponse du bureau).
+  TextColumn get statut => text().withDefault(const Constant('ouvert'))();
+  TextColumn get reponse => text().nullable()();
+  TextColumn get traiteParId => text().nullable()();
 }

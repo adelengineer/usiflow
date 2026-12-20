@@ -34,8 +34,15 @@ void main() {
     expect(roles.map((r) => r.modele).toSet(), ModeleRole.values.map((m) => m.name).toSet());
     expect(roles.where((r) => r.systeme).single.modele, 'responsable');
     final motifs = await db.select(db.motifs).get();
-    expect(motifs.where((m) => m.type == 'pause').map((m) => m.code),
-        ['panne', 'manque_matiere', 'reglage', 'attente_controle', 'pause', 'coupure']);
+    expect(motifs.where((m) => m.type == 'pause').map((m) => m.code), [
+      'panne',
+      'manque_matiere',
+      'reglage',
+      'attente_controle',
+      'pause',
+      'coupure',
+      'attente_ingenieur',
+    ]);
     expect((await db.select(db.niveauxPriorite).get()).length, 3);
     // Aucune machine, aucun taux, aucun client : c'est l'atelier qui les saisit.
     expect(await db.select(db.machines).get(), isEmpty);

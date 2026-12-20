@@ -33,39 +33,65 @@ class RolesTab extends ConsumerWidget {
     final modifiable = ref.watch(peutModifierParametresProvider);
 
     final liste = Card(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(padding: const EdgeInsets.all(12), child: Text(l.rolesAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire))),
-        const Divider(),
-        Expanded(
-          child: ListView(children: [
-            for (final r in roles)
-              ListTile(
-                key: Key('role-${r.role.modele ?? r.role.id}'),
-                selected: r.role.id == choisiId,
-                selectedTileColor: AppColors.infoFond,
-                onTap: () => ref.read(_roleChoisiProvider.notifier).choisir(r.role.id),
-                leading: Icon(r.role.systeme ? Icons.shield_outlined : Icons.badge_outlined, color: AppColors.bleuAcier),
-                title: Text(l.libelleRole(nom: r.role.nom, modele: r.role.modele), style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(l.roleUtilisePar(r.utilisateursActifs)),
-                trailing: r.role.modele == null ? Etiquette(l.rolePersonnalise, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte) : null,
-              ),
-          ]),
-        ),
-        if (modifiable) ...[const Divider(), _NouveauRole()],
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(l.rolesAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+          ),
+          const Divider(),
+          Expanded(
+            child: ListView(
+              children: [
+                for (final r in roles)
+                  ListTile(
+                    key: Key('role-${r.role.modele ?? r.role.id}'),
+                    selected: r.role.id == choisiId,
+                    selectedTileColor: AppColors.infoFond,
+                    onTap: () => ref.read(_roleChoisiProvider.notifier).choisir(r.role.id),
+                    leading: Icon(r.role.systeme ? Icons.shield_outlined : Icons.badge_outlined, color: AppColors.bleuAcier),
+                    title: Text(
+                      l.libelleRole(nom: r.role.nom, modele: r.role.modele),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(l.roleUtilisePar(r.utilisateursActifs)),
+                    trailing: r.role.modele == null
+                        ? Etiquette(l.rolePersonnalise, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte)
+                        : null,
+                  ),
+              ],
+            ),
+          ),
+          if (modifiable) ...[const Divider(), _NouveauRole()],
+        ],
+      ),
     );
 
-    return LayoutBuilder(builder: (context, c) {
-      final editeur = choisi == null ? const SizedBox.shrink() : _EditeurRole(key: ValueKey(choisi.role.id), role: choisi, modifiable: modifiable);
-      if (c.maxWidth < 820) {
-        return ListView(children: [SizedBox(height: 360, child: liste), const SizedBox(height: 12), editeur]);
-      }
-      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 320, child: liste),
-        const SizedBox(width: 16),
-        Expanded(child: SingleChildScrollView(child: editeur)),
-      ]);
-    });
+    return LayoutBuilder(
+      builder: (context, c) {
+        final editeur = choisi == null
+            ? const SizedBox.shrink()
+            : _EditeurRole(key: ValueKey(choisi.role.id), role: choisi, modifiable: modifiable);
+        if (c.maxWidth < 820) {
+          return ListView(
+            children: [
+              SizedBox(height: 360, child: liste),
+              const SizedBox(height: 12),
+              editeur,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: 320, child: liste),
+            const SizedBox(width: 16),
+            Expanded(child: SingleChildScrollView(child: editeur)),
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -96,18 +122,20 @@ class _NouveauRoleState extends ConsumerState<_NouveauRole> {
     final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.all(12),
-      child: Row(children: [
-        Expanded(
-          child: TextField(
-            key: const Key('nouveau-role-nom'),
-            controller: _nom,
-            onSubmitted: (_) => _creer(),
-            decoration: InputDecoration(hintText: l.nouveauRole, isDense: true),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              key: const Key('nouveau-role-nom'),
+              controller: _nom,
+              onSubmitted: (_) => _creer(),
+              decoration: InputDecoration(hintText: l.nouveauRole, isDense: true),
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        FilledButton(key: const Key('nouveau-role-creer'), onPressed: _creer, child: Text(l.creerRole)),
-      ]),
+          const SizedBox(width: 8),
+          FilledButton(key: const Key('nouveau-role-creer'), onPressed: _creer, child: Text(l.creerRole)),
+        ],
+      ),
     );
   }
 }
@@ -135,12 +163,9 @@ class _EditeurRoleState extends ConsumerState<_EditeurRole> {
 
   Future<void> _enregistrer() async {
     final l = context.l10n;
-    await ref.read(rolesRepoProvider).modifier(
-          roleId: widget.role.role.id,
-          nom: _nom.text,
-          permissions: _p,
-          acteur: ref.read(acteurProvider),
-        );
+    await ref
+        .read(rolesRepoProvider)
+        .modifier(roleId: widget.role.role.id, nom: _nom.text, permissions: _p, acteur: ref.read(acteurProvider));
     ref.invalidate(rolesActifsProvider);
     await ref.read(sessionProvider.notifier).rafraichir();
     if (mounted) afficherMessage(context, l.roleEnregistre);
@@ -173,84 +198,93 @@ class _EditeurRoleState extends ConsumerState<_EditeurRole> {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(18),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          TextField(
-            key: const Key('role-nom'),
-            controller: _nom,
-            enabled: widget.modifiable,
-            decoration: InputDecoration(
-              labelText: l.nomRole,
-              hintText: l.libelleRole(nom: null, modele: r.modele),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const Key('role-nom'),
+              controller: _nom,
+              enabled: widget.modifiable,
+              decoration: InputDecoration(
+                labelText: l.nomRole,
+                hintText: l.libelleRole(nom: null, modele: r.modele),
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          if (r.systeme) ...[Bandeau(l.roleSysteme, icone: Icons.shield_outlined), const SizedBox(height: 12)],
-          // Matrice étapes × (voir, confirmer)
-          Table(
-            columnWidths: const {0: FlexColumnWidth(), 1: FixedColumnWidth(120), 2: FixedColumnWidth(140)},
-            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-            children: [
-              TableRow(
-                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.bordure))),
+            const SizedBox(height: 12),
+            if (r.systeme) ...[Bandeau(l.roleSysteme, icone: Icons.shield_outlined), const SizedBox(height: 12)],
+            // Matrice étapes × (voir, confirmer)
+            Table(
+              columnWidths: const {0: FlexColumnWidth(), 1: FixedColumnWidth(120), 2: FixedColumnWidth(140)},
+              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+              children: [
+                TableRow(
+                  decoration: const BoxDecoration(
+                    border: Border(bottom: BorderSide(color: AppColors.bordure)),
+                  ),
+                  children: [const SizedBox(), _Entete(l.etapesVisibles), _Entete(l.etapesConfirmables)],
+                ),
+                for (final e in EtapeCode.values)
+                  TableRow(
+                    children: [
+                      Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(l.etape(e))),
+                      Center(
+                        child: caseCochee(_p.voit(e), (v) {
+                          final s = {..._p.etapesVisibles};
+                          v ? s.add(e) : s.remove(e);
+                          _p = _p.copyWith(etapesVisibles: s);
+                        }, key: Key('voir-${e.name}')),
+                      ),
+                      Center(
+                        child: caseCochee(_p.confirme(e), (v) {
+                          final s = {..._p.etapesConfirmables};
+                          v ? s.add(e) : s.remove(e);
+                          _p = _p.copyWith(etapesConfirmables: s);
+                        }, key: Key('confirmer-${e.name}')),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(l.droitsGlobaux, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final d in Droit.values.where((d) => d != Droit.admin || r.systeme))
+                  FilterChip(
+                    key: Key('droit-${d.name}'),
+                    label: Text(l.droit(d)),
+                    selected: _p.a(d),
+                    onSelected: _verrouille
+                        ? null
+                        : (v) => setState(() {
+                            final s = {..._p.droits};
+                            v ? s.add(d) : s.remove(d);
+                            _p = _p.copyWith(droits: s);
+                          }),
+                  ),
+              ],
+            ),
+            if (widget.modifiable) ...[
+              const SizedBox(height: 18),
+              Row(
                 children: [
-                  const SizedBox(),
-                  _Entete(l.etapesVisibles),
-                  _Entete(l.etapesConfirmables),
+                  if (!r.systeme)
+                    TextButton.icon(
+                      onPressed: _supprimer,
+                      style: TextButton.styleFrom(foregroundColor: AppColors.rouge),
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(l.actionSupprimer),
+                    ),
+                  const Spacer(),
+                  FilledButton(key: const Key('role-enregistrer'), onPressed: _enregistrer, child: Text(l.actionEnregistrer)),
                 ],
               ),
-              for (final e in EtapeCode.values)
-                TableRow(children: [
-                  Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(l.etape(e))),
-                  Center(
-                    child: caseCochee(_p.voit(e), (v) {
-                      final s = {..._p.etapesVisibles};
-                      v ? s.add(e) : s.remove(e);
-                      _p = _p.copyWith(etapesVisibles: s);
-                    }, key: Key('voir-${e.name}')),
-                  ),
-                  Center(
-                    child: caseCochee(_p.confirme(e), (v) {
-                      final s = {..._p.etapesConfirmables};
-                      v ? s.add(e) : s.remove(e);
-                      _p = _p.copyWith(etapesConfirmables: s);
-                    }, key: Key('confirmer-${e.name}')),
-                  ),
-                ]),
             ],
-          ),
-          const SizedBox(height: 16),
-          Text(l.droitsGlobaux, style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 8, runSpacing: 4, children: [
-            for (final d in Droit.values.where((d) => d != Droit.admin || r.systeme))
-              FilterChip(
-                key: Key('droit-${d.name}'),
-                label: Text(l.droit(d)),
-                selected: _p.a(d),
-                onSelected: _verrouille
-                    ? null
-                    : (v) => setState(() {
-                          final s = {..._p.droits};
-                          v ? s.add(d) : s.remove(d);
-                          _p = _p.copyWith(droits: s);
-                        }),
-              ),
-          ]),
-          if (widget.modifiable) ...[
-            const SizedBox(height: 18),
-            Row(children: [
-              if (!r.systeme)
-                TextButton.icon(
-                  onPressed: _supprimer,
-                  style: TextButton.styleFrom(foregroundColor: AppColors.rouge),
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(l.actionSupprimer),
-                ),
-              const Spacer(),
-              FilledButton(key: const Key('role-enregistrer'), onPressed: _enregistrer, child: Text(l.actionEnregistrer)),
-            ]),
           ],
-        ]),
+        ),
       ),
     );
   }
@@ -262,7 +296,11 @@ class _Entete extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(texte, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.texteSecondaire)),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Text(
+      texte,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.texteSecondaire),
+    ),
+  );
 }

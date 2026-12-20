@@ -16,11 +16,7 @@ class LienAppairage {
 
   static const schema = 'usiflow';
 
-  String encoder() => Uri(scheme: schema, host: 'appairer', queryParameters: {
-        'h': hotes.join(','),
-        'p': '$port',
-        'c': ?code,
-      }).toString();
+  String encoder() => Uri(scheme: schema, host: 'appairer', queryParameters: {'h': hotes.join(','), 'p': '$port', 'c': ?code}).toString();
 
   static LienAppairage? decoder(String texte) {
     final u = Uri.tryParse(texte.trim());

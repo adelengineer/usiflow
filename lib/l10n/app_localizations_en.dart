@@ -1201,7 +1201,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick a reason or type it: it stays in the history.';
 
   @override
-  String get precision => 'Details (optional)';
+  String get precision => 'Details';
 
   @override
   String get retourArriere => 'Step back';
@@ -3624,4 +3624,1455 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionStockSortie => 'Stock out';
+
+  @override
+  String get motifAttenteIngenieur => 'Waiting for engineer (problem reported)';
+
+  @override
+  String get erreurPremiereNonValidee => 'Have the first piece checked first.';
+
+  @override
+  String get erreurPremiereEnAttente =>
+      'First piece is being checked: wait for the answer.';
+
+  @override
+  String get erreurHorodatage =>
+      'Impossible time (in the future, or before the previous punch).';
+
+  @override
+  String get erreurDejaControlee =>
+      'Quality control has already decided: ask the manager (step back).';
+
+  @override
+  String get erreurMachineIdentique =>
+      'Choose another machine or another worker.';
+
+  @override
+  String get erreurAccordObligatoire =>
+      'Enter who accepted the deviation at the customer.';
+
+  @override
+  String get reglageBouton => 'SET-UP';
+
+  @override
+  String get reglageAide =>
+      'Machine set-up (fixtures, tools, program): time counted separately.';
+
+  @override
+  String get enReglage => 'Set-up in progress';
+
+  @override
+  String get debutSerieBouton => 'START SERIES';
+
+  @override
+  String get jaiOublieDebut => 'I forgot START: I started at…';
+
+  @override
+  String get heureDeclaree => 'Declared time: the manager will check it.';
+
+  @override
+  String get premierePreteBouton => 'FIRST PIECE READY';
+
+  @override
+  String get premiereAFaireTexte =>
+      'Make the first piece, then send it to quality control before the series.';
+
+  @override
+  String get premiereAttenteTexte =>
+      'First piece at quality control: wait for the answer.';
+
+  @override
+  String get premiereRefuseeTexte =>
+      'First piece rejected: fix it, then send a new first piece.';
+
+  @override
+  String get premiereEnvoyee => 'First piece sent to quality control.';
+
+  @override
+  String get piecesBonnes => 'Good pieces';
+
+  @override
+  String get piecesRatees => 'Scrapped pieces';
+
+  @override
+  String get motifRebutLabel => 'Why? (broken tool, set-up error…)';
+
+  @override
+  String get signalerProbleme => 'Report a problem';
+
+  @override
+  String get problemeAide =>
+      'Describe the problem: the office receives it and the machine is put on hold.';
+
+  @override
+  String get problemeEnvoye => 'Problem sent to the office.';
+
+  @override
+  String get finParErreur => 'Pressed END by mistake? Resume';
+
+  @override
+  String get finAnnulee => 'END cancelled: work resumes.';
+
+  @override
+  String get dernierTravailTermine => 'Last finished job';
+
+  @override
+  String get releveTitre => 'Shift handover: my colleagues’ machines';
+
+  @override
+  String get prendreReleve => 'Take over';
+
+  @override
+  String get releveCombien => 'How many pieces did the previous shift make?';
+
+  @override
+  String get relevePrise => 'Handover done: the job continues in your name.';
+
+  @override
+  String get jaiVu => 'Seen';
+
+  @override
+  String get notifReponse => 'Answer from the office';
+
+  @override
+  String get notifPlanModifie => 'Drawing changed';
+
+  @override
+  String get notifRetrait => 'Piece removed from your queue';
+
+  @override
+  String get notifTransfert => 'Job transferred';
+
+  @override
+  String get notifInterruption => 'Job interrupted for an urgent order';
+
+  @override
+  String get notifPremiere => 'First piece to check';
+
+  @override
+  String get notifPremiereValidee =>
+      'First piece approved: continue the series';
+
+  @override
+  String get notifPremiereRefusee => 'First piece rejected';
+
+  @override
+  String get notifProbleme => 'Problem reported';
+
+  @override
+  String get notifRebutMachine =>
+      'Pieces scrapped at the machine (plan material)';
+
+  @override
+  String get notifConflitSynchro => 'Conflict between devices (offline)';
+
+  @override
+  String get conflitTravailSurRetiree =>
+      'The worker clocked this job offline after the office had removed it. Their time is kept: check whether another assignment now makes the same parts twice.';
+
+  @override
+  String get conflitFinAnnuleeRefusee =>
+      '“FIN by mistake” pressed offline after inspection: refused, the FIN is kept. Use “Step back” if the part must go back to production.';
+
+  @override
+  String get conflitFinDoublon =>
+      'Two FINs for the same job (phone and paper sheet). The phone’s one is kept, the other is cancelled (visible in the history).';
+
+  @override
+  String conflitTropPercu(String bl, String montant) {
+    return 'Delivery note $bl paid twice from two offline computers: $montant DA extra, added to the customer’s credit.';
+  }
+
+  @override
+  String horlogeDecalee(int minutes) {
+    return 'Device clock is off by $minutes min: turn on “Automatic time”.';
+  }
+
+  @override
+  String get codeAnnuleEssais =>
+      'Code cancelled: too many wrong codes received. An unknown device may be trying to connect. Show a new code.';
+
+  @override
+  String get miseAJourRequise =>
+      'The Server PC and this device don’t run the same UsiFlow version: update both. Nothing is lost meanwhile.';
+
+  @override
+  String get sauvegardeEndommagee =>
+      'This backup is damaged (power cut while writing?): choose an older one.';
+
+  @override
+  String conflitDroitsRefuses(String qui, String quoi) {
+    return 'Change refused by the Server: $qui does not have the “$quoi” right. Nothing was saved; grant it in Settings → Roles or redo it with the right account.';
+  }
+
+  @override
+  String get droitPaiement => 'Record a payment';
+
+  @override
+  String get droitPrix => 'Set a price';
+
+  @override
+  String get droitFacture => 'Issue an invoice';
+
+  @override
+  String get disquePlein =>
+      'Disk full: UsiFlow can no longer save anything. Free some space (photos, videos, Downloads, old copies), then try again. Nothing is lost.';
+
+  @override
+  String get disquePleinCourt => 'Disk full';
+
+  @override
+  String get sauvegardeEchoueeCourt => 'Backup failing';
+
+  @override
+  String get sauvegardeEchouee =>
+      'The last automatic backup failed: open Settings → Backup and check the folder and free space.';
+
+  @override
+  String get erreurDepassePrecedente =>
+      'More parts than the previous operation has given (finished or reported “ready”). Check the quantity, or ask the previous machine to report its ready parts.';
+
+  @override
+  String get depassePrecedenteConfirmer =>
+      'The previous operation has not given that many parts yet. Declare anyway? The office will have to check.';
+
+  @override
+  String get declarerQuandMeme => 'Declare anyway';
+
+  @override
+  String conflitDepassePrecedente(String op, String prec, String n) {
+    return '$op: $n part(s) declared beyond what $prec gave. The part stays in Machining: check in “Clockings to check” (confirm or correct the quantity).';
+  }
+
+  @override
+  String get corrigerQuantite => 'Correct quantity';
+
+  @override
+  String excedentFlux(int n) {
+    return '$n more than the previous operation';
+  }
+
+  @override
+  String conflitSurplus(String piece, String n, String cible) {
+    return '$piece: $n part(s) declared beyond the $cible ordered (an offline phone worked on a removed or cancelled job). Nothing is counted twice: check the last FIN in “Clockings to check”.';
+  }
+
+  @override
+  String get erreurSynchroInterne =>
+      'Sync impossible: error on this device (not the network). Restart the app; if it persists, call the supervisor.';
+
+  @override
+  String travailNonEnvoye(int n, int min) {
+    return '$n action(s) not yet sent to the PC for $min min. Do not uninstall the app and move closer to the workshop Wi-Fi.';
+  }
+
+  @override
+  String appareilPasSynchro(int h) {
+    return 'not synced for $h h: its work may not have arrived';
+  }
+
+  @override
+  String get exportExcelEchoueCourt => 'Excel not exported';
+
+  @override
+  String get exportExcelEchoue =>
+      'Today\'s Excel export failed (folder missing or USB key removed?). Check the folder in Settings → Backup, then “Export now”.';
+
+  @override
+  String get erreurMachineAuTravail =>
+      'A machine is still working on this part.';
+
+  @override
+  String get machineAuTravailConfirmer =>
+      'A machine is still working on this part (START recorded). If you go back, its job is removed from the queue and the worker is warned; a FIN arriving later will be reported to the office. Go back anyway?';
+
+  @override
+  String get reculerQuandMeme => 'Go back anyway';
+
+  @override
+  String get matiereRevientAuStock =>
+      'Material was taken from the store for this part. Does it go back to stock, or is it already cut / used?';
+
+  @override
+  String get matiereRemiseAuStock => 'It goes back to stock';
+
+  @override
+  String get matiereDejaUtilisee => 'Already cut / used';
+
+  @override
+  String synchroEnCours(int n) {
+    return 'Receiving data… $n rows';
+  }
+
+  @override
+  String get notifCommandeModifiee => 'Order changed';
+
+  @override
+  String get interrompreUrgence => 'Interrupt for urgent order…';
+
+  @override
+  String interrompreAide(int n) {
+    return 'The rest ($n) goes back in the queue, right after the first waiting job.';
+  }
+
+  @override
+  String get dejaFaites => 'Pieces already made';
+
+  @override
+  String get travailInterrompu =>
+      'Job interrupted: the rest waits in the queue.';
+
+  @override
+  String get transferer => 'Transfer…';
+
+  @override
+  String get transfererTitre => 'Transfer the job';
+
+  @override
+  String get transfererAide =>
+      'Started: the time is closed with the quantity made, the rest goes to the new worker.';
+
+  @override
+  String get versOuvrier => 'To worker';
+
+  @override
+  String get versMachine => 'On machine';
+
+  @override
+  String get transfertFait => 'Job transferred.';
+
+  @override
+  String get deplacerFile => 'Move the queue…';
+
+  @override
+  String get deplacerFileTitre => 'Move the queue to another machine';
+
+  @override
+  String get deplacerFileAide =>
+      'Only jobs not yet started move. A started job is transferred.';
+
+  @override
+  String get memesOuvriers => 'Same workers';
+
+  @override
+  String fileDeplacee(int n) {
+    return '$n jobs moved.';
+  }
+
+  @override
+  String get annulerFinPc => 'Cancel END (mistake)';
+
+  @override
+  String get premieresAValider => 'First pieces to approve';
+
+  @override
+  String get controlesIntermediaires => 'Checks after an operation';
+
+  @override
+  String controleApresOp(String op) {
+    return 'Check after $op';
+  }
+
+  @override
+  String get refuser => 'Reject';
+
+  @override
+  String get premiereValideeMsg =>
+      'First piece approved: the worker continues.';
+
+  @override
+  String get premiereRefuseeMsg => 'First piece rejected: the worker is told.';
+
+  @override
+  String get decisionRefaire => 'Scrap, remake';
+
+  @override
+  String get decisionDerogation => 'Customer deviation';
+
+  @override
+  String get derogationAccord => 'Accepted by (at the customer)';
+
+  @override
+  String rejetRefaireAide(int n) {
+    return '$n scrapped pieces will be remade: production restarts for them from the first operation.';
+  }
+
+  @override
+  String derogationAide(int n) {
+    return '$n out-of-tolerance pieces accepted by the customer: counted as good, noted on the delivery note.';
+  }
+
+  @override
+  String get passerEn100 => 'Switch the rest to 100 % check';
+
+  @override
+  String controleIntermediaireRetoucheAide(int n) {
+    return '$n pieces go back for rework on the same machine; the next operation waits.';
+  }
+
+  @override
+  String get controleFait => 'Check saved.';
+
+  @override
+  String sousDerogation(int n, String qui) {
+    return 'of which $n under deviation ($qui)';
+  }
+
+  @override
+  String get optPremiere => 'First piece';
+
+  @override
+  String get optPremiereAide =>
+      'The inspector approves the first piece before the series.';
+
+  @override
+  String get optControleApres => 'Check after';
+
+  @override
+  String get optControleApresAide =>
+      'Check after this operation, before the next one.';
+
+  @override
+  String get messagesAtelier => 'Shop-floor messages';
+
+  @override
+  String get aucunMessage => 'No message from the shop floor.';
+
+  @override
+  String get repondre => 'Answer';
+
+  @override
+  String get reponseLabel => 'Answer to the worker';
+
+  @override
+  String get reponseEnvoyee => 'Answer sent to the worker.';
+
+  @override
+  String get marquerVu => 'Seen';
+
+  @override
+  String get tuileMessages => 'Shop-floor messages';
+
+  @override
+  String get tuileAideMessages => 'Reported problems, scrapped pieces';
+
+  @override
+  String get tuileControlesAtelier => 'Shop-floor checks';
+
+  @override
+  String get tuileAideControlesAtelier =>
+      'First pieces, checks after an operation';
+
+  @override
+  String get pointagesAVerifier => 'Punches to check';
+
+  @override
+  String get pointagesAVerifierAide =>
+      'Time outside working hours (forgotten END, night, day off) or time given from memory.';
+
+  @override
+  String get aucunPointageAVerifier => 'No punch to check.';
+
+  @override
+  String get corrigerHeure => 'Correct the time';
+
+  @override
+  String get cEstJuste => 'It is right';
+
+  @override
+  String get pointageCorrige =>
+      'Time corrected (the old one stays in the history).';
+
+  @override
+  String get travauxOuverts => 'Jobs left open (forgotten END?)';
+
+  @override
+  String get fermerALHeure => 'Close at…';
+
+  @override
+  String depuisLe(String h) {
+    return 'since $h';
+  }
+
+  @override
+  String typePointage(String t, String h) {
+    return '$t at $h';
+  }
+
+  @override
+  String get pointageReglage => 'Set-up';
+
+  @override
+  String get pointageReprise => 'Resume';
+
+  @override
+  String get pointagePause => 'Pause';
+
+  @override
+  String get pointageFin => 'End';
+
+  @override
+  String get pointageDebut => 'Start';
+
+  @override
+  String get noteFichePerdue => 'lost sheet';
+
+  @override
+  String get noteHeureDeclaree => 'declared time';
+
+  @override
+  String get fichePerdue => 'Sheet lost or unreadable: times from memory';
+
+  @override
+  String get fichePerdueAide => 'The times will be marked “to check”.';
+
+  @override
+  String get horairesTitre => 'Working hours';
+
+  @override
+  String get horairesAide =>
+      'Time outside these hours (END forgotten in the evening, night work, day off) is marked “to check”.';
+
+  @override
+  String get heureDebut => 'Start';
+
+  @override
+  String get heureFin => 'End';
+
+  @override
+  String get pauseDejeuner => 'Lunch break (optional)';
+
+  @override
+  String get joursRepos => 'Days off';
+
+  @override
+  String get toleranceMinutes => 'Tolerance (min)';
+
+  @override
+  String get horairesEnregistres => 'Hours saved.';
+
+  @override
+  String get heureInvalide => 'Format HH:MM';
+
+  @override
+  String get actionReglage => 'Set-up started';
+
+  @override
+  String get actionFinAnnulee => 'END cancelled (mistake)';
+
+  @override
+  String get actionPremierePrete => 'First piece sent to check';
+
+  @override
+  String get actionPremiereValidee => 'First piece approved';
+
+  @override
+  String get actionPremiereRefusee => 'First piece rejected';
+
+  @override
+  String get actionInterruption => 'Interrupted for an urgent order';
+
+  @override
+  String get actionTransfert => 'Job transferred';
+
+  @override
+  String get actionReleve => 'Shift handover';
+
+  @override
+  String get actionProblemeSignale => 'Problem reported by the shop floor';
+
+  @override
+  String get actionProblemeTraite => 'Problem handled by the office';
+
+  @override
+  String get actionPointageCorrige => 'Punch time corrected';
+
+  @override
+  String get actionPointageValide => 'Punch checked';
+
+  @override
+  String get actionControleDerogation => 'Check: accepted under deviation';
+
+  @override
+  String get actionControleRebut => 'Check: scrap';
+
+  @override
+  String get actionControle100 => 'Check switched to 100 %';
+
+  @override
+  String get actionControleIntermediaire => 'Check after an operation';
+
+  @override
+  String get natureUsinage => 'Machining';
+
+  @override
+  String get natureTraitementThermique => 'Heat treatment';
+
+  @override
+  String get natureTraitementSurface => 'Surface treatment';
+
+  @override
+  String get natureRectification => 'Grinding';
+
+  @override
+  String get natureSoudure => 'Welding';
+
+  @override
+  String get naturePeinture => 'Painting';
+
+  @override
+  String get natureMontage => 'Assembly';
+
+  @override
+  String get natureAutre => 'Other';
+
+  @override
+  String get natureLabel => 'Operation type';
+
+  @override
+  String get dansAtelier => 'In-house';
+
+  @override
+  String get chezSousTraitant => 'Subcontracted';
+
+  @override
+  String get sousTraitantLabel => 'Subcontractor';
+
+  @override
+  String get ongletNaturesOperation => 'Operation types';
+
+  @override
+  String get naturesAide =>
+      'Machining, heat treatment, surface treatment… For each type choose whether it is done in-house or outside by default (can be changed on each routing).';
+
+  @override
+  String get ajouterNature => 'Add a type';
+
+  @override
+  String get nouvelleNatureTitre => 'New operation type';
+
+  @override
+  String get dehorsParDefaut => 'Outside by default';
+
+  @override
+  String get sousTraitantHabituel => 'Usual subcontractor';
+
+  @override
+  String get naturesEnregistrees => 'Operation types saved.';
+
+  @override
+  String get navSousTraitance => 'Subcontracting';
+
+  @override
+  String get sousTitreSousTraitance =>
+      'Operations done outside: sending, return, delays';
+
+  @override
+  String get visiteSousTraitance =>
+      'Left: parts ready to go to a subcontractor (heat treatment, zinc plating…).\nSend: quantity, subcontractor, expected return date.\nRight: batches outside; red when the return is late.\nReceive: good and refused parts; refused ones are to be sent again.';
+
+  @override
+  String aEnvoyerTitre(int n) {
+    return 'To send ($n)';
+  }
+
+  @override
+  String chezSousTraitantsTitre(int n) {
+    return 'At subcontractors ($n)';
+  }
+
+  @override
+  String get rienAEnvoyer => 'No parts to send.';
+
+  @override
+  String get aucunEnvoi => 'No batch at a subcontractor.';
+
+  @override
+  String get envoyer => 'Send';
+
+  @override
+  String get envoyerTitre => 'Send to the subcontractor';
+
+  @override
+  String get retourPrevu => 'Expected return';
+
+  @override
+  String get numeroBon => 'Note number (optional)';
+
+  @override
+  String get coutDa => 'Cost (DZD)';
+
+  @override
+  String envoyablesTexte(int n) {
+    return '$n parts ready to go';
+  }
+
+  @override
+  String get envoiFait => 'Batch sent.';
+
+  @override
+  String get reception => 'Receive';
+
+  @override
+  String get receptionTitre => 'Return from the subcontractor';
+
+  @override
+  String get recuesBonnes => 'Received good';
+
+  @override
+  String get refuseesARenvoyer => 'Refused (to send again)';
+
+  @override
+  String get defautConstate => 'Defect found';
+
+  @override
+  String get receptionFaite => 'Receipt recorded.';
+
+  @override
+  String resteChezSousTraitant(int n) {
+    return 'The rest ($n) stays at the subcontractor.';
+  }
+
+  @override
+  String get annulerEnvoi => 'Cancel the sending';
+
+  @override
+  String get envoiAnnule => 'Sending cancelled.';
+
+  @override
+  String get retourEnRetard => 'Return is late';
+
+  @override
+  String partiLe(String d) {
+    return 'sent on $d';
+  }
+
+  @override
+  String retourLe(String d) {
+    return 'expected back on $d';
+  }
+
+  @override
+  String get erreurOperationExterne =>
+      'This operation is done by a subcontractor: send it from the Subcontracting screen.';
+
+  @override
+  String get erreurFournisseurObligatoire => 'Enter the subcontractor.';
+
+  @override
+  String get tuileSousTraitance => 'Subcontracting';
+
+  @override
+  String get tuileAideSousTraitance => 'Batches to send or late returns';
+
+  @override
+  String etiquetteSousTraitance(String f) {
+    return 'Subcontracted · $f';
+  }
+
+  @override
+  String get actionSousTraitanceEnvoi => 'Sent to subcontractor';
+
+  @override
+  String get actionSousTraitanceReception => 'Back from subcontractor';
+
+  @override
+  String get actionSousTraitanceAnnulee => 'Subcontracting cancelled';
+
+  @override
+  String commandesFournisseurTitre(int n) {
+    return 'Open supplier orders ($n)';
+  }
+
+  @override
+  String get aucuneCommandeFournisseur => 'No order awaiting delivery.';
+
+  @override
+  String get besoinAAcheter => 'Item to buy (tooling…)';
+
+  @override
+  String get besoinExemple => 'e.g. CNMG 120408 insert, Ø8.5 drill';
+
+  @override
+  String get besoinNote => 'Need recorded in Purchasing';
+
+  @override
+  String get outillage => 'Tooling';
+
+  @override
+  String get aCommander => 'To order';
+
+  @override
+  String get commander => 'Order';
+
+  @override
+  String get commanderAuFournisseur => 'Order from supplier';
+
+  @override
+  String get commanderTitre => 'Supplier order';
+
+  @override
+  String get commandeEnvoyee => 'Order recorded';
+
+  @override
+  String get quantiteCommandee => 'Quantity ordered';
+
+  @override
+  String get dateLivraisonPrevue => 'Promised delivery';
+
+  @override
+  String recuSur(String q) {
+    return 'received $q';
+  }
+
+  @override
+  String prevuLe(String d) {
+    return 'due $d';
+  }
+
+  @override
+  String get livraisonEnRetard => 'LATE';
+
+  @override
+  String nonConformeTexte(String q, String motif) {
+    return '$q non-conforming: $motif';
+  }
+
+  @override
+  String get bcfAide => 'Tick lines of one supplier to make a purchase order';
+
+  @override
+  String get bcfUnSeulFournisseur => 'One purchase order = one supplier';
+
+  @override
+  String bcfBouton(int n) {
+    return 'Purchase order ($n)';
+  }
+
+  @override
+  String get bcfCree => 'Purchase order created';
+
+  @override
+  String get imprimerBcf => 'Print purchase order';
+
+  @override
+  String get bonCommandeFournisseur => 'Purchase order';
+
+  @override
+  String get annulerAchat => 'Cancel this line';
+
+  @override
+  String get achatAnnule => 'Line cancelled';
+
+  @override
+  String manqueMatiereTexte(
+    String numero,
+    String designation,
+    String machine,
+    String ouvrier,
+    String heure,
+  ) {
+    return 'Material shortage: $numero · $designation — $machine ($ouvrier) since $heure';
+  }
+
+  @override
+  String resteARecevoir(String q) {
+    return '$q still due';
+  }
+
+  @override
+  String get recuConforme => 'Received OK';
+
+  @override
+  String get recuNonConforme => 'Rejected (non-conforming)';
+
+  @override
+  String get nonConformeAide => 'The supplier must replace it: it stays due.';
+
+  @override
+  String resteAttendu(String q) {
+    return 'Still expected: $q';
+  }
+
+  @override
+  String get numeroCoulee => 'Heat number';
+
+  @override
+  String get numeroCertificat => 'Material certificate no.';
+
+  @override
+  String get lancerPartielTitre => 'Start with material received';
+
+  @override
+  String get lancerPartielAide =>
+      'Only some pieces go to production; the others become assignable when the rest of the material is received.';
+
+  @override
+  String get piecesALancer => 'Pieces to start now';
+
+  @override
+  String piecesEnAttenteMatiere(int n) {
+    return '$n piece(s) will wait for material';
+  }
+
+  @override
+  String get lancer => 'Start';
+
+  @override
+  String get plusDActions => 'More actions';
+
+  @override
+  String lanceePartiellement(int n, int total) {
+    return 'Started: $n / $total (material awaited)';
+  }
+
+  @override
+  String get tuileAchatsRetard => 'Purchases to chase';
+
+  @override
+  String get histAchatBesoin => 'Need to buy recorded';
+
+  @override
+  String get histAchatCommande => 'Ordered from supplier';
+
+  @override
+  String get histAchatReception => 'Material received';
+
+  @override
+  String get histAchatReceptionNonConforme =>
+      'Non-conforming material received';
+
+  @override
+  String get histAchatAnnule => 'Purchase line cancelled';
+
+  @override
+  String get histBcfCree => 'Supplier purchase order created';
+
+  @override
+  String get histLancementComplet => 'All material in: all pieces started';
+
+  @override
+  String get tuileAideAchatsRetard =>
+      'Late supplier deliveries and machines stopped for lack of material';
+
+  @override
+  String get reparation => 'Repair';
+
+  @override
+  String get reparationAide => 'Repair / modify a customer part';
+
+  @override
+  String get reparationAideDetail =>
+      'Part brought by the customer: no material purchase. Add a photo of the part with the Plan button.';
+
+  @override
+  String get etatReception => 'Condition on receipt';
+
+  @override
+  String get erreurTravailEnCours =>
+      'A machine is working on this part: finish or interrupt first.';
+
+  @override
+  String get erreurSousLeDejaFait =>
+      'Less than what is already done or in progress.';
+
+  @override
+  String get erreurPieceTropAvancee =>
+      'Part too far along for this change (inspected, delivered or cancelled).';
+
+  @override
+  String get prixConvenu => 'Agreed price (per part)';
+
+  @override
+  String prixConvenuGain(String cout, String ecart) {
+    return 'Real cost $cout per part: gain $ecart per part';
+  }
+
+  @override
+  String prixConvenuPerte(String cout, String ecart) {
+    return 'Real cost $cout per part: LOSS $ecart per part';
+  }
+
+  @override
+  String get erreurDevisDejaConverti => 'This quote is already an order.';
+
+  @override
+  String get erreurDevisPasModifiable =>
+      'Quote replaced, refused or converted: make a new version.';
+
+  @override
+  String get motifSaisie => 'Reason';
+
+  @override
+  String get modifierCommande => 'Change quantity / due date / price';
+
+  @override
+  String get modifierCommandeAide =>
+      'More parts: they go to “To assign” and a material need is noted in Purchasing. Fewer: machine queues are reduced. Workers concerned are notified.';
+
+  @override
+  String get modifierCommandeExemple =>
+      'e.g. Customer goes from 50 to 80 (call of 15/12)';
+
+  @override
+  String get commandeModifiee => 'Order changed';
+
+  @override
+  String get delaiCommande => 'Order due date';
+
+  @override
+  String get delaiDeLaCommande => 'Order due date';
+
+  @override
+  String get delaiLigneAide => 'Due date for this line (otherwise the order’s)';
+
+  @override
+  String dejaFaitOuEnCours(int n) {
+    return 'already done / in progress: $n';
+  }
+
+  @override
+  String get annulerCommande => 'Cancel the order';
+
+  @override
+  String get annulerCommandeAide =>
+      'Parts not started are cancelled; material taken from stock goes back and pending purchases are cancelled. For parts already made, choose:';
+
+  @override
+  String piecesFinies(int n) {
+    return '$n finished';
+  }
+
+  @override
+  String get sortLivrer => 'Customer takes them';
+
+  @override
+  String get sortStock => 'To stock';
+
+  @override
+  String get sortRebut => 'Scrap';
+
+  @override
+  String get commandeAnnulee => 'Order cancelled';
+
+  @override
+  String get commandeAnnuleeCourt => 'Cancelled';
+
+  @override
+  String get bcClient => 'Customer purchase order';
+
+  @override
+  String get bcClientCourt => 'PO';
+
+  @override
+  String get bcClientNumero => 'Customer PO no.';
+
+  @override
+  String get bcClientAide =>
+      'Can be added later; printed on the delivery note and invoice';
+
+  @override
+  String get bcClientManquant => 'Customer PO missing';
+
+  @override
+  String get joindreBcClient => 'Attach the PO (PDF / photo)';
+
+  @override
+  String get bcClientJoint => 'PO attached';
+
+  @override
+  String get ouvrirBcClient => 'Open customer PO';
+
+  @override
+  String get commandeOuverte => 'Blanket order';
+
+  @override
+  String get commandeOuverteAide =>
+      'Same part delivered in batches, each with its due date';
+
+  @override
+  String get ajouterTranche => 'Add a batch / line';
+
+  @override
+  String get reprendreLigne => 'Copy line (drawing, blank)';
+
+  @override
+  String get trancheAjoutee => 'Line added: validate it to start it';
+
+  @override
+  String get repeterEnTranches => 'Repeat in batches…';
+
+  @override
+  String get tranchesAide =>
+      'The line is copied: one batch per due date (same quantity).';
+
+  @override
+  String get nombreTranches => 'Number of batches';
+
+  @override
+  String get joursEntreTranches => 'Days between batches';
+
+  @override
+  String get devisExpire => 'Expired';
+
+  @override
+  String get devisRemplace => 'Replaced';
+
+  @override
+  String get devisARelancer => 'Follow up';
+
+  @override
+  String get devisRelance => 'Customer followed up';
+
+  @override
+  String get devisRelanceFaite => 'Follow-up recorded';
+
+  @override
+  String get devisNouvelleVersion => 'New version';
+
+  @override
+  String get devisNouvelleVersionFaite => 'New version created (draft)';
+
+  @override
+  String get devisModifierLignes => 'Edit quantities and prices';
+
+  @override
+  String get refusPourquoi => 'Why did the customer refuse?';
+
+  @override
+  String get refusPrix => 'Price too high';
+
+  @override
+  String get refusDelai => 'Lead time too long';
+
+  @override
+  String get refusConcurrent => 'Went to a competitor';
+
+  @override
+  String get refusProjetAnnule => 'Project cancelled';
+
+  @override
+  String get refusSansReponse => 'No answer';
+
+  @override
+  String get refusAutre => 'Other';
+
+  @override
+  String get refusExemple => 'e.g. Competitor at 4,000 DA';
+
+  @override
+  String get conversionAide =>
+      'Untick lines the customer does not take; change quantities if needed. The quote price becomes the agreed price.';
+
+  @override
+  String get tuileDevisARelancer => 'Quotes to follow up';
+
+  @override
+  String get tuileAideDevisARelancer => 'Sent with no answer for several days';
+
+  @override
+  String get joursRelanceDevis => 'Follow up an unanswered quote after (days)';
+
+  @override
+  String get histCommandeModifiee => 'Order changed';
+
+  @override
+  String get histCommandeAnnulee => 'Order cancelled';
+
+  @override
+  String get histPieceAnnulee => 'Line cancelled';
+
+  @override
+  String get histLigneAjoutee => 'Line added';
+
+  @override
+  String get histBcClient => 'Customer PO no.';
+
+  @override
+  String get droitLivrerSansPrix => 'Deliver without price (priced later)';
+
+  @override
+  String get acompte => 'Deposit';
+
+  @override
+  String get acompteAide =>
+      'Money received before delivery. It becomes customer credit, deducted automatically from their next delivery notes.';
+
+  @override
+  String acompteEnregistre(String montant) {
+    return 'Deposit of $montant recorded';
+  }
+
+  @override
+  String get ajouterFraisDivers => 'Add sundry costs (transport, packing…)';
+
+  @override
+  String get fraisDiversLibelle => 'Sundry costs';
+
+  @override
+  String facturerRetouche(String min) {
+    return 'Charge the rework ($min min)';
+  }
+
+  @override
+  String get facturerRetoucheAide =>
+      'By default, rework time is not charged to the customer (shop error).';
+
+  @override
+  String get annulerBl => 'Cancel the delivery note';
+
+  @override
+  String get annulerBlAide =>
+      'The number stays, marked “cancelled”. Parts go back to “to deliver”. Its invoice is cancelled too. If payments exist, cancel them first.';
+
+  @override
+  String get blAnnule => 'CANCELLED';
+
+  @override
+  String blAnnuleOk(String bl) {
+    return '$bl cancelled';
+  }
+
+  @override
+  String get aucunClientARelancer => 'No customer owes money';
+
+  @override
+  String get chequeEcheance => 'Due date';
+
+  @override
+  String get chequeEncaisse => 'Cashed';
+
+  @override
+  String get chequeNonEncaisse => 'cheque not cashed yet';
+
+  @override
+  String get chequeRejete => 'Bounced';
+
+  @override
+  String chequesEnAttente(int n) {
+    return 'Cheques to bank ($n)';
+  }
+
+  @override
+  String get commandeFacultative => 'Order (optional)';
+
+  @override
+  String get credit => 'Credit';
+
+  @override
+  String get debit => 'Debit';
+
+  @override
+  String get solde => 'Balance';
+
+  @override
+  String get soldeDu => 'Balance due';
+
+  @override
+  String get soldeInitial => 'Opening balance';
+
+  @override
+  String get decisionRetour => 'Decision';
+
+  @override
+  String get encaissementGlobal => 'Lump-sum payment';
+
+  @override
+  String get encaissementGlobalAide =>
+      'One payment for several delivery notes: oldest first. Any excess becomes customer credit.';
+
+  @override
+  String versementReparti(int n, String credit) {
+    return 'Spread over $n notes; customer credit: $credit';
+  }
+
+  @override
+  String get enregistrerQuandMeme => 'Save anyway';
+
+  @override
+  String get modifConcurrenteTitre => 'Changed in the meantime';
+
+  @override
+  String modifConcurrenteTexte(String qui, String heure) {
+    return '$qui changed this part at $heure while this window was open. Your changes may overwrite theirs.';
+  }
+
+  @override
+  String get erreurBlDejaFacture =>
+      'Note already invoiced: the discount can no longer change.';
+
+  @override
+  String get erreurBlDejaPaye =>
+      'Payments exist on this note: cancel them first.';
+
+  @override
+  String get erreurBlPrixManquant =>
+      'A line has no price yet: set it in Pricing before invoicing.';
+
+  @override
+  String get erreurLivraisonSansPrix =>
+      'Part has no price: the “Deliver without price” right is needed (ask the manager).';
+
+  @override
+  String get erreurPasUnCheque => 'This payment is not a pending cheque.';
+
+  @override
+  String get erreurRemise =>
+      'Invalid discount (negative, larger than the note or than what remains after payments).';
+
+  @override
+  String get erreurRienARegler => 'Nothing left to settle on this note.';
+
+  @override
+  String get licenceCopierDemandeTransfert => 'Copy transfer request';
+
+  @override
+  String get licenceTransfertTitre => 'Licence from another PC';
+
+  @override
+  String get licenceTransfertAide =>
+      'Data comes from another PC (new PC, restore). Send the transfer request to the publisher: they send a key for this PC, same end date. Install it below.';
+
+  @override
+  String licenceTransfertAlerte(int n) {
+    return 'Licence from another PC: $n day(s) left to transfer it';
+  }
+
+  @override
+  String licenceBandeauTransfert(int n) {
+    return 'Licence to transfer: $n d';
+  }
+
+  @override
+  String get modeAvoir => 'Credit note';
+
+  @override
+  String get modeCredit => 'Customer credit';
+
+  @override
+  String get modePerte => 'Written off';
+
+  @override
+  String get montantAvoir => 'Credit note amount';
+
+  @override
+  String get ongletClientsARelancer => 'Customers to chase';
+
+  @override
+  String get passerEnPerte => 'Bad debt';
+
+  @override
+  String passerEnPerteAide(String montant) {
+    return 'The customer will not pay the remaining $montant: written off, the note is closed and its parts archived. Excluded from cash totals.';
+  }
+
+  @override
+  String get piece => 'Part';
+
+  @override
+  String get quantiteRevenue => 'Quantity returned';
+
+  @override
+  String surLivrees(int n) {
+    return 'of $n delivered on this note';
+  }
+
+  @override
+  String get recuLe => 'received on';
+
+  @override
+  String get releveCompte => 'Statement of account';
+
+  @override
+  String get remise => 'Discount';
+
+  @override
+  String get remiseAide => '0 = no discount. Shown on the note and invoice.';
+
+  @override
+  String get remiseBl => 'Discount on the note';
+
+  @override
+  String get remiseEnregistree => 'Discount recorded';
+
+  @override
+  String get resteDu => 'Amount due';
+
+  @override
+  String get retourAvoir => 'Credit note (nothing remade)';
+
+  @override
+  String get retourAvoirAide =>
+      'Deducted from what the customer owes; any excess becomes credit.';
+
+  @override
+  String get retourClient => 'Customer return';
+
+  @override
+  String get retourEnregistre => 'Customer return recorded';
+
+  @override
+  String get retourRefabrication => 'Remake the parts';
+
+  @override
+  String get retourRefabricationAide =>
+      'Remade from the first operation, then redelivered without a new invoice.';
+
+  @override
+  String get retourRetouche => 'Rework';
+
+  @override
+  String get retourRetoucheAide =>
+      'Back to Manufacturing (like an inspection reject), then inspection and redelivery without a new invoice.';
+
+  @override
+  String relivreesSansFacture(int n) {
+    return '$n to redeliver without invoice';
+  }
+
+  @override
+  String get sansPrix => 'no price';
+
+  @override
+  String get sansPrixAide =>
+      'Price set later in Pricing; it is copied to this note before invoicing.';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get totalBrut => 'Gross total';
+
+  @override
+  String get tranche0a30 => '0–30 d';
+
+  @override
+  String get tranche31a60 => '31–60 d';
+
+  @override
+  String get tranche61a90 => '61–90 d';
+
+  @override
+  String get trancheplus90 => '> 90 d';
+
+  @override
+  String utiliserCredit(String montant) {
+    return 'Use credit ($montant)';
+  }
+
+  @override
+  String get chequesAEncaisser => 'Cheques to cash';
+
+  @override
+  String get tuileAideChequesEchus =>
+      'Cheques now due: bank them, then “Cashed” or “Bounced”.';
+
+  @override
+  String get histBlAnnule => 'Delivery note cancelled';
+
+  @override
+  String get histChequeEncaisse => 'Cheque cashed';
+
+  @override
+  String get histChequeRejete => 'Cheque bounced';
 }

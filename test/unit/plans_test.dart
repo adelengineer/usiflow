@@ -77,10 +77,14 @@ void main() {
 
   test('format refusé, fichier vide refusé', () async {
     final pieceId = await nouvellePiece();
-    await expectLater(plans.ajouter(pieceId: pieceId, nomFichier: 'plan.docx', contenu: pdf, acteur: resp),
-        throwsA(isA<PlanException>().having((e) => e.erreur, 'erreur', ErreurPlan.formatNonSupporte)));
-    await expectLater(plans.ajouter(pieceId: pieceId, nomFichier: 'plan.pdf', contenu: Uint8List(0), acteur: resp),
-        throwsA(isA<PlanException>().having((e) => e.erreur, 'erreur', ErreurPlan.fichierVide)));
+    await expectLater(
+      plans.ajouter(pieceId: pieceId, nomFichier: 'plan.docx', contenu: pdf, acteur: resp),
+      throwsA(isA<PlanException>().having((e) => e.erreur, 'erreur', ErreurPlan.formatNonSupporte)),
+    );
+    await expectLater(
+      plans.ajouter(pieceId: pieceId, nomFichier: 'plan.pdf', contenu: Uint8List(0), acteur: resp),
+      throwsA(isA<PlanException>().having((e) => e.erreur, 'erreur', ErreurPlan.fichierVide)),
+    );
     expect(PlansRepository.indiceSuivant('Z'), 'ZA');
   });
 
@@ -123,8 +127,10 @@ void main() {
       expect((await (tel.select(tel.pieces)..where((p) => p.id.equals(pieceId))).getSingle()).planId, plan.id);
 
       expect(await client.telechargerPlan(planId: plan.id, appareilId: 'tel-1', jeton: jeton), pdf);
-      await expectLater(client.telechargerPlan(planId: plan.id, appareilId: 'tel-1', jeton: 'faux'),
-          throwsA(isA<ReseauException>().having((e) => e.erreur, 'erreur', ErreurReseau.nonAutorise)));
+      await expectLater(
+        client.telechargerPlan(planId: plan.id, appareilId: 'tel-1', jeton: 'faux'),
+        throwsA(isA<ReseauException>().having((e) => e.erreur, 'erreur', ErreurReseau.nonAutorise)),
+      );
       await expectLater(client.telechargerPlan(planId: 'inconnu', appareilId: 'tel-1', jeton: jeton), throwsA(isA<ReseauException>()));
       await sync.arreter();
     } finally {
@@ -165,7 +171,6 @@ void main() {
     await db2.close();
   });
 
-
   test('migration v3 → v4 : table des présences créée', () async {
     final f = File('${dossier.path}/v3.sqlite');
     final db1 = AppDatabase(NativeDatabase(f));
@@ -182,7 +187,6 @@ void main() {
     await db2.close();
   });
 
-
   test('migration v4 → v5 : temps estimé par opération', () async {
     final f = File('${dossier.path}/v4.sqlite');
     final db1 = AppDatabase(NativeDatabase(f));
@@ -197,7 +201,6 @@ void main() {
     expect(cols, contains('minutes_estimees'));
     await db2.close();
   });
-
 
   test('migration v5 → v6 : tables des devis', () async {
     final f = File('${dossier.path}/v5.sqlite');

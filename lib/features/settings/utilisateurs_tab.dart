@@ -39,7 +39,10 @@ class UtilisateursTab extends ConsumerWidget {
   const UtilisateursTab({super.key});
 
   Future<void> _ouvrir(BuildContext context, WidgetRef ref, [UtilisateurDetail? existant]) async {
-    final nom = await showDialog<String>(context: context, builder: (_) => UtilisateurDialog(existant: existant));
+    final nom = await showDialog<String>(
+      context: context,
+      builder: (_) => UtilisateurDialog(existant: existant),
+    );
     if (nom != null && context.mounted) {
       afficherMessage(context, context.l10n.utilisateurEnregistre(nom));
       await ref.read(sessionProvider.notifier).rafraichir();
@@ -69,94 +72,131 @@ class UtilisateursTab extends ConsumerWidget {
     final moi = ref.watch(sessionProvider)?.id;
     final machinesPar = ref.watch(_machinesParOuvrierProvider);
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        FilledButton.icon(
-          key: const Key('ajouter-utilisateur'),
-          onPressed: modifiable ? () => _ouvrir(context, ref) : null,
-          icon: const Icon(Icons.person_add_alt_1_outlined),
-          label: Text(l.nouvelUtilisateur),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            FilledButton.icon(
+              key: const Key('ajouter-utilisateur'),
+              onPressed: modifiable ? () => _ouvrir(context, ref) : null,
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              label: Text(l.nouvelUtilisateur),
+            ),
+            FilterChip(
+              label: Text(l.afficherArchives),
+              selected: archives,
+              onSelected: (_) => ref.read(_afficherArchivesProvider.notifier).basculer(),
+            ),
+          ],
         ),
-        FilterChip(
-          label: Text(l.afficherArchives),
-          selected: archives,
-          onSelected: (_) => ref.read(_afficherArchivesProvider.notifier).basculer(),
-        ),
-      ]),
-      const SizedBox(height: 10),
-      Text(l.regleSuppression, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-      const SizedBox(height: 10),
-      Expanded(
-        child: liste.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
-          data: (users) => users.isEmpty
-              ? Bandeau(l.aucunUtilisateur)
-              : Card(
-                  child: ListView.separated(
-                    itemCount: users.length,
-                    separatorBuilder: (_, _) => const Divider(),
-                    itemBuilder: (context, i) {
-                      final d = users[i];
-                      final u = d.utilisateur;
-                      return ListTile(
-                        key: Key('utilisateur-${u.id}'),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                        leading: CircleAvatar(
-                          backgroundColor: u.actif ? AppColors.infoFond : AppColors.neutreFond,
-                          child: Text(initiales(u.nom),
-                              style: TextStyle(color: u.actif ? AppColors.bleuNuit : AppColors.neutreTexte, fontWeight: FontWeight.w700)),
-                        ),
-                        title: Row(children: [
-                          Flexible(child: Text(u.nom, style: const TextStyle(fontWeight: FontWeight.w700))),
-                          if (u.fonction != null) ...[
-                            const SizedBox(width: 8),
-                            Flexible(child: Text('· ${u.fonction}', style: const TextStyle(color: AppColors.texteSecondaire), overflow: TextOverflow.ellipsis)),
-                          ],
-                        ]),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Wrap(spacing: 6, runSpacing: 6, children: [
-                            for (final r in d.roles) Etiquette(l.libelleRole(nom: r.nom, modele: r.modele)),
-                            for (final m in machinesPar[u.id] ?? const <String>[])
-                              Etiquette(m, icone: Icons.precision_manufacturing_outlined, fond: AppColors.succesFond, couleur: AppColors.vert),
-                            if (d.aMotDePasse) Etiquette('${l.connexionPc} · ${u.identifiant ?? ''}', fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-                            if (d.aPin) Etiquette(l.connexionPin, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-                            Etiquette(l.nomLangue(u.langue), fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-                            if (!u.actif) Etiquette(l.etatArchive, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
-                          ]),
-                        ),
-                        trailing: !modifiable
-                            ? null
-                            : Row(mainAxisSize: MainAxisSize.min, children: [
-                                if (u.actif) ...[
-                                  IconButton(
-                                    tooltip: l.actionModifier,
-                                    onPressed: () => _ouvrir(context, ref, d),
-                                    icon: const Icon(Icons.edit_outlined),
+        const SizedBox(height: 10),
+        Text(l.regleSuppression, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+        const SizedBox(height: 10),
+        Expanded(
+          child: liste.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
+            data: (users) => users.isEmpty
+                ? Bandeau(l.aucunUtilisateur)
+                : Card(
+                    child: ListView.separated(
+                      itemCount: users.length,
+                      separatorBuilder: (_, _) => const Divider(),
+                      itemBuilder: (context, i) {
+                        final d = users[i];
+                        final u = d.utilisateur;
+                        return ListTile(
+                          key: Key('utilisateur-${u.id}'),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          leading: CircleAvatar(
+                            backgroundColor: u.actif ? AppColors.infoFond : AppColors.neutreFond,
+                            child: Text(
+                              initiales(u.nom),
+                              style: TextStyle(color: u.actif ? AppColors.bleuNuit : AppColors.neutreTexte, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                          title: Row(
+                            children: [
+                              Flexible(
+                                child: Text(u.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
+                              ),
+                              if (u.fonction != null) ...[
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    '· ${u.fonction}',
+                                    style: const TextStyle(color: AppColors.texteSecondaire),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  if (u.id != moi)
-                                    IconButton(
-                                      key: Key('retirer-${u.id}'),
-                                      tooltip: '${l.actionArchiver} / ${l.actionSupprimer}',
-                                      onPressed: () => _retirer(context, ref, d),
-                                      icon: const Icon(Icons.person_remove_outlined, color: AppColors.rouge),
-                                    ),
-                                ] else
-                                  TextButton(
-                                    onPressed: () async {
-                                      await ref.read(utilisateursRepoProvider).reactiver(u.id, acteur: ref.read(acteurProvider));
-                                      if (context.mounted) afficherMessage(context, l.utilisateurReactive(u.nom));
-                                    },
-                                    child: Text(l.actionReactiver),
+                                ),
+                              ],
+                            ],
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final r in d.roles) Etiquette(l.libelleRole(nom: r.nom, modele: r.modele)),
+                                for (final m in machinesPar[u.id] ?? const <String>[])
+                                  Etiquette(
+                                    m,
+                                    icone: Icons.precision_manufacturing_outlined,
+                                    fond: AppColors.succesFond,
+                                    couleur: AppColors.vert,
                                   ),
-                              ]),
-                      );
-                    },
+                                if (d.aMotDePasse)
+                                  Etiquette(
+                                    '${l.connexionPc} · ${u.identifiant ?? ''}',
+                                    fond: AppColors.neutreFond,
+                                    couleur: AppColors.neutreTexte,
+                                  ),
+                                if (d.aPin) Etiquette(l.connexionPin, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+                                Etiquette(l.nomLangue(u.langue), fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+                                if (!u.actif) Etiquette(l.etatArchive, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+                              ],
+                            ),
+                          ),
+                          trailing: !modifiable
+                              ? null
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (u.actif) ...[
+                                      IconButton(
+                                        tooltip: l.actionModifier,
+                                        onPressed: () => _ouvrir(context, ref, d),
+                                        icon: const Icon(Icons.edit_outlined),
+                                      ),
+                                      if (u.id != moi)
+                                        IconButton(
+                                          key: Key('retirer-${u.id}'),
+                                          tooltip: '${l.actionArchiver} / ${l.actionSupprimer}',
+                                          onPressed: () => _retirer(context, ref, d),
+                                          icon: const Icon(Icons.person_remove_outlined, color: AppColors.rouge),
+                                        ),
+                                    ] else
+                                      TextButton(
+                                        onPressed: () async {
+                                          await ref.read(utilisateursRepoProvider).reactiver(u.id, acteur: ref.read(acteurProvider));
+                                          if (context.mounted) afficherMessage(context, l.utilisateurReactive(u.nom));
+                                        },
+                                        child: Text(l.actionReactiver),
+                                      ),
+                                  ],
+                                ),
+                        );
+                      },
+                    ),
                   ),
-                ),
+          ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }

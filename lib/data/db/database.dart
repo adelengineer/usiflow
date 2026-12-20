@@ -44,9 +44,11 @@ const List<String> tablesSynchronisees = [
   'pointage',
   'transfert_operation',
   'presence',
+  'notification',
   'controle',
   'mesure',
   'achat',
+  'commande_fournisseur',
   'mouvement_stock',
   'sous_traitance',
   'fiche_imprimee',
@@ -82,22 +84,25 @@ const List<String> tablesReferenceTelephone = [
   'pointage',
   'transfert_operation',
   'presence',
+  'notification',
 ];
 
-@DriftDatabase(tables: [
-  // Référence
-  Roles, Utilisateurs, UtilisateurRoles, Machines, UtilisateurMachines, Clients, ClientContacts,
-  Matieres, Etapes, Motifs, NiveauxPriorite, Parametres, PreferencesUtilisateur, Appareils,
-  Sequences, MethodesTarification,
-  // Production
-  ArticlesClient, Plans, Commandes, Pieces, Lots, Operations, Affectations, Pointages, Controles,
-  Mesures, Achats, SousTraitances, FichesImprimees, Commentaires, Presences,
-  ArticlesStock, MouvementsStock, TransfertsOperation,
-  // Commercial
-  Tarifications, Livraisons, LivraisonLignes, Factures, Paiements, RetoursClient, DevisEntetes, DevisLignes,
-  // Système
-  Historiques, SyncFileAttente, SyncEtat,
-])
+@DriftDatabase(
+  tables: [
+    // Référence
+    Roles, Utilisateurs, UtilisateurRoles, Machines, UtilisateurMachines, Clients, ClientContacts,
+    Matieres, Etapes, Motifs, NiveauxPriorite, Parametres, PreferencesUtilisateur, Appareils,
+    Sequences, MethodesTarification,
+    // Production
+    ArticlesClient, Plans, Commandes, Pieces, Lots, Operations, Affectations, Pointages, Controles,
+    Mesures, Achats, SousTraitances, FichesImprimees, Commentaires, Presences,
+    ArticlesStock, MouvementsStock, TransfertsOperation, NotificationsAtelier, CommandesFournisseur,
+    // Commercial
+    Tarifications, Livraisons, LivraisonLignes, Factures, Paiements, RetoursClient, DevisEntetes, DevisLignes,
+    // Système
+    Historiques, SyncFileAttente, SyncEtat,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e, {this.clesEtrangeres = true});
 
@@ -110,74 +115,197 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          await installerDeclencheursRevision();
-          await ecrireEtat('rev_courante', '0');
-          // Pas de données initiales ici : seul le Serveur les crée (activerModeServeur).
-          // Un appareil client reçoit celles du Serveur, avec les mêmes identifiants.
-        },
-        onUpgrade: (m, from, to) async {
-          // v2 : déclencheurs de la file d'envoi (synchro montante) — aucune table modifiée.
-          // v3 : fichiers joints à une pièce (plans, photos, CAO).
-          if (from < 3) {
-            await m.addColumn(plans, plans.pieceId);
-            await m.addColumn(plans, plans.nomOriginal);
-            await m.createIndex(Index('idx_plan_piece', 'CREATE INDEX IF NOT EXISTS idx_plan_piece ON plan (piece_id)'));
+    onCreate: (m) async {
+      await m.createAll();
+      await installerDeclencheursRevision();
+      await ecrireEtat('rev_courante', '0');
+      // Pas de données initiales ici : seul le Serveur les crée (activerModeServeur).
+      // Un appareil client reçoit celles du Serveur, avec les mêmes identifiants.
+    },
+    onUpgrade: (m, from, to) async {
+      // v2 : déclencheurs de la file d'envoi (synchro montante) — aucune table modifiée.
+      // v3 : fichiers joints à une pièce (plans, photos, CAO).
+      if (from < 3) {
+        await m.addColumn(plans, plans.pieceId);
+        await m.addColumn(plans, plans.nomOriginal);
+        await m.createIndex(Index('idx_plan_piece', 'CREATE INDEX IF NOT EXISTS idx_plan_piece ON plan (piece_id)'));
+      }
+      // v4 : présence des ouvriers (Début / Fin de journée).
+      if (from < 4) {
+        await m.createTable(presences);
+        await m.createIndex(
+          Index('idx_presence_ouvrier', 'CREATE INDEX IF NOT EXISTS idx_presence_ouvrier ON presence (ouvrier_id, debut)'),
+        );
+      }
+      if (from < 5) {
+        final cols = await customSelect('PRAGMA table_info(operation)').get();
+        if (!cols.any((c) => c.read<String>('name') == 'minutes_estimees')) {
+          await m.addColumn(operations, operations.minutesEstimees);
+        }
+      }
+      if (from < 6) {
+        final existe = (await customSelect("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'devis'").get()).isNotEmpty;
+        if (!existe) {
+          await m.createTable(devisEntetes);
+          await m.createTable(devisLignes);
+        }
+        await m.createIndex(Index('idx_devis_client', 'CREATE INDEX IF NOT EXISTS idx_devis_client ON devis (client_id, date)'));
+        await m.createIndex(Index('idx_devis_ligne', 'CREATE INDEX IF NOT EXISTS idx_devis_ligne ON devis_ligne (devis_id, ordre)'));
+      }
+      // v7 : provenance de la matière (achat / stock).
+      if (from < 7) {
+        final cols = await customSelect('PRAGMA table_info(achat)').get();
+        if (!cols.any((c) => c.read<String>('name') == 'origine')) {
+          await m.addColumn(achats, achats.origine);
+        }
+      }
+      // v8 : magasin (articles + mouvements) et travail en flux entre opérations.
+      if (from < 8) {
+        await m.createTable(articlesStock);
+        await m.createTable(mouvementsStock);
+        await m.createTable(transfertsOperation);
+        for (final i in [
+          'CREATE INDEX IF NOT EXISTS idx_article_stock_matiere ON article_stock (matiere_id)',
+          'CREATE INDEX IF NOT EXISTS idx_mouvement_stock_article ON mouvement_stock (article_id, date)',
+          'CREATE INDEX IF NOT EXISTS idx_mouvement_stock_achat ON mouvement_stock (achat_id)',
+          'CREATE INDEX IF NOT EXISTS idx_transfert_affectation ON transfert_operation (affectation_id, date)',
+        ]) {
+          await customStatement(i);
+        }
+      }
+      // v9 : cas réels de l'atelier (urgence, réglage, 1ère pièce, contrôle
+      // intermédiaire, rebut à refaire, dérogation, messages atelier ↔ bureau).
+      if (from < 9) {
+        Future<void> colonne(TableInfo<Table, dynamic> t, GeneratedColumn<Object> c) async {
+          final cols = await customSelect('PRAGMA table_info(${t.actualTableName})').get();
+          if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(t, c);
+        }
+
+        await colonne(operations, operations.controlePremiere);
+        await colonne(operations, operations.controleApres);
+        await colonne(affectations, affectations.premiereStatut);
+        await colonne(pointages, pointages.quantiteRebut);
+        await colonne(pointages, pointages.motifRebut);
+        await colonne(pieces, pieces.quantiteARefaire);
+        await colonne(controles, controles.type);
+        await colonne(controles, controles.operationId);
+        await colonne(controles, controles.affectationId);
+        await colonne(controles, controles.refaire);
+        await colonne(controles, controles.derogationAccord);
+        await m.createTable(notificationsAtelier);
+        await customStatement('CREATE INDEX IF NOT EXISTS idx_notification_dest ON notification (destinataire_id, lu)');
+        // Motif de pause « attente ingénieur » : créé par le Serveur seulement (les
+        // appareils le reçoivent avec le même identifiant).
+        if (await lireEtat('est_serveur') == '1') {
+          final existe = await customSelect("SELECT 1 FROM motif WHERE type = 'pause' AND code = 'attente_ingenieur'").getSingleOrNull();
+          if (existe == null) {
+            await into(motifs).insert(MotifsCompanion.insert(type: 'pause', code: const Value('attente_ingenieur'), ordre: const Value(6)));
           }
-          // v4 : présence des ouvriers (Début / Fin de journée).
-          if (from < 4) {
-            await m.createTable(presences);
-            await m.createIndex(Index('idx_presence_ouvrier', 'CREATE INDEX IF NOT EXISTS idx_presence_ouvrier ON presence (ouvrier_id, debut)'));
+        }
+      }
+      if (from < 10) {
+        Future<void> colonne(TableInfo<Table, dynamic> t, GeneratedColumn<Object> c) async {
+          final cols = await customSelect('PRAGMA table_info(${t.actualTableName})').get();
+          if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(t, c);
+        }
+
+        await colonne(operations, operations.nature);
+        await colonne(operations, operations.externe);
+        await colonne(operations, operations.fournisseur);
+        for (final c in [
+          sousTraitances.operationId,
+          sousTraitances.quantite,
+          sousTraitances.quantiteRecue,
+          sousTraitances.quantiteRejetee,
+          sousTraitances.motifRejet,
+          sousTraitances.statut,
+          sousTraitances.numeroBon,
+        ]) {
+          await colonne(sousTraitances, c);
+        }
+        await customStatement('CREATE INDEX IF NOT EXISTS idx_sous_traitance_op ON sous_traitance (operation_id, statut)');
+      }
+      if (from < 11) {
+        Future<void> colonne(TableInfo<Table, dynamic> t, GeneratedColumn<Object> c) async {
+          final cols = await customSelect('PRAGMA table_info(${t.actualTableName})').get();
+          if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(t, c);
+        }
+
+        await colonne(pieces, pieces.quantiteLancee);
+        for (final c in [
+          achats.nature,
+          achats.designation,
+          achats.dateLivraisonPrevue,
+          achats.quantiteRecue,
+          achats.quantiteNonConforme,
+          achats.motifNonConforme,
+          achats.numeroCoulee,
+          achats.numeroCertificat,
+          achats.commandeFournisseurId,
+        ]) {
+          await colonne(achats, c);
+        }
+        await m.createTable(commandesFournisseur);
+      }
+      if (from < 12) {
+        final cols = await customSelect('PRAGMA table_info(piece)').get();
+        for (final c in [pieces.reparation, pieces.etatReception]) {
+          if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(pieces, c);
+        }
+      }
+      if (from < 13) {
+        Future<void> colonnes(TableInfo<Table, dynamic> t, List<GeneratedColumn<Object>> cs) async {
+          final cols = await customSelect('PRAGMA table_info(${t.actualTableName})').get();
+          for (final c in cs) {
+            if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(t, c);
           }
-          if (from < 5) {
-            final cols = await customSelect('PRAGMA table_info(operation)').get();
-            if (!cols.any((c) => c.read<String>('name') == 'minutes_estimees')) {
-              await m.addColumn(operations, operations.minutesEstimees);
-            }
+        }
+
+        await colonnes(commandes, [commandes.bcClient, commandes.bcClientFichier, commandes.ouverte]);
+        await colonnes(pieces, [pieces.delai, pieces.prixConvenu]);
+        await colonnes(devisEntetes, [
+          devisEntetes.version,
+          devisEntetes.remplaceId,
+          devisEntetes.motifRefus,
+          devisEntetes.motifRefusTexte,
+          devisEntetes.derniereRelance,
+        ]);
+      }
+      if (from < 14) {
+        Future<void> colonnes(TableInfo<Table, dynamic> t, List<GeneratedColumn<Object>> cs) async {
+          final cols = await customSelect('PRAGMA table_info(${t.actualTableName})').get();
+          for (final c in cs) {
+            if (!cols.any((x) => x.read<String>('name') == c.name)) await m.addColumn(t, c);
           }
-          if (from < 6) {
-            final existe = (await customSelect("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'devis'").get()).isNotEmpty;
-            if (!existe) {
-              await m.createTable(devisEntetes);
-              await m.createTable(devisLignes);
-            }
-            await m.createIndex(Index('idx_devis_client', 'CREATE INDEX IF NOT EXISTS idx_devis_client ON devis (client_id, date)'));
-            await m.createIndex(Index('idx_devis_ligne', 'CREATE INDEX IF NOT EXISTS idx_devis_ligne ON devis_ligne (devis_id, ordre)'));
-          }
-          // v7 : provenance de la matière (achat / stock).
-          if (from < 7) {
-            final cols = await customSelect('PRAGMA table_info(achat)').get();
-            if (!cols.any((c) => c.read<String>('name') == 'origine')) {
-              await m.addColumn(achats, achats.origine);
-            }
-          }
-          // v8 : magasin (articles + mouvements) et travail en flux entre opérations.
-          if (from < 8) {
-            await m.createTable(articlesStock);
-            await m.createTable(mouvementsStock);
-            await m.createTable(transfertsOperation);
-            for (final i in [
-              'CREATE INDEX IF NOT EXISTS idx_article_stock_matiere ON article_stock (matiere_id)',
-              'CREATE INDEX IF NOT EXISTS idx_mouvement_stock_article ON mouvement_stock (article_id, date)',
-              'CREATE INDEX IF NOT EXISTS idx_mouvement_stock_achat ON mouvement_stock (achat_id)',
-              'CREATE INDEX IF NOT EXISTS idx_transfert_affectation ON transfert_operation (affectation_id, date)',
-            ]) {
-              await customStatement(i);
-            }
-          }
-          // Toujours : déclencheurs recréés avec les nouvelles colonnes.
-          await installerDeclencheursRevision();
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ${clesEtrangeres ? 'ON' : 'OFF'}');
-          await customStatement('PRAGMA journal_mode = WAL');
-        },
-      );
+        }
+
+        await colonnes(livraisons, [livraisons.remise, livraisons.remiseMotif]);
+        await colonnes(paiements, [paiements.commandeId, paiements.echeance, paiements.chequeStatut, paiements.groupeId]);
+        await colonnes(retoursClient, [retoursClient.date, retoursClient.montantAvoir]);
+        await colonnes(pieces, [pieces.quantiteSansFacture]);
+      }
+      if (from < 15) {
+        final cols = await customSelect('PRAGMA table_info(sync_file_attente)').get();
+        if (!cols.any((x) => x.read<String>('name') == 'utilisateur_id')) {
+          await m.addColumn(syncFileAttente, syncFileAttente.utilisateurId);
+        }
+      }
+      if (from < 16) {
+        final cols = await customSelect('PRAGMA table_info(pointage)').get();
+        if (!cols.any((x) => x.read<String>('name') == 'ecart_flux')) await m.addColumn(pointages, pointages.ecartFlux);
+      }
+      // Toujours : déclencheurs recréés avec les nouvelles colonnes.
+      await installerDeclencheursRevision();
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ${clesEtrangeres ? 'ON' : 'OFF'}');
+      await customStatement('PRAGMA journal_mode = WAL');
+    },
+  );
 
   /// Installe, pour chaque table synchronisée, les déclencheurs qui donnent une
   /// nouvelle `rev` à chaque écriture — uniquement quand cette base est celle du
@@ -187,17 +315,17 @@ class AppDatabase extends _$AppDatabase {
     const estServeur = "(SELECT valeur FROM sync_etat WHERE cle = 'est_serveur') = '1'";
     // Appareil client : toute écriture LOCALE (pas celles reçues du Serveur) est mise
     // dans la file d'envoi. Une seule entrée par ligne : la plus récente.
-    const ecritureLocale = "IFNULL((SELECT valeur FROM sync_etat WHERE cle = 'est_serveur'), '0') <> '1' "
+    const ecritureLocale =
+        "IFNULL((SELECT valeur FROM sync_etat WHERE cle = 'est_serveur'), '0') <> '1' "
         "AND IFNULL((SELECT valeur FROM sync_etat WHERE cle = 'application_distante'), '0') <> '1'";
     const prochaine = "UPDATE sync_etat SET valeur = CAST(valeur AS INTEGER) + 1 WHERE cle = 'rev_courante';";
     const courante = "(SELECT CAST(valeur AS INTEGER) FROM sync_etat WHERE cle = 'rev_courante')";
     for (final t in tablesSynchronisees) {
       // Colonnes qui déclenchent une nouvelle révision : toutes sauf `rev` et les
       // colonnes purement techniques (sinon chaque synchro renverrait l'appareil lui-même).
-      final colonnes = (await customSelect('PRAGMA table_info($t)').get())
-          .map((r) => r.read<String>('name'))
-          .where((c) => !colonnesSansRevision.contains(c))
-          .join(', ');
+      final colonnes = (await customSelect(
+        'PRAGMA table_info($t)',
+      ).get()).map((r) => r.read<String>('name')).where((c) => !colonnesSansRevision.contains(c)).join(', ');
       await customStatement('DROP TRIGGER IF EXISTS trg_${t}_rev_ins');
       await customStatement('DROP TRIGGER IF EXISTS trg_${t}_rev_upd');
       await customStatement('''
@@ -212,10 +340,12 @@ BEGIN
   $prochaine
   UPDATE $t SET rev = $courante WHERE id = NEW.id;
 END''');
-      final file = '''
+      final file =
+          '''
   DELETE FROM sync_file_attente WHERE nom_table = '$t' AND ligne_id = NEW.id;
-  INSERT INTO sync_file_attente (nom_table, ligne_id, donnees, cree_le, tentatives)
-  VALUES ('$t', NEW.id, '', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 0);''';
+  INSERT INTO sync_file_attente (nom_table, ligne_id, donnees, cree_le, tentatives, utilisateur_id)
+  VALUES ('$t', NEW.id, '', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 0,
+    NULLIF((SELECT valeur FROM sync_etat WHERE cle = 'utilisateur_session'), ''));''';
       await customStatement('DROP TRIGGER IF EXISTS trg_${t}_file_ins');
       await customStatement('DROP TRIGGER IF EXISTS trg_${t}_file_upd');
       await customStatement('CREATE TRIGGER trg_${t}_file_ins AFTER INSERT ON $t WHEN $ecritureLocale BEGIN $file END');
@@ -232,40 +362,58 @@ END''');
     return row?.valeur;
   }
 
-  Future<void> ecrireEtat(String cle, String valeur) =>
-      into(syncEtat).insertOnConflictUpdate(SyncEtatData(cle: cle, valeur: valeur));
+  Future<void> ecrireEtat(String cle, String valeur) => into(syncEtat).insertOnConflictUpdate(SyncEtatData(cle: cle, valeur: valeur));
+
+  /// « Époque » de la base du Serveur : change à chaque restauration d'une sauvegarde.
+  /// Un appareil qui voit une autre époque renvoie ce qu'il a et reprend la synchro à zéro (R1).
+  Future<String> epoque() async {
+    final e = await lireEtat('epoque');
+    if (e != null) return e;
+    final n = nouvelId();
+    await ecrireEtat('epoque', n);
+    return n;
+  }
+
+  /// Après une restauration : nouvelle époque ; pendant `AppConfig.dureeRenvoiRestauration`
+  /// le Serveur accepte que les appareils lui rendent les lignes perdues.
+  Future<void> nouvelleEpoque(DateTime maintenant) async {
+    await ecrireEtat('epoque', nouvelId());
+    await ecrireEtat('epoque_depuis', maintenant.toUtc().toIso8601String());
+  }
 
   /// Fait de cette base celle du Serveur : crée les données initiales, active
   /// les révisions et donne une rev unique à chaque ligne déjà présente.
   Future<void> activerModeServeur() => transaction(() async {
-        if (await lireEtat('est_serveur') == '1') return;
-        // D'abord le mode Serveur : les données initiales reçoivent leur rev par les
-        // déclencheurs et ne passent pas par la file d'envoi (réservée aux appareils).
-        await ecrireEtat('est_serveur', '1');
-        await delete(syncFileAttente).go();
-        // Base venue d'un poste client (copie de secours restaurée sur un nouveau Serveur) :
-        // elle a déjà les données initiales, et les révisions doivent repartir au-dessus
-        // de la plus haute connue des appareils.
-        final dejaRemplie = (await customSelect('SELECT COUNT(*) AS n FROM etape').getSingle()).read<int>('n') > 0;
-        if (await lireEtat('seed_fait') != '1' && !dejaRemplie) {
-          await SeedInitial(this).executer();
-        }
-        await ecrireEtat('seed_fait', '1');
-        var rev = int.tryParse(await lireEtat('rev_courante') ?? '') ?? 0;
-        for (final t in tablesSynchronisees) {
-          final max = (await customSelect('SELECT IFNULL(MAX(rev), 0) AS m FROM $t').getSingle()).read<int>('m');
-          if (max > rev) rev = max;
-        }
-        for (final t in tablesSynchronisees) {
-          final ids = await customSelect('SELECT id FROM $t WHERE rev = 0 ORDER BY created_at, id').get();
-          for (final r in ids) {
-            rev++;
-            await customUpdate('UPDATE $t SET rev = ? WHERE id = ?',
-                variables: [Variable.withInt(rev), Variable.withString(r.read<String>('id'))]);
-          }
-        }
-        await ecrireEtat('rev_courante', '$rev');
-      });
+    if (await lireEtat('est_serveur') == '1') return;
+    // D'abord le mode Serveur : les données initiales reçoivent leur rev par les
+    // déclencheurs et ne passent pas par la file d'envoi (réservée aux appareils).
+    await ecrireEtat('est_serveur', '1');
+    await delete(syncFileAttente).go();
+    // Base venue d'un poste client (copie de secours restaurée sur un nouveau Serveur) :
+    // elle a déjà les données initiales, et les révisions doivent repartir au-dessus
+    // de la plus haute connue des appareils.
+    final dejaRemplie = (await customSelect('SELECT COUNT(*) AS n FROM etape').getSingle()).read<int>('n') > 0;
+    if (await lireEtat('seed_fait') != '1' && !dejaRemplie) {
+      await SeedInitial(this).executer();
+    }
+    await ecrireEtat('seed_fait', '1');
+    var rev = int.tryParse(await lireEtat('rev_courante') ?? '') ?? 0;
+    for (final t in tablesSynchronisees) {
+      final max = (await customSelect('SELECT IFNULL(MAX(rev), 0) AS m FROM $t').getSingle()).read<int>('m');
+      if (max > rev) rev = max;
+    }
+    for (final t in tablesSynchronisees) {
+      final ids = await customSelect('SELECT id FROM $t WHERE rev = 0 ORDER BY created_at, id').get();
+      for (final r in ids) {
+        rev++;
+        await customUpdate(
+          'UPDATE $t SET rev = ? WHERE id = ?',
+          variables: [Variable.withInt(rev), Variable.withString(r.read<String>('id'))],
+        );
+      }
+    }
+    await ecrireEtat('rev_courante', '$rev');
+  });
 
   /// Active/désactive la vérification des clés étrangères (hors transaction).
   Future<void> definirClesEtrangeres(bool actif) => customStatement('PRAGMA foreign_keys = ${actif ? 'ON' : 'OFF'}');
