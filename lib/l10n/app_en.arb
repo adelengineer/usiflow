@@ -115,7 +115,7 @@
   "navSaisie": "Job-sheet entry",
   "sousTitreSaisie": "Paper sheet filled at the machine, entered here afterwards",
   "navAchats": "Purchasing",
-  "sousTitreAchats": "Materials to buy, grouped by material",
+  "sousTitreAchats": "Materials to buy, part by part",
   "navControle": "Inspection",
   "sousTitreControle": "Finished parts, oldest and urgent first",
   "navTarification": "Pricing",
@@ -460,7 +460,7 @@
   "affectationFaite": "Part added to the machine queue",
   "machine": "Machine",
   "ouvrier": "Operator",
-  "enPremier": "⚡ First",
+  "enPremier": "First",
   "enPremierAide": "Jumps the queue (urgent)",
   "fileVide": "Empty queue",
   "enCours": "In progress",
@@ -981,5 +981,7 @@
   "afficherMotDePasse": "Show / hide password",
   "ouvrirMenu": "Open menu",
   "moinsUn": "Minus 1",
-  "plusUn": "Plus 1"
+  "plusUn": "Plus 1",
+  "choisirMachineDabord": "Choose a machine first: its qualified workers will appear here.",
+  "rechercherFiche": "No., part, machine, worker…"
 }

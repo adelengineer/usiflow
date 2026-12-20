@@ -126,7 +126,7 @@ class ClientsTab extends ConsumerWidget {
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 6),
                           child: Wrap(spacing: 6, runSpacing: 6, children: [
-                            if (c.telephone != null) Etiquette('☎ ${c.telephone}', fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+                            if (c.telephone != null) Etiquette(c.telephone!, icone: Icons.phone_outlined, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
                             if (c.nif != null) Etiquette('NIF ${c.nif}', fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
                             for (final k in d.contacts) Etiquette(k.nom),
                             Etiquette(l.nombreCommandes(d.nombreCommandes), fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),

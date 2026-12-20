@@ -393,7 +393,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAchats => 'Purchasing';
 
   @override
-  String get sousTitreAchats => 'Materials to buy, grouped by material';
+  String get sousTitreAchats => 'Materials to buy, part by part';
 
   @override
   String get navControle => 'Inspection';
@@ -1548,7 +1548,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ouvrier => 'Operator';
 
   @override
-  String get enPremier => '⚡ First';
+  String get enPremier => 'First';
 
   @override
   String get enPremierAide => 'Jumps the queue (urgent)';
@@ -3369,4 +3369,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plusUn => 'Plus 1';
+
+  @override
+  String get choisirMachineDabord =>
+      'Choose a machine first: its qualified workers will appear here.';
+
+  @override
+  String get rechercherFiche => 'No., part, machine, worker…';
 }

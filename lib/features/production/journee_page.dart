@@ -58,10 +58,11 @@ class StreamGroupeSimple<T> {
 }
 
 /// « 2 h 05 » ou « 12 min ».
+/// Isolé en LTR pour rester lisible dans une phrase arabe.
 String formatDuree(Duration d) {
   final m = d.inMinutes;
-  if (m < 60) return '$m min';
-  return '${m ~/ 60} h ${(m % 60).toString().padLeft(2, '0')}';
+  if (m < 60) return '\u2066$m min\u2069';
+  return '\u2066${m ~/ 60} h ${(m % 60).toString().padLeft(2, '0')}\u2069';
 }
 
 /// Écran PC « Journée » : présence des ouvriers + arrêts du jour et leurs motifs.

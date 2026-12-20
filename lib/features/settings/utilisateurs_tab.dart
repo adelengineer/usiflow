@@ -119,7 +119,7 @@ class UtilisateursTab extends ConsumerWidget {
                           child: Wrap(spacing: 6, runSpacing: 6, children: [
                             for (final r in d.roles) Etiquette(l.libelleRole(nom: r.nom, modele: r.modele)),
                             for (final m in machinesPar[u.id] ?? const <String>[])
-                              Etiquette('⚙ $m', fond: AppColors.succesFond, couleur: AppColors.vert),
+                              Etiquette(m, icone: Icons.precision_manufacturing_outlined, fond: AppColors.succesFond, couleur: AppColors.vert),
                             if (d.aMotDePasse) Etiquette('${l.connexionPc} · ${u.identifiant ?? ''}', fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
                             if (d.aPin) Etiquette(l.connexionPin, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
                             Etiquette(l.nomLangue(u.langue), fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),

@@ -105,7 +105,7 @@ void main() {
 
     // Achats : la quantité achetée est obligatoire.
     await _aller(tester, 'achats');
-    expect(find.text('Brut : Rond Ø45 × 130'), findsOneWidget);
+    expect(find.textContaining('Rond Ø45 × 130'), findsOneWidget);
     await tester.tap(find.byKey(Key('acheter-${a.piece}')));
     await stabiliser(tester);
     await tester.tap(find.byKey(const Key('achat-valider')));
@@ -148,7 +148,7 @@ void main() {
 
     // Tarification : le temps réel pointé est affiché, le prix est saisi.
     await _aller(tester, 'tarification');
-    expect(find.text('Temps réel : 42 min'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'Temps réel : .*42 min')), findsOneWidget);
     await tester.tap(find.byKey(Key('prix-${a.piece}')));
     await stabiliser(tester);
     expect(find.text('Aucune méthode de calcul : le prix est saisi à la main (Paramètres → Tarification).'), findsOneWidget);

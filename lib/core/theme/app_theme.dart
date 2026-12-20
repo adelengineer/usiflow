@@ -89,7 +89,7 @@ abstract final class AppSizes {
   static const double rayonCarte = 12;
   static const double hauteurBouton = 44; // cible tactile minimale (PC)
   static const double hauteurChamp = 44;
-  static const double largeurBarreLaterale = 236;
+  static const double largeurBarreLaterale = 252;
   static const double hauteurBoutonAtelier = 96; // boutons « gants » sur téléphone
   static const double touchePin = 76; // touches du clavier PIN
   static const double espace = 16;
@@ -122,7 +122,9 @@ ThemeData buildAppTheme(Locale locale) {
 
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.rayon));
   const minSize = Size(64, AppSizes.hauteurBouton);
-  const btnText = TextStyle(fontWeight: FontWeight.w700, fontSize: 14);
+  // Police explicite : un style de bouton sans famille remplace celle du thème
+  // (sous Windows le texte des boutons sortait en Segoe UI).
+  final btnText = TextStyle(fontFamily: font, fontFamilyFallback: fallback, fontWeight: FontWeight.w700, fontSize: 14);
 
   OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(AppSizes.rayon),
@@ -165,8 +167,8 @@ ThemeData buildAppTheme(Locale locale) {
       focusedBorder: border(AppColors.bleuAcier, 2),
       errorBorder: border(AppColors.rouge),
       focusedErrorBorder: border(AppColors.rouge, 2),
-      labelStyle: const TextStyle(color: AppColors.texteSecondaire),
-      hintStyle: const TextStyle(color: AppColors.texteSecondaire),
+      labelStyle: TextStyle(fontFamily: font, fontFamilyFallback: fallback, color: AppColors.texteSecondaire),
+      hintStyle: TextStyle(fontFamily: font, fontFamilyFallback: fallback, color: AppColors.texteSecondaire),
     ),
     cardTheme: CardThemeData(
       color: Colors.white,
@@ -194,11 +196,12 @@ ThemeData buildAppTheme(Locale locale) {
       side: const BorderSide(color: AppColors.bordure),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
     ),
-    tabBarTheme: const TabBarThemeData(
+    tabBarTheme: TabBarThemeData(
       labelColor: AppColors.bleuNuit,
       unselectedLabelColor: AppColors.texteSecondaire,
       indicatorColor: AppColors.bleuAcier,
-      labelStyle: TextStyle(fontWeight: FontWeight.w700),
+      labelStyle: TextStyle(fontFamily: font, fontFamilyFallback: fallback, fontWeight: FontWeight.w700),
+      unselectedLabelStyle: TextStyle(fontFamily: font, fontFamilyFallback: fallback),
     ),
   );
 }
