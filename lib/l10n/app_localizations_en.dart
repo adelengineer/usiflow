@@ -3216,7 +3216,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get operationsSuivantesAide =>
-      'The next operations are assigned once this one is finished.';
+      'The next operation can be assigned as soon as this one has its whole quantity on machines: it can run at the same time (each finished piece moves to the next machine).';
 
   @override
   String get decisionRetouche => 'Rework';
@@ -3376,4 +3376,252 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rechercherFiche => 'No., part, machine, worker…';
+
+  @override
+  String resteAAffecter(int reste, int total) {
+    return '$reste / $total left without a machine';
+  }
+
+  @override
+  String dejaSurMachines(int n) {
+    return 'Already on $n machine(s)';
+  }
+
+  @override
+  String get partagerAutreMachine => 'Split: + another machine';
+
+  @override
+  String get partagerAide =>
+      'Same operation on several machines at once: pick machine, worker and quantity, then “+ another machine”.';
+
+  @override
+  String get partagerEgal => 'Split evenly';
+
+  @override
+  String totalPartage(int total, int reste) {
+    return 'Total: $total / $reste';
+  }
+
+  @override
+  String resteEnAttente(int n) {
+    return '$n will stay in “To assign”';
+  }
+
+  @override
+  String get retirerLigne => 'Remove this line';
+
+  @override
+  String get erreurDejaAffectee => 'The whole quantity already has a machine.';
+
+  @override
+  String get erreurQuantiteSansMachine =>
+      'Quantity too large: more than what is left without a machine.';
+
+  @override
+  String get erreurMachineEnDouble => 'The same machine is chosen twice.';
+
+  @override
+  String get erreurProvenance =>
+      'Enter the quantity taken from stock and/or bought.';
+
+  @override
+  String get matierePrete => 'Material ready';
+
+  @override
+  String get provenanceMatiere => 'Where the material comes from';
+
+  @override
+  String get provenanceAchat => 'Bought';
+
+  @override
+  String get provenanceStock => 'From stock';
+
+  @override
+  String get provenanceLesDeux => 'Stock + purchase';
+
+  @override
+  String get quantiteStock => 'Quantity taken from stock';
+
+  @override
+  String get valeurStock => 'Value of stock used';
+
+  @override
+  String get valeurStockAide => 'Optional. Counts in the part’s material cost.';
+
+  @override
+  String resteAAcheter(String calcul) {
+    return 'Left to buy: $calcul';
+  }
+
+  @override
+  String achatDetailStock(String q) {
+    return 'Stock: $q';
+  }
+
+  @override
+  String achatDetailAchat(String q) {
+    return 'Bought: $q';
+  }
+
+  @override
+  String get unite => 'Unit';
+
+  @override
+  String get erreurStockInsuffisant => 'Not enough in stock for this quantity.';
+
+  @override
+  String get erreurOperationPrecedente =>
+      'The previous operation does not have its whole quantity on machines yet.';
+
+  @override
+  String get erreurStockDimension => 'Enter the size (e.g. Ø50, Flat 40×10).';
+
+  @override
+  String get erreurStockDoublon =>
+      'This item already exists: add the quantity with “In”.';
+
+  @override
+  String get erreurStockInactif => 'Item deactivated.';
+
+  @override
+  String get navStock => 'Stock';
+
+  @override
+  String get sousTitreStock =>
+      'Material in store: opening stock, leftovers and offcuts from orders';
+
+  @override
+  String get visiteStock =>
+      'An item = a material at one size (C45 · Ø50). Quantity = sum of ins and outs.\n“In”: opening stock, leftover from a previous order, bought for stock.\nIn Purchasing, “From stock” takes the part’s material out; going back returns it.\n“Count”: enter what you count, the difference is recorded.';
+
+  @override
+  String get aucunArticleStock =>
+      'No stock items. Add your material: bars, leftovers from previous orders, offcuts.';
+
+  @override
+  String get nouvelArticle => 'New item';
+
+  @override
+  String get modifierArticle => 'Edit item';
+
+  @override
+  String get dimension => 'Size';
+
+  @override
+  String get dimensionAide => 'E.g. Ø50, Flat 40×10, Tube 60×5, Plate 10 mm';
+
+  @override
+  String get emplacement => 'Location';
+
+  @override
+  String get disponible => 'Available';
+
+  @override
+  String get stockEntree => 'In';
+
+  @override
+  String get stockSortie => 'Out';
+
+  @override
+  String get stockInventaire => 'Count';
+
+  @override
+  String get stockMouvements => 'Movements';
+
+  @override
+  String get quantiteComptee => 'Counted quantity';
+
+  @override
+  String ecartInventaire(String ecart) {
+    return 'Difference recorded: $ecart';
+  }
+
+  @override
+  String get aucunEcart => 'No difference: nothing to correct.';
+
+  @override
+  String get origine => 'Origin';
+
+  @override
+  String get origineInitial => 'Opening stock';
+
+  @override
+  String get origineReste => 'Leftover / offcut from an order';
+
+  @override
+  String get origineAchat => 'Bought for stock';
+
+  @override
+  String get originePiece => 'Taken for a part';
+
+  @override
+  String get origineInventaire => 'Stock count';
+
+  @override
+  String get origineAnnulation => 'Returned (undo)';
+
+  @override
+  String get origineManuel => 'Other';
+
+  @override
+  String get afficherInactifs => 'Show deactivated items';
+
+  @override
+  String get rechercherStock => 'Material, size, location…';
+
+  @override
+  String get articleStock => 'Store item';
+
+  @override
+  String get articleNonSuivi => 'Not tracked in store';
+
+  @override
+  String disponibleStock(String q) {
+    return 'Available: $q';
+  }
+
+  @override
+  String get mettreResteEnStock => 'Leftover → stock';
+
+  @override
+  String resteDeLaPiece(String numero) {
+    return 'Leftover from $numero';
+  }
+
+  @override
+  String get articleExistantOuNouveau =>
+      'Item (or create one in the Stock screen)';
+
+  @override
+  String enFluxPretes(int n, int total, String op) {
+    return 'In flow: $n / $total ready ($op)';
+  }
+
+  @override
+  String get enFluxAide =>
+      'This operation can start while the previous one continues: each finished piece moves on here.';
+
+  @override
+  String get pretesSuivanteBouton => 'Pieces ready for next op.';
+
+  @override
+  String get combienPretes =>
+      'How many pieces done so far (ready for the next operation)?';
+
+  @override
+  String pretesSignalees(int n) {
+    return '$n ready for next';
+  }
+
+  @override
+  String get pretesEnvoyees => 'Sent: the next machine sees these pieces.';
+
+  @override
+  String get actionPretesSuivante => 'Pieces ready for the next operation';
+
+  @override
+  String get actionStockEntree => 'Stock in';
+
+  @override
+  String get actionStockSortie => 'Stock out';
 }

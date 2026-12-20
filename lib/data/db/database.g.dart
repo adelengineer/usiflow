@@ -19825,6 +19825,18 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     requiredDuringInsert: false,
     defaultValue: const Constant('valide'),
   );
+  static const VerificationMeta _origineMeta = const VerificationMeta(
+    'origine',
+  );
+  @override
+  late final GeneratedColumn<String> origine = GeneratedColumn<String>(
+    'origine',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('achat'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -19841,6 +19853,7 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
     prix,
     dateReception,
     statut,
+    origine,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -19946,6 +19959,12 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
         statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
       );
     }
+    if (data.containsKey('origine')) {
+      context.handle(
+        _origineMeta,
+        origine.isAcceptableOrUnknown(data['origine']!, _origineMeta),
+      );
+    }
     return context;
   }
 
@@ -20011,6 +20030,10 @@ class $AchatsTable extends Achats with TableInfo<$AchatsTable, Achat> {
         DriftSqlType.string,
         data['${effectivePrefix}statut'],
       )!,
+      origine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origine'],
+      )!,
     );
   }
 
@@ -20041,6 +20064,11 @@ class Achat extends DataClass implements Insertable<Achat> {
 
   /// `valide` ou `annule` (Retour arrière : jamais effacé).
   final String statut;
+
+  /// v7 — d'où vient la matière : `achat` (achetée chez [fournisseur]) ou `stock`
+  /// (prise dans le magasin de l'atelier ; [prix] = valeur du stock utilisé, optionnelle).
+  /// Une pièce peut avoir les deux : 2 m du stock + 1 m acheté.
+  final String origine;
   const Achat({
     required this.id,
     required this.createdAt,
@@ -20056,6 +20084,7 @@ class Achat extends DataClass implements Insertable<Achat> {
     this.prix,
     this.dateReception,
     required this.statut,
+    required this.origine,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -20086,6 +20115,7 @@ class Achat extends DataClass implements Insertable<Achat> {
       map['date_reception'] = Variable<DateTime>(dateReception);
     }
     map['statut'] = Variable<String>(statut);
+    map['origine'] = Variable<String>(origine);
     return map;
   }
 
@@ -20115,6 +20145,7 @@ class Achat extends DataClass implements Insertable<Achat> {
           ? const Value.absent()
           : Value(dateReception),
       statut: Value(statut),
+      origine: Value(origine),
     );
   }
 
@@ -20138,6 +20169,7 @@ class Achat extends DataClass implements Insertable<Achat> {
       prix: serializer.fromJson<double?>(json['prix']),
       dateReception: serializer.fromJson<DateTime?>(json['dateReception']),
       statut: serializer.fromJson<String>(json['statut']),
+      origine: serializer.fromJson<String>(json['origine']),
     );
   }
   @override
@@ -20158,6 +20190,7 @@ class Achat extends DataClass implements Insertable<Achat> {
       'prix': serializer.toJson<double?>(prix),
       'dateReception': serializer.toJson<DateTime?>(dateReception),
       'statut': serializer.toJson<String>(statut),
+      'origine': serializer.toJson<String>(origine),
     };
   }
 
@@ -20176,6 +20209,7 @@ class Achat extends DataClass implements Insertable<Achat> {
     Value<double?> prix = const Value.absent(),
     Value<DateTime?> dateReception = const Value.absent(),
     String? statut,
+    String? origine,
   }) => Achat(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -20195,6 +20229,7 @@ class Achat extends DataClass implements Insertable<Achat> {
         ? dateReception.value
         : this.dateReception,
     statut: statut ?? this.statut,
+    origine: origine ?? this.origine,
   );
   Achat copyWithCompanion(AchatsCompanion data) {
     return Achat(
@@ -20218,6 +20253,7 @@ class Achat extends DataClass implements Insertable<Achat> {
           ? data.dateReception.value
           : this.dateReception,
       statut: data.statut.present ? data.statut.value : this.statut,
+      origine: data.origine.present ? data.origine.value : this.origine,
     );
   }
 
@@ -20237,7 +20273,8 @@ class Achat extends DataClass implements Insertable<Achat> {
           ..write('unite: $unite, ')
           ..write('prix: $prix, ')
           ..write('dateReception: $dateReception, ')
-          ..write('statut: $statut')
+          ..write('statut: $statut, ')
+          ..write('origine: $origine')
           ..write(')'))
         .toString();
   }
@@ -20258,6 +20295,7 @@ class Achat extends DataClass implements Insertable<Achat> {
     prix,
     dateReception,
     statut,
+    origine,
   );
   @override
   bool operator ==(Object other) =>
@@ -20276,7 +20314,8 @@ class Achat extends DataClass implements Insertable<Achat> {
           other.unite == this.unite &&
           other.prix == this.prix &&
           other.dateReception == this.dateReception &&
-          other.statut == this.statut);
+          other.statut == this.statut &&
+          other.origine == this.origine);
 }
 
 class AchatsCompanion extends UpdateCompanion<Achat> {
@@ -20294,6 +20333,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
   final Value<double?> prix;
   final Value<DateTime?> dateReception;
   final Value<String> statut;
+  final Value<String> origine;
   final Value<int> rowid;
   const AchatsCompanion({
     this.id = const Value.absent(),
@@ -20310,6 +20350,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     this.prix = const Value.absent(),
     this.dateReception = const Value.absent(),
     this.statut = const Value.absent(),
+    this.origine = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AchatsCompanion.insert({
@@ -20327,6 +20368,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     this.prix = const Value.absent(),
     this.dateReception = const Value.absent(),
     this.statut = const Value.absent(),
+    this.origine = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : quantite = Value(quantite);
   static Insertable<Achat> custom({
@@ -20344,6 +20386,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     Expression<double>? prix,
     Expression<DateTime>? dateReception,
     Expression<String>? statut,
+    Expression<String>? origine,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -20361,6 +20404,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
       if (prix != null) 'prix': prix,
       if (dateReception != null) 'date_reception': dateReception,
       if (statut != null) 'statut': statut,
+      if (origine != null) 'origine': origine,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -20380,6 +20424,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     Value<double?>? prix,
     Value<DateTime?>? dateReception,
     Value<String>? statut,
+    Value<String>? origine,
     Value<int>? rowid,
   }) {
     return AchatsCompanion(
@@ -20397,6 +20442,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
       prix: prix ?? this.prix,
       dateReception: dateReception ?? this.dateReception,
       statut: statut ?? this.statut,
+      origine: origine ?? this.origine,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -20446,6 +20492,9 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
     if (statut.present) {
       map['statut'] = Variable<String>(statut.value);
     }
+    if (origine.present) {
+      map['origine'] = Variable<String>(origine.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -20469,6 +20518,7 @@ class AchatsCompanion extends UpdateCompanion<Achat> {
           ..write('prix: $prix, ')
           ..write('dateReception: $dateReception, ')
           ..write('statut: $statut, ')
+          ..write('origine: $origine, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -23219,6 +23269,2157 @@ class PresencesCompanion extends UpdateCompanion<Presence> {
           ..write('debut: $debut, ')
           ..write('fin: $fin, ')
           ..write('source: $source, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ArticlesStockTable extends ArticlesStock
+    with TableInfo<$ArticlesStockTable, ArticleStock> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ArticlesStockTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: nouvelId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
+    'appareilOrigine',
+  );
+  @override
+  late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
+    'appareil_origine',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta(
+    'supprime',
+  );
+  @override
+  late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
+    'supprime',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("supprime" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _matiereIdMeta = const VerificationMeta(
+    'matiereId',
+  );
+  @override
+  late final GeneratedColumn<String> matiereId = GeneratedColumn<String>(
+    'matiere_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES matiere (id)',
+    ),
+  );
+  static const VerificationMeta _dimensionMeta = const VerificationMeta(
+    'dimension',
+  );
+  @override
+  late final GeneratedColumn<String> dimension = GeneratedColumn<String>(
+    'dimension',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _uniteMeta = const VerificationMeta('unite');
+  @override
+  late final GeneratedColumn<String> unite = GeneratedColumn<String>(
+    'unite',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('m'),
+  );
+  static const VerificationMeta _emplacementMeta = const VerificationMeta(
+    'emplacement',
+  );
+  @override
+  late final GeneratedColumn<String> emplacement = GeneratedColumn<String>(
+    'emplacement',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _actifMeta = const VerificationMeta('actif');
+  @override
+  late final GeneratedColumn<bool> actif = GeneratedColumn<bool>(
+    'actif',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("actif" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    matiereId,
+    dimension,
+    unite,
+    emplacement,
+    note,
+    actif,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'article_stock';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ArticleStock> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('appareil_origine')) {
+      context.handle(
+        _appareilOrigineMeta,
+        appareilOrigine.isAcceptableOrUnknown(
+          data['appareil_origine']!,
+          _appareilOrigineMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supprime')) {
+      context.handle(
+        _supprimeMeta,
+        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
+      );
+    }
+    if (data.containsKey('matiere_id')) {
+      context.handle(
+        _matiereIdMeta,
+        matiereId.isAcceptableOrUnknown(data['matiere_id']!, _matiereIdMeta),
+      );
+    }
+    if (data.containsKey('dimension')) {
+      context.handle(
+        _dimensionMeta,
+        dimension.isAcceptableOrUnknown(data['dimension']!, _dimensionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dimensionMeta);
+    }
+    if (data.containsKey('unite')) {
+      context.handle(
+        _uniteMeta,
+        unite.isAcceptableOrUnknown(data['unite']!, _uniteMeta),
+      );
+    }
+    if (data.containsKey('emplacement')) {
+      context.handle(
+        _emplacementMeta,
+        emplacement.isAcceptableOrUnknown(
+          data['emplacement']!,
+          _emplacementMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('actif')) {
+      context.handle(
+        _actifMeta,
+        actif.isAcceptableOrUnknown(data['actif']!, _actifMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ArticleStock map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ArticleStock(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      appareilOrigine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}appareil_origine'],
+      ),
+      supprime: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}supprime'],
+      )!,
+      matiereId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}matiere_id'],
+      ),
+      dimension: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dimension'],
+      )!,
+      unite: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unite'],
+      )!,
+      emplacement: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emplacement'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      actif: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}actif'],
+      )!,
+    );
+  }
+
+  @override
+  $ArticlesStockTable createAlias(String alias) {
+    return $ArticlesStockTable(attachedDatabase, alias);
+  }
+}
+
+class ArticleStock extends DataClass implements Insertable<ArticleStock> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int rev;
+  final String? appareilOrigine;
+  final bool supprime;
+  final String? matiereId;
+
+  /// Dimension / forme en texte libre : « Ø50 », « Plat 40×10 », « Tube 60×5 ».
+  final String dimension;
+
+  /// Unité de la quantité : `m`, `kg` ou `piece` (chutes comptées à la pièce).
+  final String unite;
+  final String? emplacement;
+  final String? note;
+  final bool actif;
+  const ArticleStock({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.rev,
+    this.appareilOrigine,
+    required this.supprime,
+    this.matiereId,
+    required this.dimension,
+    required this.unite,
+    this.emplacement,
+    this.note,
+    required this.actif,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['rev'] = Variable<int>(rev);
+    if (!nullToAbsent || appareilOrigine != null) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine);
+    }
+    map['supprime'] = Variable<bool>(supprime);
+    if (!nullToAbsent || matiereId != null) {
+      map['matiere_id'] = Variable<String>(matiereId);
+    }
+    map['dimension'] = Variable<String>(dimension);
+    map['unite'] = Variable<String>(unite);
+    if (!nullToAbsent || emplacement != null) {
+      map['emplacement'] = Variable<String>(emplacement);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['actif'] = Variable<bool>(actif);
+    return map;
+  }
+
+  ArticlesStockCompanion toCompanion(bool nullToAbsent) {
+    return ArticlesStockCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      rev: Value(rev),
+      appareilOrigine: appareilOrigine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appareilOrigine),
+      supprime: Value(supprime),
+      matiereId: matiereId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(matiereId),
+      dimension: Value(dimension),
+      unite: Value(unite),
+      emplacement: emplacement == null && nullToAbsent
+          ? const Value.absent()
+          : Value(emplacement),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      actif: Value(actif),
+    );
+  }
+
+  factory ArticleStock.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ArticleStock(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      appareilOrigine: serializer.fromJson<String?>(json['appareilOrigine']),
+      supprime: serializer.fromJson<bool>(json['supprime']),
+      matiereId: serializer.fromJson<String?>(json['matiereId']),
+      dimension: serializer.fromJson<String>(json['dimension']),
+      unite: serializer.fromJson<String>(json['unite']),
+      emplacement: serializer.fromJson<String?>(json['emplacement']),
+      note: serializer.fromJson<String?>(json['note']),
+      actif: serializer.fromJson<bool>(json['actif']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'rev': serializer.toJson<int>(rev),
+      'appareilOrigine': serializer.toJson<String?>(appareilOrigine),
+      'supprime': serializer.toJson<bool>(supprime),
+      'matiereId': serializer.toJson<String?>(matiereId),
+      'dimension': serializer.toJson<String>(dimension),
+      'unite': serializer.toJson<String>(unite),
+      'emplacement': serializer.toJson<String?>(emplacement),
+      'note': serializer.toJson<String?>(note),
+      'actif': serializer.toJson<bool>(actif),
+    };
+  }
+
+  ArticleStock copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? rev,
+    Value<String?> appareilOrigine = const Value.absent(),
+    bool? supprime,
+    Value<String?> matiereId = const Value.absent(),
+    String? dimension,
+    String? unite,
+    Value<String?> emplacement = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    bool? actif,
+  }) => ArticleStock(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    rev: rev ?? this.rev,
+    appareilOrigine: appareilOrigine.present
+        ? appareilOrigine.value
+        : this.appareilOrigine,
+    supprime: supprime ?? this.supprime,
+    matiereId: matiereId.present ? matiereId.value : this.matiereId,
+    dimension: dimension ?? this.dimension,
+    unite: unite ?? this.unite,
+    emplacement: emplacement.present ? emplacement.value : this.emplacement,
+    note: note.present ? note.value : this.note,
+    actif: actif ?? this.actif,
+  );
+  ArticleStock copyWithCompanion(ArticlesStockCompanion data) {
+    return ArticleStock(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      appareilOrigine: data.appareilOrigine.present
+          ? data.appareilOrigine.value
+          : this.appareilOrigine,
+      supprime: data.supprime.present ? data.supprime.value : this.supprime,
+      matiereId: data.matiereId.present ? data.matiereId.value : this.matiereId,
+      dimension: data.dimension.present ? data.dimension.value : this.dimension,
+      unite: data.unite.present ? data.unite.value : this.unite,
+      emplacement: data.emplacement.present
+          ? data.emplacement.value
+          : this.emplacement,
+      note: data.note.present ? data.note.value : this.note,
+      actif: data.actif.present ? data.actif.value : this.actif,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ArticleStock(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('matiereId: $matiereId, ')
+          ..write('dimension: $dimension, ')
+          ..write('unite: $unite, ')
+          ..write('emplacement: $emplacement, ')
+          ..write('note: $note, ')
+          ..write('actif: $actif')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    matiereId,
+    dimension,
+    unite,
+    emplacement,
+    note,
+    actif,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ArticleStock &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.rev == this.rev &&
+          other.appareilOrigine == this.appareilOrigine &&
+          other.supprime == this.supprime &&
+          other.matiereId == this.matiereId &&
+          other.dimension == this.dimension &&
+          other.unite == this.unite &&
+          other.emplacement == this.emplacement &&
+          other.note == this.note &&
+          other.actif == this.actif);
+}
+
+class ArticlesStockCompanion extends UpdateCompanion<ArticleStock> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rev;
+  final Value<String?> appareilOrigine;
+  final Value<bool> supprime;
+  final Value<String?> matiereId;
+  final Value<String> dimension;
+  final Value<String> unite;
+  final Value<String?> emplacement;
+  final Value<String?> note;
+  final Value<bool> actif;
+  final Value<int> rowid;
+  const ArticlesStockCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    this.matiereId = const Value.absent(),
+    this.dimension = const Value.absent(),
+    this.unite = const Value.absent(),
+    this.emplacement = const Value.absent(),
+    this.note = const Value.absent(),
+    this.actif = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ArticlesStockCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    this.matiereId = const Value.absent(),
+    required String dimension,
+    this.unite = const Value.absent(),
+    this.emplacement = const Value.absent(),
+    this.note = const Value.absent(),
+    this.actif = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : dimension = Value(dimension);
+  static Insertable<ArticleStock> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rev,
+    Expression<String>? appareilOrigine,
+    Expression<bool>? supprime,
+    Expression<String>? matiereId,
+    Expression<String>? dimension,
+    Expression<String>? unite,
+    Expression<String>? emplacement,
+    Expression<String>? note,
+    Expression<bool>? actif,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rev != null) 'rev': rev,
+      if (appareilOrigine != null) 'appareil_origine': appareilOrigine,
+      if (supprime != null) 'supprime': supprime,
+      if (matiereId != null) 'matiere_id': matiereId,
+      if (dimension != null) 'dimension': dimension,
+      if (unite != null) 'unite': unite,
+      if (emplacement != null) 'emplacement': emplacement,
+      if (note != null) 'note': note,
+      if (actif != null) 'actif': actif,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ArticlesStockCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rev,
+    Value<String?>? appareilOrigine,
+    Value<bool>? supprime,
+    Value<String?>? matiereId,
+    Value<String>? dimension,
+    Value<String>? unite,
+    Value<String?>? emplacement,
+    Value<String?>? note,
+    Value<bool>? actif,
+    Value<int>? rowid,
+  }) {
+    return ArticlesStockCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rev: rev ?? this.rev,
+      appareilOrigine: appareilOrigine ?? this.appareilOrigine,
+      supprime: supprime ?? this.supprime,
+      matiereId: matiereId ?? this.matiereId,
+      dimension: dimension ?? this.dimension,
+      unite: unite ?? this.unite,
+      emplacement: emplacement ?? this.emplacement,
+      note: note ?? this.note,
+      actif: actif ?? this.actif,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (appareilOrigine.present) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine.value);
+    }
+    if (supprime.present) {
+      map['supprime'] = Variable<bool>(supprime.value);
+    }
+    if (matiereId.present) {
+      map['matiere_id'] = Variable<String>(matiereId.value);
+    }
+    if (dimension.present) {
+      map['dimension'] = Variable<String>(dimension.value);
+    }
+    if (unite.present) {
+      map['unite'] = Variable<String>(unite.value);
+    }
+    if (emplacement.present) {
+      map['emplacement'] = Variable<String>(emplacement.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (actif.present) {
+      map['actif'] = Variable<bool>(actif.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ArticlesStockCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('matiereId: $matiereId, ')
+          ..write('dimension: $dimension, ')
+          ..write('unite: $unite, ')
+          ..write('emplacement: $emplacement, ')
+          ..write('note: $note, ')
+          ..write('actif: $actif, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MouvementsStockTable extends MouvementsStock
+    with TableInfo<$MouvementsStockTable, MouvementStock> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MouvementsStockTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: nouvelId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
+    'appareilOrigine',
+  );
+  @override
+  late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
+    'appareil_origine',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta(
+    'supprime',
+  );
+  @override
+  late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
+    'supprime',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("supprime" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _articleIdMeta = const VerificationMeta(
+    'articleId',
+  );
+  @override
+  late final GeneratedColumn<String> articleId = GeneratedColumn<String>(
+    'article_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES article_stock (id)',
+    ),
+  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta(
+    'quantite',
+  );
+  @override
+  late final GeneratedColumn<double> quantite = GeneratedColumn<double>(
+    'quantite',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _origineMeta = const VerificationMeta(
+    'origine',
+  );
+  @override
+  late final GeneratedColumn<String> origine = GeneratedColumn<String>(
+    'origine',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pieceIdMeta = const VerificationMeta(
+    'pieceId',
+  );
+  @override
+  late final GeneratedColumn<String> pieceId = GeneratedColumn<String>(
+    'piece_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES piece (id)',
+    ),
+  );
+  static const VerificationMeta _achatIdMeta = const VerificationMeta(
+    'achatId',
+  );
+  @override
+  late final GeneratedColumn<String> achatId = GeneratedColumn<String>(
+    'achat_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES achat (id)',
+    ),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _utilisateurIdMeta = const VerificationMeta(
+    'utilisateurId',
+  );
+  @override
+  late final GeneratedColumn<String> utilisateurId = GeneratedColumn<String>(
+    'utilisateur_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES utilisateur (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    articleId,
+    quantite,
+    origine,
+    pieceId,
+    achatId,
+    note,
+    date,
+    utilisateurId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'mouvement_stock';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MouvementStock> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('appareil_origine')) {
+      context.handle(
+        _appareilOrigineMeta,
+        appareilOrigine.isAcceptableOrUnknown(
+          data['appareil_origine']!,
+          _appareilOrigineMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supprime')) {
+      context.handle(
+        _supprimeMeta,
+        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
+      );
+    }
+    if (data.containsKey('article_id')) {
+      context.handle(
+        _articleIdMeta,
+        articleId.isAcceptableOrUnknown(data['article_id']!, _articleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_articleIdMeta);
+    }
+    if (data.containsKey('quantite')) {
+      context.handle(
+        _quantiteMeta,
+        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quantiteMeta);
+    }
+    if (data.containsKey('origine')) {
+      context.handle(
+        _origineMeta,
+        origine.isAcceptableOrUnknown(data['origine']!, _origineMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_origineMeta);
+    }
+    if (data.containsKey('piece_id')) {
+      context.handle(
+        _pieceIdMeta,
+        pieceId.isAcceptableOrUnknown(data['piece_id']!, _pieceIdMeta),
+      );
+    }
+    if (data.containsKey('achat_id')) {
+      context.handle(
+        _achatIdMeta,
+        achatId.isAcceptableOrUnknown(data['achat_id']!, _achatIdMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('utilisateur_id')) {
+      context.handle(
+        _utilisateurIdMeta,
+        utilisateurId.isAcceptableOrUnknown(
+          data['utilisateur_id']!,
+          _utilisateurIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MouvementStock map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MouvementStock(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      appareilOrigine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}appareil_origine'],
+      ),
+      supprime: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}supprime'],
+      )!,
+      articleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}article_id'],
+      )!,
+      quantite: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quantite'],
+      )!,
+      origine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origine'],
+      )!,
+      pieceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}piece_id'],
+      ),
+      achatId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}achat_id'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+      utilisateurId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}utilisateur_id'],
+      ),
+    );
+  }
+
+  @override
+  $MouvementsStockTable createAlias(String alias) {
+    return $MouvementsStockTable(attachedDatabase, alias);
+  }
+}
+
+class MouvementStock extends DataClass implements Insertable<MouvementStock> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int rev;
+  final String? appareilOrigine;
+  final bool supprime;
+  final String articleId;
+
+  /// Signée, dans l'unité de l'article : +2 = entrée de 2, −1,5 = sortie de 1,5.
+  final double quantite;
+
+  /// `initial` (stock de départ), `reste` (reste / chute d'une commande), `achat`
+  /// (acheté pour le stock), `piece` (sortie pour une pièce), `inventaire`
+  /// (écart de comptage), `annulation` (retour arrière d'une sortie), `manuel`.
+  final String origine;
+  final String? pieceId;
+  final String? achatId;
+  final String? note;
+  final DateTime date;
+  final String? utilisateurId;
+  const MouvementStock({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.rev,
+    this.appareilOrigine,
+    required this.supprime,
+    required this.articleId,
+    required this.quantite,
+    required this.origine,
+    this.pieceId,
+    this.achatId,
+    this.note,
+    required this.date,
+    this.utilisateurId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['rev'] = Variable<int>(rev);
+    if (!nullToAbsent || appareilOrigine != null) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine);
+    }
+    map['supprime'] = Variable<bool>(supprime);
+    map['article_id'] = Variable<String>(articleId);
+    map['quantite'] = Variable<double>(quantite);
+    map['origine'] = Variable<String>(origine);
+    if (!nullToAbsent || pieceId != null) {
+      map['piece_id'] = Variable<String>(pieceId);
+    }
+    if (!nullToAbsent || achatId != null) {
+      map['achat_id'] = Variable<String>(achatId);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['date'] = Variable<DateTime>(date);
+    if (!nullToAbsent || utilisateurId != null) {
+      map['utilisateur_id'] = Variable<String>(utilisateurId);
+    }
+    return map;
+  }
+
+  MouvementsStockCompanion toCompanion(bool nullToAbsent) {
+    return MouvementsStockCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      rev: Value(rev),
+      appareilOrigine: appareilOrigine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appareilOrigine),
+      supprime: Value(supprime),
+      articleId: Value(articleId),
+      quantite: Value(quantite),
+      origine: Value(origine),
+      pieceId: pieceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pieceId),
+      achatId: achatId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(achatId),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      date: Value(date),
+      utilisateurId: utilisateurId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(utilisateurId),
+    );
+  }
+
+  factory MouvementStock.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MouvementStock(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      appareilOrigine: serializer.fromJson<String?>(json['appareilOrigine']),
+      supprime: serializer.fromJson<bool>(json['supprime']),
+      articleId: serializer.fromJson<String>(json['articleId']),
+      quantite: serializer.fromJson<double>(json['quantite']),
+      origine: serializer.fromJson<String>(json['origine']),
+      pieceId: serializer.fromJson<String?>(json['pieceId']),
+      achatId: serializer.fromJson<String?>(json['achatId']),
+      note: serializer.fromJson<String?>(json['note']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      utilisateurId: serializer.fromJson<String?>(json['utilisateurId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'rev': serializer.toJson<int>(rev),
+      'appareilOrigine': serializer.toJson<String?>(appareilOrigine),
+      'supprime': serializer.toJson<bool>(supprime),
+      'articleId': serializer.toJson<String>(articleId),
+      'quantite': serializer.toJson<double>(quantite),
+      'origine': serializer.toJson<String>(origine),
+      'pieceId': serializer.toJson<String?>(pieceId),
+      'achatId': serializer.toJson<String?>(achatId),
+      'note': serializer.toJson<String?>(note),
+      'date': serializer.toJson<DateTime>(date),
+      'utilisateurId': serializer.toJson<String?>(utilisateurId),
+    };
+  }
+
+  MouvementStock copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? rev,
+    Value<String?> appareilOrigine = const Value.absent(),
+    bool? supprime,
+    String? articleId,
+    double? quantite,
+    String? origine,
+    Value<String?> pieceId = const Value.absent(),
+    Value<String?> achatId = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    DateTime? date,
+    Value<String?> utilisateurId = const Value.absent(),
+  }) => MouvementStock(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    rev: rev ?? this.rev,
+    appareilOrigine: appareilOrigine.present
+        ? appareilOrigine.value
+        : this.appareilOrigine,
+    supprime: supprime ?? this.supprime,
+    articleId: articleId ?? this.articleId,
+    quantite: quantite ?? this.quantite,
+    origine: origine ?? this.origine,
+    pieceId: pieceId.present ? pieceId.value : this.pieceId,
+    achatId: achatId.present ? achatId.value : this.achatId,
+    note: note.present ? note.value : this.note,
+    date: date ?? this.date,
+    utilisateurId: utilisateurId.present
+        ? utilisateurId.value
+        : this.utilisateurId,
+  );
+  MouvementStock copyWithCompanion(MouvementsStockCompanion data) {
+    return MouvementStock(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      appareilOrigine: data.appareilOrigine.present
+          ? data.appareilOrigine.value
+          : this.appareilOrigine,
+      supprime: data.supprime.present ? data.supprime.value : this.supprime,
+      articleId: data.articleId.present ? data.articleId.value : this.articleId,
+      quantite: data.quantite.present ? data.quantite.value : this.quantite,
+      origine: data.origine.present ? data.origine.value : this.origine,
+      pieceId: data.pieceId.present ? data.pieceId.value : this.pieceId,
+      achatId: data.achatId.present ? data.achatId.value : this.achatId,
+      note: data.note.present ? data.note.value : this.note,
+      date: data.date.present ? data.date.value : this.date,
+      utilisateurId: data.utilisateurId.present
+          ? data.utilisateurId.value
+          : this.utilisateurId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MouvementStock(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('articleId: $articleId, ')
+          ..write('quantite: $quantite, ')
+          ..write('origine: $origine, ')
+          ..write('pieceId: $pieceId, ')
+          ..write('achatId: $achatId, ')
+          ..write('note: $note, ')
+          ..write('date: $date, ')
+          ..write('utilisateurId: $utilisateurId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    articleId,
+    quantite,
+    origine,
+    pieceId,
+    achatId,
+    note,
+    date,
+    utilisateurId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MouvementStock &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.rev == this.rev &&
+          other.appareilOrigine == this.appareilOrigine &&
+          other.supprime == this.supprime &&
+          other.articleId == this.articleId &&
+          other.quantite == this.quantite &&
+          other.origine == this.origine &&
+          other.pieceId == this.pieceId &&
+          other.achatId == this.achatId &&
+          other.note == this.note &&
+          other.date == this.date &&
+          other.utilisateurId == this.utilisateurId);
+}
+
+class MouvementsStockCompanion extends UpdateCompanion<MouvementStock> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rev;
+  final Value<String?> appareilOrigine;
+  final Value<bool> supprime;
+  final Value<String> articleId;
+  final Value<double> quantite;
+  final Value<String> origine;
+  final Value<String?> pieceId;
+  final Value<String?> achatId;
+  final Value<String?> note;
+  final Value<DateTime> date;
+  final Value<String?> utilisateurId;
+  final Value<int> rowid;
+  const MouvementsStockCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    this.articleId = const Value.absent(),
+    this.quantite = const Value.absent(),
+    this.origine = const Value.absent(),
+    this.pieceId = const Value.absent(),
+    this.achatId = const Value.absent(),
+    this.note = const Value.absent(),
+    this.date = const Value.absent(),
+    this.utilisateurId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MouvementsStockCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    required String articleId,
+    required double quantite,
+    required String origine,
+    this.pieceId = const Value.absent(),
+    this.achatId = const Value.absent(),
+    this.note = const Value.absent(),
+    required DateTime date,
+    this.utilisateurId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : articleId = Value(articleId),
+       quantite = Value(quantite),
+       origine = Value(origine),
+       date = Value(date);
+  static Insertable<MouvementStock> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rev,
+    Expression<String>? appareilOrigine,
+    Expression<bool>? supprime,
+    Expression<String>? articleId,
+    Expression<double>? quantite,
+    Expression<String>? origine,
+    Expression<String>? pieceId,
+    Expression<String>? achatId,
+    Expression<String>? note,
+    Expression<DateTime>? date,
+    Expression<String>? utilisateurId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rev != null) 'rev': rev,
+      if (appareilOrigine != null) 'appareil_origine': appareilOrigine,
+      if (supprime != null) 'supprime': supprime,
+      if (articleId != null) 'article_id': articleId,
+      if (quantite != null) 'quantite': quantite,
+      if (origine != null) 'origine': origine,
+      if (pieceId != null) 'piece_id': pieceId,
+      if (achatId != null) 'achat_id': achatId,
+      if (note != null) 'note': note,
+      if (date != null) 'date': date,
+      if (utilisateurId != null) 'utilisateur_id': utilisateurId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MouvementsStockCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rev,
+    Value<String?>? appareilOrigine,
+    Value<bool>? supprime,
+    Value<String>? articleId,
+    Value<double>? quantite,
+    Value<String>? origine,
+    Value<String?>? pieceId,
+    Value<String?>? achatId,
+    Value<String?>? note,
+    Value<DateTime>? date,
+    Value<String?>? utilisateurId,
+    Value<int>? rowid,
+  }) {
+    return MouvementsStockCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rev: rev ?? this.rev,
+      appareilOrigine: appareilOrigine ?? this.appareilOrigine,
+      supprime: supprime ?? this.supprime,
+      articleId: articleId ?? this.articleId,
+      quantite: quantite ?? this.quantite,
+      origine: origine ?? this.origine,
+      pieceId: pieceId ?? this.pieceId,
+      achatId: achatId ?? this.achatId,
+      note: note ?? this.note,
+      date: date ?? this.date,
+      utilisateurId: utilisateurId ?? this.utilisateurId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (appareilOrigine.present) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine.value);
+    }
+    if (supprime.present) {
+      map['supprime'] = Variable<bool>(supprime.value);
+    }
+    if (articleId.present) {
+      map['article_id'] = Variable<String>(articleId.value);
+    }
+    if (quantite.present) {
+      map['quantite'] = Variable<double>(quantite.value);
+    }
+    if (origine.present) {
+      map['origine'] = Variable<String>(origine.value);
+    }
+    if (pieceId.present) {
+      map['piece_id'] = Variable<String>(pieceId.value);
+    }
+    if (achatId.present) {
+      map['achat_id'] = Variable<String>(achatId.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (utilisateurId.present) {
+      map['utilisateur_id'] = Variable<String>(utilisateurId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MouvementsStockCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('articleId: $articleId, ')
+          ..write('quantite: $quantite, ')
+          ..write('origine: $origine, ')
+          ..write('pieceId: $pieceId, ')
+          ..write('achatId: $achatId, ')
+          ..write('note: $note, ')
+          ..write('date: $date, ')
+          ..write('utilisateurId: $utilisateurId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TransfertsOperationTable extends TransfertsOperation
+    with TableInfo<$TransfertsOperationTable, TransfertOperation> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TransfertsOperationTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: nouvelId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _appareilOrigineMeta = const VerificationMeta(
+    'appareilOrigine',
+  );
+  @override
+  late final GeneratedColumn<String> appareilOrigine = GeneratedColumn<String>(
+    'appareil_origine',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _supprimeMeta = const VerificationMeta(
+    'supprime',
+  );
+  @override
+  late final GeneratedColumn<bool> supprime = GeneratedColumn<bool>(
+    'supprime',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("supprime" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _affectationIdMeta = const VerificationMeta(
+    'affectationId',
+  );
+  @override
+  late final GeneratedColumn<String> affectationId = GeneratedColumn<String>(
+    'affectation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES affectation (id)',
+    ),
+  );
+  static const VerificationMeta _ouvrierIdMeta = const VerificationMeta(
+    'ouvrierId',
+  );
+  @override
+  late final GeneratedColumn<String> ouvrierId = GeneratedColumn<String>(
+    'ouvrier_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES utilisateur (id)',
+    ),
+  );
+  static const VerificationMeta _quantiteMeta = const VerificationMeta(
+    'quantite',
+  );
+  @override
+  late final GeneratedColumn<int> quantite = GeneratedColumn<int>(
+    'quantite',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    affectationId,
+    ouvrierId,
+    quantite,
+    date,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'transfert_operation';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TransfertOperation> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('appareil_origine')) {
+      context.handle(
+        _appareilOrigineMeta,
+        appareilOrigine.isAcceptableOrUnknown(
+          data['appareil_origine']!,
+          _appareilOrigineMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supprime')) {
+      context.handle(
+        _supprimeMeta,
+        supprime.isAcceptableOrUnknown(data['supprime']!, _supprimeMeta),
+      );
+    }
+    if (data.containsKey('affectation_id')) {
+      context.handle(
+        _affectationIdMeta,
+        affectationId.isAcceptableOrUnknown(
+          data['affectation_id']!,
+          _affectationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_affectationIdMeta);
+    }
+    if (data.containsKey('ouvrier_id')) {
+      context.handle(
+        _ouvrierIdMeta,
+        ouvrierId.isAcceptableOrUnknown(data['ouvrier_id']!, _ouvrierIdMeta),
+      );
+    }
+    if (data.containsKey('quantite')) {
+      context.handle(
+        _quantiteMeta,
+        quantite.isAcceptableOrUnknown(data['quantite']!, _quantiteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quantiteMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TransfertOperation map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TransfertOperation(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      appareilOrigine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}appareil_origine'],
+      ),
+      supprime: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}supprime'],
+      )!,
+      affectationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}affectation_id'],
+      )!,
+      ouvrierId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ouvrier_id'],
+      ),
+      quantite: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantite'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+    );
+  }
+
+  @override
+  $TransfertsOperationTable createAlias(String alias) {
+    return $TransfertsOperationTable(attachedDatabase, alias);
+  }
+}
+
+class TransfertOperation extends DataClass
+    implements Insertable<TransfertOperation> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int rev;
+  final String? appareilOrigine;
+  final bool supprime;
+  final String affectationId;
+  final String? ouvrierId;
+
+  /// Total fait jusqu'ici sur cette affectation (pas un ajout : 4 puis 7 = 7 prêtes).
+  final int quantite;
+  final DateTime date;
+  const TransfertOperation({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.rev,
+    this.appareilOrigine,
+    required this.supprime,
+    required this.affectationId,
+    this.ouvrierId,
+    required this.quantite,
+    required this.date,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['rev'] = Variable<int>(rev);
+    if (!nullToAbsent || appareilOrigine != null) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine);
+    }
+    map['supprime'] = Variable<bool>(supprime);
+    map['affectation_id'] = Variable<String>(affectationId);
+    if (!nullToAbsent || ouvrierId != null) {
+      map['ouvrier_id'] = Variable<String>(ouvrierId);
+    }
+    map['quantite'] = Variable<int>(quantite);
+    map['date'] = Variable<DateTime>(date);
+    return map;
+  }
+
+  TransfertsOperationCompanion toCompanion(bool nullToAbsent) {
+    return TransfertsOperationCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      rev: Value(rev),
+      appareilOrigine: appareilOrigine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appareilOrigine),
+      supprime: Value(supprime),
+      affectationId: Value(affectationId),
+      ouvrierId: ouvrierId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ouvrierId),
+      quantite: Value(quantite),
+      date: Value(date),
+    );
+  }
+
+  factory TransfertOperation.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TransfertOperation(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      appareilOrigine: serializer.fromJson<String?>(json['appareilOrigine']),
+      supprime: serializer.fromJson<bool>(json['supprime']),
+      affectationId: serializer.fromJson<String>(json['affectationId']),
+      ouvrierId: serializer.fromJson<String?>(json['ouvrierId']),
+      quantite: serializer.fromJson<int>(json['quantite']),
+      date: serializer.fromJson<DateTime>(json['date']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'rev': serializer.toJson<int>(rev),
+      'appareilOrigine': serializer.toJson<String?>(appareilOrigine),
+      'supprime': serializer.toJson<bool>(supprime),
+      'affectationId': serializer.toJson<String>(affectationId),
+      'ouvrierId': serializer.toJson<String?>(ouvrierId),
+      'quantite': serializer.toJson<int>(quantite),
+      'date': serializer.toJson<DateTime>(date),
+    };
+  }
+
+  TransfertOperation copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? rev,
+    Value<String?> appareilOrigine = const Value.absent(),
+    bool? supprime,
+    String? affectationId,
+    Value<String?> ouvrierId = const Value.absent(),
+    int? quantite,
+    DateTime? date,
+  }) => TransfertOperation(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    rev: rev ?? this.rev,
+    appareilOrigine: appareilOrigine.present
+        ? appareilOrigine.value
+        : this.appareilOrigine,
+    supprime: supprime ?? this.supprime,
+    affectationId: affectationId ?? this.affectationId,
+    ouvrierId: ouvrierId.present ? ouvrierId.value : this.ouvrierId,
+    quantite: quantite ?? this.quantite,
+    date: date ?? this.date,
+  );
+  TransfertOperation copyWithCompanion(TransfertsOperationCompanion data) {
+    return TransfertOperation(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      appareilOrigine: data.appareilOrigine.present
+          ? data.appareilOrigine.value
+          : this.appareilOrigine,
+      supprime: data.supprime.present ? data.supprime.value : this.supprime,
+      affectationId: data.affectationId.present
+          ? data.affectationId.value
+          : this.affectationId,
+      ouvrierId: data.ouvrierId.present ? data.ouvrierId.value : this.ouvrierId,
+      quantite: data.quantite.present ? data.quantite.value : this.quantite,
+      date: data.date.present ? data.date.value : this.date,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TransfertOperation(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('affectationId: $affectationId, ')
+          ..write('ouvrierId: $ouvrierId, ')
+          ..write('quantite: $quantite, ')
+          ..write('date: $date')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    rev,
+    appareilOrigine,
+    supprime,
+    affectationId,
+    ouvrierId,
+    quantite,
+    date,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TransfertOperation &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.rev == this.rev &&
+          other.appareilOrigine == this.appareilOrigine &&
+          other.supprime == this.supprime &&
+          other.affectationId == this.affectationId &&
+          other.ouvrierId == this.ouvrierId &&
+          other.quantite == this.quantite &&
+          other.date == this.date);
+}
+
+class TransfertsOperationCompanion extends UpdateCompanion<TransfertOperation> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rev;
+  final Value<String?> appareilOrigine;
+  final Value<bool> supprime;
+  final Value<String> affectationId;
+  final Value<String?> ouvrierId;
+  final Value<int> quantite;
+  final Value<DateTime> date;
+  final Value<int> rowid;
+  const TransfertsOperationCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    this.affectationId = const Value.absent(),
+    this.ouvrierId = const Value.absent(),
+    this.quantite = const Value.absent(),
+    this.date = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TransfertsOperationCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.appareilOrigine = const Value.absent(),
+    this.supprime = const Value.absent(),
+    required String affectationId,
+    this.ouvrierId = const Value.absent(),
+    required int quantite,
+    required DateTime date,
+    this.rowid = const Value.absent(),
+  }) : affectationId = Value(affectationId),
+       quantite = Value(quantite),
+       date = Value(date);
+  static Insertable<TransfertOperation> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rev,
+    Expression<String>? appareilOrigine,
+    Expression<bool>? supprime,
+    Expression<String>? affectationId,
+    Expression<String>? ouvrierId,
+    Expression<int>? quantite,
+    Expression<DateTime>? date,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rev != null) 'rev': rev,
+      if (appareilOrigine != null) 'appareil_origine': appareilOrigine,
+      if (supprime != null) 'supprime': supprime,
+      if (affectationId != null) 'affectation_id': affectationId,
+      if (ouvrierId != null) 'ouvrier_id': ouvrierId,
+      if (quantite != null) 'quantite': quantite,
+      if (date != null) 'date': date,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TransfertsOperationCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rev,
+    Value<String?>? appareilOrigine,
+    Value<bool>? supprime,
+    Value<String>? affectationId,
+    Value<String?>? ouvrierId,
+    Value<int>? quantite,
+    Value<DateTime>? date,
+    Value<int>? rowid,
+  }) {
+    return TransfertsOperationCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rev: rev ?? this.rev,
+      appareilOrigine: appareilOrigine ?? this.appareilOrigine,
+      supprime: supprime ?? this.supprime,
+      affectationId: affectationId ?? this.affectationId,
+      ouvrierId: ouvrierId ?? this.ouvrierId,
+      quantite: quantite ?? this.quantite,
+      date: date ?? this.date,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (appareilOrigine.present) {
+      map['appareil_origine'] = Variable<String>(appareilOrigine.value);
+    }
+    if (supprime.present) {
+      map['supprime'] = Variable<bool>(supprime.value);
+    }
+    if (affectationId.present) {
+      map['affectation_id'] = Variable<String>(affectationId.value);
+    }
+    if (ouvrierId.present) {
+      map['ouvrier_id'] = Variable<String>(ouvrierId.value);
+    }
+    if (quantite.present) {
+      map['quantite'] = Variable<int>(quantite.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TransfertsOperationCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rev: $rev, ')
+          ..write('appareilOrigine: $appareilOrigine, ')
+          ..write('supprime: $supprime, ')
+          ..write('affectationId: $affectationId, ')
+          ..write('ouvrierId: $ouvrierId, ')
+          ..write('quantite: $quantite, ')
+          ..write('date: $date, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -31092,6 +33293,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $CommentairesTable commentaires = $CommentairesTable(this);
   late final $PresencesTable presences = $PresencesTable(this);
+  late final $ArticlesStockTable articlesStock = $ArticlesStockTable(this);
+  late final $MouvementsStockTable mouvementsStock = $MouvementsStockTable(
+    this,
+  );
+  late final $TransfertsOperationTable transfertsOperation =
+      $TransfertsOperationTable(this);
   late final $TarificationsTable tarifications = $TarificationsTable(this);
   late final $LivraisonsTable livraisons = $LivraisonsTable(this);
   late final $LivraisonLignesTable livraisonLignes = $LivraisonLignesTable(
@@ -31255,6 +33462,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_presence_ouvrier',
     'CREATE INDEX idx_presence_ouvrier ON presence (ouvrier_id, debut)',
   );
+  late final Index idxArticleStockMatiere = Index(
+    'idx_article_stock_matiere',
+    'CREATE INDEX idx_article_stock_matiere ON article_stock (matiere_id)',
+  );
+  late final Index idxMouvementStockArticle = Index(
+    'idx_mouvement_stock_article',
+    'CREATE INDEX idx_mouvement_stock_article ON mouvement_stock (article_id, date)',
+  );
+  late final Index idxMouvementStockAchat = Index(
+    'idx_mouvement_stock_achat',
+    'CREATE INDEX idx_mouvement_stock_achat ON mouvement_stock (achat_id)',
+  );
+  late final Index idxTransfertAffectation = Index(
+    'idx_transfert_affectation',
+    'CREATE INDEX idx_transfert_affectation ON transfert_operation (affectation_id, date)',
+  );
   late final Index idxLivraisonClient = Index(
     'idx_livraison_client',
     'CREATE INDEX idx_livraison_client ON livraison (client_id, date)',
@@ -31331,6 +33554,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     fichesImprimees,
     commentaires,
     presences,
+    articlesStock,
+    mouvementsStock,
+    transfertsOperation,
     tarifications,
     livraisons,
     livraisonLignes,
@@ -31379,6 +33605,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxAchatPiece,
     idxFicheStatut,
     idxPresenceOuvrier,
+    idxArticleStockMatiere,
+    idxMouvementStockArticle,
+    idxMouvementStockAchat,
+    idxTransfertAffectation,
     idxLivraisonClient,
     idxLivraisonLigneL,
     idxLivraisonLigneP,

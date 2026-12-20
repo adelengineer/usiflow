@@ -79,6 +79,7 @@ class SimulationGrandeDemo {
   final _clientsIds = <String>[];
   final _contacts = <String, List<String>>{};
   final _matiereIds = <String, String>{};
+  final _articleStock = <String, String>{};
   final _pieces = <_Piece>[];
   final _bls = <_Bl>[];
   final _plansPdf = <String, Uint8List>{};
@@ -192,6 +193,19 @@ class SimulationGrandeDemo {
     for (final (nom, forme, prix) in _matieresDemo) {
       _matiereIds[nom] = await _matieres.enregistrer(nom: nom, forme: forme, prixUnitaire: prix, acteur: _resp);
     }
+    // --- Magasin : un article (en kg) par matière, stock de départ + un reste de commande.
+    for (final (i, (nom, forme, _)) in _matieresDemo.indexed) {
+      final id = await _flux.stock.enregistrer(
+        matiereId: _matiereIds[nom],
+        dimension: '$forme (barres)',
+        unite: 'kg',
+        emplacement: 'Rack ${String.fromCharCode(65 + i % 6)}',
+        acteur: _resp,
+      );
+      _articleStock[nom] = id;
+      await _flux.stock.entree(id, quantite: 150.0 + 25 * (i % 5), origine: 'initial', acteur: _resp);
+      if (i.isEven) await _flux.stock.entree(id, quantite: 12.5, origine: 'reste', note: 'Chutes de barres', acteur: _resp);
+    }
 
     // --- Clients (25), tous les champs
     for (var i = 0; i < _clientsDemo.length; i++) {
@@ -302,7 +316,24 @@ class SimulationGrandeDemo {
       h.valeur = t;
       final kg = double.parse((p.quantite * p.art.kgParPiece * 1.1).toStringAsFixed(1));
       final prix = (kg * _prixMatiere(p.art.matiere)).roundToDouble();
-      await _flux.confirmerAchat(p.id, quantite: kg, fournisseur: _choix(_fournisseurs), prix: prix, acteur: _ach);
+      // Matière du magasin : une pièce sur 5 entièrement du stock, une sur 7 en partie
+      // (sans tirage au sort supplémentaire : la suite de la démo reste identique).
+      final rang = _pieces.indexOf(p);
+      final fournisseur = _choix(_fournisseurs);
+      if (rang % 5 == 0) {
+        // Du magasin quand il en reste assez (sinon : matière de stock non suivie).
+        final article = _articleStock[p.art.matiere];
+        final suivi = article != null && await _flux.stock.disponible(article) >= kg;
+        await _flux.confirmerAchat(p.id, quantiteStock: kg, prixStock: prix, articleStockId: suivi ? article : null, acteur: _ach);
+      } else if (rang % 7 == 3) {
+        final stock = double.parse((kg * 0.4).toStringAsFixed(1));
+        final achete = double.parse((kg - stock).toStringAsFixed(1));
+        final prixStock = (prix * 0.4).roundToDouble();
+        await _flux.confirmerAchat(p.id,
+            quantite: achete, quantiteStock: stock, fournisseur: fournisseur, prix: prix - prixStock, prixStock: prixStock, acteur: _ach);
+      } else {
+        await _flux.confirmerAchat(p.id, quantite: kg, fournisseur: fournisseur, prix: prix, acteur: _ach);
+      }
       p
         ..coutMatiere = prix
         ..etape = EtapeCode.fabrication

@@ -286,6 +286,11 @@ class Achats extends Table with ColonnesSync {
 
   /// `valide` ou `annule` (Retour arrière : jamais effacé).
   TextColumn get statut => text().withDefault(const Constant('valide'))();
+
+  /// v7 — d'où vient la matière : `achat` (achetée chez [fournisseur]) ou `stock`
+  /// (prise dans le magasin de l'atelier ; [prix] = valeur du stock utilisé, optionnelle).
+  /// Une pièce peut avoir les deux : 2 m du stock + 1 m acheté.
+  TextColumn get origine => text().withDefault(const Constant('achat'))();
 }
 
 /// Hors atelier : traitement thermique, zingage… chez un sous-traitant.
@@ -330,5 +335,67 @@ class Commentaires extends Table with ColonnesSync {
   TextColumn get auteurId => text().references(Utilisateurs, #id)();
   TextColumn get texte => text()();
   TextColumn get photo => text().nullable()();
+  DateTimeColumn get date => dateTime()();
+}
+
+/// v8 — Article du magasin : une matière à une dimension (ex. « C45 · Ø50 », « S235 · Plat 40×10 »).
+/// La quantité en stock n'est PAS stockée ici : c'est la somme des [MouvementsStock]
+/// (ajout seulement, donc sans conflit de synchronisation entre PC).
+@DataClassName('ArticleStock')
+@TableIndex(name: 'idx_article_stock_matiere', columns: {#matiereId})
+class ArticlesStock extends Table with ColonnesSync {
+  @override
+  String get tableName => 'article_stock';
+
+  TextColumn get matiereId => text().nullable().references(Matieres, #id)();
+
+  /// Dimension / forme en texte libre : « Ø50 », « Plat 40×10 », « Tube 60×5 ».
+  TextColumn get dimension => text()();
+
+  /// Unité de la quantité : `m`, `kg` ou `piece` (chutes comptées à la pièce).
+  TextColumn get unite => text().withDefault(const Constant('m'))();
+  TextColumn get emplacement => text().nullable()();
+  TextColumn get note => text().nullable()();
+  BoolColumn get actif => boolean().withDefault(const Constant(true))();
+}
+
+/// v8 — Mouvement de stock (AJOUT seulement) : + entrée, − sortie.
+@DataClassName('MouvementStock')
+@TableIndex(name: 'idx_mouvement_stock_article', columns: {#articleId, #date})
+@TableIndex(name: 'idx_mouvement_stock_achat', columns: {#achatId})
+class MouvementsStock extends Table with ColonnesSync {
+  @override
+  String get tableName => 'mouvement_stock';
+
+  TextColumn get articleId => text().references(ArticlesStock, #id)();
+
+  /// Signée, dans l'unité de l'article : +2 = entrée de 2, −1,5 = sortie de 1,5.
+  RealColumn get quantite => real()();
+
+  /// `initial` (stock de départ), `reste` (reste / chute d'une commande), `achat`
+  /// (acheté pour le stock), `piece` (sortie pour une pièce), `inventaire`
+  /// (écart de comptage), `annulation` (retour arrière d'une sortie), `manuel`.
+  TextColumn get origine => text()();
+  TextColumn get pieceId => text().nullable().references(Pieces, #id)();
+  TextColumn get achatId => text().nullable().references(Achats, #id)();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get date => dateTime()();
+  TextColumn get utilisateurId => text().nullable().references(Utilisateurs, #id)();
+}
+
+/// v8 — Travail en flux : « X pièces faites, prêtes pour l'opération suivante »,
+/// signalé par l'ouvrier PENDANT le travail (la machine B commence sans attendre
+/// que la machine A ait tout fini). AJOUT seulement ; la dernière ligne fait foi.
+@DataClassName('TransfertOperation')
+@TableIndex(name: 'idx_transfert_affectation', columns: {#affectationId, #date})
+class TransfertsOperation extends Table with ColonnesSync {
+  @override
+  String get tableName => 'transfert_operation';
+
+  TextColumn get affectationId => text().references(Affectations, #id)();
+  TextColumn get ouvrierId => text().nullable().references(Utilisateurs, #id)();
+
+  /// Total fait jusqu'ici sur cette affectation (pas un ajout : 4 puis 7 = 7 prêtes).
+  IntColumn get quantite => integer()();
   DateTimeColumn get date => dateTime()();
 }

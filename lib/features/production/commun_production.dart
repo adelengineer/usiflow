@@ -7,6 +7,7 @@ import '../../data/db/database.dart';
 import '../../data/repositories/encaissements_repository.dart';
 import '../../data/repositories/journee_repository.dart';
 import '../../data/repositories/performance_repository.dart';
+import '../../data/repositories/stock_repository.dart';
 import '../../data/repositories/commandes_repository.dart';
 import '../../data/repositories/flux_repository.dart';
 import '../../data/repositories/listes_repository.dart';
@@ -16,7 +17,9 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
+import 'commandes_page.dart' show peutConfirmer;
 import 'plan_widgets.dart';
+import 'stock_page.dart';
 import '../../core/util/delais.dart';
 
 String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
@@ -36,6 +39,20 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.livraisonServeurSeul => l.erreurLivraisonServeurSeul,
   ErreurFlux.rienALivrer => l.erreurRienALivrer,
   ErreurFlux.heuresInvalides => l.erreurHeures,
+  ErreurFlux.dejaAffectee => l.erreurDejaAffectee,
+  ErreurFlux.depasseReste => l.erreurQuantiteSansMachine,
+  ErreurFlux.machineEnDouble => l.erreurMachineEnDouble,
+  ErreurFlux.provenanceInvalide => l.erreurProvenance,
+  ErreurFlux.stockInsuffisant => l.erreurStockInsuffisant,
+  ErreurFlux.operationPrecedenteNonAffectee => l.erreurOperationPrecedente,
+};
+
+String messageErreurStock(AppLocalizations l, ErreurStock e) => switch (e) {
+  ErreurStock.dimensionVide => l.erreurStockDimension,
+  ErreurStock.doublon => l.erreurStockDoublon,
+  ErreurStock.quantiteInvalide => l.erreurQuantite,
+  ErreurStock.insuffisant => l.erreurStockInsuffisant,
+  ErreurStock.articleInactif => l.erreurStockInactif,
 };
 
 String messageErreurCommande(AppLocalizations l, ErreurCommande e) => switch (e) {
@@ -79,6 +96,8 @@ Future<bool> executer(BuildContext context, Future<void> Function() action, {Str
         ErreurEncaissement.blSansPrix => l.erreurBlSansPrix,
       }, erreur: true);
     }
+  } on StockException catch (e) {
+    if (context.mounted) afficherMessage(context, messageErreurStock(l, e.erreur), erreur: true);
   } on JourneeException catch (e) {
     if (context.mounted) {
       afficherMessage(context, switch (e.erreur) {
@@ -345,6 +364,9 @@ Future<void> ouvrirFichePiece(BuildContext context, PieceSuivi p) => showDialog<
 final _historiqueProvider = StreamProvider.family<List<EvenementPiece>, String>(
   (ref, id) => ref.watch(suiviRepoProvider).surveillerHistorique(id),
 );
+final _matiereProvider = StreamProvider.family<List<Achat>, String>(
+  (ref, id) => ref.watch(suiviRepoProvider).surveillerMatierePiece(id),
+);
 final _tempsProvider = FutureProvider.family<EstimeReel, String>((ref, id) => ref.watch(performanceRepoProvider).estimeReel(id));
 
 class FichePiece extends ConsumerWidget {
@@ -357,11 +379,26 @@ class FichePiece extends ConsumerWidget {
     final etapes = ref.watch(etapesParCodeProvider);
     final evts = ref.watch(_historiqueProvider(p.piece.id)).value ?? const [];
     final temps = ref.watch(_tempsProvider(p.piece.id)).value;
+    final matiere = ref.watch(_matiereProvider(p.piece.id)).value ?? const <Achat>[];
+    String unite(String u) => switch (u) { 'kg' => l.uniteKg, 'm' => l.uniteM, 'piece' => l.unitePiece, _ => u };
+    String qte(Achat a) => '${a.quantite.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',')} ${unite(a.unite)}';
     final format = DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_Hm();
     return AlertDialog(
       title: Row(
         children: [
           Expanded(child: Text('${p.numero} · ${p.piece.designation}')),
+          if (peutConfirmer(ref, EtapeCode.achats) && !p.matiereClient) ...[
+            TextButton.icon(
+              key: Key('reste-stock-${p.piece.id}'),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => ResteEnStockDialog(pieceId: p.piece.id, numero: p.numero, matiereId: p.piece.matiereId),
+              ),
+              icon: const Icon(Icons.warehouse_outlined, size: 18),
+              label: Text(l.mettreResteEnStock),
+            ),
+            const SizedBox(width: 6),
+          ],
           BoutonPlan(pieceId: p.piece.id, ajout: true),
           const SizedBox(width: 10),
           EtiquetteEtape(p.piece.etapeActuelle),
@@ -385,6 +422,16 @@ class FichePiece extends ConsumerWidget {
                 _Info(l.delai, dateCourte(context, p.delai)),
                 if (p.piece.reference != null) _Info(l.reference, p.piece.reference!),
                 if (p.piece.brut != null) _Info(l.brut, p.piece.brut!),
+                if (matiere.isNotEmpty)
+                  _Info(
+                    l.matiere,
+                    [
+                      for (final a in matiere)
+                        a.origine == 'stock'
+                            ? l.achatDetailStock(qte(a))
+                            : '${l.achatDetailAchat(qte(a))}${a.fournisseur == null ? '' : ' (${a.fournisseur})'}',
+                    ].join(' · '),
+                  ),
                 if (temps?.minutesEstimees != null) _Info(l.tempsEstime, l.minutes(temps!.minutesEstimees!.toStringAsFixed(0))),
                 if (temps != null && temps.minutesReelles > 0) _Info(l.tempsReel, l.minutes(temps.minutesReelles.toStringAsFixed(0))),
                 if (temps?.ecartPct != null && temps!.minutesReelles > 0)
@@ -444,6 +491,9 @@ class FichePiece extends ConsumerWidget {
       'affectation' => l.actionAffectation,
       'affectation_retouche' => l.actionAffectationRetouche,
       'fin' => l.actionFinPointage,
+      'pretes_suivante' => l.actionPretesSuivante,
+      'stock_entree' => l.actionStockEntree,
+      'stock_sortie' => l.actionStockSortie,
       'controle_conforme' => l.actionControleConforme,
       'controle_rejet' => l.actionControleRejet,
       'livraison' => l.actionLivraison,

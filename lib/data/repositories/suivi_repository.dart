@@ -67,6 +67,12 @@ WHERE h.piece_id = ?1 ORDER BY h.horodatage DESC''',
         readsFrom: {db.historiques, db.utilisateurs},
       ).watch().map((rows) => [for (final r in rows) EvenementPiece(db.historiques.map(r.data), r.readNullable<String>('auteur'))]);
 
+  /// Matière de la pièce (lignes valides : achetée et/ou prise du stock).
+  Stream<List<Achat>> surveillerMatierePiece(String pieceId) => (db.select(db.achats)
+        ..where((a) => a.pieceId.equals(pieceId) & a.statut.equals('valide') & a.supprime.equals(false))
+        ..orderBy([(a) => OrderingTerm.asc(a.createdAt)]))
+      .watch();
+
   /// Alertes de délai : pièces pas encore livrées dont le délai est dépassé ou
   /// tombe dans les [joursAvant] prochains jours, la plus en retard d'abord.
   Stream<List<PieceSuivi>> surveillerAlertesDelai({required int joursAvant, int limite = 300}) {
