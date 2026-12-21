@@ -23,16 +23,24 @@ l'atelier + Google Drive personnel, par exemple). Si la clé est perdue, les té
 devront désinstaller UsiFlow une fois pour passer à une nouvelle clé (les données de
 l'atelier sont sur le Serveur : rien n'est perdu, il faut seulement rappairer le téléphone).
 
-## Créer la clé soi-même (PC avec Java / Android Studio)
+## Le plus simple : script Windows
+
+`tool/windows/Creer-cle-APK.bat` (double-clic) : trouve `keytool` (Android Studio, Java,
+`%USERPROFILE%\.jdks`), crée `usiflow.jks` + `mot-de-passe-apk.txt` dans son dossier
+(ne remplace jamais une clé existante), puis copie tour à tour le mot de passe et le
+base64 dans le presse-papiers et ouvre la page des secrets GitHub.
+
+## Créer la clé à la main (PC avec Java / Android Studio)
 
 ```
 keytool -genkeypair -v -keystore usiflow.jks -storetype PKCS12 -alias usiflow -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=UsiFlow, O=UsiFlow, C=DZ"
 ```
 
-Puis, dans PowerShell, copier le base64 dans le presse-papiers :
+Puis, dans PowerShell ouvert dans le même dossier (`ReadAllBytes` sans chemin complet
+lit le dossier de Windows, pas le dossier courant), copier le base64 dans le presse-papiers :
 
 ```
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("usiflow.jks")) | Set-Clipboard
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\usiflow.jks")) | Set-Clipboard
 ```
 
 Collez-le dans le secret `USIFLOW_KEYSTORE_B64`, et le mot de passe dans
