@@ -47,15 +47,24 @@ class SauvegardeEchouee implements Exception, EchecDisquePlein {
 }
 
 class SauvegardeService {
-  SauvegardeService(this.db, {required this.dossier, this.conserver = 7, Horloge? horloge}) : horloge = horloge ?? const HorlogeSysteme();
+  SauvegardeService(this.db, {required this.dossier, this.conserver = 7, this.dossierPlans, Horloge? horloge})
+    : horloge = horloge ?? const HorlogeSysteme();
 
   final AppDatabase db;
   final Directory dossier;
+
+  /// Plans, photos, fichiers CAO et BC clients (`<données>/Plans`) : ils ne sont pas dans la
+  /// base, ils sont recopiés à chaque sauvegarde dans `<dossier>/Plans` (seulement les nouveaux).
+  final Directory? dossierPlans;
   final int conserver;
   final Horloge horloge;
 
   static const prefixe = 'UsiFlow-';
   static const extension = '.sqlite';
+
+  /// Copies plus anciennes que la dernière : compressées (≈ 5 fois plus petites).
+  static const extensionCompressee = '.sqlite.gz';
+  static const sousDossierPlans = 'Plans';
   static const fichierProtection = 'sequences-protection.json';
   static const marqueurRestauration = 'restauration-en-attente.json';
 
@@ -74,7 +83,7 @@ class SauvegardeService {
       '$prefixe${d.year}${_deux(d.month)}${_deux(d.day)}-${_deux(d.hour)}${_deux(d.minute)}${_deux(d.second)}$extension';
 
   static DateTime? dateDepuisNom(String nom) {
-    final m = RegExp(r'^UsiFlow-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.sqlite$').firstMatch(nom);
+    final m = RegExp(r'^UsiFlow-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.sqlite(\.gz)?$').firstMatch(nom);
     if (m == null) return null;
     final v = [for (var i = 1; i <= 6; i++) int.parse(m.group(i)!)];
     return DateTime(v[0], v[1], v[2], v[3], v[4], v[5]);
@@ -127,7 +136,70 @@ class SauvegardeService {
     await tmp.rename(cible.path);
     await ecrireProtection();
     await _nettoyer();
+    await copierPlans();
     return FichierSauvegarde(cible, maintenant, await cible.length());
+  }
+
+  /// Recopie les fichiers des plans absents (ou de taille différente) de la copie : un
+  /// fichier de plan n'est jamais modifié (nouvel indice = nouveau fichier), la copie
+  /// n'ajoute donc chaque jour que les nouveaux. Rien n'est supprimé de la copie.
+  /// Ne fait pas échouer la sauvegarde de la base : renvoie le nombre de fichiers copiés,
+  /// ou -1 si la copie n'a pas pu se faire (réessayée à la prochaine sauvegarde).
+  Future<int> copierPlans({Directory? vers}) async {
+    final source = dossierPlans;
+    if (source == null) return 0;
+    final de = source.path;
+    final versChemin = (vers ?? Directory('${dossier.path}${Platform.pathSeparator}$sousDossierPlans')).path;
+    try {
+      return await Isolate.run(() => synchroniserDossier(de, versChemin));
+    } on FileSystemException {
+      return -1;
+    }
+  }
+
+  /// Copie de [source] vers [cible] (sous-dossiers compris) des fichiers absents ou de taille
+  /// différente. Les fichiers `.tmp` (écriture en cours) sont ignorés.
+  static int synchroniserDossier(String source, String cible) {
+    final s = Directory(source);
+    if (!s.existsSync()) return 0;
+    var n = 0;
+    for (final e in s.listSync(recursive: true, followLinks: false)) {
+      if (e is! File || e.path.endsWith('.tmp')) continue;
+      final relatif = e.path.substring(s.path.length);
+      final dest = File('$cible$relatif');
+      final taille = e.lengthSync();
+      if (dest.existsSync() && dest.lengthSync() == taille) continue;
+      dest.parent.createSync(recursive: true);
+      final tmp = File('${dest.path}.tmp');
+      e.copySync(tmp.path);
+      tmp.renameSync(dest.path);
+      n++;
+    }
+    return n;
+  }
+
+  /// Compresse une copie `.sqlite` en `.sqlite.gz` (dans un autre isolate) puis supprime l'originale.
+  static Future<File> compresser(File f) async {
+    final chemin = f.path;
+    final dest = await Isolate.run(() async {
+      final gz = File('${chemin.substring(0, chemin.length - extension.length)}$extensionCompressee');
+      final tmp = File('${gz.path}.partiel');
+      await File(chemin).openRead().transform(GZipCodec(level: 3).encoder).pipe(tmp.openWrite());
+      if (gz.existsSync()) gz.deleteSync();
+      tmp.renameSync(gz.path);
+      File(chemin).deleteSync();
+      return gz.path;
+    });
+    return File(dest);
+  }
+
+  /// Décompresse une copie `.sqlite.gz` vers [dest] (écrit à côté puis renommé).
+  static Future<void> decompresser(File gz, String dest) async {
+    final tmp = File('$dest.partiel');
+    await gz.openRead().transform(gzip.decoder).pipe(tmp.openWrite());
+    final d = File(dest);
+    if (d.existsSync()) d.deleteSync();
+    tmp.renameSync(dest);
   }
 
   /// Supprime les fichiers `.partiel` laissés par une sauvegarde interrompue.
@@ -135,7 +207,7 @@ class SauvegardeService {
     if (!await dossier.exists()) return 0;
     var n = 0;
     await for (final e in dossier.list()) {
-      if (e is File && e.path.endsWith('$extension.partiel')) {
+      if (e is File && (e.path.endsWith('$extension.partiel') || e.path.endsWith('$extensionCompressee.partiel'))) {
         try {
           await e.delete();
           n++;
@@ -185,6 +257,16 @@ class SauvegardeService {
     for (final f in liste) {
       if (!garder.contains(f.fichier.path)) await f.fichier.delete();
     }
+    // La plus récente reste telle quelle (restauration et copie sur clé immédiates) ; les
+    // autres sont compressées : un an de copies ≈ 1,6 Go au lieu de ≈ 7 Go (base de 300 Mo).
+    for (final f in liste.skip(1)) {
+      if (!garder.contains(f.fichier.path) || !f.fichier.path.endsWith(extension)) continue;
+      try {
+        await compresser(f.fichier);
+      } on FileSystemException {
+        // Disque plein ou fichier verrouillé : la copie reste non compressée, réessayé demain.
+      }
+    }
   }
 
   /// Copie sur clé USB / disque externe : une sauvegarde fraîche + la copie de protection
@@ -196,6 +278,7 @@ class SauvegardeService {
     final copie = await f.fichier.copy('${dossierCible.path}${Platform.pathSeparator}${f.nom}');
     final protection = File('${dossier.path}${Platform.pathSeparator}$fichierProtection');
     if (await protection.exists()) await protection.copy('${dossierCible.path}${Platform.pathSeparator}$fichierProtection');
+    await copierPlans(vers: Directory('${dossierCible.path}${Platform.pathSeparator}$sousDossierPlans'));
     return copie;
   }
 
@@ -279,7 +362,26 @@ class SauvegardeService {
 
   /// R5 — la copie est-elle une base SQLite intacte (PRAGMA quick_check) ?
   static bool estIntacte(File f) {
+    if (f.path.endsWith(extensionCompressee)) {
+      // Décompressée à côté le temps de la vérification.
+      final tmp = File(
+        '${Directory.systemTemp.path}${Platform.pathSeparator}usiflow-verif-${DateTime.now().microsecondsSinceEpoch}.sqlite',
+      );
+      try {
+        tmp.writeAsBytesSync(gzip.decode(f.readAsBytesSync()), flush: true);
+        return estIntacte(tmp);
+      } catch (_) {
+        return false;
+      } finally {
+        if (tmp.existsSync()) tmp.deleteSync();
+      }
+    }
     try {
+      // Un fichier vide ou qui n'est pas une base SQLite passerait quick_check.
+      final r = f.openSync();
+      final entete = r.readSync(16);
+      r.closeSync();
+      if (String.fromCharCodes(entete) != 'SQLite format 3\u0000') return false;
       final d = sql.sqlite3.open(f.path, mode: sql.OpenMode.readOnly);
       try {
         final r = d.select('PRAGMA quick_check');
@@ -295,7 +397,8 @@ class SauvegardeService {
   // ------------------------------------------------------------------ Restauration
   /// Prépare la restauration : elle se fait au prochain démarrage, avant l'ouverture de la base.
   Future<void> preparerRestauration(FichierSauvegarde s, {required File base}) async {
-    if (!estIntacte(s.fichier)) throw const SauvegardeEndommagee();
+    final chemin = s.fichier.path;
+    if (!await Isolate.run(() => estIntacte(File(chemin)))) throw const SauvegardeEndommagee();
     final marqueur = File('${base.parent.path}${Platform.pathSeparator}$marqueurRestauration');
     await marqueur.writeAsString(jsonEncode({'source': s.fichier.path, 'dossier': dossier.path}), flush: true);
   }
@@ -318,7 +421,21 @@ class SauvegardeService {
       final f = File('${base.path}$suffixe');
       if (await f.exists()) await f.delete();
     }
-    await source.copy(base.path);
-    return Directory(j['dossier'] as String);
+    if (source.path.endsWith(extensionCompressee)) {
+      await decompresser(source, base.path);
+    } else {
+      await source.copy(base.path);
+    }
+    // Plans absents de ce PC (nouveau PC, disque changé) : repris de la copie des sauvegardes.
+    final dossierSauv = Directory(j['dossier'] as String);
+    try {
+      synchroniserDossier(
+        '${dossierSauv.path}${Platform.pathSeparator}$sousDossierPlans',
+        '${base.parent.path}${Platform.pathSeparator}Plans',
+      );
+    } on FileSystemException {
+      // La base est restaurée ; les plans manquants restent à recopier à la main.
+    }
+    return dossierSauv;
   }
 }

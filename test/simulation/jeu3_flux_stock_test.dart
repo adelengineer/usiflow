@@ -3,6 +3,7 @@
 // Cas 5 (réimpression de fiche) à la fin.
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';

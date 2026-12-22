@@ -123,10 +123,10 @@ class ServeurLocal {
     if (appareil == null) return _erreur(401, Protocole.erreurNonAutorise);
     final depuis = int.tryParse(req.url.queryParameters['depuis'] ?? '0') ?? 0;
     final telephone = appareil.type == 'telephone';
-    final page = await LecteurRevisions(db).page(
+    final page = await _lecteur.pageJson(
       depuis: depuis,
       tables: telephone ? tablesReferenceTelephone : tablesSynchronisees,
-      limite: AppConfig.tailleLotSynchronisation,
+      limite: AppConfig.tailleLotTirage,
       // Le téléphone ne reçoit jamais les hash de mots de passe PC.
       masquer: telephone
           ? const {
@@ -136,45 +136,57 @@ class ServeurLocal {
           : const {},
       filtres: telephone ? filtresTelephone(horloge.maintenant().subtract(AppConfig.historiqueTelephone)) : const {},
     );
-    if (telephone && page.tables['utilisateur_machine'] != null) {
-      // Habilitation ajoutée / retirée : la ligne de l'ouvrier repart avec (ou sans) son PIN.
-      final ids = {for (final l in page.tables['utilisateur_machine']!) l['utilisateur_id'] as String};
-      final deja = {for (final u in page.tables['utilisateur'] ?? const <Map<String, Object?>>[]) u['id']};
-      final manquants = ids.where((i) => !deja.contains(i)).toList();
-      if (manquants.isNotEmpty) {
-        final rows = await db
-            .customSelect(
-              'SELECT * FROM utilisateur WHERE id IN (${List.filled(manquants.length, '?').join(', ')})',
-              variables: [for (final i in manquants) Variable.withString(i)],
-            )
-            .get();
-        (page.tables['utilisateur'] ??= []).addAll([
-          for (final r in rows) {...r.data}..removeWhere((k, _) => k == 'mot_de_passe_hash' || k == 'identifiant'),
-        ]);
+    if (telephone && (page.tables['utilisateur_machine'] != null || page.tables['utilisateur'] != null)) {
+      // Tables minuscules : décodées, corrigées, réencodées.
+      final utilisateurs = page.tables['utilisateur'] == null
+          ? <Map<String, Object?>>[]
+          : [for (final u in jsonDecode(page.tables['utilisateur']!) as List) Map<String, Object?>.from(u as Map)];
+      if (page.tables['utilisateur_machine'] != null) {
+        // Habilitation ajoutée / retirée : la ligne de l'ouvrier repart avec (ou sans) son PIN.
+        final ids = {for (final l in jsonDecode(page.tables['utilisateur_machine']!) as List) (l as Map)['utilisateur_id'] as String};
+        final deja = {for (final u in utilisateurs) u['id']};
+        final manquants = ids.where((i) => !deja.contains(i)).toList();
+        if (manquants.isNotEmpty) {
+          final rows = await db
+              .customSelect(
+                'SELECT * FROM utilisateur WHERE id IN (${List.filled(manquants.length, '?').join(', ')})',
+                variables: [for (final i in manquants) Variable.withString(i)],
+              )
+              .get();
+          utilisateurs.addAll([
+            for (final r in rows) {...r.data}..removeWhere((k, _) => k == 'mot_de_passe_hash' || k == 'identifiant'),
+          ]);
+        }
       }
-    }
-    if (telephone && page.tables['utilisateur'] != null) {
-      // R9 — un téléphone ne reçoit le PIN que des ouvriers (habilités sur une machine) :
-      // un téléphone volé ne donne pas le PIN du responsable.
-      final ouvriers = {
-        for (final r in await db.customSelect('SELECT DISTINCT utilisateur_id AS u FROM utilisateur_machine WHERE supprime = 0').get())
-          r.read<String>('u'),
-      };
-      for (final u in page.tables['utilisateur']!) {
-        if (!ouvriers.contains(u['id'])) u['pin_hash'] = null;
+      if (utilisateurs.isNotEmpty) {
+        // R9 — un téléphone ne reçoit le PIN que des ouvriers (habilités sur une machine) :
+        // un téléphone volé ne donne pas le PIN du responsable.
+        final ouvriers = {
+          for (final r in await db.customSelect('SELECT DISTINCT utilisateur_id AS u FROM utilisateur_machine WHERE supprime = 0').get())
+            r.read<String>('u'),
+        };
+        for (final u in utilisateurs) {
+          if (!ouvriers.contains(u['id'])) u['pin_hash'] = null;
+        }
+        page.tables['utilisateur'] = jsonEncode(utilisateurs);
       }
     }
     await appareils.noterSynchro(appareil.id, version: req.headers['x-version-app']);
     // R1 — l'appareil connaît une rev plus haute que la nôtre : la base a été restaurée.
     final courante = int.tryParse(await db.lireEtat('rev_courante') ?? '0') ?? 0;
-    return _json({
-      ...page.toJson(),
-      'heureServeur': horloge.maintenant().toIso8601String(),
-      'epoque': await db.epoque(),
-      'reinitialiser': depuis > courante,
-      'versionSchema': db.schemaVersion,
-    });
+    return Response(
+      200,
+      body: page.corps({
+        'heureServeur': horloge.maintenant().toIso8601String(),
+        'epoque': await db.epoque(),
+        'reinitialiser': depuis > courante,
+        'versionSchema': db.schemaVersion,
+      }),
+      headers: {HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'},
+    );
   }
+
+  late final _lecteur = LecteurRevisions(db);
 
   Future<Response> _pousser(Request req) async {
     final appareil = await _authentifier(req);
@@ -263,6 +275,51 @@ class PageRevisions {
   );
 }
 
+/// Page déjà sérialisée : le JSON de chaque table est fabriqué par SQLite (json_object),
+/// dans l'isolate de la base. L'isolate de l'écran ne fait que coller des chaînes :
+/// pas de conversion ligne par ligne (≈ 50 µs par ligne avant, soit 1 min 30 pour la
+/// 1ère synchro d'un poste sur un an de travail).
+class PageRevisionsJson {
+  const PageRevisionsJson({required this.jusqua, required this.complet, required this.tables});
+  final int jusqua;
+  final bool complet;
+
+  /// Table → tableau JSON des lignes (texte), tables vides absentes.
+  final Map<String, String> tables;
+
+  /// Corps `{"jusqua":…,"complet":…,"tables":{…}}` + [extra] (déjà encodé, sans accolades).
+  String corps(Map<String, Object?> extra) {
+    final b = StringBuffer('{"jusqua":$jusqua,"complet":$complet,"tables":{');
+    var premier = true;
+    for (final e in tables.entries) {
+      if (!premier) b.write(',');
+      premier = false;
+      b
+        ..write(jsonEncode(e.key))
+        ..write(':')
+        ..write(e.value);
+    }
+    b.write('}');
+    for (final e in extra.entries) {
+      b
+        ..write(',')
+        ..write(jsonEncode(e.key))
+        ..write(':')
+        ..write(jsonEncode(e.value));
+    }
+    b.write('}');
+    return b.toString();
+  }
+
+  PageRevisions decoder() => PageRevisions(
+    jusqua: jusqua,
+    complet: complet,
+    tables: {
+      for (final e in tables.entries) e.key: [for (final r in jsonDecode(e.value) as List) Map<String, Object?>.from(r as Map)],
+    },
+  );
+}
+
 /// Lit les lignes modifiées par ordre de révision, table par table.
 ///
 /// Chaque ligne a une rev UNIQUE (compteur global). Si une table dépasse la
@@ -271,8 +328,20 @@ class PageRevisions {
 class LecteurRevisions {
   LecteurRevisions(this.db);
   final AppDatabase db;
+  final _colonnes = <String, List<String>>{};
 
   Future<PageRevisions> page({
+    required int depuis,
+    required List<String> tables,
+    required int limite,
+    Map<String, Set<String>> masquer = const {},
+    Map<String, String> filtres = const {},
+  }) async => (await pageJson(depuis: depuis, tables: tables, limite: limite, masquer: masquer, filtres: filtres)).decoder();
+
+  Future<List<String>> _colonnesDe(String t) async =>
+      _colonnes[t] ??= [for (final r in await db.customSelect('PRAGMA table_info($t)').get()) r.read<String>('name')];
+
+  Future<PageRevisionsJson> pageJson({
     required int depuis,
     required List<String> tables,
     required int limite,
@@ -281,32 +350,50 @@ class LecteurRevisions {
     /// Condition SQL supplémentaire par table (J4 : le téléphone ne reçoit pas l'archive).
     Map<String, String> filtres = const {},
   }) async {
+    for (final t in tables) {
+      await _colonnesDe(t);
+    }
     return db.transaction(() async {
       final courante = int.tryParse(await db.lireEtat('rev_courante') ?? '0') ?? 0;
-      final brut = <String, List<Map<String, Object?>>>{};
+      String ou(String t) => 'rev > ?1 AND rev <= ?2${filtres[t] == null ? '' : ' AND (${filtres[t]})'}';
+      // 1er passage (index seul) : quelles tables dépassent la limite, et où couper.
       var coupure = courante;
       var complet = true;
+      final presentes = <String>[];
       for (final t in tables) {
-        final rows = await db
+        final r = await db
             .customSelect(
-              'SELECT * FROM $t WHERE rev > ? AND rev <= ?${filtres[t] == null ? '' : ' AND (${filtres[t]})'} ORDER BY rev LIMIT ?',
+              'SELECT COUNT(*) AS n, MAX(rev) AS m FROM (SELECT rev FROM $t WHERE ${ou(t)} ORDER BY rev LIMIT ?3)',
               variables: [Variable.withInt(depuis), Variable.withInt(courante), Variable.withInt(limite)],
             )
-            .get();
-        final lignes = [for (final r in rows) Map<String, Object?>.from(r.data)..removeWhere((k, _) => masquer[t]?.contains(k) ?? false)];
-        if (rows.length == limite) {
+            .getSingle();
+        final n = r.read<int>('n');
+        if (n == 0) continue;
+        presentes.add(t);
+        if (n == limite) {
           complet = false;
-          final derniere = lignes.last['rev'] as int;
+          final derniere = r.read<int>('m');
           if (derniere < coupure) coupure = derniere;
         }
-        brut[t] = lignes;
       }
-      final tablesFinales = <String, List<Map<String, Object?>>>{};
-      for (final e in brut.entries) {
-        final l = e.value.where((r) => (r['rev'] as int) <= coupure).toList();
-        if (l.isNotEmpty) tablesFinales[e.key] = l;
+      // 2e passage : le JSON des lignes jusqu'à la coupure, fabriqué par SQLite.
+      final json = <String, String>{};
+      for (final t in presentes) {
+        final cols = _colonnes[t]!.where((c) => !(masquer[t]?.contains(c) ?? false)).toList();
+        // SQLite limite une fonction à 127 arguments (2 par colonne) : une table de plus de
+        // 63 colonnes doit être découpée autrement (json_patch effacerait les valeurs nulles).
+        if (cols.length > 63) throw StateError('Table $t : trop de colonnes pour json_object');
+        final objet = 'json_object(${cols.map((c) => "'$c', \"$c\"").join(', ')})';
+        final r = await db
+            .customSelect(
+              'SELECT COUNT(*) AS n, json_group_array(json(o)) AS j FROM '
+              '(SELECT $objet AS o FROM $t WHERE ${ou(t)} ORDER BY rev LIMIT ?3)',
+              variables: [Variable.withInt(depuis), Variable.withInt(coupure), Variable.withInt(limite)],
+            )
+            .getSingle();
+        if (r.read<int>('n') > 0) json[t] = r.read<String>('j');
       }
-      return PageRevisions(jusqua: coupure, complet: complet, tables: tablesFinales);
+      return PageRevisionsJson(jusqua: coupure, complet: complet, tables: json);
     });
   }
 }
@@ -322,7 +409,8 @@ Map<String, String> filtresTelephone(DateTime avant) {
   final ops = 'SELECT id FROM operation WHERE piece_id IN ($anciennes)';
   final affs = 'SELECT id FROM affectation WHERE operation_id IN ($ops)';
   return {
-    'commande': "julianday(updated_at) >= $d OR EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = commande.id AND p.id NOT IN ($anciennes)) "
+    'commande':
+        "julianday(updated_at) >= $d OR EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = commande.id AND p.id NOT IN ($anciennes)) "
         'OR NOT EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = commande.id)',
     'piece': 'id NOT IN ($anciennes)',
     'plan': 'piece_id IS NULL OR piece_id NOT IN ($anciennes)',

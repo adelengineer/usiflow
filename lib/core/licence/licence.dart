@@ -18,7 +18,7 @@ abstract final class ReglesLicence {
 
   /// Clé publique de l'éditeur (Ed25519, base64url). La clé privée correspondante
   /// n'est JAMAIS dans le code : elle reste chez l'éditeur (fichier usiflow-editeur.key).
-  static const clePublique = 'h3xasEPdaw5OaECAPqGpnDwJV6Y9D_v84LpQOn1efnA=';
+  static const clePublique = 'rUDa3Ns80RM0hYxvrpOGbLs2RFdjUplOR_n-l4HbFrk=';
   static const prefixe = 'USF1';
 }
 
@@ -74,8 +74,12 @@ abstract final class CodecLicence {
     String clePublique = ReglesLicence.clePublique,
     bool verifierMachine = true,
   }) async {
-    final morceaux = cle.trim().replaceAll(RegExp(r'\s'), '').split('.');
-    if (morceaux.length != 3 || morceaux[0] != ReglesLicence.prefixe) throw const LicenceException(ErreurLicence.format);
+    // Seuls les caractères d'une clé comptent : espaces, retours à la ligne, BOM d'un .lic
+    // enregistré avec le Bloc-notes… sont ignorés.
+    final morceaux = cle.replaceAll(RegExp(r'[^A-Za-z0-9_\-=.]'), '').split('.');
+    if (morceaux.length != 3 || morceaux[0] != ReglesLicence.prefixe || morceaux[1].isEmpty || morceaux[2].isEmpty) {
+      throw const LicenceException(ErreurLicence.format);
+    }
     final List<int> contenu, sig;
     try {
       contenu = base64Url.decode(morceaux[1]);

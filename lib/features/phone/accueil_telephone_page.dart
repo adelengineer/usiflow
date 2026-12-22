@@ -514,7 +514,9 @@ class _CarteTravail extends ConsumerWidget {
                 height: 56,
                 child: OutlinedButton.icon(
                   key: const Key('bouton-reglage'),
-                  style: OutlinedButton.styleFrom(textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  style: OutlinedButton.styleFrom(
+                    textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
                   onPressed: () {
                     HapticFeedback.mediumImpact();
                     executer(context, () => repo.reglage(t.affectation.id, acteur: acteur), succes: l.reglageAide);
@@ -587,7 +589,9 @@ class _CarteTravail extends ConsumerWidget {
                 height: 56,
                 child: OutlinedButton.icon(
                   key: const Key('bouton-pretes'),
-                  style: OutlinedButton.styleFrom(textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                  style: OutlinedButton.styleFrom(
+                    textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+                  ),
                   onPressed: () async {
                     final q = await _demanderQuantite(
                       context,
@@ -617,7 +621,8 @@ class _CarteTravail extends ConsumerWidget {
                 if (r == null || !context.mounted) return;
                 final ok = await executerFin(
                   context,
-                  (forcer) => repo.fin(t.affectation.id, quantite: r.bonnes, rebut: r.rebut, motifRebut: r.motif, acteur: acteur, forcer: forcer),
+                  (forcer) =>
+                      repo.fin(t.affectation.id, quantite: r.bonnes, rebut: r.rebut, motifRebut: r.motif, acteur: acteur, forcer: forcer),
                   succes: l.travailTermine,
                 );
                 if (ok) {

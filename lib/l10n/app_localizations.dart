@@ -8976,6 +8976,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Chèque rejeté'**
   String get histChequeRejete;
+
+  /// No description provided for @afficherPlus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher plus ({n} affichées)'**
+  String afficherPlus(int n);
 }
 
 class _AppLocalizationsDelegate
