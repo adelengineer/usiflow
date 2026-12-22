@@ -14,6 +14,7 @@ import 'dart:isolate';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:usiflow/core/config/app_config.dart';
 import 'package:usiflow/core/export/export_excel_service.dart';
 import 'package:usiflow/core/security/hachage.dart';
 import 'package:usiflow/core/util/horloge.dart';
@@ -36,6 +37,7 @@ import 'package:usiflow/network/appairage.dart';
 import 'package:usiflow/network/client_serveur.dart';
 import 'package:usiflow/network/protocole.dart';
 import 'package:usiflow/network/serveur_local.dart';
+import 'package:usiflow/network/synchronisation.dart';
 
 import '../helpers.dart';
 import 'fluidite_pc_test.dart' show Moniteur;
@@ -96,6 +98,22 @@ Future<void> recopier(AppDatabase db, int k, int jours) async {
   }
   await db.customStatement('PRAGMA foreign_keys = ON');
 }
+
+/// Vrai appareil (base + ServiceSynchronisation) dans un autre isolate : téléchargement,
+/// décodage ET écriture dans sa base, comme sur un poste neuf.
+Future<(int, Map<String, int>)> _synchroReelle((int, String, String, String) a) => Isolate.run(() async {
+  final (port, appareil, jeton, type) = a;
+  final local = await baseDeTest(serveur: false);
+  final client = ClientServeur(hote: '127.0.0.1', port: port);
+  final sync = ServiceSynchronisation(db: local, client: client, appareilId: appareil, jeton: jeton, versionApp: '0.3.34');
+  final n = await sync.synchroniser();
+  final comptes = {
+    for (final t in tablesSynchronisees) t: (await local.customSelect('SELECT COUNT(*) AS n FROM $t').getSingle()).read<int>('n'),
+  };
+  await sync.arreter();
+  await local.close();
+  return (n, comptes);
+});
 
 /// Hors de main() : la fermeture n'emporte pas la base (non transmissible) dans l'isolate.
 Future<(int, int, int)> _tirerDansIsolate((int, String, String) a) => Isolate.run(() => _tirerTout(a));
@@ -271,6 +289,7 @@ FROM livraison l WHERE l.id LIKE '%~%' AND l.statut = 'valide' AND l.supprime = 
         appairage: appairage,
         appareilServeurId: 'srv',
         versionApp: '0.3.34',
+        horloge: h,
       );
       await serveur.demarrer(port: 0, adresse: InternetAddress.loopbackIPv4);
       addTearDown(serveur.arreter);
@@ -288,9 +307,35 @@ FROM livraison l WHERE l.id LIKE '%~%' AND l.statut = 'valide' AND l.supprime = 
         final sw = Stopwatch()..start();
         final (lignes, pages, octets) = await _tirerDansIsolate((port, 'perf-$type', jeton));
         noter(
-          '1ère synchro $type : $lignes lignes, $pages pages, ${octets ~/ (1024 * 1024)} Mo en ${sw.elapsed.inSeconds} s '
+          '1ère synchro $type (téléchargement) : $lignes lignes, $pages pages, ${octets ~/ (1024 * 1024)} Mo en ${sw.elapsed.inSeconds} s '
           '(écran du Serveur figé au plus ${m.arreter()} ms)',
         );
+        final jeton2 = await ClientServeur(hote: '127.0.0.1', port: port).appairer(
+          code: appairage.generer().code,
+          appareilId: 'vrai-$type',
+          type: type,
+          nom: type,
+          versionSchema: db.schemaVersion,
+          versionApp: '0.3.34',
+        );
+        final m2 = Moniteur();
+        sw.reset();
+        final (n, comptes) = await _synchroReelle((port, 'vrai-$type', jeton2, type));
+        noter(
+          '1ère synchro $type COMPLÈTE (écrite dans sa base) : $n lignes, ${comptes['piece']} pièces en ${sw.elapsed.inSeconds} s '
+          '(écran du Serveur figé au plus ${m2.arreter()} ms)',
+        );
+        // Chaque table de l'appareil a exactement les lignes que le Serveur doit lui envoyer.
+        final filtres = type == 'telephone'
+            ? filtresTelephone(h.maintenant().subtract(AppConfig.historiqueTelephone))
+            : const <String, String>{};
+        for (final t in type == 'telephone' ? tablesReferenceTelephone : tablesSynchronisees) {
+          final attendu = await nb('SELECT COUNT(*) AS n FROM $t${filtres[t] == null ? '' : ' WHERE ${filtres[t]}'}');
+          if (comptes[t] != attendu) {
+            noter('  ÉCART $type $t : reçu ${comptes[t]}, attendu $attendu');
+          }
+          expect(comptes[t], attendu, reason: '$type : $t');
+        }
       }
 
       File('${Directory.systemTemp.path}/charge-annee.txt').writeAsStringSync(out.toString());

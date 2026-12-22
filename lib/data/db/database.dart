@@ -309,6 +309,11 @@ class AppDatabase extends _$AppDatabase {
       for (final i in indexPerformance) {
         await customStatement(i);
       }
+      // Synchro : chaque page lit « rev > n » dans chaque table. Sans index sur rev, chaque
+      // page relisait les tables entières (1ère synchro d'un poste sur un an : 2 minutes).
+      for (final t in tablesSynchronisees) {
+        await customStatement('CREATE INDEX IF NOT EXISTS idx_${t}_rev_sync ON $t (rev)');
+      }
     },
   );
 

@@ -58,7 +58,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.34';
+const versionApplication = '0.3.35';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -457,6 +457,8 @@ final sauvegardeServiceProvider = FutureProvider<SauvegardeService?>((ref) async
       choisi is String && choisi.trim().isNotEmpty ? choisi.trim() : '${donnees.path}${Platform.pathSeparator}Sauvegardes',
     ),
     conserver: conserver is num ? conserver.toInt() : AppConfig.sauvegardesConservees,
+    // Sur un poste client, Plans n'est qu'un cache des fichiers du Serveur : pas recopié.
+    dossierPlans: mode == ModeAppareil.serveur ? ref.watch(dossierPlansProvider) : null,
     horloge: ref.watch(horlogeProvider),
   );
 });
