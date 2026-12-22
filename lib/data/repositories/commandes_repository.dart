@@ -303,13 +303,19 @@ class CommandesRepository {
     return db
         .customSelect(
           '''
-SELECT c.*, cl.societe AS societe,
+SELECT c.*,
   (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0) AS nb,
-  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND p.etape_actuelle = 'commande' AND p.statut = 'active') AS a_valider,
-  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND p.statut = 'archivee') AS archivees
-FROM commande c JOIN client cl ON cl.id = c.client_id
-WHERE c.supprime = 0 AND (lower(IFNULL(c.numero, IFNULL(c.numero_provisoire, ''))) LIKE ?1 OR lower(cl.societe) LIKE ?1)
-ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC LIMIT ?2''',
+  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.etape_actuelle = 'commande' AND +p.statut = 'active') AS a_valider,
+  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'archivee') AS archivees
+FROM (
+  -- « +colonne » : passer par l'index des pièces DE la commande, pas par celui des statuts.
+  -- Les [limite] commandes d'abord, les comptes ensuite : sinon SQLite compte les pièces
+  -- de TOUTES les commandes avant de trier (1,5 s sur un an de travail).
+  SELECT c.*, cl.societe AS societe FROM commande c JOIN client cl ON cl.id = c.client_id
+  WHERE c.supprime = 0 AND (?1 = '%%' OR lower(IFNULL(c.numero, IFNULL(c.numero_provisoire, ''))) LIKE ?1 OR lower(cl.societe) LIKE ?1)
+  ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC LIMIT ?2
+) c
+ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC''',
           variables: [Variable.withString(f), Variable.withInt(limite)],
           readsFrom: {db.commandes, db.clients, db.pieces},
         )
