@@ -104,5 +104,11 @@ void main() {
     expect(await nb('SELECT COUNT(*) AS n FROM client WHERE supprime = 0'), 1, reason: 'les autres clients de démo partent');
     expect(await nb("SELECT COUNT(*) AS n FROM commande WHERE supprime = 0 AND id = '$id'"), 1);
     expect(await nb("SELECT COUNT(*) AS n FROM piece WHERE supprime = 0"), 1);
+
+    // Base abîmée par l'ancien retrait (≤ v0.3.35) : réparée à l'ouverture.
+    await c.db.customStatement("UPDATE client SET supprime = 1 WHERE id = '$clientDemo'");
+    expect(await c.db.reparerClientsCaches(), 1);
+    expect(await nb("SELECT COUNT(*) AS n FROM client WHERE supprime = 0 AND id = '$clientDemo'"), 1);
+    expect(await c.db.reparerClientsCaches(), 0, reason: 'les autres clients de démo, non utilisés, restent retirés');
   });
 }
