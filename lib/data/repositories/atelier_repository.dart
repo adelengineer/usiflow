@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
@@ -48,7 +50,7 @@ JOIN piece p ON p.id = o.piece_id
 JOIN commande c ON c.id = p.commande_id
 JOIN machine m ON m.id = a.machine_id
 LEFT JOIN utilisateur u ON u.id = a.ouvrier_id
-WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours')''';
+WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours') AND p.supprime = 0 AND c.supprime = 0''';
 
   TravailEnFile _travail(QueryRow r) => TravailEnFile(
     affectation: db.affectations.map(r.data),
@@ -306,18 +308,74 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
               ..where((m) => m.supprime.equals(false) & m.actif.equals(true))
               ..orderBy([(m) => OrderingTerm.asc(m.nom)]))
             .watch();
-    return machines.asyncExpand(
-      (ms) => db.customSelect('$_selectTravail ORDER BY a.rang_file', readsFrom: _tables).watch().map((rows) {
-        final travaux = [for (final r in rows) _travail(r)];
-        return [
-          for (final m in ms)
-            FileMachine(m, [
-              for (final t in travaux)
-                if (t.affectation.machineId == m.id) t,
-            ]),
-        ];
-      }),
+    final travaux = db.customSelect('$_selectTravail ORDER BY a.rang_file', readsFrom: _tables).watch();
+    // Les deux listes sont suivies ensemble : une machine ajoutée, archivée ou supprimée
+    // apparaît / disparaît tout de suite (avant : asyncExpand attendait la fin du flux des
+    // travaux, qui ne finit jamais, et gardait la liste des machines du démarrage).
+    return combinerDerniers(machines, travaux, (ms, rows) {
+      final liste = [for (final r in rows) _travail(r)];
+      return [
+        for (final m in ms)
+          FileMachine(m, [
+            for (final t in liste)
+              if (t.affectation.machineId == m.id) t,
+          ]),
+      ];
+    });
+  }
+
+  /// Émet [combiner] des dernières valeurs de [a] et [b] dès que les deux en ont une,
+  /// puis à chaque nouvelle valeur de l'un ou de l'autre.
+  static Stream<R> combinerDerniers<A, B, R>(Stream<A> a, Stream<B> b, R Function(A, B) combiner) {
+    late StreamController<R> c;
+    StreamSubscription<A>? sa;
+    StreamSubscription<B>? sb;
+    A? va;
+    B? vb;
+    var aRecu = false, bRecu = false, finis = 0;
+    void emettre() {
+      if (aRecu && bRecu) c.add(combiner(va as A, vb as B));
+    }
+
+    void fin() {
+      if (++finis == 2) c.close();
+    }
+
+    c = StreamController<R>(
+      onListen: () {
+        sa = a.listen(
+          (v) {
+            va = v;
+            aRecu = true;
+            emettre();
+          },
+          onError: c.addError,
+          onDone: fin,
+        );
+        sb = b.listen(
+          (v) {
+            vb = v;
+            bRecu = true;
+            emettre();
+          },
+          onError: c.addError,
+          onDone: fin,
+        );
+      },
+      onPause: () {
+        sa?.pause();
+        sb?.pause();
+      },
+      onResume: () {
+        sa?.resume();
+        sb?.resume();
+      },
+      onCancel: () async {
+        await sa?.cancel();
+        await sb?.cancel();
+      },
     );
+    return c.stream;
   }
 
   /// Travaux d'un ouvrier, dans l'ordre où il doit les faire (en cours d'abord).

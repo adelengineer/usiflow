@@ -78,7 +78,11 @@ SELECT
   (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.temps_non_saisi = 1) AS temps_a_verifier,
   (SELECT COUNT(*) FROM pointage pt WHERE pt.supprime = 0 AND pt.a_verifier = 1) AS pointages_a_verifier,
   (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'achats') AS matiere,
-  (SELECT COUNT(*) FROM fiche_imprimee f WHERE f.supprime = 0 AND f.statut = 'en_attente') AS fiches,
+  (SELECT COUNT(*) FROM fiche_imprimee f JOIN piece p ON p.id = f.piece_id
+     WHERE f.supprime = 0 AND f.statut = 'en_attente' AND p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication'
+       -- Comme l'écran Saisie : seulement les travaux encore en file ou en cours sur une machine active.
+       AND EXISTS (SELECT 1 FROM affectation a JOIN machine m ON m.id = a.machine_id
+         WHERE a.id = f.affectation_id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours') AND m.supprime = 0 AND m.actif = 1)) AS fiches,
   -- Sous-traitance : opération externe en cours sans aucun lot parti, + retours en retard
   (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication'
      AND EXISTS (SELECT 1 FROM operation oe WHERE oe.piece_id = p.id AND oe.supprime = 0 AND oe.externe = 1
@@ -107,6 +111,7 @@ SELECT
             db.controles,
             db.pointages,
             db.fichesImprimees,
+            db.machines,
             db.notificationsAtelier,
             db.sousTraitances,
             db.achats,

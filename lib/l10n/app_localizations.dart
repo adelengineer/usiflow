@@ -8982,6 +8982,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Afficher plus ({n} affichées)'**
   String afficherPlus(int n);
+
+  /// No description provided for @devisSupprimerBrouillon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le brouillon'**
+  String get devisSupprimerBrouillon;
+
+  /// No description provided for @devisSupprimerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le devis {numero} ?'**
+  String devisSupprimerTitre(String numero);
+
+  /// No description provided for @devisSupprimerTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le brouillon est retiré de la liste. S\'il remplaçait une version précédente, celle-ci redevient un brouillon modifiable.'**
+  String get devisSupprimerTexte;
+
+  /// No description provided for @devisSupprime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon supprimé'**
+  String get devisSupprime;
 }
 
 class _AppLocalizationsDelegate

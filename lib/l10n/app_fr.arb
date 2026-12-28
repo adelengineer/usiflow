@@ -2709,5 +2709,10 @@
   "histChequeEncaisse": "Chèque encaissé",
   "histChequeRejete": "Chèque rejeté",
   "afficherPlus": "Afficher plus ({n} affichées)",
-  "@afficherPlus": {"placeholders": {"n": {"type": "int"}}}
+  "@afficherPlus": {"placeholders": {"n": {"type": "int"}}},
+  "devisSupprimerBrouillon": "Supprimer le brouillon",
+  "devisSupprimerTitre": "Supprimer le devis {numero} ?",
+  "@devisSupprimerTitre": {"placeholders": {"numero": {"type": "String"}}},
+  "devisSupprimerTexte": "Le brouillon est retiré de la liste. S'il remplaçait une version précédente, celle-ci redevient un brouillon modifiable.",
+  "devisSupprime": "Brouillon supprimé"
 }

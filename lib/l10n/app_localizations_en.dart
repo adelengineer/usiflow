@@ -5080,4 +5080,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String afficherPlus(int n) {
     return 'Show more ($n shown)';
   }
+
+  @override
+  String get devisSupprimerBrouillon => 'Delete draft';
+
+  @override
+  String devisSupprimerTitre(String numero) {
+    return 'Delete quote $numero?';
+  }
+
+  @override
+  String get devisSupprimerTexte =>
+      'The draft is removed from the list. If it replaced an earlier version, that version becomes an editable draft again.';
+
+  @override
+  String get devisSupprime => 'Draft deleted';
 }

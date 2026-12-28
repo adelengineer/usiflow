@@ -407,6 +407,33 @@ LIMIT 400''',
     return id;
   });
 
+  /// Supprime un devis encore en brouillon (jamais envoyé, pas converti). S'il remplaçait
+  /// une version précédente, celle-ci redevient un brouillon modifiable. Le numéro n'est
+  /// pas réutilisé (un devis n'est pas une pièce comptable : un trou dans la suite est admis).
+  Future<void> supprimerBrouillon(String devisId, {required Acteur acteur}) => db.transaction(() async {
+    final d = await detail(devisId);
+    if (d.devis.statut != 'brouillon' || d.devis.commandeId != null) throw const DevisException(ErreurDevis.pasModifiable);
+    final now = horloge.maintenant();
+    final efface = DevisEntetesCompanion(supprime: const Value(true), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId));
+    await (db.update(db.devisEntetes)..where((x) => x.id.equals(devisId))).write(efface);
+    await (db.update(db.devisLignes)..where((x) => x.devisId.equals(devisId))).write(
+      DevisLignesCompanion(supprime: const Value(true), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+    );
+    final precedent = d.devis.remplaceId;
+    if (precedent != null) {
+      await (db.update(db.devisEntetes)..where((x) => x.id.equals(precedent) & x.statut.equals('remplace'))).write(
+        DevisEntetesCompanion(statut: const Value('brouillon'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+      );
+    }
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'devis',
+      entiteId: devisId,
+      action: 'devis_supprime',
+      details: {'numero': d.numeroAffiche},
+    );
+  });
+
   /// Modifier une ligne d'un devis en brouillon (nouvelle version : quantité, prix, délai…).
   Future<void> modifierLigne(String ligneId, {int? quantite, double? prixUnitaire, required Acteur acteur}) async {
     final l = await (db.select(db.devisLignes)..where((x) => x.id.equals(ligneId))).getSingle();

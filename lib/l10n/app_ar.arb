@@ -1480,5 +1480,9 @@
   "histBlAnnule": "إلغاء وصل التسليم",
   "histChequeEncaisse": "تحصيل شيك",
   "histChequeRejete": "رفض شيك",
-  "afficherPlus": "عرض المزيد ({n} معروضة)"
+  "afficherPlus": "عرض المزيد ({n} معروضة)",
+  "devisSupprimerBrouillon": "حذف المسودة",
+  "devisSupprimerTitre": "حذف عرض السعر {numero}؟",
+  "devisSupprimerTexte": "تُحذف المسودة من القائمة. إن كانت تحلّ محل نسخة سابقة، تعود تلك النسخة مسودة قابلة للتعديل.",
+  "devisSupprime": "حُذفت المسودة"
 }

@@ -5111,4 +5111,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String afficherPlus(int n) {
     return 'Afficher plus ($n affichées)';
   }
+
+  @override
+  String get devisSupprimerBrouillon => 'Supprimer le brouillon';
+
+  @override
+  String devisSupprimerTitre(String numero) {
+    return 'Supprimer le devis $numero ?';
+  }
+
+  @override
+  String get devisSupprimerTexte =>
+      'Le brouillon est retiré de la liste. S\'il remplaçait une version précédente, celle-ci redevient un brouillon modifiable.';
+
+  @override
+  String get devisSupprime => 'Brouillon supprimé';
 }

@@ -1480,5 +1480,9 @@
   "histBlAnnule": "Delivery note cancelled",
   "histChequeEncaisse": "Cheque cashed",
   "histChequeRejete": "Cheque bounced",
-  "afficherPlus": "Show more ({n} shown)"
+  "afficherPlus": "Show more ({n} shown)",
+  "devisSupprimerBrouillon": "Delete draft",
+  "devisSupprimerTitre": "Delete quote {numero}?",
+  "devisSupprimerTexte": "The draft is removed from the list. If it replaced an earlier version, that version becomes an editable draft again.",
+  "devisSupprime": "Draft deleted"
 }

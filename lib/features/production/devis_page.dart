@@ -157,6 +157,26 @@ class _LigneDevis extends ConsumerWidget {
                   );
                 case 'version':
                   await executer(context, () => repo.nouvelleVersion(d.devis.id, acteur: acteur), succes: l.devisNouvelleVersionFaite);
+                case 'supprimer':
+                  final oui = await showDialog<bool>(
+                    context: context,
+                    builder: (c) => AlertDialog(
+                      title: Text(l.devisSupprimerTitre(d.numeroAffiche)),
+                      content: Text(l.devisSupprimerTexte),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
+                        FilledButton(
+                          key: const Key('devis-supprimer-ok'),
+                          style: FilledButton.styleFrom(backgroundColor: AppColors.alerteTexte),
+                          onPressed: () => Navigator.of(c).pop(true),
+                          child: Text(l.actionSupprimer),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (oui == true && context.mounted) {
+                    await executer(context, () => repo.supprimerBrouillon(d.devis.id, acteur: acteur), succes: l.devisSupprime);
+                  }
                 case 'lignes':
                   await showDialog<void>(
                     context: context,
@@ -174,6 +194,11 @@ class _LigneDevis extends ConsumerWidget {
               if (modifiable) PopupMenuItem(value: 'version', enabled: !lectureSeule, child: Text(l.devisNouvelleVersion)),
               if (modifiable && d.devis.statut != 'refuse')
                 PopupMenuItem(value: 'commande', enabled: !lectureSeule, child: Text(l.devisVersCommande)),
+              if (d.devis.statut == 'brouillon' && d.devis.commandeId == null)
+                PopupMenuItem(
+                  value: 'supprimer',
+                  child: Text(l.devisSupprimerBrouillon, style: const TextStyle(color: AppColors.alerteTexte)),
+                ),
             ],
           ),
         ],

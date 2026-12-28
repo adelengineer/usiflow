@@ -289,7 +289,7 @@ class DemoService {
       for (final e in v.entries)
         if (tablesSynchronisees.contains(e.key)) e.key as String: (e.value as List).cast<String>().toSet(),
     };
-    await _garderLesUtilisees(demo);
+    await _completer(demo);
     var total = 0;
     for (final e in demo.entries) {
       final ids = e.value.toList();
@@ -308,34 +308,72 @@ class DemoService {
     return total;
   });
 
-  /// Une ligne de démo utilisée par une donnée de l'utilisateur (sa commande sur un client
-  /// de démo, son ouvrier sur une machine de démo…) n'est pas retirée : sinon la commande
-  /// pointerait vers un client caché. Suit les clés étrangères, de proche en proche
-  /// (le client d'un article client gardé est gardé aussi).
-  Future<void> _garderLesUtilisees(Map<String, Set<String>> demo) async {
+  /// Travail fait sur une ligne de démo (affecter une pièce de démo, la pointer, réviser
+  /// un devis de démo…) : retiré avec elle, même s'il a été saisi sur un vrai appareil.
+  static const _suitLaDemo = {
+    'operation',
+    'affectation',
+    'pointage',
+    'transfert_operation',
+    'controle',
+    'mesure',
+    'fiche_imprimee',
+    'commentaire',
+    'notification',
+    'plan',
+    'achat',
+    'mouvement_stock',
+    'sous_traitance',
+    'tarification',
+    'devis',
+    'devis_ligne',
+  };
+  static const _travailDemo = {'commande', 'piece', 'lot', 'operation', 'affectation', 'devis', 'achat', 'sous_traitance'};
+
+  /// Complète la liste à retirer, puis en enlève ce qu'une vraie donnée utilise encore :
+  /// 1. le travail fait sur une ligne de démo part avec elle ([_suitLaDemo]) ;
+  /// 2. une ligne encore utilisée par une donnée qui reste (la vraie commande d'un client de
+  ///    démo, une vraie pièce sur une machine de démo…) n'est pas retirée, de proche en
+  ///    proche : jamais une commande de l'utilisateur ne pointe vers un client caché, et
+  ///    aucune commande, pièce, BL ou paiement de l'utilisateur n'est supprimé.
+  Future<void> _completer(Map<String, Set<String>> retirer) async {
     final liens = <(String enfant, String colonne, String parent)>[];
     for (final t in tablesSynchronisees) {
       for (final fk in await db.customSelect('PRAGMA foreign_key_list("$t")').get()) {
-        final parent = fk.read<String>('table');
-        if (demo.containsKey(parent) && fk.read<String>('to') == 'id') liens.add((t, fk.read<String>('from'), parent));
+        if (fk.read<String?>('to') != 'id') continue;
+        liens.add((t, fk.read<String>('from'), fk.read<String>('table')));
       }
     }
+    // Liens sans clé étrangère déclarée : nouvelle version d'un devis.
+    liens.add(('devis', 'remplace_id', 'devis'));
+    Future<List<(String, String)>> references(String enfant, String colonne) async => [
+      for (final r
+          in await db.customSelect('SELECT id, "$colonne" AS ref FROM "$enfant" WHERE "$colonne" IS NOT NULL AND supprime = 0').get())
+        (r.read<String>('id'), r.read<String>('ref')),
+    ];
+
     var change = true;
     while (change) {
       change = false;
       for (final (enfant, colonne, parent) in liens) {
-        final candidats = demo[parent]!;
-        if (candidats.isEmpty) continue;
-        // Lignes encore vivantes qui ne seront pas retirées et qui pointent vers une ligne de démo.
-        final utilises = await db
-            .customSelect('SELECT DISTINCT "$colonne" AS ref, id FROM "$enfant" WHERE "$colonne" IS NOT NULL AND supprime = 0')
-            .get();
-        final retires = demo[enfant] ?? const <String>{};
-        for (final r in utilises) {
-          final ref = r.read<String>('ref');
-          if (retires.contains(r.read<String>('id')) || !candidats.contains(ref)) continue;
-          candidats.remove(ref);
-          change = true;
+        if (!_suitLaDemo.contains(enfant) || !_travailDemo.contains(parent)) continue;
+        final parents = retirer[parent];
+        if (parents == null || parents.isEmpty) continue;
+        final cible = retirer.putIfAbsent(enfant, () => <String>{});
+        for (final (id, ref) in await references(enfant, colonne)) {
+          if (parents.contains(ref) && cible.add(id)) change = true;
+        }
+      }
+    }
+    change = true;
+    while (change) {
+      change = false;
+      for (final (enfant, colonne, parent) in liens) {
+        final candidats = retirer[parent];
+        if (candidats == null || candidats.isEmpty) continue;
+        final partants = retirer[enfant] ?? const <String>{};
+        for (final (id, ref) in await references(enfant, colonne)) {
+          if (!partants.contains(id) && candidats.remove(ref)) change = true;
         }
       }
     }

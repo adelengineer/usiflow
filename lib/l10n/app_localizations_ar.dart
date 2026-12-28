@@ -5043,4 +5043,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String afficherPlus(int n) {
     return 'عرض المزيد ($n معروضة)';
   }
+
+  @override
+  String get devisSupprimerBrouillon => 'حذف المسودة';
+
+  @override
+  String devisSupprimerTitre(String numero) {
+    return 'حذف عرض السعر $numero؟';
+  }
+
+  @override
+  String get devisSupprimerTexte =>
+      'تُحذف المسودة من القائمة. إن كانت تحلّ محل نسخة سابقة، تعود تلك النسخة مسودة قابلة للتعديل.';
+
+  @override
+  String get devisSupprime => 'حُذفت المسودة';
 }
