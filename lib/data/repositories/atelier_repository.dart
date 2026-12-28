@@ -370,9 +370,10 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
         sa?.resume();
         sb?.resume();
       },
-      onCancel: () async {
-        await sa?.cancel();
-        await sb?.cancel();
+      // Sans attendre : la fermeture de l'écran ne doit pas dépendre de celle des requêtes.
+      onCancel: () {
+        unawaited(sa?.cancel());
+        unawaited(sb?.cancel());
       },
     );
     return c.stream;
