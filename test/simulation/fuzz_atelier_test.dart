@@ -9,6 +9,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
 import 'package:usiflow/data/repositories/encaissements_repository.dart';

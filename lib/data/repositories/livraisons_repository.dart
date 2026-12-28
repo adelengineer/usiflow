@@ -95,12 +95,13 @@ ORDER BY cl.societe, p.numero''',
         ],
       );
 
-  Stream<List<BonLivraison>> surveillerBons({int limite = 100}) => db
+  /// Derniers BL ; [livraisonId] : ce seul BL (facture d'un BL ancien sans tout charger).
+  Stream<List<BonLivraison>> surveillerBons({int limite = 100, String? livraisonId}) => db
       .customSelect(
         '''
 SELECT l.*, cl.societe AS societe FROM livraison l JOIN client cl ON cl.id = l.client_id
-WHERE l.supprime = 0 ORDER BY l.date DESC LIMIT ?1''',
-        variables: [Variable.withInt(limite)],
+WHERE l.supprime = 0 AND (?2 IS NULL OR l.id = ?2) ORDER BY l.date DESC LIMIT ?1''',
+        variables: [Variable.withInt(limite), Variable<String>(livraisonId)],
         readsFrom: {db.livraisons, db.clients, db.livraisonLignes, db.achats, db.commandes},
       )
       .watch()

@@ -1,7 +1,7 @@
 name: usiflow
 description: "UsiFlow — suivi d'atelier d'usinage (Android + Windows, hors ligne)."
 publish_to: 'none'
-version: 0.3.33+36
+version: 0.3.35+38
 
 environment:
   sdk: ^3.14.3

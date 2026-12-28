@@ -1,10 +1,33 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:drift/drift.dart';
 
 import '../../data/db/database.dart';
 import '../util/horloge.dart';
 import 'xlsx.dart';
+
+/// Instantané des tables lues pour l'export (objets simples, transmissibles à un isolate).
+class _DonneesExport {
+  const _DonneesExport({
+    required this.clients,
+    required this.matieres,
+    required this.commandes,
+    required this.pieces,
+    required this.plans,
+    required this.livraisons,
+    required this.lignesBl,
+    required this.paiements,
+  });
+  final Map<String, Client> clients;
+  final Map<String, String> matieres;
+  final List<Commande> commandes;
+  final List<Piece> pieces;
+  final List<Plan> plans;
+  final Map<String, Livraison> livraisons;
+  final List<LivraisonLigne> lignesBl;
+  final List<Paiement> paiements;
+}
 
 /// Résultat d'un export : fichiers écrits, fichiers ouverts dans Excel (non remplacés).
 class ResultatExport {
@@ -59,45 +82,90 @@ class ExportExcelService {
   }
 
   static const _entetesCommandes = [
-    'N° commande', 'Date commande', 'N° pièce', 'Désignation', 'Référence', 'Quantité', 'État', 'Délai', //
-    'Qté faite', 'Qté acceptée', 'Qté livrée', 'Matière', 'Brut', 'Priorité', 'Prix unitaire (DA)', 'Montant (DA)',
+    'N° commande',
+    'Date commande',
+    'N° pièce',
+    'Désignation',
+    'Référence',
+    'Quantité',
+    'État',
+    'Délai', //
+    'Qté faite',
+    'Qté acceptée',
+    'Qté livrée',
+    'Matière',
+    'Brut',
+    'Priorité',
+    'Prix unitaire (DA)',
+    'Montant (DA)',
     'BL', 'Payé le', 'Plan', 'Fichiers CAO',
   ];
   static const _largeurs = <double>[16, 13, 18, 30, 16, 9, 16, 12, 9, 11, 10, 18, 16, 10, 15, 14, 22, 12, 22, 30];
 
+  /// Lit la base (requêtes SQL dans l'isolate de drift), puis construit les classeurs, copie les
+  /// fichiers et compresse les .xlsx dans un ISOLATE séparé : l'écran du PC ne se fige plus
+  /// pendant l'export (4 à 7 s sur une grosse base, mesuré en v0.3.33).
   Future<ResultatExport> exporter() async {
-    await dossier.create(recursive: true);
-    final clients = {for (final c in await db.select(db.clients).get()) c.id: c};
-    final matieres = {for (final m in await db.select(db.matieres).get()) m.id: m.nom};
-    final commandes =
+    final donnees = await _lire();
+    final cheminDossier = dossier.path;
+    final cheminPlans = dossierPlans?.path;
+    final libelles = libellesEtapes;
+    final (classeurs, copies, verrouilles) = await Isolate.run(
+      () => _construire(donnees, cheminDossier, cheminPlans, libelles),
+      debugName: 'export-excel',
+    );
+    return ResultatExport(dossier: dossier, classeurs: classeurs, fichiersCopies: copies, verrouilles: verrouilles);
+  }
+
+  Future<_DonneesExport> _lire() async => _DonneesExport(
+    clients: {for (final c in await db.select(db.clients).get()) c.id: c},
+    matieres: {for (final m in await db.select(db.matieres).get()) m.id: m.nom},
+    commandes:
         await (db.select(db.commandes)
               ..where((c) => c.supprime.equals(false))
               ..orderBy([(c) => OrderingTerm.asc(c.dateCommande)]))
-            .get();
-    final pieces = await (db.select(db.pieces)..where((p) => p.supprime.equals(false))).get();
-    final parCommande = <String, List<Piece>>{};
-    for (final p in pieces) {
-      (parCommande[p.commandeId] ??= []).add(p);
-    }
-    final plans = await (db.select(db.plans)..where((p) => p.supprime.equals(false))).get();
-    final plansParId = {for (final p in plans) p.id: p};
-    final caoParPiece = <String, List<Plan>>{};
-    for (final p in plans.where((p) => p.typeFichier == 'cao' && p.pieceId != null)) {
-      (caoParPiece[p.pieceId!] ??= []).add(p);
-    }
-    final livraisons = {
+            .get(),
+    pieces: await (db.select(db.pieces)..where((p) => p.supprime.equals(false))).get(),
+    plans: await (db.select(db.plans)..where((p) => p.supprime.equals(false))).get(),
+    livraisons: {
       for (final l in await (db.select(db.livraisons)..where((l) => l.supprime.equals(false) & l.statut.equals('valide'))).get()) l.id: l,
-    };
-    final lignesBl = await (db.select(db.livraisonLignes)..where((l) => l.supprime.equals(false))).get();
-    final blParPiece = <String, List<LivraisonLigne>>{};
-    for (final l in lignesBl.where((l) => livraisons.containsKey(l.livraisonId))) {
-      (blParPiece[l.pieceId] ??= []).add(l);
-    }
-    final paiements =
+    },
+    lignesBl: await (db.select(db.livraisonLignes)..where((l) => l.supprime.equals(false))).get(),
+    paiements:
         await (db.select(db.paiements)
               ..where((p) => p.supprime.equals(false) & p.statut.equals('valide'))
               ..orderBy([(p) => OrderingTerm.asc(p.date)]))
-            .get();
+            .get(),
+  );
+
+  /// Tourne dans un isolate : pas d'accès à la base ni à `this`, seulement aux [d]onnées lues.
+  static Future<(int, int, List<String>)> _construire(
+    _DonneesExport d,
+    String cheminDossier,
+    String? cheminPlans,
+    Map<String, String> libellesEtapes,
+  ) async {
+    final dossier = Directory(cheminDossier);
+    final dossierPlans = cheminPlans == null ? null : Directory(cheminPlans);
+    await dossier.create(recursive: true);
+    final clients = d.clients;
+    final matieres = d.matieres;
+    final commandes = d.commandes;
+    final parCommande = <String, List<Piece>>{};
+    for (final p in d.pieces) {
+      (parCommande[p.commandeId] ??= []).add(p);
+    }
+    final plansParId = {for (final p in d.plans) p.id: p};
+    final caoParPiece = <String, List<Plan>>{};
+    for (final p in d.plans.where((p) => p.typeFichier == 'cao' && p.pieceId != null)) {
+      (caoParPiece[p.pieceId!] ??= []).add(p);
+    }
+    final livraisons = d.livraisons;
+    final blParPiece = <String, List<LivraisonLigne>>{};
+    for (final l in d.lignesBl.where((l) => livraisons.containsKey(l.livraisonId))) {
+      (blParPiece[l.pieceId] ??= []).add(l);
+    }
+    final paiements = d.paiements;
     final payeParBl = <String, DateTime>{};
     for (final p in paiements.where((p) => p.livraisonId != null)) {
       payeParBl[p.livraisonId!] = p.date;
@@ -137,7 +205,7 @@ class ExportExcelService {
           final toutPaye = bls.isNotEmpty && bls.every((b) => payeParBl.containsKey(b.livraisonId));
 
           Future<Lien?> lier(Plan plan, String suffixe) async {
-            final source = dossierPlans == null ? null : File('${dossierPlans!.path}${Platform.pathSeparator}${plan.fichier}');
+            final source = dossierPlans == null ? null : File('${dossierPlans.path}${Platform.pathSeparator}${plan.fichier}');
             if (source == null || !await source.exists()) return null;
             final ext = plan.fichier.contains('.') ? plan.fichier.substring(plan.fichier.lastIndexOf('.')) : '';
             final nom = nomSur('$numPiece - ${p.designation} - $suffixe');
@@ -232,7 +300,7 @@ class ExportExcelService {
     } else {
       verrouilles.add(g.path);
     }
-    return ResultatExport(dossier: dossier, classeurs: classeurs, fichiersCopies: copies, verrouilles: verrouilles);
+    return (classeurs, copies, verrouilles);
   }
 
   static String _jj(DateTime d) {

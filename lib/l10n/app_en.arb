@@ -1479,5 +1479,6 @@
   "tuileAideChequesEchus": "Cheques now due: bank them, then “Cashed” or “Bounced”.",
   "histBlAnnule": "Delivery note cancelled",
   "histChequeEncaisse": "Cheque cashed",
-  "histChequeRejete": "Cheque bounced"
+  "histChequeRejete": "Cheque bounced",
+  "afficherPlus": "Show more ({n} shown)"
 }

@@ -284,7 +284,8 @@ class _TuileMachineTv extends ConsumerWidget {
           if (t != null)
             Text(
               '${t.ouvrierNom ?? '—'} · ${t.numero} ${t.designation}',
-              maxLines: 2,
+              // Une ligne : la tuile a une hauteur fixe (2 lignes débordaient de 14 px sur un PC 1456×819).
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 15, color: AppColors.texte),
             ),

@@ -304,8 +304,25 @@ class AppDatabase extends _$AppDatabase {
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ${clesEtrangeres ? 'ON' : 'OFF'}');
       await customStatement('PRAGMA journal_mode = WAL');
+      // Index ajoutés sans changer la version du schéma (PC et téléphones restent compatibles) :
+      // sur un an de travail (12 000 commandes), « À encaisser » passait de 5,7 s à quelques ms.
+      for (final i in indexPerformance) {
+        await customStatement(i);
+      }
+      // Synchro : chaque page lit « rev > n » dans chaque table. Sans index sur rev, chaque
+      // page relisait les tables entières (1ère synchro d'un poste sur un an : 2 minutes).
+      for (final t in tablesSynchronisees) {
+        await customStatement('CREATE INDEX IF NOT EXISTS idx_${t}_rev_sync ON $t (rev)');
+      }
     },
   );
+
+  /// Index de performance créés à l'ouverture (IF NOT EXISTS : rien à migrer).
+  static const indexPerformance = [
+    'CREATE INDEX IF NOT EXISTS idx_paiement_livraison ON paiement (livraison_id)',
+    'CREATE INDEX IF NOT EXISTS idx_facture_livraison ON facture (livraison_id)',
+    'CREATE INDEX IF NOT EXISTS idx_commande_creation ON commande (created_at)',
+  ];
 
   /// Installe, pour chaque table synchronisée, les déclencheurs qui donnent une
   /// nouvelle `rev` à chaque écriture — uniquement quand cette base est celle du

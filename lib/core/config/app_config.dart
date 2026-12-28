@@ -31,6 +31,10 @@ abstract final class AppConfig {
   /// Nombre de lignes maximum par table et par page de synchronisation.
   static const int tailleLotSynchronisation = 500;
 
+  /// Lignes au plus par table et par page envoyée PAR le Serveur (1ère synchro d'un poste :
+  /// moins de pages, moins d'allers-retours).
+  static const int tailleLotTirage = 2000;
+
   /// Après une restauration du Serveur : délai pendant lequel les appareils peuvent lui
   /// rendre les lignes qu'il a perdues (R1), et ancienneté des lignes renvoyées.
   static const Duration dureeRenvoiRestauration = Duration(days: 3);

@@ -1,5 +1,6 @@
 // Mesh (2026-12-17) — bugs trouvés par la mise à l'épreuve aléatoire (fuzz_atelier_test).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/stock_repository.dart';

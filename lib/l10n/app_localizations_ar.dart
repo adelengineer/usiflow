@@ -5038,4 +5038,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get histChequeRejete => 'رفض شيك';
+
+  @override
+  String afficherPlus(int n) {
+    return 'عرض المزيد ($n معروضة)';
+  }
 }

@@ -572,7 +572,7 @@ class BoutonFacture extends ConsumerWidget {
         final f = await ref
             .read(encaissementsRepoProvider)
             .facturer(livraisonId, surServeur: ref.read(estServeurProvider), acteur: ref.read(acteurProvider));
-        final bons = await ref.read(livraisonsRepoProvider).surveillerBons(limite: 100000).first;
+        final bons = await ref.read(livraisonsRepoProvider).surveillerBons(limite: 1, livraisonId: livraisonId).first;
         final b = bons.firstWhere((x) => x.livraison.id == livraisonId);
         if (context.mounted) await imprimerFacture(context, ref, f, b);
       });

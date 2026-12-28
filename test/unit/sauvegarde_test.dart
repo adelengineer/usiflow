@@ -56,7 +56,10 @@ void main() {
         FichierSauvegarde(File('/x/${SauvegardeService.nomPour(debut.add(Duration(days: i)))}'), debut.add(Duration(days: i)), 1),
     ];
     final garder = SauvegardeService.aGarder(liste, 7);
-    final dates = [for (final f in liste) if (garder.contains(f.fichier.path)) f.date]..sort();
+    final dates = [
+      for (final f in liste)
+        if (garder.contains(f.fichier.path)) f.date,
+    ]..sort();
     // 7 derniers jours gardés.
     for (var i = 358; i < 365; i++) {
       expect(garder, contains(liste[i].fichier.path));
@@ -121,5 +124,59 @@ void main() {
     final rev = int.parse((await poste.lireEtat('rev_courante'))!);
     expect(rev, greaterThan(5000));
     await poste.close();
+  });
+
+  test('plans recopiés avec la sauvegarde (seulement les nouveaux), sur la clé et à la restauration', () async {
+    final plans = Directory('${tmp.path}/Plans');
+    await Directory('${plans.path}/BC').create(recursive: true);
+    await File('${plans.path}/a.pdf').writeAsBytes(List.filled(1000, 1));
+    await File('${plans.path}/BC/bc.pdf').writeAsBytes([1, 2, 3]);
+    await File('${plans.path}/en-cours.pdf.tmp').writeAsBytes([9]);
+    final s = SauvegardeService(db, dossier: dossier, dossierPlans: plans, horloge: horloge);
+    await s.sauvegarder();
+    expect(await File('${dossier.path}/Plans/a.pdf').length(), 1000);
+    expect(await File('${dossier.path}/Plans/BC/bc.pdf').exists(), isTrue);
+    expect(await File('${dossier.path}/Plans/en-cours.pdf.tmp').exists(), isFalse, reason: 'écriture en cours ignorée');
+    expect(await s.copierPlans(), 0, reason: 'rien de nouveau');
+    await File('${plans.path}/b.jpg').writeAsBytes([4, 5]);
+    expect(await s.copierPlans(), 1);
+
+    final cle = Directory('${tmp.path}/CLE');
+    await cle.create();
+    await s.copierVers(cle);
+    expect(await File('${cle.path}/UsiFlow-Sauvegardes/Plans/b.jpg').exists(), isTrue);
+
+    // Nouveau PC : dossier Plans vide, restauration → les plans reviennent.
+    await plans.delete(recursive: true);
+    await s.preparerRestauration((await s.lister()).first, base: base);
+    await db.close();
+    await SauvegardeService.appliquerRestaurationEnAttente(base);
+    expect(await File('${plans.path}/a.pdf').length(), 1000);
+    expect(await File('${plans.path}/BC/bc.pdf').exists(), isTrue);
+    db = AppDatabase(NativeDatabase(base));
+  });
+
+  test('copies plus anciennes que la dernière compressées, vérifiées et restaurables', () async {
+    final s = SauvegardeService(db, dossier: dossier, horloge: horloge);
+    await s.sauvegarder();
+    final taillePleine = (await s.lister()).first.taille;
+    horloge.avancer(const Duration(hours: 25));
+    await s.sauvegarder();
+    final liste = await s.lister();
+    expect(liste, hasLength(2));
+    expect(liste.first.nom, endsWith('.sqlite'), reason: 'la plus récente reste telle quelle');
+    expect(liste.last.nom, 'UsiFlow-20261212-230000.sqlite.gz');
+    expect(liste.last.taille, lessThan(taillePleine ~/ 3));
+    expect(SauvegardeService.estIntacte(liste.last.fichier), isTrue);
+    await File('${tmp.path}/abime.sqlite.gz').writeAsBytes([31, 139, 8, 0, 1, 2]);
+    expect(SauvegardeService.estIntacte(File('${tmp.path}/abime.sqlite.gz')), isFalse);
+
+    await (db.update(db.sequences)).write(const SequencesCompanion(dernierNumero: Value(77)));
+    await s.preparerRestauration(liste.last, base: base);
+    await db.close();
+    expect(await SauvegardeService.appliquerRestaurationEnAttente(base), isNotNull);
+    db = AppDatabase(NativeDatabase(base));
+    expect(await db.select(db.etapes).get(), isNotEmpty);
+    expect(await File('${base.path}.partiel').exists(), isFalse);
   });
 }

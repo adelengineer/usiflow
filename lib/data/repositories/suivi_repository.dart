@@ -35,7 +35,17 @@ class SuiviRepository {
   final Horloge horloge;
 
   /// Pièces actives (ou d'une étape), les plus urgentes d'abord. [limite] : pagination.
-  Stream<List<PieceSuivi>> surveiller({String? etape, String filtre = '', bool inclureArchives = false, int limite = 500}) {
+  /// Le [filtre] est appliqué en SQL sur toute la table (n°, désignation, société, référence,
+  /// n° de commande), pas seulement sur les lignes déjà chargées.
+  /// [recentesDAbord] : tri par dernière modification décroissante (Archive : les dernières
+  /// pièces archivées en tête, au lieu des plus anciennes).
+  Stream<List<PieceSuivi>> surveiller({
+    String? etape,
+    String filtre = '',
+    bool inclureArchives = false,
+    int limite = 500,
+    bool recentesDAbord = false,
+  }) {
     final f = '%${filtre.trim().toLowerCase()}%';
     return db
         .customSelect(
@@ -43,8 +53,9 @@ class SuiviRepository {
 SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, IFNULL(p.delai, c.delai) AS delai_eff, (c.matiere_client OR p.reparation) AS mc
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 WHERE p.supprime = 0 AND (?1 OR p.statut = 'active') AND (?2 IS NULL OR p.etape_actuelle = ?2)
-  AND (lower(IFNULL(p.numero, '')) LIKE ?3 OR lower(p.designation) LIKE ?3 OR lower(cl.societe) LIKE ?3 OR lower(IFNULL(p.reference, '')) LIKE ?3)
-ORDER BY CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, IFNULL(p.delai, c.delai), p.numero
+  AND (?3 = '%%' OR lower(IFNULL(p.numero, '')) LIKE ?3 OR lower(p.designation) LIKE ?3 OR lower(cl.societe) LIKE ?3
+       OR lower(IFNULL(p.reference, '')) LIKE ?3 OR lower(IFNULL(c.numero, IFNULL(c.numero_provisoire, ''))) LIKE ?3)
+ORDER BY ${recentesDAbord ? 'p.updated_at DESC, p.numero DESC' : "CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, IFNULL(p.delai, c.delai), p.numero"}
 LIMIT ?4''',
           variables: [Variable.withBool(inclureArchives), Variable<String>(etape), Variable.withString(f), Variable.withInt(limite)],
           readsFrom: {db.pieces, db.commandes, db.clients},

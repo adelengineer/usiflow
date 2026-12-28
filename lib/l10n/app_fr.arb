@@ -2707,5 +2707,7 @@
   "tuileAideChequesEchus": "Chèques arrivés à échéance : passez-les à la banque, puis « Encaissé » ou « Rejeté ».",
   "histBlAnnule": "BL annulé",
   "histChequeEncaisse": "Chèque encaissé",
-  "histChequeRejete": "Chèque rejeté"
+  "histChequeRejete": "Chèque rejeté",
+  "afficherPlus": "Afficher plus ({n} affichées)",
+  "@afficherPlus": {"placeholders": {"n": {"type": "int"}}}
 }
