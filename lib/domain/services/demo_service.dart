@@ -285,10 +285,14 @@ class DemoService {
     final v = jsonDecode(r.valeur);
     if (v is! Map) return 0;
     final now = horloge.maintenant().toIso8601String();
+    final demo = <String, Set<String>>{
+      for (final e in v.entries)
+        if (tablesSynchronisees.contains(e.key)) e.key as String: (e.value as List).cast<String>().toSet(),
+    };
+    await _garderLesUtilisees(demo);
     var total = 0;
-    for (final e in v.entries) {
-      if (!tablesSynchronisees.contains(e.key)) continue;
-      final ids = (e.value as List).cast<String>();
+    for (final e in demo.entries) {
+      final ids = e.value.toList();
       for (var i = 0; i < ids.length; i += 500) {
         final lot = ids.sublist(i, (i + 500).clamp(0, ids.length));
         final marques = List.filled(lot.length, '?').join(',');
@@ -303,6 +307,39 @@ class DemoService {
     await _ecrire(const {});
     return total;
   });
+
+  /// Une ligne de démo utilisée par une donnée de l'utilisateur (sa commande sur un client
+  /// de démo, son ouvrier sur une machine de démo…) n'est pas retirée : sinon la commande
+  /// pointerait vers un client caché. Suit les clés étrangères, de proche en proche
+  /// (le client d'un article client gardé est gardé aussi).
+  Future<void> _garderLesUtilisees(Map<String, Set<String>> demo) async {
+    final liens = <(String enfant, String colonne, String parent)>[];
+    for (final t in tablesSynchronisees) {
+      for (final fk in await db.customSelect('PRAGMA foreign_key_list("$t")').get()) {
+        final parent = fk.read<String>('table');
+        if (demo.containsKey(parent) && fk.read<String>('to') == 'id') liens.add((t, fk.read<String>('from'), parent));
+      }
+    }
+    var change = true;
+    while (change) {
+      change = false;
+      for (final (enfant, colonne, parent) in liens) {
+        final candidats = demo[parent]!;
+        if (candidats.isEmpty) continue;
+        // Lignes encore vivantes qui ne seront pas retirées et qui pointent vers une ligne de démo.
+        final utilises = await db
+            .customSelect('SELECT DISTINCT "$colonne" AS ref, id FROM "$enfant" WHERE "$colonne" IS NOT NULL AND supprime = 0')
+            .get();
+        final retires = demo[enfant] ?? const <String>{};
+        for (final r in utilises) {
+          final ref = r.read<String>('ref');
+          if (retires.contains(r.read<String>('id')) || !candidats.contains(ref)) continue;
+          candidats.remove(ref);
+          change = true;
+        }
+      }
+    }
+  }
 
   Future<void> _ecrire(Map<String, List<String>> lignes) =>
       ParametresRepository(db, horloge: horloge).ecrire(cle, lignes, appareilId: appareil);

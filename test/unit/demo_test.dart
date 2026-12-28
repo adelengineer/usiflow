@@ -73,4 +73,36 @@ void main() {
     await demo.charger();
     expect(await nb("SELECT COUNT(*) AS n FROM piece WHERE supprime = 0"), 10);
   });
+
+  test('retirer la démo garde le client de démo utilisé par une vraie commande', () async {
+    final c = await Contexte.creer();
+    addTearDown(c.db.close);
+    final demo = DemoService(c.db, hachage: const Hachage.rapide(), horloge: c.horloge);
+    await demo.charger();
+    Future<int> nb(String sql) async => (await c.db.customSelect(sql).getSingle()).read<int>('n');
+    final admin = Acteur(utilisateurId: await c.creerAdmin(), appareilId: 'pc');
+    final clientDemo = (await c.db.customSelect('SELECT id FROM client WHERE supprime = 0 ORDER BY societe LIMIT 1').getSingle())
+        .read<String>('id');
+    final commandes = CommandesRepository(c.db, c.historique, horloge: c.horloge);
+    final id = await commandes.creer(
+      SaisieCommande(
+        clientId: clientDemo,
+        delai: DateTime.utc(2026, 12, 30),
+        lignes: const [SaisieLigne(designation: 'Vraie pièce', quantite: 1)],
+      ),
+      acteur: admin,
+      surServeur: true,
+    );
+    final clientsAvant = await nb('SELECT COUNT(*) AS n FROM client WHERE supprime = 0');
+    expect(clientsAvant, greaterThan(1));
+    await demo.retirer();
+    expect(
+      await nb("SELECT COUNT(*) AS n FROM client WHERE supprime = 0 AND id = '$clientDemo'"),
+      1,
+      reason: 'utilisé par une vraie commande',
+    );
+    expect(await nb('SELECT COUNT(*) AS n FROM client WHERE supprime = 0'), 1, reason: 'les autres clients de démo partent');
+    expect(await nb("SELECT COUNT(*) AS n FROM commande WHERE supprime = 0 AND id = '$id'"), 1);
+    expect(await nb("SELECT COUNT(*) AS n FROM piece WHERE supprime = 0"), 1);
+  });
 }

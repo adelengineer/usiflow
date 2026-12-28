@@ -102,7 +102,14 @@ class SauvegardeService {
     return liste;
   }
 
+  Future<void> _fond = Future.value();
+
+  /// Se termine quand la compression des anciennes copies et la copie des plans sont faites.
+  Future<void> get travauxEnCours => _fond;
+
   Future<FichierSauvegarde> sauvegarder() async {
+    // Jamais pendant une compression en cours (elle lit les anciennes copies).
+    await _fond;
     await dossier.create(recursive: true);
     // J3 — restes d'essais ratés (disque plein, coupure) : ils prennent la place d'une copie entière.
     await supprimerPartiels();
@@ -123,8 +130,7 @@ class SauvegardeService {
     }
     // Copie vérifiée avant de prendre la place d'une bonne : une base endommagée (disque
     // qui lâche) est vue le jour même (alerte rouge), pas le jour où on veut restaurer.
-    final chemin = tmp.path;
-    if (!await Isolate.run(() => estIntacte(File(chemin)))) {
+    if (!await verifierAPart(tmp.path)) {
       try {
         await tmp.delete();
       } on FileSystemException {
@@ -136,7 +142,9 @@ class SauvegardeService {
     await tmp.rename(cible.path);
     await ecrireProtection();
     await _nettoyer();
-    await copierPlans();
+    // Compression des anciennes copies et copie des plans : après la réponse, pour que
+    // « Sauvegarder maintenant » rende la main dès que la base est copiée et vérifiée.
+    _fond = _fond.then((_) => _travauxDeFond()).catchError((Object _) {});
     return FichierSauvegarde(cible, maintenant, await cible.length());
   }
 
@@ -151,11 +159,13 @@ class SauvegardeService {
     final de = source.path;
     final versChemin = (vers ?? Directory('${dossier.path}${Platform.pathSeparator}$sousDossierPlans')).path;
     try {
-      return await Isolate.run(() => synchroniserDossier(de, versChemin));
+      return await _synchroniserAPart(de, versChemin);
     } on FileSystemException {
       return -1;
     }
   }
+
+  static Future<int> _synchroniserAPart(String de, String vers) => Isolate.run(() => synchroniserDossier(de, vers));
 
   /// Copie de [source] vers [cible] (sous-dossiers compris) des fichiers absents ou de taille
   /// différente. Les fichiers `.tmp` (écriture en cours) sont ignorés.
@@ -257,10 +267,19 @@ class SauvegardeService {
     for (final f in liste) {
       if (!garder.contains(f.fichier.path)) await f.fichier.delete();
     }
+  }
+
+  Future<void> _travauxDeFond() async {
+    await _compresserAnciennes();
+    await copierPlans();
+  }
+
+  Future<void> _compresserAnciennes() async {
+    final liste = await lister();
     // La plus récente reste telle quelle (restauration et copie sur clé immédiates) ; les
     // autres sont compressées : un an de copies ≈ 1,6 Go au lieu de ≈ 7 Go (base de 300 Mo).
     for (final f in liste.skip(1)) {
-      if (!garder.contains(f.fichier.path) || !f.fichier.path.endsWith(extension)) continue;
+      if (!f.fichier.path.endsWith(extension)) continue;
       try {
         await compresser(f.fichier);
       } on FileSystemException {
@@ -273,6 +292,7 @@ class SauvegardeService {
   /// des séquences, dans `<cible>/UsiFlow-Sauvegardes/`. Renvoie le fichier copié.
   Future<File> copierVers(Directory cible) async {
     final f = await sauvegarder();
+    await travauxEnCours;
     final dossierCible = Directory('${cible.path}${Platform.pathSeparator}$dossierCopieExterne');
     await dossierCible.create(recursive: true);
     final copie = await f.fichier.copy('${dossierCible.path}${Platform.pathSeparator}${f.nom}');
@@ -360,6 +380,9 @@ class SauvegardeService {
     }
   }
 
+  /// [estIntacte] dans un autre isolate (fonction statique : rien de l'instance n'y est envoyé).
+  static Future<bool> verifierAPart(String chemin) => Isolate.run(() => estIntacte(File(chemin)));
+
   /// R5 — la copie est-elle une base SQLite intacte (PRAGMA quick_check) ?
   static bool estIntacte(File f) {
     if (f.path.endsWith(extensionCompressee)) {
@@ -397,8 +420,7 @@ class SauvegardeService {
   // ------------------------------------------------------------------ Restauration
   /// Prépare la restauration : elle se fait au prochain démarrage, avant l'ouverture de la base.
   Future<void> preparerRestauration(FichierSauvegarde s, {required File base}) async {
-    final chemin = s.fichier.path;
-    if (!await Isolate.run(() => estIntacte(File(chemin)))) throw const SauvegardeEndommagee();
+    if (!await verifierAPart(s.fichier.path)) throw const SauvegardeEndommagee();
     final marqueur = File('${base.parent.path}${Platform.pathSeparator}$marqueurRestauration');
     await marqueur.writeAsString(jsonEncode({'source': s.fichier.path, 'dossier': dossier.path}), flush: true);
   }
