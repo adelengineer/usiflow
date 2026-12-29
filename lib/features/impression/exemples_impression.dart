@@ -109,6 +109,7 @@ class ExemplesImpression {
 
   List<TravailEnFile> get travaux => [
     TravailEnFile(
+      clientId: 'exemple',
       affectation: Affectation(
         id: 'exemple-affectation',
         createdAt: _t,

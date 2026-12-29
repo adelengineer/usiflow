@@ -7,7 +7,7 @@ class PieceAAffecter {
   const PieceAAffecter({
     required this.piece,
     required this.societe,
-    this.clientId = '',
+    required this.clientId,
     required this.delai,
     required this.rejetee,
     required this.operationId,
@@ -99,6 +99,7 @@ class PieceAAffecter {
   }
 
   PieceAAffecter copieAvec({required bool premiere}) => PieceAAffecter(
+    clientId: clientId,
     piece: piece,
     societe: societe,
     delai: delai,
@@ -150,7 +151,7 @@ class TravailEnFile {
     this.pretesPrecedente,
     this.controlePremiere = false,
     this.operationId,
-    this.clientId = '',
+    required this.clientId,
     this.societe = '',
     this.reference,
   });

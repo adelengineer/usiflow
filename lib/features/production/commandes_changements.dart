@@ -788,7 +788,8 @@ class _ChangerDelaiDialogState extends ConsumerState<ChangerDelaiDialog> {
                   final acteur = ref.read(acteurProvider);
                   final ok = await executer(
                     context,
-                    () => _commande && pieces.length > 1
+                    // Une seule pièce : le délai de la commande change avec elle.
+                    () => _commande || pieces.length == 1
                         ? ch.modifierDelaiCommande(
                             p.piece.commandeId,
                             _delai!,

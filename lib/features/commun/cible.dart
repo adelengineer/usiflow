@@ -86,15 +86,25 @@ class _LigneCiblableState extends ConsumerState<LigneCiblable> {
   Widget build(BuildContext context) {
     final c = ciblePour(ref.watch(cibleProvider), widget.section);
     if (c != null && c.jeton != _traite && widget.ids.contains(c.id)) _montrer(c);
-    return AnimatedContainer(
+    // Par-dessus la ligne (et non autour) : les effets de clic des lignes restent visibles.
+    return Stack(
       key: _allumee ? Key('cible-${c?.id}') : null,
-      duration: const Duration(milliseconds: 300),
-      foregroundDecoration: BoxDecoration(
-        color: AppColors.ambre.withValues(alpha: _allumee ? 0.22 : 0),
-        border: Border.all(color: AppColors.orange.withValues(alpha: _allumee ? 1 : 0), width: 2),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: widget.child,
+      fit: StackFit.passthrough,
+      children: [
+        widget.child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              decoration: BoxDecoration(
+                color: AppColors.ambre.withValues(alpha: _allumee ? 0.22 : 0),
+                border: Border.all(color: AppColors.orange.withValues(alpha: _allumee ? 1 : 0), width: 2),
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
