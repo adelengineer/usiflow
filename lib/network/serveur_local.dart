@@ -7,6 +7,7 @@ import 'package:shelf/shelf_io.dart' as io;
 import 'package:shelf_router/shelf_router.dart';
 
 import '../core/config/app_config.dart';
+import '../core/diagnostic/journal_erreurs.dart';
 import '../core/util/horloge.dart';
 import '../data/db/database.dart';
 import '../data/repositories/appareils_repository.dart';
@@ -243,7 +244,8 @@ class ServeurLocal {
       (inner) => (req) async {
         try {
           return await inner(req);
-        } catch (e) {
+        } catch (e, pile) {
+          journalErreurs.noter('serveur', e, pile);
           return _erreur(500, 'erreur_serveur');
         }
       };

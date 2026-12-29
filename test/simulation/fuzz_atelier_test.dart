@@ -295,6 +295,29 @@ class Fuzz {
     await _faire('${t.id}:prêtes', () => t.atelier.signalerPretes(a['id'] as String, quantite: r.nextInt((a['quantite'] as int) + 1), acteur: _acteurTel(t, a['ouvrier_id'] as String?)));
   }
 
+  /// v0.3.37 — le bureau pointe à la place de l'ouvrier, pendant qu'un téléphone hors ligne
+  /// a peut-être déjà pointé le même travail de son côté.
+  Future<void> pointerAuBureau() async {
+    final a = await _affectation(null, "'en_file','en_cours'");
+    if (a == null) return;
+    final id = a['id'] as String;
+    final dernier = (await _q(null, "SELECT type, horodatage FROM pointage WHERE affectation_id = '$id' AND supprime = 0 ORDER BY horodatage DESC, rowid DESC LIMIT 1")).firstOrNull;
+    final maintenant = w.s.horloge.maintenant();
+    final avant = dernier == null ? maintenant.subtract(const Duration(hours: 4)) : DateTime.parse(dernier['horodatage'] as String);
+    // Entre le dernier pointage et maintenant (tel-3 avance : l'écart peut être négatif).
+    final ecart = max(0, maintenant.difference(avant).inSeconds);
+    final heure = maintenant.subtract(Duration(seconds: r.nextInt(ecart + 1)));
+    final type = dernier?['type'];
+    if (type == null || type == 'pause') {
+      await _faire('srv:bureau debut', () => w.atelier.demarrerBureau(id, heure: heure, acteur: w.resp));
+    } else if (motifPause != null && r.nextInt(3) == 0) {
+      await _faire('srv:bureau pause', () => w.atelier.pauseBureau(id, heure: heure, motifId: motifPause!, acteur: w.resp));
+    } else {
+      final q = r.nextInt((a['quantite'] as int) + 1);
+      await _faire('srv:bureau fin(q=$q)', () => w.atelier.terminerBureau(id, heure: heure, quantite: q, forcer: r.nextBool(), acteur: w.resp));
+    }
+  }
+
   Future<void> facturer() async {
     final bls = await _q(null, "SELECT id FROM livraison WHERE statut = 'valide' AND supprime = 0");
     if (bls.isEmpty) return;
@@ -496,7 +519,7 @@ class Fuzz {
       } else if (x < 85) {
         await annulerBl();
       } else if (x < 92 && elargi) {
-        await switch (r.nextInt(8)) {
+        await switch (r.nextInt(10)) {
           0 => cheque(),
           1 => paiementGlobal(),
           2 => acompte(),
@@ -504,6 +527,7 @@ class Fuzz {
           4 => interrompreOuTransferer(),
           5 => pretes(_pick(tels)),
           6 => facturer(),
+          7 || 8 => pointerAuBureau(),
           _ => reponsePerdue(),
         };
       } else {
@@ -527,7 +551,7 @@ class Fuzz {
 }
 
 void main() {
-  // Lancé seulement à la demande (FUZZ_GRAINES=…) : il sert à chercher des bugs, pas à la CI.
+  // Lancé seulement à la demande (FUZZ_GRAINES=…) : chaque nuit par .github/workflows/nuit.yml, ou à la main pour chercher des bugs.
   final demande = Platform.environment['FUZZ_GRAINES'];
   final graines = (demande ?? '1').split(',').map(int.parse).toList();
   final pas = int.parse(Platform.environment['FUZZ_PAS'] ?? '300');
@@ -539,10 +563,14 @@ void main() {
       try {
         await f.lancer(pas);
       } finally {
-        final rep = f.rapport();
-        // ignore: avoid_print
-        print(rep);
-        File('/tmp/fuzz-$g.txt').writeAsStringSync(rep);
+        // De nuit : seulement les graines en échec. À la main : toutes.
+        final dossier = Platform.environment['FUZZ_DOSSIER'];
+        if (dossier == null || f.bugs.isNotEmpty) {
+          final rep = f.rapport();
+          // ignore: avoid_print
+          print(rep);
+          File('${dossier ?? '/tmp'}/fuzz-$g.txt').writeAsStringSync(rep);
+        }
         await w.arreter();
       }
       expect(f.bugs, isEmpty, reason: f.rapport());

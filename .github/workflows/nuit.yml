@@ -1,0 +1,131 @@
+name: Test de nuit
+
+# Chaque nuit, un atelier simulé (1 Serveur, 1 poste, 3 téléphones, réseau coupé au hasard)
+# travaille des milliers de fois sur la dernière version de la branche principale, avec de
+# nouvelles graines. En cas d'échec, un ticket « Test de nuit en échec » donne la graine à
+# rejouer. Données inventées seulement. Voir docs/test-de-nuit.md.
+on:
+  schedule:
+    - cron: '17 1 * * *' # 01:17 UTC = 02:17 en Algérie
+  workflow_dispatch:
+    inputs:
+      ateliers:
+        description: Ateliers simulés par groupe (4 groupes)
+        default: '100'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuit
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+jobs:
+  atelier:
+    name: Atelier simulé ${{ matrix.groupe }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        groupe: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Simulation
+        env:
+          ATELIERS: ${{ inputs.ateliers || '100' }}
+          GROUPE: ${{ matrix.groupe }}
+          FUZZ_PAS: '800'
+          FUZZ_DOSSIER: ${{ runner.temp }}/rapports
+        run: |
+          mkdir -p "$FUZZ_DOSSIER"
+          # Graines jamais déjà jouées : elles suivent le numéro de l'exécution.
+          debut=$(( GITHUB_RUN_NUMBER * 10000 + GROUPE * 1000 ))
+          FUZZ_GRAINES=$(seq -s, "$debut" $(( debut + ATELIERS - 1 )))
+          export FUZZ_GRAINES
+          flutter test test/simulation/fuzz_atelier_test.dart --reporter failures-only
+      # Un rapport par graine en échec (les graines réussies n'écrivent rien).
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rapports-groupe-${{ matrix.groupe }}
+          path: ${{ runner.temp }}/rapports
+          if-no-files-found: ignore
+
+  tests:
+    name: Toute la suite de tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --reporter failures-only
+
+  resultat:
+    name: Prévenir
+    needs: [atelier, tests]
+    if: always() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        if: contains(needs.*.result, 'failure')
+        continue-on-error: true
+        with:
+          pattern: rapports-*
+          path: rapports
+          merge-multiple: true
+      - name: Ouvrir, compléter ou fermer le ticket
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ATELIER: ${{ needs.atelier.result }}
+          TESTS: ${{ needs.tests.result }}
+          LIEN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          titre="Test de nuit en échec"
+          ticket=$(gh issue list --state open --search "\"$titre\" in:title author:app/github-actions" --json number --jq '.[0].number // empty')
+          if [ "$ATELIER" = success ] && [ "$TESTS" = success ]; then
+            if [ -n "$ticket" ]; then
+              gh issue close "$ticket" --comment "Tout est repassé au vert : $LIEN"
+            fi
+            exit 0
+          fi
+          # Annulé (nouvelle exécution lancée) : ce n'est pas un échec.
+          if [ "$ATELIER" != failure ] && [ "$TESTS" != failure ]; then exit 0; fi
+          {
+            echo "Atelier simulé : **$ATELIER** · suite de tests : **$TESTS**"
+            echo
+            echo "Version testée : \`${GITHUB_SHA::7}\` · [détails et rapports]($LIEN)"
+            for f in $(ls rapports/fuzz-*.txt 2>/dev/null | head -5); do
+              graine=$(basename "$f" .txt); graine=${graine#fuzz-}
+              echo
+              echo "**Graine $graine** — rejouer : \`FUZZ_GRAINES=$graine FUZZ_PAS=800 flutter test test/simulation/fuzz_atelier_test.dart\`"
+              echo '```'
+              head -c 3000 "$f"
+              echo
+              echo '```'
+            done
+          } > message.md
+          if [ -n "$ticket" ]; then
+            gh issue comment "$ticket" --body-file message.md
+          else
+            gh issue create --title "$titre" --body-file message.md
+          fi

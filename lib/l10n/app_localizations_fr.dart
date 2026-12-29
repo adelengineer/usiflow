@@ -87,6 +87,135 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get santeOnglet => 'Santé et assistance';
+
+  @override
+  String get santeTitre => 'Contrôle de santé';
+
+  @override
+  String get santeAide =>
+      'Fait à chaque démarrage. UsiFlow prévient ici et en haut de l\'écran avant qu\'un problème n\'arrête le travail.';
+
+  @override
+  String get santeRefaire => 'Vérifier maintenant';
+
+  @override
+  String get santeEnCours => 'Vérification en cours…';
+
+  @override
+  String get santeBase => 'Base de données';
+
+  @override
+  String get santeBaseOk => 'Intacte';
+
+  @override
+  String get santeBaseInconnue =>
+      'Pas encore vérifiée. Réessayez dans un instant.';
+
+  @override
+  String get santeBaseKo =>
+      'La base est endommagée. Arrêtez la saisie, puis restaurez la dernière sauvegarde dans Paramètres → Sauvegarde sur le PC Serveur.';
+
+  @override
+  String get santeBaseKoClient =>
+      'Les données de cet appareil sont endommagées. Arrêtez la saisie sur cet appareil et prévenez le responsable. Le PC Serveur n\'est pas concerné.';
+
+  @override
+  String get santeBaseKoCourt => 'Base endommagée';
+
+  @override
+  String get santeEspace => 'Place libre sur le disque';
+
+  @override
+  String santeEspaceLibre(String taille) {
+    return '$taille libres';
+  }
+
+  @override
+  String get santeEspaceInconnu => 'Taille inconnue sur cet appareil';
+
+  @override
+  String santeEspaceFaible(String taille) {
+    return 'Il ne reste que $taille sur le disque. Supprimez des fichiers inutiles : sans place, UsiFlow ne peut plus enregistrer ni sauvegarder.';
+  }
+
+  @override
+  String get santeEspaceCourt => 'Disque presque plein';
+
+  @override
+  String get santeSauvegarde => 'Dernière sauvegarde';
+
+  @override
+  String get santeSauvegardeAucune =>
+      'Aucune pour l\'instant. La première se fait toute seule, une minute après le démarrage.';
+
+  @override
+  String get rapportTitre => 'Rapport d\'erreur';
+
+  @override
+  String get rapportBouton => 'Envoyer un rapport d\'erreur';
+
+  @override
+  String get rapportCarteAide =>
+      'Un problème dans UsiFlow ? Ce bouton réunit les détails techniques dans un seul fichier à envoyer à votre support.';
+
+  @override
+  String get rapportDescription => 'Que s\'est-il passé ?';
+
+  @override
+  String get rapportConfidentialite =>
+      'Le fichier ne contient ni nom de client, ni prix, ni plan, ni clé de licence, ni mot de passe. Il contient le texte que vous écrivez ci-dessus. Rien ne part sans vous.';
+
+  @override
+  String get rapportVoir => 'Voir le contenu';
+
+  @override
+  String get rapportCreer => 'Créer le fichier';
+
+  @override
+  String get rapportPartager => 'Partager le fichier';
+
+  @override
+  String rapportPret(String nom) {
+    return 'Fichier prêt : $nom. Joignez-le à votre message au support (WhatsApp ou email).';
+  }
+
+  @override
+  String get rapportOuvrirDossier => 'Ouvrir le dossier';
+
+  @override
+  String rapportEchec(String detail) {
+    return 'Le fichier n\'a pas pu être créé : $detail';
+  }
+
+  @override
+  String get secoursTitre => 'UsiFlow ne peut pas ouvrir ses données';
+
+  @override
+  String get secoursEndommagee =>
+      'La base est endommagée (coupure de courant, disque qui s\'abîme…). Vos sauvegardes sont à part : choisissez la plus récente.';
+
+  @override
+  String get secoursEndommageeClient =>
+      'Les données de cet appareil sont endommagées. Le travail déjà envoyé au PC Serveur n\'est pas perdu. Créez un rapport et contactez votre support.';
+
+  @override
+  String get secoursAutre =>
+      'Fermez UsiFlow puis rouvrez-le. Si le message revient, créez un rapport et contactez votre support. N\'effacez rien.';
+
+  @override
+  String secoursAucuneCopie(String dossier) {
+    return 'Aucune sauvegarde trouvée dans : $dossier';
+  }
+
+  @override
+  String get secoursAutreDossier => 'Chercher dans un autre dossier';
+
+  @override
+  String get secoursPerte =>
+      'Ce qui a été saisi après cette copie sera à refaire, sauf ce que les téléphones et les postes peuvent rendre. La base actuelle est gardée à côté.';
+
+  @override
   String get chargement => 'Chargement…';
 
   @override

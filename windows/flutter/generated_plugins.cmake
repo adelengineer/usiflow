@@ -6,6 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   printing
   screen_retriever_windows
   url_launcher_windows
+  share_plus
   window_manager
 )
 

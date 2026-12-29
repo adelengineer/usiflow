@@ -247,6 +247,222 @@ abstract class AppLocalizations {
   /// **'Une erreur est survenue : {detail}'**
   String erreurInattendue(String detail);
 
+  /// No description provided for @santeOnglet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Santé et assistance'**
+  String get santeOnglet;
+
+  /// No description provided for @santeTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle de santé'**
+  String get santeTitre;
+
+  /// No description provided for @santeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fait à chaque démarrage. UsiFlow prévient ici et en haut de l\'écran avant qu\'un problème n\'arrête le travail.'**
+  String get santeAide;
+
+  /// No description provided for @santeRefaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier maintenant'**
+  String get santeRefaire;
+
+  /// No description provided for @santeEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification en cours…'**
+  String get santeEnCours;
+
+  /// No description provided for @santeBase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Base de données'**
+  String get santeBase;
+
+  /// No description provided for @santeBaseOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intacte'**
+  String get santeBaseOk;
+
+  /// No description provided for @santeBaseInconnue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore vérifiée. Réessayez dans un instant.'**
+  String get santeBaseInconnue;
+
+  /// No description provided for @santeBaseKo.
+  ///
+  /// In fr, this message translates to:
+  /// **'La base est endommagée. Arrêtez la saisie, puis restaurez la dernière sauvegarde dans Paramètres → Sauvegarde sur le PC Serveur.'**
+  String get santeBaseKo;
+
+  /// No description provided for @santeBaseKoClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les données de cet appareil sont endommagées. Arrêtez la saisie sur cet appareil et prévenez le responsable. Le PC Serveur n\'est pas concerné.'**
+  String get santeBaseKoClient;
+
+  /// No description provided for @santeBaseKoCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Base endommagée'**
+  String get santeBaseKoCourt;
+
+  /// No description provided for @santeEspace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Place libre sur le disque'**
+  String get santeEspace;
+
+  /// No description provided for @santeEspaceLibre.
+  ///
+  /// In fr, this message translates to:
+  /// **'{taille} libres'**
+  String santeEspaceLibre(String taille);
+
+  /// No description provided for @santeEspaceInconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille inconnue sur cet appareil'**
+  String get santeEspaceInconnu;
+
+  /// No description provided for @santeEspaceFaible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne reste que {taille} sur le disque. Supprimez des fichiers inutiles : sans place, UsiFlow ne peut plus enregistrer ni sauvegarder.'**
+  String santeEspaceFaible(String taille);
+
+  /// No description provided for @santeEspaceCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disque presque plein'**
+  String get santeEspaceCourt;
+
+  /// No description provided for @santeSauvegarde.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière sauvegarde'**
+  String get santeSauvegarde;
+
+  /// No description provided for @santeSauvegardeAucune.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pour l\'instant. La première se fait toute seule, une minute après le démarrage.'**
+  String get santeSauvegardeAucune;
+
+  /// No description provided for @rapportTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport d\'erreur'**
+  String get rapportTitre;
+
+  /// No description provided for @rapportBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un rapport d\'erreur'**
+  String get rapportBouton;
+
+  /// No description provided for @rapportCarteAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un problème dans UsiFlow ? Ce bouton réunit les détails techniques dans un seul fichier à envoyer à votre support.'**
+  String get rapportCarteAide;
+
+  /// No description provided for @rapportDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que s\'est-il passé ?'**
+  String get rapportDescription;
+
+  /// No description provided for @rapportConfidentialite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier ne contient ni nom de client, ni prix, ni plan, ni clé de licence, ni mot de passe. Il contient le texte que vous écrivez ci-dessus. Rien ne part sans vous.'**
+  String get rapportConfidentialite;
+
+  /// No description provided for @rapportVoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le contenu'**
+  String get rapportVoir;
+
+  /// No description provided for @rapportCreer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer le fichier'**
+  String get rapportCreer;
+
+  /// No description provided for @rapportPartager.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager le fichier'**
+  String get rapportPartager;
+
+  /// No description provided for @rapportPret.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier prêt : {nom}. Joignez-le à votre message au support (WhatsApp ou email).'**
+  String rapportPret(String nom);
+
+  /// No description provided for @rapportOuvrirDossier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le dossier'**
+  String get rapportOuvrirDossier;
+
+  /// No description provided for @rapportEchec.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier n\'a pas pu être créé : {detail}'**
+  String rapportEchec(String detail);
+
+  /// No description provided for @secoursTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'UsiFlow ne peut pas ouvrir ses données'**
+  String get secoursTitre;
+
+  /// No description provided for @secoursEndommagee.
+  ///
+  /// In fr, this message translates to:
+  /// **'La base est endommagée (coupure de courant, disque qui s\'abîme…). Vos sauvegardes sont à part : choisissez la plus récente.'**
+  String get secoursEndommagee;
+
+  /// No description provided for @secoursEndommageeClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les données de cet appareil sont endommagées. Le travail déjà envoyé au PC Serveur n\'est pas perdu. Créez un rapport et contactez votre support.'**
+  String get secoursEndommageeClient;
+
+  /// No description provided for @secoursAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermez UsiFlow puis rouvrez-le. Si le message revient, créez un rapport et contactez votre support. N\'effacez rien.'**
+  String get secoursAutre;
+
+  /// No description provided for @secoursAucuneCopie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune sauvegarde trouvée dans : {dossier}'**
+  String secoursAucuneCopie(String dossier);
+
+  /// No description provided for @secoursAutreDossier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher dans un autre dossier'**
+  String get secoursAutreDossier;
+
+  /// No description provided for @secoursPerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui a été saisi après cette copie sera à refaire, sauf ce que les téléphones et les postes peuvent rendre. La base actuelle est gardée à côté.'**
+  String get secoursPerte;
+
   /// No description provided for @chargement.
   ///
   /// In fr, this message translates to:
