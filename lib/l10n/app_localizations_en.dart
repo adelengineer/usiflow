@@ -321,7 +321,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rechercheAucun => 'No results.';
 
   @override
-  String get rechercheAide => 'Results as you type · Enter opens the record';
+  String get rechercheAide =>
+      'Enter or click: go to the part · ⓘ: open its sheet';
 
   @override
   String get nouvelleCommande => 'New order';
@@ -387,7 +388,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sousTitreSaisie =>
-      'Paper sheet filled at the machine, entered here afterwards';
+      'Start, stop or enter the time of an operator without a phone';
 
   @override
   String get navAchats => 'Purchasing';
@@ -1317,7 +1318,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionLivraison => 'Delivered (delivery note)';
 
   @override
-  String get rechercherCommande => 'No., client…';
+  String get rechercherCommande => 'No., customer, PO, part…';
 
   @override
   String get aucuneCommande => 'No orders. Click “New order”.';
@@ -1502,7 +1503,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixerPrix => 'Set price';
 
   @override
-  String get prixUnitaire => 'Unit price';
+  String get prixUnitaire => 'Unit price excl. tax (DA)';
 
   @override
   String get prixUnitaireDa => 'Price per part (DA)';
@@ -1573,11 +1574,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aideSaisie =>
-      'Copy paper job cards here (Start, End, Quantity written by the operator). Time is credited to the card’s operator.';
+      'For an operator without a phone (or phone off): start, pause or finish the job here, or copy the paper card with \"Start and end\". Time is credited to the operator.';
 
   @override
   String fichesASaisir(int n) {
-    return 'Queued jobs ($n)';
+    return 'Jobs on machines ($n)';
   }
 
   @override
@@ -5095,4 +5096,245 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devisSupprime => 'Draft deleted';
+
+  @override
+  String get effacerRecherche => 'Clear search';
+
+  @override
+  String get effacerFiltre => 'Remove this filter';
+
+  @override
+  String get effacerFiltres => 'Clear filters';
+
+  @override
+  String get rechercherDansListe => 'Search the list…';
+
+  @override
+  String get filtreTous => 'All';
+
+  @override
+  String get filtreEnRetard => 'Late';
+
+  @override
+  String get aucunResultatFiltre =>
+      'No results for this search or these filters';
+
+  @override
+  String get allerALaPiece => 'Go to the part';
+
+  @override
+  String get fichePieceTitre => 'Part sheet';
+
+  @override
+  String get alertesAide =>
+      'Click a part to go to its place in the program. The calendar changes its due date.';
+
+  @override
+  String get changerDelai => 'Change due date';
+
+  @override
+  String delaiActuel(String date) {
+    return 'Current due date: $date';
+  }
+
+  @override
+  String nouveauDelai(String date) {
+    return 'New due date: $date';
+  }
+
+  @override
+  String get choisirNouvelleDate => 'Choose the new date';
+
+  @override
+  String get delaiCettePiece => 'This part only';
+
+  @override
+  String delaiTouteCommande(int n) {
+    return 'Whole order ($n parts)';
+  }
+
+  @override
+  String delaiAussiPropres(int n) {
+    return 'Also for the $n lines that have their own due date';
+  }
+
+  @override
+  String get pourquoi => 'Why?';
+
+  @override
+  String get raisonDelaiClient => 'Customer request';
+
+  @override
+  String get raisonDelaiMatiere => 'Material late';
+
+  @override
+  String get raisonDelaiAtelier => 'Workshop delay';
+
+  @override
+  String delaiChange(String numero, String date) {
+    return '$numero: new due date $date';
+  }
+
+  @override
+  String get notifBureauPause => 'The office paused this job';
+
+  @override
+  String get notifBureauFin => 'The office finished this job';
+
+  @override
+  String get premiereAuControle =>
+      '1st part at inspection: wait for the answer';
+
+  @override
+  String get pcDemarrer => 'Start';
+
+  @override
+  String get pcReprendre => 'Resume';
+
+  @override
+  String get pcPause => 'Pause';
+
+  @override
+  String get pcTerminer => 'Finish';
+
+  @override
+  String get pcDebutEtFin => 'Start and end';
+
+  @override
+  String get pcDemarrerTitre => 'Start the job';
+
+  @override
+  String get pcReprendreTitre => 'Resume the job';
+
+  @override
+  String get pcPauseTitre => 'Pause the job';
+
+  @override
+  String get pcTerminerTitre => 'Finish the job';
+
+  @override
+  String pcFaitDemarrer(String numero) {
+    return '$numero: time is running';
+  }
+
+  @override
+  String pcFaitPause(String numero) {
+    return '$numero: paused';
+  }
+
+  @override
+  String pcFaitTerminer(String numero) {
+    return '$numero: job finished';
+  }
+
+  @override
+  String pcEnPauseDepuis(String heure) {
+    return 'Paused since $heure';
+  }
+
+  @override
+  String pcEnMarcheDepuis(String heure) {
+    return 'Running since $heure';
+  }
+
+  @override
+  String get pcQuand => 'At what time?';
+
+  @override
+  String get pcMaintenant => 'Now';
+
+  @override
+  String get pcAutreHeure => 'Other time';
+
+  @override
+  String get pcHeureFuture => 'This time has not come yet.';
+
+  @override
+  String pcHeureAvant(String heure) {
+    return 'Choose a time after $heure (last entry).';
+  }
+
+  @override
+  String get pcQuantiteBonne => 'Good parts made';
+
+  @override
+  String pcResteRevient(int n) {
+    return '$n parts not made: they go back to \"To assign\".';
+  }
+
+  @override
+  String get pcTerminerAide =>
+      'Time stops. If it was the last operation, the part moves to the next stage.';
+
+  @override
+  String get finLeLendemain => 'the next day';
+
+  @override
+  String get rechercherTravail => 'No., part, customer, worker…';
+
+  @override
+  String trouvees(int n) {
+    return '$n found';
+  }
+
+  @override
+  String get aucunDansCetteFile => 'Nothing here for this search';
+
+  @override
+  String suiviLimite(int n) {
+    return 'The $n most urgent parts are shown. Use the search or filters for the others.';
+  }
+
+  @override
+  String get etatNonPaye => 'Unpaid';
+
+  @override
+  String get etatPartiel => 'Partly paid';
+
+  @override
+  String get etatPaye => 'Paid';
+
+  @override
+  String get etatPerte => 'Written off';
+
+  @override
+  String get etatChequeAttente => 'Cheque pending';
+
+  @override
+  String resteAPayer(String montant) {
+    return '$montant left';
+  }
+
+  @override
+  String get rechercherLivraison => 'Part no., delivery note, customer…';
+
+  @override
+  String get toutLivrer => 'All';
+
+  @override
+  String get rienLivrer => 'None';
+
+  @override
+  String get allerEncaisser => 'Go to payment';
+
+  @override
+  String get prixParPiece => 'Price per part';
+
+  @override
+  String prixQuantiteTotale(int n) {
+    return 'Price for all $n parts';
+  }
+
+  @override
+  String get prixTotalHt => 'Total price excl. tax (DA)';
+
+  @override
+  String prixSoitTotal(String montant, int n) {
+    return 'That is $montant excl. tax for $n parts';
+  }
+
+  @override
+  String prixSoitUnitaire(String montant, int n) {
+    return 'That is $montant excl. tax per part (× $n)';
+  }
 }

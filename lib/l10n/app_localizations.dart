@@ -658,7 +658,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercheAide.
   ///
   /// In fr, this message translates to:
-  /// **'Résultats pendant la frappe · Entrée ouvre la fiche'**
+  /// **'Entrée ou clic : aller à la pièce · ⓘ : ouvrir sa fiche'**
   String get rechercheAide;
 
   /// No description provided for @nouvelleCommande.
@@ -778,7 +778,7 @@ abstract class AppLocalizations {
   /// No description provided for @sousTitreSaisie.
   ///
   /// In fr, this message translates to:
-  /// **'Fiche papier remplie à la machine, recopiée ici ensuite'**
+  /// **'Démarrer, arrêter ou recopier le temps d\'un ouvrier sans téléphone'**
   String get sousTitreSaisie;
 
   /// No description provided for @navAchats.
@@ -2464,7 +2464,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercherCommande.
   ///
   /// In fr, this message translates to:
-  /// **'N°, client…'**
+  /// **'N°, client, BC, pièce…'**
   String get rechercherCommande;
 
   /// No description provided for @aucuneCommande.
@@ -2776,7 +2776,7 @@ abstract class AppLocalizations {
   /// No description provided for @prixUnitaire.
   ///
   /// In fr, this message translates to:
-  /// **'Prix unitaire'**
+  /// **'Prix unitaire HT (DA)'**
   String get prixUnitaire;
 
   /// No description provided for @prixUnitaireDa.
@@ -2908,13 +2908,13 @@ abstract class AppLocalizations {
   /// No description provided for @aideSaisie.
   ///
   /// In fr, this message translates to:
-  /// **'Recopiez ici les fiches suiveuses papier (Début, Fin, Quantité écrits par l’ouvrier). Le temps est compté pour l’ouvrier de la fiche.'**
+  /// **'Pour un ouvrier sans téléphone (ou téléphone éteint) : démarrez, mettez en pause ou terminez son travail ici, ou recopiez sa fiche papier avec « Début et fin ». Le temps est compté pour l\'ouvrier.'**
   String get aideSaisie;
 
   /// No description provided for @fichesASaisir.
   ///
   /// In fr, this message translates to:
-  /// **'Travaux en file ({n})'**
+  /// **'Travaux sur les machines ({n})'**
   String fichesASaisir(int n);
 
   /// No description provided for @aucuneFiche.
@@ -9006,6 +9006,408 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Brouillon supprimé'**
   String get devisSupprime;
+
+  /// No description provided for @effacerRecherche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la recherche'**
+  String get effacerRecherche;
+
+  /// No description provided for @effacerFiltre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enlever ce filtre'**
+  String get effacerFiltre;
+
+  /// No description provided for @effacerFiltres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer les filtres'**
+  String get effacerFiltres;
+
+  /// No description provided for @rechercherDansListe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher dans la liste…'**
+  String get rechercherDansListe;
+
+  /// No description provided for @filtreTous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get filtreTous;
+
+  /// No description provided for @filtreEnRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get filtreEnRetard;
+
+  /// No description provided for @aucunResultatFiltre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat avec cette recherche ou ces filtres'**
+  String get aucunResultatFiltre;
+
+  /// No description provided for @allerALaPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aller à la pièce'**
+  String get allerALaPiece;
+
+  /// No description provided for @fichePieceTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche de la pièce'**
+  String get fichePieceTitre;
+
+  /// No description provided for @alertesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clic sur une pièce : aller à sa place dans le programme. Le calendrier change son délai.'**
+  String get alertesAide;
+
+  /// No description provided for @changerDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le délai'**
+  String get changerDelai;
+
+  /// No description provided for @delaiActuel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai actuel : {date}'**
+  String delaiActuel(String date);
+
+  /// No description provided for @nouveauDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau délai : {date}'**
+  String nouveauDelai(String date);
+
+  /// No description provided for @choisirNouvelleDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir la nouvelle date'**
+  String get choisirNouvelleDate;
+
+  /// No description provided for @delaiCettePiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette pièce seulement'**
+  String get delaiCettePiece;
+
+  /// No description provided for @delaiTouteCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la commande ({n} pièces)'**
+  String delaiTouteCommande(int n);
+
+  /// No description provided for @delaiAussiPropres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aussi pour les {n} lignes qui ont leur propre délai'**
+  String delaiAussiPropres(int n);
+
+  /// No description provided for @pourquoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi ?'**
+  String get pourquoi;
+
+  /// No description provided for @raisonDelaiClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande du client'**
+  String get raisonDelaiClient;
+
+  /// No description provided for @raisonDelaiMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière en retard'**
+  String get raisonDelaiMatiere;
+
+  /// No description provided for @raisonDelaiAtelier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retard de l\'atelier'**
+  String get raisonDelaiAtelier;
+
+  /// No description provided for @delaiChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} : nouveau délai le {date}'**
+  String delaiChange(String numero, String date);
+
+  /// No description provided for @notifBureauPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bureau a mis ce travail en pause'**
+  String get notifBureauPause;
+
+  /// No description provided for @notifBureauFin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bureau a terminé ce travail'**
+  String get notifBureauFin;
+
+  /// No description provided for @premiereAuControle.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce au contrôle : attendre la réponse'**
+  String get premiereAuControle;
+
+  /// No description provided for @pcDemarrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer'**
+  String get pcDemarrer;
+
+  /// No description provided for @pcReprendre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre'**
+  String get pcReprendre;
+
+  /// No description provided for @pcPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get pcPause;
+
+  /// No description provided for @pcTerminer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get pcTerminer;
+
+  /// No description provided for @pcDebutEtFin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début et fin'**
+  String get pcDebutEtFin;
+
+  /// No description provided for @pcDemarrerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer le travail'**
+  String get pcDemarrerTitre;
+
+  /// No description provided for @pcReprendreTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre le travail'**
+  String get pcReprendreTitre;
+
+  /// No description provided for @pcPauseTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre en pause'**
+  String get pcPauseTitre;
+
+  /// No description provided for @pcTerminerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer le travail'**
+  String get pcTerminerTitre;
+
+  /// No description provided for @pcFaitDemarrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} : le temps tourne'**
+  String pcFaitDemarrer(String numero);
+
+  /// No description provided for @pcFaitPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} : en pause'**
+  String pcFaitPause(String numero);
+
+  /// No description provided for @pcFaitTerminer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} : travail terminé'**
+  String pcFaitTerminer(String numero);
+
+  /// No description provided for @pcEnPauseDepuis.
+  ///
+  /// In fr, this message translates to:
+  /// **'En pause depuis {heure}'**
+  String pcEnPauseDepuis(String heure);
+
+  /// No description provided for @pcEnMarcheDepuis.
+  ///
+  /// In fr, this message translates to:
+  /// **'En marche depuis {heure}'**
+  String pcEnMarcheDepuis(String heure);
+
+  /// No description provided for @pcQuand.
+  ///
+  /// In fr, this message translates to:
+  /// **'À quelle heure ?'**
+  String get pcQuand;
+
+  /// No description provided for @pcMaintenant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenant'**
+  String get pcMaintenant;
+
+  /// No description provided for @pcAutreHeure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre heure'**
+  String get pcAutreHeure;
+
+  /// No description provided for @pcHeureFuture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette heure n\'est pas encore arrivée.'**
+  String get pcHeureFuture;
+
+  /// No description provided for @pcHeureAvant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une heure après {heure} (dernier pointage).'**
+  String pcHeureAvant(String heure);
+
+  /// No description provided for @pcQuantiteBonne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces bonnes faites'**
+  String get pcQuantiteBonne;
+
+  /// No description provided for @pcResteRevient.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} pièces pas faites : elles reviennent dans « À affecter ».'**
+  String pcResteRevient(int n);
+
+  /// No description provided for @pcTerminerAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le temps s\'arrête. Si c\'était la dernière opération, la pièce passe à l\'étape suivante.'**
+  String get pcTerminerAide;
+
+  /// No description provided for @finLeLendemain.
+  ///
+  /// In fr, this message translates to:
+  /// **'le lendemain'**
+  String get finLeLendemain;
+
+  /// No description provided for @rechercherTravail.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°, pièce, client, ouvrier…'**
+  String get rechercherTravail;
+
+  /// No description provided for @trouvees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} trouvées'**
+  String trouvees(int n);
+
+  /// No description provided for @aucunDansCetteFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien ici avec cette recherche'**
+  String get aucunDansCetteFile;
+
+  /// No description provided for @suiviLimite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les {n} pièces les plus urgentes sont affichées. Utilisez la recherche ou les filtres pour les autres.'**
+  String suiviLimite(int n);
+
+  /// No description provided for @etatNonPaye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non payé'**
+  String get etatNonPaye;
+
+  /// No description provided for @etatPartiel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé en partie'**
+  String get etatPartiel;
+
+  /// No description provided for @etatPaye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé'**
+  String get etatPaye;
+
+  /// No description provided for @etatPerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'En perte'**
+  String get etatPerte;
+
+  /// No description provided for @etatChequeAttente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chèque en attente'**
+  String get etatChequeAttente;
+
+  /// No description provided for @resteAPayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'reste {montant}'**
+  String resteAPayer(String montant);
+
+  /// No description provided for @rechercherLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de pièce, BL, client, désignation…'**
+  String get rechercherLivraison;
+
+  /// No description provided for @toutLivrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get toutLivrer;
+
+  /// No description provided for @rienLivrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien'**
+  String get rienLivrer;
+
+  /// No description provided for @allerEncaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aller à l\'encaissement'**
+  String get allerEncaisser;
+
+  /// No description provided for @prixParPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix par pièce'**
+  String get prixParPiece;
+
+  /// No description provided for @prixQuantiteTotale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix pour les {n} pièces'**
+  String prixQuantiteTotale(int n);
+
+  /// No description provided for @prixTotalHt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix total HT (DA)'**
+  String get prixTotalHt;
+
+  /// No description provided for @prixSoitTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soit {montant} HT pour les {n} pièces'**
+  String prixSoitTotal(String montant, int n);
+
+  /// No description provided for @prixSoitUnitaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soit {montant} HT par pièce (× {n})'**
+  String prixSoitUnitaire(String montant, int n);
 }
 
 class _AppLocalizationsDelegate

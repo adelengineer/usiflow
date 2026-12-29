@@ -13,8 +13,6 @@ import '../../providers.dart';
 import '../../router.dart';
 import '../shell/sections.dart';
 
-final _compteursProvider = StreamProvider<CompteursAFaire>((ref) => ref.watch(tableauDeBordRepoProvider).surveillerCompteurs());
-
 /// « À faire maintenant » : tuiles par type d'action + état des machines (maquette).
 class AFairePage extends ConsumerWidget {
   const AFairePage({super.key});
@@ -22,7 +20,7 @@ class AFairePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = ref.watch(_compteursProvider).value ?? const CompteursAFaire();
+    final c = ref.watch(compteursAFaireProvider).value ?? const CompteursAFaire();
     final machines = ref.watch(filesMachinesProvider).value ?? const [];
     // D2 — devis envoyés sans réponse depuis N jours.
     final maintenant = ref.watch(horlogeProvider).maintenant();

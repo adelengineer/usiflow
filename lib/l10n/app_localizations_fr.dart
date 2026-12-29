@@ -324,7 +324,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rechercheAide =>
-      'Résultats pendant la frappe · Entrée ouvre la fiche';
+      'Entrée ou clic : aller à la pièce · ⓘ : ouvrir sa fiche';
 
   @override
   String get nouvelleCommande => 'Nouvelle commande';
@@ -390,7 +390,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sousTitreSaisie =>
-      'Fiche papier remplie à la machine, recopiée ici ensuite';
+      'Démarrer, arrêter ou recopier le temps d\'un ouvrier sans téléphone';
 
   @override
   String get navAchats => 'Achats';
@@ -1327,7 +1327,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionLivraison => 'Livrée (BL)';
 
   @override
-  String get rechercherCommande => 'N°, client…';
+  String get rechercherCommande => 'N°, client, BC, pièce…';
 
   @override
   String get aucuneCommande =>
@@ -1513,7 +1513,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fixerPrix => 'Fixer le prix';
 
   @override
-  String get prixUnitaire => 'Prix unitaire';
+  String get prixUnitaire => 'Prix unitaire HT (DA)';
 
   @override
   String get prixUnitaireDa => 'Prix par pièce (DA)';
@@ -1584,11 +1584,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aideSaisie =>
-      'Recopiez ici les fiches suiveuses papier (Début, Fin, Quantité écrits par l’ouvrier). Le temps est compté pour l’ouvrier de la fiche.';
+      'Pour un ouvrier sans téléphone (ou téléphone éteint) : démarrez, mettez en pause ou terminez son travail ici, ou recopiez sa fiche papier avec « Début et fin ». Le temps est compté pour l\'ouvrier.';
 
   @override
   String fichesASaisir(int n) {
-    return 'Travaux en file ($n)';
+    return 'Travaux sur les machines ($n)';
   }
 
   @override
@@ -5126,4 +5126,245 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get devisSupprime => 'Brouillon supprimé';
+
+  @override
+  String get effacerRecherche => 'Effacer la recherche';
+
+  @override
+  String get effacerFiltre => 'Enlever ce filtre';
+
+  @override
+  String get effacerFiltres => 'Effacer les filtres';
+
+  @override
+  String get rechercherDansListe => 'Rechercher dans la liste…';
+
+  @override
+  String get filtreTous => 'Tous';
+
+  @override
+  String get filtreEnRetard => 'En retard';
+
+  @override
+  String get aucunResultatFiltre =>
+      'Aucun résultat avec cette recherche ou ces filtres';
+
+  @override
+  String get allerALaPiece => 'Aller à la pièce';
+
+  @override
+  String get fichePieceTitre => 'Fiche de la pièce';
+
+  @override
+  String get alertesAide =>
+      'Clic sur une pièce : aller à sa place dans le programme. Le calendrier change son délai.';
+
+  @override
+  String get changerDelai => 'Changer le délai';
+
+  @override
+  String delaiActuel(String date) {
+    return 'Délai actuel : $date';
+  }
+
+  @override
+  String nouveauDelai(String date) {
+    return 'Nouveau délai : $date';
+  }
+
+  @override
+  String get choisirNouvelleDate => 'Choisir la nouvelle date';
+
+  @override
+  String get delaiCettePiece => 'Cette pièce seulement';
+
+  @override
+  String delaiTouteCommande(int n) {
+    return 'Toute la commande ($n pièces)';
+  }
+
+  @override
+  String delaiAussiPropres(int n) {
+    return 'Aussi pour les $n lignes qui ont leur propre délai';
+  }
+
+  @override
+  String get pourquoi => 'Pourquoi ?';
+
+  @override
+  String get raisonDelaiClient => 'Demande du client';
+
+  @override
+  String get raisonDelaiMatiere => 'Matière en retard';
+
+  @override
+  String get raisonDelaiAtelier => 'Retard de l\'atelier';
+
+  @override
+  String delaiChange(String numero, String date) {
+    return '$numero : nouveau délai le $date';
+  }
+
+  @override
+  String get notifBureauPause => 'Le bureau a mis ce travail en pause';
+
+  @override
+  String get notifBureauFin => 'Le bureau a terminé ce travail';
+
+  @override
+  String get premiereAuControle =>
+      '1ère pièce au contrôle : attendre la réponse';
+
+  @override
+  String get pcDemarrer => 'Démarrer';
+
+  @override
+  String get pcReprendre => 'Reprendre';
+
+  @override
+  String get pcPause => 'Pause';
+
+  @override
+  String get pcTerminer => 'Terminer';
+
+  @override
+  String get pcDebutEtFin => 'Début et fin';
+
+  @override
+  String get pcDemarrerTitre => 'Démarrer le travail';
+
+  @override
+  String get pcReprendreTitre => 'Reprendre le travail';
+
+  @override
+  String get pcPauseTitre => 'Mettre en pause';
+
+  @override
+  String get pcTerminerTitre => 'Terminer le travail';
+
+  @override
+  String pcFaitDemarrer(String numero) {
+    return '$numero : le temps tourne';
+  }
+
+  @override
+  String pcFaitPause(String numero) {
+    return '$numero : en pause';
+  }
+
+  @override
+  String pcFaitTerminer(String numero) {
+    return '$numero : travail terminé';
+  }
+
+  @override
+  String pcEnPauseDepuis(String heure) {
+    return 'En pause depuis $heure';
+  }
+
+  @override
+  String pcEnMarcheDepuis(String heure) {
+    return 'En marche depuis $heure';
+  }
+
+  @override
+  String get pcQuand => 'À quelle heure ?';
+
+  @override
+  String get pcMaintenant => 'Maintenant';
+
+  @override
+  String get pcAutreHeure => 'Autre heure';
+
+  @override
+  String get pcHeureFuture => 'Cette heure n\'est pas encore arrivée.';
+
+  @override
+  String pcHeureAvant(String heure) {
+    return 'Choisir une heure après $heure (dernier pointage).';
+  }
+
+  @override
+  String get pcQuantiteBonne => 'Pièces bonnes faites';
+
+  @override
+  String pcResteRevient(int n) {
+    return '$n pièces pas faites : elles reviennent dans « À affecter ».';
+  }
+
+  @override
+  String get pcTerminerAide =>
+      'Le temps s\'arrête. Si c\'était la dernière opération, la pièce passe à l\'étape suivante.';
+
+  @override
+  String get finLeLendemain => 'le lendemain';
+
+  @override
+  String get rechercherTravail => 'N°, pièce, client, ouvrier…';
+
+  @override
+  String trouvees(int n) {
+    return '$n trouvées';
+  }
+
+  @override
+  String get aucunDansCetteFile => 'Rien ici avec cette recherche';
+
+  @override
+  String suiviLimite(int n) {
+    return 'Les $n pièces les plus urgentes sont affichées. Utilisez la recherche ou les filtres pour les autres.';
+  }
+
+  @override
+  String get etatNonPaye => 'Non payé';
+
+  @override
+  String get etatPartiel => 'Payé en partie';
+
+  @override
+  String get etatPaye => 'Payé';
+
+  @override
+  String get etatPerte => 'En perte';
+
+  @override
+  String get etatChequeAttente => 'Chèque en attente';
+
+  @override
+  String resteAPayer(String montant) {
+    return 'reste $montant';
+  }
+
+  @override
+  String get rechercherLivraison => 'N° de pièce, BL, client, désignation…';
+
+  @override
+  String get toutLivrer => 'Tout';
+
+  @override
+  String get rienLivrer => 'Rien';
+
+  @override
+  String get allerEncaisser => 'Aller à l\'encaissement';
+
+  @override
+  String get prixParPiece => 'Prix par pièce';
+
+  @override
+  String prixQuantiteTotale(int n) {
+    return 'Prix pour les $n pièces';
+  }
+
+  @override
+  String get prixTotalHt => 'Prix total HT (DA)';
+
+  @override
+  String prixSoitTotal(String montant, int n) {
+    return 'Soit $montant HT pour les $n pièces';
+  }
+
+  @override
+  String prixSoitUnitaire(String montant, int n) {
+    return 'Soit $montant HT par pièce (× $n)';
+  }
 }

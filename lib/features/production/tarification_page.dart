@@ -65,6 +65,12 @@ class PrixDialog extends ConsumerStatefulWidget {
 
 class _PrixDialogState extends ConsumerState<PrixDialog> {
   final _prix = TextEditingController();
+
+  /// Prix saisi pour toute la quantité au lieu d'une pièce.
+  bool _total = false;
+
+  /// Prix d'une pièce, non arrondi (1 000 DA pour 3 pièces) ; null si la saisie est vide.
+  double? _unitaire;
   bool _prerempli = false;
   bool _retouche = false;
   String? _dernierPropose;
@@ -78,6 +84,31 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
       b.dispose();
     }
     super.dispose();
+  }
+
+  int get _quantite => widget.p.piece.quantite;
+
+  double? _lire() => double.tryParse(_prix.text.trim().replaceAll(',', '.'));
+
+  void _saisi(String _) => setState(() {
+    final v = _lire();
+    _unitaire = v == null ? null : (_total ? v / _quantite : v);
+  });
+
+  void _basculer(bool total) => setState(() {
+    _total = total;
+    final u = _unitaire;
+    if (u == null) return;
+    final suit = _dernierPropose != null && _prix.text == _dernierPropose;
+    _prix.text = (total ? u * _quantite : u).toStringAsFixed(2);
+    if (suit) _dernierPropose = _prix.text;
+  });
+
+  /// Prix proposé (prix convenu ou calcul) mis dans le champ, selon le mode choisi.
+  void _proposer(double u) {
+    // Au centime par pièce ; pour un prix global, le prix de la pièce n'est pas arrondi.
+    _unitaire = _total ? u : (u * 100).roundToDouble() / 100;
+    _prix.text = (_total ? u * _quantite : u).toStringAsFixed(2);
   }
 
   String get _cleFrais => [
@@ -97,14 +128,18 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
       _prerempli = true;
       // D4 / R3 : le prix convenu (devis accepté, prix fixe) passe avant le calcul.
       if (convenu != null) {
-        _prix.text = convenu.toStringAsFixed(2);
+        _proposer(convenu);
       } else if (pr != null && pr.cout + pr.totalFraisDivers > 0) {
-        _prix.text = _dernierPropose = pr.unitaire.toStringAsFixed(2);
+        _proposer(pr.unitaire);
+        _dernierPropose = _prix.text;
       }
     } else if (prop.hasValue && convenu == null && pr != null && _dernierPropose != null && _prix.text == _dernierPropose) {
       // Retouche facturée / frais divers changés : le prix proposé suit (s'il n'a pas été retapé).
-      final n = pr.unitaire.toStringAsFixed(2);
-      if (n != _dernierPropose) _prix.text = _dernierPropose = n;
+      final n = (_total ? pr.unitaire * _quantite : pr.unitaire).toStringAsFixed(2);
+      if (n != _dernierPropose) {
+        _proposer(pr.unitaire);
+        _dernierPropose = n;
+      }
     }
     Widget ligne(String a, String b, {bool gras = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -118,7 +153,8 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
       ),
     );
     return AlertDialog(
-      title: Text('${l.prixUnitaire} · ${widget.p.numero} ${widget.p.piece.designation}'),
+      scrollable: true,
+      title: Text('${l.fixerPrix} · ${widget.p.numero} ${widget.p.piece.designation}'),
       content: SizedBox(
         width: 500,
         child: Column(
@@ -229,13 +265,37 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
                 ),
             ],
             const SizedBox(height: 14),
+            if (_quantite > 1) ...[
+              SegmentedButton<bool>(
+                key: const Key('prix-mode'),
+                segments: [
+                  ButtonSegment(value: false, label: Text(l.prixParPiece)),
+                  ButtonSegment(value: true, label: Text(l.prixQuantiteTotale(_quantite))),
+                ],
+                selected: {_total},
+                onSelectionChanged: (v) => _basculer(v.first),
+              ),
+              const SizedBox(height: 12),
+            ],
             TextField(
               key: const Key('prix-saisie'),
               controller: _prix,
               autofocus: true,
+              onChanged: _saisi,
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-              decoration: InputDecoration(labelText: l.prixUnitaireDa, helperText: l.prixUnitaireAide, suffixText: 'DA'),
+              decoration: InputDecoration(labelText: _total ? l.prixTotalHt : l.prixUnitaire, suffixText: 'DA'),
             ),
+            if (_quantite > 1 && _unitaire != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  _total
+                      ? l.prixSoitUnitaire(montantDa(context, _unitaire!), _quantite)
+                      : l.prixSoitTotal(montantDa(context, _unitaire! * _quantite), _quantite),
+                  key: const Key('prix-equivalent'),
+                  style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.bleuNuit),
+                ),
+              ),
           ],
         ),
       ),
@@ -244,7 +304,7 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
         FilledButton(
           key: const Key('prix-valider'),
           onPressed: () async {
-            final prix = double.tryParse(_prix.text.trim().replaceAll(',', '.'));
+            final prix = _lire() == null ? null : _unitaire;
             if (prix == null) {
               afficherMessage(context, l.erreurNombre, erreur: true);
               return;

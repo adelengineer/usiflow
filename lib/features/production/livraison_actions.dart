@@ -11,6 +11,7 @@ import '../../domain/etapes.dart';
 import '../../domain/permissions.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../impression/impression.dart';
 import 'commandes_page.dart';
@@ -964,7 +965,9 @@ final aEncaisserToutProvider = StreamProvider<List<BlAEncaisser>>(
 /// Clients qui doivent de l'argent, par ancienneté (0–30, 31–60, 61–90, > 90 jours),
 /// crédit éventuel, relevé de compte PDF.
 class ClientsARelancer extends ConsumerWidget {
-  const ClientsARelancer({super.key});
+  const ClientsARelancer({super.key, required this.filtre, required this.onEffacer});
+  final FiltreListe filtre;
+  final VoidCallback onEffacer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -974,7 +977,12 @@ class ClientsARelancer extends ConsumerWidget {
       skipLoadingOnReload: true,
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
-      data: (cs) {
+      data: (tous) {
+        final actif = filtre.texte.isNotEmpty || filtre.clientId != null;
+        final cs = [
+          for (final c in tous)
+            if ((filtre.clientId == null || c.clientId == filtre.clientId) && filtre.contient([c.societe])) c,
+        ];
         final tot = [for (var i = 0; i < 4; i++) cs.fold<double>(0, (s, c) => s + c.tranches[i])];
         final entetes = [l.tranche0a30, l.tranche31a60, l.tranche61a90, l.trancheplus90];
         return ListView(
@@ -992,7 +1000,9 @@ class ClientsARelancer extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 10),
-            if (cs.isEmpty)
+            if (cs.isEmpty && actif)
+              SizedBox(height: 260, child: AucunResultat(onEffacer: onEffacer))
+            else if (cs.isEmpty)
               SizedBox(height: 260, child: ListeVide(l.aucunClientARelancer, icone: Icons.verified_outlined))
             else
               Card(

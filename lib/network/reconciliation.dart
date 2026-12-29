@@ -145,6 +145,55 @@ class ReconciliationServeur {
     );
   }
 
+  /// Travail pointé (en partie) par le bureau : la suite des pointages doit rester possible
+  /// (début → pause → reprise → fin). Une ligne du téléphone qui n'y entre pas (deuxième
+  /// DÉBUT, PAUSE ou FIN après la FIN du bureau) est écartée : ni temps ni quantité comptés
+  /// deux fois, et un travail terminé par le bureau ne se rouvre pas. Vrai si écarté.
+  Future<bool> _prioriteBureau(String affectationId, String appareilId) async {
+    final pts = await _pointages(affectationId);
+    bool duPc(Pointage x) => x.source == PointageBureau.sourcePc;
+    if (!pts.any(duPc)) return false;
+    final aEcarter = <String>{};
+    final finPc = pts.where((x) => x.type == 'fin' && duPc(x)).lastOrNull;
+    // Poste hors ligne qui envoie sa FIN alors que le Serveur avait déjà celle du
+    // téléphone (pièce peut-être déjà contrôlée) : la première arrivée reste.
+    final dejaFinie = pts.any((x) => x.type == 'fin' && !duPc(x) && x.appareilOrigine != appareilId);
+    if (finPc != null && finPc.appareilOrigine == appareilId && dejaFinie) {
+      aEcarter.addAll([
+        for (final x in pts)
+          if (duPc(x) && x.appareilOrigine == appareilId) x.id,
+      ]);
+    } else if (finPc != null) {
+      for (final x in pts) {
+        if (duPc(x)) continue;
+        if (x.type == 'fin' || x.horodatage.isAfter(finPc.horodatage)) aEcarter.add(x.id);
+      }
+    }
+    Pointage? avant;
+    var marche = false;
+    for (final x in pts) {
+      if (aEcarter.contains(x.id)) continue;
+      final ouvre = x.type == 'debut' || x.type == 'reprise' || x.type == 'reglage';
+      // RÉGLAGE puis DÉBUT : suite normale.
+      final double = ouvre && marche && !(avant?.type == 'reglage' && x.type == 'debut');
+      final pauseDePlus = x.type == 'pause' && !marche;
+      if (double || pauseDePlus) {
+        if (!duPc(x)) {
+          aEcarter.add(x.id);
+          continue;
+        }
+        if (avant != null && !duPc(avant)) aEcarter.add(avant.id);
+      }
+      avant = x;
+      if (ouvre) marche = true;
+      if (x.type == 'pause' || x.type == 'fin') marche = false;
+    }
+    for (final id in aEcarter) {
+      await _supprimerPointage(id, note: 'doublon');
+    }
+    return aEcarter.isNotEmpty;
+  }
+
   /// Une affectation : FIN en double, « FIN par erreur » trop tardive, travail sur une
   /// affectation retirée, puis statut déduit des pointages (le temps réel fait foi,
   /// pas l'heure de l'appareil).
@@ -153,6 +202,12 @@ class ReconciliationServeur {
     if (a == null) return;
     final op = await (db.select(db.operations)..where((o) => o.id.equals(a.operationId))).getSingle();
     final p = await flux.piece(op.pieceId);
+
+    // Le bureau a pointé à la place de l'ouvrier (téléphone éteint) puis le téléphone
+    // revient avec ses propres pointages : ceux du bureau font foi.
+    if (await _prioriteBureau(id, appareilId)) {
+      await conflit(CodeConflit.finDoublon, pieceId: p.id, affectationId: id, appareilId: appareilId);
+    }
 
     // B2 — deux FIN valides : on garde celle du téléphone (heure réelle), sinon la première.
     var pts = await _pointages(id);

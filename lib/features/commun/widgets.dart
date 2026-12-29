@@ -468,8 +468,12 @@ class BarreOnglet extends StatelessWidget {
 /// barre de défilement visible et déplaçable, molette (sur une zone qui ne défile pas
 /// verticalement, ou Maj + molette partout) et boutons ◀ ▶.
 class DefilementHorizontal extends StatefulWidget {
-  const DefilementHorizontal({super.key, required this.children});
+  const DefilementHorizontal({super.key, required this.children, this.montrer, this.jeton});
   final List<Widget> children;
+
+  /// Colonne à amener à l'écran, une fois par [jeton] (« Aller à la pièce »).
+  final int? montrer;
+  final int? jeton;
 
   @override
   State<DefilementHorizontal> createState() => _DefilementHorizontalState();
@@ -492,6 +496,21 @@ class _DefilementHorizontalState extends State<DefilementHorizontal> {
     super.dispose();
   }
 
+  int? _jetonTraite;
+
+  /// Colonnes de même largeur : la position se calcule sans les construire toutes.
+  void _montrerColonne() {
+    final i = widget.montrer;
+    if (i == null || i < 0 || widget.jeton == null || widget.jeton == _jetonTraite) return;
+    _jetonTraite = widget.jeton;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_c.hasClients || !_c.position.hasContentDimensions) return;
+      final p = _c.position;
+      final colonne = (p.maxScrollExtent + p.viewportDimension) / widget.children.length;
+      _c.jumpTo((colonne * (i + 0.5) - p.viewportDimension / 2).clamp(p.minScrollExtent, p.maxScrollExtent));
+    });
+  }
+
   void _aller(double delta) {
     if (!_c.hasClients) return;
     final p = _c.position;
@@ -504,6 +523,7 @@ class _DefilementHorizontalState extends State<DefilementHorizontal> {
 
   @override
   Widget build(BuildContext context) {
+    _montrerColonne();
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // Commandes en HAUT : boutons ◀ ▶ puis barre de défilement, pour ne jamais
     // recouvrir les cartes du bas des colonnes.

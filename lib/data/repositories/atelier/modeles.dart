@@ -7,6 +7,7 @@ class PieceAAffecter {
   const PieceAAffecter({
     required this.piece,
     required this.societe,
+    this.clientId = '',
     required this.delai,
     required this.rejetee,
     required this.operationId,
@@ -30,7 +31,7 @@ class PieceAAffecter {
     this.nature = 'usinage',
   });
   final Piece piece;
-  final String societe;
+  final String societe, clientId;
   final DateTime delai;
 
   /// Revenue du contrôle (retouche).
@@ -149,7 +150,12 @@ class TravailEnFile {
     this.pretesPrecedente,
     this.controlePremiere = false,
     this.operationId,
+    this.clientId = '',
+    this.societe = '',
+    this.reference,
   });
+  final String clientId, societe;
+  final String? reference;
   final Affectation affectation;
   final String pieceId;
   final String numero;

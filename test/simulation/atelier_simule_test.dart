@@ -290,8 +290,8 @@ void main() {
     final a = await w.atelier.affecter(pieceId: p, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, acteur: w.resp);
     await w.atelier.saisirFiche(
       a,
-      debut: w.s.horloge.maintenant(),
-      fin: w.s.horloge.maintenant().add(const Duration(hours: 1)),
+      debut: w.s.horloge.maintenant().subtract(const Duration(hours: 1)),
+      fin: w.s.horloge.maintenant(),
       quantite: 2,
       acteur: w.resp,
     );

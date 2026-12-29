@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/util/delais.dart';
 import '../../core/util/horloge.dart';
 import '../../core/util/numerotation.dart';
+import '../../core/util/recherche_sql.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
 import 'sequences_repository.dart';
@@ -298,8 +300,15 @@ class CommandesRepository {
             ..orderBy([(a) => OrderingTerm.asc(a.designation)]))
           .get();
 
-  Stream<List<CommandeResume>> surveiller({String filtre = '', int limite = 200}) {
-    final f = '%${filtre.trim().toLowerCase()}%';
+  Stream<List<CommandeResume>> surveiller({String filtre = '', int limite = 200, String? clientId, bool enRetard = false}) {
+    // Recherche aussi dans les pièces (désignation, référence) et le n° de BC du client.
+    final f = conditionRecherche(filtre, const [
+      'c.numero',
+      'c.numero_provisoire',
+      'cl.societe',
+      'c.bc_client',
+      "(SELECT group_concat(p.designation || ' ' || IFNULL(p.reference, ''), ' ') FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0)",
+    ], premiere: 4);
     return db
         .customSelect(
           '''
@@ -312,11 +321,19 @@ FROM (
   -- Les [limite] commandes d'abord, les comptes ensuite : sinon SQLite compte les pièces
   -- de TOUTES les commandes avant de trier (1,5 s sur un an de travail).
   SELECT c.*, cl.societe AS societe FROM commande c JOIN client cl ON cl.id = c.client_id
-  WHERE c.supprime = 0 AND (?1 = '%%' OR lower(IFNULL(c.numero, IFNULL(c.numero_provisoire, ''))) LIKE ?1 OR lower(cl.societe) LIKE ?1)
+  WHERE c.supprime = 0 AND (?1 IS NULL OR c.client_id = ?1)
+    AND (?3 IS NULL OR EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'active'
+      AND +p.etape_actuelle NOT IN ('livraison','paiement','archive') AND IFNULL(p.delai, c.delai) < ?3))
+    AND (${f.sql})
   ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC LIMIT ?2
 ) c
 ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC''',
-          variables: [Variable.withString(f), Variable.withInt(limite)],
+          variables: [
+            Variable<String>(clientId),
+            Variable.withInt(limite),
+            Variable<String>(enRetard ? debutJourLocal(horloge.maintenant()).toIso8601String() : null),
+            ...f.variables,
+          ],
           readsFrom: {db.commandes, db.clients, db.pieces},
         )
         .watch()

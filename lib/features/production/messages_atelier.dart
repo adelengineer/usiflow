@@ -10,6 +10,7 @@ import '../../l10n/l10n.dart';
 import '../../network/reconciliation.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
+import 'aller_a.dart';
 import 'commun_production.dart';
 
 /// Messages de l'atelier (téléphone ↔ bureau) : libellés, icônes et cartes communs.
@@ -42,6 +43,8 @@ String libelleNotification(AppLocalizations l, String type) => switch (type) {
   TypeNotification.premiereRefusee => l.notifPremiereRefusee,
   TypeNotification.rebutMachine => l.notifRebutMachine,
   TypeNotification.commandeModifiee => l.notifCommandeModifiee,
+  TypeNotification.bureauPause => l.notifBureauPause,
+  TypeNotification.bureauFin => l.notifBureauFin,
   TypeNotification.conflitSynchro => l.notifConflitSynchro,
   _ => type,
 };
@@ -98,36 +101,51 @@ class CarteMessage extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icone, color: couleur, size: grand ? 30 : 24),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  libelleNotification(l, m.n.type),
-                  style: TextStyle(fontWeight: FontWeight.w800, color: couleur, fontSize: grand ? 17 : 14),
+      // Peu de place (volet étroit, téléphone) : les boutons passent sous le texte.
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final dessous = box.maxWidth < 560;
+          final ligne = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icone, color: couleur, size: grand ? 30 : 24),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      libelleNotification(l, m.n.type),
+                      style: TextStyle(fontWeight: FontWeight.w800, color: couleur, fontSize: grand ? 17 : 14),
+                    ),
+                    if (piece != null)
+                      Text(
+                        piece,
+                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: grand ? 16 : 13),
+                      ),
+                    if ((m.n.texte ?? '').isNotEmpty) Text(texteNotification(l, m.n)!, style: TextStyle(fontSize: grand ? 16 : 13)),
+                    if ((m.n.reponse ?? '').isNotEmpty)
+                      Text('${l.reponseLabel} : ${m.n.reponse}', style: const TextStyle(fontStyle: FontStyle.italic)),
+                    Text(
+                      [if (m.auteur != null) m.auteur!, ltr(h.format(m.n.date.toLocal()))].join(' · '),
+                      style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
+                    ),
+                  ],
                 ),
-                if (piece != null)
-                  Text(
-                    piece,
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: grand ? 16 : 13),
-                  ),
-                if ((m.n.texte ?? '').isNotEmpty) Text(texteNotification(l, m.n)!, style: TextStyle(fontSize: grand ? 16 : 13)),
-                if ((m.n.reponse ?? '').isNotEmpty)
-                  Text('${l.reponseLabel} : ${m.n.reponse}', style: const TextStyle(fontStyle: FontStyle.italic)),
-                Text(
-                  [if (m.auteur != null) m.auteur!, ltr(h.format(m.n.date.toLocal()))].join(' · '),
-                  style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
-                ),
-              ],
-            ),
-          ),
-          if (actions.isNotEmpty) ...[const SizedBox(width: 8), Wrap(spacing: 6, runSpacing: 6, children: actions)],
-        ],
+              ),
+              if (actions.isNotEmpty && !dessous) ...[const SizedBox(width: 8), Wrap(spacing: 6, runSpacing: 6, children: actions)],
+            ],
+          );
+          if (!dessous || actions.isEmpty) return ligne;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ligne,
+              const SizedBox(height: 6),
+              Wrap(alignment: WrapAlignment.end, spacing: 6, runSpacing: 6, children: actions),
+            ],
+          );
+        },
       ),
     );
   }
@@ -155,6 +173,7 @@ class MessagesAtelierBureau extends ConsumerWidget {
             key: Key('message-${m.n.id}'),
             m: m,
             actions: [
+              if (m.n.pieceId != null) ...[BoutonAllerA(pieceId: m.n.pieceId!), BoutonFiche(pieceId: m.n.pieceId!)],
               if (m.n.type == TypeNotification.probleme)
                 FilledButton.tonalIcon(
                   key: Key('repondre-${m.n.id}'),

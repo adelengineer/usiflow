@@ -6,37 +6,78 @@ import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/clients_repository.dart';
 import '../../data/repositories/commandes_repository.dart';
+import '../../data/repositories/suivi_repository.dart' show PieceSuivi;
 import '../../domain/etapes.dart';
 import '../../domain/permissions.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/cible.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../settings/clients_tab.dart';
+import '../shell/sections.dart';
+import 'aller_a.dart';
 import 'commandes_changements.dart';
 import 'commun_production.dart';
+import 'etapes_pages.dart' show filtresEtapesProvider;
 import '../../core/util/delais.dart';
 
-class _FiltreCommandes extends Notifier<String> {
+/// Commandes affichées ; la recherche porte sur toutes (n°, client, BC, pièces).
+class _LimiteCommandes extends Notifier<int> {
+  static const page = 200;
   @override
-  String build() => '';
-  void definir(String v) => state = v;
+  int build() => page;
+  void plus() => state += page;
 }
 
-final _filtreCommandesProvider = NotifierProvider<_FiltreCommandes, String>(_FiltreCommandes.new);
-final commandesListeProvider = StreamProvider<List<CommandeResume>>(
-  (ref) => ref.watch(commandesRepoProvider).surveiller(filtre: ref.watch(_filtreCommandesProvider)),
+final _limiteCommandesProvider = NotifierProvider<_LimiteCommandes, int>(_LimiteCommandes.new);
+const _cleFiltre = 'commandes';
+final commandesListeProvider = StreamProvider<List<CommandeResume>>((ref) {
+  final f = ref.watch(filtresEtapesProvider.select((m) => m[_cleFiltre])) ?? FiltreListe.vide;
+  return ref
+      .watch(commandesRepoProvider)
+      .surveiller(filtre: f.texte, clientId: f.clientId, enRetard: f.enRetard, limite: ref.watch(_limiteCommandesProvider));
+});
+final _clientsCommandesProvider = StreamProvider<Map<String, String>>(
+  (ref) => ref.watch(suiviRepoProvider).surveillerClients(inclureArchives: true),
 );
 
 /// Commandes : la société d'abord, puis les pièces (maquette).
-class CommandesPage extends ConsumerWidget {
+class CommandesPage extends ConsumerStatefulWidget {
   const CommandesPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CommandesPage> createState() => _CommandesPageState();
+}
+
+class _CommandesPageState extends ConsumerState<CommandesPage> {
+  int? _jetonCible;
+
+  void _filtrer(FiltreListe f) => ref.read(filtresEtapesProvider.notifier).definir(_cleFiltre, f);
+
+  /// « Aller à la pièce » : enlève les filtres, puis cherche le numéro si la commande est ancienne.
+  void _suivreCible(Cible? c, List<CommandeResume>? cmds, FiltreListe filtre) {
+    if (c == null || cmds == null || c.jeton == _jetonCible) return;
+    if (cmds.any((x) => x.commande.id == c.id)) {
+      _jetonCible = c.jeton;
+      return;
+    }
+    final suivant = filtre.actif ? FiltreListe.vide : FiltreListe(texte: c.numero);
+    if (!filtre.actif) _jetonCible = c.jeton;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _filtrer(suivant);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
+    final filtre = ref.watch(filtresEtapesProvider)[_cleFiltre] ?? FiltreListe.vide;
     final session = ref.watch(sessionProvider)!;
     final peutValider = session.permissions.confirme(EtapeCode.commande);
     final liste = ref.watch(commandesListeProvider);
+    _suivreCible(ciblePour(ref.watch(cibleProvider), Section.commandes), liste.isLoading ? null : liste.value, filtre);
+    final plus = (liste.value?.length ?? 0) >= ref.watch(_limiteCommandesProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -48,12 +89,13 @@ class CommandesPage extends ConsumerWidget {
               icon: const Icon(Icons.add),
               label: Text(l.nouvelleCommande),
             ),
-            SizedBox(
-              width: 300,
-              child: TextField(
-                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.rechercherCommande, isDense: true),
-                onChanged: ref.read(_filtreCommandesProvider.notifier).definir,
-              ),
+            BarreFiltres(
+              cleChamp: const Key('commandes-recherche'),
+              filtre: filtre,
+              onChange: _filtrer,
+              aide: l.rechercherCommande,
+              attente: const Duration(milliseconds: 300),
+              clients: ref.watch(_clientsCommandesProvider).value ?? const {},
             ),
           ],
         ),
@@ -62,16 +104,35 @@ class CommandesPage extends ConsumerWidget {
             skipLoadingOnReload: true,
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
-            data: (cmds) => cmds.isEmpty
+            data: (cmds) => cmds.isEmpty && filtre.actif
+                ? AucunResultat(onEffacer: () => _filtrer(FiltreListe.vide))
+                : cmds.isEmpty
                 ? ListeVide(l.aucuneCommande, icone: Icons.receipt_long_outlined)
                 : Card(
-                    child: ListView.separated(
-                      itemCount: cmds.length,
-                      separatorBuilder: (_, _) => const Divider(),
+                    child: ListeCiblable(
+                      section: Section.commandes,
+                      ids: [for (final c in cmds) c.commande.id],
+                      pied: !plus
+                          ? null
+                          : Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Center(
+                                child: OutlinedButton.icon(
+                                  key: const Key('commandes-afficher-plus'),
+                                  onPressed: ref.read(_limiteCommandesProvider.notifier).plus,
+                                  icon: const Icon(Icons.expand_more),
+                                  label: Text(l.afficherPlus(cmds.length)),
+                                ),
+                              ),
+                            ),
                       itemBuilder: (context, i) {
                         final c = cmds[i];
                         return ListTile(
                           key: Key('commande-${c.commande.id}'),
+                          onTap: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => PiecesCommandeDialog(c: c),
+                          ),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                           title: Wrap(
                             spacing: 10,
@@ -143,6 +204,49 @@ class CommandesPage extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+final _piecesDeLaCommandeProvider = StreamProvider.autoDispose.family<List<PieceSuivi>, String>(
+  (ref, id) => ref.watch(suiviRepoProvider).surveiller(commandeId: id, inclureArchives: true),
+);
+
+/// Clic sur une commande : ses pièces, l'étape où se trouve chacune, et « Aller à la pièce ».
+class PiecesCommandeDialog extends ConsumerWidget {
+  const PiecesCommandeDialog({super.key, required this.c});
+  final CommandeResume c;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final pieces = [...ref.watch(_piecesDeLaCommandeProvider(c.commande.id)).value ?? const <PieceSuivi>[]]
+      ..sort((a, b) => a.piece.ligne.compareTo(b.piece.ligne));
+    return AlertDialog(
+      title: Text('${c.numeroAffiche} · ${c.societe}'),
+      content: SizedBox(
+        width: 760,
+        child: ListView.separated(
+          shrinkWrap: true,
+          itemCount: pieces.length,
+          separatorBuilder: (_, _) => const Divider(),
+          itemBuilder: (_, i) {
+            final p = pieces[i];
+            final annulee = p.piece.statut == 'annulee';
+            return LignePiece(
+              p: p,
+              sousTitre: annulee
+                  ? Etiquette(l.commandeAnnuleeCourt, fond: AppColors.erreurFond, couleur: AppColors.rouge)
+                  : EtiquetteEtape(p.piece.etapeActuelle),
+              actions: [
+                BoutonDelai(p: p),
+                if (!annulee && p.piece.etapeActuelle != EtapeCode.commande.name) BoutonAllerA(pieceId: p.piece.id),
+              ],
+            );
+          },
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer))],
     );
   }
 }

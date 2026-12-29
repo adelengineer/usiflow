@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
 import '../../core/util/ids.dart';
+import '../../core/util/recherche_sql.dart';
 import '../../domain/etapes.dart';
 import '../db/database.dart';
 import 'commandes_repository.dart';
@@ -181,20 +182,33 @@ class EncaissementsRepository {
     );
   }
 
-  Selectable<QueryRow> _requeteAEncaisser(int limite, String? clientId) => db.customSelect(
-    '''
+  Selectable<QueryRow> _requeteAEncaisser(int limite, String? clientId, [String filtre = '']) {
+    final f = conditionRecherche(filtre, const [
+      'l.numero_bl',
+      '(SELECT cl.societe FROM client cl WHERE cl.id = l.client_id)',
+      "(SELECT group_concat(IFNULL(p.numero, '') || ' ' || p.designation, ' ') FROM livraison_ligne ll "
+          'JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id = l.id AND ll.supprime = 0)',
+      "(SELECT group_concat(f.numero, ' ') FROM facture f WHERE f.livraison_id = l.id AND f.supprime = 0)",
+    ], premiere: 3);
+    return db.customSelect(
+      '''
 SELECT l.id FROM livraison l
-WHERE l.supprime = 0 AND l.statut = 'valide' AND (?2 IS NULL OR l.client_id = ?2)
+WHERE l.supprime = 0 AND l.statut = 'valide' AND (?2 IS NULL OR l.client_id = ?2) AND (${f.sql})
   AND IFNULL((SELECT f.montant_ttc FROM facture f WHERE f.livraison_id = l.id AND f.supprime = 0 AND f.statut = 'valide' LIMIT 1), $sqlMontant)
     - (SELECT IFNULL(SUM(pa.montant), 0) FROM paiement pa WHERE pa.livraison_id = l.id AND pa.supprime = 0 AND pa.statut = 'valide') >= 0.5
 ORDER BY l.date, l.numero_bl LIMIT ?1''',
-    variables: [Variable.withInt(limite), Variable<String>(clientId)],
-    readsFrom: {db.livraisons, db.livraisonLignes, db.paiements, db.factures, db.clients},
-  );
+      variables: [Variable.withInt(limite), Variable<String>(clientId), ...f.variables],
+      readsFrom: {db.livraisons, db.livraisonLignes, db.paiements, db.factures, db.clients},
+    );
+  }
 
   /// BL valides pas encore soldés (les plus anciens d'abord). [clientId] : un seul client.
-  Stream<List<BlAEncaisser>> surveillerAEncaisser({int limite = 300, String? clientId}) =>
-      _requeteAEncaisser(limite, clientId).watch().asyncMap((rows) async => [for (final r in rows) await detail(r.read<String>('id'))]);
+  /// [filtre] : n° de BL ou de facture, client, pièces livrées.
+  Stream<List<BlAEncaisser>> surveillerAEncaisser({int limite = 300, String? clientId, String filtre = ''}) => _requeteAEncaisser(
+    limite,
+    clientId,
+    filtre,
+  ).watch().asyncMap((rows) async => [for (final r in rows) await detail(r.read<String>('id'))]);
 
   Future<List<BlAEncaisser>> aEncaisser({int limite = 100000, String? clientId}) async => [
     for (final r in await _requeteAEncaisser(limite, clientId).get()) await detail(r.read<String>('id')),

@@ -7,13 +7,15 @@ import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/recherche_repository.dart';
 import '../../device/config_appareil.dart';
-import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../network/synchronisation.dart';
 import '../../providers.dart';
 import '../commun/disposition.dart';
 import '../commun/widgets.dart';
 import '../production/alertes_delai.dart';
+import '../production/aller_a.dart';
+import '../production/atelier_pages.dart' show compteursAFaireProvider;
+import '../production/commun_production.dart' show EtiquetteEtape;
 import '../production/commandes_page.dart' show ouvrirNouvelleCommande;
 import '../settings/licence_tab.dart';
 import '../settings/parametres_page.dart' show ongletLicence, ongletParametresProvider, ongletSauvegarde;
@@ -21,34 +23,31 @@ import '../settings/rappel_copie.dart';
 import 'sections.dart';
 
 /// Badges de la barre latérale (compteurs à traiter).
-final _badgesProvider = StreamProvider<Map<Section, int>>((ref) {
-  return ref
-      .watch(tableauDeBordRepoProvider)
-      .surveillerCompteurs()
-      .map(
-        (c) => {
-          Section.todo:
-              c.aAffecter +
-              c.rejetees +
-              c.enRetard +
-              c.tempsAVerifier +
-              c.matiereNonAchetee +
-              c.fichesNonRendues +
-              c.messages +
-              c.controlesAtelier +
-              c.pointagesAVerifier +
-              c.sousTraitance +
-              c.achatsAlertes +
-              c.chequesEchus,
-          Section.affectation: c.aAffecter,
-          Section.achats: c.matiereNonAchetee + c.achatsAlertes,
-          Section.saisie: c.fichesNonRendues,
-          Section.notifications: c.rejetees + c.messages,
-          Section.controle: c.controlesAtelier,
-          Section.journee: c.pointagesAVerifier,
-          Section.sousTraitance: c.sousTraitance,
-        },
-      );
+final _badgesProvider = Provider<Map<Section, int>>((ref) {
+  final c = ref.watch(compteursAFaireProvider).value;
+  if (c == null) return const {};
+  return {
+    Section.todo:
+        // Les pièces rejetées sont déjà dans « À affecter ».
+        c.aAffecter +
+        c.enRetard +
+        c.tempsAVerifier +
+        c.matiereNonAchetee +
+        c.fichesNonRendues +
+        c.messages +
+        c.controlesAtelier +
+        c.pointagesAVerifier +
+        c.sousTraitance +
+        c.achatsAlertes +
+        c.chequesEchus,
+    Section.affectation: c.aAffecter,
+    Section.achats: c.matiereNonAchetee + c.achatsAlertes,
+    Section.saisie: c.fichesNonRendues,
+    Section.notifications: c.rejetees + c.messages,
+    Section.controle: c.controlesAtelier,
+    Section.journee: c.pointagesAVerifier,
+    Section.sousTraitance: c.sousTraitance,
+  };
 });
 
 class _FocusRecherche extends Intent {
@@ -98,7 +97,10 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
           _FocusRecherche: CallbackAction<_FocusRecherche>(onInvoke: (_) => _focusRecherche.requestFocus()),
           _NouvelleCommande: CallbackAction<_NouvelleCommande>(
             onInvoke: (_) {
-              if (Section.commandes.autorisee(session.permissions)) context.go(Section.commandes.route);
+              if (Section.commandes.autorisee(session.permissions) && !ref.read(lectureSeuleProvider)) {
+                context.go(Section.commandes.route);
+                ouvrirNouvelleCommande(context);
+              }
               return null;
             },
           ),
@@ -202,7 +204,7 @@ class _BarreLaterale extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final session = ref.watch(sessionProvider)!;
-    final badges = ref.watch(_badgesProvider).value ?? const {};
+    final badges = ref.watch(_badgesProvider);
     bool ok(Section s) => s.autorisee(session.permissions);
     Widget element(Section s) => _ElementNav(section: s, actif: chemin == s.route, badge: badges[s] ?? 0, repliee: repliee);
     final basculer = IconButton(
@@ -325,7 +327,7 @@ class _Cloche extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final n = ref.watch(_badgesProvider).value?[Section.notifications] ?? 0;
+    final n = ref.watch(_badgesProvider)[Section.notifications] ?? 0;
     return IconButton(
       key: const Key('nav-notifications'),
       tooltip: Section.notifications.titre(context.l10n),
@@ -600,7 +602,11 @@ class _ChampRechercheState extends ConsumerState<_ChampRecherche> {
           textEditingController: _controleur,
           optionsBuilder: (v) => ref.read(rechercheRepoProvider).rechercher(v.text),
           displayStringForOption: (r) => r.numero ?? r.designation,
-          onSelected: (_) => context.go(Section.suivi.route),
+          onSelected: (r) {
+            _controleur.clear();
+            widget.focusNode.unfocus();
+            allerALaPiece(context, ref, r.pieceId);
+          },
           fieldViewBuilder: (context, controller, focus, onSubmit) => TextField(
             key: const Key('recherche'),
             controller: controller,
@@ -628,38 +634,53 @@ class _ChampRechercheState extends ConsumerState<_ChampRecherche> {
           ),
           optionsViewBuilder: (context, onSelected, options) => Align(
             alignment: AlignmentDirectional.topStart,
-            child: Material(
-              elevation: 8,
-              borderRadius: BorderRadius.circular(10),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560, maxHeight: 420),
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: EdgeInsets.zero,
-                  children: [
-                    for (final r in options)
-                      ListTile(
-                        onTap: () => onSelected(r),
-                        title: Text.rich(
-                          TextSpan(
+            child: Builder(
+              builder: (context) => Material(
+                elevation: 8,
+                borderRadius: BorderRadius.circular(10),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560, maxHeight: 420),
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    children: [
+                      for (final (i, r) in options.indexed)
+                        ListTile(
+                          key: Key('resultat-${r.pieceId}'),
+                          // La ligne choisie au clavier (flèches), ouverte par Entrée.
+                          selected: AutocompleteHighlightedOption.of(context) == i,
+                          selectedTileColor: AppColors.infoFond,
+                          onTap: () => onSelected(r),
+                          title: Text.rich(
+                            TextSpan(
+                              children: [
+                                if (r.numero != null)
+                                  TextSpan(
+                                    text: '${r.numero} · ',
+                                    style: const TextStyle(fontWeight: FontWeight.w700),
+                                  ),
+                                TextSpan(text: r.designation),
+                              ],
+                            ),
+                          ),
+                          subtitle: r.societe == null ? null : Text(r.societe!),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              if (r.numero != null)
-                                TextSpan(
-                                  text: '${r.numero} · ',
-                                  style: const TextStyle(fontWeight: FontWeight.w700),
-                                ),
-                              TextSpan(text: r.designation),
+                              if (r.annulee)
+                                Etiquette(l.commandeAnnuleeCourt, fond: AppColors.erreurFond, couleur: AppColors.rouge)
+                              else
+                                EtiquetteEtape(r.etape),
+                              BoutonFiche(pieceId: r.pieceId),
                             ],
                           ),
                         ),
-                        subtitle: r.societe == null ? null : Text(r.societe!),
-                        trailing: Etiquette(EtapeCode.depuisCode(r.etape) == null ? r.etape : l.etape(EtapeCode.depuisCode(r.etape)!)),
+                      Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Text(l.rechercheAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
                       ),
-                    Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Text(l.rechercheAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

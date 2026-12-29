@@ -132,7 +132,8 @@ class CartePointagesAVerifier extends ConsumerWidget {
                       ].join(' → '),
                       if (p.pointage.note == 'fiche_perdue') l.noteFichePerdue,
                       if (p.pointage.note == 'heure_declaree') l.noteHeureDeclaree,
-                      if ((p.pointage.ecartFlux ?? 0) > 0) '${l.quantite} ${p.pointage.quantiteFaite} : ${l.excedentFlux(p.pointage.ecartFlux!)}',
+                      if ((p.pointage.ecartFlux ?? 0) > 0)
+                        '${l.quantite} ${p.pointage.quantiteFaite} : ${l.excedentFlux(p.pointage.ecartFlux!)}',
                     ].join(' · '),
                   ),
                   trailing: Wrap(
@@ -150,7 +151,11 @@ class CartePointagesAVerifier extends ConsumerWidget {
                             );
                             final n = int.tryParse(q ?? '');
                             if (n == null || !context.mounted) return;
-                            await executer(context, () => repo.corrigerQuantiteFin(p.pointage.id, quantite: n, acteur: acteur), succes: l.pointageCorrige);
+                            await executer(
+                              context,
+                              () => repo.corrigerQuantiteFin(p.pointage.id, quantite: n, acteur: acteur),
+                              succes: l.pointageCorrige,
+                            );
                           },
                           child: Text(l.corrigerQuantite),
                         ),

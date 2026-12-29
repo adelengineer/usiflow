@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +23,8 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
+import 'aller_a.dart';
+import 'commandes_changements.dart' show BoutonDelai;
 import 'commandes_page.dart' show peutConfirmer;
 import 'plan_widgets.dart';
 import 'stock_page.dart';
@@ -207,7 +211,11 @@ Future<bool> executerFin(BuildContext context, Future<void> Function(bool forcer
           content: Text(l.depassePrecedenteConfirmer),
           actions: [
             TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
-            FilledButton(key: const Key('depasse-precedente-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.declarerQuandMeme)),
+            FilledButton(
+              key: const Key('depasse-precedente-ok'),
+              onPressed: () => Navigator.of(c).pop(true),
+              child: Text(l.declarerQuandMeme),
+            ),
           ],
         ),
       );
@@ -226,7 +234,9 @@ Future<bool> reculerPiece(BuildContext context, WidgetRef ref, String pieceId, (
   final acteur = ref.read(acteurProvider);
   final p = await flux.piece(pieceId);
   var matiereRendue = true;
-  if (p.etapeActuelle == EtapeCode.fabrication.name && await flux.precedente(p) == EtapeCode.achats.name && await flux.matiereDuStock(pieceId)) {
+  if (p.etapeActuelle == EtapeCode.fabrication.name &&
+      await flux.precedente(p) == EtapeCode.achats.name &&
+      await flux.matiereDuStock(pieceId)) {
     if (!context.mounted) return false;
     final r = await showDialog<bool>(
       context: context,
@@ -236,7 +246,11 @@ Future<bool> reculerPiece(BuildContext context, WidgetRef ref, String pieceId, (
         content: Text(l.matiereRevientAuStock),
         actions: [
           TextButton(key: const Key('matiere-rendue-non'), onPressed: () => Navigator.of(c).pop(false), child: Text(l.matiereDejaUtilisee)),
-          FilledButton(key: const Key('matiere-rendue-oui'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.matiereRemiseAuStock)),
+          FilledButton(
+            key: const Key('matiere-rendue-oui'),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(l.matiereRemiseAuStock),
+          ),
         ],
       ),
     );
@@ -259,7 +273,11 @@ Future<bool> reculerPiece(BuildContext context, WidgetRef ref, String pieceId, (
           content: Text(l.machineAuTravailConfirmer),
           actions: [
             TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
-            FilledButton(key: const Key('machine-au-travail-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.reculerQuandMeme)),
+            FilledButton(
+              key: const Key('machine-au-travail-ok'),
+              onPressed: () => Navigator.of(c).pop(true),
+              child: Text(l.reculerQuandMeme),
+            ),
           ],
         ),
       );
@@ -337,12 +355,15 @@ class TexteDelai extends ConsumerWidget {
           color: retard ? AppColors.rouge : AppColors.texteSecondaire,
         ),
         const SizedBox(width: 4),
-        Text(
-          dateCourte(context, delai),
-          style: TextStyle(
-            fontSize: 12,
-            color: retard ? AppColors.rouge : AppColors.texteSecondaire,
-            fontWeight: retard ? FontWeight.w700 : null,
+        Flexible(
+          child: Text(
+            dateCourte(context, delai),
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              color: retard ? AppColors.rouge : AppColors.texteSecondaire,
+              fontWeight: retard ? FontWeight.w700 : null,
+            ),
           ),
         ),
       ],
@@ -534,16 +555,22 @@ Future<void> ouvrirFichePiece(BuildContext context, PieceSuivi p) => showDialog<
 final _historiqueProvider = StreamProvider.family<List<EvenementPiece>, String>(
   (ref, id) => ref.watch(suiviRepoProvider).surveillerHistorique(id),
 );
+final _pieceProvider = StreamProvider.autoDispose.family<PieceSuivi?, String>(
+  (ref, id) => ref.watch(suiviRepoProvider).surveillerPiece(id),
+);
 final _matiereProvider = StreamProvider.family<List<Achat>, String>((ref, id) => ref.watch(suiviRepoProvider).surveillerMatierePiece(id));
 final _tempsProvider = FutureProvider.family<EstimeReel, String>((ref, id) => ref.watch(performanceRepoProvider).estimeReel(id));
 
 class FichePiece extends ConsumerWidget {
-  const FichePiece({super.key, required this.p});
-  final PieceSuivi p;
+  const FichePiece({super.key, required PieceSuivi p}) : _ouverte = p;
+
+  /// Pièce telle qu'elle était à l'ouverture ; la fiche suit ensuite les changements.
+  final PieceSuivi _ouverte;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final p = ref.watch(_pieceProvider(_ouverte.piece.id)).value ?? _ouverte;
     final etapes = ref.watch(etapesParCodeProvider);
     final evts = ref.watch(_historiqueProvider(p.piece.id)).value ?? const [];
     final temps = ref.watch(_tempsProvider(p.piece.id)).value;
@@ -638,7 +665,7 @@ class FichePiece extends ConsumerWidget {
                         color: retour ? AppColors.orange : AppColors.vert,
                         size: 20,
                       ),
-                      title: Text(_libelleAction(l, etapes, h)),
+                      title: Text('${_libelleAction(l, etapes, h)}${_changementDelai(context, h)}'),
                       subtitle: Text(
                         '${format.format(h.horodatage.toLocal())} · ${evts[i].auteur ?? l.systeme}'
                         '${h.motif != null && h.motif!.length < 40 && !h.motif!.contains('-') ? ' · ${h.motif}' : ''}',
@@ -651,8 +678,25 @@ class FichePiece extends ConsumerWidget {
           ],
         ),
       ),
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer))],
+      actions: [
+        BoutonDelai(p: p, texte: true),
+        BoutonAllerA(pieceId: p.piece.id, texte: true),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer)),
+      ],
     );
+  }
+
+  /// « : 12 janv. 2027 → 20 janv. 2027 » quand l'événement a changé le délai.
+  static String _changementDelai(BuildContext context, Historique h) {
+    if (h.action != 'commande_modifiee' || h.details == null) return '';
+    try {
+      final d = (jsonDecode(h.details!) as Map<String, dynamic>)['delai'];
+      if (d is! Map) return '';
+      String date(Object? v) => v is String ? dateCourte(context, DateTime.parse(v)) : context.l10n.delaiDeLaCommande;
+      return ' · ${context.l10n.delai} : ${date(d['avant'])} → ${date(d['apres'])}';
+    } on FormatException {
+      return '';
+    }
   }
 
   static String _libelleAction(AppLocalizations l, Map<String, Etape> etapes, Historique h) {

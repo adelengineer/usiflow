@@ -45,6 +45,23 @@ class CompteursAFaire {
 
   /// Y4 — chèques reçus dont l'échéance est arrivée, pas encore encaissés.
   final int chequesEchus;
+
+  /// Mêmes nombres que la liste « À affecter » de l'écran Affectation (opérations suivantes
+  /// et quantités restantes comprises), au lieu du seul compte des pièces sans machine.
+  CompteursAFaire avecListe({required int aAffecter, required int rejetees}) => CompteursAFaire(
+    aAffecter: aAffecter,
+    rejetees: rejetees,
+    enRetard: enRetard,
+    tempsAVerifier: tempsAVerifier,
+    matiereNonAchetee: matiereNonAchetee,
+    fichesNonRendues: fichesNonRendues,
+    messages: messages,
+    pointagesAVerifier: pointagesAVerifier,
+    sousTraitance: sousTraitance,
+    controlesAtelier: controlesAtelier,
+    achatsAlertes: achatsAlertes,
+    chequesEchus: chequesEchus,
+  );
 }
 
 /// Requêtes du tableau de bord, limitées aux pièces ACTIVES (index sur statut et étape).

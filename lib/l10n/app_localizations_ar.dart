@@ -322,7 +322,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rechercheAide =>
-      'النتائج تظهر أثناء الكتابة · Entrée يفتح البطاقة';
+      'Enter أو نقرة: الذهاب إلى القطعة · ⓘ: فتح بطاقتها';
 
   @override
   String get nouvelleCommande => 'طلبية جديدة';
@@ -387,7 +387,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navSaisie => 'إدخال ورقة المتابعة';
 
   @override
-  String get sousTitreSaisie => 'ورقة تُملأ عند الآلة ثم تُدخل هنا';
+  String get sousTitreSaisie => 'بدء أو إيقاف أو إدخال وقت عامل بدون هاتف';
 
   @override
   String get navAchats => 'المشتريات (Achats)';
@@ -1309,7 +1309,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionLivraison => 'سُلّمت (BL)';
 
   @override
-  String get rechercherCommande => 'الرقم، الزبون…';
+  String get rechercherCommande => 'رقم، زبون، سند الطلب، قطعة…';
 
   @override
   String get aucuneCommande => 'لا توجد طلبيات. اضغط « Nouvelle commande ».';
@@ -1493,7 +1493,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fixerPrix => 'تحديد السعر';
 
   @override
-  String get prixUnitaire => 'سعر الوحدة';
+  String get prixUnitaire => 'سعر الوحدة بدون رسم (دج)';
 
   @override
   String get prixUnitaireDa => 'السعر للقطعة (دج)';
@@ -1564,11 +1564,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aideSaisie =>
-      'انسخ هنا البطاقات الورقية (البداية، النهاية، الكمية التي كتبها العامل). يُحسب الوقت للعامل صاحب البطاقة.';
+      'لعامل بدون هاتف (أو هاتفه مغلق): ابدأ عمله أو أوقفه أو أنهه من هنا، أو انسخ بطاقته الورقية بزر «البداية والنهاية». يُحسب الوقت للعامل.';
 
   @override
   String fichesASaisir(int n) {
-    return 'أعمال في الطابور ($n)';
+    return 'الأعمال على الآلات ($n)';
   }
 
   @override
@@ -5058,4 +5058,243 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get devisSupprime => 'حُذفت المسودة';
+
+  @override
+  String get effacerRecherche => 'مسح البحث';
+
+  @override
+  String get effacerFiltre => 'إزالة هذا الفلتر';
+
+  @override
+  String get effacerFiltres => 'مسح الفلاتر';
+
+  @override
+  String get rechercherDansListe => 'ابحث في القائمة…';
+
+  @override
+  String get filtreTous => 'الكل';
+
+  @override
+  String get filtreEnRetard => 'متأخرة';
+
+  @override
+  String get aucunResultatFiltre => 'لا توجد نتائج بهذا البحث أو هذه الفلاتر';
+
+  @override
+  String get allerALaPiece => 'اذهب إلى القطعة';
+
+  @override
+  String get fichePieceTitre => 'بطاقة القطعة';
+
+  @override
+  String get alertesAide =>
+      'انقر على قطعة للذهاب إلى مكانها في البرنامج. أيقونة التقويم تغيّر موعد تسليمها.';
+
+  @override
+  String get changerDelai => 'تغيير موعد التسليم';
+
+  @override
+  String delaiActuel(String date) {
+    return 'الموعد الحالي: $date';
+  }
+
+  @override
+  String nouveauDelai(String date) {
+    return 'الموعد الجديد: $date';
+  }
+
+  @override
+  String get choisirNouvelleDate => 'اختر التاريخ الجديد';
+
+  @override
+  String get delaiCettePiece => 'هذه القطعة فقط';
+
+  @override
+  String delaiTouteCommande(int n) {
+    return 'كامل الطلبية ($n قطع)';
+  }
+
+  @override
+  String delaiAussiPropres(int n) {
+    return 'أيضا للأسطر التي لها موعد خاص بها ($n)';
+  }
+
+  @override
+  String get pourquoi => 'لماذا؟';
+
+  @override
+  String get raisonDelaiClient => 'طلب الزبون';
+
+  @override
+  String get raisonDelaiMatiere => 'تأخر المادة';
+
+  @override
+  String get raisonDelaiAtelier => 'تأخر الورشة';
+
+  @override
+  String delaiChange(String numero, String date) {
+    return '$numero: موعد التسليم الجديد $date';
+  }
+
+  @override
+  String get notifBureauPause => 'المكتب أوقف هذا العمل مؤقتا';
+
+  @override
+  String get notifBureauFin => 'المكتب أنهى هذا العمل';
+
+  @override
+  String get premiereAuControle => 'القطعة الأولى عند المراقبة: انتظر الجواب';
+
+  @override
+  String get pcDemarrer => 'بدء';
+
+  @override
+  String get pcReprendre => 'استئناف';
+
+  @override
+  String get pcPause => 'توقيف مؤقت';
+
+  @override
+  String get pcTerminer => 'إنهاء';
+
+  @override
+  String get pcDebutEtFin => 'البداية والنهاية';
+
+  @override
+  String get pcDemarrerTitre => 'بدء العمل';
+
+  @override
+  String get pcReprendreTitre => 'استئناف العمل';
+
+  @override
+  String get pcPauseTitre => 'توقيف مؤقت';
+
+  @override
+  String get pcTerminerTitre => 'إنهاء العمل';
+
+  @override
+  String pcFaitDemarrer(String numero) {
+    return '$numero: الوقت يُحسب الآن';
+  }
+
+  @override
+  String pcFaitPause(String numero) {
+    return '$numero: متوقف مؤقتا';
+  }
+
+  @override
+  String pcFaitTerminer(String numero) {
+    return '$numero: انتهى العمل';
+  }
+
+  @override
+  String pcEnPauseDepuis(String heure) {
+    return 'متوقف مؤقتا منذ $heure';
+  }
+
+  @override
+  String pcEnMarcheDepuis(String heure) {
+    return 'يعمل منذ $heure';
+  }
+
+  @override
+  String get pcQuand => 'في أي ساعة؟';
+
+  @override
+  String get pcMaintenant => 'الآن';
+
+  @override
+  String get pcAutreHeure => 'ساعة أخرى';
+
+  @override
+  String get pcHeureFuture => 'هذه الساعة لم تأت بعد.';
+
+  @override
+  String pcHeureAvant(String heure) {
+    return 'اختر ساعة بعد $heure (آخر تسجيل).';
+  }
+
+  @override
+  String get pcQuantiteBonne => 'القطع الجيدة المنجزة';
+
+  @override
+  String pcResteRevient(int n) {
+    return '$n قطع غير منجزة: ترجع إلى قائمة « À affecter ».';
+  }
+
+  @override
+  String get pcTerminerAide =>
+      'يتوقف الوقت. إذا كانت آخر عملية، تنتقل القطعة إلى المرحلة التالية.';
+
+  @override
+  String get finLeLendemain => 'في اليوم الموالي';
+
+  @override
+  String get rechercherTravail => 'رقم، قطعة، زبون، عامل…';
+
+  @override
+  String trouvees(int n) {
+    return '$n نتيجة';
+  }
+
+  @override
+  String get aucunDansCetteFile => 'لا شيء هنا بهذا البحث';
+
+  @override
+  String suiviLimite(int n) {
+    return 'تُعرض $n قطعة الأكثر استعجالا. استعمل البحث أو الفلاتر لإيجاد الباقي.';
+  }
+
+  @override
+  String get etatNonPaye => 'غير مدفوع';
+
+  @override
+  String get etatPartiel => 'مدفوع جزئيا';
+
+  @override
+  String get etatPaye => 'مدفوع';
+
+  @override
+  String get etatPerte => 'خسارة';
+
+  @override
+  String get etatChequeAttente => 'صك في الانتظار';
+
+  @override
+  String resteAPayer(String montant) {
+    return 'الباقي $montant';
+  }
+
+  @override
+  String get rechercherLivraison => 'رقم القطعة، BL، الزبون، التسمية…';
+
+  @override
+  String get toutLivrer => 'الكل';
+
+  @override
+  String get rienLivrer => 'لا شيء';
+
+  @override
+  String get allerEncaisser => 'الذهاب إلى الدفع';
+
+  @override
+  String get prixParPiece => 'سعر القطعة الواحدة';
+
+  @override
+  String prixQuantiteTotale(int n) {
+    return 'سعر $n قطعة معًا';
+  }
+
+  @override
+  String get prixTotalHt => 'السعر الإجمالي HT (دج)';
+
+  @override
+  String prixSoitTotal(String montant, int n) {
+    return 'أي $montant HT لـ $n قطعة';
+  }
+
+  @override
+  String prixSoitUnitaire(String montant, int n) {
+    return 'أي $montant HT للقطعة (× $n)';
+  }
 }

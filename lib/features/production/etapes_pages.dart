@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
@@ -16,8 +14,11 @@ import '../../domain/etapes.dart';
 import '../../domain/permissions.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/cible.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../settings/machines_tab.dart';
+import '../shell/sections.dart';
 import 'commandes_page.dart';
 import '../../data/repositories/stock_repository.dart';
 import 'commun_production.dart';
@@ -42,13 +43,46 @@ final piecesEtapeProvider = StreamProvider.family<List<PieceSuivi>, String>(
 
 /// Pièces d'une étape, filtrées en SQL (recherche sur toute la base), [limite] lignes au plus.
 /// Archive : les dernières archivées d'abord.
-typedef RequeteEtape = ({String etape, String filtre, int limite});
+typedef RequeteEtape = ({String etape, FiltreListe filtre, int limite});
 final piecesEtapeFiltreesProvider = StreamProvider.family<List<PieceSuivi>, RequeteEtape>((ref, q) {
   final archive = q.etape == EtapeCode.archive.name;
   return ref
       .watch(suiviRepoProvider)
-      .surveiller(etape: q.etape, filtre: q.filtre, inclureArchives: archive, limite: q.limite, recentesDAbord: archive);
+      .surveiller(
+        etape: q.etape,
+        filtre: q.filtre.texte,
+        clientId: q.filtre.clientId,
+        enRetard: q.filtre.enRetard,
+        inclureArchives: archive,
+        limite: q.limite,
+        recentesDAbord: archive,
+      );
 });
+
+/// Clients présents à une étape (filtre « Client »).
+final clientsEtapeProvider = StreamProvider.family<Map<String, String>, String>(
+  (ref, etape) => ref.watch(suiviRepoProvider).surveillerClients(etape: etape, inclureArchives: etape == EtapeCode.archive.name),
+);
+
+/// Filtre de chaque écran d'étape, gardé quand on change d'écran puis revient.
+class FiltresEtapes extends Notifier<Map<String, FiltreListe>> {
+  @override
+  Map<String, FiltreListe> build() => const {};
+  void definir(String etape, FiltreListe f) => state = {...state, etape: f};
+}
+
+final filtresEtapesProvider = NotifierProvider<FiltresEtapes, Map<String, FiltreListe>>(FiltresEtapes.new);
+
+Section sectionEtape(EtapeCode e) => switch (e) {
+  EtapeCode.commande => Section.commandes,
+  EtapeCode.ingenieur => Section.preparation,
+  EtapeCode.achats => Section.achats,
+  EtapeCode.fabrication => Section.affectation,
+  EtapeCode.controle => Section.controle,
+  EtapeCode.tarification => Section.tarification,
+  EtapeCode.livraison || EtapeCode.paiement => Section.livraison,
+  EtapeCode.archive => Section.archive,
+};
 
 /// Taille d'une page de l'écran d'étape (« Afficher plus » charge la suivante).
 const taillePageEtape = 200;
@@ -77,32 +111,37 @@ class PageEtape extends ConsumerStatefulWidget {
 }
 
 class _PageEtapeState extends ConsumerState<PageEtape> {
-  String _filtre = '';
   int _limite = taillePageEtape;
-  Timer? _attente;
+  int? _jetonCible;
 
-  @override
-  void dispose() {
-    _attente?.cancel();
-    super.dispose();
+  void _filtrer(FiltreListe f) {
+    setState(() => _limite = taillePageEtape);
+    ref.read(filtresEtapesProvider.notifier).definir(widget.etape.name, f);
   }
 
-  /// La recherche part en SQL après une courte pause de frappe (pas une requête par touche).
-  void _rechercher(String v) {
-    _attente?.cancel();
-    _attente = Timer(const Duration(milliseconds: 300), () {
-      if (!mounted) return;
-      setState(() {
-        _filtre = v.trim().toLowerCase();
-        _limite = taillePageEtape;
-      });
+  /// « Aller à la pièce » : les filtres ne doivent pas la cacher ; dans une liste très
+  /// longue (Archive), on cherche directement son numéro.
+  void _suivreCible(Cible? c, List<PieceSuivi>? pieces, FiltreListe filtre) {
+    if (c == null || pieces == null || c.jeton == _jetonCible) return;
+    if (pieces.any((p) => p.piece.id == c.id)) {
+      _jetonCible = c.jeton;
+      return;
+    }
+    // D'abord sans filtre ; toujours absente : au-delà des lignes chargées.
+    final suivant = filtre.actif ? FiltreListe.vide : FiltreListe(texte: c.numero);
+    if (!filtre.actif) _jetonCible = c.jeton;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _filtrer(suivant);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final liste = ref.watch(piecesEtapeFiltreesProvider((etape: widget.etape.name, filtre: _filtre, limite: _limite)));
+    final filtre = ref.watch(filtresEtapesProvider)[widget.etape.name] ?? FiltreListe.vide;
+    final section = sectionEtape(widget.etape);
+    final liste = ref.watch(piecesEtapeFiltreesProvider((etape: widget.etape.name, filtre: filtre, limite: _limite)));
+    _suivreCible(ciblePour(ref.watch(cibleProvider), section), liste.isLoading ? null : liste.value, filtre);
     final recul = widget.etape != EtapeCode.archive && peutReculer(ref, widget.etape.name);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -110,12 +149,13 @@ class _PageEtapeState extends ConsumerState<PageEtape> {
         BarreOnglet(
           aide: widget.aide,
           actions: [
-            SizedBox(
-              width: 300,
-              child: TextField(
-                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.rechercherPiece, isDense: true),
-                onChanged: _rechercher,
-              ),
+            BarreFiltres(
+              cleChamp: const Key('etape-recherche'),
+              filtre: filtre,
+              onChange: _filtrer,
+              attente: const Duration(milliseconds: 300),
+              clients: ref.watch(clientsEtapeProvider(widget.etape.name)).value ?? const {},
+              avecRetard: !const {EtapeCode.livraison, EtapeCode.paiement, EtapeCode.archive}.contains(widget.etape),
             ),
           ],
         ),
@@ -125,26 +165,26 @@ class _PageEtapeState extends ConsumerState<PageEtape> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
             data: (pieces) {
-              if (pieces.isEmpty) return ListeVide(widget.vide);
+              if (pieces.isEmpty) return filtre.actif ? AucunResultat(onEffacer: () => _filtrer(FiltreListe.vide)) : ListeVide(widget.vide);
               final plus = pieces.length >= _limite;
               return Card(
-                child: ListView.separated(
-                  itemCount: pieces.length + (plus ? 1 : 0),
-                  separatorBuilder: (_, _) => const Divider(),
-                  itemBuilder: (context, i) {
-                    if (i == pieces.length) {
-                      return Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Center(
-                          child: OutlinedButton.icon(
-                            key: const Key('etape-afficher-plus'),
-                            onPressed: () => setState(() => _limite += taillePageEtape),
-                            icon: const Icon(Icons.expand_more),
-                            label: Text(l.afficherPlus(pieces.length)),
+                child: ListeCiblable(
+                  section: section,
+                  ids: [for (final p in pieces) p.piece.id],
+                  pied: !plus
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Center(
+                            child: OutlinedButton.icon(
+                              key: const Key('etape-afficher-plus'),
+                              onPressed: () => setState(() => _limite += taillePageEtape),
+                              icon: const Icon(Icons.expand_more),
+                              label: Text(l.afficherPlus(pieces.length)),
+                            ),
                           ),
                         ),
-                      );
-                    }
+                  itemBuilder: (context, i) {
                     final p = pieces[i];
                     return LignePiece(
                       p: p,

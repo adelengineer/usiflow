@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
+import '../../core/util/recherche_sql.dart';
 import '../db/database.dart';
 import '../../core/util/delais.dart';
 
@@ -12,7 +13,9 @@ class PieceSuivi {
     required this.commandeNumero,
     required this.delai,
     required this.matiereClient,
+    this.clientId = '',
   });
+  final String clientId;
   final Piece piece;
   final String societe;
   final String commandeNumero;
@@ -45,19 +48,39 @@ class SuiviRepository {
     bool inclureArchives = false,
     int limite = 500,
     bool recentesDAbord = false,
+    String? clientId,
+    bool enRetard = false,
+    String? commandeId,
   }) {
-    final f = '%${filtre.trim().toLowerCase()}%';
+    final f = conditionRecherche(filtre, const [
+      'p.numero',
+      'p.designation',
+      'cl.societe',
+      'p.reference',
+      'c.numero',
+      'c.numero_provisoire',
+      'c.bc_client',
+    ], premiere: 7);
     return db
         .customSelect(
           '''
-SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, IFNULL(p.delai, c.delai) AS delai_eff, (c.matiere_client OR p.reparation) AS mc
+SELECT p.*, cl.societe AS societe, c.client_id AS client_id, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, IFNULL(p.delai, c.delai) AS delai_eff, (c.matiere_client OR p.reparation) AS mc
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 WHERE p.supprime = 0 AND (?1 OR p.statut = 'active') AND (?2 IS NULL OR p.etape_actuelle = ?2)
-  AND (?3 = '%%' OR lower(IFNULL(p.numero, '')) LIKE ?3 OR lower(p.designation) LIKE ?3 OR lower(cl.societe) LIKE ?3
-       OR lower(IFNULL(p.reference, '')) LIKE ?3 OR lower(IFNULL(c.numero, IFNULL(c.numero_provisoire, ''))) LIKE ?3)
+  AND (?3 IS NULL OR c.client_id = ?3) AND (?6 IS NULL OR p.commande_id = ?6)
+  AND (?5 IS NULL OR (IFNULL(p.delai, c.delai) < ?5 AND p.etape_actuelle NOT IN ('livraison','paiement','archive')))
+  AND (${f.sql})
 ORDER BY ${recentesDAbord ? 'p.updated_at DESC, p.numero DESC' : "CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, IFNULL(p.delai, c.delai), p.numero"}
 LIMIT ?4''',
-          variables: [Variable.withBool(inclureArchives), Variable<String>(etape), Variable.withString(f), Variable.withInt(limite)],
+          variables: [
+            Variable.withBool(inclureArchives),
+            Variable<String>(etape),
+            Variable<String>(clientId),
+            Variable.withInt(limite),
+            Variable<String>(enRetard ? debutJourLocal(horloge.maintenant()).toIso8601String() : null),
+            Variable<String>(commandeId),
+            ...f.variables,
+          ],
           readsFrom: {db.pieces, db.commandes, db.clients},
         )
         .watch()
@@ -70,10 +93,51 @@ LIMIT ?4''',
                 commandeNumero: r.read<String>('cmd'),
                 delai: DateTime.parse(r.read<String>('delai_eff')),
                 matiereClient: r.read<bool>('mc'),
+                clientId: r.read<String>('client_id'),
               ),
           ],
         );
   }
+
+  /// Une pièce, quelle que soit son étape (pour ouvrir sa fiche depuis n'importe quelle liste).
+  Stream<PieceSuivi?> surveillerPiece(String id) => db
+      .customSelect(
+        '''
+SELECT p.*, cl.societe AS societe, c.client_id AS client_id, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, IFNULL(p.delai, c.delai) AS delai_eff, (c.matiere_client OR p.reparation) AS mc
+FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
+WHERE p.id = ?1''',
+        variables: [Variable.withString(id)],
+        readsFrom: {db.pieces, db.commandes, db.clients},
+      )
+      .watch()
+      .map(
+        (rows) => rows.isEmpty
+            ? null
+            : PieceSuivi(
+                piece: db.pieces.map(rows.first.data),
+                societe: rows.first.read<String>('societe'),
+                commandeNumero: rows.first.read<String>('cmd'),
+                delai: DateTime.parse(rows.first.read<String>('delai_eff')),
+                matiereClient: rows.first.read<bool>('mc'),
+                clientId: rows.first.read<String>('client_id'),
+              ),
+      );
+
+  Future<PieceSuivi?> piece(String id) => surveillerPiece(id).first;
+
+  /// Clients ayant des pièces à une étape (ou actives, [etape] null) : choix du filtre « Client ».
+  Stream<Map<String, String>> surveillerClients({String? etape, bool inclureArchives = false}) => db
+      .customSelect(
+        '''
+SELECT cl.id AS id, cl.societe AS societe FROM client cl WHERE cl.id IN (
+  SELECT c.client_id FROM piece p JOIN commande c ON c.id = p.commande_id
+  WHERE p.supprime = 0 AND (?1 OR p.statut = 'active') AND (?2 IS NULL OR p.etape_actuelle = ?2))
+ORDER BY cl.societe''',
+        variables: [Variable.withBool(inclureArchives), Variable<String>(etape)],
+        readsFrom: {db.pieces, db.commandes, db.clients},
+      )
+      .watch()
+      .map((rows) => {for (final r in rows) r.read<String>('id'): r.read<String>('societe')});
 
   Stream<List<EvenementPiece>> surveillerHistorique(String pieceId) => db
       .customSelect(
@@ -100,7 +164,7 @@ WHERE h.piece_id = ?1 ORDER BY h.horodatage DESC''',
     return db
         .customSelect(
           '''
-SELECT p.*, cl.societe AS societe, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, IFNULL(p.delai, c.delai) AS delai_eff, (c.matiere_client OR p.reparation) AS mc
+SELECT p.*, cl.societe AS societe, c.client_id AS client_id, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, IFNULL(p.delai, c.delai) AS delai_eff, (c.matiere_client OR p.reparation) AS mc
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 WHERE p.supprime = 0 AND p.statut = 'active' AND IFNULL(p.delai, c.delai) < ?1
   AND p.etape_actuelle NOT IN ('livraison','paiement','archive')
@@ -119,6 +183,7 @@ LIMIT ?2''',
                 commandeNumero: r.read<String>('cmd'),
                 delai: DateTime.parse(r.read<String>('delai_eff')),
                 matiereClient: r.read<bool>('mc'),
+                clientId: r.read<String>('client_id'),
               ),
           ],
         );

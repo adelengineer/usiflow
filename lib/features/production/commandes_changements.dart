@@ -10,6 +10,7 @@ import '../../core/util/delais.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/changements_commande_repository.dart';
 import '../../data/repositories/commandes_repository.dart';
+import '../../data/repositories/suivi_repository.dart' show PieceSuivi;
 import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
@@ -619,6 +620,192 @@ class _AjouterTrancheDialogState extends ConsumerState<AjouterTrancheDialog> {
                   if (ok && context.mounted) Navigator.of(context).pop();
                 },
           child: Text(l.ajouterTranche),
+        ),
+      ],
+    );
+  }
+}
+
+/// Peut changer un délai : celui qui valide les commandes, tant que la pièce n'est pas archivée.
+bool peutChangerDelai(WidgetRef ref, Piece p) =>
+    p.statut == 'active' &&
+    !ref.watch(lectureSeuleProvider) &&
+    (ref.watch(sessionProvider)?.permissions.confirme(EtapeCode.commande) ?? false);
+
+/// « Changer le délai » d'une pièce, à n'importe quelle étape (fiche, Alertes de délai…).
+class BoutonDelai extends ConsumerWidget {
+  const BoutonDelai({super.key, required this.p, this.texte = false});
+  final PieceSuivi p;
+  final bool texte;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!peutChangerDelai(ref, p.piece)) return const SizedBox.shrink();
+    final l = context.l10n;
+    void ouvrir() => showDialog<void>(
+      context: context,
+      builder: (_) => ChangerDelaiDialog(p: p),
+    );
+    return texte
+        ? TextButton.icon(
+            key: Key('changer-delai-${p.piece.id}'),
+            onPressed: ouvrir,
+            icon: const Icon(Icons.edit_calendar_outlined, size: 18),
+            label: Text(l.changerDelai),
+          )
+        : IconButton(
+            key: Key('changer-delai-${p.piece.id}'),
+            tooltip: l.changerDelai,
+            onPressed: ouvrir,
+            icon: const Icon(Icons.edit_calendar_outlined),
+          );
+  }
+}
+
+/// Le client change la date de livraison : cette pièce seulement, ou toute la commande.
+class ChangerDelaiDialog extends ConsumerStatefulWidget {
+  const ChangerDelaiDialog({super.key, required this.p});
+  final PieceSuivi p;
+  @override
+  ConsumerState<ChangerDelaiDialog> createState() => _ChangerDelaiDialogState();
+}
+
+class _ChangerDelaiDialogState extends ConsumerState<ChangerDelaiDialog> {
+  DateTime? _delai;
+  bool _commande = false;
+  bool _aussiPropres = false;
+  int _raison = 0;
+  final _precision = TextEditingController();
+
+  @override
+  void dispose() {
+    _precision.dispose();
+    super.dispose();
+  }
+
+  Future<void> _choisir() async {
+    final now = ref.read(horlogeProvider).maintenant().toLocal();
+    final actuel = (_delai ?? widget.p.delai).toLocal();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: actuel.isBefore(now) ? now : actuel,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 5),
+    );
+    if (d != null) setState(() => _delai = delaiDuJour(d));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = widget.p;
+    final pieces = [
+      for (final (x, _) in ref.watch(_piecesCommandeProvider(p.piece.commandeId)).value ?? const <(Piece, EngagementPiece)>[]) x,
+    ];
+    final propres = pieces.where((x) => x.delai != null && x.id != p.piece.id).toList();
+    final raisons = [l.raisonDelaiClient, l.raisonDelaiMatiere, l.raisonDelaiAtelier];
+    final motif = [raisons[_raison], if (_precision.text.trim().isNotEmpty) _precision.text.trim()].join(' · ');
+    return AlertDialog(
+      title: Text('${l.changerDelai} · ${p.numero}'),
+      scrollable: true,
+      content: SizedBox(
+        width: 500,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('${p.piece.designation} · ${p.societe}', style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Text(l.delaiActuel(dateCourte(context, p.delai))),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    key: const Key('delai-date'),
+                    onPressed: _choisir,
+                    icon: const Icon(Icons.event),
+                    label: Text(_delai == null ? l.choisirNouvelleDate : l.nouveauDelai(dateCourte(context, _delai!))),
+                  ),
+                ),
+              ],
+            ),
+            if (pieces.length > 1) ...[
+              const SizedBox(height: 14),
+              SegmentedButton<bool>(
+                key: const Key('delai-portee'),
+                segments: [
+                  ButtonSegment(value: false, label: Text(l.delaiCettePiece)),
+                  ButtonSegment(value: true, label: Text(l.delaiTouteCommande(pieces.length))),
+                ],
+                selected: {_commande},
+                onSelectionChanged: (s) => setState(() => _commande = s.first),
+              ),
+              if (_commande && propres.isNotEmpty)
+                CheckboxListTile(
+                  key: const Key('delai-aussi-propres'),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _aussiPropres,
+                  onChanged: (v) => setState(() => _aussiPropres = v ?? false),
+                  title: Text(l.delaiAussiPropres(propres.length)),
+                ),
+            ],
+            const SizedBox(height: 14),
+            Text(l.pourquoi, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (i, r) in raisons.indexed)
+                  ChoiceChip(
+                    key: Key('delai-raison-$i'),
+                    label: Text(r),
+                    selected: _raison == i,
+                    onSelected: (_) => setState(() => _raison = i),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              key: const Key('delai-precision'),
+              controller: _precision,
+              decoration: InputDecoration(labelText: l.precision, isDense: true),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
+        FilledButton(
+          key: const Key('delai-valider'),
+          onPressed: _delai == null
+              ? null
+              : () async {
+                  final ch = ref.read(changementsCommandeRepoProvider);
+                  final acteur = ref.read(acteurProvider);
+                  final ok = await executer(
+                    context,
+                    () => _commande && pieces.length > 1
+                        ? ch.modifierDelaiCommande(
+                            p.piece.commandeId,
+                            _delai!,
+                            aussi: {
+                              p.piece.id,
+                              if (_aussiPropres)
+                                for (final x in propres) x.id,
+                            },
+                            motif: motif,
+                            acteur: acteur,
+                          )
+                        : ch.modifierPiece(p.piece.id, delai: _delai, changerDelai: true, motif: motif, acteur: acteur),
+                    succes: l.delaiChange(p.numero, dateCourte(context, _delai!)),
+                  );
+                  if (ok && context.mounted) Navigator.of(context).pop();
+                },
+          child: Text(l.actionEnregistrer),
         ),
       ],
     );
