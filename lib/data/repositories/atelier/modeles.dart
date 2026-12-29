@@ -221,6 +221,7 @@ class LigneAffectation {
 class PointageAVerifier {
   const PointageAVerifier({
     required this.pointage,
+    required this.pieceId,
     required this.ouvrier,
     required this.numero,
     required this.designation,
@@ -229,6 +230,7 @@ class PointageAVerifier {
     this.precedent,
   });
   final Pointage pointage;
+  final String pieceId;
   final String ouvrier;
   final String numero;
   final String designation;
@@ -247,10 +249,12 @@ class EnvoiSousTraitance {
     required this.designation,
     required this.operation,
     required this.nature,
+    required this.clientId,
     required this.societe,
     required this.delai,
   });
   final SousTraitance envoi;
+  final String clientId;
   final String numero;
   final String designation;
   final String operation;

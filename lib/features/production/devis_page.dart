@@ -7,6 +7,7 @@ import '../../data/repositories/clients_repository.dart';
 import '../../data/repositories/devis_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../impression/impression.dart';
 import 'commun_production.dart';
@@ -15,13 +16,36 @@ final devisListeProvider = StreamProvider<List<DevisDetail>>((ref) => ref.watch(
 final _clientsDevisProvider = StreamProvider<List<ClientDetail>>((ref) => ref.watch(clientsRepoProvider).surveiller());
 
 /// Devis à partir des temps réels : liste, nouveau devis, PDF, statut, conversion en commande.
-class DevisPage extends ConsumerWidget {
+class DevisPage extends ConsumerStatefulWidget {
   const DevisPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DevisPage> createState() => _DevisPageState();
+}
+
+class _DevisPageState extends ConsumerState<DevisPage> {
+  FiltreListe _filtre = FiltreListe.vide;
+  bool _aRelancer = false;
+
+  void _effacer() => setState(() {
+    _filtre = FiltreListe.vide;
+    _aRelancer = false;
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    final liste = ref.watch(devisListeProvider).value ?? const <DevisDetail>[];
+    final tous = ref.watch(devisListeProvider).value ?? const <DevisDetail>[];
+    final maintenant = ref.watch(horlogeProvider).maintenant();
+    final jours = ref.watch(joursRelanceDevisProvider).value ?? DevisRepository.joursRelanceDefaut;
+    final nbRelances = tous.where((d) => d.aRelancer(maintenant, jours)).length;
+    final liste = [
+      for (final d in tous)
+        if ((_filtre.clientId == null || d.devis.clientId == _filtre.clientId) &&
+            (!_aRelancer || d.aRelancer(maintenant, jours)) &&
+            _filtre.contient([d.numeroAffiche, d.societe, for (final x in d.lignes) x.designation]))
+          d,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -41,9 +65,35 @@ class DevisPage extends ConsumerWidget {
             ),
           ],
         ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            BarreFiltres(
+              cleChamp: const Key('devis-recherche'),
+              filtre: _filtre,
+              onChange: (f) => setState(() => _filtre = f),
+              aide: l.rechercherDevis,
+              avecRetard: false,
+              clients: {for (final d in tous) d.devis.clientId: d.societe},
+            ),
+            if (nbRelances > 0 || _aRelancer)
+              FilterChip(
+                key: const Key('devis-filtre-relancer'),
+                avatar: _aRelancer ? null : const Icon(Icons.phone_callback_outlined, size: 18, color: AppColors.orange),
+                label: Text('${l.devisARelancer} ($nbRelances)'),
+                selected: _aRelancer,
+                onSelected: (v) => setState(() => _aRelancer = v),
+              ),
+          ],
+        ),
         const SizedBox(height: 12),
         Expanded(
-          child: liste.isEmpty
+          child: liste.isEmpty && tous.isNotEmpty
+              ? AucunResultat(onEffacer: _effacer)
+              : liste.isEmpty
               ? ListeVide(l.aucunDevis, icone: Icons.request_quote_outlined)
               : Card(
                   child: ListView.separated(
@@ -100,6 +150,13 @@ class _LigneDevis extends ConsumerWidget {
     final modifiable = d.devis.commandeId == null && d.devis.statut != 'remplace';
     return ListTile(
       key: Key('devis-${d.devis.id}'),
+      // Un clic ouvre le devis : ses lignes tant qu'il est en brouillon, sinon le document.
+      onTap: () => d.devis.statut == 'brouillon' && !lectureSeule
+          ? showDialog<void>(
+              context: context,
+              builder: (_) => LignesDevisDialog(d: d),
+            )
+          : imprimerDevis(context, ref, d),
       title: Wrap(
         spacing: 10,
         crossAxisAlignment: WrapCrossAlignment.center,

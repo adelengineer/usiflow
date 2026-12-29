@@ -8,10 +8,12 @@ import '../../data/repositories/achats_repository.dart';
 import '../../data/repositories/suivi_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../impression/impression.dart';
 import '../impression/modele_impression.dart';
 import '../../domain/etapes.dart';
+import 'aller_a.dart';
 import 'commandes_page.dart' show peutConfirmer;
 import 'commun_production.dart';
 import 'etapes_pages.dart' show formaterQuantiteAchat;
@@ -38,11 +40,16 @@ class PanneauAchatsEnCours extends ConsumerStatefulWidget {
 
 class _PanneauAchatsEnCoursState extends ConsumerState<PanneauAchatsEnCours> {
   final _selection = <String>{};
+  String _recherche = '';
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final lignes = ref.watch(achatsEnCoursProvider).value ?? const <AchatEnCours>[];
+    final toutes = ref.watch(achatsEnCoursProvider).value ?? const <AchatEnCours>[];
+    final lignes = [
+      for (final x in toutes)
+        if (correspond(_recherche, [x.achat.designation, x.designationPiece, x.numero, x.achat.fournisseur, x.bcf])) x,
+    ];
     final manques = ref.watch(manquesMatiereProvider).value ?? const <ManqueMatiere>[];
     final maintenant = ref.watch(horlogeProvider).maintenant();
     final jour = DateFormat('dd/MM', Localizations.localeOf(context).languageCode);
@@ -50,12 +57,12 @@ class _PanneauAchatsEnCoursState extends ConsumerState<PanneauAchatsEnCours> {
     final ok = peutConfirmer(ref, EtapeCode.achats);
     // On ne garde que des lignes encore sélectionnables (commandées, sans BCF).
     final selectionnables = {
-      for (final x in lignes)
+      for (final x in toutes)
         if (x.achat.statut == 'commande' && x.bcf == null) x.achat.id,
     };
     _selection.removeWhere((id) => !selectionnables.contains(id));
     final fournisseursChoisis = {
-      for (final x in lignes)
+      for (final x in toutes)
         if (_selection.contains(x.achat.id)) (x.achat.fournisseur ?? '').trim().toLowerCase(),
     };
     return Card(
@@ -69,7 +76,7 @@ class _PanneauAchatsEnCoursState extends ConsumerState<PanneauAchatsEnCours> {
               children: [
                 Expanded(
                   child: Text(
-                    l.commandesFournisseurTitre(lignes.length),
+                    l.commandesFournisseurTitre(toutes.length),
                     style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                   ),
                 ),
@@ -107,17 +114,33 @@ class _PanneauAchatsEnCoursState extends ConsumerState<PanneauAchatsEnCours> {
               ],
             ),
           ),
+          if (toutes.length > 1 || _recherche.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: ChampRechercheListe(
+                cleChamp: const Key('achats-recherche'),
+                largeur: null,
+                valeur: _recherche,
+                aide: l.rechercherAchat,
+                onChange: (v) => setState(() => _recherche = v),
+              ),
+            ),
           for (final m in manques)
             Padding(
               key: Key('manque-${m.pieceId}'),
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-              child: Bandeau.erreur(
-                l.manqueMatiereTexte(m.numero, m.designation, m.machine, m.ouvrier, ltr(heure.format(m.depuis.toLocal()))),
+              child: InkWell(
+                onTap: () => ouvrirFicheParId(context, ref, m.pieceId),
+                child: Bandeau.erreur(
+                  l.manqueMatiereTexte(m.numero, m.designation, m.machine, m.ouvrier, ltr(heure.format(m.depuis.toLocal()))),
+                ),
               ),
             ),
           const Divider(),
           Expanded(
-            child: lignes.isEmpty
+            child: lignes.isEmpty && toutes.isNotEmpty
+                ? AucunResultat(onEffacer: () => setState(() => _recherche = ''))
+                : lignes.isEmpty
                 ? ListeVide(l.aucuneCommandeFournisseur, icone: Icons.local_shipping_outlined)
                 : ListView.separated(
                     itemCount: lignes.length,
@@ -147,6 +170,7 @@ class _PanneauAchatsEnCoursState extends ConsumerState<PanneauAchatsEnCours> {
                             ];
                       return ListTile(
                         key: Key('achat-${a.id}'),
+                        onTap: a.pieceId == null ? null : () => ouvrirFicheParId(context, ref, a.pieceId!),
                         leading: selectionnables.contains(a.id) && ok
                             ? Checkbox(
                                 key: Key('choisir-${a.id}'),

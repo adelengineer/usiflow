@@ -9,6 +9,7 @@ import '../../data/repositories/stock_repository.dart';
 import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import 'commandes_page.dart' show peutConfirmer;
 import 'commun_production.dart';
@@ -50,21 +51,14 @@ class StockPage extends ConsumerStatefulWidget {
 }
 
 class _StockPageState extends ConsumerState<StockPage> {
-  final _recherche = TextEditingController();
+  String _recherche = '';
   bool _inactifs = false;
-
-  @override
-  void dispose() {
-    _recherche.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final modifiable = peutConfirmer(ref, EtapeCode.achats);
     final articles = ref.watch(articlesStockProvider(_inactifs));
-    final t = _recherche.text.trim().toLowerCase();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -73,14 +67,12 @@ class _StockPageState extends ConsumerState<StockPage> {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            SizedBox(
-              width: 320,
-              child: TextField(
-                key: const Key('stock-recherche'),
-                controller: _recherche,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.rechercherStock, isDense: true),
-              ),
+            ChampRechercheListe(
+              cleChamp: const Key('stock-recherche'),
+              largeur: 320,
+              valeur: _recherche,
+              aide: l.rechercherStock,
+              onChange: (v) => setState(() => _recherche = v),
             ),
             FilterChip(
               key: const Key('stock-inactifs'),
@@ -104,11 +96,11 @@ class _StockPageState extends ConsumerState<StockPage> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
             data: (tous) {
-              final liste = t.isEmpty
-                  ? tous
-                  : tous
-                        .where((a) => '${a.libelle} ${a.article.emplacement ?? ''} ${a.article.note ?? ''}'.toLowerCase().contains(t))
-                        .toList();
+              final liste = [
+                for (final a in tous)
+                  if (correspond(_recherche, [a.libelle, a.article.emplacement, a.article.note])) a,
+              ];
+              if (liste.isEmpty && tous.isNotEmpty) return AucunResultat(onEffacer: () => setState(() => _recherche = ''));
               if (liste.isEmpty) return ListeVide(l.aucunArticleStock, icone: Icons.warehouse_outlined);
               return Card(
                 child: ListView.separated(

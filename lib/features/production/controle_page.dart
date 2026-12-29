@@ -68,6 +68,7 @@ class _ControlesAtelier extends ConsumerWidget {
               for (final t in premieres)
                 ListTile(
                   dense: true,
+                  onTap: () => ouvrirFicheParId(context, ref, t.pieceId),
                   leading: const Icon(Icons.fact_check_outlined, color: AppColors.bleuAcier),
                   title: Text('${t.numero} · ${t.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text('${t.operation} · ${t.machineNom} · ${t.ouvrierNom ?? '—'}'),
@@ -119,6 +120,7 @@ class _ControlesAtelier extends ConsumerWidget {
               for (final c in inter)
                 ListTile(
                   dense: true,
+                  onTap: () => ouvrirFicheParId(context, ref, c.operation.pieceId),
                   leading: const Icon(Icons.rule, color: AppColors.bleuAcier),
                   title: Text('${c.numero} · ${c.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(l.controleApresOp('${c.rang}. ${c.operation.description}')),

@@ -19,6 +19,7 @@ import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../settings/machines_tab.dart';
 import '../shell/sections.dart';
+import 'aller_a.dart';
 import 'commandes_page.dart';
 import '../../data/repositories/stock_repository.dart';
 import 'commun_production.dart';

@@ -24,6 +24,7 @@ import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
 import 'aller_a.dart';
+import 'pointages_a_verifier.dart' show libellePointage;
 import 'commandes_changements.dart' show BoutonDelai;
 import 'commandes_page.dart' show peutConfirmer;
 import 'plan_widgets.dart';
@@ -665,7 +666,7 @@ class FichePiece extends ConsumerWidget {
                         color: retour ? AppColors.orange : AppColors.vert,
                         size: 20,
                       ),
-                      title: Text('${_libelleAction(l, etapes, h)}${_changementDelai(context, h)}'),
+                      title: Text('${_libelleAction(l, etapes, h)}${_precision(context, h)}'),
                       subtitle: Text(
                         '${format.format(h.horodatage.toLocal())} · ${evts[i].auteur ?? l.systeme}'
                         '${h.motif != null && h.motif!.length < 40 && !h.motif!.contains('-') ? ' · ${h.motif}' : ''}',
@@ -686,8 +687,19 @@ class FichePiece extends ConsumerWidget {
     );
   }
 
-  /// « : 12 janv. 2027 → 20 janv. 2027 » quand l'événement a changé le délai.
-  static String _changementDelai(BuildContext context, Historique h) {
+  /// « : 12 janv. 2027 → 20 janv. 2027 » quand l'événement a changé le délai ;
+  /// « · Fin 28/12 14:30 » pour un temps saisi au bureau.
+  static String _precision(BuildContext context, Historique h) {
+    if (h.action == 'pointage_bureau' && h.details != null) {
+      try {
+        final d = jsonDecode(h.details!) as Map<String, dynamic>;
+        final heure = DateTime.parse('${d['heure']}').toLocal();
+        final f = DateFormat('dd/MM HH:mm', Localizations.localeOf(context).languageCode);
+        return ' · ${libellePointage(context.l10n, '${d['type']}')} ${ltr(f.format(heure))}';
+      } on FormatException {
+        return '';
+      }
+    }
     if (h.action != 'commande_modifiee' || h.details == null) return '';
     try {
       final d = (jsonDecode(h.details!) as Map<String, dynamic>)['delai'];
@@ -708,6 +720,7 @@ class FichePiece extends ConsumerWidget {
       'affectation' => l.actionAffectation,
       'affectation_retouche' => l.actionAffectationRetouche,
       'fin' => l.actionFinPointage,
+      'pointage_bureau' => l.actionPointageBureau,
       'pretes_suivante' => l.actionPretesSuivante,
       'stock_entree' => l.actionStockEntree,
       'stock_sortie' => l.actionStockSortie,

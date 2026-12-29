@@ -4,12 +4,18 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/util/delais.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/cible.dart';
 import '../commun/disposition.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
+import '../shell/sections.dart';
+import 'aller_a.dart';
 import 'commun_production.dart';
+import 'etapes_pages.dart' show filtresEtapesProvider;
 
 final aEnvoyerProvider = StreamProvider<List<PieceAAffecter>>((ref) => ref.watch(atelierRepoProvider).surveillerAEnvoyer());
 final envoisSousTraitanceProvider = StreamProvider<List<EnvoiSousTraitance>>((ref) => ref.watch(atelierRepoProvider).surveillerEnvois());
@@ -22,14 +28,37 @@ final _sousTraitantsProvider = FutureProvider<List<String>>((ref) {
 /// À gauche ce qui peut partir, à droite les lots chez les sous-traitants.
 class SousTraitancePage extends ConsumerWidget {
   const SousTraitancePage({super.key});
+  static const _cle = 'sous-traitance';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final aEnvoyer = ref.watch(aEnvoyerProvider).value ?? const <PieceAAffecter>[];
-    final envois = ref.watch(envoisSousTraitanceProvider).value ?? const <EnvoiSousTraitance>[];
     final natures = ref.watch(naturesOperationProvider).value ?? const [];
     final maintenant = ref.watch(horlogeProvider).maintenant();
+    final filtre = ref.watch(filtresEtapesProvider)[_cle] ?? FiltreListe.vide;
+    void filtrer(FiltreListe f) => ref.read(filtresEtapesProvider.notifier).definir(_cle, f);
+    final cible = ciblePour(ref.watch(cibleProvider), Section.sousTraitance);
+    ref.listen(cibleProvider, (_, c) {
+      if (ciblePour(c, Section.sousTraitance) != null) filtrer(FiltreListe.vide);
+    });
+    // « Aller à la pièce » : la recherche ne doit pas la cacher.
+    final f = cible == null || filtre.actif == false ? filtre : FiltreListe.vide;
+    final tousAEnvoyer = ref.watch(aEnvoyerProvider).value ?? const <PieceAAffecter>[];
+    final tousEnvois = ref.watch(envoisSousTraitanceProvider).value ?? const <EnvoiSousTraitance>[];
+    final aEnvoyer = [
+      for (final p in tousAEnvoyer)
+        if ((f.clientId == null || p.clientId == f.clientId) &&
+            (!f.enRetard || delaiDepasse(p.delai, maintenant)) &&
+            f.contient([p.piece.numero, p.piece.designation, p.piece.reference, p.societe, p.operation, p.fournisseurPrevu]))
+          p,
+    ];
+    final envois = [
+      for (final e in tousEnvois)
+        if ((f.clientId == null || e.clientId == f.clientId) &&
+            (!f.enRetard || e.enRetard(maintenant)) &&
+            f.contient([e.numero, e.designation, e.societe, e.operation, e.envoi.fournisseur, e.envoi.numeroBon]))
+          e,
+    ];
     final locale = Localizations.localeOf(context).languageCode;
     final jour = DateFormat('dd/MM/yyyy', locale);
     Widget titre(String t) => Padding(
@@ -39,131 +68,155 @@ class SousTraitancePage extends ConsumerWidget {
         style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
       ),
     );
-    return PanneauxRedimensionnables(
-      cle: 'sous-traitance.liste',
-      defaut: 460,
-      premier: Card(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            titre(l.aEnvoyerTitre(aEnvoyer.length)),
-            const Divider(),
-            Expanded(
-              child: aEnvoyer.isEmpty
-                  ? ListeVide(l.rienAEnvoyer, icone: Icons.outbound_outlined)
-                  : ListView.separated(
-                      itemCount: aEnvoyer.length,
-                      separatorBuilder: (_, _) => const Divider(),
-                      itemBuilder: (context, i) {
-                        final p = aEnvoyer[i];
-                        return ListTile(
-                          key: Key('a-envoyer-${p.operationId}'),
-                          title: Text(
-                            '${p.piece.numero ?? '—'} · ${p.piece.designation}',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          subtitle: Text(
-                            [
-                              '${p.rang}. ${p.operation} (${libelleNature(l, p.nature, natures)})',
-                              p.societe,
-                              if ((p.fournisseurPrevu ?? '').isNotEmpty) p.fournisseurPrevu!,
-                              l.envoyablesTexte(p.envoyables),
-                            ].join(' · '),
-                          ),
-                          trailing: Wrap(
-                            spacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              TexteDelai(p.delai),
-                              FilledButton.tonalIcon(
-                                key: Key('envoyer-${p.operationId}'),
-                                onPressed: () => showDialog<void>(
-                                  context: context,
-                                  builder: (_) => _EnvoiDialog(p: p),
-                                ),
-                                icon: const Icon(Icons.outbound_outlined),
-                                label: Text(l.envoyer),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-            ),
-          ],
+    final aucun = AucunResultat(onEffacer: () => filtrer(FiltreListe.vide));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BarreFiltres(
+          cleChamp: const Key('sous-traitance-recherche'),
+          filtre: f,
+          onChange: filtrer,
+          aide: l.rechercherSousTraitance,
+          clients: {for (final p in tousAEnvoyer) p.clientId: p.societe, for (final e in tousEnvois) e.clientId: e.societe},
         ),
-      ),
-      second: Card(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            titre(l.chezSousTraitantsTitre(envois.length)),
-            const Divider(),
-            Expanded(
-              child: envois.isEmpty
-                  ? ListeVide(l.aucunEnvoi, icone: Icons.local_shipping_outlined)
-                  : ListView.separated(
-                      itemCount: envois.length,
-                      separatorBuilder: (_, _) => const Divider(),
-                      itemBuilder: (context, i) {
-                        final e = envois[i];
-                        final retard = e.enRetard(maintenant);
-                        return ListTile(
-                          key: Key('envoi-${e.envoi.id}'),
-                          leading: Icon(
-                            retard ? Icons.warning_amber_rounded : Icons.local_shipping_outlined,
-                            color: retard ? AppColors.rouge : AppColors.bleuAcier,
-                          ),
-                          title: Text(
-                            '${e.envoi.fournisseur} · ${e.numero} · ${e.designation}',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          subtitle: Text(
-                            [
-                              '${e.operation} · × ${e.envoi.quantite}',
-                              l.partiLe(ltr(jour.format(e.envoi.dateSortie.toLocal()))),
-                              if (e.envoi.retourPrevu != null) l.retourLe(ltr(jour.format(e.envoi.retourPrevu!.toLocal()))),
-                              if (retard) l.retourEnRetard,
-                              if (e.envoi.numeroBon != null) e.envoi.numeroBon!,
-                            ].join(' · '),
-                            style: TextStyle(color: retard ? AppColors.rouge : null),
-                          ),
-                          trailing: Wrap(
-                            spacing: 8,
-                            children: [
-                              IconButton(
-                                key: Key('annuler-envoi-${e.envoi.id}'),
-                                tooltip: l.annulerEnvoi,
-                                onPressed: () async {
-                                  final m = await demanderTexte(context, titre: l.annulerEnvoi, aide: l.motifObligatoireAide);
-                                  if (m == null || !context.mounted) return;
-                                  await executer(
-                                    context,
-                                    () =>
-                                        ref.read(atelierRepoProvider).annulerEnvoi(e.envoi.id, motif: m, acteur: ref.read(acteurProvider)),
-                                    succes: l.envoiAnnule,
-                                  );
-                                },
-                                icon: const Icon(Icons.undo),
-                              ),
-                              FilledButton.icon(
-                                key: Key('recevoir-${e.envoi.id}'),
-                                onPressed: () => showDialog<void>(
-                                  context: context,
-                                  builder: (_) => _ReceptionDialog(e: e),
+        const SizedBox(height: 10),
+        Expanded(
+          child: PanneauxRedimensionnables(
+            cle: 'sous-traitance.liste',
+            defaut: 460,
+            premier: Card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  titre(l.aEnvoyerTitre(aEnvoyer.length)),
+                  const Divider(),
+                  Expanded(
+                    child: aEnvoyer.isEmpty && tousAEnvoyer.isNotEmpty
+                        ? aucun
+                        : aEnvoyer.isEmpty
+                        ? ListeVide(l.rienAEnvoyer, icone: Icons.outbound_outlined)
+                        : ListeCiblable(
+                            section: Section.sousTraitance,
+                            ids: [for (final p in aEnvoyer) p.piece.id],
+                            itemBuilder: (context, i) {
+                              final p = aEnvoyer[i];
+                              return ListTile(
+                                key: Key('a-envoyer-${p.operationId}'),
+                                onTap: () => ouvrirFicheParId(context, ref, p.piece.id),
+                                title: Text(
+                                  '${p.piece.numero ?? '—'} · ${p.piece.designation}',
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
                                 ),
-                                icon: const Icon(Icons.move_to_inbox_outlined),
-                                label: Text(l.reception),
-                              ),
-                            ],
+                                subtitle: Text(
+                                  [
+                                    '${p.rang}. ${p.operation} (${libelleNature(l, p.nature, natures)})',
+                                    p.societe,
+                                    if ((p.fournisseurPrevu ?? '').isNotEmpty) p.fournisseurPrevu!,
+                                    l.envoyablesTexte(p.envoyables),
+                                  ].join(' · '),
+                                ),
+                                trailing: Wrap(
+                                  spacing: 8,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    TexteDelai(p.delai),
+                                    FilledButton.tonalIcon(
+                                      key: Key('envoyer-${p.operationId}'),
+                                      onPressed: () => showDialog<void>(
+                                        context: context,
+                                        builder: (_) => _EnvoiDialog(p: p),
+                                      ),
+                                      icon: const Icon(Icons.outbound_outlined),
+                                      label: Text(l.envoyer),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
-                        );
-                      },
-                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
+            second: Card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  titre(l.chezSousTraitantsTitre(envois.length)),
+                  const Divider(),
+                  Expanded(
+                    child: envois.isEmpty && tousEnvois.isNotEmpty
+                        ? aucun
+                        : envois.isEmpty
+                        ? ListeVide(l.aucunEnvoi, icone: Icons.local_shipping_outlined)
+                        : ListeCiblable(
+                            section: Section.sousTraitance,
+                            ids: [for (final e in envois) e.envoi.pieceId],
+                            itemBuilder: (context, i) {
+                              final e = envois[i];
+                              final retard = e.enRetard(maintenant);
+                              return ListTile(
+                                key: Key('envoi-${e.envoi.id}'),
+                                onTap: () => ouvrirFicheParId(context, ref, e.envoi.pieceId),
+                                leading: Icon(
+                                  retard ? Icons.warning_amber_rounded : Icons.local_shipping_outlined,
+                                  color: retard ? AppColors.rouge : AppColors.bleuAcier,
+                                ),
+                                title: Text(
+                                  '${e.envoi.fournisseur} · ${e.numero} · ${e.designation}',
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                                subtitle: Text(
+                                  [
+                                    e.societe,
+                                    '${e.operation} · × ${e.envoi.quantite}',
+                                    l.partiLe(ltr(jour.format(e.envoi.dateSortie.toLocal()))),
+                                    if (e.envoi.retourPrevu != null) l.retourLe(ltr(jour.format(e.envoi.retourPrevu!.toLocal()))),
+                                    if (retard) l.retourEnRetard,
+                                    if (e.envoi.numeroBon != null) e.envoi.numeroBon!,
+                                  ].join(' · '),
+                                  style: TextStyle(color: retard ? AppColors.rouge : null),
+                                ),
+                                trailing: Wrap(
+                                  spacing: 8,
+                                  children: [
+                                    IconButton(
+                                      key: Key('annuler-envoi-${e.envoi.id}'),
+                                      tooltip: l.annulerEnvoi,
+                                      onPressed: () async {
+                                        final m = await demanderTexte(context, titre: l.annulerEnvoi, aide: l.motifObligatoireAide);
+                                        if (m == null || !context.mounted) return;
+                                        await executer(
+                                          context,
+                                          () => ref
+                                              .read(atelierRepoProvider)
+                                              .annulerEnvoi(e.envoi.id, motif: m, acteur: ref.read(acteurProvider)),
+                                          succes: l.envoiAnnule,
+                                        );
+                                      },
+                                      icon: const Icon(Icons.undo),
+                                    ),
+                                    FilledButton.icon(
+                                      key: Key('recevoir-${e.envoi.id}'),
+                                      onPressed: () => showDialog<void>(
+                                        context: context,
+                                        builder: (_) => _ReceptionDialog(e: e),
+                                      ),
+                                      icon: const Icon(Icons.move_to_inbox_outlined),
+                                      label: Text(l.reception),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }

@@ -4,7 +4,7 @@ part of '../atelier_repository.dart';
 extension VerificationFichesAtelier on AtelierRepository {
   // ------------------------------------------------ Pointages à vérifier (horaires)
   static const _sqlAVerifier = '''
-SELECT pt.*, u.nom AS ouvrier_nom, IFNULL(p.numero, '—') AS numero, p.designation, o.description AS operation, m.nom AS machine_nom,
+SELECT pt.*, p.id AS piece_id, u.nom AS ouvrier_nom, IFNULL(p.numero, '—') AS numero, p.designation, o.description AS operation, m.nom AS machine_nom,
   (SELECT p2.horodatage FROM pointage p2 WHERE p2.affectation_id = pt.affectation_id AND p2.supprime = 0
      AND p2.horodatage < pt.horodatage ORDER BY p2.horodatage DESC LIMIT 1) AS precedent
 FROM pointage pt
@@ -23,6 +23,7 @@ ORDER BY pt.horodatage DESC LIMIT 300''';
             PointageAVerifier(
               pointage: db.pointages.map(r.data),
               ouvrier: r.readNullable<String>('ouvrier_nom') ?? '—',
+              pieceId: r.read<String>('piece_id'),
               numero: r.read<String>('numero'),
               designation: r.read<String>('designation'),
               operation: r.read<String>('operation'),

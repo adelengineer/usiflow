@@ -131,7 +131,10 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
                           key: Key('commande-${c.commande.id}'),
                           onTap: () => showDialog<void>(
                             context: context,
-                            builder: (_) => PiecesCommandeDialog(c: c),
+                            builder: (_) => ListePiecesDialog(
+                              titre: '${c.numeroAffiche} · ${c.societe}',
+                              requete: (commandeId: c.commande.id, tempsNonSaisi: false),
+                            ),
                           ),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                           title: Wrap(
@@ -208,42 +211,61 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
   }
 }
 
-final _piecesDeLaCommandeProvider = StreamProvider.autoDispose.family<List<PieceSuivi>, String>(
-  (ref, id) => ref.watch(suiviRepoProvider).surveiller(commandeId: id, inclureArchives: true),
+typedef RequetePieces = ({String? commandeId, bool tempsNonSaisi});
+final _piecesProvider = StreamProvider.autoDispose.family<List<PieceSuivi>, RequetePieces>(
+  (ref, q) => ref
+      .watch(suiviRepoProvider)
+      .surveiller(commandeId: q.commandeId, tempsNonSaisi: q.tempsNonSaisi, inclureArchives: q.commandeId != null),
 );
 
-/// Clic sur une commande : ses pièces, l'étape où se trouve chacune, et « Aller à la pièce ».
-class PiecesCommandeDialog extends ConsumerWidget {
-  const PiecesCommandeDialog({super.key, required this.c});
-  final CommandeResume c;
+/// Petite liste de pièces (celles d'une commande, celles sans temps saisi) : l'étape où se
+/// trouve chacune, sa fiche d'un clic, son délai et « Aller à la pièce ».
+class ListePiecesDialog extends ConsumerWidget {
+  const ListePiecesDialog({super.key, required this.titre, required this.requete, this.aide});
+  final String titre;
+  final String? aide;
+  final RequetePieces requete;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final pieces = [...ref.watch(_piecesDeLaCommandeProvider(c.commande.id)).value ?? const <PieceSuivi>[]]
-      ..sort((a, b) => a.piece.ligne.compareTo(b.piece.ligne));
+    final pieces = [...ref.watch(_piecesProvider(requete)).value ?? const <PieceSuivi>[]];
+    if (requete.commandeId != null) pieces.sort((a, b) => a.piece.ligne.compareTo(b.piece.ligne));
     return AlertDialog(
-      title: Text('${c.numeroAffiche} · ${c.societe}'),
+      title: Text(titre),
       content: SizedBox(
-        width: 760,
-        child: ListView.separated(
-          shrinkWrap: true,
-          itemCount: pieces.length,
-          separatorBuilder: (_, _) => const Divider(),
-          itemBuilder: (_, i) {
-            final p = pieces[i];
-            final annulee = p.piece.statut == 'annulee';
-            return LignePiece(
-              p: p,
-              sousTitre: annulee
-                  ? Etiquette(l.commandeAnnuleeCourt, fond: AppColors.erreurFond, couleur: AppColors.rouge)
-                  : EtiquetteEtape(p.piece.etapeActuelle),
-              actions: [
-                BoutonDelai(p: p),
-                if (!annulee && p.piece.etapeActuelle != EtapeCode.commande.name) BoutonAllerA(pieceId: p.piece.id),
-              ],
-            );
-          },
+        width: 780,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (aide != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(aide!, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+              ),
+            Flexible(
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: pieces.length,
+                separatorBuilder: (_, _) => const Divider(),
+                itemBuilder: (_, i) {
+                  final p = pieces[i];
+                  final annulee = p.piece.statut == 'annulee';
+                  return LignePiece(
+                    p: p,
+                    sousTitre: annulee
+                        ? Etiquette(l.commandeAnnuleeCourt, fond: AppColors.erreurFond, couleur: AppColors.rouge)
+                        : EtiquetteEtape(p.piece.etapeActuelle),
+                    actions: [
+                      BoutonDelai(p: p),
+                      if (!annulee && p.piece.etapeActuelle != EtapeCode.commande.name) BoutonAllerA(pieceId: p.piece.id),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
       actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer))],

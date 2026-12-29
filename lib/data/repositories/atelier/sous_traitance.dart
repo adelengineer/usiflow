@@ -14,7 +14,7 @@ extension SousTraitanceAtelier on AtelierRepository {
       .customSelect(
         """
 SELECT st.*, IFNULL(p.numero, '—') AS numero, p.designation, o.description AS op, IFNULL(o.nature, 'usinage') AS nature,
-  cl.societe AS societe, IFNULL(p.delai, c.delai) AS delai_eff
+  cl.id AS client_id, cl.societe AS societe, IFNULL(p.delai, c.delai) AS delai_eff
 FROM sous_traitance st
 JOIN piece p ON p.id = st.piece_id JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 LEFT JOIN operation o ON o.id = st.operation_id
@@ -32,6 +32,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
               designation: r.read<String>('designation'),
               operation: r.readNullable<String>('op') ?? '',
               nature: r.read<String>('nature'),
+              clientId: r.read<String>('client_id'),
               societe: r.read<String>('societe'),
               delai: DateTime.parse(r.read<String>('delai_eff')),
             ),

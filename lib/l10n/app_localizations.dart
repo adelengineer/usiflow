@@ -4438,13 +4438,13 @@ abstract class AppLocalizations {
   /// No description provided for @visiteAffectation.
   ///
   /// In fr, this message translates to:
-  /// **'Glissez une pièce de « À affecter » sur la file d\'une machine pour l\'affecter.\nDans une file, glissez les lignes pour changer l\'ordre ; « En premier » pour une urgence.\nL\'en-tête de chaque machine montre son état et le chrono en direct.'**
+  /// **'En haut : recherche et filtres (client, machine, en retard) sur la liste et sur toutes les files.\nGlissez une pièce de « À affecter » sur la file d\'une machine ; glissez les lignes pour changer l\'ordre.\nOuvrier sans téléphone ou téléphone éteint : Démarrer, Pause et Terminer sont sur chaque ligne ; « Terminer » passe la pièce à l\'étape suivante.'**
   String get visiteAffectation;
 
   /// No description provided for @visiteSaisie.
   ///
   /// In fr, this message translates to:
-  /// **'Ici on saisit les fiches papier rendues par les ouvriers sans téléphone.\nEntrez la date, l\'heure de début et de fin et la quantité faite.\nUne fiche non saisie bloque la pièce en Fabrication (sauf « passer sans temps »).'**
+  /// **'Ici on saisit les temps des ouvriers sans téléphone : en direct (Démarrer, Pause, Terminer) ou d\'après la fiche papier (Début et fin).\nEntrez la date, l\'heure de début et de fin et la quantité faite.\nUn travail non terminé bloque la pièce en Fabrication (sauf « passer sans temps »).'**
   String get visiteSaisie;
 
   /// No description provided for @visiteJournee.
@@ -4468,13 +4468,13 @@ abstract class AppLocalizations {
   /// No description provided for @visiteTarification.
   ///
   /// In fr, this message translates to:
-  /// **'Le prix proposé vient des temps réels pointés (méthode réglable dans Paramètres).\nVous pouvez le modifier : le prix final est gardé avec sa méthode.\nLa marge du client l\'emporte sur la marge générale.'**
+  /// **'Le prix proposé vient des temps réels pointés (méthode réglable dans Paramètres).\nVous pouvez le modifier : tapez le prix d\'une pièce ou le prix de toute la quantité, l\'autre est calculé.\nLa marge du client l\'emporte sur la marge générale.'**
   String get visiteTarification;
 
   /// No description provided for @visiteLivraison.
   ///
   /// In fr, this message translates to:
-  /// **'Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\n« Prévenir le client » ouvre WhatsApp avec le message prêt.\nOnglet « À encaisser » : enregistrez les paiements, même partiels.'**
+  /// **'Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\nLa recherche et le filtre client valent pour les quatre onglets.\nOnglet « BL » : chaque bon montre s\'il est payé ; « À encaisser » : enregistrez les paiements, même partiels.'**
   String get visiteLivraison;
 
   /// No description provided for @visiteArchive.
@@ -9408,6 +9408,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Soit {montant} HT par pièce (× {n})'**
   String prixSoitUnitaire(String montant, int n);
+
+  /// No description provided for @rechercherAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière, fournisseur, pièce, BCF…'**
+  String get rechercherAchat;
+
+  /// No description provided for @rechercherSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°, pièce, client, sous-traitant…'**
+  String get rechercherSousTraitance;
+
+  /// No description provided for @rechercherDevis.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°, client, désignation…'**
+  String get rechercherDevis;
+
+  /// No description provided for @actionPointageBureau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps saisi au bureau (PC)'**
+  String get actionPointageBureau;
+
+  /// No description provided for @tempsNonSaisiListe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces passées « sans temps » : leur coût réel est incomplet. Vérifiez leur prix en Tarification.'**
+  String get tempsNonSaisiListe;
 }
 
 class _AppLocalizationsDelegate

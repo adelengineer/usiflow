@@ -177,13 +177,14 @@ class EtatMachineEnDirect extends ConsumerWidget {
 
 /// Carte machine du tableau de bord : bordure et fond à la couleur de l'état.
 class CarteMachineEnDirect extends StatelessWidget {
-  const CarteMachineEnDirect({super.key, required this.f});
+  const CarteMachineEnDirect({super.key, required this.f, this.onTap});
   final FileMachine f;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final e = etatMachine(f).etat;
-    return AnimatedContainer(
+    final carte = AnimatedContainer(
       key: Key('carte-machine-${f.machine.id}'),
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeOut,
@@ -237,6 +238,11 @@ class CarteMachineEnDirect extends StatelessWidget {
           EtatMachineEnDirect(f: f),
         ],
       ),
+    );
+    if (onTap == null) return carte;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(onTap: onTap, child: carte),
     );
   }
 }

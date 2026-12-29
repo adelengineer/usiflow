@@ -2462,11 +2462,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get visiteAffectation =>
-      'اسحب قطعة من « À affecter » إلى قائمة آلة لتعيينها.\nداخل القائمة، اسحب الأسطر لتغيير الترتيب؛ « En premier » للمستعجل.\nرأس كل آلة يعرض حالتها والعدّاد مباشرة.';
+      'في الأعلى: البحث والفلاتر (الزبون، الآلة، المتأخرة) في القائمة وفي كل طوابير الآلات.\nاسحب قطعة من « À affecter » إلى قائمة آلة؛ واسحب الأسطر لتغيير الترتيب.\nعامل بدون هاتف أو هاتفه منطفئ: بدء وإيقاف مؤقت وإنهاء على كل سطر؛ « إنهاء » يمرّر القطعة إلى المرحلة التالية.';
 
   @override
   String get visiteSaisie =>
-      'هنا تُدخل البطاقات الورقية التي يعيدها العمال بدون هاتف.\nأدخل التاريخ وساعة البداية والنهاية والكمية المنجزة.\nالبطاقة غير المُدخلة تُبقي القطعة في التصنيع (إلا « passer sans temps »).';
+      'هنا يُدخل وقت العمال بدون هاتف: مباشرة (بدء، إيقاف، إنهاء) أو حسب البطاقة الورقية (البداية والنهاية).\nأدخل التاريخ وساعة البداية والنهاية والكمية المنجزة.\nالعمل غير المنتهي يُبقي القطعة في التصنيع (إلا « passer sans temps »).';
 
   @override
   String get visiteJournee =>
@@ -2482,11 +2482,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get visiteTarification =>
-      'السعر المقترح يأتي من الأوقات الحقيقية المسجلة (الطريقة قابلة للضبط في الإعدادات).\nيمكنك تعديله: يُحفظ السعر النهائي مع طريقته.\nهامش الزبون يتقدم على الهامش العام.';
+      'السعر المقترح يأتي من الأوقات الحقيقية المسجلة (الطريقة قابلة للضبط في الإعدادات).\nيمكنك تعديله: اكتب سعر القطعة الواحدة أو سعر الكمية كاملة، ويُحسب الآخر.\nهامش الزبون يتقدم على الهامش العام.';
 
   @override
   String get visiteLivraison =>
-      'القطع الجاهزة مجمعة حسب الزبون: التسليم الجزئي ممكن، وBL يرقّمه الخادم.\n« Prévenir le client » يفتح WhatsApp والرسالة جاهزة.\nتبويب « À encaisser »: سجّل الدفعات ولو جزئية.';
+      'القطع الجاهزة مجمعة حسب الزبون: التسليم الجزئي ممكن، وBL يرقّمه الخادم.\nالبحث وفلتر الزبون يعملان في التبويبات الأربعة.\nتبويب « BL »: كل وصل يبيّن هل دُفع؛ و« À encaisser »: سجّل الدفعات ولو جزئية.';
 
   @override
   String get visiteArchive =>
@@ -5297,4 +5297,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String prixSoitUnitaire(String montant, int n) {
     return 'أي $montant HT للقطعة (× $n)';
   }
+
+  @override
+  String get rechercherAchat => 'مادة، مورّد، قطعة، BCF…';
+
+  @override
+  String get rechercherSousTraitance => 'رقم، قطعة، زبون، مناول…';
+
+  @override
+  String get rechercherDevis => 'رقم، زبون، تسمية…';
+
+  @override
+  String get actionPointageBureau => 'وقت أُدخل من المكتب (PC)';
+
+  @override
+  String get tempsNonSaisiListe =>
+      'قطع مُرّرت « بدون وقت »: تكلفتها الحقيقية ناقصة. تحقّق من سعرها في Tarification.';
 }

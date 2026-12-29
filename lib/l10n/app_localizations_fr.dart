@@ -2488,11 +2488,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get visiteAffectation =>
-      'Glissez une pièce de « À affecter » sur la file d\'une machine pour l\'affecter.\nDans une file, glissez les lignes pour changer l\'ordre ; « En premier » pour une urgence.\nL\'en-tête de chaque machine montre son état et le chrono en direct.';
+      'En haut : recherche et filtres (client, machine, en retard) sur la liste et sur toutes les files.\nGlissez une pièce de « À affecter » sur la file d\'une machine ; glissez les lignes pour changer l\'ordre.\nOuvrier sans téléphone ou téléphone éteint : Démarrer, Pause et Terminer sont sur chaque ligne ; « Terminer » passe la pièce à l\'étape suivante.';
 
   @override
   String get visiteSaisie =>
-      'Ici on saisit les fiches papier rendues par les ouvriers sans téléphone.\nEntrez la date, l\'heure de début et de fin et la quantité faite.\nUne fiche non saisie bloque la pièce en Fabrication (sauf « passer sans temps »).';
+      'Ici on saisit les temps des ouvriers sans téléphone : en direct (Démarrer, Pause, Terminer) ou d\'après la fiche papier (Début et fin).\nEntrez la date, l\'heure de début et de fin et la quantité faite.\nUn travail non terminé bloque la pièce en Fabrication (sauf « passer sans temps »).';
 
   @override
   String get visiteJournee =>
@@ -2508,11 +2508,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get visiteTarification =>
-      'Le prix proposé vient des temps réels pointés (méthode réglable dans Paramètres).\nVous pouvez le modifier : le prix final est gardé avec sa méthode.\nLa marge du client l\'emporte sur la marge générale.';
+      'Le prix proposé vient des temps réels pointés (méthode réglable dans Paramètres).\nVous pouvez le modifier : tapez le prix d\'une pièce ou le prix de toute la quantité, l\'autre est calculé.\nLa marge du client l\'emporte sur la marge générale.';
 
   @override
   String get visiteLivraison =>
-      'Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\n« Prévenir le client » ouvre WhatsApp avec le message prêt.\nOnglet « À encaisser » : enregistrez les paiements, même partiels.';
+      'Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\nLa recherche et le filtre client valent pour les quatre onglets.\nOnglet « BL » : chaque bon montre s\'il est payé ; « À encaisser » : enregistrez les paiements, même partiels.';
 
   @override
   String get visiteArchive =>
@@ -5367,4 +5367,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String prixSoitUnitaire(String montant, int n) {
     return 'Soit $montant HT par pièce (× $n)';
   }
+
+  @override
+  String get rechercherAchat => 'Matière, fournisseur, pièce, BCF…';
+
+  @override
+  String get rechercherSousTraitance => 'N°, pièce, client, sous-traitant…';
+
+  @override
+  String get rechercherDevis => 'N°, client, désignation…';
+
+  @override
+  String get actionPointageBureau => 'Temps saisi au bureau (PC)';
+
+  @override
+  String get tempsNonSaisiListe =>
+      'Pièces passées « sans temps » : leur coût réel est incomplet. Vérifiez leur prix en Tarification.';
 }

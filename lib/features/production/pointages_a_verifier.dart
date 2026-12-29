@@ -9,6 +9,7 @@ import '../../domain/horaires.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
+import 'aller_a.dart';
 import 'commun_production.dart';
 import 'messages_atelier.dart';
 
@@ -79,6 +80,7 @@ class CartePointagesAVerifier extends ConsumerWidget {
               for (final t in ouverts)
                 ListTile(
                   dense: true,
+                  onTap: () => ouvrirFicheParId(context, ref, t.pieceId),
                   title: Text('${t.numero} · ${t.designation} · ${t.operation}', style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
                     '${t.machineNom} · ${t.ouvrierNom ?? '—'} · ${libellePointage(l, t.dernierPointage!)} '
@@ -122,6 +124,7 @@ class CartePointagesAVerifier extends ConsumerWidget {
                 ListTile(
                   key: Key('a-verifier-${p.pointage.id}'),
                   dense: true,
+                  onTap: () => ouvrirFicheParId(context, ref, p.pieceId),
                   title: Text('${p.numero} · ${p.designation} · ${p.operation}', style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
                     [
@@ -139,6 +142,7 @@ class CartePointagesAVerifier extends ConsumerWidget {
                   trailing: Wrap(
                     spacing: 8,
                     children: [
+                      BoutonAllerA(pieceId: p.pieceId),
                       // J6 — Op.N a déclaré plus que Op.N-1 n'a donné : corriger la quantité.
                       if ((p.pointage.ecartFlux ?? 0) > 0)
                         OutlinedButton(

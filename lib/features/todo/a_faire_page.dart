@@ -3,7 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../commun/cible.dart';
+import '../commun/filtres.dart';
+import '../production/aller_a.dart';
 import '../production/atelier_pages.dart';
+import '../production/commandes_page.dart' show ListePiecesDialog;
+import '../production/suivi_page.dart' show filtreSuiviProvider;
 import '../production/machine_en_direct.dart';
 import '../../data/repositories/devis_repository.dart';
 import '../production/devis_page.dart' show devisListeProvider, joursRelanceDevisProvider;
@@ -41,6 +46,22 @@ class AFairePage extends ConsumerWidget {
       (l.tuileDevisARelancer, l.tuileAideDevisARelancer, devisARelancer, AppColors.orange, Section.devis),
       (l.chequesAEncaisser, l.tuileAideChequesEchus, c.chequesEchus, AppColors.vert, Section.livraison),
     ];
+    final permissions = ref.watch(sessionProvider)?.permissions;
+    // La tuile amène à la liste exacte (filtre, onglet), pas seulement à l'écran.
+    void ouvrir(Section s, String titre) {
+      if (titre == l.tuileTempsAVerifier) {
+        showDialog<void>(
+          context: context,
+          builder: (_) => ListePiecesDialog(titre: titre, aide: l.tempsNonSaisiListe, requete: (commandeId: null, tempsNonSaisi: true)),
+        );
+        return;
+      }
+      if (titre == l.tuileEnRetard) ref.read(filtreSuiviProvider.notifier).definir(const FiltreListe(enRetard: true));
+      if (titre == l.chequesAEncaisser) ref.read(cibleProvider.notifier).viser('', s, onglet: OngletLivraison.aEncaisser);
+      context.go(s.route);
+    }
+
+    final voitAffectation = permissions != null && Section.affectation.autorisee(permissions);
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
       children: [
@@ -61,7 +82,7 @@ class AFairePage extends ConsumerWidget {
                       valeur: t.$3,
                       couleur: t.$4,
                       alerte: t.$5 == Section.suivi,
-                      onTap: () => context.go(t.$5.route),
+                      onTap: permissions != null && t.$5.autorisee(permissions) ? () => ouvrir(t.$5, t.$1) : null,
                     ),
                   ),
               ],
@@ -114,7 +135,18 @@ class AFairePage extends ConsumerWidget {
                   for (final f in machines)
                     SizedBox(
                       width: largeur,
-                      child: CarteMachineEnDirect(f: f),
+                      child: CarteMachineEnDirect(
+                        f: f,
+                        // Un clic ouvre la file de cette machine.
+                        onTap: !voitAffectation
+                            ? null
+                            : () {
+                                ref
+                                    .read(cibleProvider.notifier)
+                                    .viser(f.machine.id, Section.affectation, numero: f.machine.nom, machineId: f.machine.id);
+                                context.go(Section.affectation.route);
+                              },
+                      ),
                     ),
                 ],
               );
@@ -139,7 +171,7 @@ class _Tuile extends StatelessWidget {
   final String aide;
   final int valeur;
   final Color couleur;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Material(

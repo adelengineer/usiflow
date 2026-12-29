@@ -51,6 +51,7 @@ class SuiviRepository {
     String? clientId,
     bool enRetard = false,
     String? commandeId,
+    bool tempsNonSaisi = false,
   }) {
     final f = conditionRecherche(filtre, const [
       'p.numero',
@@ -69,6 +70,7 @@ FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c
 WHERE p.supprime = 0 AND (?1 OR p.statut = 'active') AND (?2 IS NULL OR p.etape_actuelle = ?2)
   AND (?3 IS NULL OR c.client_id = ?3) AND (?6 IS NULL OR p.commande_id = ?6)
   AND (?5 IS NULL OR (IFNULL(p.delai, c.delai) < ?5 AND p.etape_actuelle NOT IN ('livraison','paiement','archive')))
+  ${tempsNonSaisi ? 'AND p.temps_non_saisi = 1' : ''}
   AND (${f.sql})
 ORDER BY ${recentesDAbord ? 'p.updated_at DESC, p.numero DESC' : "CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, IFNULL(p.delai, c.delai), p.numero"}
 LIMIT ?4''',

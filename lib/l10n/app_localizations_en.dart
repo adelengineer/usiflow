@@ -2478,11 +2478,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visiteAffectation =>
-      'Drag a part from “To assign” onto a machine queue to assign it.\nIn a queue, drag lines to reorder; “First” for an emergency.\nEach machine header shows its state and live timer.';
+      'At the top: search and filters (customer, machine, late) for the list and every queue.\nDrag a part from “To assign” onto a machine queue; drag lines to reorder.\nWorker without a phone or phone off: Start, Pause and Finish are on every line; “Finish” sends the part to the next stage.';
 
   @override
   String get visiteSaisie =>
-      'Enter here the paper sheets returned by workers without a phone.\nEnter the date, start and end time and quantity done.\nA sheet not entered keeps the part in Manufacturing (unless “skip without time”).';
+      'Enter here the times of workers without a phone: live (Start, Pause, Finish) or from the paper sheet (Start and end).\nEnter the date, start and end time and quantity done.\nAn unfinished job keeps the part in Manufacturing (unless “skip without time”).';
 
   @override
   String get visiteJournee =>
@@ -2498,11 +2498,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visiteTarification =>
-      'The suggested price comes from the real recorded times (method set in Settings).\nYou can change it: the final price is kept with its method.\nThe client margin wins over the general margin.';
+      'The suggested price comes from the real recorded times (method set in Settings).\nYou can change it: type the price of one part or of the whole quantity, the other is computed.\nThe customer margin wins over the general margin.';
 
   @override
   String get visiteLivraison =>
-      'Ready parts grouped by client: partial delivery possible, the delivery note is numbered by the Server.\n“Notify client” opens WhatsApp with the message ready.\n“To collect” tab: record payments, even partial.';
+      'Ready parts grouped by customer: partial delivery possible, the delivery note is numbered by the Server.\nSearch and the customer filter apply to all four tabs.\n“Delivery notes” tab: each note shows if it is paid; “To collect”: record payments, even partial.';
 
   @override
   String get visiteArchive =>
@@ -5337,4 +5337,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String prixSoitUnitaire(String montant, int n) {
     return 'That is $montant excl. tax per part (× $n)';
   }
+
+  @override
+  String get rechercherAchat => 'Material, supplier, part, PO…';
+
+  @override
+  String get rechercherSousTraitance => 'No., part, customer, subcontractor…';
+
+  @override
+  String get rechercherDevis => 'No., customer, description…';
+
+  @override
+  String get actionPointageBureau => 'Time entered at the office (PC)';
+
+  @override
+  String get tempsNonSaisiListe =>
+      'Parts skipped “without time”: their real cost is incomplete. Check their price in Pricing.';
 }
