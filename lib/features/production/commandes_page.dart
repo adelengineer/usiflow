@@ -425,7 +425,7 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
     return AlertDialog(
       title: Text(l.nouvelleCommande),
       content: SizedBox(
-        width: 900,
+        width: 1040,
         child: Form(
           key: _form,
           child: SingleChildScrollView(
@@ -572,7 +572,7 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
                 child: Padding(padding: const EdgeInsets.only(top: 14), child: Text('${i + 1}.')),
               ),
               Expanded(
-                flex: 4,
+                flex: 6,
                 child: Autocomplete<ArticlesClientData>(
                   displayStringForOption: (a) => a.designation,
                   optionsBuilder: (v) => _articles.where((a) => a.designation.toLowerCase().contains(v.text.toLowerCase())),
@@ -606,7 +606,7 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
               ),
               const SizedBox(width: 8),
               Expanded(
-                flex: 2,
+                flex: 5,
                 child: TextFormField(
                   controller: x.reference,
                   decoration: InputDecoration(labelText: l.reference, isDense: true),
@@ -626,7 +626,7 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
               ),
               const SizedBox(width: 8),
               Expanded(
-                flex: 3,
+                flex: 6,
                 child: TextFormField(
                   controller: x.brut,
                   decoration: InputDecoration(labelText: l.brut, hintText: 'Rond Ø50 × 120', isDense: true),

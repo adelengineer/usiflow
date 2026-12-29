@@ -251,13 +251,13 @@ class _CarteHorairesState extends ConsumerState<CarteHoraires> {
     final locale = Localizations.localeOf(context).languageCode;
     // 2026-12-14 est un lundi : noms des jours dans la langue de l'utilisateur.
     String nomJour(int j) => DateFormat.E(locale).format(DateTime(2026, 12, 13 + j));
-    Widget heure(TextEditingController c, String libelle, Key key) => SizedBox(
-      width: 130,
+    Widget heure(TextEditingController c, String libelle, Key key, {bool facultatif = false}) => SizedBox(
+      width: 160,
       child: TextField(
         key: key,
         controller: c,
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9:hH]'))],
-        decoration: InputDecoration(labelText: libelle, hintText: '08:00', isDense: true),
+        decoration: InputDecoration(labelText: libelle, hintText: '08:00', isDense: true, helperText: facultatif ? l.prixAchatAide : null),
       ),
     );
     return Card(
@@ -280,8 +280,8 @@ class _CarteHorairesState extends ConsumerState<CarteHoraires> {
               children: [
                 heure(_debut, l.heureDebut, const Key('horaires-debut')),
                 heure(_fin, l.heureFin, const Key('horaires-fin')),
-                heure(_pauseDebut, '${l.pauseDejeuner} (${l.heureDebut})', const Key('horaires-pause-debut')),
-                heure(_pauseFin, '${l.pauseDejeuner} (${l.heureFin})', const Key('horaires-pause-fin')),
+                heure(_pauseDebut, l.pausePremiere, const Key('horaires-pause-debut'), facultatif: true),
+                heure(_pauseFin, l.pauseDerniere, const Key('horaires-pause-fin'), facultatif: true),
                 SizedBox(
                   width: 160,
                   child: TextField(

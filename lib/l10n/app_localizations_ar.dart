@@ -709,7 +709,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'الأدوار السبعة نماذج جاهزة قابلة للتعديل. الوظيفة نص حر، والصلاحيات تأتي من الدور.';
 
   @override
-  String get nouveauRole => 'دور جديد (اسم حر)';
+  String get nouveauRole => 'دور جديد';
 
   @override
   String get creerRole => '+ إنشاء الدور';
@@ -1397,7 +1397,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get operationsAide => 'سطر لكل عملية. فارغ = عملية واحدة « Usinage ».';
 
   @override
-  String get operationExemple => 'مثال: Tournage ébauche + finition';
+  String get operationExemple => 'مثال: Tournage ébauche';
 
   @override
   String get ajouterOperation => 'إضافة عملية';
@@ -3668,7 +3668,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get piecesBonnes => 'القطع الجيدة';
 
   @override
-  String get piecesRatees => 'القطع الفاسدة (rebut)';
+  String get piecesRatees => 'القطع الفاسدة';
 
   @override
   String get motifRebutLabel => 'لماذا؟ (أداة مكسورة، خطأ في الضبط…)';
@@ -4035,8 +4035,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pointagesAVerifier => 'تسجيلات للتحقق';
 
   @override
-  String get pointagesAVerifierAide =>
-      'زمن خارج أوقات العمل (FIN منسية، ليل، يوم راحة) أو وقت مُعطى من الذاكرة.';
+  String get pointagesAVerifierAide => 'خارج أوقات العمل، أو وقت من الذاكرة';
 
   @override
   String get aucunPointageAVerifier => 'لا توجد تسجيلات للتحقق.';
@@ -4519,8 +4518,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get histLancementComplet => 'كل المادة موجودة: انطلقت كل القطع';
 
   @override
-  String get tuileAideAchatsRetard =>
-      'استلامات موردين متأخرة وآلات متوقفة بسبب نقص المادة';
+  String get tuileAideAchatsRetard => 'تسليمات متأخرة، آلات بلا مادة';
 
   @override
   String get reparation => 'إصلاح';
@@ -4547,7 +4545,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'القطعة متقدمة جدا لهذا التغيير (مراقَبة، مسلَّمة أو ملغاة).';
 
   @override
-  String get prixConvenu => 'السعر المتفق عليه (للقطعة)';
+  String get prixConvenu => 'السعر المتفق عليه للقطعة';
 
   @override
   String prixConvenuGain(String cout, String ecart) {
@@ -5027,8 +5025,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chequesAEncaisser => 'شيكات للتحصيل';
 
   @override
-  String get tuileAideChequesEchus =>
-      'شيكات حلّ أجلها: أودعها في البنك ثم « تم التحصيل » أو « مرفوض ».';
+  String get tuileAideChequesEchus => 'شيكات حلّ أجلها، تُودَع في البنك';
 
   @override
   String get histBlAnnule => 'إلغاء وصل التسليم';
@@ -5054,7 +5051,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get devisSupprimerTexte =>
-      'تُحذف المسودة من القائمة. إن كانت تحلّ محل نسخة سابقة، تعود تلك النسخة مسودة قابلة للتعديل.';
+      'يُحذف عرض السعر من القائمة. إن كان يحلّ محل نسخة سابقة، تعود تلك النسخة مسودة قابلة للتعديل.';
 
   @override
   String get devisSupprime => 'حُذفت المسودة';
@@ -5266,7 +5263,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get rechercherLivraison => 'رقم القطعة، BL، الزبون، التسمية…';
+  String get rechercherLivraison => 'رقم، BL، زبون، تسمية…';
 
   @override
   String get toutLivrer => 'الكل';
@@ -5302,7 +5299,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rechercherAchat => 'مادة، مورّد، قطعة، BCF…';
 
   @override
-  String get rechercherSousTraitance => 'رقم، قطعة، زبون، مناول…';
+  String get rechercherSousTraitance => 'رقم، زبون، مناول…';
 
   @override
   String get rechercherDevis => 'رقم، زبون، تسمية…';
@@ -5319,4 +5316,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get historiqueVide => 'لا توجد حركة بعد.';
+
+  @override
+  String retirerTitre(String nom) {
+    return 'هل تريد حذف « $nom »؟';
+  }
+
+  @override
+  String get retirerArchive =>
+      'تم استعماله من قبل: سيُؤرشف. يبقى سجله ويمكنك إعادة تفعيله من «عرض المؤرشفين».';
+
+  @override
+  String get retirerSupprime =>
+      'لم يُستعمل أبدًا: سيُحذف. لديك بضع ثوانٍ للتراجع.';
+
+  @override
+  String desactiverAppareilTitre(String nom) {
+    return 'هل تريد تعطيل « $nom »؟';
+  }
+
+  @override
+  String get desactiverAppareilTexte =>
+      'لن يتمكن هذا الجهاز من الاتصال حتى تعيد تفعيله من هنا.';
+
+  @override
+  String get pausePremiere => 'الاستراحة: البداية';
+
+  @override
+  String get pauseDerniere => 'الاستراحة: النهاية';
+
+  @override
+  String get rechercherCourt => 'بحث…';
 }

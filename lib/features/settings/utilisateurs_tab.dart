@@ -60,12 +60,18 @@ class UtilisateursTab extends ConsumerWidget {
 
   Future<void> _retirer(BuildContext context, WidgetRef ref, UtilisateurDetail d) async {
     final l = context.l10n;
+    final repo = ref.read(utilisateursRepoProvider);
+    final acteur = ref.read(acteurProvider);
+    final u = d.utilisateur;
     try {
-      final r = await ref.read(utilisateursRepoProvider).retirer(d.utilisateur.id, acteur: ref.read(acteurProvider));
+      final archive = await repo.historique.utilisateurATravaille(u.id);
+      if (!context.mounted || !await confirmerRetrait(context, u.nom, archive: archive)) return;
+      final r = await repo.retirer(u.id, acteur: acteur);
       if (!context.mounted) return;
       afficherMessage(
         context,
         r == ResultatRetrait.supprime ? l.utilisateurSupprime(d.utilisateur.nom) : l.utilisateurArchive(d.utilisateur.nom),
+        onAnnuler: () => repo.annulerRetrait(u, acteur: acteur),
       );
     } on UtilisateurException catch (e) {
       if (context.mounted) afficherMessage(context, messageErreurUtilisateur(l, e.erreur), erreur: true);

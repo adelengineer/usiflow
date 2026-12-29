@@ -257,7 +257,7 @@ class _ModifierCommandeDialogState extends ConsumerState<ModifierCommandeDialog>
                       ),
                     const SizedBox(width: 8),
                     SizedBox(
-                      width: 150,
+                      width: 210,
                       child: TextField(
                         key: Key('modif-prix-${x.p.id}'),
                         controller: x.prix,

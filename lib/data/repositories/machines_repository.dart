@@ -201,10 +201,18 @@ class MachinesRepository {
     return servi ? ResultatRetraitMachine.archivee : ResultatRetraitMachine.supprimee;
   });
 
-  Future<void> reactiver(String id, {required Acteur acteur}) => db.transaction(() async {
+  /// Réactive une machine archivée, ou annule une suppression qui vient d'être faite
+  /// ([ouvriers] : ceux qui y étaient habilités).
+  Future<void> reactiver(String id, {required Acteur acteur, Set<String>? ouvriers}) => db.transaction(() async {
     await (db.update(db.machines)..where((m) => m.id.equals(id))).write(
-      MachinesCompanion(actif: const Value(true), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+      MachinesCompanion(
+        actif: const Value(true),
+        supprime: const Value(false),
+        updatedAt: Value(horloge.maintenant()),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
     );
+    if (ouvriers != null) await _definirOuvriers(id, ouvriers, acteur);
     await historique.journaliser(acteur: acteur, entite: 'machine', entiteId: id, action: 'reactivation');
   });
 

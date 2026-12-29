@@ -184,6 +184,10 @@ ThemeData buildAppTheme(Locale locale) {
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
     ),
+    datePickerTheme: DatePickerThemeData(
+      headerHelpStyle: TextStyle(fontFamily: font, fontFamilyFallback: fallback, fontSize: 11),
+      headerHeadlineStyle: TextStyle(fontFamily: font, fontFamilyFallback: fallback, fontSize: 20, fontWeight: FontWeight.w600),
+    ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       width: 520,

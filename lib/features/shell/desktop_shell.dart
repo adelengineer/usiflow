@@ -481,10 +481,8 @@ class _ElementNavState extends State<_ElementNav> {
                         icone,
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
+                          child: TexteAjuste(
                             titre,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: actif ? Colors.white : AppColors.navTexte,
                               fontWeight: actif ? FontWeight.w700 : FontWeight.w500,
@@ -613,7 +611,7 @@ class _ChampRechercheState extends ConsumerState<_ChampRecherche> {
             focusNode: focus,
             onSubmitted: (_) => onSubmit(),
             decoration: InputDecoration(
-              hintText: l.rechercher,
+              hintText: MediaQuery.sizeOf(context).width < 1300 ? l.rechercherCourt : l.rechercher,
               prefixIcon: const Icon(Icons.search, color: AppColors.texteSecondaire),
               suffixIcon: Padding(
                 padding: const EdgeInsets.all(10),

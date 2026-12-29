@@ -215,24 +215,14 @@ class _LigneDevis extends ConsumerWidget {
                 case 'version':
                   await executer(context, () => repo.nouvelleVersion(d.devis.id, acteur: acteur), succes: l.devisNouvelleVersionFaite);
                 case 'supprimer':
-                  final oui = await showDialog<bool>(
-                    context: context,
-                    builder: (c) => AlertDialog(
-                      title: Text(l.devisSupprimerTitre(d.numeroAffiche)),
-                      content: Text(l.devisSupprimerTexte),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
-                        FilledButton(
-                          key: const Key('devis-supprimer-ok'),
-                          style: FilledButton.styleFrom(backgroundColor: AppColors.alerteTexte),
-                          onPressed: () => Navigator.of(c).pop(true),
-                          child: Text(l.actionSupprimer),
-                        ),
-                      ],
-                    ),
+                  final oui = await confirmerDanger(
+                    context,
+                    titre: l.devisSupprimerTitre(d.numeroAffiche),
+                    texte: l.devisSupprimerTexte,
+                    bouton: l.actionSupprimer,
                   );
-                  if (oui == true && context.mounted) {
-                    await executer(context, () => repo.supprimerBrouillon(d.devis.id, acteur: acteur), succes: l.devisSupprime);
+                  if (oui && context.mounted) {
+                    await executer(context, () => repo.supprimer(d.devis.id, acteur: acteur), succes: l.devisSupprime);
                   }
                 case 'lignes':
                   await showDialog<void>(
@@ -251,10 +241,13 @@ class _LigneDevis extends ConsumerWidget {
               if (modifiable) PopupMenuItem(value: 'version', enabled: !lectureSeule, child: Text(l.devisNouvelleVersion)),
               if (modifiable && d.devis.statut != 'refuse')
                 PopupMenuItem(value: 'commande', enabled: !lectureSeule, child: Text(l.devisVersCommande)),
-              if (d.devis.statut == 'brouillon' && d.devis.commandeId == null)
+              if (d.supprimable)
                 PopupMenuItem(
                   value: 'supprimer',
-                  child: Text(l.devisSupprimerBrouillon, style: const TextStyle(color: AppColors.alerteTexte)),
+                  child: Text(
+                    d.devis.statut == 'brouillon' ? l.devisSupprimerBrouillon : l.actionSupprimer,
+                    style: const TextStyle(color: AppColors.alerteTexte),
+                  ),
                 ),
             ],
           ),
@@ -394,13 +387,13 @@ class _LignesDevisDialogState extends ConsumerState<LignesDevisDialog> {
                     ),
                     const SizedBox(width: 8),
                     SizedBox(
-                      width: 200,
+                      width: 230,
                       child: TextField(
                         key: Key('devis-prix-${x.id}'),
                         controller: _prix[x.id],
                         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
                         onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(labelText: l.prixUnitaire, isDense: true, suffixText: 'DA'),
+                        decoration: InputDecoration(labelText: l.prixUnitaire, isDense: true),
                       ),
                     ),
                   ],
@@ -764,14 +757,14 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
               ),
               const SizedBox(width: 8),
               SizedBox(
-                width: 200,
+                width: 230,
                 child: TextField(
                   key: Key('devis-prix-$i'),
                   controller: x.prix,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9., ]'))],
                   onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(labelText: l.prixUnitaire, suffixText: 'DA', isDense: true),
+                  decoration: InputDecoration(labelText: l.prixUnitaire, isDense: true),
                 ),
               ),
               if (_lignes.length > 1)

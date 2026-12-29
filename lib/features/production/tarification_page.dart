@@ -283,7 +283,7 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
               autofocus: true,
               onChanged: _saisi,
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-              decoration: InputDecoration(labelText: _total ? l.prixTotalHt : l.prixUnitaire, suffixText: 'DA'),
+              decoration: InputDecoration(labelText: _total ? l.prixTotalHt : l.prixUnitaire),
             ),
             if (_quantite > 1 && _unitaire != null)
               Padding(

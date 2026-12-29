@@ -442,8 +442,8 @@ class _ImpressionTabState extends ConsumerState<ImpressionTab> {
                       }
                     : null,
                 child: Container(
-                  width: 30,
-                  height: 30,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
                     color: Color(c),
                     shape: BoxShape.circle,

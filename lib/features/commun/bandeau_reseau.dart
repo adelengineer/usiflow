@@ -38,10 +38,8 @@ class BandeauReseau extends ConsumerWidget {
     ];
     return ValueListenableBuilder<bool>(
       valueListenable: disquePleinSignale,
-      builder: (context, plein, _) => _avecAlertes(bandeau, [
-        if (plein) (const Key('bandeau-disque-plein'), Icons.storage, l.disquePlein),
-        ...alertes,
-      ]),
+      builder: (context, plein, _) =>
+          _avecAlertes(bandeau, [if (plein) (const Key('bandeau-disque-plein'), Icons.storage, l.disquePlein), ...alertes]),
     );
   }
 
@@ -63,7 +61,10 @@ class BandeauReseau extends ConsumerWidget {
                   Icon(icone, color: Colors.white, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(texte, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      texte,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ],
               ),
@@ -80,7 +81,7 @@ class BandeauReseau extends ConsumerWidget {
       child: InkWell(
         onTap: () => ref.read(syncServiceProvider)?.synchroniser(),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Row(
             children: [
               Icon(enLigne ? Icons.wifi : Icons.wifi_off, color: Colors.white, size: 18),

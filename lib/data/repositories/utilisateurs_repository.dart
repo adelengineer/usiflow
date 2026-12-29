@@ -325,6 +325,23 @@ class UtilisateursRepository {
     return aTravaille ? ResultatRetrait.archive : ResultatRetrait.supprime;
   }
 
+  /// Annule [retirer] juste après : [avant] = le compte tel qu'il était (une suppression
+  /// efface l'identifiant, le mot de passe et le PIN).
+  Future<void> annulerRetrait(Utilisateur avant, {required Acteur acteur}) => db.transaction(() async {
+    await (db.update(db.utilisateurs)..where((u) => u.id.equals(avant.id))).write(
+      UtilisateursCompanion(
+        actif: Value(avant.actif),
+        supprime: const Value(false),
+        identifiant: Value(avant.identifiant),
+        motDePasseHash: Value(avant.motDePasseHash),
+        pinHash: Value(avant.pinHash),
+        updatedAt: Value(horloge.maintenant()),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
+    await historique.journaliser(acteur: acteur, entite: 'utilisateur', entiteId: avant.id, action: 'reactivation');
+  });
+
   Future<void> reactiver(String id, {required Acteur acteur}) async {
     await (db.update(db.utilisateurs)..where((u) => u.id.equals(id))).write(
       UtilisateursCompanion(

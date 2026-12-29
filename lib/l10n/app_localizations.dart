@@ -1390,7 +1390,7 @@ abstract class AppLocalizations {
   /// No description provided for @nouveauRole.
   ///
   /// In fr, this message translates to:
-  /// **'Nouveau rôle (nom libre)'**
+  /// **'Nouveau rôle'**
   String get nouveauRole;
 
   /// No description provided for @creerRole.
@@ -2596,7 +2596,7 @@ abstract class AppLocalizations {
   /// No description provided for @operationExemple.
   ///
   /// In fr, this message translates to:
-  /// **'Ex. Tournage ébauche + finition'**
+  /// **'Ex. Tournage ébauche'**
   String get operationExemple;
 
   /// No description provided for @ajouterOperation.
@@ -6334,7 +6334,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercherStock.
   ///
   /// In fr, this message translates to:
-  /// **'Matière, dimension, emplacement…'**
+  /// **'Matière, taille, lieu…'**
   String get rechercherStock;
 
   /// No description provided for @articleStock.
@@ -6544,7 +6544,7 @@ abstract class AppLocalizations {
   /// No description provided for @piecesRatees.
   ///
   /// In fr, this message translates to:
-  /// **'Pièces ratées (rebut)'**
+  /// **'Pièces ratées'**
   String get piecesRatees;
 
   /// No description provided for @motifRebutLabel.
@@ -7180,7 +7180,7 @@ abstract class AppLocalizations {
   /// No description provided for @pointagesAVerifierAide.
   ///
   /// In fr, this message translates to:
-  /// **'Temps hors des horaires de travail (FIN oubliée, nuit, jour de repos) ou heure donnée de mémoire.'**
+  /// **'Hors horaires, ou heure donnée de mémoire'**
   String get pointagesAVerifierAide;
 
   /// No description provided for @aucunPointageAVerifier.
@@ -8050,7 +8050,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuileAideAchatsRetard.
   ///
   /// In fr, this message translates to:
-  /// **'Livraisons fournisseur en retard et machines arrêtées pour manque matière'**
+  /// **'Livraisons en retard, machines sans matière'**
   String get tuileAideAchatsRetard;
 
   /// No description provided for @reparation.
@@ -8098,7 +8098,7 @@ abstract class AppLocalizations {
   /// No description provided for @prixConvenu.
   ///
   /// In fr, this message translates to:
-  /// **'Prix convenu (par pièce)'**
+  /// **'Prix convenu / pièce'**
   String get prixConvenu;
 
   /// No description provided for @prixConvenuGain.
@@ -8956,7 +8956,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuileAideChequesEchus.
   ///
   /// In fr, this message translates to:
-  /// **'Chèques arrivés à échéance : passez-les à la banque, puis « Encaissé » ou « Rejeté ».'**
+  /// **'Chèques échus à passer à la banque'**
   String get tuileAideChequesEchus;
 
   /// No description provided for @histBlAnnule.
@@ -8998,7 +8998,7 @@ abstract class AppLocalizations {
   /// No description provided for @devisSupprimerTexte.
   ///
   /// In fr, this message translates to:
-  /// **'Le brouillon est retiré de la liste. S\'il remplaçait une version précédente, celle-ci redevient un brouillon modifiable.'**
+  /// **'Le devis est retiré de la liste. S\'il remplaçait une version précédente, celle-ci redevient un brouillon modifiable.'**
   String get devisSupprimerTexte;
 
   /// No description provided for @devisSupprime.
@@ -9358,7 +9358,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercherLivraison.
   ///
   /// In fr, this message translates to:
-  /// **'N° de pièce, BL, client, désignation…'**
+  /// **'N°, BL, client, désignation…'**
   String get rechercherLivraison;
 
   /// No description provided for @toutLivrer.
@@ -9418,7 +9418,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercherSousTraitance.
   ///
   /// In fr, this message translates to:
-  /// **'N°, pièce, client, sous-traitant…'**
+  /// **'N°, client, sous-traitant…'**
   String get rechercherSousTraitance;
 
   /// No description provided for @rechercherDevis.
@@ -9450,6 +9450,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucun mouvement pour l\'instant.'**
   String get historiqueVide;
+
+  /// No description provided for @retirerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer « {nom} » ?'**
+  String retirerTitre(String nom);
+
+  /// No description provided for @retirerArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà utilisé : il sera archivé. Son historique reste et vous pourrez le réactiver avec « Afficher les archivés ».'**
+  String get retirerArchive;
+
+  /// No description provided for @retirerSupprime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jamais utilisé : il sera supprimé. Vous aurez quelques secondes pour annuler.'**
+  String get retirerSupprime;
+
+  /// No description provided for @desactiverAppareilTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver « {nom} » ?'**
+  String desactiverAppareilTitre(String nom);
+
+  /// No description provided for @desactiverAppareilTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet appareil ne pourra plus se connecter tant que vous ne le réactivez pas ici.'**
+  String get desactiverAppareilTexte;
+
+  /// No description provided for @pausePremiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause : début'**
+  String get pausePremiere;
+
+  /// No description provided for @pauseDerniere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause : fin'**
+  String get pauseDerniere;
+
+  /// No description provided for @rechercherCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher…'**
+  String get rechercherCourt;
 }
 
 class _AppLocalizationsDelegate

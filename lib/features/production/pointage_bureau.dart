@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/listes_repository.dart';
@@ -44,7 +45,10 @@ class BoutonsPointage extends StatelessWidget {
       onPressed: onPressed,
       icon: Icon(icone, size: compact ? 16 : 18),
       // Style sur le texte : la police de l'application (latin et arabe) est gardée.
-      label: Text(texte, style: TextStyle(fontSize: compact ? 12 : 14, fontWeight: FontWeight.w600)),
+      label: Text(
+        texte,
+        style: TextStyle(fontSize: compact ? 12 : 14, fontWeight: FontWeight.w600),
+      ),
     );
     void ouvrir(ActionPointage a) => showDialog<void>(
       context: context,
@@ -181,6 +185,9 @@ class _PointageBureauDialogState extends ConsumerState<PointageBureauDialog> {
         ..showSnackBar(
           SnackBar(
             content: Text(texte),
+            duration: AppConfig.dureeAnnuler,
+            persist: false,
+            showCloseIcon: true,
             action: SnackBarAction(
               label: l.actionAnnulerToast,
               onPressed: () => repo.annulerFin(id, acteur: acteur).catchError((Object _) {}),

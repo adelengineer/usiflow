@@ -113,6 +113,10 @@ class DevisDetail {
   double get totalHt => lignes.fold(0, (t, l) => t + l.prixUnitaire * l.quantite);
   String get numeroAffiche => devis.numero ?? '—';
 
+  /// Peut être supprimé : un brouillon jamais envoyé, ou un devis de la démo ;
+  /// jamais un devis déjà passé en commande.
+  bool get supprimable => devis.commandeId == null && (devis.statut == 'brouillon' || (devis.numero ?? '').startsWith('DEMO-'));
+
   /// D2 — validité dépassée sans réponse (jour local fini).
   bool expire(DateTime maintenant) {
     if (devis.statut != 'envoye') return false;
@@ -407,12 +411,12 @@ LIMIT 400''',
     return id;
   });
 
-  /// Supprime un devis encore en brouillon (jamais envoyé, pas converti). S'il remplaçait
+  /// Supprime un devis encore en brouillon (jamais envoyé, pas converti) ou un devis de démo. S'il remplaçait
   /// une version précédente, celle-ci redevient un brouillon modifiable. Le numéro n'est
   /// pas réutilisé (un devis n'est pas une pièce comptable : un trou dans la suite est admis).
-  Future<void> supprimerBrouillon(String devisId, {required Acteur acteur}) => db.transaction(() async {
+  Future<void> supprimer(String devisId, {required Acteur acteur}) => db.transaction(() async {
     final d = await detail(devisId);
-    if (d.devis.statut != 'brouillon' || d.devis.commandeId != null) throw const DevisException(ErreurDevis.pasModifiable);
+    if (!d.supprimable) throw const DevisException(ErreurDevis.pasModifiable);
     final now = horloge.maintenant();
     final efface = DevisEntetesCompanion(supprime: const Value(true), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId));
     await (db.update(db.devisEntetes)..where((x) => x.id.equals(devisId))).write(efface);

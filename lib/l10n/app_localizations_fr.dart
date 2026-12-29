@@ -716,7 +716,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les 7 rôles de base sont des modèles modifiables. La fonction affichée est libre ; les droits viennent du rôle.';
 
   @override
-  String get nouveauRole => 'Nouveau rôle (nom libre)';
+  String get nouveauRole => 'Nouveau rôle';
 
   @override
   String get creerRole => '+ Créer le rôle';
@@ -1416,7 +1416,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une ligne par opération. Vide = une seule opération « Usinage ».';
 
   @override
-  String get operationExemple => 'Ex. Tournage ébauche + finition';
+  String get operationExemple => 'Ex. Tournage ébauche';
 
   @override
   String get ajouterOperation => 'Ajouter une opération';
@@ -3585,7 +3585,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get afficherInactifs => 'Afficher les articles désactivés';
 
   @override
-  String get rechercherStock => 'Matière, dimension, emplacement…';
+  String get rechercherStock => 'Matière, taille, lieu…';
 
   @override
   String get articleStock => 'Article du magasin';
@@ -3711,7 +3711,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get piecesBonnes => 'Pièces bonnes';
 
   @override
-  String get piecesRatees => 'Pièces ratées (rebut)';
+  String get piecesRatees => 'Pièces ratées';
 
   @override
   String get motifRebutLabel => 'Pourquoi ? (outil cassé, erreur de réglage…)';
@@ -4087,7 +4087,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pointagesAVerifierAide =>
-      'Temps hors des horaires de travail (FIN oubliée, nuit, jour de repos) ou heure donnée de mémoire.';
+      'Hors horaires, ou heure donnée de mémoire';
 
   @override
   String get aucunPointageAVerifier => 'Aucun pointage à vérifier.';
@@ -4576,7 +4576,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tuileAideAchatsRetard =>
-      'Livraisons fournisseur en retard et machines arrêtées pour manque matière';
+      'Livraisons en retard, machines sans matière';
 
   @override
   String get reparation => 'Réparation';
@@ -4605,7 +4605,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pièce trop avancée pour ce changement (contrôlée, livrée ou annulée).';
 
   @override
-  String get prixConvenu => 'Prix convenu (par pièce)';
+  String get prixConvenu => 'Prix convenu / pièce';
 
   @override
   String prixConvenuGain(String cout, String ecart) {
@@ -5095,8 +5095,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chequesAEncaisser => 'Chèques à encaisser';
 
   @override
-  String get tuileAideChequesEchus =>
-      'Chèques arrivés à échéance : passez-les à la banque, puis « Encaissé » ou « Rejeté ».';
+  String get tuileAideChequesEchus => 'Chèques échus à passer à la banque';
 
   @override
   String get histBlAnnule => 'BL annulé';
@@ -5122,7 +5121,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get devisSupprimerTexte =>
-      'Le brouillon est retiré de la liste. S\'il remplaçait une version précédente, celle-ci redevient un brouillon modifiable.';
+      'Le devis est retiré de la liste. S\'il remplaçait une version précédente, celle-ci redevient un brouillon modifiable.';
 
   @override
   String get devisSupprime => 'Brouillon supprimé';
@@ -5336,7 +5335,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get rechercherLivraison => 'N° de pièce, BL, client, désignation…';
+  String get rechercherLivraison => 'N°, BL, client, désignation…';
 
   @override
   String get toutLivrer => 'Tout';
@@ -5372,7 +5371,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rechercherAchat => 'Matière, fournisseur, pièce, BCF…';
 
   @override
-  String get rechercherSousTraitance => 'N°, pièce, client, sous-traitant…';
+  String get rechercherSousTraitance => 'N°, client, sous-traitant…';
 
   @override
   String get rechercherDevis => 'N°, client, désignation…';
@@ -5389,4 +5388,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get historiqueVide => 'Aucun mouvement pour l\'instant.';
+
+  @override
+  String retirerTitre(String nom) {
+    return 'Retirer « $nom » ?';
+  }
+
+  @override
+  String get retirerArchive =>
+      'Déjà utilisé : il sera archivé. Son historique reste et vous pourrez le réactiver avec « Afficher les archivés ».';
+
+  @override
+  String get retirerSupprime =>
+      'Jamais utilisé : il sera supprimé. Vous aurez quelques secondes pour annuler.';
+
+  @override
+  String desactiverAppareilTitre(String nom) {
+    return 'Désactiver « $nom » ?';
+  }
+
+  @override
+  String get desactiverAppareilTexte =>
+      'Cet appareil ne pourra plus se connecter tant que vous ne le réactivez pas ici.';
+
+  @override
+  String get pausePremiere => 'Pause : début';
+
+  @override
+  String get pauseDerniere => 'Pause : fin';
+
+  @override
+  String get rechercherCourt => 'Rechercher…';
 }

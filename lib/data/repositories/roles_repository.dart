@@ -103,6 +103,19 @@ ORDER BY r.systeme DESC, r.created_at''',
     );
   }
 
+  /// Annule [supprimer].
+  Future<void> reactiver(String roleId, {required Acteur acteur}) => db.transaction(() async {
+    await (db.update(db.roles)..where((r) => r.id.equals(roleId))).write(
+      RolesCompanion(
+        actif: const Value(true),
+        supprime: const Value(false),
+        updatedAt: Value(horloge.maintenant()),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
+    );
+    await historique.journaliser(acteur: acteur, entite: 'role', entiteId: roleId, action: 'reactivation');
+  });
+
   /// Supprime un rôle jamais attribué ; archive un rôle déjà utilisé par le passé.
   Future<ResultatSuppressionRole> supprimer({required String roleId, required Acteur acteur}) async {
     return db.transaction(() async {

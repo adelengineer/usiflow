@@ -73,7 +73,10 @@ abstract final class AppConfig {
 
   // ------------------------------------------------------------- Interface
   /// Durée du bandeau « Annuler » après chaque action (avant Retour arrière).
-  static const Duration dureeAnnuler = Duration(seconds: 5);
+  static const Duration dureeAnnuler = Duration(seconds: 8);
+
+  /// Durée d'un message sans bouton.
+  static const Duration dureeMessage = Duration(seconds: 5);
 
   /// Largeur en dessous de laquelle l'interface bureau passe en mise en page compacte.
   static const double largeurCompacte = 900;

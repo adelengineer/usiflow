@@ -6,6 +6,7 @@ import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/machines_repository.dart';
 import '../../l10n/l10n.dart';
+import '../commun/widgets.dart';
 import '../../providers.dart';
 
 /// Battement d'une seconde pour les chronos affichés en direct.
@@ -111,8 +112,11 @@ class _ClignotantState extends State<Clignotant> with SingleTickerProviderStateM
 
 /// Ligne d'état en direct : pastille colorée + « En marche · Karim · 12:04 ».
 class EtatMachineEnDirect extends ConsumerWidget {
-  const EtatMachineEnDirect({super.key, required this.f});
+  const EtatMachineEnDirect({super.key, required this.f, this.colonne = false});
   final FileMachine f;
+
+  /// Affichage dans une colonne étroite.
+  final bool colonne;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -147,10 +151,9 @@ class EtatMachineEnDirect extends ConsumerWidget {
             ),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(
+              child: TexteAjuste(
                 libelle,
                 key: Key('etat-machine-${f.machine.id}'),
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: couleur),
               ),
             ),
@@ -164,12 +167,14 @@ class EtatMachineEnDirect extends ConsumerWidget {
           ],
         ),
         // Ligne toujours présente (vide si machine libre) : cartes de même hauteur.
-        Text(
-          t == null ? ' ' : '${t.ouvrierNom ?? '—'} · ${t.numero}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire),
-        ),
+        // Colonne étroite (Affectation) : l'ouvrier et la pièce sur deux lignes.
+        for (final texte
+            in t == null
+                ? [' ', if (colonne) ' ']
+                : colonne
+                ? [t.ouvrierNom ?? '—', t.numero]
+                : ['${t.ouvrierNom ?? '—'} · ${t.numero}'])
+          TexteAjuste(texte, style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire)),
       ],
     );
   }
@@ -204,10 +209,8 @@ class CarteMachineEnDirect extends StatelessWidget {
                 child: Tooltip(
                   message: f.machine.nom,
                   waitDuration: const Duration(milliseconds: 500),
-                  child: Text(
+                  child: TexteAjuste(
                     f.machine.nom,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                   ),
                 ),

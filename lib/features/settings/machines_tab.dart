@@ -199,6 +199,8 @@ class MachinesTab extends ConsumerWidget {
                                           key: Key('retirer-machine-${m.id}'),
                                           tooltip: '${l.actionArchiver} / ${l.actionSupprimer}',
                                           onPressed: () async {
+                                            final archive = await repo.aServi(m.id);
+                                            if (!context.mounted || !await confirmerRetrait(context, m.nom, archive: archive)) return;
                                             final r = await repo.retirer(m.id, acteur: acteur);
                                             if (context.mounted) {
                                               afficherMessage(
@@ -206,6 +208,8 @@ class MachinesTab extends ConsumerWidget {
                                                 r == ResultatRetraitMachine.supprimee
                                                     ? l.machineSupprimee(m.nom)
                                                     : l.machineArchivee(m.nom),
+                                                onAnnuler: () =>
+                                                    repo.reactiver(m.id, acteur: acteur, ouvriers: {for (final u in d.ouvriers) u.id}),
                                               );
                                             }
                                           },

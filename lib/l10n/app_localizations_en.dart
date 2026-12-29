@@ -711,7 +711,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The 7 base roles are editable templates. The job title is free text; rights come from the role.';
 
   @override
-  String get nouveauRole => 'New role (free name)';
+  String get nouveauRole => 'New role';
 
   @override
   String get creerRole => '+ Create role';
@@ -1406,7 +1406,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'One line per operation. Empty = a single “Machining” operation.';
 
   @override
-  String get operationExemple => 'E.g. Rough + finish turning';
+  String get operationExemple => 'E.g. Rough turning';
 
   @override
   String get ajouterOperation => 'Add an operation';
@@ -3693,7 +3693,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get piecesBonnes => 'Good pieces';
 
   @override
-  String get piecesRatees => 'Scrapped pieces';
+  String get piecesRatees => 'Scrapped parts';
 
   @override
   String get motifRebutLabel => 'Why? (broken tool, set-up error…)';
@@ -4069,7 +4069,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pointagesAVerifierAide =>
-      'Time outside working hours (forgotten END, night, day off) or time given from memory.';
+      'Outside working hours, or given from memory';
 
   @override
   String get aucunPointageAVerifier => 'No punch to check.';
@@ -4554,7 +4554,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tuileAideAchatsRetard =>
-      'Late supplier deliveries and machines stopped for lack of material';
+      'Late deliveries, machines without material';
 
   @override
   String get reparation => 'Repair';
@@ -4582,7 +4582,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Part too far along for this change (inspected, delivered or cancelled).';
 
   @override
-  String get prixConvenu => 'Agreed price (per part)';
+  String get prixConvenu => 'Agreed price / part';
 
   @override
   String prixConvenuGain(String cout, String ecart) {
@@ -5065,8 +5065,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chequesAEncaisser => 'Cheques to cash';
 
   @override
-  String get tuileAideChequesEchus =>
-      'Cheques now due: bank them, then “Cashed” or “Bounced”.';
+  String get tuileAideChequesEchus => 'Cheques due, to take to the bank';
 
   @override
   String get histBlAnnule => 'Delivery note cancelled';
@@ -5092,7 +5091,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devisSupprimerTexte =>
-      'The draft is removed from the list. If it replaced an earlier version, that version becomes an editable draft again.';
+      'The quote is removed from the list. If it replaced an earlier version, that version becomes an editable draft again.';
 
   @override
   String get devisSupprime => 'Draft deleted';
@@ -5306,7 +5305,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rechercherLivraison => 'Part no., delivery note, customer…';
+  String get rechercherLivraison => 'No., delivery note, customer…';
 
   @override
   String get toutLivrer => 'All';
@@ -5342,7 +5341,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rechercherAchat => 'Material, supplier, part, PO…';
 
   @override
-  String get rechercherSousTraitance => 'No., part, customer, subcontractor…';
+  String get rechercherSousTraitance => 'No., customer, supplier…';
 
   @override
   String get rechercherDevis => 'No., customer, description…';
@@ -5359,4 +5358,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historiqueVide => 'No movement yet.';
+
+  @override
+  String retirerTitre(String nom) {
+    return 'Remove “$nom”?';
+  }
+
+  @override
+  String get retirerArchive =>
+      'Already used: it will be archived. Its history stays and you can reactivate it with “Show archived”.';
+
+  @override
+  String get retirerSupprime =>
+      'Never used: it will be deleted. You have a few seconds to undo.';
+
+  @override
+  String desactiverAppareilTitre(String nom) {
+    return 'Disable “$nom”?';
+  }
+
+  @override
+  String get desactiverAppareilTexte =>
+      'This device can no longer connect until you enable it again here.';
+
+  @override
+  String get pausePremiere => 'Break: start';
+
+  @override
+  String get pauseDerniere => 'Break: end';
+
+  @override
+  String get rechercherCourt => 'Search…';
 }

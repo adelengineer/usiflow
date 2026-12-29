@@ -14,6 +14,7 @@ import '../../data/repositories/devis_repository.dart';
 import '../production/devis_page.dart' show devisListeProvider, joursRelanceDevisProvider;
 import '../../data/repositories/tableau_de_bord_repository.dart';
 import '../../l10n/l10n.dart';
+import '../commun/widgets.dart';
 import '../../providers.dart';
 import '../../router.dart';
 import '../shell/sections.dart';
@@ -204,12 +205,7 @@ class _Tuile extends StatelessWidget {
                 style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: couleur),
               ),
             ),
-            Text(
-              titre,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
+            TexteAjuste(titre, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
             // Hauteur fixe de 2 lignes : les tuiles restent alignées.
             SizedBox(

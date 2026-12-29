@@ -144,9 +144,10 @@ class ClientsTab extends ConsumerWidget {
                                     couleur: AppColors.neutreTexte,
                                   ),
                                 if (c.nif != null) Etiquette('NIF ${c.nif}', fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-                                for (final k in d.contacts) Etiquette(k.nom),
+                                for (final nom in {for (final k in d.contacts) k.nom}) Etiquette(nom),
                                 Etiquette(l.nombreCommandes(d.nombreCommandes), fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-                                if (c.margePct != null) Etiquette(l.margeClient(c.margePct!.toString())),
+                                if (c.margePct != null)
+                                  Etiquette(l.margeClient(c.margePct!.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), ''))),
                                 if (!c.actif) Etiquette(l.etatArchive, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
                               ],
                             ),
@@ -173,6 +174,8 @@ class ClientsTab extends ConsumerWidget {
                                         key: Key('retirer-client-${c.id}'),
                                         tooltip: '${l.actionArchiver} / ${l.actionSupprimer}',
                                         onPressed: () async {
+                                          final archive = await repo.aDesDocuments(c.id);
+                                          if (!context.mounted || !await confirmerRetrait(context, c.societe, archive: archive)) return;
                                           final r = await repo.retirer(c.id, acteur: acteur);
                                           if (context.mounted) {
                                             afficherMessage(
@@ -180,6 +183,7 @@ class ClientsTab extends ConsumerWidget {
                                               r == ResultatRetraitClient.supprime
                                                   ? l.clientSupprime(c.societe)
                                                   : l.clientArchive(c.societe),
+                                              onAnnuler: () => repo.reactiver(c.id, acteur: acteur),
                                             );
                                           }
                                         },

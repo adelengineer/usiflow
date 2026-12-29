@@ -48,10 +48,9 @@ class AccueilTelephonePage extends ConsumerWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: TexteAjuste(
                       session.utilisateur.nom,
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   // Scan du QR de la fiche suiveuse imprimée → ouvre ce travail.
@@ -324,7 +323,7 @@ class _MonTravail extends ConsumerWidget {
               succes: l.finAnnulee,
             ),
             icon: const Icon(Icons.undo),
-            label: Text('${l.finParErreur} · ${dernier.numero} (${nomOperation(l, dernier.operation)})', overflow: TextOverflow.ellipsis),
+            label: Text('${l.finParErreur} · ${dernier.numero} (${nomOperation(l, dernier.operation)})'),
           ),
         ],
         if (travaux.length > 1) ...[

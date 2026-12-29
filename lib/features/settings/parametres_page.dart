@@ -71,7 +71,7 @@ class ParametresPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                width: 190,
+                width: 230,
                 child: Card(
                   child: ListView(
                     padding: const EdgeInsets.symmetric(vertical: 6),

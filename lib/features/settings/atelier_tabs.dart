@@ -781,7 +781,7 @@ class _MatiereDialogState extends ConsumerState<MatiereDialog> {
                     key: const Key('matiere-prix'),
                     controller: _prix,
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                    decoration: InputDecoration(labelText: l.prixUnitaire, suffixText: 'DA', helperText: l.tauxHoraireAide),
+                    decoration: InputDecoration(labelText: l.prixUnitaire, helperText: l.tauxHoraireAide),
                   ),
                 ),
                 const SizedBox(width: 12),

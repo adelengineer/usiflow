@@ -152,6 +152,20 @@ class EnteteMarque extends StatelessWidget {
   );
 }
 
+/// Texte sur une ligne, un peu réduit s'il manque de place : jamais coupé par « … ».
+class TexteAjuste extends StatelessWidget {
+  const TexteAjuste(this.texte, {super.key, this.style});
+  final String texte;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(texte, maxLines: 1, style: style),
+  );
+}
+
 /// Pastille de compteur (barre latérale, onglets).
 class Pastille extends StatelessWidget {
   const Pastille(this.valeur, {super.key, this.couleur = AppColors.badge});
@@ -258,7 +272,6 @@ class SelecteurLangue extends ConsumerWidget {
         for (final c in const ['fr', 'ar', 'en'])
           PopupMenuItem(
             value: c,
-            height: 38,
             child: Row(
               children: [
                 SizedBox(width: 24, child: c == actuelle ? const Icon(Icons.check, size: 18) : null),
@@ -270,32 +283,36 @@ class SelecteurLangue extends ConsumerWidget {
             ),
           ),
       ],
-      child: Container(
-        key: const Key('selecteur-langue'),
-        height: 30,
-        padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 4, 0),
-        decoration: BoxDecoration(
-          color: sombre ? Colors.white.withValues(alpha: 0.08) : Colors.white,
-          border: Border.all(color: sombre ? Colors.white24 : AppColors.bordure),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.language, size: 15, color: sombre ? AppColors.navTexte : AppColors.texteSecondaire),
-            const SizedBox(width: 5),
-            Text(
-              codeLangue(actuelle),
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-                color: sombre ? Colors.white : AppColors.bleuNuit,
-                fontFamilyFallback: const [AppFonts.arabe, AppFonts.latin],
+      // Zone de clic plus haute que le dessin.
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Container(
+          key: const Key('selecteur-langue'),
+          height: 30,
+          padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 4, 0),
+          decoration: BoxDecoration(
+            color: sombre ? Colors.white.withValues(alpha: 0.08) : Colors.white,
+            border: Border.all(color: sombre ? Colors.white24 : AppColors.bordure),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.language, size: 15, color: sombre ? AppColors.navTexte : AppColors.texteSecondaire),
+              const SizedBox(width: 5),
+              Text(
+                codeLangue(actuelle),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.4,
+                  color: sombre ? Colors.white : AppColors.bleuNuit,
+                  fontFamilyFallback: const [AppFonts.arabe, AppFonts.latin],
+                ),
               ),
-            ),
-            Icon(Icons.arrow_drop_down, size: 18, color: sombre ? AppColors.navTexte : AppColors.texteSecondaire),
-          ],
+              Icon(Icons.arrow_drop_down, size: 18, color: sombre ? AppColors.navTexte : AppColors.texteSecondaire),
+            ],
+          ),
         ),
       ),
     );
@@ -319,11 +336,46 @@ void afficherMessage(BuildContext context, String texte, {VoidCallback? onAnnule
     SnackBar(
       content: Text(texte),
       backgroundColor: erreur ? AppColors.rouge : null,
-      duration: AppConfig.dureeAnnuler,
+      duration: onAnnuler == null ? AppConfig.dureeMessage : AppConfig.dureeAnnuler,
+      // Sans cela, un message avec bouton reste à l'écran et cache ce qu'il y a dessous.
+      persist: false,
+      showCloseIcon: true,
       action: onAnnuler == null ? null : SnackBarAction(label: context.l10n.actionAnnulerToast, onPressed: onAnnuler),
     ),
   );
 }
+
+/// Demande avant de retirer un élément d'une liste. [archive] : il a déjà servi et sera
+/// archivé, sinon il est supprimé.
+Future<bool> confirmerRetrait(BuildContext context, String nom, {required bool archive}) {
+  final l = context.l10n;
+  return confirmerDanger(
+    context,
+    titre: l.retirerTitre(nom),
+    texte: archive ? l.retirerArchive : l.retirerSupprime,
+    bouton: archive ? l.actionArchiver : l.actionSupprimer,
+  );
+}
+
+/// Question avant une action qui retire quelque chose.
+Future<bool> confirmerDanger(BuildContext context, {required String titre, required String texte, required String bouton}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(titre),
+        content: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: Text(texte)),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(c.l10n.actionAnnuler)),
+          FilledButton(
+            key: const Key('confirmer-retrait'),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.rouge),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(bouton),
+          ),
+        ],
+      ),
+    ) ??
+    false;
 
 /// Page de configuration centrée (choix du mode, assistant, connexion).
 class PageCentree extends StatelessWidget {

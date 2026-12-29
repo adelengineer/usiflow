@@ -251,10 +251,8 @@ class _TuileMachineTv extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TexteAjuste(
             f.machine.nom,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.bleuNuit),
           ),
           const SizedBox(height: 6),
@@ -266,10 +264,8 @@ class _TuileMachineTv extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: TexteAjuste(
                   libelle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: couleur),
                 ),
               ),
@@ -282,11 +278,9 @@ class _TuileMachineTv extends ConsumerWidget {
           ),
           const Spacer(),
           if (t != null)
-            Text(
+            // Une ligne : la tuile a une hauteur fixe (2 lignes débordaient de 14 px sur un PC 1456×819).
+            TexteAjuste(
               '${t.ouvrierNom ?? '—'} · ${t.numero} ${t.designation}',
-              // Une ligne : la tuile a une hauteur fixe (2 lignes débordaient de 14 px sur un PC 1456×819).
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 15, color: AppColors.texte),
             ),
           Text(
@@ -317,10 +311,8 @@ class _ListeRetards extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TexteAjuste(
             '${p.numero} · ${p.piece.designation}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
           ),
           Text(

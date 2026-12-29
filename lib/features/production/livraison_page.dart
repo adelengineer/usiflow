@@ -324,9 +324,12 @@ class _BlClientState extends ConsumerState<_BlClient> with AutomaticKeepAliveCli
                         child: InkWell(
                           key: Key('a-livrer-fiche-${p.piece.id}'),
                           onTap: () => ouvrirFicheParId(context, ref, p.piece.id),
-                          child: Text(
-                            '${p.piece.numero ?? p.commandeNumero} · ${p.piece.designation}',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Text(
+                              '${p.piece.numero ?? p.commandeNumero} · ${p.piece.designation}',
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
                           ),
                         ),
                       ),
@@ -581,7 +584,7 @@ class EtiquettePaiementBl extends ConsumerWidget {
         onTap: () => ref
             .read(cibleProvider.notifier)
             .viser(b.livraison.id, Section.livraison, numero: b.livraison.numeroBl, onglet: OngletLivraison.aEncaisser),
-        child: etiquette,
+        child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: etiquette),
       ),
     );
   }

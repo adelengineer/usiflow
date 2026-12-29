@@ -173,14 +173,21 @@ class _EditeurRoleState extends ConsumerState<_EditeurRole> {
 
   Future<void> _supprimer() async {
     final l = context.l10n;
-    final r = await ref.read(rolesRepoProvider).supprimer(roleId: widget.role.role.id, acteur: ref.read(acteurProvider));
+    final repo = ref.read(rolesRepoProvider);
+    final acteur = ref.read(acteurProvider);
+    final id = widget.role.role.id;
+    final nom = l.libelleRole(nom: widget.role.role.nom, modele: widget.role.role.modele);
+    if (!await confirmerDanger(context, titre: l.retirerTitre(nom), texte: l.retirerSupprime, bouton: l.actionSupprimer)) return;
+    final r = await repo.supprimer(roleId: id, acteur: acteur);
     if (!mounted) return;
+    final container = ProviderScope.containerOf(context);
+    void annuler() => repo.reactiver(id, acteur: acteur).then((_) => container.invalidate(rolesActifsProvider));
     switch (r) {
       case ResultatSuppressionRole.supprime:
-        afficherMessage(context, l.roleSupprime);
+        afficherMessage(context, l.roleSupprime, onAnnuler: annuler);
         ref.read(_roleChoisiProvider.notifier).choisir(null);
       case ResultatSuppressionRole.archive:
-        afficherMessage(context, l.roleArchive);
+        afficherMessage(context, l.roleArchive, onAnnuler: annuler);
         ref.read(_roleChoisiProvider.notifier).choisir(null);
       case ResultatSuppressionRole.encoreUtilise || ResultatSuppressionRole.systeme:
         afficherMessage(context, l.roleUtiliseImpossible, erreur: true);

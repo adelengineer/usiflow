@@ -182,6 +182,7 @@ class FiltreChoix extends StatelessWidget {
       label: Text(nom ?? libelle, overflow: TextOverflow.ellipsis),
       selected: nom != null,
       showCheckmark: false,
+      deleteIconBoxConstraints: const BoxConstraints(minWidth: 36),
       deleteButtonTooltipMessage: context.l10n.effacerFiltre,
       onDeleted: nom == null ? null : () => onChange(null),
       onPressed: () async {

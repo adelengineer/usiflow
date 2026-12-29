@@ -88,12 +88,12 @@ void main() {
     );
     await repo.changerStatut(v1, 'envoye', acteur: acteur);
     final v2 = await repo.nouvelleVersion(v1, acteur: acteur);
-    await expectLater(repo.supprimerBrouillon(v1, acteur: acteur), throwsA(isA<DevisException>()), reason: 'remplacé : pas un brouillon');
-    await repo.supprimerBrouillon(v2, acteur: acteur);
+    await expectLater(repo.supprimer(v1, acteur: acteur), throwsA(isA<DevisException>()), reason: 'remplacé : pas un brouillon');
+    await repo.supprimer(v2, acteur: acteur);
     expect(await nb("SELECT COUNT(*) AS n FROM devis WHERE supprime = 0 AND id = '$v2'"), 0);
     expect((await c.db.customSelect("SELECT statut FROM devis WHERE id = '$v1'").getSingle()).read<String>('statut'), 'brouillon');
     await repo.changerStatut(v1, 'envoye', acteur: acteur);
-    await expectLater(repo.supprimerBrouillon(v1, acteur: acteur), throwsA(isA<DevisException>()), reason: 'envoyé : gardé');
+    await expectLater(repo.supprimer(v1, acteur: acteur), throwsA(isA<DevisException>()), reason: 'envoyé : gardé');
   });
 
   test('files des machines : une machine archivée disparaît sans redémarrer', () async {

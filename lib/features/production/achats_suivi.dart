@@ -72,13 +72,15 @@ class _PanneauAchatsEnCoursState extends ConsumerState<PanneauAchatsEnCours> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
-            child: Row(
+            // Panneau étroit : les boutons passent sous le titre.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
               children: [
-                Expanded(
-                  child: Text(
-                    l.commandesFournisseurTitre(toutes.length),
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
-                  ),
+                Text(
+                  l.commandesFournisseurTitre(toutes.length),
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                 ),
                 if (ok)
                   IconButton(

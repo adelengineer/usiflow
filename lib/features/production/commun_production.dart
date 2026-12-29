@@ -486,64 +486,77 @@ class LignePiece extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return ListTile(
-      key: Key('piece-${p.piece.id}'),
-      onTap: onTap ?? () => ouvrirFichePiece(context, p),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      title: Wrap(
-        spacing: 10,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            p.numero,
-            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit, fontFamily: AppFonts.latin),
+    final boutons = [
+      // Pas de 2e bouton plan quand l'étape affiche déjà « Plan · indice X » (Préparation).
+      if (!actions.any((a) => a is BoutonPlan)) BoutonPlan(pieceId: p.piece.id, compact: true),
+      for (final a in actions) ...[if (a is! SizedBox) const SizedBox(width: 6), a],
+    ];
+    return LayoutBuilder(
+      builder: (context, c) {
+        // Panneau étroit : les boutons passent sous le texte, qui garde toute la largeur.
+        final etroit = c.maxWidth < 560 && actions.isNotEmpty;
+        return ListTile(
+          key: Key('piece-${p.piece.id}'),
+          onTap: onTap ?? () => ouvrirFichePiece(context, p),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          title: Wrap(
+            spacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                p.numero,
+                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit, fontFamily: AppFonts.latin),
+              ),
+              Text(p.piece.designation, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text('× ${p.piece.quantite}', style: const TextStyle(color: AppColors.texteSecondaire)),
+            ],
           ),
-          Text(p.piece.designation, style: const TextStyle(fontWeight: FontWeight.w600)),
-          Text('× ${p.piece.quantite}', style: const TextStyle(color: AppColors.texteSecondaire)),
-        ],
-      ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Wrap(
-          spacing: 10,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(p.societe, style: const TextStyle(fontSize: 12)),
-            TexteDelai(
-              p.delai,
-              actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle),
-            ),
-            if (p.piece.priorite != 'normale' && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle))
-              EtiquettePriorite(p.piece.priorite),
-            if (p.piece.reparation)
-              Tooltip(
-                message: p.piece.etatReception ?? '',
-                child: Etiquette(
-                  p.piece.etatReception == null ? l.reparation : '${l.reparation} · ${p.piece.etatReception}',
-                  icone: Icons.handyman,
-                  fond: AppColors.alerteFond,
-                  couleur: AppColors.orange,
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(p.societe, style: const TextStyle(fontSize: 12)),
+                TexteDelai(
+                  p.delai,
+                  actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle),
                 ),
-              )
-            else if (p.matiereClient)
-              Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-            if (p.piece.tempsNonSaisi) Etiquette(l.tempsNonSaisi, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
-            ?sousTitre,
-          ],
-        ),
-      ),
-      // Boutons à droite, espacés régulièrement et centrés verticalement : la même
-      // action tombe au même endroit d'une ligne à l'autre.
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Pas de 2e bouton plan quand l'étape affiche déjà « Plan · indice X » (Préparation).
-          if (!actions.any((a) => a is BoutonPlan)) BoutonPlan(pieceId: p.piece.id, compact: true),
-          for (final a in actions) ...[if (a is! SizedBox) const SizedBox(width: 6), a],
-        ],
-      ),
+                if (p.piece.priorite != 'normale' && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle))
+                  EtiquettePriorite(p.piece.priorite),
+                if (p.piece.reparation)
+                  Tooltip(
+                    message: p.piece.etatReception ?? '',
+                    child: Etiquette(
+                      p.piece.etatReception == null ? l.reparation : '${l.reparation} · ${p.piece.etatReception}',
+                      icone: Icons.handyman,
+                      fond: AppColors.alerteFond,
+                      couleur: AppColors.orange,
+                    ),
+                  )
+                else if (p.matiereClient)
+                  Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+                if (p.piece.tempsNonSaisi) Etiquette(l.tempsNonSaisi, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+                ?sousTitre,
+                if (etroit)
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: 4,
+                      children: boutons,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          // Boutons à droite, espacés régulièrement et centrés verticalement : la même
+          // action tombe au même endroit d'une ligne à l'autre.
+          trailing: etroit ? null : Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: boutons),
+        );
+      },
     );
   }
 }

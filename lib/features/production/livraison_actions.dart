@@ -433,7 +433,7 @@ class _ChampsPaiement extends StatelessWidget {
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-          decoration: InputDecoration(labelText: l.montant, suffixText: 'DA', helperText: aide),
+          decoration: InputDecoration(labelText: l.montant, helperText: aide),
         ),
         const SizedBox(height: 12),
         Text(l.modePaiement, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
