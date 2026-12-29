@@ -239,6 +239,7 @@ void main() {
         ContexteRapport(version: '1', maintenant: DateTime(2026), db: db, erreurOuverture: 'SqliteException(26): file is not a database'),
         journal: JournalErreurs(),
       );
+      await db.close(); // Windows : un fichier encore ouvert ne se supprime pas.
       expect(r.texte, contains('non disponible'));
       expect(r.texte, contains('file is not a database'));
       expect(r.texte, contains('(rien)'));
