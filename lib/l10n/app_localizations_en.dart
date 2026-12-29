@@ -87,6 +87,134 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get santeOnglet => 'Health and support';
+
+  @override
+  String get santeTitre => 'Health check';
+
+  @override
+  String get santeAide =>
+      'Runs at every start. UsiFlow warns you here and at the top of the screen before a problem stops your work.';
+
+  @override
+  String get santeRefaire => 'Check now';
+
+  @override
+  String get santeEnCours => 'Checking…';
+
+  @override
+  String get santeBase => 'Database';
+
+  @override
+  String get santeBaseOk => 'Intact';
+
+  @override
+  String get santeBaseInconnue => 'Not checked yet. Try again in a moment.';
+
+  @override
+  String get santeBaseKo =>
+      'The database is damaged. Stop entering data, then restore the last backup in Settings → Backup on the Server PC.';
+
+  @override
+  String get santeBaseKoClient =>
+      'The data on this device is damaged. Stop entering data on this device and tell the manager. The Server PC is not affected.';
+
+  @override
+  String get santeBaseKoCourt => 'Database damaged';
+
+  @override
+  String get santeEspace => 'Free disk space';
+
+  @override
+  String santeEspaceLibre(String taille) {
+    return '$taille free';
+  }
+
+  @override
+  String get santeEspaceInconnu => 'Unknown on this device';
+
+  @override
+  String santeEspaceFaible(String taille) {
+    return 'Only $taille left on the disk. Delete files you do not need: without space, UsiFlow can no longer save or back up.';
+  }
+
+  @override
+  String get santeEspaceCourt => 'Disk almost full';
+
+  @override
+  String get santeSauvegarde => 'Last backup';
+
+  @override
+  String get santeSauvegardeAucune =>
+      'None yet. The first one runs by itself, one minute after start.';
+
+  @override
+  String get rapportTitre => 'Error report';
+
+  @override
+  String get rapportBouton => 'Send an error report';
+
+  @override
+  String get rapportCarteAide =>
+      'A problem in UsiFlow? This button gathers the technical details in one file to send to your support.';
+
+  @override
+  String get rapportDescription => 'What happened?';
+
+  @override
+  String get rapportConfidentialite =>
+      'The file contains no client name, price, drawing, licence key or password. It contains the text you write above. Nothing is sent without you.';
+
+  @override
+  String get rapportVoir => 'See the content';
+
+  @override
+  String get rapportCreer => 'Create the file';
+
+  @override
+  String get rapportPartager => 'Share the file';
+
+  @override
+  String rapportPret(String nom) {
+    return 'File ready: $nom. Attach it to your message to support (WhatsApp or email).';
+  }
+
+  @override
+  String get rapportOuvrirDossier => 'Open the folder';
+
+  @override
+  String rapportEchec(String detail) {
+    return 'The file could not be created: $detail';
+  }
+
+  @override
+  String get secoursTitre => 'UsiFlow cannot open its data';
+
+  @override
+  String get secoursEndommagee =>
+      'The database is damaged (power cut, failing disk…). Your backups are stored separately: choose the most recent one.';
+
+  @override
+  String get secoursEndommageeClient =>
+      'The data on this device is damaged. Work already sent to the Server PC is not lost. Create a report and contact your support.';
+
+  @override
+  String get secoursAutre =>
+      'Close UsiFlow and open it again. If the message comes back, create a report and contact your support. Do not delete anything.';
+
+  @override
+  String secoursAucuneCopie(String dossier) {
+    return 'No backup found in: $dossier';
+  }
+
+  @override
+  String get secoursAutreDossier => 'Look in another folder';
+
+  @override
+  String get secoursPerte =>
+      'Anything entered after this copy must be redone, except what phones and other PCs can give back. The current database is kept aside.';
+
+  @override
   String get chargement => 'Loading…';
 
   @override

@@ -6,6 +6,7 @@ import '../../device/config_appareil.dart';
 import '../../domain/services/auth_service.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../assistance/rapport_dialog.dart' show BoutonRapport;
 import '../commun/widgets.dart';
 import 'recuperation_dialog.dart';
 
@@ -148,6 +149,8 @@ class _LoginPcPageState extends ConsumerState<LoginPcPage> {
                 onChoisir: (c) => ref.read(configAppareilProvider.notifier).definirLangue(c),
               ),
             ),
+            const SizedBox(height: 8),
+            const Center(child: BoutonRapport()),
           ],
         ),
       ),

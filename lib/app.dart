@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
 import 'device/fenetre.dart';
+import 'features/assistance/assistance_providers.dart';
 import 'l10n/l10n.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -19,6 +20,8 @@ class UsiFlowApp extends ConsumerWidget {
     // Démarre le serveur local si cet appareil est le Serveur.
     ref.watch(serveurLocalProvider);
     ref.watch(planificateurSauvegardeProvider);
+    // Contrôle de santé au démarrage (sans redessiner l'application à chaque résultat).
+    ref.listen(santeProvider, (_, _) {});
     // Démarre la synchronisation si cet appareil est un client appairé.
     ref.watch(syncServiceProvider);
     return MaterialApp.router(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../assistance/sante_widgets.dart' show SanteTab;
 import '../commun/widgets.dart';
 import '../production/pointages_a_verifier.dart' show CarteHoraires;
 import 'appareils_tab.dart';
@@ -57,6 +58,7 @@ class ParametresPage extends ConsumerWidget {
       (l.ongletImpression, Icons.print_outlined, const ImpressionTab()),
       (l.ongletSauvegarde, Icons.backup_outlined, const SauvegardeTab()),
       (l.ongletLicence, Icons.verified_outlined, const LicenceTab()),
+      (l.santeOnglet, Icons.health_and_safety_outlined, const SanteTab()),
     ];
     final actif = ref.watch(ongletParametresProvider).clamp(0, onglets.length - 1);
     return Column(

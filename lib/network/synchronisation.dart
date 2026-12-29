@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../core/config/app_config.dart';
+import '../core/diagnostic/journal_erreurs.dart';
 import '../core/util/disque_plein.dart';
 import '../core/util/horloge.dart';
 import '../data/db/database.dart';
@@ -208,6 +209,7 @@ class ServiceSynchronisation {
       // S1 — erreur inattendue (base, disque plein, données) : on ne prétend pas être
       // « connecté », on ne l'avale pas non plus : bandeau rouge + trace.
       signalerSiDisquePlein(e);
+      journalErreurs.noter('synchro', e, st);
       debugPrint('Synchro : erreur locale $e\n$st');
       try {
         await db.ecrireEtat('derniere_erreur_synchro', '${horloge.maintenant().toIso8601String()} $e');

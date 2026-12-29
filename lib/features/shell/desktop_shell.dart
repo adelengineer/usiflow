@@ -10,6 +10,7 @@ import '../../device/config_appareil.dart';
 import '../../l10n/l10n.dart';
 import '../../network/synchronisation.dart';
 import '../../providers.dart';
+import '../assistance/sante_widgets.dart' show AlerteSante;
 import '../commun/disposition.dart';
 import '../commun/widgets.dart';
 import '../production/alertes_delai.dart';
@@ -145,6 +146,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
                                     }
                                   : null,
                             ),
+                            const AlerteSante(),
                             AlerteSauvegarde(
                               onOuvrir: Section.parametres.autorisee(session.permissions)
                                   ? () {

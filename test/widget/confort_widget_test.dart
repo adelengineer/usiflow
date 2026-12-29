@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,9 +10,19 @@ import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/machines_repository.dart';
 import 'package:usiflow/data/repositories/roles_repository.dart';
 import 'package:usiflow/device/config_appareil.dart';
+import 'package:usiflow/features/shell/desktop_shell.dart';
 
 import '../helpers.dart';
 import 'app_test.dart' show fermer, lancer, stabiliser;
+
+/// Les vraies polices de l'application : celle des tests, plus large, ferait déborder à tort.
+Future<void> _police(String famille) async {
+  final l = FontLoader(famille);
+  for (final g in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    l.addFont(Future.value(ByteData.sublistView(File('assets/fonts/$famille-$g.ttf').readAsBytesSync())));
+  }
+  await l.load();
+}
 
 /// Suppressions confirmées et annulables, écrans sans débordement ni bouton trop petit.
 void main() {
@@ -95,6 +108,10 @@ void main() {
   });
 
   testWidgets('Fenêtre minimale : aucun écran ne déborde, boutons à icône d’au moins 32 px', (tester) async {
+    await tester.runAsync(() async {
+      await _police('IBMPlexSans');
+      await _police('IBMPlexSansArabic');
+    });
     await ouvrir(tester, taille: const Size(1100, 700));
     for (final e in [
       'suivi',
@@ -113,9 +130,10 @@ void main() {
       'archive',
       'parametres',
     ]) {
-      GoRouter.of(tester.element(find.byType(Scaffold).last)).go('/$e');
+      GoRouter.of(tester.element(find.byType(Scaffold).last)).go('/app/$e');
       await stabiliser(tester);
       expect(tester.takeException(), isNull, reason: e);
+      expect(tester.widget<DesktopShell>(find.byType(DesktopShell)).chemin, '/app/$e');
       for (final b in find.byType(IconButton).evaluate()) {
         final s = b.size!;
         expect(s.shortestSide, greaterThanOrEqualTo(32), reason: '$e : ${(b.widget as IconButton).tooltip}');

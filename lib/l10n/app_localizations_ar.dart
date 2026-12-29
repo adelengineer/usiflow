@@ -87,6 +87,134 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get santeOnglet => 'سلامة البرنامج والمساعدة';
+
+  @override
+  String get santeTitre => 'فحص سلامة البرنامج';
+
+  @override
+  String get santeAide =>
+      'يتم عند كل تشغيل. ينبّهك UsiFlow هنا وفي أعلى الشاشة قبل أن توقف المشكلة عملك.';
+
+  @override
+  String get santeRefaire => 'افحص الآن';
+
+  @override
+  String get santeEnCours => 'الفحص جارٍ…';
+
+  @override
+  String get santeBase => 'قاعدة البيانات';
+
+  @override
+  String get santeBaseOk => 'سليمة';
+
+  @override
+  String get santeBaseInconnue => 'لم يتم فحصها بعد. أعد المحاولة بعد قليل.';
+
+  @override
+  String get santeBaseKo =>
+      'قاعدة البيانات متضررة. أوقف الإدخال، ثم استرجع آخر نسخة احتياطية من الإعدادات ← النسخ الاحتياطي على حاسوب الخادم.';
+
+  @override
+  String get santeBaseKoClient =>
+      'بيانات هذا الجهاز متضررة. أوقف الإدخال على هذا الجهاز وأخبر المسؤول. حاسوب الخادم غير معني.';
+
+  @override
+  String get santeBaseKoCourt => 'قاعدة البيانات متضررة';
+
+  @override
+  String get santeEspace => 'المساحة المتبقية في القرص';
+
+  @override
+  String santeEspaceLibre(String taille) {
+    return '$taille متبقية';
+  }
+
+  @override
+  String get santeEspaceInconnu => 'الحجم غير معروف على هذا الجهاز';
+
+  @override
+  String santeEspaceFaible(String taille) {
+    return 'لم يبقَ في القرص سوى $taille. احذف ملفات لا تحتاجها: بلا مساحة لا يستطيع UsiFlow التسجيل ولا النسخ الاحتياطي.';
+  }
+
+  @override
+  String get santeEspaceCourt => 'القرص شبه ممتلئ';
+
+  @override
+  String get santeSauvegarde => 'آخر نسخة احتياطية';
+
+  @override
+  String get santeSauvegardeAucune =>
+      'لا توجد بعد. تتم الأولى تلقائياً بعد دقيقة من التشغيل.';
+
+  @override
+  String get rapportTitre => 'تقرير خطأ';
+
+  @override
+  String get rapportBouton => 'إرسال تقرير خطأ';
+
+  @override
+  String get rapportCarteAide =>
+      'هل واجهت مشكلة في UsiFlow؟ يجمع هذا الزر التفاصيل التقنية في ملف واحد ترسله إلى الدعم.';
+
+  @override
+  String get rapportDescription => 'ماذا حدث؟';
+
+  @override
+  String get rapportConfidentialite =>
+      'لا يحتوي الملف على أسماء الزبائن ولا الأسعار ولا المخططات ولا مفتاح الرخصة ولا كلمات المرور. يحتوي على النص الذي تكتبه أعلاه. لا يُرسل أي شيء دون علمك.';
+
+  @override
+  String get rapportVoir => 'عرض المحتوى';
+
+  @override
+  String get rapportCreer => 'إنشاء الملف';
+
+  @override
+  String get rapportPartager => 'مشاركة الملف';
+
+  @override
+  String rapportPret(String nom) {
+    return 'الملف جاهز: $nom. أرفقه برسالتك إلى الدعم (واتساب أو البريد الإلكتروني).';
+  }
+
+  @override
+  String get rapportOuvrirDossier => 'فتح المجلد';
+
+  @override
+  String rapportEchec(String detail) {
+    return 'تعذّر إنشاء الملف: $detail';
+  }
+
+  @override
+  String get secoursTitre => 'لا يستطيع UsiFlow فتح بياناته';
+
+  @override
+  String get secoursEndommagee =>
+      'قاعدة البيانات متضررة (انقطاع الكهرباء، قرص يتلف…). نسخك الاحتياطية محفوظة على حدة: اختر الأحدث.';
+
+  @override
+  String get secoursEndommageeClient =>
+      'بيانات هذا الجهاز متضررة. العمل الذي أُرسل إلى حاسوب الخادم لم يضع. أنشئ تقريراً واتصل بالدعم.';
+
+  @override
+  String get secoursAutre =>
+      'أغلق UsiFlow ثم افتحه من جديد. إذا عادت الرسالة، أنشئ تقريراً واتصل بالدعم. لا تحذف أي شيء.';
+
+  @override
+  String secoursAucuneCopie(String dossier) {
+    return 'لم يتم العثور على نسخ احتياطية في: $dossier';
+  }
+
+  @override
+  String get secoursAutreDossier => 'البحث في مجلد آخر';
+
+  @override
+  String get secoursPerte =>
+      'ما أُدخل بعد هذه النسخة يجب إعادته، إلا ما تستطيع الهواتف والحواسيب الأخرى إرجاعه. وتبقى القاعدة الحالية محفوظة جانباً.';
+
+  @override
   String get chargement => 'جارٍ التحميل…';
 
   @override

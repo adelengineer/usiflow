@@ -7,6 +7,8 @@ import '../../core/util/disque_plein.dart';
 import '../../l10n/l10n.dart';
 import '../../network/synchronisation.dart';
 import '../../providers.dart';
+import '../assistance/assistance_providers.dart';
+import '../assistance/sante_widgets.dart' show messageSante;
 
 /// Bande fixe : vert = connecté, orange = hors ligne, avec actions en attente (§ 5 UX).
 class BandeauReseau extends ConsumerWidget {
@@ -28,7 +30,9 @@ class BandeauReseau extends ConsumerWidget {
     final bandeau = _bande(context, ref, etat, couleur, enLigne, texte);
     final depuis = etat.attenteDepuis;
     final attente = depuis == null || etat.enAttente == 0 ? Duration.zero : ref.read(horlogeProvider).maintenant().difference(depuis);
+    final sante = messageSante(l, ref.watch(santeProvider).value, serveur: false);
     final alertes = [
+      if (sante != null) (const Key('bandeau-sante'), Icons.health_and_safety_outlined, sante.$2),
       if (etat.erreurInterne) (const Key('bandeau-erreur-synchro'), Icons.error_outline, l.erreurSynchroInterne),
       // J1 — du travail reste sur ce seul appareil : s'il est perdu ou désinstallé, il est perdu.
       if (attente >= AppConfig.alerteNonEnvoye)

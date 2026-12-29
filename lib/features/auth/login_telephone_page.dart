@@ -8,6 +8,7 @@ import '../../data/db/database.dart';
 import '../../domain/services/auth_service.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../assistance/rapport_dialog.dart' show BoutonRapport;
 import '../commun/bandeau_reseau.dart';
 import '../commun/widgets.dart';
 
@@ -130,6 +131,7 @@ class _LoginTelephonePageState extends ConsumerState<LoginTelephonePage> {
               _CarteNom(utilisateur: u, dernier: u.id == dernier, onTap: () => setState(() => _choisi = u)),
               const SizedBox(height: 10),
             ],
+            const Align(child: BoutonRapport()),
           ],
         );
       },

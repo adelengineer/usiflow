@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'core/config/app_config.dart';
+import 'core/diagnostic/journal_erreurs.dart';
 import 'core/export/export_excel_service.dart';
 import 'core/sauvegarde/sauvegarde_service.dart';
 import 'core/security/hachage.dart';
@@ -58,7 +59,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.37';
+const versionApplication = '0.3.38';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -581,7 +582,10 @@ final joursDepuisCopieExterneProvider = StreamProvider<int?>(
 class EchecSauvegardeNotifier extends Notifier<Object?> {
   @override
   Object? build() => null;
-  void noter(Object? e) => state = e;
+  void noter(Object? e) {
+    if (e != null) journalErreurs.noter('sauvegarde', e);
+    state = e;
+  }
 }
 
 final echecSauvegardeProvider = NotifierProvider<EchecSauvegardeNotifier, Object?>(EchecSauvegardeNotifier.new);
