@@ -81,6 +81,9 @@ abstract final class AppConfig {
   /// Largeur en dessous de laquelle l'interface bureau passe en mise en page compacte.
   static const double largeurCompacte = 900;
 
+  /// Largeur sans le menu à partir de laquelle les alertes tiennent à côté de la recherche.
+  static const double largeurAlertesEnLigne = 1600;
+
   /// Nombre de résultats affichés dans la recherche globale.
   static const int resultatsRecherche = 8;
 

@@ -88,6 +88,42 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
     final repliee = !compact && ref.read(dispositionProvider.notifier).drapeau(cleMenuReplie);
     final barre = _BarreLaterale(chemin: widget.chemin, repliee: repliee);
 
+    // Alertes de l'appareil : à côté de la recherche sur un grand écran, sinon sur une ligne
+    // dessous, pour que la recherche garde sa place (rien n'est affiché s'il n'y en a pas).
+    final menu = compact
+        ? 0.0
+        : repliee
+        ? largeurMenuReplie
+        : AppSizes.largeurBarreLaterale;
+    final large = MediaQuery.sizeOf(context).width - menu >= AppConfig.largeurAlertesEnLigne;
+    final alertes = <Widget>[
+      BandeauLicence(
+        onOuvrir: Section.parametres.autorisee(session.permissions)
+            ? () {
+                ref.read(ongletParametresProvider.notifier).choisir(ongletLicence);
+                context.go(Section.parametres.route);
+              }
+            : null,
+      ),
+      RappelCopieExterne(
+        onOuvrir: Section.parametres.autorisee(session.permissions)
+            ? () {
+                ref.read(ongletParametresProvider.notifier).choisir(ongletSauvegarde);
+                context.go(Section.parametres.route);
+              }
+            : null,
+      ),
+      const AlerteSante(),
+      AlerteSauvegarde(
+        onOuvrir: Section.parametres.autorisee(session.permissions)
+            ? () {
+                ref.read(ongletParametresProvider.notifier).choisir(ongletSauvegarde);
+                context.go(Section.parametres.route);
+              }
+            : null,
+      ),
+    ];
+
     return Shortcuts(
       shortcuts: const {
         SingleActivator(LogicalKeyboardKey.keyK, control: true): _FocusRecherche(),
@@ -130,31 +166,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
                               ),
                             Expanded(child: _ChampRecherche(focusNode: _focusRecherche)),
                             const SizedBox(width: 10),
-                            BandeauLicence(
-                              onOuvrir: Section.parametres.autorisee(session.permissions)
-                                  ? () {
-                                      ref.read(ongletParametresProvider.notifier).choisir(ongletLicence);
-                                      context.go(Section.parametres.route);
-                                    }
-                                  : null,
-                            ),
-                            RappelCopieExterne(
-                              onOuvrir: Section.parametres.autorisee(session.permissions)
-                                  ? () {
-                                      ref.read(ongletParametresProvider.notifier).choisir(ongletSauvegarde);
-                                      context.go(Section.parametres.route);
-                                    }
-                                  : null,
-                            ),
-                            const AlerteSante(),
-                            AlerteSauvegarde(
-                              onOuvrir: Section.parametres.autorisee(session.permissions)
-                                  ? () {
-                                      ref.read(ongletParametresProvider.notifier).choisir(ongletSauvegarde);
-                                      context.go(Section.parametres.route);
-                                    }
-                                  : null,
-                            ),
+                            if (large) ...alertes,
                             const BoutonAlertesDelai(),
                             if (Section.commandes.autorisee(session.permissions) && !ref.watch(lectureSeuleProvider)) ...[
                               FilledButton.icon(
@@ -181,6 +193,14 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
                           ],
                         ),
                       ),
+                      if (!large)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Wrap(children: alertes),
+                          ),
+                        ),
                       Expanded(child: widget.child),
                     ],
                   ),
@@ -663,17 +683,20 @@ class _ChampRechercheState extends ConsumerState<_ChampRecherche> {
                               ],
                             ),
                           ),
-                          subtitle: r.societe == null ? null : Text(r.societe!),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
+                          // L'étape est sous le nom : la liste reste lisible même étroite.
+                          subtitle: Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
+                              if (r.societe != null) Text(r.societe!),
                               if (r.annulee)
                                 Etiquette(l.commandeAnnuleeCourt, fond: AppColors.erreurFond, couleur: AppColors.rouge)
                               else
                                 EtiquetteEtape(r.etape),
-                              BoutonFiche(pieceId: r.pieceId),
                             ],
                           ),
+                          trailing: BoutonFiche(pieceId: r.pieceId),
                         ),
                       Padding(
                         padding: const EdgeInsets.all(10),

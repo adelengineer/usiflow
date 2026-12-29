@@ -1,16 +1,24 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:usiflow/core/diagnostic/controle_sante.dart';
+import 'package:usiflow/core/licence/licence.dart';
+import 'package:usiflow/core/sauvegarde/sauvegarde_service.dart';
+import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
+import 'package:usiflow/data/repositories/commandes_repository.dart';
 import 'package:usiflow/data/repositories/devis_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/machines_repository.dart';
 import 'package:usiflow/data/repositories/roles_repository.dart';
 import 'package:usiflow/device/config_appareil.dart';
+import 'package:usiflow/features/assistance/assistance_providers.dart';
 import 'package:usiflow/features/shell/desktop_shell.dart';
+import 'package:usiflow/providers.dart';
 
 import '../helpers.dart';
 import 'app_test.dart' show fermer, lancer, stabiliser;
@@ -24,12 +32,34 @@ Future<void> _police(String famille) async {
   await l.load();
 }
 
+class _SanteDisque extends SanteNotifier {
+  @override
+  Future<ResultatSante?> build() async =>
+      ResultatSante(faitLe: DateTime.utc(2026), baseIntacte: true, tailleBase: 3 << 20, libreDonnees: 1 << 20);
+}
+
+class _SauvegardeRatee extends EchecSauvegardeNotifier {
+  @override
+  Object? build() => 'disque absent';
+}
+
+/// Toutes les alertes de la barre du haut en même temps : licence d'essai, copie USB à faire,
+/// disque presque plein, sauvegarde ratée.
+List<Override> toutesAlertes(AppDatabase db) => [
+  etatLicenceProvider.overrideWith((ref) => Stream.value(const EtatLicence(statut: StatutLicence.essai, joursRestants: 23))),
+  sauvegardeServiceProvider.overrideWith((ref) async => SauvegardeService(db, dossier: Directory('absent'))),
+  sauvegardesListeProvider.overrideWith((ref) async => const []),
+  joursDepuisCopieExterneProvider.overrideWith((ref) => Stream.value(null)),
+  santeProvider.overrideWith(_SanteDisque.new),
+  echecSauvegardeProvider.overrideWith(_SauvegardeRatee.new),
+];
+
 /// Suppressions confirmées et annulables, écrans sans débordement ni bouton trop petit.
 void main() {
   late Contexte c;
   late String ouvrier, client, machine;
 
-  Future<void> ouvrir(WidgetTester tester, {Size taille = const Size(1400, 1000)}) async {
+  Future<void> ouvrir(WidgetTester tester, {Size taille = const Size(1400, 1000), bool alertes = false}) async {
     await tester.runAsync(() async {
       c = await Contexte.creer();
       final a = Acteur(utilisateurId: await c.creerAdmin(), appareilId: 'pc-1');
@@ -39,6 +69,16 @@ void main() {
         SaisieMachine(nom: 'Centre 1', type: 'Fraiseuse', ouvrierIds: {ouvrier}),
         acteur: a,
       );
+      await CommandesRepository(c.db, c.historique, horloge: c.horloge).creer(
+        SaisieCommande(
+          clientId: client,
+          delai: DateTime.utc(2026, 12, 15),
+          matiereClient: true,
+          lignes: const [SaisieLigne(designation: 'Corps de palier avec flasque et joints', quantite: 5)],
+        ),
+        acteur: a,
+        surServeur: true,
+      );
     });
     await lancer(
       tester,
@@ -46,6 +86,7 @@ void main() {
       config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
       adminExiste: true,
       taille: taille,
+      extra: alertes ? toutesAlertes(c.db) : const [],
     );
     await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
     await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
@@ -141,6 +182,30 @@ void main() {
     }
     await fermer(tester, c.db);
   });
+
+  for (final taille in const [Size(1456, 819), Size(1100, 700), Size(1920, 1080)]) {
+    testWidgets('Recherche globale avec toutes les alertes affichées, fenêtre ${taille.width.toInt()}', (tester) async {
+      await tester.runAsync(() async {
+        await _police('IBMPlexSans');
+        await _police('IBMPlexSansArabic');
+      });
+      await ouvrir(tester, taille: taille, alertes: true);
+      for (final cle in ['bandeau-licence', 'rappel-copie-externe', 'alerte-sante', 'alerte-sauvegarde', 'alertes-delai']) {
+        expect(find.byKey(Key(cle)).hitTestable(), findsOneWidget, reason: cle);
+      }
+      expect(tester.getSize(find.byKey(const Key('recherche'))).width, greaterThanOrEqualTo(260));
+      await tester.enterText(find.byKey(const Key('recherche')), 'palier');
+      await stabiliser(tester);
+      expect(tester.takeException(), isNull);
+      final resultat = find.byWidgetPredicate((w) => w is ListTile && '${w.key}'.contains('resultat-'));
+      expect(resultat.hitTestable(), findsOneWidget);
+      expect(find.descendant(of: resultat, matching: find.text('SARL Atlas')), findsOneWidget);
+      await tester.tap(resultat);
+      await stabiliser(tester);
+      expect(tester.widget<DesktopShell>(find.byType(DesktopShell)).chemin, '/app/commandes');
+      await fermer(tester, c.db);
+    });
+  }
 
   test('retraits annulés : PIN de l’utilisateur, ouvriers de la machine et rôle sont remis ; devis démo supprimable', () async {
     c = await Contexte.creer();
