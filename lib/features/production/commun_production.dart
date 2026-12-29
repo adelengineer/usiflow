@@ -30,6 +30,7 @@ import 'commandes_page.dart' show peutConfirmer;
 import 'plan_widgets.dart';
 import 'stock_page.dart';
 import '../../core/util/delais.dart';
+import 'journee_page.dart' show formatDuree;
 
 String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.etapeIntrouvable => l.erreurEtapeIntrouvable,
@@ -633,8 +634,9 @@ class FichePiece extends ConsumerWidget {
                             : '${l.achatDetailAchat(qte(a))}${a.fournisseur == null ? '' : ' (${a.fournisseur})'}',
                     ].join(' · '),
                   ),
-                if (temps?.minutesEstimees != null) _Info(l.tempsEstime, l.minutes(temps!.minutesEstimees!.toStringAsFixed(0))),
-                if (temps != null && temps.minutesReelles > 0) _Info(l.tempsReel, l.minutes(temps.minutesReelles.toStringAsFixed(0))),
+                if (temps?.minutesEstimees != null) _Info(l.tempsEstime, formatDuree(Duration(minutes: temps!.minutesEstimees!.round()))),
+                if (temps != null && temps.minutesReelles > 0)
+                  _Info(l.tempsReel, formatDuree(Duration(minutes: temps.minutesReelles.round()))),
                 if (temps?.ecartPct != null && temps!.minutesReelles > 0)
                   _Info(
                     l.ecartEstime,
@@ -652,29 +654,34 @@ class FichePiece extends ConsumerWidget {
             ),
             const SizedBox(height: 6),
             Expanded(
-              child: Card(
-                child: ListView.separated(
-                  itemCount: evts.length,
-                  separatorBuilder: (_, _) => const Divider(),
-                  itemBuilder: (_, i) {
-                    final h = evts[i].historique;
-                    final retour = h.type == 'retour';
-                    return ListTile(
-                      dense: true,
-                      leading: Icon(
-                        retour ? Icons.undo : Icons.check_circle_outline,
-                        color: retour ? AppColors.orange : AppColors.vert,
-                        size: 20,
+              child: evts.isEmpty
+                  ? Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: Text(l.historiqueVide, style: const TextStyle(color: AppColors.texteSecondaire)),
+                    )
+                  : Card(
+                      child: ListView.separated(
+                        itemCount: evts.length,
+                        separatorBuilder: (_, _) => const Divider(),
+                        itemBuilder: (_, i) {
+                          final h = evts[i].historique;
+                          final retour = h.type == 'retour';
+                          return ListTile(
+                            dense: true,
+                            leading: Icon(
+                              retour ? Icons.undo : Icons.check_circle_outline,
+                              color: retour ? AppColors.orange : AppColors.vert,
+                              size: 20,
+                            ),
+                            title: Text('${_libelleAction(l, etapes, h)}${_precision(context, h)}'),
+                            subtitle: Text(
+                              '${format.format(h.horodatage.toLocal())} · ${evts[i].auteur ?? l.systeme}'
+                              '${h.motif != null && h.motif!.length < 40 && !h.motif!.contains('-') ? ' · ${h.motif}' : ''}',
+                            ),
+                          );
+                        },
                       ),
-                      title: Text('${_libelleAction(l, etapes, h)}${_precision(context, h)}'),
-                      subtitle: Text(
-                        '${format.format(h.horodatage.toLocal())} · ${evts[i].auteur ?? l.systeme}'
-                        '${h.motif != null && h.motif!.length < 40 && !h.motif!.contains('-') ? ' · ${h.motif}' : ''}',
-                      ),
-                    );
-                  },
-                ),
-              ),
+                    ),
             ),
           ],
         ),

@@ -1574,5 +1574,7 @@
   "rechercherSousTraitance": "No., part, customer, subcontractor…",
   "rechercherDevis": "No., customer, description…",
   "actionPointageBureau": "Time entered at the office (PC)",
-  "tempsNonSaisiListe": "Parts skipped “without time”: their real cost is incomplete. Check their price in Pricing."
+  "tempsNonSaisiListe": "Parts skipped “without time”: their real cost is incomplete. Check their price in Pricing.",
+  "rechercheParametres": "Name, role, machine…",
+  "historiqueVide": "No movement yet."
 }

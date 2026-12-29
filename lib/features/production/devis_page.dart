@@ -370,7 +370,7 @@ class _LignesDevisDialogState extends ConsumerState<LignesDevisDialog> {
       title: Text('${l.devisModifierLignes} · ${widget.d.numeroAffiche}'),
       scrollable: true,
       content: SizedBox(
-        width: 560,
+        width: 620,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -394,7 +394,7 @@ class _LignesDevisDialogState extends ConsumerState<LignesDevisDialog> {
                     ),
                     const SizedBox(width: 8),
                     SizedBox(
-                      width: 150,
+                      width: 200,
                       child: TextField(
                         key: Key('devis-prix-${x.id}'),
                         controller: _prix[x.id],
@@ -614,7 +614,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
     return AlertDialog(
       title: Text(l.nouveauDevis),
       content: SizedBox(
-        width: 820,
+        width: 890,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -764,7 +764,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
               ),
               const SizedBox(width: 8),
               SizedBox(
-                width: 130,
+                width: 200,
                 child: TextField(
                   key: Key('devis-prix-$i'),
                   controller: x.prix,

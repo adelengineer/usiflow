@@ -1574,5 +1574,7 @@
   "rechercherSousTraitance": "رقم، قطعة، زبون، مناول…",
   "rechercherDevis": "رقم، زبون، تسمية…",
   "actionPointageBureau": "وقت أُدخل من المكتب (PC)",
-  "tempsNonSaisiListe": "قطع مُرّرت « بدون وقت »: تكلفتها الحقيقية ناقصة. تحقّق من سعرها في Tarification."
+  "tempsNonSaisiListe": "قطع مُرّرت « بدون وقت »: تكلفتها الحقيقية ناقصة. تحقّق من سعرها في Tarification.",
+  "rechercheParametres": "اسم، دور، آلة…",
+  "historiqueVide": "لا توجد حركة بعد."
 }

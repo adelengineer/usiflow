@@ -253,4 +253,19 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
     await fermer(tester, a.c.db);
   });
+
+  testWidgets('Paramètres : recherche d’un utilisateur ou d’une machine', (tester) async {
+    final a = await _ouvrir(tester, n: 1);
+    await _aller(tester, 'parametres');
+    expect(find.byKey(Key('utilisateur-${a.karim}')), findsOneWidget);
+    // Retrouvé aussi par sa machine.
+    await tester.enterText(find.byKey(const Key('recherche-utilisateur')), 'centre 1');
+    await stabiliser(tester);
+    expect(find.byKey(Key('utilisateur-${a.karim}')), findsOneWidget);
+    expect(find.byKey(Key('utilisateur-${a.resp.utilisateurId}')), findsNothing);
+    await tester.enterText(find.byKey(const Key('recherche-utilisateur')), 'introuvable');
+    await stabiliser(tester);
+    expect(find.byKey(const Key('aucun-resultat-effacer')), findsOneWidget);
+    await fermer(tester, a.c.db);
+  });
 }

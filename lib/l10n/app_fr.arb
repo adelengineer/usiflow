@@ -2804,5 +2804,7 @@
   "rechercherSousTraitance": "N°, pièce, client, sous-traitant…",
   "rechercherDevis": "N°, client, désignation…",
   "actionPointageBureau": "Temps saisi au bureau (PC)",
-  "tempsNonSaisiListe": "Pièces passées « sans temps » : leur coût réel est incomplet. Vérifiez leur prix en Tarification."
+  "tempsNonSaisiListe": "Pièces passées « sans temps » : leur coût réel est incomplet. Vérifiez leur prix en Tarification.",
+  "rechercheParametres": "Nom, rôle, machine…",
+  "historiqueVide": "Aucun mouvement pour l'instant."
 }

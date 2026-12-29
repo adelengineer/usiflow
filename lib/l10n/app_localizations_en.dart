@@ -5353,4 +5353,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tempsNonSaisiListe =>
       'Parts skipped “without time”: their real cost is incomplete. Check their price in Pricing.';
+
+  @override
+  String get rechercheParametres => 'Name, role, machine…';
+
+  @override
+  String get historiqueVide => 'No movement yet.';
 }

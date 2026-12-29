@@ -9438,6 +9438,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pièces passées « sans temps » : leur coût réel est incomplet. Vérifiez leur prix en Tarification.'**
   String get tempsNonSaisiListe;
+
+  /// No description provided for @rechercheParametres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom, rôle, machine…'**
+  String get rechercheParametres;
+
+  /// No description provided for @historiqueVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mouvement pour l\'instant.'**
+  String get historiqueVide;
 }
 
 class _AppLocalizationsDelegate

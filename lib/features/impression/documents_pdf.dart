@@ -98,6 +98,34 @@ class DocumentsPdf {
 
   pw.TextDirection get _sens => l.localeName == 'ar' ? pw.TextDirection.rtl : pw.TextDirection.ltr;
 
+  static final _lettreArabe = RegExp(r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]');
+
+  /// Texte du document. Dans un document en français, un nom écrit en arabe (client, pièce,
+  /// ouvrier…) est mis de droite à gauche avec la police arabe : sinon ses lettres sont
+  /// détachées et à l'envers.
+  pw.Text _texte(String texte, {pw.TextStyle? style, pw.TextAlign? textAlign, pw.TextDirection? textDirection, int? maxLines}) {
+    if (textDirection != null || l.localeName == 'ar' || !_lettreArabe.hasMatch(texte)) {
+      return pw.Text(texte, style: style, textAlign: textAlign, textDirection: textDirection, maxLines: maxLines);
+    }
+    return pw.Text(
+      texte,
+      style: (style ?? const pw.TextStyle()).copyWith(
+        fontNormal: polices.arabe,
+        fontBold: polices.arabeGras,
+        fontFallback: [polices.normal, polices.gras],
+      ),
+      textAlign: textAlign ?? pw.TextAlign.left,
+      textDirection: pw.TextDirection.rtl,
+      maxLines: maxLines,
+    );
+  }
+
+  /// Ligne de tableau : même règle que [_texte] pour les cases écrites en arabe.
+  List<dynamic> _cellules(List<String> ligne, pw.TextStyle style) => [
+    for (final x in ligne)
+      if (l.localeName != 'ar' && _lettreArabe.hasMatch(x)) _texte(x, style: style) else x,
+  ];
+
   /// Les tableaux du package pdf ne se retournent pas seuls en arabe.
   List<String> _ordre(List<String> colonnes) => l.localeName == 'ar' ? colonnes.reversed.toList() : colonnes;
 
@@ -139,24 +167,24 @@ class DocumentsPdf {
     final infos = pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.Text(
+        _texte(
           atelier.nom,
           style: pw.TextStyle(fontSize: s.fs(14), fontWeight: pw.FontWeight.bold, color: s.couleur),
         ),
         if (s.m.coordonnees)
           for (final k in ['adresse_atelier', 'telephone_atelier', 'email_atelier'])
             if (atelier.valeurs[k] != null)
-              pw.Text(
+              _texte(
                 atelier.valeurs[k]!,
                 style: pw.TextStyle(fontSize: s.fs(8), color: _gris),
               ),
         if (s.m.enteteEffectif != null)
-          pw.Text(
+          _texte(
             s.m.enteteEffectif!,
             style: pw.TextStyle(fontSize: s.fs(8), color: _gris),
           ),
         if (fiscal && s.m.fiscal && _fiscal.isNotEmpty)
-          pw.Text(
+          _texte(
             _fiscal.join('   '),
             style: pw.TextStyle(fontSize: s.fs(8), color: _gris),
           ),
@@ -165,11 +193,11 @@ class DocumentsPdf {
     final blocTitre = pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.end,
       children: [
-        pw.Text(
+        _texte(
           titre,
           style: pw.TextStyle(fontSize: s.fs(16), fontWeight: pw.FontWeight.bold, color: s.couleur),
         ),
-        pw.Text(
+        _texte(
           numero,
           style: pw.TextStyle(fontSize: s.fs(12), fontWeight: pw.FontWeight.bold),
         ),
@@ -210,13 +238,13 @@ class DocumentsPdf {
           pw.Expanded(
             child: texte == null
                 ? pw.SizedBox()
-                : pw.Text(
+                : _texte(
                     texte,
                     style: pw.TextStyle(fontSize: s.fs(7), color: _gris),
                   ),
           ),
           if (s.m.numeroPage)
-            pw.Text(
+            _texte(
               '${ctx.pageNumber} / ${ctx.pagesCount}',
               style: pw.TextStyle(fontSize: s.fs(7), color: _gris),
             ),
@@ -232,13 +260,13 @@ class DocumentsPdf {
       children: [
         pw.SizedBox(
           width: 70,
-          child: pw.Text(
+          child: _texte(
             libelle,
             style: pw.TextStyle(fontSize: s.fs(8), color: _gris),
           ),
         ),
         pw.Expanded(
-          child: pw.Text(
+          child: _texte(
             valeur,
             style: pw.TextStyle(fontSize: s.fs(10), fontWeight: pw.FontWeight.bold),
           ),
@@ -267,11 +295,13 @@ class DocumentsPdf {
     // (ou, sans elle, les colonnes de texte) prend le reste de la largeur.
     final flexibles = ordreIds.contains('designation')
         ? const {'designation'}
-        : {for (final id in ordreIds) if (!numeriques.contains(id) && id != 'numero') id};
+        : {
+            for (final id in ordreIds)
+              if (!numeriques.contains(id) && id != 'numero') id,
+          };
     return pw.TableHelper.fromTextArray(
       columnWidths: {
-        for (final (i, id) in ordreIds.indexed)
-          i: flexibles.contains(id) ? const pw.FlexColumnWidth() : const pw.IntrinsicColumnWidth(),
+        for (final (i, id) in ordreIds.indexed) i: flexibles.contains(id) ? const pw.FlexColumnWidth() : const pw.IntrinsicColumnWidth(),
       },
       cellAlignments: {
         for (final (i, id) in ordreIds.indexed)
@@ -279,9 +309,12 @@ class DocumentsPdf {
               ? pw.Alignment.centerRight
               : (l.localeName == 'ar' ? pw.Alignment.centerRight : pw.Alignment.centerLeft),
       },
-      headers: _ordre([for (final c in cols) (c.libelle?.trim().isNotEmpty ?? false) ? c.libelle!.trim() : titreColonne(c.id)]),
+      headers: _cellules(
+        _ordre([for (final c in cols) (c.libelle?.trim().isNotEmpty ?? false) ? c.libelle!.trim() : titreColonne(c.id)]),
+        pw.TextStyle(fontSize: s.fs(taille), fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+      ),
       data: [
-        for (final x in lignes) _ordre([for (final c in cols) x[c.id] ?? '']),
+        for (final x in lignes) _cellules(_ordre([for (final c in cols) x[c.id] ?? '']), pw.TextStyle(fontSize: s.fs(taille))),
       ],
       headerStyle: pw.TextStyle(fontSize: s.fs(taille), fontWeight: pw.FontWeight.bold, color: PdfColors.white),
       headerDecoration: pw.BoxDecoration(color: s.couleur),
@@ -297,17 +330,17 @@ class DocumentsPdf {
     child: pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.Text(
+        _texte(
           l.client,
           style: pw.TextStyle(fontSize: s.fs(8), color: _gris),
         ),
-        pw.Text(
+        _texte(
           client.societe,
           style: pw.TextStyle(fontSize: s.fs(12), fontWeight: pw.FontWeight.bold),
         ),
-        if (client.adresse != null) pw.Text(client.adresse!, style: pw.TextStyle(fontSize: s.fs(9))),
+        if (client.adresse != null) _texte(client.adresse!, style: pw.TextStyle(fontSize: s.fs(9))),
         for (final (k, v) in identifiants)
-          if (v != null && v.isNotEmpty) pw.Text('$k : $v', style: pw.TextStyle(fontSize: s.fs(8))),
+          if (v != null && v.isNotEmpty) _texte('$k : $v', style: pw.TextStyle(fontSize: s.fs(8))),
       ],
     ),
   );
@@ -325,7 +358,7 @@ class DocumentsPdf {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Text(l.signatureAtelier, style: pw.TextStyle(fontSize: s.fs(9))),
+                _texte(l.signatureAtelier, style: pw.TextStyle(fontSize: s.fs(9))),
                 if (cachet != null)
                   pw.Padding(
                     padding: const pw.EdgeInsets.only(top: 4),
@@ -335,7 +368,7 @@ class DocumentsPdf {
             ),
           ),
           pw.Expanded(
-            child: droite == null ? pw.SizedBox() : pw.Text(droite, style: pw.TextStyle(fontSize: s.fs(9))),
+            child: droite == null ? pw.SizedBox() : _texte(droite, style: pw.TextStyle(fontSize: s.fs(9))),
           ),
         ],
       ),
@@ -345,7 +378,7 @@ class DocumentsPdf {
   List<pw.Widget> _mentions(_Style s, String? texte) => [
     if (texte != null && texte.trim().isNotEmpty) ...[
       pw.SizedBox(height: 10),
-      pw.Text(
+      _texte(
         texte.trim(),
         style: pw.TextStyle(fontSize: s.fs(8), color: _gris),
       ),
@@ -356,7 +389,7 @@ class DocumentsPdf {
     padding: const pw.EdgeInsets.only(top: 8),
     child: pw.Align(
       alignment: pw.Alignment.centerRight,
-      child: pw.Text(
+      child: _texte(
         texte,
         style: pw.TextStyle(fontSize: s.fs(11), fontWeight: pw.FontWeight.bold),
       ),
@@ -394,7 +427,11 @@ class DocumentsPdf {
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
                         _info(s, l.designation, t.designation),
-                        _info(s, l.operations, t.operation.isEmpty || t.operation == AtelierRepository.operationParDefaut ? l.operationParDefaut : t.operation),
+                        _info(
+                          s,
+                          l.operations,
+                          t.operation.isEmpty || t.operation == AtelierRepository.operationParDefaut ? l.operationParDefaut : t.operation,
+                        ),
                         _info(s, l.machine, t.machineNom),
                         _info(s, l.ouvrier, t.ouvrierNom ?? ''),
                         _info(s, l.quantite, '${t.affectation.quantite}'),
@@ -414,13 +451,13 @@ class DocumentsPdf {
               if (nbCols > 0) _tableau(s, List.generate(s.m.lignesFiche, (_) => const <String, String>{}), hauteurCellule: 22, taille: 8),
               pw.SizedBox(height: 8),
               if (s.m.legendeMotifs && motifsPause.isNotEmpty)
-                pw.Text(
+                _texte(
                   '${l.motifCode} : ${[for (var i = 0; i < motifsPause.length; i++) '${i + 1} = ${libelleMotif(motifsPause[i])}'].join('   ')}',
                   style: pw.TextStyle(fontSize: s.fs(8), color: _gris),
                 ),
               ..._mentions(s, s.m.mentionsEffectives),
               pw.Spacer(),
-              pw.Text(
+              _texte(
                 l.ficheAideImpression,
                 style: pw.TextStyle(fontSize: s.fs(7), color: _gris),
               ),
@@ -515,14 +552,14 @@ class DocumentsPdf {
       children: [
         pw.SizedBox(
           width: 120,
-          child: pw.Text(
+          child: _texte(
             libelle,
             style: pw.TextStyle(fontSize: s.fs(10), fontWeight: gras ? pw.FontWeight.bold : null),
           ),
         ),
         pw.SizedBox(
           width: 110,
-          child: pw.Text(
+          child: _texte(
             '${montant.format(v)} DA',
             textAlign: pw.TextAlign.right,
             style: pw.TextStyle(fontSize: s.fs(gras ? 12 : 10), fontWeight: gras ? pw.FontWeight.bold : null),
@@ -596,13 +633,13 @@ class DocumentsPdf {
             pw.SizedBox(height: 14),
             // R10 : en arabe sur une facture arabe, en français sinon.
             if (l.localeName == 'ar')
-              pw.Text(
+              _texte(
                 'أوقفت هذه الفاتورة على مبلغ: ${MontantLettres.dinarsAr(f.montantTtc + (timbre ?? 0))}.',
                 textDirection: pw.TextDirection.rtl,
                 style: pw.TextStyle(fontSize: s.fs(10)),
               )
             else
-              pw.Text(
+              _texte(
                 'Arrêtée la présente facture à la somme de : ${MontantLettres.dinars(f.montantTtc + (timbre ?? 0))}.',
                 textDirection: pw.TextDirection.ltr,
                 style: pw.TextStyle(fontSize: s.fs(10)),
@@ -610,7 +647,7 @@ class DocumentsPdf {
           ],
           if (s.m.rib && atelier.valeurs['rib'] != null) ...[
             pw.SizedBox(height: 10),
-            pw.Text('RIB : ${atelier.valeurs['rib']}', style: pw.TextStyle(fontSize: s.fs(9))),
+            _texte('RIB : ${atelier.valeurs['rib']}', style: pw.TextStyle(fontSize: s.fs(9))),
           ],
           ..._mentions(s, s.m.mentionsEffectives ?? mentions),
           _signatures(s),
@@ -657,7 +694,7 @@ class DocumentsPdf {
           pw.SizedBox(height: 18),
           pw.TableHelper.fromTextArray(
             headers: _ordre([l.date, l.libelle, l.reference, l.debit, l.credit, l.solde]),
-            data: [for (final x in lignes) _ordre(x)],
+            data: [for (final x in lignes) _cellules(_ordre(x), pw.TextStyle(fontSize: s.fs(9)))],
             cellAlignments: {
               for (final (i, id) in _ordre(['d', 'l', 'r', 'n', 'n', 'n']).indexed)
                 i: id == 'n' ? pw.Alignment.centerRight : (l.localeName == 'ar' ? pw.Alignment.centerRight : pw.Alignment.centerLeft),
@@ -708,11 +745,11 @@ class DocumentsPdf {
                   child: pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
-                      pw.Text(
+                      _texte(
                         l.fournisseur,
                         style: pw.TextStyle(fontSize: s.fs(8), color: _gris),
                       ),
-                      pw.Text(
+                      _texte(
                         bc.fournisseur,
                         style: pw.TextStyle(fontSize: s.fs(12), fontWeight: pw.FontWeight.bold),
                       ),
@@ -729,12 +766,15 @@ class DocumentsPdf {
             headers: _ordre(colonnes),
             data: [
               for (final x in lignes)
-                _ordre([
-                  designation(x),
-                  '${formaterQuantitePdf(x.achat.quantite)} ${x.achat.unite}',
-                  x.achat.dateLivraisonPrevue == null ? '' : _date(x.achat.dateLivraisonPrevue!),
-                  if (avecPrix) x.achat.prix == null ? '' : montant.format(x.achat.prix),
-                ]),
+                _cellules(
+                  _ordre([
+                    designation(x),
+                    '${formaterQuantitePdf(x.achat.quantite)} ${x.achat.unite}',
+                    x.achat.dateLivraisonPrevue == null ? '' : _date(x.achat.dateLivraisonPrevue!),
+                    if (avecPrix) x.achat.prix == null ? '' : montant.format(x.achat.prix),
+                  ]),
+                  pw.TextStyle(fontSize: s.fs(9)),
+                ),
             ],
             headerStyle: pw.TextStyle(fontSize: s.fs(9), fontWeight: pw.FontWeight.bold, color: PdfColors.white),
             headerDecoration: pw.BoxDecoration(color: s.couleur),
@@ -742,7 +782,7 @@ class DocumentsPdf {
             border: pw.TableBorder.all(color: _bordure, width: 0.6),
           ),
           if (avecPrix && total > 0) _total(s, '${l.totalHt} : ${montant.format(total)} DA'),
-          if (bc.note != null) ...[pw.SizedBox(height: 14), pw.Text(bc.note!, style: pw.TextStyle(fontSize: s.fs(9)))],
+          if (bc.note != null) ...[pw.SizedBox(height: 14), _texte(bc.note!, style: pw.TextStyle(fontSize: s.fs(9)))],
           _signatures(s),
         ],
       ),
@@ -793,10 +833,10 @@ class DocumentsPdf {
               },
           ]),
           _total(s, '${l.totalHt} : ${montant.format(d.totalHt)} DA'),
-          if (d.devis.note != null) ...[pw.SizedBox(height: 14), pw.Text(d.devis.note!, style: pw.TextStyle(fontSize: s.fs(9)))],
+          if (d.devis.note != null) ...[pw.SizedBox(height: 14), _texte(d.devis.note!, style: pw.TextStyle(fontSize: s.fs(9)))],
           if (s.m.rib && atelier.valeurs['rib'] != null) ...[
             pw.SizedBox(height: 10),
-            pw.Text('RIB : ${atelier.valeurs['rib']}', style: pw.TextStyle(fontSize: s.fs(9))),
+            _texte('RIB : ${atelier.valeurs['rib']}', style: pw.TextStyle(fontSize: s.fs(9))),
           ],
           ..._mentions(s, s.m.mentionsEffectives),
           _signatures(s, droite: l.devisBonPourAccord),
@@ -827,11 +867,11 @@ class DocumentsPdf {
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text(
+            _texte(
               valeur,
               style: pw.TextStyle(fontSize: s.fs(14), fontWeight: pw.FontWeight.bold, color: s.couleur),
             ),
-            pw.Text(
+            _texte(
               libelle,
               style: pw.TextStyle(fontSize: s.fs(8), color: _gris),
             ),
@@ -841,14 +881,14 @@ class DocumentsPdf {
     );
     pw.Widget section(String t) => pw.Padding(
       padding: const pw.EdgeInsets.only(top: 14, bottom: 6),
-      child: pw.Text(
+      child: _texte(
         t,
         style: pw.TextStyle(fontSize: s.fs(12), fontWeight: pw.FontWeight.bold, color: s.couleur),
       ),
     );
     pw.Widget tableau(List<String> entetes, List<List<String>> lignes) => pw.TableHelper.fromTextArray(
       headers: _ordre(entetes),
-      data: [for (final x in lignes) _ordre(x)],
+      data: [for (final x in lignes) _cellules(_ordre(x), pw.TextStyle(fontSize: s.fs(8)))],
       headerStyle: pw.TextStyle(fontSize: s.fs(8), fontWeight: pw.FontWeight.bold, color: PdfColors.white),
       headerDecoration: pw.BoxDecoration(color: s.couleur),
       cellStyle: pw.TextStyle(fontSize: s.fs(8)),
@@ -882,7 +922,7 @@ class DocumentsPdf {
           ),
           section('${l.tuileEnRetard} (${r.enRetard.length})'),
           if (r.enRetard.isEmpty)
-            pw.Text(l.aucuneAlerteDelai, style: petit)
+            _texte(l.aucuneAlerteDelai, style: petit)
           else
             tableau(
               [l.numero, l.designation, l.client, l.delai],
@@ -892,7 +932,7 @@ class DocumentsPdf {
             ),
           section(l.rapportArretsParMotif),
           if (r.arrets.parMotif.isEmpty)
-            pw.Text(l.aucunArret, style: petit)
+            _texte(l.aucunArret, style: petit)
           else
             tableau(
               [l.rapportMotif, l.rapportNombre, l.rapportDuree],
@@ -902,7 +942,7 @@ class DocumentsPdf {
             ),
           section(l.trsTitre),
           if (trsActifs.isEmpty)
-            pw.Text(l.trsAucuneDonnee, style: petit)
+            _texte(l.trsAucuneDonnee, style: petit)
           else
             tableau(
               [l.machine, l.enMarche, l.arrets, l.trsDisponibilite, l.trsPerformance, l.trsQualite, 'TRS'],
@@ -912,7 +952,7 @@ class DocumentsPdf {
               ],
             ),
           pw.SizedBox(height: 6),
-          pw.Text(
+          _texte(
             l.trsFormules,
             style: pw.TextStyle(fontSize: s.fs(7), color: _gris),
           ),

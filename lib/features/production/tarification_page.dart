@@ -161,7 +161,7 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (temps != null) ligne(l.tempsReel, l.minutes(temps.toStringAsFixed(0))),
+            if (temps != null) ligne(l.tempsReel, formatDuree(Duration(minutes: temps.round()))),
             if (prop.isLoading) const LinearProgressIndicator(),
             if (pr == null && prop.hasValue)
               Text(l.aucuneMethodeTarif, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
@@ -172,7 +172,7 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
                 Padding(
                   padding: const EdgeInsetsDirectional.only(start: 12),
                   child: Text(
-                    '${t.machine} : ${l.minutes(t.minutes.toStringAsFixed(0))} × ${t.tauxHoraire == null ? l.tauxNonSaisi : l.tauxParHeure(t.tauxHoraire!.toStringAsFixed(0))}',
+                    '${t.machine} : ${formatDuree(Duration(minutes: t.minutes.round()))} × ${t.tauxHoraire == null ? l.tauxNonSaisi : l.tauxParHeure(t.tauxHoraire!.toStringAsFixed(0))}',
                     style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
                   ),
                 ),

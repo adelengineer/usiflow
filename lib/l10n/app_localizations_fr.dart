@@ -5383,4 +5383,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tempsNonSaisiListe =>
       'Pièces passées « sans temps » : leur coût réel est incomplet. Vérifiez leur prix en Tarification.';
+
+  @override
+  String get rechercheParametres => 'Nom, rôle, machine…';
+
+  @override
+  String get historiqueVide => 'Aucun mouvement pour l\'instant.';
 }

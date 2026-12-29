@@ -5313,4 +5313,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tempsNonSaisiListe =>
       'قطع مُرّرت « بدون وقت »: تكلفتها الحقيقية ناقصة. تحقّق من سعرها في Tarification.';
+
+  @override
+  String get rechercheParametres => 'اسم، دور، آلة…';
+
+  @override
+  String get historiqueVide => 'لا توجد حركة بعد.';
 }

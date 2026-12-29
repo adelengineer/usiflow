@@ -40,11 +40,11 @@ class BoutonsPointage extends StatelessWidget {
         visualDensity: compact ? VisualDensity.compact : null,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         minimumSize: Size(0, compact ? 32 : 40),
-        textStyle: TextStyle(fontSize: compact ? 12 : 14, fontWeight: FontWeight.w600),
       ),
       onPressed: onPressed,
       icon: Icon(icone, size: compact ? 16 : 18),
-      label: Text(texte),
+      // Style sur le texte : la police de l'application (latin et arabe) est gardée.
+      label: Text(texte, style: TextStyle(fontSize: compact ? 12 : 14, fontWeight: FontWeight.w600)),
     );
     void ouvrir(ActionPointage a) => showDialog<void>(
       context: context,

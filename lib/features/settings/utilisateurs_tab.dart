@@ -7,6 +7,7 @@ import '../../data/repositories/utilisateurs_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/erreurs.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import 'machines_tab.dart';
 import 'utilisateur_dialog.dart';
@@ -16,6 +17,14 @@ class _ArchivesNotifier extends Notifier<bool> {
   bool build() => false;
   void basculer() => state = !state;
 }
+
+class _RechercheUtilisateurs extends Notifier<String> {
+  @override
+  String build() => '';
+  void changer(String t) => state = t;
+}
+
+final _rechercheUtilisateursProvider = NotifierProvider.autoDispose<_RechercheUtilisateurs, String>(_RechercheUtilisateurs.new);
 
 final _afficherArchivesProvider = NotifierProvider<_ArchivesNotifier, bool>(_ArchivesNotifier.new);
 
@@ -68,6 +77,7 @@ class UtilisateursTab extends ConsumerWidget {
     final l = context.l10n;
     final modifiable = ref.watch(peutModifierParametresProvider);
     final archives = ref.watch(_afficherArchivesProvider);
+    final recherche = ref.watch(_rechercheUtilisateursProvider);
     final liste = ref.watch(utilisateursListeProvider);
     final moi = ref.watch(sessionProvider)?.id;
     final machinesPar = ref.watch(_machinesParOuvrierProvider);
@@ -80,6 +90,12 @@ class UtilisateursTab extends ConsumerWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            ChampRechercheListe(
+              cleChamp: const Key('recherche-utilisateur'),
+              aide: l.rechercheParametres,
+              valeur: recherche,
+              onChange: ref.read(_rechercheUtilisateursProvider.notifier).changer,
+            ),
             FilledButton.icon(
               key: const Key('ajouter-utilisateur'),
               onPressed: modifiable ? () => _ouvrir(context, ref) : null,
@@ -100,100 +116,116 @@ class UtilisateursTab extends ConsumerWidget {
           child: liste.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
-            data: (users) => users.isEmpty
-                ? Bandeau(l.aucunUtilisateur)
-                : Card(
-                    child: ListView.separated(
-                      itemCount: users.length,
-                      separatorBuilder: (_, _) => const Divider(),
-                      itemBuilder: (context, i) {
-                        final d = users[i];
-                        final u = d.utilisateur;
-                        return ListTile(
-                          key: Key('utilisateur-${u.id}'),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                          leading: CircleAvatar(
-                            backgroundColor: u.actif ? AppColors.infoFond : AppColors.neutreFond,
-                            child: Text(
-                              initiales(u.nom),
-                              style: TextStyle(color: u.actif ? AppColors.bleuNuit : AppColors.neutreTexte, fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                          title: Row(
-                            children: [
-                              Flexible(
-                                child: Text(u.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
+            data: (tous) {
+              final users = [
+                for (final d in tous)
+                  if (correspond(recherche, [
+                    d.utilisateur.nom,
+                    d.utilisateur.fonction,
+                    d.utilisateur.identifiant,
+                    for (final r in d.roles) l.libelleRole(nom: r.nom, modele: r.modele),
+                    ...?machinesPar[d.utilisateur.id],
+                  ]))
+                    d,
+              ];
+              if (users.isEmpty && tous.isNotEmpty) {
+                return AucunResultat(onEffacer: () => ref.read(_rechercheUtilisateursProvider.notifier).changer(''));
+              }
+              return users.isEmpty
+                  ? Bandeau(l.aucunUtilisateur)
+                  : Card(
+                      child: ListView.separated(
+                        itemCount: users.length,
+                        separatorBuilder: (_, _) => const Divider(),
+                        itemBuilder: (context, i) {
+                          final d = users[i];
+                          final u = d.utilisateur;
+                          return ListTile(
+                            key: Key('utilisateur-${u.id}'),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                            leading: CircleAvatar(
+                              backgroundColor: u.actif ? AppColors.infoFond : AppColors.neutreFond,
+                              child: Text(
+                                initiales(u.nom),
+                                style: TextStyle(color: u.actif ? AppColors.bleuNuit : AppColors.neutreTexte, fontWeight: FontWeight.w700),
                               ),
-                              if (u.fonction != null) ...[
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    '· ${u.fonction}',
-                                    style: const TextStyle(color: AppColors.texteSecondaire),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          subtitle: Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
+                            ),
+                            title: Row(
                               children: [
-                                for (final r in d.roles) Etiquette(l.libelleRole(nom: r.nom, modele: r.modele)),
-                                for (final m in machinesPar[u.id] ?? const <String>[])
-                                  Etiquette(
-                                    m,
-                                    icone: Icons.precision_manufacturing_outlined,
-                                    fond: AppColors.succesFond,
-                                    couleur: AppColors.vert,
+                                Flexible(
+                                  child: Text(u.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                ),
+                                if (u.fonction != null) ...[
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      '· ${u.fonction}',
+                                      style: const TextStyle(color: AppColors.texteSecondaire),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
-                                if (d.aMotDePasse)
-                                  Etiquette(
-                                    '${l.connexionPc} · ${u.identifiant ?? ''}',
-                                    fond: AppColors.neutreFond,
-                                    couleur: AppColors.neutreTexte,
-                                  ),
-                                if (d.aPin) Etiquette(l.connexionPin, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-                                Etiquette(l.nomLangue(u.langue), fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-                                if (!u.actif) Etiquette(l.etatArchive, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+                                ],
                               ],
                             ),
-                          ),
-                          trailing: !modifiable
-                              ? null
-                              : Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (u.actif) ...[
-                                      IconButton(
-                                        tooltip: l.actionModifier,
-                                        onPressed: () => _ouvrir(context, ref, d),
-                                        icon: const Icon(Icons.edit_outlined),
-                                      ),
-                                      if (u.id != moi)
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  for (final r in d.roles) Etiquette(l.libelleRole(nom: r.nom, modele: r.modele)),
+                                  for (final m in machinesPar[u.id] ?? const <String>[])
+                                    Etiquette(
+                                      m,
+                                      icone: Icons.precision_manufacturing_outlined,
+                                      fond: AppColors.succesFond,
+                                      couleur: AppColors.vert,
+                                    ),
+                                  if (d.aMotDePasse)
+                                    Etiquette(
+                                      '${l.connexionPc} · ${u.identifiant ?? ''}',
+                                      fond: AppColors.neutreFond,
+                                      couleur: AppColors.neutreTexte,
+                                    ),
+                                  if (d.aPin) Etiquette(l.connexionPin, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+                                  Etiquette(l.nomLangue(u.langue), fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+                                  if (!u.actif) Etiquette(l.etatArchive, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+                                ],
+                              ),
+                            ),
+                            trailing: !modifiable
+                                ? null
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (u.actif) ...[
                                         IconButton(
-                                          key: Key('retirer-${u.id}'),
-                                          tooltip: '${l.actionArchiver} / ${l.actionSupprimer}',
-                                          onPressed: () => _retirer(context, ref, d),
-                                          icon: const Icon(Icons.person_remove_outlined, color: AppColors.rouge),
+                                          tooltip: l.actionModifier,
+                                          onPressed: () => _ouvrir(context, ref, d),
+                                          icon: const Icon(Icons.edit_outlined),
                                         ),
-                                    ] else
-                                      TextButton(
-                                        onPressed: () async {
-                                          await ref.read(utilisateursRepoProvider).reactiver(u.id, acteur: ref.read(acteurProvider));
-                                          if (context.mounted) afficherMessage(context, l.utilisateurReactive(u.nom));
-                                        },
-                                        child: Text(l.actionReactiver),
-                                      ),
-                                  ],
-                                ),
-                        );
-                      },
-                    ),
-                  ),
+                                        if (u.id != moi)
+                                          IconButton(
+                                            key: Key('retirer-${u.id}'),
+                                            tooltip: '${l.actionArchiver} / ${l.actionSupprimer}',
+                                            onPressed: () => _retirer(context, ref, d),
+                                            icon: const Icon(Icons.person_remove_outlined, color: AppColors.rouge),
+                                          ),
+                                      ] else
+                                        TextButton(
+                                          onPressed: () async {
+                                            await ref.read(utilisateursRepoProvider).reactiver(u.id, acteur: ref.read(acteurProvider));
+                                            if (context.mounted) afficherMessage(context, l.utilisateurReactive(u.nom));
+                                          },
+                                          child: Text(l.actionReactiver),
+                                        ),
+                                    ],
+                                  ),
+                          );
+                        },
+                      ),
+                    );
+            },
           ),
         ),
       ],

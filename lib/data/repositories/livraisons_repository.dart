@@ -148,7 +148,7 @@ ORDER BY cl.societe, p.numero''',
           '''
 SELECT l.*, cl.societe AS societe FROM livraison l JOIN client cl ON cl.id = l.client_id
 WHERE l.supprime = 0 AND (?2 IS NULL OR l.id = ?2) AND (?3 IS NULL OR l.client_id = ?3) AND (${f.sql})
-ORDER BY l.date DESC LIMIT ?1''',
+ORDER BY l.date DESC, l.numero_bl DESC LIMIT ?1''',
           variables: [Variable.withInt(limite), Variable<String>(livraisonId), Variable<String>(clientId), ...f.variables],
           readsFrom: {db.livraisons, db.clients, db.livraisonLignes, db.achats, db.commandes, db.paiements, db.factures},
         )
