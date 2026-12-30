@@ -11,6 +11,8 @@ const moisAlgeriens = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'م
 /// Les mêmes noms dans TOUTES les dates en arabe (listes, documents imprimés). À appeler une
 /// fois les données de langue chargées.
 void appliquerMoisAlgeriens() {
+  // Chiffres 0-9 comme partout ailleurs dans l'application (et en Algérie), pas ٠-٩.
+  DateFormat.useNativeDigitsByDefaultFor('ar', false);
   final s = DateFormat.yMMMd('ar').dateSymbols;
   if (identical(s.MONTHS, moisAlgeriens)) return;
   s

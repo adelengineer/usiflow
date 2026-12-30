@@ -59,11 +59,14 @@ class SuiviRepository {
     String? commandeId,
     bool tempsNonSaisi = false,
     Periode? periode,
+
+    /// false : la recherche ne regarde pas le nom du client (droit « Voir le nom des clients »).
+    bool parClient = true,
   }) {
-    final f = conditionRecherche(filtre, const [
+    final f = conditionRecherche(filtre, [
       'p.numero',
       'p.designation',
-      'cl.societe',
+      if (parClient) 'cl.societe',
       'p.reference',
       'c.numero',
       'c.numero_provisoire',

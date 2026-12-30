@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:usiflow/core/security/hachage.dart';
@@ -45,6 +44,36 @@ void main() {
     }
     expect(tester.takeException(), isNull);
     // Fermeture hors du temps simulé : la démo a été chargée dans la zone réelle.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(() => c.db.close().timeout(const Duration(seconds: 5), onTimeout: () {}));
+  }, variant: windows);
+
+  testWidgets('sans « Voir le nom des clients » : aucun nom, aucune commande à créer (14, 15)', (tester) async {
+    final c = (await tester.runAsync(Contexte.creer))!;
+    await tester.runAsync(() async {
+      await c.creerAdmin();
+      await DemoService(c.db, hachage: const Hachage.rapide()).charger();
+    });
+    await lancer(tester, c.db, config: pc, adminExiste: true, taille: ecran);
+    final client = find.textContaining('Méca Blida');
+    await toucher(tester, 'demo-compte-demo.methodes'); // Ingénieur : voit les noms, ne crée pas de commande
+    expect(find.byKey(const Key('barre-nouvelle-commande')), findsNothing);
+    await toucher(tester, 'nav-suivi');
+    expect(client, findsWidgets);
+    await toucher(tester, 'deconnexion');
+    await toucher(tester, 'demo-compte-demo.achats'); // Achats : le rôle n'a pas ce droit
+    for (final page in ['nav-suivi', 'nav-achats']) {
+      if (find.byKey(Key(page)).evaluate().isEmpty) continue;
+      await toucher(tester, page);
+      expect(client, findsNothing, reason: page);
+      expect(find.textContaining('•••'), findsWidgets, reason: page);
+      expect(find.byKey(const Key('filtre-client')), findsNothing, reason: page);
+    }
+    await tester.enterText(find.byKey(const Key('recherche')), 'blida');
+    await stabiliser(tester);
+    expect(find.byWidgetPredicate((w) => '${w.key}'.contains('resultat-')), findsNothing);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
     await tester.runAsync(() => c.db.close().timeout(const Duration(seconds: 5), onTimeout: () {}));

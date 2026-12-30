@@ -8,12 +8,14 @@ import '../../core/theme/app_theme.dart';
 import '../../core/util/disque_plein.dart';
 import '../../data/repositories/recherche_repository.dart';
 import '../../device/config_appareil.dart';
+import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../network/synchronisation.dart';
 import '../../providers.dart';
 import '../assistance/sante_widgets.dart' show alerteSante;
 import '../commun/alerte_barre.dart';
 import '../commun/disposition.dart';
+import '../commun/filtres.dart' show nomClient;
 import '../commun/widgets.dart';
 import '../production/alertes_delai.dart';
 import '../production/aller_a.dart';
@@ -103,7 +105,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
           _FocusRecherche: CallbackAction<_FocusRecherche>(onInvoke: (_) => _focusRecherche.requestFocus()),
           _NouvelleCommande: CallbackAction<_NouvelleCommande>(
             onInvoke: (_) {
-              if (Section.commandes.autorisee(session.permissions) && !ref.read(lectureSeuleProvider)) {
+              if (session.permissions.confirme(EtapeCode.commande) && !ref.read(lectureSeuleProvider)) {
                 context.go(Section.commandes.route);
                 ouvrirNouvelleCommande(context);
               }
@@ -136,7 +138,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
                             Expanded(child: _RechercheAlertes(focusRecherche: _focusRecherche)),
                             const BoutonAlertesDelai(),
                             if (widget.chemin != Section.commandes.route && // la page Commandes a déjà ce bouton
-                                Section.commandes.autorisee(session.permissions) &&
+                                session.permissions.confirme(EtapeCode.commande) &&
                                 !ref.watch(lectureSeuleProvider)) ...[
                               _BoutonNouvelleCommande(
                                 // Fenêtre étroite : le « + » seul (info-bulle), la recherche garde sa place.
@@ -664,7 +666,7 @@ class _ChampRechercheState extends ConsumerState<_ChampRecherche> {
         child: RawAutocomplete<ResultatRecherche>(
           focusNode: widget.focusNode,
           textEditingController: _controleur,
-          optionsBuilder: (v) => ref.read(rechercheRepoProvider).rechercher(v.text),
+          optionsBuilder: (v) => ref.read(rechercheRepoProvider).rechercher(v.text, parClient: ref.read(voitClientsProvider)),
           displayStringForOption: (r) => r.numero ?? r.designation,
           onSelected: (r) {
             _controleur.clear();
@@ -733,7 +735,7 @@ class _ChampRechercheState extends ConsumerState<_ChampRecherche> {
                             runSpacing: 4,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              if (r.societe != null) Text(r.societe!),
+                              if (r.societe != null) Text(nomClient(context, r.societe!)),
                               if (r.annulee)
                                 Etiquette(l.commandeAnnuleeCourt, fond: AppColors.erreurFond, couleur: AppColors.rouge)
                               else

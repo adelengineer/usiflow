@@ -141,10 +141,11 @@ ORDER BY cl.societe, p.numero''',
     String filtre = '',
     String? clientId,
     Periode? periode,
+    bool parClient = true,
   }) {
-    final f = conditionRecherche(filtre, const [
+    final f = conditionRecherche(filtre, [
       'l.numero_bl',
-      'cl.societe',
+      if (parClient) 'cl.societe',
       'l.recu_par',
       "(SELECT group_concat(IFNULL(p.numero, '') || ' ' || p.designation || ' ' || IFNULL(p.reference, ''), ' ') FROM livraison_ligne ll "
           'JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id = l.id AND ll.supprime = 0)',

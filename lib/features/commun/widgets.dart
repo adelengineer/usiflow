@@ -434,7 +434,7 @@ class TitrePage extends StatelessWidget {
 
 /// Initiales pour l'avatar d'un utilisateur sans photo.
 String initiales(String nom) {
-  final parts = nom.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+  final parts = nom.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty && !p.startsWith('(')).toList();
   if (parts.isEmpty) return '?';
   if (parts.length == 1) return parts.first.characters.first.toUpperCase();
   return (parts.first.characters.first + parts.last.characters.first).toUpperCase();

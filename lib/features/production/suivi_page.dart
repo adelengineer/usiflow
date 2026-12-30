@@ -56,7 +56,15 @@ final filtreSuiviProvider = NotifierProvider<FiltreSuivi, FiltreListe>(FiltreSui
 const limiteSuivi = 500;
 final piecesSuiviProvider = StreamProvider<List<PieceSuivi>>((ref) {
   final f = ref.watch(filtreSuiviProvider);
-  return ref.watch(suiviRepoProvider).surveiller(filtre: f.texte, clientId: f.clientId, enRetard: f.enRetard, limite: limiteSuivi);
+  return ref
+      .watch(suiviRepoProvider)
+      .surveiller(
+        filtre: f.texte,
+        clientId: f.clientId,
+        enRetard: f.enRetard,
+        limite: limiteSuivi,
+        parClient: ref.watch(voitClientsProvider),
+      );
 });
 final _clientsSuiviProvider = StreamProvider<Map<String, String>>((ref) => ref.watch(suiviRepoProvider).surveillerClients());
 
@@ -151,7 +159,7 @@ class _Kanban extends ConsumerWidget {
       final j = codes.indexOf(vers);
       final c = EtapeCode.depuisCode(p.piece.etapeActuelle);
       if (i < 0 || c == null || permissions == null || !permissions.confirme(c)) return false;
-      return j == i + 1 || j == i - 1;
+      return j == i + 1 || (j == i - 1 && permissions.peutReculer(c));
     }
 
     Future<void> deposer(PieceSuivi p, String vers) async {
@@ -314,7 +322,10 @@ class _CartePiece extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               Text(p.piece.designation, style: const TextStyle(fontWeight: FontWeight.w600)),
-              Text('${p.societe} · × ${p.piece.quantite}', style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+              Text(
+                '${nomClient(context, p.societe)} · × ${p.piece.quantite}',
+                style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
+              ),
               const SizedBox(height: 4),
               TexteDelai(
                 p.delai,
@@ -377,7 +388,7 @@ class _Tableau extends ConsumerWidget {
                         ),
                       ),
                     if (v('designation')) DataCell(Text(p.piece.designation)),
-                    if (v('societe')) DataCell(Text(p.societe)),
+                    if (v('societe')) DataCell(Text(nomClient(context, p.societe))),
                     if (v('quantite')) DataCell(Text('${p.piece.quantite}')),
                     if (v('etape')) DataCell(EtiquetteEtape(p.piece.etapeActuelle)),
                     if (v('delai'))

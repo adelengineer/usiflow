@@ -85,11 +85,26 @@ class _AffectationPageState extends ConsumerState<AffectationPage> {
         (!filtre.enRetard || delaiDepasse(p.delai, maintenant)) &&
         // Machine choisie : les pièces qui peuvent y aller (même type, ou type pas précisé).
         (machineChoisie == null || p.typeMachine == null || p.typeMachine == machineChoisie.type) &&
-        filtre.contient([p.piece.numero, p.piece.designation, p.piece.reference, p.societe, libelleOperation(l, p), p.typeMachine]);
+        filtre.contient([
+          p.piece.numero,
+          p.piece.designation,
+          p.piece.reference,
+          nomClient(context, p.societe),
+          libelleOperation(l, p),
+          p.typeMachine,
+        ]);
     bool travailVisible(TravailEnFile t) =>
         (filtre.clientId == null || t.clientId == filtre.clientId) &&
         (!filtre.enRetard || delaiDepasse(t.delai, maintenant)) &&
-        filtre.contient([t.numero, t.designation, t.reference, t.societe, nomOperation(l, t.operation), t.machineNom, t.ouvrierNom]);
+        filtre.contient([
+          t.numero,
+          t.designation,
+          t.reference,
+          nomClient(context, t.societe),
+          nomOperation(l, t.operation),
+          t.machineNom,
+          t.ouvrierNom,
+        ]);
 
     final tout = aAffecter.value ?? const <PieceAAffecter>[];
     final barre = Padding(
@@ -316,7 +331,7 @@ class _CarteAAffecter extends ConsumerWidget {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(p.societe, style: const TextStyle(fontSize: 12)),
+            Text(nomClient(context, p.societe), style: const TextStyle(fontSize: 12)),
             if (p.rejetee) Etiquette(l.rejetee, fond: AppColors.statutRejeteFond, couleur: AppColors.statutRejete),
             if (p.enFlux)
               Etiquette(
@@ -935,7 +950,7 @@ class _ColonneMachineState extends ConsumerState<_ColonneMachine> {
                                       subtitle: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text(t.societe, style: const TextStyle(fontSize: 12)),
+                                          Text(nomClient(context, t.societe), style: const TextStyle(fontSize: 12)),
                                           Text(
                                             '${nomOperation(l, t.operation)} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}'
                                             '${!t.affectation.retouche && t.affectation.quantite < t.quantiteCommande ? ' / ${t.quantiteCommande}' : ''}\n$etat'
@@ -1112,7 +1127,15 @@ class _SaisiePageState extends ConsumerState<SaisiePage> {
         if ((_filtre.clientId == null || t.clientId == _filtre.clientId) &&
             (_filtre.machineId == null || t.affectation.machineId == _filtre.machineId) &&
             (!_filtre.enRetard || delaiDepasse(t.delai, maintenant)) &&
-            _filtre.contient([t.numero, t.designation, t.reference, t.societe, t.operation, t.machineNom, t.ouvrierNom]))
+            _filtre.contient([
+              t.numero,
+              t.designation,
+              t.reference,
+              nomClient(context, t.societe),
+              t.operation,
+              t.machineNom,
+              t.ouvrierNom,
+            ]))
           t,
     ];
     final enFabrication = ref.watch(piecesEtapeProvider(EtapeCode.fabrication.name)).value ?? const [];
@@ -1120,7 +1143,7 @@ class _SaisiePageState extends ConsumerState<SaisiePage> {
       for (final p in enFabrication)
         if ((_filtre.clientId == null || p.clientId == _filtre.clientId) &&
             (!_filtre.enRetard || delaiDepasse(p.delai, maintenant)) &&
-            _filtre.contient([p.numero, p.piece.designation, p.piece.reference, p.societe]))
+            _filtre.contient([p.numero, p.piece.designation, p.piece.reference, nomClient(context, p.societe)]))
           p,
     ];
     final imprimees = ref.watch(fichesEnAttenteProvider).value ?? const <String>{};
@@ -1178,7 +1201,9 @@ class _SaisiePageState extends ConsumerState<SaisiePage> {
                           spacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Text('${t.societe} · ${t.machineNom} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}'),
+                            Text(
+                              '${nomClient(context, t.societe)} · ${t.machineNom} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}',
+                            ),
                             TexteDelai(t.delai),
                             if (t.enCours) Etiquette(l.enCours, fond: AppColors.succesFond, couleur: AppColors.vert),
                             if (t.enPause) Etiquette(l.enPause, fond: AppColors.alerteFond, couleur: AppColors.orange),

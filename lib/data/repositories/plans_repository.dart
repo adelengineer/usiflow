@@ -93,7 +93,14 @@ class PlansRepository {
           .getSingleOrNull();
 
   /// Attache un plan (PDF ou image) à la pièce. Remplace le précédent (nouvel indice).
-  Future<Plan> ajouter({required String pieceId, required String nomFichier, required Uint8List contenu, required Acteur acteur}) async {
+  /// [joint] : photo ajoutée à la pièce (défaut, montage…) sans toucher à son plan.
+  Future<Plan> ajouter({
+    required String pieceId,
+    required String nomFichier,
+    required Uint8List contenu,
+    bool joint = false,
+    required Acteur acteur,
+  }) async {
     final type = typeDe(nomFichier);
     if (type == null) throw const PlanException(ErreurPlan.formatNonSupporte);
     if (contenu.isEmpty) throw const PlanException(ErreurPlan.fichierVide);
@@ -101,7 +108,7 @@ class PlansRepository {
     final piece = await (db.select(db.pieces)..where((p) => p.id.equals(pieceId))).getSingleOrNull();
     if (piece == null) throw const PlanException(ErreurPlan.pieceInconnue);
     // Un fichier CAO est joint à la pièce sans remplacer son plan affiché (PDF / photo).
-    final cao = type == 'cao';
+    final cao = joint || type == 'cao';
     final ancien = cao || piece.planId == null ? null : await parId(piece.planId!);
 
     final now = horloge.maintenant();
@@ -141,7 +148,11 @@ class PlansRepository {
         entite: 'piece',
         entiteId: pieceId,
         pieceId: pieceId,
-        action: cao ? 'fichier_cao_ajoute' : (ancien == null ? 'plan_ajoute' : 'plan_remplace'),
+        action: joint
+            ? 'photo_ajoutee'
+            : cao
+            ? 'fichier_cao_ajoute'
+            : (ancien == null ? 'plan_ajoute' : 'plan_remplace'),
         details: {'planId': plan.id, 'indice': plan.indice, 'nom': nomFichier},
       );
       // Nouvel indice : les ouvriers qui ont la pièce dans leur file sont prévenus.

@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/listes_repository.dart';
+import '../../domain/acces.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/bandeau_reseau.dart';
@@ -18,10 +19,24 @@ import '../production/commun_production.dart';
 import '../production/messages_atelier.dart';
 import '../production/plan_widgets.dart';
 import '../setup/scanner_qr_page.dart';
+import 'ecrans_bureau.dart';
 import '../../core/util/delais.dart';
 
-/// Accueil du téléphone : « Pièce suivante » en grande carte (§ 5).
-/// Gros boutons DÉBUT / PAUSE / REPRISE / FIN, utilisables avec des gants.
+/// Écran choisi en bas du téléphone ; null = « Mon travail » (machines).
+class _EcranChoisi extends Notifier<EcranTelephone?> {
+  @override
+  EcranTelephone? build() {
+    ref.watch(sessionProvider.select((s) => s?.id)); // une autre personne : son premier écran
+    return null;
+  }
+
+  void choisir(EcranTelephone? e) => state = e;
+}
+
+final ecranTelephoneChoisiProvider = NotifierProvider<_EcranChoisi, EcranTelephone?>(_EcranChoisi.new);
+
+/// Accueil du téléphone : « Pièce suivante » en grande carte (§ 5) pour qui travaille sur une
+/// machine, et les écrans du bureau ouverts à la personne (menu en bas s'il y en a plusieurs).
 class AccueilTelephonePage extends ConsumerWidget {
   const AccueilTelephonePage({super.key});
 
@@ -30,7 +45,19 @@ class AccueilTelephonePage extends ConsumerWidget {
     final l = context.l10n;
     final session = ref.watch(sessionProvider);
     if (session == null) return const SizedBox.shrink();
+    final ecrans = ref.watch(ecransTelephoneProvider).value;
+    final ouvrier = ref.watch(estOuvrierProvider).value;
+    final pret = ecrans != null && ouvrier != null;
+    final aDuTravail = (ref.watch(mesTravauxProvider(session.id)).value ?? const []).isNotEmpty;
+    // null = « Mon travail ».
+    final choix = <EcranTelephone?>[if ((ouvrier ?? false) || aDuTravail) null, ...?ecrans?.keys];
+    final voulu = ref.watch(ecranTelephoneChoisiProvider);
+    final actuel = choix.contains(voulu) ? voulu : choix.firstOrNull;
+    final menu = choix.length > 1;
     return Scaffold(
+      bottomNavigationBar: menu
+          ? _MenuTelephone(choix: choix, actuel: actuel, onChoisir: ref.read(ecranTelephoneChoisiProvider.notifier).choisir)
+          : null,
       body: SafeArea(
         child: Column(
           children: [
@@ -54,40 +81,143 @@ class AccueilTelephonePage extends ConsumerWidget {
                     ),
                   ),
                   // Scan du QR de la fiche suiveuse imprimée → ouvre ce travail.
-                  IconButton.filledTonal(
-                    key: const Key('scanner-fiche'),
-                    tooltip: l.scannerFiche,
-                    iconSize: 30,
-                    onPressed: () => ouvrirFicheScannee(context, ref),
-                    icon: const Icon(Icons.qr_code_scanner),
-                  ),
+                  if (choix.contains(null))
+                    IconButton.filledTonal(
+                      key: const Key('scanner-fiche'),
+                      tooltip: l.scannerFiche,
+                      iconSize: 30,
+                      onPressed: () => ouvrirFicheScannee(context, ref),
+                      icon: const Icon(Icons.qr_code_scanner),
+                    ),
                   const SizedBox(width: 4),
                   SelecteurLangue(
                     actuelle: session.utilisateur.langue,
                     onChoisir: (c) => ref.read(sessionProvider.notifier).changerLangue(c),
                   ),
+                  // Avec le menu en bas, la place manque pour le grand bouton.
+                  if (menu)
+                    IconButton(
+                      key: const Key('changer-utilisateur'),
+                      tooltip: l.changerUtilisateur,
+                      iconSize: 28,
+                      onPressed: () => ref.read(sessionProvider.notifier).fermer(),
+                      icon: const Icon(Icons.switch_account_outlined, color: AppColors.bleuNuit),
+                    ),
                 ],
               ),
             ),
-            const _CarteJournee(),
-            const Expanded(child: _MonTravail()),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: FilledButton.icon(
-                  key: const Key('changer-utilisateur'),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.bleuNuit),
-                  onPressed: () => ref.read(sessionProvider.notifier).fermer(),
-                  icon: const Icon(Icons.switch_account_outlined),
-                  label: Text(l.changerUtilisateur, style: const TextStyle(fontSize: 18)),
+            if (!pret)
+              const Expanded(child: Center(child: CircularProgressIndicator()))
+            else if (choix.isEmpty)
+              const Expanded(child: _SansEcran())
+            else if (actuel == null) ...[
+              const _CarteJournee(),
+              const Expanded(child: _MonTravail()),
+            ] else
+              Expanded(
+                child: EcranBureau(key: ValueKey('bureau-${actuel.name}'), ecran: actuel, niveau: ecrans[actuel]!),
+              ),
+            if (!menu)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: FilledButton.icon(
+                    key: const Key('changer-utilisateur'),
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.bleuNuit),
+                    onPressed: () => ref.read(sessionProvider.notifier).fermer(),
+                    icon: const Icon(Icons.switch_account_outlined),
+                    label: Text(l.changerUtilisateur, style: const TextStyle(fontSize: 18)),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Compte sans machine ni écran : dire quoi faire, au lieu d'une page vide.
+class _SansEcran extends StatelessWidget {
+  const _SansEcran();
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        key: const Key('sans-ecran'),
+        children: [
+          const Icon(Icons.lock_outline, size: 56, color: AppColors.bordureChamp),
+          const SizedBox(height: 12),
+          Text(
+            context.l10n.telSansEcran,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.telSansEcranAide,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.texteSecondaire),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Menu du bas : ce qui tient dans la largeur, les autres écrans sous « Plus ».
+class _MenuTelephone extends StatelessWidget {
+  const _MenuTelephone({required this.choix, required this.actuel, required this.onChoisir});
+  final List<EcranTelephone?> choix;
+  final EcranTelephone? actuel;
+  final ValueChanged<EcranTelephone?> onChoisir;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    // Autant d'écrans que la largeur le permet sans couper un nom (petit téléphone, grand texte).
+    final places = (MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(92)).floor().clamp(3, 5);
+    final directs = choix.length <= places ? choix : choix.take(places - 1).toList();
+    final reste = choix.skip(directs.length).toList();
+    final i = directs.indexOf(actuel);
+    return NavigationBar(
+      selectedIndex: i < 0 ? directs.length : i,
+      onDestinationSelected: (n) async {
+        if (n < directs.length) return onChoisir(directs[n]);
+        final e = await showModalBottomSheet<EcranTelephone>(
+          context: context,
+          showDragHandle: true,
+          builder: (c) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final e in reste)
+                  ListTile(
+                    key: Key('menu-tel-${e!.name}'),
+                    minTileHeight: 56,
+                    selected: e == actuel,
+                    leading: Icon(iconeEcran(e)),
+                    title: Text(nomEcran(l, e), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                    onTap: () => Navigator.of(c).pop(e),
+                  ),
+              ],
+            ),
+          ),
+        );
+        if (e != null) onChoisir(e);
+      },
+      destinations: [
+        for (final e in directs)
+          NavigationDestination(
+            key: Key('menu-tel-${e?.name ?? 'travail'}'),
+            icon: Icon(e == null ? Icons.precision_manufacturing_outlined : iconeEcran(e)),
+            label: e == null ? l.telMonTravail : nomEcran(l, e),
+          ),
+        if (reste.isNotEmpty) NavigationDestination(key: const Key('menu-tel-plus'), icon: const Icon(Icons.more_horiz), label: l.telPlus),
+      ],
     );
   }
 }

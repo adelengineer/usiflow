@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 
+import '../acces.dart';
 import '../../core/security/hachage.dart';
 import '../../core/util/horloge.dart';
 import '../../data/db/database.dart';
@@ -55,6 +56,18 @@ class DemoService {
     (nom: 'Samia Kaci', identifiant: 'demo.compta', fonction: 'Comptable', role: 'facturation'),
     (nom: 'Mourad Tebbal', identifiant: 'demo.livraison', fonction: 'Magasinier', role: 'livraison'),
   ];
+
+  /// Démo : chacun ouvre son écran sur téléphone et peut y agir (le reste, comme son rôle).
+  static AccesPersonne accesTelephone(String role) => AccesPersonne(
+    telephone: switch (role) {
+      'responsable' => const {EcranTelephone.affectation: Niveau.modifier},
+      'ingenieur' => const {EcranTelephone.preparation: Niveau.modifier},
+      'achats' => const {EcranTelephone.achats: Niveau.modifier},
+      'controle' => const {EcranTelephone.controle: Niveau.modifier},
+      'livraison' => const {EcranTelephone.livraison: Niveau.modifier},
+      _ => const {},
+    },
+  );
 
   /// Identifiant libre : une démo retirée puis rechargée garde ses anciens comptes (supprimés) en base.
   static Future<String> identifiantLibre(AppDatabase db, String souhaite) async {
@@ -138,6 +151,7 @@ class DemoService {
         ),
         acteur: acteurSys,
       );
+      await utilisateurs.definirAcces(bureau[x.role]!, accesTelephone(x.role), acteur: acteurSys);
     }
     final resp = Acteur(utilisateurId: bureau['responsable'], appareilId: appareil);
 

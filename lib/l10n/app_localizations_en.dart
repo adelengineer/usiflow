@@ -5715,4 +5715,203 @@ class AppLocalizationsEn extends AppLocalizations {
   String bienDemarrerFaites(int n) {
     return '$n of 5';
   }
+
+  @override
+  String get telSuivi => 'Tracking';
+
+  @override
+  String get telMonTravail => 'My work';
+
+  @override
+  String get telPlus => 'More';
+
+  @override
+  String get telLectureSeule =>
+      'View only: ask the manager for the “Edit” right on this screen.';
+
+  @override
+  String get telSansEcran => 'Your account has no phone screen yet.';
+
+  @override
+  String get telSansEcranAide =>
+      'The manager opens one on the PC: Settings → Users → Access.';
+
+  @override
+  String telHorsLigne(String h) {
+    return 'PC unreachable. This is the list from $h.';
+  }
+
+  @override
+  String get telHorsLigneVide =>
+      'PC unreachable. This screen needs the workshop Wi-Fi.';
+
+  @override
+  String get telReponsePerdue =>
+      'No answer from the PC. Tap again: the action will not be done twice.';
+
+  @override
+  String get telDroitRefuse =>
+      'You no longer have this right. Ask the manager.';
+
+  @override
+  String get telDejaFait =>
+      'The part has already moved on (done on the PC or another phone).';
+
+  @override
+  String get telMiseAJourPc => 'Update UsiFlow on the PC to use this screen.';
+
+  @override
+  String telEnRetard(int n) {
+    return 'Late parts ($n)';
+  }
+
+  @override
+  String get telAucunRetard => 'No late parts.';
+
+  @override
+  String get telMachineLibre => 'Idle';
+
+  @override
+  String get telRien => 'Nothing to do here for now.';
+
+  @override
+  String get telAffecterA => 'Assign to';
+
+  @override
+  String telReste(int n) {
+    return '$n left';
+  }
+
+  @override
+  String telAffectee(String numero, String ouvrier) {
+    return '$numero assigned to $ouvrier';
+  }
+
+  @override
+  String get telAucuneMachine => 'No available machine with a worker.';
+
+  @override
+  String get telCommentaire => 'Comment';
+
+  @override
+  String get telCommentaires => 'Comments';
+
+  @override
+  String get telCommentaireAjoute => 'Comment added';
+
+  @override
+  String get telPhoto => 'Photo';
+
+  @override
+  String get telPrendrePhoto => 'Take a photo';
+
+  @override
+  String get telChoisirPhoto => 'Choose from gallery';
+
+  @override
+  String get telPhotoAjoutee => 'Photo attached to the part';
+
+  @override
+  String get telPhotoDefaut => 'Photo of the defect';
+
+  @override
+  String get telPhotoPrete => 'Photo ready';
+
+  @override
+  String get telPhotoImpossible =>
+      'Photo not possible. Allow the camera in the phone settings.';
+
+  @override
+  String get telConfirmerAchat => 'Material bought';
+
+  @override
+  String get telAchatFait => 'Purchase recorded';
+
+  @override
+  String get telControler => 'Inspect';
+
+  @override
+  String telAControler(int n) {
+    return 'To inspect: $n';
+  }
+
+  @override
+  String telPretes(int n) {
+    return 'Ready: $n';
+  }
+
+  @override
+  String get telLivrer => 'Deliver';
+
+  @override
+  String get telLivrerTitre => 'Record the delivery';
+
+  @override
+  String get telClientMasque => 'Client (name hidden)';
+
+  @override
+  String accesTitre(String nom) {
+    return 'Access for $nom';
+  }
+
+  @override
+  String get accesBouton => 'Access (PC and phone)';
+
+  @override
+  String get accesAide =>
+      'The role gives the starting point. Here you set this person only. Every change is logged.';
+
+  @override
+  String get accesPc => 'On the PC';
+
+  @override
+  String get accesDroits => 'Special rights';
+
+  @override
+  String get accesTelephone => 'On the phone';
+
+  @override
+  String get accesTelephoneAide =>
+      'Prices are never shown on phones. A PIN code is also needed.';
+
+  @override
+  String get accesResponsable => 'The manager keeps every right on the PC.';
+
+  @override
+  String get niveauCache => 'Hidden';
+
+  @override
+  String get niveauVoir => 'View';
+
+  @override
+  String get niveauModifier => 'Edit';
+
+  @override
+  String get accesCommeRole => 'Back to the role';
+
+  @override
+  String accesEnregistre(String nom) {
+    return 'Access for $nom saved';
+  }
+
+  @override
+  String get accesRegle => 'Custom access';
+
+  @override
+  String get actionCommentaire => 'Comment';
+
+  @override
+  String get actionPhotoAjoutee => 'Photo added';
+
+  @override
+  String get telReconnecter =>
+      'Your PIN changed or the session ended. Switch user, then enter your PIN.';
+
+  @override
+  String get telPinAbsent =>
+      'This account has no PIN. The manager adds one on the PC: Settings → Users.';
+
+  @override
+  String get telConnexionPc =>
+      'This account signs in through the PC: check the workshop Wi-Fi.';
 }

@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart';
 import 'package:shelf/shelf.dart';
+import 'package:uuid/uuid.dart';
 import 'package:shelf/shelf_io.dart' as io;
 import 'package:shelf_router/shelf_router.dart';
 
@@ -12,7 +14,12 @@ import '../core/util/horloge.dart';
 import '../data/db/database.dart';
 import '../data/repositories/appareils_repository.dart';
 import '../data/repositories/parametres_repository.dart';
+import '../data/repositories/flux_repository.dart';
+import '../data/repositories/plans_repository.dart';
+import '../domain/acces.dart';
 import 'appairage.dart';
+import '../domain/services/auth_service.dart';
+import 'bureau_telephone.dart';
 import 'envoi.dart';
 import 'protocole.dart';
 
@@ -50,7 +57,11 @@ class ServeurLocal {
       ..post(Protocole.appairage, _appairer)
       ..get(Protocole.tirer, _tirer)
       ..post(Protocole.pousser, _pousser)
-      ..get('${Protocole.plans}/<id>', _plan);
+      ..get('${Protocole.plans}/<id>', _plan)
+      ..post('${Protocole.bureau}/session', _bureauSession)
+      ..get('${Protocole.bureau}/<ecran>', _bureauVue)
+      ..post('${Protocole.bureau}/action/<action>', _bureauAction)
+      ..post('${Protocole.bureau}/photo/<ecran>/<piece>', _bureauPhoto);
     return const Pipeline().addMiddleware(_erreurs()).addHandler(r.call);
   }
 
@@ -232,6 +243,102 @@ class ServeurLocal {
       },
     );
   }
+
+  // ------------------------------------------------------------------ bureau sur téléphone
+  late final _bureau = BureauTelephone(db, dossierPlans: dossierPlans, horloge: horloge);
+
+  /// Sessions ouvertes sur téléphone avec un PIN vérifié ICI (le PIN d'un compte du bureau ne
+  /// quitte jamais le Serveur, règle R9). En mémoire : perdues à l'arrêt du PC, le téléphone
+  /// en rouvre une tout seul.
+  final _sessions = <String, _SessionBureau>{};
+
+  /// Ouvre une session du bureau : PIN vérifié par le Serveur, verrouillage après 5 échecs.
+  Future<Response> _bureauSession(Request req) async {
+    final appareil = await _authentifier(req);
+    if (appareil == null) return _erreur(401, Protocole.erreurNonAutorise);
+    if (appareil.type != 'telephone') return _erreur(403, BureauException.droit.code);
+    final Object? corps;
+    try {
+      corps = jsonDecode(await req.readAsString());
+    } on FormatException {
+      return _erreur(400, Protocole.erreurRequete);
+    }
+    if (corps is! Map || corps['utilisateur'] is! String || corps['pin'] is! String) return _erreur(400, Protocole.erreurRequete);
+    final id = corps['utilisateur'] as String;
+    final u = await (db.select(db.utilisateurs)..where((x) => x.id.equals(id))).getSingleOrNull();
+    if (u != null && u.actif && !u.supprime && u.pinHash == null) return _json({'etat': 'sans_pin'});
+    final r = await _bureau.auth.connexionPin(id, corps['pin'] as String, appareilId: appareil.id);
+    switch (r) {
+      case ConnexionReussie(:final session):
+        final now = horloge.maintenant();
+        _sessions.removeWhere((_, s) => !s.expire.isAfter(now));
+        final jeton = const Uuid().v4() + const Uuid().v4();
+        _sessions[jeton] = _SessionBureau(id, appareil.id, session.utilisateur.pinHash, now.add(_dureeSession));
+        return _json({'etat': 'ok', 'jeton': jeton});
+      case ConnexionRefusee(:final essaisRestants):
+        return _json({'etat': 'refuse', 'restants': essaisRestants});
+      case CompteVerrouille(:final minutesRestantes):
+        return _json({'etat': 'verrouille', 'minutes': minutesRestantes});
+      case CompteArchive():
+        return _json({'etat': 'archive'});
+    }
+  }
+
+  static const _dureeSession = Duration(hours: 12);
+
+  /// Appareil appairé + session ouverte ; les droits de la personne sont relus à chaque fois.
+  Future<Response> _avecPersonne(Request req, Future<Map<String, Object?>> Function(String utilisateurId, String appareilId) f) async {
+    final appareil = await _authentifier(req);
+    if (appareil == null) return _erreur(401, Protocole.erreurNonAutorise);
+    final jeton = req.headers[Protocole.enteteSession];
+    final s = jeton == null ? null : _sessions[jeton];
+    final now = horloge.maintenant();
+    final u = s == null ? null : await (db.select(db.utilisateurs)..where((x) => x.id.equals(s.utilisateurId))).getSingleOrNull();
+    // PIN changé ou compte désactivé : la session ne vaut plus rien.
+    if (s == null || s.appareilId != appareil.id || !s.expire.isAfter(now) || u == null || !u.actif || u.pinHash != s.pinHash) {
+      _sessions.remove(jeton);
+      return _erreur(403, Protocole.erreurSession);
+    }
+    s.expire = now.add(_dureeSession);
+    try {
+      return _json(await f(s.utilisateurId, appareil.id));
+    } on BureauException catch (e) {
+      return _erreur(e.code == BureauException.droit.code ? 403 : 409, e.code);
+    } on FluxException catch (e) {
+      return _erreur(409, '${Protocole.prefixeFlux}${e.erreur.name}');
+    } on PlanException catch (e) {
+      return _erreur(409, '${Protocole.prefixePlan}${e.erreur.name}');
+    }
+  }
+
+  Future<Response> _bureauVue(Request req, String ecran) => _avecPersonne(req, (id, _) {
+    final e = EcranTelephone.depuisCode(ecran);
+    if (e == null) throw BureauException.requete;
+    return _bureau.vue(e, id, recherche: req.url.queryParameters['q'] ?? '');
+  });
+
+  Future<Response> _bureauAction(Request req, String action) => _avecPersonne(req, (id, appareil) async {
+    final Object? corps;
+    try {
+      corps = jsonDecode(await req.readAsString());
+    } on FormatException {
+      throw BureauException.requete;
+    }
+    if (corps is! Map<String, dynamic>) throw BureauException.requete;
+    return _bureau.agir(action, corps, utilisateurId: id, appareilId: appareil);
+  });
+
+  Future<Response> _bureauPhoto(Request req, String ecran, String piece) => _avecPersonne(req, (id, appareil) async {
+    final e = EcranTelephone.depuisCode(ecran);
+    if (e == null || (req.contentLength ?? 0) > PlansRepository.tailleMax) throw BureauException.requete;
+    final octets = BytesBuilder(copy: false);
+    await for (final bloc in req.read()) {
+      octets.add(bloc);
+      if (octets.length > PlansRepository.tailleMax) throw BureauException.requete;
+    }
+    final nom = Uri.decodeComponent(req.headers[Protocole.enteteNomFichier] ?? 'photo.jpg');
+    return {'id': await _bureau.photo(e, piece, nom, octets.takeBytes(), utilisateurId: id, appareilId: appareil)};
+  });
 
   Future<Appareil?> _authentifier(Request req) async {
     final id = req.headers[Protocole.enteteAppareil];
@@ -422,4 +529,11 @@ Map<String, String> filtresTelephone(DateTime avant) {
     'transfert_operation': 'affectation_id NOT IN ($affs)',
     'notification': "julianday(date) >= $d",
   };
+}
+
+class _SessionBureau {
+  _SessionBureau(this.utilisateurId, this.appareilId, this.pinHash, this.expire);
+  final String utilisateurId, appareilId;
+  final String? pinHash;
+  DateTime expire;
 }

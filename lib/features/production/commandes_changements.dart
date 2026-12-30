@@ -14,6 +14,7 @@ import '../../data/repositories/suivi_repository.dart' show PieceSuivi;
 import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart' show nomClient;
 import '../commun/widgets.dart';
 import 'commun_production.dart';
 
@@ -714,7 +715,7 @@ class _ChangerDelaiDialogState extends ConsumerState<ChangerDelaiDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('${p.piece.designation} · ${p.societe}', style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text('${p.piece.designation} · ${nomClient(context, p.societe)}', style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),
             Row(
               children: [

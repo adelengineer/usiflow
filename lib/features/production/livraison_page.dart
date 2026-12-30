@@ -49,7 +49,13 @@ final bonsProvider = StreamProvider<List<BonLivraison>>((ref) {
   final (texte, client, periode) = ref.watch(filtreLivraisonProvider.select((f) => (f.texte, f.clientId, f.periode)));
   return ref
       .watch(livraisonsRepoProvider)
-      .surveillerBons(filtre: texte, clientId: client, periode: periode, limite: ref.watch(_limiteBonsProvider));
+      .surveillerBons(
+        filtre: texte,
+        clientId: client,
+        periode: periode,
+        limite: ref.watch(_limiteBonsProvider),
+        parClient: ref.watch(voitClientsProvider),
+      );
 });
 final _clientsBonsProvider = StreamProvider<Map<String, String>>((ref) => ref.watch(livraisonsRepoProvider).surveillerClientsBons());
 
@@ -103,7 +109,7 @@ class _LivraisonPageState extends ConsumerState<LivraisonPage> {
   bool _visible(PieceALivrer p, FiltreListe f) =>
       (f.clientId == null || p.clientId == f.clientId) &&
       (!f.enRetard || delaiDepasse(p.delai, ref.read(horlogeProvider).maintenant())) &&
-      f.contient([p.piece.numero, p.commandeNumero, p.piece.designation, p.piece.reference, p.societe]);
+      f.contient([p.piece.numero, p.commandeNumero, p.piece.designation, p.piece.reference, nomClient(context, p.societe)]);
 
   @override
   Widget build(BuildContext context) {
@@ -302,7 +308,7 @@ class _BlClientState extends ConsumerState<_BlClient> with AutomaticKeepAliveCli
               children: [
                 Expanded(
                   child: Text(
-                    widget.pieces.first.societe,
+                    nomClient(context, widget.pieces.first.societe),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                   ),
                 ),
@@ -311,7 +317,8 @@ class _BlClientState extends ConsumerState<_BlClient> with AutomaticKeepAliveCli
                   TextButton(key: Key('bl-rien-${widget.clientId}'), onPressed: () => _toutes(false), child: Text(l.rienLivrer)),
                 ],
                 // Pièces prêtes : un clic pour prévenir le client sur WhatsApp.
-                BoutonWhatsApp(clientId: widget.clientId, societe: widget.pieces.first.societe, pieces: widget.pieces),
+                if (ref.watch(voitClientsProvider))
+                  BoutonWhatsApp(clientId: widget.clientId, societe: widget.pieces.first.societe, pieces: widget.pieces),
               ],
             ),
             const SizedBox(height: 8),
@@ -479,7 +486,7 @@ class _Bons extends ConsumerWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: '${b.livraison.numeroBl} · ${b.societe}',
+                    text: '${b.livraison.numeroBl} · ${nomClient(context, b.societe)}',
                     style: TextStyle(fontWeight: FontWeight.w700, decoration: b.annule ? TextDecoration.lineThrough : null),
                   ),
                   if (b.annule)
@@ -771,7 +778,7 @@ class _CarteBlAEncaisser extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              '${b.livraison.numeroBl} · ${b.societe}',
+              '${b.livraison.numeroBl} · ${nomClient(context, b.societe)}',
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.bleuNuit),
             ),
             Text(dateCourte(context, b.livraison.date), style: const TextStyle(color: AppColors.texteSecondaire, fontSize: 12)),

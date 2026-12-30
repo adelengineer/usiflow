@@ -312,14 +312,15 @@ class CommandesRepository {
     bool enRetard = false,
     StatutCommandes statut = StatutCommandes.toutes,
     Periode? periode,
+    bool parClient = true,
   }) {
     const active =
         "(c.statut <> 'annulee' AND EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'active'))";
     // Recherche aussi dans les pièces (désignation, référence) et le n° de BC du client.
-    final f = conditionRecherche(filtre, const [
+    final f = conditionRecherche(filtre, [
       'c.numero',
       'c.numero_provisoire',
-      'cl.societe',
+      if (parClient) 'cl.societe',
       'c.bc_client',
       "(SELECT group_concat(p.designation || ' ' || IFNULL(p.reference, ''), ' ') FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0)",
     ], premiere: 6);

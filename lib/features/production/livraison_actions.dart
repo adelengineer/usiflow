@@ -523,7 +523,7 @@ class _EncaisserDialogState extends ConsumerState<EncaisserDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '${widget.b.societe} · ${l.reste} : ${montantDa(context, widget.b.reste)}',
+              '${nomClient(context, widget.b.societe)} · ${l.reste} : ${montantDa(context, widget.b.reste)}',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
@@ -653,7 +653,7 @@ class _VersementDialogState extends ConsumerState<VersementDialog> {
                 for (final c in clients)
                   DropdownMenuItem(
                     value: c.id,
-                    child: Text(c.societe, overflow: TextOverflow.ellipsis),
+                    child: Text(nomClient(context, c.societe), overflow: TextOverflow.ellipsis),
                   ),
               ],
               onChanged: (v) => setState(() {
@@ -856,7 +856,7 @@ class PanneauCheques extends ConsumerWidget {
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.money, color: echu ? AppColors.orange : AppColors.bleuAcier),
                     title: Text(
-                      '${c.societe} · ${montantDa(context, c.montant)}${c.numeroBl == null ? ' · ${l.acompte}' : ' · ${c.numeroBl}'}',
+                      '${nomClient(context, c.societe)} · ${montantDa(context, c.montant)}${c.numeroBl == null ? ' · ${l.acompte}' : ' · ${c.numeroBl}'}',
                     ),
                     subtitle: Text(
                       [
@@ -981,7 +981,7 @@ class ClientsARelancer extends ConsumerWidget {
         final actif = filtre.texte.isNotEmpty || filtre.clientId != null;
         final cs = [
           for (final c in tous)
-            if ((filtre.clientId == null || c.clientId == filtre.clientId) && filtre.contient([c.societe])) c,
+            if ((filtre.clientId == null || c.clientId == filtre.clientId) && filtre.contient([nomClient(context, c.societe)])) c,
         ];
         final tot = [for (var i = 0; i < 4; i++) cs.fold<double>(0, (s, c) => s + c.tranches[i])];
         final entetes = [l.tranche0a30, l.tranche31a60, l.tranche61a90, l.trancheplus90];
@@ -1021,7 +1021,9 @@ class ClientsARelancer extends ConsumerWidget {
                       for (final c in cs)
                         DataRow(
                           cells: [
-                            DataCell(Text('${c.societe} (${c.nbBl})', style: const TextStyle(fontWeight: FontWeight.w600))),
+                            DataCell(
+                              Text('${nomClient(context, c.societe)} (${c.nbBl})', style: const TextStyle(fontWeight: FontWeight.w600)),
+                            ),
                             for (final (i, t) in c.tranches.indexed)
                               DataCell(
                                 Text(
@@ -1109,7 +1111,7 @@ class _ReleveDialogState extends ConsumerState<ReleveDialog> {
                 for (final c in clients)
                   DropdownMenuItem(
                     value: c.id,
-                    child: Text(c.societe, overflow: TextOverflow.ellipsis),
+                    child: Text(nomClient(context, c.societe), overflow: TextOverflow.ellipsis),
                   ),
               ],
               onChanged: (v) => setState(() => _client = v),

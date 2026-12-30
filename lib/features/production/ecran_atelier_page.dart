@@ -9,6 +9,7 @@ import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/suivi_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart' show nomClient;
 import '../commun/widgets.dart';
 import 'alertes_delai.dart';
 import 'atelier_pages.dart';
@@ -316,7 +317,7 @@ class _ListeRetards extends StatelessWidget {
             style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
           ),
           Text(
-            '${p.societe} · ${DateFormat.MMMd(Localizations.localeOf(context).languageCode).format(p.delai.toLocal())}',
+            '${nomClient(context, p.societe)} · ${DateFormat.MMMd(Localizations.localeOf(context).languageCode).format(p.delai.toLocal())}',
             style: TextStyle(color: couleur, fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ],

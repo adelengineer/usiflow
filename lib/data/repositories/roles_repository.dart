@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
+import '../../domain/acces.dart';
 import '../../domain/permissions.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
@@ -41,8 +42,25 @@ ORDER BY r.systeme DESC, r.created_at''',
 
   Future<Role?> roleSysteme() => (db.select(db.roles)..where((r) => r.systeme.equals(true) & r.supprime.equals(false))).getSingleOrNull();
 
-  /// Permissions effectives d'un utilisateur = union de ses rôles actifs.
-  Future<Permissions> permissionsDe(String utilisateurId) async {
+  /// Réglages propres à la personne (écrans du téléphone, exceptions sur PC).
+  Future<AccesPersonne> accesDe(String utilisateurId) async {
+    final u = await (db.select(db.utilisateurs)..where((u) => u.id.equals(utilisateurId))).getSingleOrNull();
+    return AccesPersonne.fromJson(u?.acces);
+  }
+
+  /// Écrans du bureau ouverts à cette personne sur téléphone ; aucun si le compte est désactivé.
+  Future<Map<EcranTelephone, Niveau>> ecransTelephoneDe(String utilisateurId) async {
+    final u = await (db.select(db.utilisateurs)..where((u) => u.id.equals(utilisateurId))).getSingleOrNull();
+    if (u == null || !u.actif || u.supprime) return const {};
+    return AccesPersonne.fromJson(u.acces).ecransTelephone(await permissionsDesRoles(utilisateurId));
+  }
+
+  /// Permissions effectives d'un utilisateur sur PC = ses rôles actifs, puis ses réglages propres.
+  Future<Permissions> permissionsDe(String utilisateurId) async =>
+      (await accesDe(utilisateurId)).appliquer(await permissionsDesRoles(utilisateurId));
+
+  /// Union des rôles actifs, sans les réglages de la personne.
+  Future<Permissions> permissionsDesRoles(String utilisateurId) async {
     final rows =
         await (db.select(db.roles).join([innerJoin(db.utilisateurRoles, db.utilisateurRoles.roleId.equalsExp(db.roles.id))])..where(
               db.utilisateurRoles.utilisateurId.equals(utilisateurId) &

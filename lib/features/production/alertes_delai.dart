@@ -119,7 +119,13 @@ class _DialogAlertesState extends ConsumerState<_DialogAlertes> {
     final liste = [
       for (final p in toutes)
         if (_filtre.clientId == null || p.clientId == _filtre.clientId)
-          if (_filtre.contient([p.numero, p.piece.designation, p.piece.reference, p.societe, nomEtape(l, etapes, p.piece.etapeActuelle)]))
+          if (_filtre.contient([
+            p.numero,
+            p.piece.designation,
+            p.piece.reference,
+            nomClient(context, p.societe),
+            nomEtape(l, etapes, p.piece.etapeActuelle),
+          ]))
             p,
     ];
     final (retard, bientot) = separerAlertes(liste, ref.watch(horlogeProvider).maintenant());

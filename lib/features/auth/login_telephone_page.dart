@@ -8,15 +8,17 @@ import '../../data/db/database.dart';
 import '../../domain/services/auth_service.dart';
 import '../../domain/services/demo_service.dart';
 import '../../l10n/l10n.dart';
+import '../../network/client_serveur.dart';
 import '../../providers.dart';
 import '../assistance/rapport_dialog.dart' show BoutonRapport;
 import '../commun/bandeau_reseau.dart';
 import '../commun/widgets.dart';
 
-/// Utilisateurs proposés (actifs, avec PIN), rafraîchis à chaque synchronisation.
-final utilisateursPinProvider = FutureProvider<List<Utilisateur>>((ref) {
+/// Utilisateurs proposés (ouvriers avec PIN, puis personnes du bureau), rafraîchis à chaque synchronisation.
+final utilisateursPinProvider = FutureProvider<List<Utilisateur>>((ref) async {
   ref.watch(etatSynchroProvider);
-  return ref.watch(utilisateursRepoProvider).avecPin();
+  final repo = ref.watch(utilisateursRepoProvider);
+  return [...await repo.avecPin(), ...await repo.bureauSansPinLocal()]..sort((a, b) => a.nom.toLowerCase().compareTo(b.nom.toLowerCase()));
 });
 
 /// Connexion téléphone : carte du nom, puis PIN sur un grand clavier (§ 5, mains sales / gants).
@@ -59,11 +61,30 @@ class _LoginTelephonePageState extends ConsumerState<LoginTelephonePage> {
     setState(() => _enCours = true);
     final l = context.l10n;
     final config = ref.read(configAppareilProvider);
-    final r = await ref.read(authServiceProvider).connexionPin(u.id, _pin, appareilId: config.appareilId);
+    final pin = _pin;
+    final secrets = ref.read(secretsBureauProvider);
+    final ResultatConnexion r;
+    if (u.pinHash != null) {
+      r = await ref.read(authServiceProvider).connexionPin(u.id, pin, appareilId: config.appareilId);
+      secrets.session = null;
+    } else {
+      // Compte du bureau : son PIN n'est pas sur ce téléphone, c'est le Serveur qui vérifie.
+      final res = await _parServeur(u, pin);
+      if (!mounted) return;
+      if (res == null) {
+        setState(() {
+          _pin = '';
+          _enCours = false;
+        });
+        return;
+      }
+      r = res;
+    }
     if (!mounted) return;
     switch (r) {
       case ConnexionReussie(:final session):
         await ref.read(configAppareilProvider.notifier).memoriserUtilisateur(u.id);
+        secrets.pin = pin;
         ref.read(sessionProvider.notifier).ouvrir(session);
         return;
       case ConnexionRefusee(:final essaisRestants):
@@ -78,6 +99,36 @@ class _LoginTelephonePageState extends ConsumerState<LoginTelephonePage> {
       _pin = '';
       _enCours = false;
     });
+  }
+
+  /// PIN vérifié par le Serveur ; null : [_erreur] dit pourquoi ce n'est pas possible.
+  Future<ResultatConnexion?> _parServeur(Utilisateur u, String pin) async {
+    final l = context.l10n;
+    final c = ref.read(configAppareilProvider);
+    if (c.hoteServeur == null || c.jeton == null) {
+      _erreur = l.telConnexionPc;
+      return null;
+    }
+    try {
+      final r = await ref.read(ouvrirBureauProvider)(u.id, pin);
+      switch (r['etat']) {
+        case 'ok':
+          ref.read(secretsBureauProvider).session = r['jeton'] as String?;
+          return ConnexionReussie(Session(utilisateur: u, permissions: await ref.read(rolesRepoProvider).permissionsDe(u.id)));
+        case 'refuse':
+          return ConnexionRefusee(essaisRestants: r['restants'] as int?);
+        case 'verrouille':
+          final now = DateTime.now();
+          return CompteVerrouille(now.add(Duration(minutes: r['minutes'] as int)), now);
+        case 'archive':
+          return const CompteArchive();
+        default:
+          _erreur = l.telPinAbsent;
+      }
+    } on ReseauException catch (e) {
+      _erreur = e.erreur == ErreurReseau.injoignable ? l.telConnexionPc : l.telMiseAJourPc;
+    }
+    return null;
   }
 
   @override

@@ -10068,6 +10068,348 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{n} sur 5'**
   String bienDemarrerFaites(int n);
+
+  /// No description provided for @telSuivi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi'**
+  String get telSuivi;
+
+  /// No description provided for @telMonTravail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon travail'**
+  String get telMonTravail;
+
+  /// No description provided for @telPlus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus'**
+  String get telPlus;
+
+  /// No description provided for @telLectureSeule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture seule : demandez au responsable le droit « Modifier » pour cet écran.'**
+  String get telLectureSeule;
+
+  /// No description provided for @telSansEcran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte n’a pas encore d’écran sur téléphone.'**
+  String get telSansEcran;
+
+  /// No description provided for @telSansEcranAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le responsable l’ouvre sur le PC : Paramètres → Utilisateurs → Accès.'**
+  String get telSansEcranAide;
+
+  /// No description provided for @telHorsLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'PC injoignable. Voici la liste de {h}.'**
+  String telHorsLigne(String h);
+
+  /// No description provided for @telHorsLigneVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'PC injoignable. Cet écran a besoin du Wi-Fi de l’atelier.'**
+  String get telHorsLigneVide;
+
+  /// No description provided for @telReponsePerdue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réponse du PC. Appuyez encore : l’action ne sera pas faite deux fois.'**
+  String get telReponsePerdue;
+
+  /// No description provided for @telDroitRefuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n’avez plus ce droit. Demandez au responsable.'**
+  String get telDroitRefuse;
+
+  /// No description provided for @telDejaFait.
+  ///
+  /// In fr, this message translates to:
+  /// **'La pièce a déjà avancé (faite au PC ou sur un autre téléphone).'**
+  String get telDejaFait;
+
+  /// No description provided for @telMiseAJourPc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettez à jour UsiFlow sur le PC pour utiliser cet écran.'**
+  String get telMiseAJourPc;
+
+  /// No description provided for @telEnRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces en retard ({n})'**
+  String telEnRetard(int n);
+
+  /// No description provided for @telAucunRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pièce en retard.'**
+  String get telAucunRetard;
+
+  /// No description provided for @telMachineLibre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libre'**
+  String get telMachineLibre;
+
+  /// No description provided for @telRien.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à faire ici pour l’instant.'**
+  String get telRien;
+
+  /// No description provided for @telAffecterA.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affecter à'**
+  String get telAffecterA;
+
+  /// No description provided for @telReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste {n}'**
+  String telReste(int n);
+
+  /// No description provided for @telAffectee.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} affectée à {ouvrier}'**
+  String telAffectee(String numero, String ouvrier);
+
+  /// No description provided for @telAucuneMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune machine disponible avec un ouvrier.'**
+  String get telAucuneMachine;
+
+  /// No description provided for @telCommentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire'**
+  String get telCommentaire;
+
+  /// No description provided for @telCommentaires.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaires'**
+  String get telCommentaires;
+
+  /// No description provided for @telCommentaireAjoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire ajouté'**
+  String get telCommentaireAjoute;
+
+  /// No description provided for @telPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get telPhoto;
+
+  /// No description provided for @telPrendrePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get telPrendrePhoto;
+
+  /// No description provided for @telChoisirPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get telChoisirPhoto;
+
+  /// No description provided for @telPhotoAjoutee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo jointe à la pièce'**
+  String get telPhotoAjoutee;
+
+  /// No description provided for @telPhotoDefaut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du défaut'**
+  String get telPhotoDefaut;
+
+  /// No description provided for @telPhotoPrete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo prête'**
+  String get telPhotoPrete;
+
+  /// No description provided for @telPhotoImpossible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo impossible. Autorisez l’appareil photo dans les réglages du téléphone.'**
+  String get telPhotoImpossible;
+
+  /// No description provided for @telConfirmerAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière achetée'**
+  String get telConfirmerAchat;
+
+  /// No description provided for @telAchatFait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat enregistré'**
+  String get telAchatFait;
+
+  /// No description provided for @telControler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôler'**
+  String get telControler;
+
+  /// No description provided for @telAControler.
+  ///
+  /// In fr, this message translates to:
+  /// **'À contrôler : {n}'**
+  String telAControler(int n);
+
+  /// No description provided for @telPretes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêtes : {n}'**
+  String telPretes(int n);
+
+  /// No description provided for @telLivrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer'**
+  String get telLivrer;
+
+  /// No description provided for @telLivrerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer la livraison'**
+  String get telLivrerTitre;
+
+  /// No description provided for @telClientMasque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client (nom masqué)'**
+  String get telClientMasque;
+
+  /// No description provided for @accesTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès de {nom}'**
+  String accesTitre(String nom);
+
+  /// No description provided for @accesBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès (PC et téléphone)'**
+  String get accesBouton;
+
+  /// No description provided for @accesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le rôle donne le départ. Ici, vous réglez cette personne seulement. Chaque changement est noté dans l’historique.'**
+  String get accesAide;
+
+  /// No description provided for @accesPc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur le PC'**
+  String get accesPc;
+
+  /// No description provided for @accesDroits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Droits particuliers'**
+  String get accesDroits;
+
+  /// No description provided for @accesTelephone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur le téléphone'**
+  String get accesTelephone;
+
+  /// No description provided for @accesTelephoneAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les prix ne sont jamais visibles sur téléphone. Il faut aussi un code PIN.'**
+  String get accesTelephoneAide;
+
+  /// No description provided for @accesResponsable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le responsable garde tous les droits sur le PC.'**
+  String get accesResponsable;
+
+  /// No description provided for @niveauCache.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caché'**
+  String get niveauCache;
+
+  /// No description provided for @niveauVoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir'**
+  String get niveauVoir;
+
+  /// No description provided for @niveauModifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get niveauModifier;
+
+  /// No description provided for @accesCommeRole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir au rôle'**
+  String get accesCommeRole;
+
+  /// No description provided for @accesEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès de {nom} enregistré'**
+  String accesEnregistre(String nom);
+
+  /// No description provided for @accesRegle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès réglé'**
+  String get accesRegle;
+
+  /// No description provided for @actionCommentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire'**
+  String get actionCommentaire;
+
+  /// No description provided for @actionPhotoAjoutee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo ajoutée'**
+  String get actionPhotoAjoutee;
+
+  /// No description provided for @telReconnecter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre code PIN a changé ou la connexion est finie. Changez d’utilisateur puis entrez votre code.'**
+  String get telReconnecter;
+
+  /// No description provided for @telPinAbsent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte n’a pas de code PIN. Le responsable l’ajoute sur le PC : Paramètres → Utilisateurs.'**
+  String get telPinAbsent;
+
+  /// No description provided for @telConnexionPc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte se connecte par le PC : vérifiez le Wi-Fi de l’atelier.'**
+  String get telConnexionPc;
 }
 
 class _AppLocalizationsDelegate

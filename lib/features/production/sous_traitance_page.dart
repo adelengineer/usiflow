@@ -49,14 +49,21 @@ class SousTraitancePage extends ConsumerWidget {
       for (final p in tousAEnvoyer)
         if ((f.clientId == null || p.clientId == f.clientId) &&
             (!f.enRetard || delaiDepasse(p.delai, maintenant)) &&
-            f.contient([p.piece.numero, p.piece.designation, p.piece.reference, p.societe, p.operation, p.fournisseurPrevu]))
+            f.contient([
+              p.piece.numero,
+              p.piece.designation,
+              p.piece.reference,
+              nomClient(context, p.societe),
+              p.operation,
+              p.fournisseurPrevu,
+            ]))
           p,
     ];
     final envois = [
       for (final e in tousEnvois)
         if ((f.clientId == null || e.clientId == f.clientId) &&
             (!f.enRetard || e.enRetard(maintenant)) &&
-            f.contient([e.numero, e.designation, e.societe, e.operation, e.envoi.fournisseur, e.envoi.numeroBon]))
+            f.contient([e.numero, e.designation, nomClient(context, e.societe), e.operation, e.envoi.fournisseur, e.envoi.numeroBon]))
           e,
     ];
     final locale = Localizations.localeOf(context).languageCode;
@@ -110,7 +117,7 @@ class SousTraitancePage extends ConsumerWidget {
                                 subtitle: Text(
                                   [
                                     '${p.rang}. ${p.operation} (${libelleNature(l, p.nature, natures)})',
-                                    p.societe,
+                                    nomClient(context, p.societe),
                                     if ((p.fournisseurPrevu ?? '').isNotEmpty) p.fournisseurPrevu!,
                                     l.envoyablesTexte(p.envoyables),
                                   ].join(' · '),
@@ -168,7 +175,7 @@ class SousTraitancePage extends ConsumerWidget {
                                 ),
                                 subtitle: Text(
                                   [
-                                    e.societe,
+                                    nomClient(context, e.societe),
                                     '${e.operation} · × ${e.envoi.quantite}',
                                     l.partiLe(ltr(jour.format(e.envoi.dateSortie.toLocal()))),
                                     if (e.envoi.retourPrevu != null) l.retourLe(ltr(jour.format(e.envoi.retourPrevu!.toLocal()))),

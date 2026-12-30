@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show TableUpdateQuery, Variable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -31,6 +32,8 @@ import 'data/repositories/rapport_repository.dart';
 import 'features/impression/impression.dart';
 import 'l10n/app_localizations.dart';
 import 'data/repositories/performance_repository.dart';
+import 'domain/acces.dart';
+import 'domain/permissions.dart';
 import 'domain/services/demo_service.dart';
 import 'data/repositories/livraisons_repository.dart';
 import 'data/repositories/machines_repository.dart';
@@ -48,6 +51,7 @@ import 'device/config_appareil.dart';
 import 'domain/services/auth_service.dart';
 import 'domain/services/recuperation_service.dart';
 import 'network/appairage.dart';
+import 'network/protocole.dart';
 import 'network/client_serveur.dart';
 import 'data/repositories/stock_repository.dart';
 import 'network/decouverte.dart';
@@ -59,7 +63,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.40';
+const versionApplication = '0.3.41';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -255,14 +259,40 @@ final adminExisteProvider = NotifierProvider<AdminExisteNotifier, bool>(AdminExi
 
 class SessionNotifier extends Notifier<Session?> {
   @override
-  Session? build() => null;
+  Session? build() {
+    ref.onDispose(() => unawaited(_compte?.cancel()));
+    return null;
+  }
+
+  StreamSubscription<void>? _compte;
+
+  /// Droits changés par le responsable (ici ou reçus par la synchro) : appliqués tout de
+  /// suite, sans attendre la prochaine connexion.
+  void _suivreCompte() {
+    unawaited(_compte?.cancel());
+    _compte = null;
+    try {
+      final db = ref.read(databaseProvider);
+      _compte = db
+          .tableUpdates(TableUpdateQuery.onAllTables([db.utilisateurs, db.roles, db.utilisateurRoles]))
+          .listen((_) => unawaited(rafraichir().catchError((_) {})));
+    } on UnimplementedError {
+      // Pas de base (tests d'écran sans base).
+    }
+  }
 
   void ouvrir(Session s) {
     state = s;
+    _suivreCompte();
     _noterSession(s.id);
   }
 
   void fermer() {
+    unawaited(_compte?.cancel());
+    _compte = null;
+    ref.read(secretsBureauProvider)
+      ..pin = null
+      ..session = null;
     state = null;
     _noterSession('');
   }
@@ -298,6 +328,9 @@ class SessionNotifier extends Notifier<Session?> {
 }
 
 final sessionProvider = NotifierProvider<SessionNotifier, Session?>(SessionNotifier.new);
+
+/// Droit « Voir le nom des clients » de la personne connectée.
+final voitClientsProvider = Provider<bool>((ref) => ref.watch(sessionProvider.select((s) => s?.permissions.a(Droit.voirClients) ?? true)));
 
 /// Langue affichée : celle de l'utilisateur connecté, sinon celle de l'appareil.
 final localeProvider = Provider<Locale>((ref) {
@@ -410,6 +443,109 @@ final plansRepoProvider = Provider(
     horloge: ref.watch(horlogeProvider),
   ),
 );
+
+// ------------------------------------------------------------------ bureau sur téléphone
+/// Accès aux écrans du bureau servis par le Serveur (téléphone appairé, personne connectée).
+abstract interface class AccesBureau {
+  Future<Map<String, dynamic>> vue(EcranTelephone e, {String recherche});
+  Future<Map<String, dynamic>> agir(String action, Map<String, Object?> donnees);
+  Future<String> photo(EcranTelephone e, String pieceId, String nom, List<int> contenu);
+}
+
+/// PIN tapé à la connexion et session ouverte sur le Serveur. En mémoire, effacés en sortant.
+class SecretsBureau {
+  String? pin, session;
+}
+
+final secretsBureauProvider = Provider((ref) => SecretsBureau());
+
+class _AccesBureauReseau implements AccesBureau {
+  _AccesBureauReseau(this.client, this.secrets, {required this.appareilId, required this.jeton, required this.utilisateurId});
+  final ClientServeur client;
+  final SecretsBureau secrets;
+  final String appareilId, jeton, utilisateurId;
+  static const _finie = ReseauException(ErreurReseau.reponseInvalide, Protocole.erreurSession);
+
+  Future<String> _ouvrir() async {
+    final pin = secrets.pin;
+    if (pin == null) throw _finie;
+    final r = await client.bureauOuvrir(appareilId: appareilId, jeton: jeton, utilisateurId: utilisateurId, pin: pin);
+    if (r['etat'] != 'ok') {
+      secrets.pin = null; // refusé : ne pas réessayer tout seul, le compte se verrouillerait
+      throw _finie;
+    }
+    return secrets.session = r['jeton'] as String;
+  }
+
+  Future<T> _avec<T>(Future<T> Function(AuteurDemande a) f) async {
+    AuteurDemande a(String s) => AuteurDemande(appareilId: appareilId, jeton: jeton, session: s);
+    final s = secrets.session;
+    if (s != null) {
+      try {
+        return await f(a(s));
+      } on ReseauException catch (e) {
+        if (e.detail != Protocole.erreurSession) rethrow;
+        secrets.session = null; // PC redémarré ou session trop vieille
+      }
+    }
+    return f(a(await _ouvrir()));
+  }
+
+  @override
+  Future<Map<String, dynamic>> vue(EcranTelephone e, {String recherche = ''}) => _avec((a) => client.bureauVue(e, a, recherche: recherche));
+  @override
+  Future<Map<String, dynamic>> agir(String action, Map<String, Object?> donnees) => _avec((a) => client.bureauAction(action, donnees, a));
+  @override
+  Future<String> photo(EcranTelephone e, String pieceId, String nom, List<int> contenu) =>
+      _avec((a) => client.bureauPhoto(e, pieceId, nom, contenu, a));
+}
+
+/// Vérification du PIN d'un compte du bureau par le Serveur.
+final ouvrirBureauProvider = Provider<Future<Map<String, dynamic>> Function(String utilisateurId, String pin)>((ref) {
+  final c = ref.watch(configAppareilProvider);
+  return (id, pin) => ClientServeur(
+    hote: c.hoteServeur!,
+    port: c.portServeur,
+  ).bureauOuvrir(appareilId: c.appareilId, jeton: c.jeton!, utilisateurId: id, pin: pin);
+});
+
+final accesBureauProvider = Provider<AccesBureau?>((ref) {
+  final c = ref.watch(configAppareilProvider);
+  final id = ref.watch(sessionProvider.select((s) => s?.id));
+  if (id == null || c.mode != ModeAppareil.telephone || c.hoteServeur == null || c.jeton == null) return null;
+  return _AccesBureauReseau(
+    ClientServeur(hote: c.hoteServeur!, port: c.portServeur),
+    ref.watch(secretsBureauProvider),
+    appareilId: c.appareilId,
+    jeton: c.jeton!,
+    utilisateurId: id,
+  );
+});
+
+/// Écrans du bureau ouverts à la personne connectée sur ce téléphone (suit la synchro).
+final ecransTelephoneProvider = FutureProvider<Map<EcranTelephone, Niveau>>((ref) async {
+  final s = ref.watch(sessionProvider);
+  if (s == null) return const {};
+  return ref.watch(rolesRepoProvider).ecransTelephoneDe(s.id);
+});
+
+/// La personne connectée travaille sur une machine (ou a le rôle Ouvrier, machine pas encore donnée).
+final estOuvrierProvider = StreamProvider<bool>((ref) {
+  final id = ref.watch(sessionProvider.select((s) => s?.id));
+  if (id == null) return Stream.value(false);
+  final db = ref.watch(databaseProvider);
+  return db
+      .customSelect(
+        '''
+SELECT EXISTS (SELECT 1 FROM utilisateur_machine WHERE utilisateur_id = ?1 AND supprime = 0)
+  OR EXISTS (SELECT 1 FROM utilisateur_role ur JOIN role r ON r.id = ur.role_id
+             WHERE ur.utilisateur_id = ?1 AND ur.supprime = 0 AND r.supprime = 0 AND r.modele = 'ouvrier') AS oui''',
+        variables: [Variable.withString(id)],
+        readsFrom: {db.utilisateurMachines, db.utilisateurRoles, db.roles},
+      )
+      .watchSingle()
+      .map((r) => r.read<bool>('oui'));
+});
 
 /// Contenu d'un plan : fichier local, sinon téléchargé au Serveur puis gardé en cache.
 final contenuPlanProvider = FutureProvider.autoDispose.family<Uint8List, String>((ref, planId) async {

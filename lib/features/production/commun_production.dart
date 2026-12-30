@@ -21,6 +21,7 @@ import '../../domain/natures_operation.dart';
 import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart' show nomClient;
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
 import 'aller_a.dart';
@@ -518,7 +519,7 @@ class LignePiece extends StatelessWidget {
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(p.societe, style: const TextStyle(fontSize: 12)),
+                Text(nomClient(context, p.societe), style: const TextStyle(fontSize: 12)),
                 TexteDelai(
                   p.delai,
                   actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle),
@@ -629,7 +630,7 @@ class FichePiece extends ConsumerWidget {
               spacing: 18,
               runSpacing: 8,
               children: [
-                _Info(l.societe, p.societe),
+                _Info(l.societe, nomClient(context, p.societe)),
                 _Info(l.quantite, '${p.piece.quantite}'),
                 _Info(l.quantiteFaite, '${p.piece.quantiteFaite}'),
                 _Info(l.quantiteAcceptee, '${p.piece.quantiteAcceptee}'),
@@ -720,6 +721,13 @@ class FichePiece extends ConsumerWidget {
         return '';
       }
     }
+    if (h.action == 'commentaire' && h.details != null) {
+      try {
+        return ' : ${(jsonDecode(h.details!) as Map<String, dynamic>)['texte']}';
+      } on FormatException {
+        return '';
+      }
+    }
     if (h.action != 'commande_modifiee' || h.details == null) return '';
     try {
       final d = (jsonDecode(h.details!) as Map<String, dynamic>)['delai'];
@@ -757,6 +765,8 @@ class FichePiece extends ConsumerWidget {
       'premiere_refusee' => l.actionPremiereRefusee,
       'interruption_urgence' => l.actionInterruption,
       'transfert' => l.actionTransfert,
+      'commentaire' => l.actionCommentaire,
+      'photo_ajoutee' => l.actionPhotoAjoutee,
       'releve' => l.actionReleve,
       'probleme_signale' => l.actionProblemeSignale,
       'probleme_traite' => l.actionProblemeTraite,

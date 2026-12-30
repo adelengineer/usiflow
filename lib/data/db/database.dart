@@ -115,7 +115,7 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -298,8 +298,16 @@ class AppDatabase extends _$AppDatabase {
         final cols = await customSelect('PRAGMA table_info(pointage)').get();
         if (!cols.any((x) => x.read<String>('name') == 'ecart_flux')) await m.addColumn(pointages, pointages.ecartFlux);
       }
+      if (from < 17) {
+        final cols = await customSelect('PRAGMA table_info(utilisateur)').get();
+        if (!cols.any((x) => x.read<String>('name') == 'acces')) await m.addColumn(utilisateurs, utilisateurs.acces);
+      }
       // Toujours : déclencheurs recréés avec les nouvelles colonnes.
       await installerDeclencheursRevision();
+      // v17 — le bureau aussi se connecte au téléphone : les comptes repartent vers les téléphones.
+      if (from < 17 && (await customSelect("SELECT valeur FROM sync_etat WHERE cle = 'est_serveur'").getSingleOrNull())?.read<String>('valeur') == '1') {
+        await customStatement('UPDATE utilisateur SET actif = actif');
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ${clesEtrangeres ? 'ON' : 'OFF'}');

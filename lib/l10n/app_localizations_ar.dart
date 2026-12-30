@@ -5673,4 +5673,201 @@ class AppLocalizationsAr extends AppLocalizations {
   String bienDemarrerFaites(int n) {
     return '$n من 5';
   }
+
+  @override
+  String get telSuivi => 'المتابعة';
+
+  @override
+  String get telMonTravail => 'عملي';
+
+  @override
+  String get telPlus => 'المزيد';
+
+  @override
+  String get telLectureSeule =>
+      'للعرض فقط: اطلب من المسؤول حق « تعديل » لهذه الشاشة.';
+
+  @override
+  String get telSansEcran => 'حسابك ليس له شاشة في الهاتف بعد.';
+
+  @override
+  String get telSansEcranAide =>
+      'يفتحها المسؤول من الحاسوب: الإعدادات ← المستخدمون ← الصلاحيات.';
+
+  @override
+  String telHorsLigne(String h) {
+    return 'تعذر الاتصال بالحاسوب. هذه قائمة الساعة $h.';
+  }
+
+  @override
+  String get telHorsLigneVide =>
+      'تعذر الاتصال بالحاسوب. هذه الشاشة تحتاج إلى Wi-Fi الورشة.';
+
+  @override
+  String get telReponsePerdue =>
+      'لم يصل رد من الحاسوب. اضغط مرة أخرى: لن تتكرر العملية مرتين.';
+
+  @override
+  String get telDroitRefuse => 'لم يعد لديك هذا الحق. اسأل المسؤول.';
+
+  @override
+  String get telDejaFait => 'القطعة تقدمت من قبل (من الحاسوب أو من هاتف آخر).';
+
+  @override
+  String get telMiseAJourPc => 'حدّث UsiFlow على الحاسوب لاستعمال هذه الشاشة.';
+
+  @override
+  String telEnRetard(int n) {
+    return 'القطع المتأخرة ($n)';
+  }
+
+  @override
+  String get telAucunRetard => 'لا توجد قطعة متأخرة.';
+
+  @override
+  String get telMachineLibre => 'فارغة';
+
+  @override
+  String get telRien => 'لا يوجد عمل هنا الآن.';
+
+  @override
+  String get telAffecterA => 'توجيه إلى';
+
+  @override
+  String telReste(int n) {
+    return 'بقي $n';
+  }
+
+  @override
+  String telAffectee(String numero, String ouvrier) {
+    return 'تم توجيه $numero إلى $ouvrier';
+  }
+
+  @override
+  String get telAucuneMachine => 'لا توجد آلة متوفرة مع عامل.';
+
+  @override
+  String get telCommentaire => 'تعليق';
+
+  @override
+  String get telCommentaires => 'التعليقات';
+
+  @override
+  String get telCommentaireAjoute => 'تمت إضافة التعليق';
+
+  @override
+  String get telPhoto => 'صورة';
+
+  @override
+  String get telPrendrePhoto => 'التقاط صورة';
+
+  @override
+  String get telChoisirPhoto => 'اختيار من المعرض';
+
+  @override
+  String get telPhotoAjoutee => 'أُرفقت الصورة بالقطعة';
+
+  @override
+  String get telPhotoDefaut => 'صورة العيب';
+
+  @override
+  String get telPhotoPrete => 'الصورة جاهزة';
+
+  @override
+  String get telPhotoImpossible =>
+      'تعذر أخذ الصورة. اسمح بالكاميرا من إعدادات الهاتف.';
+
+  @override
+  String get telConfirmerAchat => 'تم شراء المادة';
+
+  @override
+  String get telAchatFait => 'سُجّل الشراء';
+
+  @override
+  String get telControler => 'مراقبة';
+
+  @override
+  String telAControler(int n) {
+    return 'للمراقبة: $n';
+  }
+
+  @override
+  String telPretes(int n) {
+    return 'جاهزة: $n';
+  }
+
+  @override
+  String get telLivrer => 'تسليم';
+
+  @override
+  String get telLivrerTitre => 'تسجيل التسليم';
+
+  @override
+  String get telClientMasque => 'زبون (الاسم مخفي)';
+
+  @override
+  String accesTitre(String nom) {
+    return 'صلاحيات $nom';
+  }
+
+  @override
+  String get accesBouton => 'الصلاحيات (الحاسوب والهاتف)';
+
+  @override
+  String get accesAide =>
+      'الدور يعطي البداية. هنا تضبط هذا الشخص فقط. كل تغيير يُسجَّل في السجل.';
+
+  @override
+  String get accesPc => 'على الحاسوب';
+
+  @override
+  String get accesDroits => 'حقوق خاصة';
+
+  @override
+  String get accesTelephone => 'على الهاتف';
+
+  @override
+  String get accesTelephoneAide =>
+      'الأسعار لا تظهر أبدا على الهاتف. يلزم أيضا رمز PIN.';
+
+  @override
+  String get accesResponsable => 'المسؤول يحتفظ بكل الحقوق على الحاسوب.';
+
+  @override
+  String get niveauCache => 'مخفي';
+
+  @override
+  String get niveauVoir => 'عرض';
+
+  @override
+  String get niveauModifier => 'تعديل';
+
+  @override
+  String get accesCommeRole => 'العودة إلى الدور';
+
+  @override
+  String accesEnregistre(String nom) {
+    return 'حُفظت صلاحيات $nom';
+  }
+
+  @override
+  String get accesRegle => 'صلاحيات خاصة';
+
+  @override
+  String get actionCommentaire => 'تعليق';
+
+  @override
+  String get actionPhotoAjoutee => 'أُضيفت صورة';
+
+  @override
+  String get telReconnecter =>
+      'تغيّر رمز PIN أو انتهى الاتصال. اضغط « تغيير المستخدم » ثم أدخل رمزك.';
+
+  @override
+  String get telPinAbsent =>
+      'هذا الحساب بلا رمز PIN. يضيفه المسؤول من الحاسوب: الإعدادات ← المستخدمون.';
+
+  @override
+  String get telConnexionPc =>
+      'هذا الحساب يتصل عبر الحاسوب: تحقق من Wi-Fi الورشة.';
 }

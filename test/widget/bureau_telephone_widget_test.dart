@@ -1,0 +1,257 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:usiflow/core/security/hachage.dart';
+import 'package:usiflow/data/db/database.dart';
+import 'package:usiflow/data/repositories/historique_repository.dart';
+import 'package:usiflow/data/repositories/utilisateurs_repository.dart';
+import 'package:usiflow/device/config_appareil.dart';
+import 'package:usiflow/domain/acces.dart';
+import 'package:usiflow/domain/services/demo_service.dart';
+import 'package:usiflow/features/phone/ecrans_bureau.dart';
+import 'package:usiflow/network/bureau_telephone.dart';
+import 'package:usiflow/network/client_serveur.dart';
+import 'package:usiflow/providers.dart';
+
+import '../helpers.dart';
+import 'app_test.dart' show fermer, lancer, stabiliser;
+
+/// Le Serveur sans le réseau : mêmes règles et mêmes réponses JSON, dans la même base.
+class ServeurDirect implements AccesBureau {
+  ServeurDirect(this.db, this.utilisateurId, this.dossier);
+  final AppDatabase db;
+  final String utilisateurId;
+  final Directory? dossier;
+  static bool coupe = false;
+  late final _b = BureauTelephone(db, dossierPlans: dossier);
+
+  Future<Map<String, dynamic>> _json(Future<Map<String, Object?>> Function() f) async {
+    if (coupe) throw const ReseauException(ErreurReseau.injoignable);
+    try {
+      return jsonDecode(jsonEncode(await f())) as Map<String, dynamic>;
+    } on BureauException catch (e) {
+      throw ReseauException(ErreurReseau.reponseInvalide, e.code);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> vue(EcranTelephone e, {String recherche = ''}) =>
+      _json(() => _b.vue(e, utilisateurId, recherche: recherche));
+  @override
+  Future<Map<String, dynamic>> agir(String action, Map<String, Object?> d) =>
+      _json(() => _b.agir(action, jsonDecode(jsonEncode(d)) as Map<String, dynamic>, utilisateurId: utilisateurId, appareilId: 'tel'));
+  @override
+  Future<String> photo(EcranTelephone e, String pieceId, String nom, List<int> contenu) async => 'photo-1';
+}
+
+List<Override> bureauDirect(AppDatabase db) => [
+  accesBureauProvider.overrideWith((ref) {
+    final id = ref.watch(sessionProvider.select((s) => s?.id));
+    return id == null ? null : ServeurDirect(db, id, null);
+  }),
+  ouvrirBureauProvider.overrideWithValue(
+    (id, pin) async => pin == '1111' ? {'etat': 'ok', 'jeton': 'x'} : {'etat': 'refuse', 'restants': 4},
+  ),
+  prendrePhotoProvider.overrideWithValue((camera) async => ('p.jpg', Uint8List.fromList([1, 2, 3]))),
+];
+
+const telephone = ConfigAppareil(appareilId: 'tel', mode: ModeAppareil.telephone, hoteServeur: '127.0.0.1', portServeur: 1, jeton: 'j');
+
+Future<Contexte> demoSurTelephone(WidgetTester tester) async {
+  final c = (await tester.runAsync(Contexte.creer))!;
+  await tester.runAsync(() async {
+    await c.creerAdmin();
+    await DemoService(c.db, hachage: const Hachage.rapide()).charger();
+    // Comme après une synchro : les PIN du bureau restent sur le Serveur.
+    await c.db.customStatement('UPDATE utilisateur SET pin_hash = NULL WHERE identifiant IS NOT NULL');
+  });
+  return c;
+}
+
+Future<void> fermerDemo(WidgetTester tester, Contexte c) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 1));
+  await tester.runAsync(() => c.db.close().timeout(const Duration(seconds: 5), onTimeout: () {}));
+}
+
+Future<Utilisateur> compte(WidgetTester tester, Contexte c, String identifiant) async =>
+    (await tester.runAsync(() => (c.db.select(c.db.utilisateurs)..where((u) => u.identifiant.equals(identifiant))).getSingle()))!;
+
+void main() {
+  Future<void> toucher(WidgetTester tester, Finder f) async {
+    await tester.ensureVisible(f.first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(f.first);
+    await stabiliser(tester);
+  }
+
+  Finder cle(String debut) =>
+      find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith(debut));
+
+  Future<void> entrer(WidgetTester tester, Contexte c, String identifiant) async {
+    final u = await compte(tester, c, identifiant);
+    await tester.scrollUntilVisible(find.byKey(Key('carte-${u.id}')), 150, scrollable: find.byType(Scrollable).first);
+    await toucher(tester, find.byKey(Key('carte-${u.id}')));
+  }
+
+  tearDown(() => ServeurDirect.coupe = false);
+
+  // Petit écran, texte agrandi : tout doit tenir, dans les trois langues.
+  for (final langue in ['fr', 'ar', 'en']) {
+    testWidgets('chaque rôle ouvre son écran et sa fenêtre d’action ($langue, petit écran)', (tester) async {
+      final c = await demoSurTelephone(tester);
+      await tester.runAsync(() => c.db.customStatement("UPDATE utilisateur SET langue = '$langue'"));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.2;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await lancer(tester, c.db, config: telephone, taille: const Size(360, 640), extra: bureauDirect(c.db));
+      for (final (id, action) in [
+        ('demo.chef', 'affecter-'),
+        ('demo.methodes', 'commenter-'),
+        ('demo.achats', 'acheter-'),
+        ('demo.controle', 'controler-'),
+        ('demo.livraison', 'livrer-'),
+      ]) {
+        await entrer(tester, c, id);
+        expect(find.byKey(const Key('changer-utilisateur')), findsOneWidget, reason: '$id est entré');
+        if (id == 'demo.chef') await toucher(tester, find.byKey(const Key('menu-tel-affectation')));
+        final bouton = cle(action);
+        if (id == 'demo.methodes' && find.byKey(const Key('menu-tel-preparation')).evaluate().isNotEmpty) {
+          await toucher(tester, find.byKey(const Key('menu-tel-preparation')));
+        }
+        for (var i = 0; i < 6 && bouton.evaluate().isEmpty; i++) {
+          // La démo a été chargée hors du temps simulé : laisser finir ses requêtes.
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+          await stabiliser(tester);
+          if (bouton.evaluate().isNotEmpty) break;
+          await tester.drag(find.byType(ListView).last, const Offset(0, -250));
+          await stabiliser(tester);
+        }
+        expect(bouton, findsWidgets, reason: '$id : bouton $action');
+        await toucher(tester, bouton);
+        expect(find.byKey(const Key('feuille-valider')), findsOneWidget, reason: '$id : fenêtre ouverte');
+        expect(tester.takeException(), isNull, reason: id);
+        await tester.tapAt(const Offset(180, 8)); // fermer en touchant au-dessus
+        await stabiliser(tester);
+        expect(find.byKey(const Key('feuille-valider')), findsNothing);
+        await toucher(tester, find.byKey(const Key('changer-utilisateur')));
+      }
+      expect(tester.takeException(), isNull);
+      await fermerDemo(tester, c);
+    });
+  }
+
+  testWidgets('Achats : confirmer, la pièce quitte la liste ; PC coupé : liste gardée, message clair', (tester) async {
+    final c = await demoSurTelephone(tester);
+    await lancer(tester, c.db, config: telephone, taille: const Size(390, 844), extra: bureauDirect(c.db));
+    await entrer(tester, c, 'demo.achats');
+    final avant = cle('piece-tel-').evaluate().length;
+    expect(avant, greaterThan(0));
+    await toucher(tester, cle('acheter-'));
+    FilledButton valider() => tester.widget<FilledButton>(find.byKey(const Key('feuille-valider')));
+    expect(valider().onPressed, isNull, reason: 'pas de quantité : bouton éteint');
+    await tester.enterText(find.byKey(const Key('tel-quantite-achat')), '12,5');
+    await tester.pump();
+    ServeurDirect.coupe = true;
+    await toucher(tester, find.byKey(const Key('feuille-valider')));
+    expect(find.byKey(const Key('feuille-valider')), findsOneWidget, reason: 'pas de réponse : la saisie reste');
+    expect(find.textContaining('ne sera pas faite deux fois'), findsOneWidget);
+    ServeurDirect.coupe = false;
+    await tester.pump(const Duration(seconds: 9));
+    await toucher(tester, find.byKey(const Key('feuille-valider')));
+    expect(find.byKey(const Key('feuille-valider')), findsNothing);
+    expect(cle('piece-tel-').evaluate().length, lessThan(avant + 1));
+    final l = await tester.runAsync(() => c.db.customSelect("SELECT quantite FROM achat WHERE appareil_origine = 'tel'").get());
+    expect(l!.map((r) => r.read<double>('quantite')), [12.5]);
+    ServeurDirect.coupe = true;
+    await tester.pump(EcranBureau.intervalle);
+    await stabiliser(tester);
+    expect(find.textContaining('PC injoignable. Voici la liste de'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await fermerDemo(tester, c);
+  });
+
+  testWidgets('sans écran ni machine : message clair ; mauvais PIN refusé par le Serveur', (tester) async {
+    final c = (await tester.runAsync(Contexte.creer))!;
+    final (u, n) = (await tester.runAsync(() async {
+      final u = await c.utilisateurs.creer(
+        SaisieUtilisateur(nom: 'Omar', pin: '2468', roleIds: {await c.roleId('facturation')}),
+        acteur: Acteur.systeme,
+      );
+      final n = await c.creerAdmin();
+      await c.db.customStatement("UPDATE utilisateur SET pin_hash = NULL WHERE id = '$n'");
+      return (u, n);
+    }))!;
+    await lancer(tester, c.db, config: telephone, taille: const Size(360, 640), extra: bureauDirect(c.db));
+    Future<void> pin(String p) async {
+      for (final ch in p.split('')) {
+        await tester.ensureVisible(find.byKey(Key('pin-$ch')));
+        await tester.tap(find.byKey(Key('pin-$ch')));
+        await tester.pump();
+      }
+      await stabiliser(tester);
+    }
+
+    await toucher(tester, find.byKey(Key('carte-$u')));
+    await pin('2468');
+    expect(find.byKey(const Key('sans-ecran')), findsOneWidget);
+    await toucher(tester, find.byKey(const Key('changer-utilisateur')));
+    await toucher(tester, find.byKey(Key('carte-$n')));
+    await pin('9999');
+    expect(find.textContaining('4'), findsWidgets);
+    expect(find.byKey(const Key('changer-utilisateur')), findsNothing);
+    await pin('1111');
+    expect(find.byKey(const Key('menu-tel-suivi')), findsOneWidget);
+    expect(find.byKey(const Key('menu-tel-affectation')), findsOneWidget);
+    await fermer(tester, c.db);
+  });
+
+  testWidgets('PC : régler l’accès d’une personne, puis revenir au rôle', (tester) async {
+    final c = (await tester.runAsync(Contexte.creer))!;
+    final id = (await tester.runAsync(() async {
+      await c.creerAdmin();
+      final id = await c.creerOuvrier('Nadia');
+      return id;
+    }))!;
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc', mode: ModeAppareil.serveur),
+      adminExiste: true,
+      taille: const Size(1100, 700),
+    );
+    await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
+    await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
+    await toucher(tester, find.byKey(const Key('login-valider')));
+    await toucher(tester, find.byKey(const Key('nav-parametres')));
+    if (find.byKey(Key('acces-$id')).evaluate().isEmpty) await toucher(tester, find.text('Utilisateurs'));
+    await toucher(tester, find.byKey(Key('acces-$id')));
+    Future<void> niveau(String ligne, String texte) =>
+        toucher(tester, find.descendant(of: find.byKey(Key('acces-$ligne')), matching: find.text(texte)));
+    await niveau('tel-controle', 'Modifier');
+    await niveau('pc-achats', 'Voir');
+    await toucher(tester, find.byKey(const Key('acces-enregistrer')));
+    Future<String?> lu() async => (await (c.db.select(c.db.utilisateurs)..where((u) => u.id.equals(id))).getSingle()).acces;
+    String? acces;
+    lu().then((v) => acces = v);
+    await stabiliser(tester);
+    expect(jsonDecode(acces!), {
+      'pc': {'achats': 'voir'},
+      'telephone': {'controle': 'modifier'},
+    });
+    await toucher(tester, find.byKey(Key('acces-$id')));
+    await toucher(tester, find.byKey(const Key('acces-role')));
+    await toucher(tester, find.byKey(const Key('acces-enregistrer')));
+    acces = 'x';
+    lu().then((v) => acces = v);
+    await stabiliser(tester);
+    expect(acces, isNull);
+    expect(tester.takeException(), isNull);
+    await fermer(tester, c.db);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+}

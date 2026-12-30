@@ -51,7 +51,7 @@ class _DevisPageState extends ConsumerState<DevisPage> {
       for (final d in tous)
         if ((_filtre.clientId == null || d.devis.clientId == _filtre.clientId) &&
             (!_aRelancer || d.aRelancer(maintenant, jours)) &&
-            _filtre.contient([d.numeroAffiche, d.societe, for (final x in d.lignes) x.designation]))
+            _filtre.contient([d.numeroAffiche, nomClient(context, d.societe), for (final x in d.lignes) x.designation]))
           d,
     ];
     return Column(
@@ -175,7 +175,7 @@ class _LigneDevis extends ConsumerWidget {
             d.numeroAffiche,
             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
           ),
-          Text(d.societe, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(nomClient(context, d.societe), style: const TextStyle(fontWeight: FontWeight.w600)),
           Etiquette(libelle, fond: fond, couleur: couleur),
           if (aRelancer)
             Etiquette(l.devisARelancer, icone: Icons.phone_callback_outlined, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),

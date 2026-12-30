@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../core/config/app_config.dart';
+import '../data/repositories/flux_repository.dart' show ErreurFlux, FluxException;
+import '../domain/acces.dart';
 import 'envoi.dart';
 import 'protocole.dart';
 import 'serveur_local.dart';
@@ -42,6 +44,12 @@ class ReseauException implements Exception {
   final String? detail;
   @override
   String toString() => 'ReseauException(${erreur.name}${detail == null ? '' : ': $detail'})';
+}
+
+/// Qui demande : l'appareil appairé et la session ouverte avec le PIN de la personne.
+class AuteurDemande {
+  const AuteurDemande({required this.appareilId, required this.jeton, required this.session});
+  final String appareilId, jeton, session;
 }
 
 /// Client HTTP vers le Serveur de l'atelier.
@@ -161,10 +169,78 @@ class ClientServeur {
     return r.bodyBytes;
   }
 
-  Future<Map<String, dynamic>> _envoyer(Future<http.Response> Function() f) async {
+  // ------------------------------------------------------------------ bureau sur téléphone
+  Map<String, String> _entetes(AuteurDemande a) => {
+    Protocole.enteteAppareil: a.appareilId,
+    HttpHeaders.authorizationHeader: 'Bearer ${a.jeton}',
+    Protocole.enteteSession: a.session,
+  };
+
+  /// Le Serveur vérifie le PIN : `{etat: ok, jeton}` ou `{etat: refuse | verrouille | archive | sans_pin}`.
+  Future<Map<String, dynamic>> bureauOuvrir({
+    required String appareilId,
+    required String jeton,
+    required String utilisateurId,
+    required String pin,
+  }) => _envoyer(
+    () => _client.post(
+      _uri('${Protocole.bureau}/session'),
+      headers: {
+        Protocole.enteteAppareil: appareilId,
+        HttpHeaders.authorizationHeader: 'Bearer $jeton',
+        HttpHeaders.contentTypeHeader: 'application/json',
+      },
+      body: jsonEncode({'utilisateur': utilisateurId, 'pin': pin}),
+    ),
+  );
+
+  Future<Map<String, dynamic>> bureauVue(EcranTelephone e, AuteurDemande a, {String recherche = ''}) =>
+      _bureau(() => _client.get(_uri('${Protocole.bureau}/${e.name}', {if (recherche.isNotEmpty) 'q': recherche}), headers: _entetes(a)));
+
+  Future<Map<String, dynamic>> bureauAction(String action, Map<String, Object?> donnees, AuteurDemande a) => _bureau(
+    () => _client.post(
+      _uri('${Protocole.bureau}/action/$action'),
+      headers: {..._entetes(a), HttpHeaders.contentTypeHeader: 'application/json'},
+      body: jsonEncode(donnees),
+    ),
+  );
+
+  /// Envoie une photo ; rend l'identifiant du fichier.
+  Future<String> bureauPhoto(EcranTelephone e, String pieceId, String nom, List<int> contenu, AuteurDemande a) async =>
+      (await _bureau(
+            () => _client.post(
+              _uri('${Protocole.bureau}/photo/${e.name}/$pieceId'),
+              headers: {
+                ..._entetes(a),
+                HttpHeaders.contentTypeHeader: 'application/octet-stream',
+                Protocole.enteteNomFichier: Uri.encodeComponent(nom),
+              },
+              body: contenu,
+            ),
+            delai: AppConfig.delaiTelechargement,
+          ))['id']
+          as String;
+
+  /// Comme [_envoyer], avec les refus métier rendus en erreurs déjà connues de l'interface.
+  Future<Map<String, dynamic>> _bureau(Future<http.Response> Function() f, {Duration? delai}) async {
+    try {
+      return await _envoyer(f, delai: delai);
+    } on ReseauException catch (e) {
+      final d = e.detail ?? '';
+      if (d.startsWith(Protocole.prefixeFlux)) {
+        final code = d.substring(Protocole.prefixeFlux.length);
+        for (final x in ErreurFlux.values) {
+          if (x.name == code) throw FluxException(x);
+        }
+      }
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> _envoyer(Future<http.Response> Function() f, {Duration? delai}) async {
     final http.Response r;
     try {
-      r = await f().timeout(AppConfig.delaiRequete);
+      r = await f().timeout(delai ?? AppConfig.delaiRequete);
     } on Exception catch (e) {
       throw ReseauException(ErreurReseau.injoignable, '$e');
     }

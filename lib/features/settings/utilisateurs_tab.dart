@@ -10,6 +10,7 @@ import '../commun/erreurs.dart';
 import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import 'machines_tab.dart';
+import 'acces_dialog.dart';
 import 'utilisateur_dialog.dart';
 
 class _ArchivesNotifier extends Notifier<bool> {
@@ -195,6 +196,7 @@ class UtilisateursTab extends ConsumerWidget {
                                     ),
                                   if (d.aPin) Etiquette(l.connexionPin, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
                                   Etiquette(l.nomLangue(u.langue), fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+                                  if (u.acces != null) Etiquette(l.accesRegle, icone: Icons.admin_panel_settings_outlined),
                                   if (!u.actif) Etiquette(l.etatArchive, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
                                 ],
                               ),
@@ -205,6 +207,12 @@ class UtilisateursTab extends ConsumerWidget {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       if (u.actif) ...[
+                                        IconButton(
+                                          key: Key('acces-${u.id}'),
+                                          tooltip: l.accesBouton,
+                                          onPressed: () => AccesDialog.ouvrir(context, ref, d),
+                                          icon: const Icon(Icons.admin_panel_settings_outlined),
+                                        ),
                                         IconButton(
                                           tooltip: l.actionModifier,
                                           onPressed: () => _ouvrir(context, ref, d),

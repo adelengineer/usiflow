@@ -59,6 +59,7 @@ final piecesEtapeFiltreesProvider = StreamProvider.family<List<PieceSuivi>, Requ
         limite: q.limite,
         recentesDAbord: archive,
         periode: q.filtre.periode,
+        parClient: ref.watch(voitClientsProvider),
       );
 });
 
@@ -92,12 +93,11 @@ const taillePageEtape = 200;
 
 final matieresActivesProvider = StreamProvider<List<Matiere>>((ref) => ref.watch(matieresRepoProvider).surveiller());
 
-/// Le retour arrière est permis à qui confirme l'étape, ou a le droit « Retour arrière ».
+/// Retour arrière : le droit « Retour arrière », et seulement depuis ses propres étapes
+/// (celles qu'on confirme), pas depuis toutes celles qu'on voit.
 bool peutReculer(WidgetRef ref, String etape) {
-  final p = ref.watch(sessionProvider)?.permissions;
-  if (p == null) return false;
   final e = EtapeCode.depuisCode(etape);
-  return p.a(Droit.retourArriere) || (e != null && p.confirme(e));
+  return e != null && (ref.watch(sessionProvider)?.permissions.peutReculer(e) ?? false);
 }
 
 /// Squelette commun des écrans d'étape : liste filtrable + actions par pièce.

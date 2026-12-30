@@ -27,14 +27,14 @@ class RechercheRepository {
   RechercheRepository(this.db);
   final AppDatabase db;
 
-  Future<List<ResultatRecherche>> rechercher(String texte, {int limite = AppConfig.resultatsRecherche}) async {
+  Future<List<ResultatRecherche>> rechercher(String texte, {int limite = AppConfig.resultatsRecherche, bool parClient = true}) async {
     final t = texte.trim();
     if (t.length < 2) return const [];
-    final f = conditionRecherche(t, const [
+    final f = conditionRecherche(t, [
       'p.numero',
       'p.designation',
       'p.reference',
-      'c.societe',
+      if (parClient) 'c.societe',
       'cmd.numero',
       'cmd.numero_provisoire',
       'cmd.bc_client',

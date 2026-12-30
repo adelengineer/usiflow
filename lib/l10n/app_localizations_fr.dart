@@ -5748,4 +5748,206 @@ class AppLocalizationsFr extends AppLocalizations {
   String bienDemarrerFaites(int n) {
     return '$n sur 5';
   }
+
+  @override
+  String get telSuivi => 'Suivi';
+
+  @override
+  String get telMonTravail => 'Mon travail';
+
+  @override
+  String get telPlus => 'Plus';
+
+  @override
+  String get telLectureSeule =>
+      'Lecture seule : demandez au responsable le droit « Modifier » pour cet écran.';
+
+  @override
+  String get telSansEcran =>
+      'Votre compte n’a pas encore d’écran sur téléphone.';
+
+  @override
+  String get telSansEcranAide =>
+      'Le responsable l’ouvre sur le PC : Paramètres → Utilisateurs → Accès.';
+
+  @override
+  String telHorsLigne(String h) {
+    return 'PC injoignable. Voici la liste de $h.';
+  }
+
+  @override
+  String get telHorsLigneVide =>
+      'PC injoignable. Cet écran a besoin du Wi-Fi de l’atelier.';
+
+  @override
+  String get telReponsePerdue =>
+      'Pas de réponse du PC. Appuyez encore : l’action ne sera pas faite deux fois.';
+
+  @override
+  String get telDroitRefuse =>
+      'Vous n’avez plus ce droit. Demandez au responsable.';
+
+  @override
+  String get telDejaFait =>
+      'La pièce a déjà avancé (faite au PC ou sur un autre téléphone).';
+
+  @override
+  String get telMiseAJourPc =>
+      'Mettez à jour UsiFlow sur le PC pour utiliser cet écran.';
+
+  @override
+  String telEnRetard(int n) {
+    return 'Pièces en retard ($n)';
+  }
+
+  @override
+  String get telAucunRetard => 'Aucune pièce en retard.';
+
+  @override
+  String get telMachineLibre => 'Libre';
+
+  @override
+  String get telRien => 'Rien à faire ici pour l’instant.';
+
+  @override
+  String get telAffecterA => 'Affecter à';
+
+  @override
+  String telReste(int n) {
+    return 'Reste $n';
+  }
+
+  @override
+  String telAffectee(String numero, String ouvrier) {
+    return '$numero affectée à $ouvrier';
+  }
+
+  @override
+  String get telAucuneMachine => 'Aucune machine disponible avec un ouvrier.';
+
+  @override
+  String get telCommentaire => 'Commentaire';
+
+  @override
+  String get telCommentaires => 'Commentaires';
+
+  @override
+  String get telCommentaireAjoute => 'Commentaire ajouté';
+
+  @override
+  String get telPhoto => 'Photo';
+
+  @override
+  String get telPrendrePhoto => 'Prendre une photo';
+
+  @override
+  String get telChoisirPhoto => 'Choisir dans la galerie';
+
+  @override
+  String get telPhotoAjoutee => 'Photo jointe à la pièce';
+
+  @override
+  String get telPhotoDefaut => 'Photo du défaut';
+
+  @override
+  String get telPhotoPrete => 'Photo prête';
+
+  @override
+  String get telPhotoImpossible =>
+      'Photo impossible. Autorisez l’appareil photo dans les réglages du téléphone.';
+
+  @override
+  String get telConfirmerAchat => 'Matière achetée';
+
+  @override
+  String get telAchatFait => 'Achat enregistré';
+
+  @override
+  String get telControler => 'Contrôler';
+
+  @override
+  String telAControler(int n) {
+    return 'À contrôler : $n';
+  }
+
+  @override
+  String telPretes(int n) {
+    return 'Prêtes : $n';
+  }
+
+  @override
+  String get telLivrer => 'Livrer';
+
+  @override
+  String get telLivrerTitre => 'Enregistrer la livraison';
+
+  @override
+  String get telClientMasque => 'Client (nom masqué)';
+
+  @override
+  String accesTitre(String nom) {
+    return 'Accès de $nom';
+  }
+
+  @override
+  String get accesBouton => 'Accès (PC et téléphone)';
+
+  @override
+  String get accesAide =>
+      'Le rôle donne le départ. Ici, vous réglez cette personne seulement. Chaque changement est noté dans l’historique.';
+
+  @override
+  String get accesPc => 'Sur le PC';
+
+  @override
+  String get accesDroits => 'Droits particuliers';
+
+  @override
+  String get accesTelephone => 'Sur le téléphone';
+
+  @override
+  String get accesTelephoneAide =>
+      'Les prix ne sont jamais visibles sur téléphone. Il faut aussi un code PIN.';
+
+  @override
+  String get accesResponsable =>
+      'Le responsable garde tous les droits sur le PC.';
+
+  @override
+  String get niveauCache => 'Caché';
+
+  @override
+  String get niveauVoir => 'Voir';
+
+  @override
+  String get niveauModifier => 'Modifier';
+
+  @override
+  String get accesCommeRole => 'Revenir au rôle';
+
+  @override
+  String accesEnregistre(String nom) {
+    return 'Accès de $nom enregistré';
+  }
+
+  @override
+  String get accesRegle => 'Accès réglé';
+
+  @override
+  String get actionCommentaire => 'Commentaire';
+
+  @override
+  String get actionPhotoAjoutee => 'Photo ajoutée';
+
+  @override
+  String get telReconnecter =>
+      'Votre code PIN a changé ou la connexion est finie. Changez d’utilisateur puis entrez votre code.';
+
+  @override
+  String get telPinAbsent =>
+      'Ce compte n’a pas de code PIN. Le responsable l’ajoute sur le PC : Paramètres → Utilisateurs.';
+
+  @override
+  String get telConnexionPc =>
+      'Ce compte se connecte par le PC : vérifiez le Wi-Fi de l’atelier.';
 }

@@ -51,6 +51,7 @@ final commandesListeProvider = StreamProvider<List<CommandeResume>>((ref) {
         enRetard: f.enRetard,
         periode: f.periode,
         statut: ref.watch(statutCommandesProvider),
+        parClient: ref.watch(voitClientsProvider),
         limite: ref.watch(_limiteCommandesProvider),
       );
 });
@@ -107,12 +108,13 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
       children: [
         BarreOnglet(
           actions: [
-            FilledButton.icon(
-              key: const Key('nouvelle-commande'),
-              onPressed: ref.watch(lectureSeuleProvider) ? null : () => ouvrirNouvelleCommande(context),
-              icon: const Icon(Icons.add),
-              label: Text(l.nouvelleCommande),
-            ),
+            if (peutConfirmer(ref, EtapeCode.commande))
+              FilledButton.icon(
+                key: const Key('nouvelle-commande'),
+                onPressed: ref.watch(lectureSeuleProvider) ? null : () => ouvrirNouvelleCommande(context),
+                icon: const Icon(Icons.add),
+                label: Text(l.nouvelleCommande),
+              ),
             SegmentedButton<StatutCommandes>(
               key: const Key('commandes-statut'),
               showSelectedIcon: false,
@@ -179,7 +181,7 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
                           onTap: () => showDialog<void>(
                             context: context,
                             builder: (_) => ListePiecesDialog(
-                              titre: '${c.numeroAffiche} · ${c.societe}',
+                              titre: '${c.numeroAffiche} · ${nomClient(context, c.societe)}',
                               requete: (commandeId: c.commande.id, tempsNonSaisi: false),
                             ),
                           ),
@@ -192,7 +194,7 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
                                 c.numeroAffiche,
                                 style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                               ),
-                              Text(c.societe, style: const TextStyle(fontWeight: FontWeight.w600)),
+                              Text(nomClient(context, c.societe), style: const TextStyle(fontWeight: FontWeight.w600)),
                               if (c.commande.numero == null)
                                 Etiquette(l.numeroProvisoire, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
                             ],

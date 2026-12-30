@@ -1,11 +1,23 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/util/periode.dart';
+import '../../core/util/texte.dart';
+
 import '../../l10n/l10n.dart';
+import '../../providers.dart';
 import 'choix_periode.dart';
+
+export '../../core/util/texte.dart';
+
+/// Nom du client, ou « ••• » pour qui n'a pas le droit « Voir le nom des clients ».
+/// Sert aussi aux recherches : taper un nom caché ne trouve rien.
+String nomClient(BuildContext context, String societe) =>
+    ProviderScope.containerOf(context, listen: false).read(voitClientsProvider) ? societe : clientMasque;
+const clientMasque = '•••';
 
 /// Filtres communs à toutes les listes de travail : texte, client, machine, en retard, période.
 class FiltreListe {
@@ -48,26 +60,6 @@ class FiltreListe {
 
   @override
   int get hashCode => Object.hash(texte, clientId, machineId, enRetard, periode);
-}
-
-const _avecAccents = 'àâäáãéèêëíìîïóòôöõúùûüçñ';
-const _sansAccents = 'aaaaaeeeeiiiiooooouuuucn';
-
-String normaliser(String s) {
-  final b = StringBuffer();
-  for (final c in s.toLowerCase().split('')) {
-    final i = _avecAccents.indexOf(c);
-    b.write(i < 0 ? c : _sansAccents[i]);
-  }
-  return b.toString();
-}
-
-/// Recherche en mémoire : chaque mot de [texte] est présent dans l'un des [champs].
-bool correspond(String texte, List<String?> champs) {
-  final mots = normaliser(texte).split(RegExp(r'\s+')).where((m) => m.isNotEmpty);
-  if (mots.isEmpty) return true;
-  final tout = normaliser(champs.whereType<String>().join(' '));
-  return mots.every(tout.contains);
 }
 
 /// Champ de recherche d'une liste : loupe, croix pour effacer. Le texte affiché suit
@@ -322,7 +314,7 @@ class BarreFiltres extends StatelessWidget {
       onChange: (t) => onChange(filtre.avec(texte: t)),
     );
     final puces = [
-      if (clients.length > 1 || filtre.clientId != null)
+      if ((clients.length > 1 || filtre.clientId != null) && ProviderScope.containerOf(context, listen: false).read(voitClientsProvider))
         FiltreChoix(
           key: const Key('filtre-client'),
           libelle: l.client,

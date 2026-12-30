@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/security/hachage.dart';
 import '../../core/util/horloge.dart';
+import '../../domain/acces.dart';
 import '../../domain/permissions.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
@@ -134,6 +135,19 @@ class UtilisateursRepository {
             ..where((u) => u.pinHash.isNotNull() & u.actif.equals(true) & u.supprime.equals(false))
             ..orderBy([(u) => OrderingTerm.asc(u.nom)]))
           .get();
+
+  /// Téléphone : personnes sans PIN ici (le Serveur le garde, R9) mais avec un écran du bureau.
+  Future<List<Utilisateur>> bureauSansPinLocal() async {
+    final l =
+        await (db.select(db.utilisateurs)
+              ..where((u) => u.pinHash.isNull() & u.actif.equals(true) & u.supprime.equals(false))
+              ..orderBy([(u) => OrderingTerm.asc(u.nom)]))
+            .get();
+    return [
+      for (final u in l)
+        if ((await roles.ecransTelephoneDe(u.id)).isNotEmpty) u,
+    ];
+  }
 
   Future<bool> existeAdministrateur() async => (await _adminsActifs()).isNotEmpty;
 
@@ -272,6 +286,24 @@ class UtilisateursRepository {
       );
     });
   }
+
+  /// Ce que CETTE personne voit et modifie, sur PC et sur téléphone. L'ancien et le nouveau
+  /// réglage restent dans l'historique.
+  Future<void> definirAcces(String id, AccesPersonne acces, {required Acteur acteur}) => db.transaction(() async {
+    final u = await (db.select(db.utilisateurs)..where((u) => u.id.equals(id))).getSingle();
+    final nouveau = acces.toJson();
+    if (u.acces == nouveau) return;
+    await (db.update(db.utilisateurs)..where((x) => x.id.equals(id))).write(
+      UtilisateursCompanion(acces: Value(nouveau), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+    );
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'utilisateur',
+      entiteId: id,
+      action: 'acces',
+      details: {'nom': u.nom, 'avant': u.acces, 'apres': nouveau},
+    );
+  });
 
   /// Synchronise les liens utilisateur ↔ rôle (marque supprime au lieu d'effacer).
   Future<void> _ecrireRoles(String userId, Set<String> roleIds, Acteur acteur, DateTime now) async {
