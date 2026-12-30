@@ -9,6 +9,7 @@ import '../../data/repositories/listes_repository.dart';
 import '../../data/repositories/suivi_repository.dart';
 import '../../data/repositories/tarification_repository.dart';
 import '../../domain/achat_propose.dart';
+import '../../domain/dimension_matiere.dart';
 import '../../domain/natures_operation.dart';
 import '../../domain/etapes.dart';
 import '../../domain/permissions.dart';
@@ -57,6 +58,7 @@ final piecesEtapeFiltreesProvider = StreamProvider.family<List<PieceSuivi>, Requ
         inclureArchives: archive,
         limite: q.limite,
         recentesDAbord: archive,
+        periode: q.filtre.periode,
       );
 });
 
@@ -156,6 +158,8 @@ class _PageEtapeState extends ConsumerState<PageEtape> {
               onChange: _filtrer,
               attente: const Duration(milliseconds: 300),
               clients: ref.watch(clientsEtapeProvider(widget.etape.name)).value ?? const {},
+              libelleDate: widget.etape == EtapeCode.archive ? l.dateLivraison : null,
+              maintenant: ref.watch(horlogeProvider).maintenant(),
               avecRetard: !const {EtapeCode.livraison, EtapeCode.paiement, EtapeCode.archive}.contains(widget.etape),
             ),
           ],
@@ -233,9 +237,18 @@ class ArchivePage extends ConsumerWidget {
     return PageEtape(
       etape: EtapeCode.archive,
       vide: l.aucuneArchive,
-      infos: (context, _, p) => !prix || p.piece.prixFinal == null
-          ? null
-          : Text('${montantDa(context, p.piece.prixFinal!)} / ${l.unitePiece}', style: const TextStyle(fontSize: 12)),
+      infos: (context, _, p) => Wrap(
+        spacing: 10,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            p.livreeLe == null ? l.archiveeLe(dateCourte(context, p.piece.updatedAt)) : l.livreeLe(dateCourte(context, p.livreeLe!)),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.vert),
+          ),
+          if (prix && p.piece.prixFinal != null)
+            Text('${montantDa(context, p.piece.prixFinal!)} / ${l.unitePiece}', style: const TextStyle(fontSize: 12)),
+        ],
+      ),
       actions: (_, _, _) => const [],
     );
   }

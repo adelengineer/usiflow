@@ -22,8 +22,11 @@ import '../../data/repositories/plans_repository.dart';
 import '../../data/repositories/roles_repository.dart';
 import '../../data/repositories/tarification_repository.dart';
 import '../../data/repositories/utilisateurs_repository.dart';
+import '../dimension_matiere.dart';
 import '../etapes.dart';
 import '../permissions.dart';
+
+import 'demo_service.dart';
 
 /// « Grande démo » (test de charge, demande d'Adel 2026-12-12) : un atelier fictif
 /// rempli comme après deux mois de travail.
@@ -50,8 +53,8 @@ class SimulationGrandeDemo {
   final Random _r;
 
   static const appareil = 'demo';
-  static const pin = '1111';
-  static const motDePasseBureau = 'demo1234';
+  static const pin = DemoService.pinOuvriers;
+  static const motDePasseBureau = DemoService.motDePasse;
   static const nombreCommandes = 520;
   static const joursOuvres = 46;
 
@@ -135,16 +138,8 @@ class SimulationGrandeDemo {
     Future<String> role(ModeleRole m) async =>
         (await (db.select(db.roles)..where((r) => r.modele.equals(m.name) & r.supprime.equals(false))).get()).first.id;
 
-    final pris = {
-      for (final r in await db.customSelect('SELECT identifiant FROM utilisateur WHERE identifiant IS NOT NULL').get())
-        r.read<String>('identifiant'),
-    };
     Future<Acteur> bureau(String nom, String identifiant, String fonction, ModeleRole m) async {
-      var ident = identifiant;
-      for (var i = 2; pris.contains(ident); i++) {
-        ident = '$identifiant$i';
-      }
-      pris.add(ident);
+      final ident = await DemoService.identifiantLibre(db, identifiant);
       final id = await _utilisateurs.creer(
         SaisieUtilisateur(
           nom: nom,
@@ -159,15 +154,20 @@ class SimulationGrandeDemo {
       return _a(id);
     }
 
-    _resp = await bureau('Rachid Hamidi', 'demo.chef', 'Chef d\'atelier', ModeleRole.responsable);
-    _ing = await bureau('Nadia Ouali', 'demo.methodes', 'Ingénieur méthodes', ModeleRole.ingenieur);
-    _ach = await bureau('Sofiane Rahmani', 'demo.achats', 'Acheteur', ModeleRole.achats);
+    final comptes = <ModeleRole, Acteur>{};
+    for (final x in DemoService.comptesBureau) {
+      final m = ModeleRole.values.byName(x.role);
+      comptes[m] = await bureau(x.nom, x.identifiant, x.fonction, m);
+    }
+    _resp = comptes[ModeleRole.responsable]!;
+    _ing = comptes[ModeleRole.ingenieur]!;
+    _ach = comptes[ModeleRole.achats]!;
     _controleurs = [
-      await bureau('Amel Bensalem', 'demo.controle', 'Contrôleuse qualité', ModeleRole.controle),
+      comptes[ModeleRole.controle]!,
       await bureau('Hakim Ferhat', 'demo.controle.b', 'Contrôleur qualité', ModeleRole.controle),
     ];
-    _compta = await bureau('Samia Kaci', 'demo.compta', 'Comptable', ModeleRole.facturation);
-    _liv = await bureau('Mourad Tebbal', 'demo.livraison', 'Magasinier', ModeleRole.livraison);
+    _compta = comptes[ModeleRole.facturation]!;
+    _liv = comptes[ModeleRole.livraison]!;
 
     // --- Ouvriers (40)
     final roleOuvrier = await role(ModeleRole.ouvrier);
@@ -203,16 +203,18 @@ class SimulationGrandeDemo {
     for (final (nom, forme, prix) in _matieresDemo) {
       _matiereIds[nom] = await _matieres.enregistrer(nom: nom, forme: forme, prixUnitaire: prix, acteur: _resp);
     }
-    // --- Magasin : un article (en kg) par matière, stock de départ + un reste de commande.
-    for (final (i, (nom, forme, _)) in _matieresDemo.indexed) {
+    // --- Magasin : un article (en kg) par matière ET par diamètre / section, comme dans un vrai
+    // rack ; stock de départ + un reste de commande.
+    final sections = <(String, String)>{for (final a in _articles) (a.matiere, _section(a.brut))};
+    for (final (i, (nom, section)) in sections.indexed) {
       final id = await _flux.stock.enregistrer(
         matiereId: _matiereIds[nom],
-        dimension: '$forme (barres)',
+        dimension: section,
         unite: 'kg',
         emplacement: 'Rack ${String.fromCharCode(65 + i % 6)}',
         acteur: _resp,
       );
-      _articleStock[nom] = id;
+      _articleStock['$nom|$section'] = id;
       await _flux.stock.entree(id, quantite: 150.0 + 25 * (i % 5), origine: 'initial', acteur: _resp);
       if (i.isEven) await _flux.stock.entree(id, quantite: 12.5, origine: 'reste', note: 'Chutes de barres', acteur: _resp);
     }
@@ -334,7 +336,7 @@ class SimulationGrandeDemo {
       final fournisseur = _choix(_fournisseurs);
       if (rang % 5 == 0) {
         // Du magasin quand il en reste assez (sinon : matière de stock non suivie).
-        final article = _articleStock[p.art.matiere];
+        final article = _articleStock['${p.art.matiere}|${_section(p.art.brut)}'];
         final suivi = article != null && await _flux.stock.disponible(article) >= kg;
         await _flux.confirmerAchat(p.id, quantiteStock: kg, prixStock: prix, articleStockId: suivi ? article : null, acteur: _ach);
       } else if (rang % 7 == 3) {
@@ -522,6 +524,9 @@ class SimulationGrandeDemo {
           ),
         );
   }
+
+  /// Dimension de l'article du magasin pour un brut (« Ø45 × 320 » → « Ø45 »).
+  static String _section(String brut) => DimensionMatiere.duBrut(brut)?.libelle ?? brut;
 
   double _prixMatiere(String nom) => _matieresDemo.firstWhere((m) => m.$1 == nom).$3;
 
@@ -1113,7 +1118,7 @@ const _articles = <_Article>[
     _Op('Tournage', _tcn, 5),
     _Op('Taillage / fraisage dentures', _cu, 12),
   ]),
-  _Article('Douille bronze Ø35', 'DOU-035', 'Bronze CuSn12', 'Tube Ø40 × 25 × 50', 0.35, 10, 60, [_Op('Tournage + alésage', _tcn, 4)]),
+  _Article('Douille bronze Ø35', 'DOU-035', 'Bronze CuSn12', 'Tube 40 × 8 × 50', 0.35, 10, 60, [_Op('Tournage + alésage', _tcn, 4)]),
   _Article('Bride Ø120 PN16', 'BRI-120', 'Acier S235', 'Plat 130 × 20', 1.8, 4, 24, [
     _Op('Débit', _scie, 1),
     _Op('Tournage', _tour, 12),

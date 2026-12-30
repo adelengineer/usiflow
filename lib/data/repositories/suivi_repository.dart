@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
+import '../../core/util/periode.dart';
 import '../../core/util/recherche_sql.dart';
 import '../db/database.dart';
 import '../../core/util/delais.dart';
@@ -14,7 +15,11 @@ class PieceSuivi {
     required this.delai,
     required this.matiereClient,
     this.clientId = '',
+    this.livreeLe,
   });
+
+  /// Dernière livraison (BL valide) ; renseignée dans l'Archive seulement.
+  final DateTime? livreeLe;
   final String clientId;
   final Piece piece;
   final String societe;
@@ -40,6 +45,7 @@ class SuiviRepository {
   /// Pièces actives (ou d'une étape), les plus urgentes d'abord. [limite] : pagination.
   /// Le [filtre] est appliqué en SQL sur toute la table (n°, désignation, société, référence,
   /// n° de commande), pas seulement sur les lignes déjà chargées.
+  /// [periode] : date de livraison dans la période (à défaut de BL : date d'archivage).
   /// [recentesDAbord] : tri par dernière modification décroissante (Archive : les dernières
   /// pièces archivées en tête, au lieu des plus anciennes).
   Stream<List<PieceSuivi>> surveiller({
@@ -52,6 +58,7 @@ class SuiviRepository {
     bool enRetard = false,
     String? commandeId,
     bool tempsNonSaisi = false,
+    Periode? periode,
   }) {
     final f = conditionRecherche(filtre, const [
       'p.numero',
@@ -61,16 +68,22 @@ class SuiviRepository {
       'c.numero',
       'c.numero_provisoire',
       'c.bc_client',
-    ], premiere: 7);
+    ], premiere: 9);
+    const livree =
+        "(SELECT MAX(li.date) FROM livraison_ligne ll JOIN livraison li ON li.id = ll.livraison_id "
+        "WHERE ll.piece_id = p.id AND ll.supprime = 0 AND li.supprime = 0 AND li.statut = 'valide')";
+    final avecLivraison = recentesDAbord || periode != null;
     return db
         .customSelect(
           '''
-SELECT p.*, cl.societe AS societe, c.client_id AS client_id, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, IFNULL(p.delai, c.delai) AS delai_eff, (c.matiere_client OR p.reparation) AS mc
+SELECT p.*, cl.societe AS societe, c.client_id AS client_id, IFNULL(c.numero, IFNULL(c.numero_provisoire, '—')) AS cmd, IFNULL(p.delai, c.delai) AS delai_eff, (c.matiere_client OR p.reparation) AS mc,
+  ${avecLivraison ? livree : 'NULL'} AS livree_le
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 WHERE p.supprime = 0 AND (?1 OR p.statut = 'active') AND (?2 IS NULL OR p.etape_actuelle = ?2)
   AND (?3 IS NULL OR c.client_id = ?3) AND (?6 IS NULL OR p.commande_id = ?6)
   AND (?5 IS NULL OR (IFNULL(p.delai, c.delai) < ?5 AND p.etape_actuelle NOT IN ('livraison','paiement','archive')))
   ${tempsNonSaisi ? 'AND p.temps_non_saisi = 1' : ''}
+  ${periode == null ? 'AND ?7 IS NULL AND ?8 IS NULL' : 'AND IFNULL($livree, p.updated_at) >= ?7 AND IFNULL($livree, p.updated_at) < ?8'}
   AND (${f.sql})
 ORDER BY ${recentesDAbord ? 'p.updated_at DESC, p.numero DESC' : "CASE p.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END, IFNULL(p.delai, c.delai), p.numero"}
 LIMIT ?4''',
@@ -81,15 +94,26 @@ LIMIT ?4''',
             Variable.withInt(limite),
             Variable<String>(enRetard ? debutJourLocal(horloge.maintenant()).toIso8601String() : null),
             Variable<String>(commandeId),
+            Variable<String>(periode?.sqlDebut),
+            Variable<String>(periode?.sqlFin),
             ...f.variables,
           ],
-          readsFrom: {db.pieces, db.commandes, db.clients},
+          readsFrom: {
+            db.pieces,
+            db.commandes,
+            db.clients,
+            if (avecLivraison) ...{db.livraisons, db.livraisonLignes},
+          },
         )
         .watch()
         .map(
           (rows) => [
             for (final r in rows)
               PieceSuivi(
+                livreeLe: switch (r.readNullable<String>('livree_le')) {
+                  null => null,
+                  final d => DateTime.parse(d),
+                },
                 piece: db.pieces.map(r.data),
                 societe: r.read<String>('societe'),
                 commandeNumero: r.read<String>('cmd'),

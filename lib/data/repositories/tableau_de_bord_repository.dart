@@ -20,6 +20,10 @@ class CompteursAFaire {
     this.controlesAtelier = 0,
     this.achatsAlertes = 0,
     this.chequesEchus = 0,
+    this.preparation = 0,
+    this.controle = 0,
+    this.tarification = 0,
+    this.livraison = 0,
   });
   final int aAffecter;
   final int rejetees;
@@ -46,6 +50,9 @@ class CompteursAFaire {
   /// Y4 — chèques reçus dont l'échéance est arrivée, pas encore encaissés.
   final int chequesEchus;
 
+  /// Pièces qui attendent à ces étapes (pastilles du menu).
+  final int preparation, controle, tarification, livraison;
+
   /// Mêmes nombres que la liste « À affecter » de l'écran Affectation (opérations suivantes
   /// et quantités restantes comprises), au lieu du seul compte des pièces sans machine.
   CompteursAFaire avecListe({required int aAffecter, required int rejetees}) => CompteursAFaire(
@@ -61,6 +68,10 @@ class CompteursAFaire {
     controlesAtelier: controlesAtelier,
     achatsAlertes: achatsAlertes,
     chequesEchus: chequesEchus,
+    preparation: preparation,
+    controle: controle,
+    tarification: tarification,
+    livraison: livraison,
   );
 }
 
@@ -118,7 +129,11 @@ SELECT
      JOIN motif mo ON mo.id = pt.motif_pause_id
      WHERE a.supprime = 0 AND a.statut = 'en_cours' AND pt.type = 'pause' AND mo.code = 'manque_matiere') AS achats_alertes,
   (SELECT COUNT(*) FROM paiement pa WHERE pa.supprime = 0 AND pa.statut = 'valide' AND pa.mode = 'cheque' AND pa.cheque_statut = 'recu'
-     AND julianday(IFNULL(pa.echeance, pa.date)) < julianday(?1) + 1) AS cheques_echus''',
+     AND julianday(IFNULL(pa.echeance, pa.date)) < julianday(?1) + 1) AS cheques_echus,
+  (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'ingenieur') AS et_preparation,
+  (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'controle') AS et_controle,
+  (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'tarification') AS et_tarification,
+  (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'livraison') AS et_livraison''',
           variables: [Variable.withString(maintenant)],
           readsFrom: {
             db.pieces,
@@ -151,6 +166,10 @@ SELECT
             controlesAtelier: r.read<int>('controles_atelier'),
             achatsAlertes: r.read<int>('achats_alertes'),
             chequesEchus: r.read<int>('cheques_echus'),
+            preparation: r.read<int>('et_preparation'),
+            controle: r.read<int>('et_controle'),
+            tarification: r.read<int>('et_tarification'),
+            livraison: r.read<int>('et_livraison'),
           ),
         );
   }
@@ -160,4 +179,61 @@ SELECT
             ..where((m) => m.supprime.equals(false) & m.actif.equals(true))
             ..orderBy([(m) => OrderingTerm.asc(m.nom)]))
           .watch();
+
+  /// Premiers pas faits par l'atelier lui-même (la démo ne compte pas).
+  Stream<PremiersPas> surveillerPremiersPas() => db
+      .customSelect(
+        """
+SELECT
+  EXISTS(SELECT 1 FROM parametre WHERE cle IN ('adresse_atelier', 'telephone_atelier') AND IFNULL(valeur, '') NOT IN ('', 'null', '""')) AS entreprise,
+  EXISTS(SELECT 1 FROM machine WHERE supprime = 0 AND actif = 1 AND IFNULL(appareil_origine, '') <> 'demo') AS machines,
+  (SELECT COUNT(*) FROM utilisateur WHERE supprime = 0 AND actif = 1 AND IFNULL(appareil_origine, '') <> 'demo') > 1 AS utilisateurs,
+  EXISTS(SELECT 1 FROM appareil WHERE supprime = 0 AND type = 'telephone') AS telephone,
+  EXISTS(SELECT 1 FROM commande WHERE supprime = 0 AND IFNULL(appareil_origine, '') <> 'demo') AS commande,
+  EXISTS(SELECT 1 FROM parametre WHERE cle = '${PremiersPas.cleMasque}' AND valeur = 'true') AS masque""",
+        readsFrom: {db.parametres, db.machines, db.utilisateurs, db.appareils, db.commandes},
+      )
+      .watchSingle()
+      .map(
+        (r) => PremiersPas(
+          entreprise: r.read<bool>('entreprise'),
+          machines: r.read<bool>('machines'),
+          utilisateurs: r.read<bool>('utilisateurs'),
+          telephone: r.read<bool>('telephone'),
+          commande: r.read<bool>('commande'),
+          masque: r.read<bool>('masque'),
+        ),
+      );
+
+  /// L'atelier a saisi ses propres données (client ou commande hors démo).
+  Stream<bool> surveillerDonneesReelles() => db
+      .customSelect(
+        "SELECT EXISTS(SELECT 1 FROM commande WHERE supprime = 0 AND IFNULL(appareil_origine, '') <> 'demo') "
+        "OR EXISTS(SELECT 1 FROM client WHERE supprime = 0 AND IFNULL(appareil_origine, '') <> 'demo') AS r",
+        readsFrom: {db.commandes, db.clients},
+      )
+      .watchSingle()
+      .map((r) => r.read<bool>('r'))
+      .distinct();
+}
+
+/// Carte « Bien démarrer » d'un PC neuf.
+class PremiersPas {
+  const PremiersPas({
+    required this.entreprise,
+    required this.machines,
+    required this.utilisateurs,
+    required this.telephone,
+    required this.commande,
+    required this.masque,
+  });
+  static const cleMasque = 'bien_demarrer_masque';
+
+  final bool entreprise, machines, utilisateurs, telephone, commande;
+
+  /// L'utilisateur a caché la carte (atelier sans téléphone, par exemple).
+  final bool masque;
+
+  int get faites => [entreprise, machines, utilisateurs, telephone, commande].where((x) => x).length;
+  bool get afficher => !masque && faites < 5;
 }

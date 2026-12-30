@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../device/config_appareil.dart';
+import '../../data/db/database.dart';
 import '../../domain/services/auth_service.dart';
+import '../../domain/services/demo_service.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../assistance/rapport_dialog.dart' show BoutonRapport;
@@ -59,6 +61,13 @@ class _LoginPcPageState extends ConsumerState<LoginPcPage> {
     setState(() => _enCours = false);
   }
 
+  /// Démo : ouvrir un compte de démonstration d'un clic, pour comparer ce que voit chaque rôle.
+  Future<void> _ouvrirDemo(Utilisateur u) {
+    _identifiant.text = u.identifiant!;
+    _mdp.text = DemoService.motDePasse;
+    return _connexion();
+  }
+
   Future<void> _motDePasseOublie() async {
     final l = context.l10n;
     final service = ref.read(recuperationServiceProvider);
@@ -79,6 +88,7 @@ class _LoginPcPageState extends ConsumerState<LoginPcPage> {
     final l = context.l10n;
     final config = ref.watch(configAppareilProvider);
     final atelier = ref.watch(_nomAtelierProvider).value;
+    final comptesDemo = ref.watch(comptesDemoProvider).value ?? const <Utilisateur>[];
     final large = MediaQuery.sizeOf(context).width >= 900;
 
     final formulaire = ConstrainedBox(
@@ -142,6 +152,37 @@ class _LoginPcPageState extends ConsumerState<LoginPcPage> {
                 child: Text(l.motDePasseOublie),
               ),
             ),
+            if (comptesDemo.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Container(
+                key: const Key('login-demo'),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: AppColors.infoFond, borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.demoComptesTitre,
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.bleuNuit),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final u in comptesDemo)
+                          ActionChip(
+                            key: Key('demo-compte-${u.identifiant}'),
+                            tooltip: '${u.nom} · ${u.identifiant}',
+                            label: Text(u.fonction ?? u.nom),
+                            onPressed: _enCours ? null : () => _ouvrirDemo(u),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             Center(
               child: SelecteurLangue(

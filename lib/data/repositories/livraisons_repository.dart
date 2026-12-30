@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
+import '../../core/util/periode.dart';
 import '../../core/util/recherche_sql.dart';
 import '../../domain/etapes.dart';
 import '../db/database.dart';
@@ -134,7 +135,13 @@ ORDER BY cl.societe, p.numero''',
   /// Derniers BL ; [livraisonId] : ce seul BL (facture d'un BL ancien sans tout charger).
   /// [filtre] : cherche dans TOUS les BL (n°, client, réceptionnaire, pièces livrées), pas
   /// seulement dans les [limite] derniers.
-  Stream<List<BonLivraison>> surveillerBons({int limite = 100, String? livraisonId, String filtre = '', String? clientId}) {
+  Stream<List<BonLivraison>> surveillerBons({
+    int limite = 100,
+    String? livraisonId,
+    String filtre = '',
+    String? clientId,
+    Periode? periode,
+  }) {
     final f = conditionRecherche(filtre, const [
       'l.numero_bl',
       'cl.societe',
@@ -142,14 +149,22 @@ ORDER BY cl.societe, p.numero''',
       "(SELECT group_concat(IFNULL(p.numero, '') || ' ' || p.designation || ' ' || IFNULL(p.reference, ''), ' ') FROM livraison_ligne ll "
           'JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id = l.id AND ll.supprime = 0)',
       "(SELECT group_concat(f.numero, ' ') FROM facture f WHERE f.livraison_id = l.id AND f.supprime = 0)",
-    ], premiere: 4);
+    ], premiere: 6);
     return db
         .customSelect(
           '''
 SELECT l.*, cl.societe AS societe FROM livraison l JOIN client cl ON cl.id = l.client_id
-WHERE l.supprime = 0 AND (?2 IS NULL OR l.id = ?2) AND (?3 IS NULL OR l.client_id = ?3) AND (${f.sql})
+WHERE l.supprime = 0 AND (?2 IS NULL OR l.id = ?2) AND (?3 IS NULL OR l.client_id = ?3)
+  AND (?4 IS NULL OR l.date >= ?4) AND (?5 IS NULL OR l.date < ?5) AND (${f.sql})
 ORDER BY l.date DESC, l.numero_bl DESC LIMIT ?1''',
-          variables: [Variable.withInt(limite), Variable<String>(livraisonId), Variable<String>(clientId), ...f.variables],
+          variables: [
+            Variable.withInt(limite),
+            Variable<String>(livraisonId),
+            Variable<String>(clientId),
+            Variable<String>(periode?.sqlDebut),
+            Variable<String>(periode?.sqlFin),
+            ...f.variables,
+          ],
           readsFrom: {db.livraisons, db.clients, db.livraisonLignes, db.achats, db.commandes, db.paiements, db.factures},
         )
         .watch()

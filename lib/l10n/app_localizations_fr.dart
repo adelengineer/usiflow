@@ -446,7 +446,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deconnexion => 'Se déconnecter';
 
   @override
-  String get rechercher => 'Rechercher : n° commande, pièce, BL, société…';
+  String get rechercher => 'Rechercher : n°, pièce, BL, société…';
 
   @override
   String get rechercheAucun => 'Aucun résultat.';
@@ -1405,7 +1405,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prioriteLibelle => 'Priorité';
 
   @override
-  String get rechercherPiece => 'N°, pièce, client, référence…';
+  String get rechercherPiece => 'N°, pièce, client…';
 
   @override
   String pieceAvancee(String numero) {
@@ -2553,7 +2553,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String demoChargeeAide(String pin) {
-    return 'Données de démo présentes. Ouvriers de démo sur le téléphone : PIN $pin. Retirez-les avant de travailler pour de vrai.';
+    return 'Données de démo présentes. Tous les comptes : mot de passe demo1234 sur PC, PIN $pin sur téléphone. Bureau : demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison. Retirez la démo avant de travailler pour de vrai.';
   }
 
   @override
@@ -3005,13 +3005,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get demoGrandeChargee =>
-      'Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111.';
+      'Grande démo chargée. Tous les comptes : mot de passe demo1234 sur PC, PIN 1111 sur téléphone. Bureau : demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison.';
 
   @override
   String get factureTitre => 'Facture';
 
   @override
-  String get dateLivraison => 'Livré le';
+  String get dateLivraison => 'Date de livraison';
 
   @override
   String get tva => 'TVA';
@@ -5548,4 +5548,204 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rechercherCourt => 'Rechercher…';
+
+  @override
+  String get alertesAppareil => 'Alertes de cet ordinateur';
+
+  @override
+  String get deconnexionCourt => 'Sortir';
+
+  @override
+  String get formeRond => 'Rond';
+
+  @override
+  String get formeCarre => 'Carré';
+
+  @override
+  String get formeHexagone => 'Hexagone';
+
+  @override
+  String get formePlat => 'Plat';
+
+  @override
+  String get formeTube => 'Tube';
+
+  @override
+  String get formeTole => 'Tôle / plaque';
+
+  @override
+  String get formeAutre => 'Autre';
+
+  @override
+  String get coteDiametre => 'Diamètre Ø (mm)';
+
+  @override
+  String get coteDiametreExt => 'Ø extérieur (mm)';
+
+  @override
+  String get coteCote => 'Côté (mm)';
+
+  @override
+  String get coteEntrePlats => 'Entre plats (mm)';
+
+  @override
+  String get coteLargeur => 'Largeur (mm)';
+
+  @override
+  String get coteEpaisseur => 'Épaisseur (mm)';
+
+  @override
+  String get dimensionLibre => 'Description de la dimension';
+
+  @override
+  String get dimensionLibreAide => 'Ex. Cornière 40×40×4, brut de fonderie';
+
+  @override
+  String nombreDimensions(int n) {
+    return '$n dimensions';
+  }
+
+  @override
+  String get sansMatiere => 'Matière non précisée';
+
+  @override
+  String get stockVide => 'Vide';
+
+  @override
+  String get toutesLesFormes => 'Toutes les formes';
+
+  @override
+  String get formeStock => 'Forme';
+
+  @override
+  String get rechercherMatiere => 'Matière, forme…';
+
+  @override
+  String get rechercherMachine => 'Nom de la machine, type, ouvrier…';
+
+  @override
+  String get anneePrecedente => 'Année précédente';
+
+  @override
+  String get anneeSuivante => 'Année suivante';
+
+  @override
+  String touteLAnnee(String an) {
+    return 'Toute l’année $an';
+  }
+
+  @override
+  String get entreDeuxDates => 'Du … au …';
+
+  @override
+  String get dateDeCommande => 'Date de commande';
+
+  @override
+  String get dateDuDevis => 'Date du devis';
+
+  @override
+  String get dateDuBl => 'Date du BL';
+
+  @override
+  String livreeLe(String date) {
+    return 'Livrée le $date';
+  }
+
+  @override
+  String archiveeLe(String date) {
+    return 'Archivée le $date';
+  }
+
+  @override
+  String commandeeLe(String date) {
+    return 'Commandée le $date';
+  }
+
+  @override
+  String get commandesEnCours => 'En cours';
+
+  @override
+  String get commandesTerminees => 'Terminées';
+
+  @override
+  String get commandesToutes => 'Toutes';
+
+  @override
+  String get chercherPartout => 'Chercher dans toutes les commandes';
+
+  @override
+  String get delaiPropre => 'Délai propre';
+
+  @override
+  String delaiPropreLe(String date) {
+    return 'Délai : $date';
+  }
+
+  @override
+  String get enTranches => 'Répéter en tranches';
+
+  @override
+  String get reparationCourt => 'Réparation';
+
+  @override
+  String get sectionAAffecter => 'À affecter';
+
+  @override
+  String get sectionOperationsSuivantes => 'Opérations suivantes';
+
+  @override
+  String affecterOp(int n) {
+    return 'Affecter Op. $n';
+  }
+
+  @override
+  String affecterReste(int n) {
+    return 'Affecter le reste ($n)';
+  }
+
+  @override
+  String affecterOpReste(String op, int n) {
+    return 'Op. $op : le reste ($n)';
+  }
+
+  @override
+  String get autresActions => 'Autres actions';
+
+  @override
+  String get demoComptesTitre =>
+      'Comptes de démonstration : touchez pour ouvrir';
+
+  @override
+  String get bienDemarrerTitre => 'Bien démarrer';
+
+  @override
+  String get bienDemarrerAide =>
+      'Suivez ces étapes une fois. La carte disparaît quand tout est fait.';
+
+  @override
+  String get bienDemarrerEntreprise => 'Entreprise : nom, adresse, téléphone';
+
+  @override
+  String get bienDemarrerMachines => 'Ajouter vos machines';
+
+  @override
+  String get bienDemarrerUtilisateurs =>
+      'Ajouter les utilisateurs et leurs rôles';
+
+  @override
+  String get bienDemarrerTelephone => 'Relier un téléphone (QR)';
+
+  @override
+  String get bienDemarrerCommande => 'Créer la première commande';
+
+  @override
+  String get bienDemarrerDemo => 'Essayer d\'abord avec la démo';
+
+  @override
+  String get bienDemarrerMasquer => 'Masquer';
+
+  @override
+  String bienDemarrerFaites(int n) {
+    return '$n sur 5';
+  }
 }

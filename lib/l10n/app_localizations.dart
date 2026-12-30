@@ -862,7 +862,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercher.
   ///
   /// In fr, this message translates to:
-  /// **'Rechercher : n° commande, pièce, BL, société…'**
+  /// **'Rechercher : n°, pièce, BL, société…'**
   String get rechercher;
 
   /// No description provided for @rechercheAucun.
@@ -2584,7 +2584,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercherPiece.
   ///
   /// In fr, this message translates to:
-  /// **'N°, pièce, client, référence…'**
+  /// **'N°, pièce, client…'**
   String get rechercherPiece;
 
   /// No description provided for @pieceAvancee.
@@ -4546,7 +4546,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoChargeeAide.
   ///
   /// In fr, this message translates to:
-  /// **'Données de démo présentes. Ouvriers de démo sur le téléphone : PIN {pin}. Retirez-les avant de travailler pour de vrai.'**
+  /// **'Données de démo présentes. Tous les comptes : mot de passe demo1234 sur PC, PIN {pin} sur téléphone. Bureau : demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison. Retirez la démo avant de travailler pour de vrai.'**
   String demoChargeeAide(String pin);
 
   /// No description provided for @demoSuffixe.
@@ -5314,7 +5314,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoGrandeChargee.
   ///
   /// In fr, this message translates to:
-  /// **'Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111.'**
+  /// **'Grande démo chargée. Tous les comptes : mot de passe demo1234 sur PC, PIN 1111 sur téléphone. Bureau : demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison.'**
   String get demoGrandeChargee;
 
   /// No description provided for @factureTitre.
@@ -5326,7 +5326,7 @@ abstract class AppLocalizations {
   /// No description provided for @dateLivraison.
   ///
   /// In fr, this message translates to:
-  /// **'Livré le'**
+  /// **'Date de livraison'**
   String get dateLivraison;
 
   /// No description provided for @tva.
@@ -9714,6 +9714,360 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rechercher…'**
   String get rechercherCourt;
+
+  /// No description provided for @alertesAppareil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alertes de cet ordinateur'**
+  String get alertesAppareil;
+
+  /// No description provided for @deconnexionCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortir'**
+  String get deconnexionCourt;
+
+  /// No description provided for @formeRond.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rond'**
+  String get formeRond;
+
+  /// No description provided for @formeCarre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carré'**
+  String get formeCarre;
+
+  /// No description provided for @formeHexagone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hexagone'**
+  String get formeHexagone;
+
+  /// No description provided for @formePlat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plat'**
+  String get formePlat;
+
+  /// No description provided for @formeTube.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tube'**
+  String get formeTube;
+
+  /// No description provided for @formeTole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tôle / plaque'**
+  String get formeTole;
+
+  /// No description provided for @formeAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get formeAutre;
+
+  /// No description provided for @coteDiametre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Diamètre Ø (mm)'**
+  String get coteDiametre;
+
+  /// No description provided for @coteDiametreExt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ø extérieur (mm)'**
+  String get coteDiametreExt;
+
+  /// No description provided for @coteCote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Côté (mm)'**
+  String get coteCote;
+
+  /// No description provided for @coteEntrePlats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre plats (mm)'**
+  String get coteEntrePlats;
+
+  /// No description provided for @coteLargeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Largeur (mm)'**
+  String get coteLargeur;
+
+  /// No description provided for @coteEpaisseur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épaisseur (mm)'**
+  String get coteEpaisseur;
+
+  /// No description provided for @dimensionLibre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description de la dimension'**
+  String get dimensionLibre;
+
+  /// No description provided for @dimensionLibreAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Cornière 40×40×4, brut de fonderie'**
+  String get dimensionLibreAide;
+
+  /// No description provided for @nombreDimensions.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} dimensions'**
+  String nombreDimensions(int n);
+
+  /// No description provided for @sansMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière non précisée'**
+  String get sansMatiere;
+
+  /// No description provided for @stockVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide'**
+  String get stockVide;
+
+  /// No description provided for @toutesLesFormes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les formes'**
+  String get toutesLesFormes;
+
+  /// No description provided for @formeStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forme'**
+  String get formeStock;
+
+  /// No description provided for @rechercherMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière, forme…'**
+  String get rechercherMatiere;
+
+  /// No description provided for @rechercherMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la machine, type, ouvrier…'**
+  String get rechercherMachine;
+
+  /// No description provided for @anneePrecedente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année précédente'**
+  String get anneePrecedente;
+
+  /// No description provided for @anneeSuivante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année suivante'**
+  String get anneeSuivante;
+
+  /// No description provided for @touteLAnnee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute l’année {an}'**
+  String touteLAnnee(String an);
+
+  /// No description provided for @entreDeuxDates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Du … au …'**
+  String get entreDeuxDates;
+
+  /// No description provided for @dateDeCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de commande'**
+  String get dateDeCommande;
+
+  /// No description provided for @dateDuDevis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date du devis'**
+  String get dateDuDevis;
+
+  /// No description provided for @dateDuBl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date du BL'**
+  String get dateDuBl;
+
+  /// No description provided for @livreeLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée le {date}'**
+  String livreeLe(String date);
+
+  /// No description provided for @archiveeLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivée le {date}'**
+  String archiveeLe(String date);
+
+  /// No description provided for @commandeeLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandée le {date}'**
+  String commandeeLe(String date);
+
+  /// No description provided for @commandesEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get commandesEnCours;
+
+  /// No description provided for @commandesTerminees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminées'**
+  String get commandesTerminees;
+
+  /// No description provided for @commandesToutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get commandesToutes;
+
+  /// No description provided for @chercherPartout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher dans toutes les commandes'**
+  String get chercherPartout;
+
+  /// No description provided for @delaiPropre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai propre'**
+  String get delaiPropre;
+
+  /// No description provided for @delaiPropreLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai : {date}'**
+  String delaiPropreLe(String date);
+
+  /// No description provided for @enTranches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répéter en tranches'**
+  String get enTranches;
+
+  /// No description provided for @reparationCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réparation'**
+  String get reparationCourt;
+
+  /// No description provided for @sectionAAffecter.
+  ///
+  /// In fr, this message translates to:
+  /// **'À affecter'**
+  String get sectionAAffecter;
+
+  /// No description provided for @sectionOperationsSuivantes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opérations suivantes'**
+  String get sectionOperationsSuivantes;
+
+  /// No description provided for @affecterOp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affecter Op. {n}'**
+  String affecterOp(int n);
+
+  /// No description provided for @affecterReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affecter le reste ({n})'**
+  String affecterReste(int n);
+
+  /// No description provided for @affecterOpReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Op. {op} : le reste ({n})'**
+  String affecterOpReste(String op, int n);
+
+  /// No description provided for @autresActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres actions'**
+  String get autresActions;
+
+  /// No description provided for @demoComptesTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptes de démonstration : touchez pour ouvrir'**
+  String get demoComptesTitre;
+
+  /// No description provided for @bienDemarrerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bien démarrer'**
+  String get bienDemarrerTitre;
+
+  /// No description provided for @bienDemarrerAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez ces étapes une fois. La carte disparaît quand tout est fait.'**
+  String get bienDemarrerAide;
+
+  /// No description provided for @bienDemarrerEntreprise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entreprise : nom, adresse, téléphone'**
+  String get bienDemarrerEntreprise;
+
+  /// No description provided for @bienDemarrerMachines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter vos machines'**
+  String get bienDemarrerMachines;
+
+  /// No description provided for @bienDemarrerUtilisateurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter les utilisateurs et leurs rôles'**
+  String get bienDemarrerUtilisateurs;
+
+  /// No description provided for @bienDemarrerTelephone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relier un téléphone (QR)'**
+  String get bienDemarrerTelephone;
+
+  /// No description provided for @bienDemarrerCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer la première commande'**
+  String get bienDemarrerCommande;
+
+  /// No description provided for @bienDemarrerDemo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essayer d\'abord avec la démo'**
+  String get bienDemarrerDemo;
+
+  /// No description provided for @bienDemarrerMasquer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer'**
+  String get bienDemarrerMasquer;
+
+  /// No description provided for @bienDemarrerFaites.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} sur 5'**
+  String bienDemarrerFaites(int n);
 }
 
 class _AppLocalizationsDelegate

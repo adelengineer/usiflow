@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/util/horloge.dart';
+import '../../core/util/periode.dart';
 import '../../core/util/numerotation.dart';
 import '../db/database.dart';
 import 'clients_repository.dart';
@@ -510,9 +511,15 @@ LIMIT 400''',
     return DevisDetail(devis: d, societe: c.societe, lignes: lignes);
   }
 
-  Stream<List<DevisDetail>> surveiller({int limite = 300}) =>
+  Stream<List<DevisDetail>> surveiller({int limite = 300, Periode? periode}) =>
       (db.select(db.devisEntetes)
-            ..where((d) => d.supprime.equals(false))
+            ..where(
+              (d) =>
+                  d.supprime.equals(false) &
+                  (periode == null
+                      ? const Constant(true)
+                      : d.date.isBiggerOrEqualValue(periode.debut.toUtc()) & d.date.isSmallerThanValue(periode.finExclue.toUtc())),
+            )
             ..orderBy([(d) => OrderingTerm.desc(d.date)])
             ..limit(limite))
           .watch()

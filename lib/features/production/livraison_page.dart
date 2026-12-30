@@ -46,8 +46,10 @@ class _LimiteBons extends Notifier<int> {
 
 final _limiteBonsProvider = NotifierProvider<_LimiteBons, int>(_LimiteBons.new);
 final bonsProvider = StreamProvider<List<BonLivraison>>((ref) {
-  final (texte, client) = ref.watch(filtreLivraisonProvider.select((f) => (f.texte, f.clientId)));
-  return ref.watch(livraisonsRepoProvider).surveillerBons(filtre: texte, clientId: client, limite: ref.watch(_limiteBonsProvider));
+  final (texte, client, periode) = ref.watch(filtreLivraisonProvider.select((f) => (f.texte, f.clientId, f.periode)));
+  return ref
+      .watch(livraisonsRepoProvider)
+      .surveillerBons(filtre: texte, clientId: client, periode: periode, limite: ref.watch(_limiteBonsProvider));
 });
 final _clientsBonsProvider = StreamProvider<Map<String, String>>((ref) => ref.watch(livraisonsRepoProvider).surveillerClientsBons());
 
@@ -125,6 +127,7 @@ class _LivraisonPageState extends ConsumerState<LivraisonPage> {
     };
     // « En retard » n'a de sens que pour les pièces à livrer.
     final avecRetard = i == OngletLivraison.aLivrer;
+    final avecDate = i == OngletLivraison.bons || i == OngletLivraison.aEncaisser;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -140,7 +143,9 @@ class _LivraisonPageState extends ConsumerState<LivraisonPage> {
             ),
             BarreFiltres(
               cleChamp: const Key('livraison-recherche'),
-              filtre: avecRetard ? f : f.avec(enRetard: false),
+              filtre: f.avec(enRetard: avecRetard ? null : false, periode: avecDate ? null : () => null),
+              libelleDate: avecDate ? l.dateDuBl : null,
+              maintenant: ref.watch(horlogeProvider).maintenant(),
               onChange: _filtrer,
               aide: l.rechercherLivraison,
               attente: const Duration(milliseconds: 250),
@@ -591,8 +596,10 @@ class EtiquettePaiementBl extends ConsumerWidget {
 }
 
 final aEncaisserProvider = StreamProvider<List<BlAEncaisser>>((ref) {
-  final (texte, client) = ref.watch(filtreLivraisonProvider.select((f) => (f.texte, f.clientId)));
-  return ref.watch(encaissementsRepoProvider).surveillerAEncaisser(filtre: texte, clientId: client, limite: ref.watch(_limiteBonsProvider));
+  final (texte, client, periode) = ref.watch(filtreLivraisonProvider.select((f) => (f.texte, f.clientId, f.periode)));
+  return ref
+      .watch(encaissementsRepoProvider)
+      .surveillerAEncaisser(filtre: texte, clientId: client, periode: periode, limite: ref.watch(_limiteBonsProvider));
 });
 final _soldeesEnAttenteProvider = FutureProvider.autoDispose<List<String>>((ref) {
   ref.watch(aEncaisserProvider);
@@ -676,7 +683,7 @@ class _AEncaisser extends ConsumerWidget {
               tete,
               SizedBox(
                 height: 300,
-                child: filtre.texte.isNotEmpty || filtre.clientId != null
+                child: filtre.texte.isNotEmpty || filtre.clientId != null || filtre.periode != null
                     ? AucunResultat(onEffacer: onEffacer)
                     : ListeVide(l.rienAEncaisser, icone: Icons.payments_outlined),
               ),
@@ -705,50 +712,128 @@ class _CarteBlAEncaisser extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final f = b.facture;
+    final actions = [
+      if (peut)
+        Consumer(
+          builder: (context, ref, _) {
+            final cr = ref.watch(creditClientProvider(b.livraison.clientId)).value ?? 0;
+            if (cr <= 0) return const SizedBox.shrink();
+            return OutlinedButton.icon(
+              key: Key('utiliser-credit-${b.livraison.id}'),
+              onPressed: () => executer(
+                context,
+                () => ref.read(encaissementsRepoProvider).imputerCredit(b.livraison.id, acteur: ref.read(acteurProvider)),
+              ),
+              icon: const Icon(Icons.savings_outlined, color: AppColors.vert),
+              label: Text(l.utiliserCredit(montantDa(context, cr))),
+            );
+          },
+        ),
+      BoutonFacture(livraisonId: b.livraison.id),
+      if (peut) ...[
+        FilledButton.icon(
+          key: Key('encaisser-${b.livraison.id}'),
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (_) => EncaisserDialog(b: b),
+          ),
+          icon: const Icon(Icons.payments_outlined),
+          label: Text(l.encaisser),
+        ),
+        // Action rare et lourde : dans le menu, loin d'« Encaisser ».
+        PopupMenuButton<void>(
+          key: Key('bl-actions-${b.livraison.id}'),
+          tooltip: l.autresActions,
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              key: Key('perte-${b.livraison.id}'),
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (_) => PerteDialog(b: b),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.money_off, size: 20, color: AppColors.rouge),
+                  const SizedBox(width: 10),
+                  Text(l.passerEnPerte, style: const TextStyle(color: AppColors.rouge)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    ];
+    final infos = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 10,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              '${b.livraison.numeroBl} · ${b.societe}',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.bleuNuit),
+            ),
+            Text(dateCourte(context, b.livraison.date), style: const TextStyle(color: AppColors.texteSecondaire, fontSize: 12)),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 16,
+          runSpacing: 2,
+          children: [
+            Text(
+              '${l.reste} : ${montantDa(context, b.reste)}',
+              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.orange),
+            ),
+            Text('${f != null ? l.aPayerTtc : l.montant} : ${montantDa(context, b.aPayer)}'),
+            if (b.paye > 0) Text('${l.dejaPaye} : ${montantDa(context, b.paye)}', style: const TextStyle(color: AppColors.vert)),
+            if ((b.livraison.remise ?? 0) > 0) Text('${l.remise} : ${montantDa(context, b.livraison.remise!)}'),
+            if (f != null) Text('${l.factureTitre} ${f.numero}', style: const TextStyle(color: AppColors.bleuAcier)),
+          ],
+        ),
+      ],
+    );
     return Card(
       key: Key('encaisser-carte-${b.livraison.id}'),
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${b.livraison.numeroBl} · ${b.societe}',
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.bleuNuit),
-                  ),
-                ),
-                Text(dateCourte(context, b.livraison.date), style: const TextStyle(color: AppColors.texteSecondaire, fontSize: 12)),
-              ],
+            LayoutBuilder(
+              builder: (context, c) {
+                final boutons = Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: actions,
+                );
+                return c.maxWidth < 760
+                    ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [infos, const SizedBox(height: 8), boutons])
+                    : Row(
+                        children: [
+                          Expanded(child: infos),
+                          const SizedBox(width: 12),
+                          boutons,
+                        ],
+                      );
+              },
             ),
-            const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: b.aPayer <= 0 ? 0 : (b.paye / b.aPayer).clamp(0, 1),
-                minHeight: 8,
-                backgroundColor: AppColors.neutreFond,
-                color: AppColors.vert,
+            if (b.paye > 0) ...[
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: b.aPayer <= 0 ? 0 : (b.paye / b.aPayer).clamp(0, 1),
+                  minHeight: 5,
+                  backgroundColor: AppColors.neutreFond,
+                  color: AppColors.vert,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 16,
-              runSpacing: 4,
-              children: [
-                Text('${f != null ? l.aPayerTtc : l.montant} : ${montantDa(context, b.aPayer)}'),
-                Text('${l.dejaPaye} : ${montantDa(context, b.paye)}', style: const TextStyle(color: AppColors.vert)),
-                if ((b.livraison.remise ?? 0) > 0) Text('${l.remise} : ${montantDa(context, b.livraison.remise!)}'),
-                Text(
-                  '${l.reste} : ${montantDa(context, b.reste)}',
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.orange),
-                ),
-                if (f != null) Text('${l.factureTitre} ${f.numero}', style: const TextStyle(color: AppColors.bleuAcier)),
-              ],
-            ),
+            ],
             for (final p in b.paiements)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -789,51 +874,6 @@ class _CarteBlAEncaisser extends ConsumerWidget {
                   ],
                 ),
               ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              children: [
-                if (peut)
-                  FilledButton.icon(
-                    key: Key('encaisser-${b.livraison.id}'),
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (_) => EncaisserDialog(b: b),
-                    ),
-                    icon: const Icon(Icons.payments_outlined),
-                    label: Text(l.encaisser),
-                  ),
-                BoutonFacture(livraisonId: b.livraison.id),
-                if (peut)
-                  Consumer(
-                    builder: (context, ref, _) {
-                      final cr = ref.watch(creditClientProvider(b.livraison.clientId)).value ?? 0;
-                      if (cr <= 0) return const SizedBox.shrink();
-                      return OutlinedButton.icon(
-                        key: Key('utiliser-credit-${b.livraison.id}'),
-                        onPressed: () => executer(
-                          context,
-                          () => ref.read(encaissementsRepoProvider).imputerCredit(b.livraison.id, acteur: ref.read(acteurProvider)),
-                        ),
-                        icon: const Icon(Icons.savings_outlined, color: AppColors.vert),
-                        label: Text(l.utiliserCredit(montantDa(context, cr))),
-                      );
-                    },
-                  ),
-                if (peut)
-                  TextButton.icon(
-                    key: Key('perte-${b.livraison.id}'),
-                    style: TextButton.styleFrom(foregroundColor: AppColors.rouge),
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (_) => PerteDialog(b: b),
-                    ),
-                    icon: const Icon(Icons.money_off, size: 18),
-                    label: Text(l.passerEnPerte),
-                  ),
-              ],
-            ),
           ],
         ),
       ),

@@ -6,6 +6,7 @@ import 'package:usiflow/data/repositories/commandes_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/journee_repository.dart';
+import 'package:usiflow/domain/services/auth_service.dart';
 import 'package:usiflow/domain/services/demo_service.dart';
 
 import '../helpers.dart';
@@ -110,5 +111,26 @@ void main() {
     expect(await c.db.reparerClientsCaches(), 1);
     expect(await nb("SELECT COUNT(*) AS n FROM client WHERE supprime = 0 AND id = '$clientDemo'"), 1);
     expect(await c.db.reparerClientsCaches(), 0, reason: 'les autres clients de démo, non utilisés, restent retirés');
+  });
+
+  test('démo : un compte par rôle, tous avec demo1234 et 1111, retirés avec elle', () async {
+    final c = await Contexte.creer();
+    addTearDown(c.db.close);
+    final demo = DemoService(c.db, hachage: const Hachage.rapide(), horloge: c.horloge);
+    expect(await demo.surveillerComptes().first, isEmpty);
+    await demo.charger();
+    final comptes = await demo.surveillerComptes().first;
+    expect(comptes.map((u) => u.identifiant).toSet(), DemoService.comptesBureau.map((x) => x.identifiant).toSet());
+    for (final u in comptes) {
+      expect(await c.auth.connexionMotDePasse(u.identifiant!, DemoService.motDePasse, appareilId: 'pc'), isA<ConnexionReussie>());
+    }
+    for (final u in await c.utilisateurs.avecPin()) {
+      expect(await c.auth.connexionPin(u.id, DemoService.pinOuvriers, appareilId: 'tel'), isA<ConnexionReussie>());
+    }
+    await demo.retirer();
+    expect(await demo.surveillerComptes().first, isEmpty);
+    expect(await c.auth.connexionMotDePasse('demo.chef', DemoService.motDePasse, appareilId: 'pc'), isNot(isA<ConnexionReussie>()));
+    await demo.charger(); // rechargée : pas de conflit d'identifiant
+    expect(await demo.surveillerComptes().first, hasLength(DemoService.comptesBureau.length));
   });
 }

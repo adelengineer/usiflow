@@ -17,6 +17,7 @@ import 'package:usiflow/data/repositories/machines_repository.dart';
 import 'package:usiflow/data/repositories/roles_repository.dart';
 import 'package:usiflow/device/config_appareil.dart';
 import 'package:usiflow/features/assistance/assistance_providers.dart';
+import 'package:usiflow/features/settings/rappel_copie.dart';
 import 'package:usiflow/features/shell/desktop_shell.dart';
 import 'package:usiflow/providers.dart';
 
@@ -49,6 +50,7 @@ List<Override> toutesAlertes(AppDatabase db) => [
   etatLicenceProvider.overrideWith((ref) => Stream.value(const EtatLicence(statut: StatutLicence.essai, joursRestants: 23))),
   sauvegardeServiceProvider.overrideWith((ref) async => SauvegardeService(db, dossier: Directory('absent'))),
   sauvegardesListeProvider.overrideWith((ref) async => const []),
+  donneesReellesProvider.overrideWith((ref) => Stream.value(true)),
   joursDepuisCopieExterneProvider.overrideWith((ref) => Stream.value(null)),
   santeProvider.overrideWith(_SanteDisque.new),
   echecSauvegardeProvider.overrideWith(_SauvegardeRatee.new),
@@ -184,27 +186,48 @@ void main() {
   });
 
   for (final taille in const [Size(1456, 819), Size(1100, 700), Size(1920, 1080)]) {
-    testWidgets('Recherche globale avec toutes les alertes affichées, fenêtre ${taille.width.toInt()}', (tester) async {
-      await tester.runAsync(() async {
-        await _police('IBMPlexSans');
-        await _police('IBMPlexSansArabic');
-      });
-      await ouvrir(tester, taille: taille, alertes: true);
-      for (final cle in ['bandeau-licence', 'rappel-copie-externe', 'alerte-sante', 'alerte-sauvegarde', 'alertes-delai']) {
-        expect(find.byKey(Key(cle)).hitTestable(), findsOneWidget, reason: cle);
-      }
-      expect(tester.getSize(find.byKey(const Key('recherche'))).width, greaterThanOrEqualTo(260));
-      await tester.enterText(find.byKey(const Key('recherche')), 'palier');
-      await stabiliser(tester);
-      expect(tester.takeException(), isNull);
-      final resultat = find.byWidgetPredicate((w) => w is ListTile && '${w.key}'.contains('resultat-'));
-      expect(resultat.hitTestable(), findsOneWidget);
-      expect(find.descendant(of: resultat, matching: find.text('SARL Atlas')), findsOneWidget);
-      await tester.tap(resultat);
-      await stabiliser(tester);
-      expect(tester.widget<DesktopShell>(find.byType(DesktopShell)).chemin, '/app/commandes');
-      await fermer(tester, c.db);
-    });
+    testWidgets(
+      'Recherche globale avec toutes les alertes affichées, fenêtre ${taille.width.toInt()}',
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+      (tester) async {
+        await tester.runAsync(() async {
+          await _police('IBMPlexSans');
+          await _police('IBMPlexSansArabic');
+        });
+        await ouvrir(tester, taille: taille, alertes: true);
+        expect(find.byKey(const Key('alertes-delai')).hitTestable(), findsOneWidget);
+        // Pas assez de place pour les écrire toutes : un seul bouton ouvre leur liste.
+        final liste = find.byKey(const Key('alertes-appareil'));
+        final repliees = liste.evaluate().isNotEmpty;
+        if (repliees) {
+          await tester.tap(liste);
+          await stabiliser(tester);
+        }
+        for (final cle in ['bandeau-licence', 'rappel-copie-externe', 'alerte-sante', 'alerte-sauvegarde']) {
+          expect(find.byKey(Key(cle)).hitTestable(), findsOneWidget, reason: cle);
+        }
+        if (repliees) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await stabiliser(tester);
+        }
+        // Rien ne touche le champ de recherche.
+        final champ = tester.getRect(find.byKey(const Key('recherche')));
+        for (final b in [find.byKey(const Key('alertes-delai')), if (repliees) liste]) {
+          expect(champ.overlaps(tester.getRect(b)), isFalse);
+        }
+        expect(tester.getSize(find.byKey(const Key('recherche'))).width, greaterThanOrEqualTo(330));
+        await tester.enterText(find.byKey(const Key('recherche')), 'palier');
+        await stabiliser(tester);
+        expect(tester.takeException(), isNull);
+        final resultat = find.byWidgetPredicate((w) => w is ListTile && '${w.key}'.contains('resultat-'));
+        expect(resultat.hitTestable(), findsOneWidget);
+        expect(find.descendant(of: resultat, matching: find.text('SARL Atlas')), findsOneWidget);
+        await tester.tap(resultat);
+        await stabiliser(tester);
+        expect(tester.widget<DesktopShell>(find.byType(DesktopShell)).chemin, '/app/commandes');
+        await fermer(tester, c.db);
+      },
+    );
   }
 
   test('retraits annulés : PIN de l’utilisateur, ouvriers de la machine et rôle sont remis ; devis démo supprimable', () async {

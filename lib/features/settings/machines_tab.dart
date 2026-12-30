@@ -77,7 +77,7 @@ class MachinesTab extends ConsumerWidget {
           actions: [
             ChampRechercheListe(
               cleChamp: const Key('recherche-machine'),
-              aide: l.rechercheParametres,
+              aide: l.rechercherMachine,
               valeur: recherche,
               onChange: ref.read(_rechercheMachinesProvider.notifier).changer,
             ),

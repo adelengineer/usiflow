@@ -489,6 +489,10 @@ void main() {
     await stabiliser(tester);
     await tester.tap(find.byKey(const Key('annulation-valider')));
     await stabiliser(tester);
+    // Annulée : elle quitte « En cours » et se retrouve dans « Terminées ».
+    expect(find.byKey(Key('menu-commande-${a.commande}')), findsNothing);
+    await tester.tap(find.text('Terminées'));
+    await stabiliser(tester);
     expect(find.textContaining('Annulée'), findsOneWidget);
     expect((await tester.runAsync(() => a.flux.piece(a.piece)))!.statut, 'annulee');
     await fermer(tester, c.db);
@@ -812,7 +816,7 @@ void main() {
     expect(find.textContaining('Aucun article en stock'), findsOneWidget);
     await tester.tap(find.byKey(const Key('stock-nouvel-article')));
     await stabiliser(tester);
-    await tester.enterText(find.byKey(const Key('article-dimension')), 'Ø45');
+    await tester.enterText(find.byKey(const Key('article-cote-0')), '45');
     await tester.enterText(find.byKey(const Key('article-quantite')), '2,5');
     await tester.tap(find.byKey(const Key('article-enregistrer')));
     await stabiliser(tester);

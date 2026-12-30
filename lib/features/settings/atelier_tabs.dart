@@ -18,8 +18,10 @@ import '../../data/repositories/tarification_repository.dart';
 import '../../domain/services/demo_service.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../production/alertes_delai.dart';
+import '../production/commun_production.dart' show ltr, montantDa;
 import '../production/whatsapp_dialog.dart';
 
 // ======================================================================= Entreprise
@@ -652,20 +654,37 @@ class _NumerotationTabState extends ConsumerState<NumerotationTab> {
 // ======================================================================= Matières
 final _matieresToutesProvider = StreamProvider<List<Matiere>>((ref) => ref.watch(matieresRepoProvider).surveiller(inclureInactives: true));
 
-class MatieresTab extends ConsumerWidget {
+class MatieresTab extends ConsumerStatefulWidget {
   const MatieresTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MatieresTab> createState() => _MatieresTabState();
+}
+
+class _MatieresTabState extends ConsumerState<MatieresTab> {
+  String _recherche = '';
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final modifiable = ref.watch(peutModifierReferentielProvider);
-    final matieres = ref.watch(_matieresToutesProvider).value ?? const <Matiere>[];
+    final toutes = ref.watch(_matieresToutesProvider).value ?? const <Matiere>[];
+    final matieres = [
+      for (final m in toutes)
+        if (correspond(_recherche, [m.nom, m.forme])) m,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BarreOnglet(
           aide: l.aideMatieres,
           actions: [
+            ChampRechercheListe(
+              cleChamp: const Key('recherche-matiere'),
+              aide: l.rechercherMatiere,
+              valeur: _recherche,
+              onChange: (v) => setState(() => _recherche = v),
+            ),
             FilledButton.icon(
               key: const Key('nouvelle-matiere'),
               onPressed: modifiable ? () => showDialog<void>(context: context, builder: (_) => const MatiereDialog()) : null,
@@ -675,7 +694,9 @@ class MatieresTab extends ConsumerWidget {
           ],
         ),
         Expanded(
-          child: matieres.isEmpty
+          child: matieres.isEmpty && toutes.isNotEmpty
+              ? AucunResultat(onEffacer: () => setState(() => _recherche = ''))
+              : matieres.isEmpty
               ? Center(
                   child: Text(l.aucuneMatiere, style: const TextStyle(color: AppColors.texteSecondaire)),
                 )
@@ -693,7 +714,7 @@ class MatieresTab extends ConsumerWidget {
                         subtitle: Text(
                           [
                             if (m.forme != null) m.forme!,
-                            m.prixUnitaire == null ? l.prixNonSaisi : '${m.prixUnitaire!.toStringAsFixed(2)} DA/${m.unite}',
+                            m.prixUnitaire == null ? l.prixNonSaisi : ltr('${montantDa(context, m.prixUnitaire!)}/${m.unite}'),
                             if (!m.actif) l.motifDesactive,
                           ].join(' · '),
                         ),

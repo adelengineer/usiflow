@@ -443,7 +443,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deconnexion => 'Sign out';
 
   @override
-  String get rechercher => 'Search: order no., part, delivery note, company…';
+  String get rechercher => 'Search: no., part, delivery, company…';
 
   @override
   String get rechercheAucun => 'No results.';
@@ -1395,7 +1395,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prioriteLibelle => 'Priority';
 
   @override
-  String get rechercherPiece => 'No., part, client, reference…';
+  String get rechercherPiece => 'No., part, client…';
 
   @override
   String pieceAvancee(String numero) {
@@ -2542,7 +2542,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String demoChargeeAide(String pin) {
-    return 'Demo data present. Demo workers on the phone: PIN $pin. Remove it before real work.';
+    return 'Demo data is present. All accounts: password demo1234 on PC, PIN $pin on phone. Office: demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison. Remove the demo before real work.';
   }
 
   @override
@@ -2993,13 +2993,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoGrandeChargee =>
-      'Large demo loaded. Office: login demo.chef, password demo1234. Workers: PIN 1111.';
+      'Large demo loaded. All accounts: password demo1234 on PC, PIN 1111 on phone. Office: demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison.';
 
   @override
   String get factureTitre => 'Invoice';
 
   @override
-  String get dateLivraison => 'Delivered on';
+  String get dateLivraison => 'Delivery date';
 
   @override
   String get tva => 'VAT';
@@ -5517,4 +5517,202 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rechercherCourt => 'Search…';
+
+  @override
+  String get alertesAppareil => 'Alerts for this computer';
+
+  @override
+  String get deconnexionCourt => 'Sign out';
+
+  @override
+  String get formeRond => 'Round';
+
+  @override
+  String get formeCarre => 'Square';
+
+  @override
+  String get formeHexagone => 'Hexagon';
+
+  @override
+  String get formePlat => 'Flat';
+
+  @override
+  String get formeTube => 'Tube';
+
+  @override
+  String get formeTole => 'Sheet / plate';
+
+  @override
+  String get formeAutre => 'Other';
+
+  @override
+  String get coteDiametre => 'Diameter Ø (mm)';
+
+  @override
+  String get coteDiametreExt => 'Outer Ø (mm)';
+
+  @override
+  String get coteCote => 'Side (mm)';
+
+  @override
+  String get coteEntrePlats => 'Across flats (mm)';
+
+  @override
+  String get coteLargeur => 'Width (mm)';
+
+  @override
+  String get coteEpaisseur => 'Thickness (mm)';
+
+  @override
+  String get dimensionLibre => 'Size description';
+
+  @override
+  String get dimensionLibreAide => 'E.g. Angle 40×40×4, raw casting';
+
+  @override
+  String nombreDimensions(int n) {
+    return '$n sizes';
+  }
+
+  @override
+  String get sansMatiere => 'No material set';
+
+  @override
+  String get stockVide => 'Empty';
+
+  @override
+  String get toutesLesFormes => 'All shapes';
+
+  @override
+  String get formeStock => 'Shape';
+
+  @override
+  String get rechercherMatiere => 'Material, shape…';
+
+  @override
+  String get rechercherMachine => 'Machine name, type, worker…';
+
+  @override
+  String get anneePrecedente => 'Previous year';
+
+  @override
+  String get anneeSuivante => 'Next year';
+
+  @override
+  String touteLAnnee(String an) {
+    return 'Whole year $an';
+  }
+
+  @override
+  String get entreDeuxDates => 'From … to …';
+
+  @override
+  String get dateDeCommande => 'Order date';
+
+  @override
+  String get dateDuDevis => 'Quote date';
+
+  @override
+  String get dateDuBl => 'Delivery note date';
+
+  @override
+  String livreeLe(String date) {
+    return 'Delivered $date';
+  }
+
+  @override
+  String archiveeLe(String date) {
+    return 'Archived $date';
+  }
+
+  @override
+  String commandeeLe(String date) {
+    return 'Ordered $date';
+  }
+
+  @override
+  String get commandesEnCours => 'In progress';
+
+  @override
+  String get commandesTerminees => 'Finished';
+
+  @override
+  String get commandesToutes => 'All';
+
+  @override
+  String get chercherPartout => 'Search all orders';
+
+  @override
+  String get delaiPropre => 'Own deadline';
+
+  @override
+  String delaiPropreLe(String date) {
+    return 'Deadline: $date';
+  }
+
+  @override
+  String get enTranches => 'Repeat in batches';
+
+  @override
+  String get reparationCourt => 'Repair';
+
+  @override
+  String get sectionAAffecter => 'To assign';
+
+  @override
+  String get sectionOperationsSuivantes => 'Next operations';
+
+  @override
+  String affecterOp(int n) {
+    return 'Assign Op. $n';
+  }
+
+  @override
+  String affecterReste(int n) {
+    return 'Assign the rest ($n)';
+  }
+
+  @override
+  String affecterOpReste(String op, int n) {
+    return 'Op. $op: the rest ($n)';
+  }
+
+  @override
+  String get autresActions => 'Other actions';
+
+  @override
+  String get demoComptesTitre => 'Demo accounts: tap to open';
+
+  @override
+  String get bienDemarrerTitre => 'Getting started';
+
+  @override
+  String get bienDemarrerAide =>
+      'Follow these steps once. The card goes away when everything is done.';
+
+  @override
+  String get bienDemarrerEntreprise => 'Company: name, address, phone';
+
+  @override
+  String get bienDemarrerMachines => 'Add your machines';
+
+  @override
+  String get bienDemarrerUtilisateurs => 'Add users and their roles';
+
+  @override
+  String get bienDemarrerTelephone => 'Connect a phone (QR)';
+
+  @override
+  String get bienDemarrerCommande => 'Create the first order';
+
+  @override
+  String get bienDemarrerDemo => 'Try the demo first';
+
+  @override
+  String get bienDemarrerMasquer => 'Hide';
+
+  @override
+  String bienDemarrerFaites(int n) {
+    return '$n of 5';
+  }
 }

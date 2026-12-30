@@ -6,8 +6,9 @@ import '../../core/diagnostic/controle_sante.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/alerte_barre.dart';
 import '../production/commun_production.dart' show ltr;
-import '../settings/rappel_copie.dart' show AlerteSauvegarde;
+import '../settings/rappel_copie.dart' show delaiAlerteSauvegarde;
 import 'assistance_providers.dart';
 import 'rapport_dialog.dart';
 
@@ -28,68 +29,50 @@ String tailleLisible(int octets) {
 /// La fenêtre « base endommagée » s'ouvre toute seule une fois par démarrage.
 final _dejaMontreProvider = Provider<List<bool>>((ref) => [false]);
 
-/// Barre du haut du PC : base endommagée ou disque presque plein. Rien si tout va bien.
-/// Visible par tous les comptes ; un appui explique quoi faire.
-class AlerteSante extends ConsumerStatefulWidget {
-  const AlerteSante({super.key});
-
-  @override
-  ConsumerState<AlerteSante> createState() => _AlerteSanteState();
-}
-
-class _AlerteSanteState extends ConsumerState<AlerteSante> {
-  void _expliquer((String, String) m, bool danger) => showDialog<void>(
-    context: context,
-    builder: (c) => AlertDialog(
-      key: const Key('sante-dialogue'),
-      icon: Icon(Icons.warning_amber_rounded, color: danger ? AppColors.rouge : AppColors.orange, size: 36),
-      title: Text(m.$1),
-      content: SizedBox(width: 440, child: Text(m.$2)),
-      actions: [
-        TextButton(
-          onPressed: () {
-            Navigator.of(c).pop();
-            ouvrirRapport(context, ref);
-          },
-          child: Text(c.l10n.rapportBouton),
-        ),
-        FilledButton(onPressed: () => Navigator.of(c).pop(), child: Text(c.l10n.actionFermer)),
-      ],
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final r = ref.watch(santeProvider).value;
-    final m = messageSante(context.l10n, r, serveur: ref.watch(estServeurProvider));
-    if (r == null || m == null) return const SizedBox.shrink();
-    final danger = r.niveau == NiveauSante.danger;
-    final montre = ref.read(_dejaMontreProvider);
-    if (r.baseIntacte == false && !montre.first) {
-      montre[0] = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _expliquer(m, true);
-      });
-    }
-    final couleur = danger ? AppColors.rouge : AppColors.orange;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 10),
-      child: Tooltip(
-        message: m.$2,
-        child: ActionChip(
-          key: const Key('alerte-sante'),
-          backgroundColor: danger ? AppColors.erreurFond : AppColors.alerteFond,
-          side: BorderSide(color: couleur.withValues(alpha: 0.5)),
-          avatar: Icon(r.baseIntacte == false ? Icons.report_gmailerrorred : Icons.storage, color: couleur, size: 18),
-          label: Text(
-            m.$1,
-            style: TextStyle(color: danger ? AppColors.rouge : AppColors.alerteTexte, fontWeight: FontWeight.w600),
-          ),
-          onPressed: () => _expliquer(m, danger),
-        ),
+void _expliquer(BuildContext context, WidgetRef ref, (String, String) m, bool danger) => showDialog<void>(
+  context: context,
+  builder: (c) => AlertDialog(
+    key: const Key('sante-dialogue'),
+    icon: Icon(Icons.warning_amber_rounded, color: danger ? AppColors.rouge : AppColors.orange, size: 36),
+    title: Text(m.$1),
+    content: SizedBox(width: 440, child: Text(m.$2)),
+    actions: [
+      TextButton(
+        onPressed: () {
+          Navigator.of(c).pop();
+          ouvrirRapport(context, ref);
+        },
+        child: Text(c.l10n.rapportBouton),
       ),
-    );
+      FilledButton(onPressed: () => Navigator.of(c).pop(), child: Text(c.l10n.actionFermer)),
+    ],
+  ),
+);
+
+/// Barre du haut du PC : base endommagée ou disque presque plein. Null si tout va bien.
+/// Visible par tous les comptes ; un appui explique quoi faire.
+AlerteBarre? alerteSante(BuildContext context, WidgetRef ref) {
+  final r = ref.watch(santeProvider).value;
+  final m = messageSante(context.l10n, r, serveur: ref.watch(estServeurProvider));
+  if (r == null || m == null) return null;
+  final danger = r.niveau == NiveauSante.danger;
+  final montre = ref.read(_dejaMontreProvider);
+  if (r.baseIntacte == false && !montre.first) {
+    montre[0] = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) _expliquer(context, ref, m, true);
+    });
   }
+  return AlerteBarre(
+    cle: 'alerte-sante',
+    icone: r.baseIntacte == false ? Icons.report_gmailerrorred : Icons.storage,
+    texte: m.$1,
+    aide: m.$2,
+    couleur: danger ? AppColors.rouge : AppColors.orange,
+    fond: danger ? AppColors.erreurFond : AppColors.alerteFond,
+    couleurTexte: danger ? AppColors.rouge : AppColors.alerteTexte,
+    action: () => _expliquer(context, ref, m, danger),
+  );
 }
 
 /// Paramètres → Santé et assistance.
@@ -188,8 +171,7 @@ class SanteTab extends ConsumerWidget {
   Widget _ligneSauvegarde(AppLocalizations l, WidgetRef ref, DateFormat format) {
     final derniere = ref.watch(sauvegardesListeProvider).value?.firstOrNull;
     final echec = ref.watch(echecSauvegardeProvider) != null;
-    final ancienne =
-        derniere != null && ref.read(horlogeProvider).maintenant().toLocal().difference(derniere.date) > AlerteSauvegarde.delaiAlerte;
+    final ancienne = derniere != null && ref.read(horlogeProvider).maintenant().toLocal().difference(derniere.date) > delaiAlerteSauvegarde;
     return _Ligne(
       cle: 'sauvegarde',
       titre: l.santeSauvegarde,

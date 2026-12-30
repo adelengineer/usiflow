@@ -59,7 +59,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.39';
+const versionApplication = '0.3.40';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -130,6 +130,10 @@ final changementsCommandeRepoProvider = Provider(
     horloge: ref.watch(horlogeProvider),
   ),
 );
+
+/// Comptes à proposer sur l'écran de connexion, tant qu'une démo est chargée.
+final comptesDemoProvider = StreamProvider<List<Utilisateur>>((ref) => ref.watch(demoServiceProvider).surveillerComptes());
+
 final demoServiceProvider = Provider(
   (ref) => DemoService(
     ref.watch(databaseProvider),

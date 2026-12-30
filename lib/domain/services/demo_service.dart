@@ -41,8 +41,40 @@ class DemoService {
   static const cle = 'demo_donnees';
   static const appareil = 'demo';
 
-  /// PIN des ouvriers de démonstration (affiché dans l'écran).
+  /// Le même code pour TOUS les comptes de démonstration (affiché dans l'écran) :
+  /// on passe d'un rôle à l'autre pour essayer. PIN sur téléphone, mot de passe sur PC.
   static const pinOuvriers = '1111';
+  static const motDePasse = 'demo1234';
+
+  /// Comptes du bureau, les mêmes dans les deux démos : un par rôle.
+  static const comptesBureau = [
+    (nom: 'Rachid Hamidi', identifiant: 'demo.chef', fonction: 'Chef d\'atelier', role: 'responsable'),
+    (nom: 'Nadia Ouali', identifiant: 'demo.methodes', fonction: 'Ingénieur méthodes', role: 'ingenieur'),
+    (nom: 'Sofiane Rahmani', identifiant: 'demo.achats', fonction: 'Acheteur', role: 'achats'),
+    (nom: 'Amel Bensalem', identifiant: 'demo.controle', fonction: 'Contrôleuse qualité', role: 'controle'),
+    (nom: 'Samia Kaci', identifiant: 'demo.compta', fonction: 'Comptable', role: 'facturation'),
+    (nom: 'Mourad Tebbal', identifiant: 'demo.livraison', fonction: 'Magasinier', role: 'livraison'),
+  ];
+
+  /// Identifiant libre : une démo retirée puis rechargée garde ses anciens comptes (supprimés) en base.
+  static Future<String> identifiantLibre(AppDatabase db, String souhaite) async {
+    final pris = {
+      for (final r in await db.customSelect('SELECT identifiant FROM utilisateur WHERE identifiant IS NOT NULL').get())
+        r.read<String>('identifiant'),
+    };
+    var ident = souhaite;
+    for (var i = 2; pris.contains(ident); i++) {
+      ident = '$souhaite$i';
+    }
+    return ident;
+  }
+
+  /// Comptes de démonstration du bureau, à proposer sur l'écran de connexion du PC.
+  Stream<List<Utilisateur>> surveillerComptes() =>
+      (db.select(db.utilisateurs)
+            ..where((u) => u.appareilOrigine.equals(appareil) & u.identifiant.isNotNull() & u.actif.equals(true) & u.supprime.equals(false))
+            ..orderBy([(u) => OrderingTerm.asc(u.createdAt), (u) => OrderingTerm.asc(u.identifiant)]))
+          .watch();
 
   Future<bool> estChargee() async {
     final r = await (db.select(db.parametres)..where((p) => p.cle.equals(cle))).getSingleOrNull();
@@ -93,11 +125,21 @@ class DemoService {
     final karim = await ouvrier('Karim');
     final yacine = await ouvrier('Yacine');
     final samir = await ouvrier('Samir');
-    final chef = await utilisateurs.creer(
-      SaisieUtilisateur(nom: 'Chef d\'atelier ($suffixe)', pin: pinOuvriers, roleIds: {await role('responsable')}),
-      acteur: acteurSys,
-    );
-    final resp = Acteur(utilisateurId: chef, appareilId: appareil);
+    final bureau = <String, String>{};
+    for (final x in comptesBureau) {
+      bureau[x.role] = await utilisateurs.creer(
+        SaisieUtilisateur(
+          nom: '${x.nom} ($suffixe)',
+          identifiant: await identifiantLibre(db, x.identifiant),
+          motDePasse: motDePasse,
+          pin: pinOuvriers,
+          fonction: x.fonction,
+          roleIds: {await role(x.role)},
+        ),
+        acteur: acteurSys,
+      );
+    }
+    final resp = Acteur(utilisateurId: bureau['responsable'], appareilId: appareil);
 
     // --- Machines
     final tourCn = await machines.creer(

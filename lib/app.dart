@@ -6,6 +6,7 @@ import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
 import 'device/fenetre.dart';
 import 'features/assistance/assistance_providers.dart';
+import 'features/commun/choix_periode.dart' show appliquerMoisAlgeriens;
 import 'l10n/l10n.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -33,6 +34,7 @@ class UsiFlowApp extends ConsumerWidget {
       theme: buildAppTheme(locale),
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) {
+        appliquerMoisAlgeriens();
         final contenu = CallbackShortcuts(
           bindings: {const SingleActivator(LogicalKeyboardKey.f11): basculerPleinEcran},
           child: child ?? const SizedBox.shrink(),

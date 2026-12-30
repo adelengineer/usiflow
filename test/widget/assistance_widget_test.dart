@@ -93,7 +93,7 @@ void main() {
     await tester.tap(find.text('Fermer'));
     await stabiliser(tester);
     await _connecter(tester);
-    expect(find.text('Disque presque plein'), findsOneWidget);
+    expect(find.byKey(const Key('alerte-sante')), findsOneWidget);
     expect(find.byKey(const Key('sante-dialogue')), findsNothing);
     await fermer(tester, c.db);
   });

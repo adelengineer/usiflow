@@ -31,12 +31,28 @@ class _LimiteCommandes extends Notifier<int> {
 }
 
 final _limiteCommandesProvider = NotifierProvider<_LimiteCommandes, int>(_LimiteCommandes.new);
+
+/// En cours (par défaut), terminées ou toutes.
+class _StatutChoisi extends Notifier<StatutCommandes> {
+  @override
+  StatutCommandes build() => StatutCommandes.enCours;
+  void choisir(StatutCommandes s) => state = s;
+}
+
+final statutCommandesProvider = NotifierProvider<_StatutChoisi, StatutCommandes>(_StatutChoisi.new);
 const _cleFiltre = 'commandes';
 final commandesListeProvider = StreamProvider<List<CommandeResume>>((ref) {
   final f = ref.watch(filtresEtapesProvider.select((m) => m[_cleFiltre])) ?? FiltreListe.vide;
   return ref
       .watch(commandesRepoProvider)
-      .surveiller(filtre: f.texte, clientId: f.clientId, enRetard: f.enRetard, limite: ref.watch(_limiteCommandesProvider));
+      .surveiller(
+        filtre: f.texte,
+        clientId: f.clientId,
+        enRetard: f.enRetard,
+        periode: f.periode,
+        statut: ref.watch(statutCommandesProvider),
+        limite: ref.watch(_limiteCommandesProvider),
+      );
 });
 final _clientsCommandesProvider = StreamProvider<Map<String, String>>(
   (ref) => ref.watch(suiviRepoProvider).surveillerClients(inclureArchives: true),
@@ -62,6 +78,13 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
       _jetonCible = c.jeton;
       return;
     }
+    // Une commande terminée n'est pas dans « En cours » : on montre toutes les commandes.
+    if (ref.read(statutCommandesProvider) != StatutCommandes.toutes) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(statutCommandesProvider.notifier).choisir(StatutCommandes.toutes);
+      });
+      return;
+    }
     final suivant = filtre.actif ? FiltreListe.vide : FiltreListe(texte: c.numero);
     if (!filtre.actif) _jetonCible = c.jeton;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -76,6 +99,7 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
     final session = ref.watch(sessionProvider)!;
     final peutValider = session.permissions.confirme(EtapeCode.commande);
     final liste = ref.watch(commandesListeProvider);
+    final statut = ref.watch(statutCommandesProvider);
     _suivreCible(ciblePour(ref.watch(cibleProvider), Section.commandes), liste.isLoading ? null : liste.value, filtre);
     final plus = (liste.value?.length ?? 0) >= ref.watch(_limiteCommandesProvider);
     return Column(
@@ -89,7 +113,20 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
               icon: const Icon(Icons.add),
               label: Text(l.nouvelleCommande),
             ),
+            SegmentedButton<StatutCommandes>(
+              key: const Key('commandes-statut'),
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: StatutCommandes.enCours, label: Text(l.commandesEnCours)),
+                ButtonSegment(value: StatutCommandes.terminees, label: Text(l.commandesTerminees)),
+                ButtonSegment(value: StatutCommandes.toutes, label: Text(l.commandesToutes)),
+              ],
+              selected: {statut},
+              onSelectionChanged: (s) => ref.read(statutCommandesProvider.notifier).choisir(s.first),
+            ),
             BarreFiltres(
+              libelleDate: l.dateDeCommande,
+              maintenant: ref.watch(horlogeProvider).maintenant(),
               cleChamp: const Key('commandes-recherche'),
               filtre: filtre,
               onChange: _filtrer,
@@ -105,7 +142,17 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
             data: (cmds) => cmds.isEmpty && filtre.actif
-                ? AucunResultat(onEffacer: () => _filtrer(FiltreListe.vide))
+                ? AucunResultat(
+                    onEffacer: () => _filtrer(FiltreListe.vide),
+                    autre: statut == StatutCommandes.toutes
+                        ? null
+                        : FilledButton.tonalIcon(
+                            key: const Key('commandes-chercher-partout'),
+                            onPressed: () => ref.read(statutCommandesProvider.notifier).choisir(StatutCommandes.toutes),
+                            icon: const Icon(Icons.search, size: 18),
+                            label: Text(l.chercherPartout),
+                          ),
+                  )
                 : cmds.isEmpty
                 ? ListeVide(l.aucuneCommande, icone: Icons.receipt_long_outlined)
                 : Card(
@@ -157,6 +204,10 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(l.nombrePieces(c.nombrePieces), style: const TextStyle(fontSize: 12)),
+                                Text(
+                                  l.commandeeLe(dateCourte(context, c.commande.dateCommande)),
+                                  style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
+                                ),
                                 TexteDelai(c.commande.delai, actif: c.piecesArchivees < c.nombrePieces),
                                 if (c.commande.matiereClient)
                                   Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
@@ -166,8 +217,9 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
                                     icone: Icons.description_outlined,
                                     couleur: AppColors.bleuAcier,
                                   )
-                                else if (c.commande.statut != 'annulee')
-                                  Etiquette(l.bcClientManquant, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+                                // Simple rappel, en gris : beaucoup de clients n'envoient jamais de BC.
+                                else if (c.commande.statut != 'annulee' && c.piecesArchivees < c.nombrePieces)
+                                  Text(l.bcClientManquant, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
                                 if (c.commande.ouverte)
                                   Etiquette(l.commandeOuverte, icone: Icons.view_week_outlined, couleur: AppColors.bleuAcier),
                                 if (c.commande.statut == 'annulee')
@@ -556,6 +608,29 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
     );
   }
 
+  Widget _option({
+    required String cle,
+    required String aide,
+    required IconData icone,
+    required String texte,
+    required VoidCallback onPressed,
+    bool actif = false,
+  }) => Tooltip(
+    message: aide,
+    child: TextButton.icon(
+      key: Key(cle),
+      style: TextButton.styleFrom(
+        foregroundColor: actif ? AppColors.orange : AppColors.bleuAcier,
+        backgroundColor: actif ? AppColors.alerteFond : null,
+        minimumSize: const Size(0, 34),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+      ),
+      onPressed: onPressed,
+      icon: Icon(actif ? Icons.check : icone, size: 18),
+      label: Text(texte),
+    ),
+  );
+
   Widget _ligne(BuildContext context, int i, _Ligne x) {
     final l = context.l10n;
     return Padding(
@@ -646,38 +721,6 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
                 ),
               ),
               IconButton(
-                key: Key('cmd-delai-ligne-$i'),
-                tooltip: x.delai == null ? l.delaiLigneAide : '${l.delai} : ${dateCourte(context, x.delai!)}',
-                isSelected: x.delai != null,
-                selectedIcon: const Icon(Icons.event_available, color: AppColors.bleuAcier),
-                onPressed: () async {
-                  if (x.delai != null) return setState(() => x.delai = null);
-                  final now = ref.read(horlogeProvider).maintenant();
-                  final d = await showDatePicker(
-                    context: context,
-                    initialDate: _delai ?? now.add(const Duration(days: 7)),
-                    firstDate: DateTime(now.year, now.month, now.day),
-                    lastDate: now.add(const Duration(days: 730)),
-                  );
-                  if (d != null) setState(() => x.delai = delaiDuJour(d));
-                },
-                icon: const Icon(Icons.event_outlined),
-              ),
-              IconButton(
-                key: Key('cmd-tranches-$i'),
-                tooltip: l.repeterEnTranches,
-                onPressed: () => _tranches(i),
-                icon: const Icon(Icons.view_week_outlined),
-              ),
-              IconButton(
-                key: Key('cmd-reparation-$i'),
-                tooltip: l.reparationAide,
-                isSelected: x.reparation,
-                selectedIcon: const Icon(Icons.handyman, color: AppColors.orange),
-                onPressed: () => setState(() => x.reparation = !x.reparation),
-                icon: const Icon(Icons.handyman_outlined),
-              ),
-              IconButton(
                 tooltip: l.actionSupprimer,
                 onPressed: _lignes.length == 1
                     ? null
@@ -689,6 +732,48 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
                 icon: const Icon(Icons.close),
               ),
             ],
+          ),
+          // Options de la ligne, écrites en toutes lettres.
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 26, top: 4),
+            child: Wrap(
+              spacing: 4,
+              children: [
+                _option(
+                  cle: 'cmd-delai-ligne-$i',
+                  aide: l.delaiLigneAide,
+                  icone: x.delai == null ? Icons.event_outlined : Icons.event_available,
+                  texte: x.delai == null ? l.delaiPropre : l.delaiPropreLe(dateCourte(context, x.delai!)),
+                  actif: x.delai != null,
+                  onPressed: () async {
+                    if (x.delai != null) return setState(() => x.delai = null);
+                    final now = ref.read(horlogeProvider).maintenant();
+                    final d = await showDatePicker(
+                      context: context,
+                      initialDate: _delai ?? now.add(const Duration(days: 7)),
+                      firstDate: DateTime(now.year, now.month, now.day),
+                      lastDate: now.add(const Duration(days: 730)),
+                    );
+                    if (d != null) setState(() => x.delai = delaiDuJour(d));
+                  },
+                ),
+                _option(
+                  cle: 'cmd-tranches-$i',
+                  aide: l.repeterEnTranches,
+                  icone: Icons.view_week_outlined,
+                  texte: l.enTranches,
+                  onPressed: () => _tranches(i),
+                ),
+                _option(
+                  cle: 'cmd-reparation-$i',
+                  aide: l.reparationAide,
+                  icone: x.reparation ? Icons.handyman : Icons.handyman_outlined,
+                  texte: l.reparationCourt,
+                  actif: x.reparation,
+                  onPressed: () => setState(() => x.reparation = !x.reparation),
+                ),
+              ],
+            ),
           ),
           if (x.reparation)
             Padding(

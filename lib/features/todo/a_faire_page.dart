@@ -18,6 +18,7 @@ import '../commun/widgets.dart';
 import '../../providers.dart';
 import '../../router.dart';
 import '../shell/sections.dart';
+import 'bien_demarrer.dart';
 
 /// « À faire maintenant » : tuiles par type d'action + état des machines (maquette).
 class AFairePage extends ConsumerWidget {
@@ -66,6 +67,7 @@ class AFairePage extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
       children: [
+        const CarteBienDemarrer(),
         LayoutBuilder(
           builder: (context, box) {
             final colonnes = (box.maxWidth / 190).floor().clamp(1, 5);

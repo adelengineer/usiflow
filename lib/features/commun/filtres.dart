@@ -3,25 +3,35 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/util/periode.dart';
 import '../../l10n/l10n.dart';
+import 'choix_periode.dart';
 
-/// Filtres communs à toutes les listes de travail : texte, client, machine, en retard.
+/// Filtres communs à toutes les listes de travail : texte, client, machine, en retard, période.
 class FiltreListe {
-  const FiltreListe({this.texte = '', this.clientId, this.machineId, this.enRetard = false});
+  const FiltreListe({this.texte = '', this.clientId, this.machineId, this.enRetard = false, this.periode});
   final String texte;
   final String? clientId;
   final String? machineId;
   final bool enRetard;
+  final Periode? periode;
 
   static const vide = FiltreListe();
 
-  bool get actif => texte.isNotEmpty || clientId != null || machineId != null || enRetard;
+  bool get actif => texte.isNotEmpty || clientId != null || machineId != null || enRetard || periode != null;
 
-  FiltreListe avec({String? texte, String? Function()? clientId, String? Function()? machineId, bool? enRetard}) => FiltreListe(
+  FiltreListe avec({
+    String? texte,
+    String? Function()? clientId,
+    String? Function()? machineId,
+    bool? enRetard,
+    Periode? Function()? periode,
+  }) => FiltreListe(
     texte: texte ?? this.texte,
     clientId: clientId == null ? this.clientId : clientId(),
     machineId: machineId == null ? this.machineId : machineId(),
     enRetard: enRetard ?? this.enRetard,
+    periode: periode == null ? this.periode : periode(),
   );
 
   /// Tous les mots tapés doivent se trouver dans [champs] (sans tenir compte de la casse ni des accents).
@@ -33,10 +43,11 @@ class FiltreListe {
       other.texte == texte &&
       other.clientId == clientId &&
       other.machineId == machineId &&
-      other.enRetard == enRetard;
+      other.enRetard == enRetard &&
+      other.periode == periode;
 
   @override
-  int get hashCode => Object.hash(texte, clientId, machineId, enRetard);
+  int get hashCode => Object.hash(texte, clientId, machineId, enRetard, periode);
 }
 
 const _avecAccents = 'àâäáãéèêëíìîïóòôöõúùûüçñ';
@@ -277,6 +288,8 @@ class BarreFiltres extends StatelessWidget {
     this.clients = const {},
     this.machines = const {},
     this.avecRetard = true,
+    this.libelleDate,
+    this.maintenant,
     this.aide,
     this.largeur = 300,
     this.cleChamp,
@@ -288,6 +301,10 @@ class BarreFiltres extends StatelessWidget {
   /// id → nom des clients / machines présents dans la liste (vide : pas de filtre).
   final Map<String, String> clients, machines;
   final bool avecRetard;
+
+  /// Recherche par date (mois, année, du … au …) : ce que la date désigne. null = pas de filtre.
+  final String? libelleDate;
+  final DateTime? maintenant;
   final String? aide;
   final double? largeur;
   final Key? cleChamp;
@@ -331,6 +348,14 @@ class BarreFiltres extends StatelessWidget {
           selected: filtre.enRetard,
           onSelected: (v) => onChange(filtre.avec(enRetard: v)),
         ),
+      if (libelleDate != null)
+        FiltrePeriode(
+          key: const Key('filtre-periode'),
+          libelle: libelleDate!,
+          valeur: filtre.periode,
+          maintenant: maintenant ?? DateTime.now(),
+          onChange: (v) => onChange(filtre.avec(periode: () => v)),
+        ),
       if (filtre.actif)
         TextButton.icon(
           key: const Key('filtres-effacer'),
@@ -354,8 +379,11 @@ class BarreFiltres extends StatelessWidget {
 
 /// Liste vide à cause des filtres : on le dit, avec le bouton pour tout revoir.
 class AucunResultat extends StatelessWidget {
-  const AucunResultat({super.key, required this.onEffacer});
+  const AucunResultat({super.key, required this.onEffacer, this.autre});
   final VoidCallback onEffacer;
+
+  /// Autre piste proposée sous « Effacer les filtres ».
+  final Widget? autre;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -372,6 +400,7 @@ class AucunResultat extends StatelessWidget {
           icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
           label: Text(context.l10n.effacerFiltres),
         ),
+        if (autre != null) ...[const SizedBox(height: 8), autre!],
       ],
     ),
   );

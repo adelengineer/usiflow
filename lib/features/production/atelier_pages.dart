@@ -52,6 +52,8 @@ class AffectationPage extends ConsumerStatefulWidget {
 }
 
 class _AffectationPageState extends ConsumerState<AffectationPage> {
+  /// Parties repliées de la liste.
+  final _pliees = <String>{};
   int? _jetonCible;
 
   String get _cle => widget.rejeteesSeulement ? 'rejetees' : 'affectation';
@@ -69,6 +71,7 @@ class _AffectationPageState extends ConsumerState<AffectationPage> {
     if (cible != null && cible.jeton != _jetonCible) {
       // « Aller à la pièce » : aucun filtre ne doit la cacher.
       _jetonCible = cible.jeton;
+      _pliees.clear();
       if (filtre.actif) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _filtrer(FiltreListe.vide);
@@ -112,19 +115,37 @@ class _AffectationPageState extends ConsumerState<AffectationPage> {
         error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
         data: (tout) {
           final base = widget.rejeteesSeulement ? tout.where((p) => p.rejetee).toList() : tout;
-          final pieces = filtre.actif ? base.where(pieceVisible).toList() : base;
+          final visibles = filtre.actif ? base.where(pieceVisible).toList() : base;
+          // Deux parties : ce qui n'a pas encore de machine, puis l'opération suivante de pièces
+          // déjà commencées (avant, on les croyait oubliées dans « À affecter »).
+          final debut = widget.rejeteesSeulement ? visibles : visibles.where((p) => !_operationSuivante(p)).toList();
+          final suite = widget.rejeteesSeulement ? const <PieceAAffecter>[] : visibles.where(_operationSuivante).toList();
+          final pieces = [...debut, ...suite];
+          // Une seule partie : pas de titre en plus. Un clic sur un titre replie sa partie.
+          final lignes = <(PieceAAffecter?, String?, String?)>[
+            for (final (cle, texte, liste) in [
+              ('section-a-affecter', l.sectionAAffecter, debut),
+              ('section-suivantes', l.sectionOperationsSuivantes, suite),
+            ])
+              if (liste.isNotEmpty) ...[
+                if (suite.isNotEmpty) (null, cle, '$texte (${liste.length})'),
+                if (suite.isEmpty || !_pliees.contains(cle))
+                  for (final p in liste) (p, null, null),
+              ],
+          ];
           final titre = widget.rejeteesSeulement ? l.piecesRejetees(base.length) : l.aAffecterTitre(base.length);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-                child: Text(
-                  filtre.actif ? '$titre · ${l.trouvees(pieces.length)}' : titre,
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+              if (suite.isEmpty || filtre.actif)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                  child: Text(
+                    filtre.actif ? '$titre · ${l.trouvees(pieces.length)}' : titre,
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                  ),
                 ),
-              ),
-              const Divider(),
+              if (suite.isEmpty || filtre.actif) const Divider(),
               Expanded(
                 child: pieces.isEmpty
                     ? (filtre.actif && base.isNotEmpty
@@ -132,8 +153,37 @@ class _AffectationPageState extends ConsumerState<AffectationPage> {
                           : ListeVide(widget.rejeteesSeulement ? l.aucuneRejetee : l.rienAAffecter))
                     : ListeCiblable(
                         section: _section,
-                        ids: [for (final p in pieces) p.piece.id],
-                        itemBuilder: (context, i) => _CarteAAffecter(p: pieces[i]),
+                        ids: [for (final e in lignes) e.$1?.piece.id ?? e.$2!],
+                        itemBuilder: (context, i) {
+                          final e = lignes[i];
+                          return switch (e) {
+                            (final PieceAAffecter p, _, _) => _CarteAAffecter(p: p),
+                            (_, final String cle, final String texte) => InkWell(
+                              key: Key(cle),
+                              onTap: () => setState(() => _pliees.contains(cle) ? _pliees.remove(cle) : _pliees.add(cle)),
+                              child: Container(
+                                color: AppColors.neutreFond,
+                                padding: const EdgeInsetsDirectional.only(start: 16, end: 12, top: 8, bottom: 8),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        texte,
+                                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.bleuNuit),
+                                      ),
+                                    ),
+                                    Icon(
+                                      _pliees.contains(cle) ? Icons.expand_more : Icons.expand_less,
+                                      size: 20,
+                                      color: AppColors.bleuAcier,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            _ => const SizedBox.shrink(),
+                          };
+                        },
                       ),
               ),
             ],
@@ -216,6 +266,16 @@ class _AffectationPageState extends ConsumerState<AffectationPage> {
   }
 }
 
+/// L'opération suivante (Op. 2, 3…) d'une pièce déjà commencée.
+bool _operationSuivante(PieceAAffecter p) => p.rang > 1 && !p.rejetee;
+
+/// Ce que fait vraiment le bouton : « Affecter », « Affecter Op. 2 », « Affecter le reste (15) ».
+String libelleAffecter(AppLocalizations l, PieceAAffecter p) {
+  final op = _operationSuivante(p);
+  if (p.partielle) return op ? l.affecterOpReste('${p.rang}', p.reste) : l.affecterReste(p.reste);
+  return op ? l.affecterOp(p.rang) : l.affecter;
+}
+
 class _CarteAAffecter extends ConsumerWidget {
   const _CarteAAffecter({required this.p});
   final PieceAAffecter p;
@@ -295,7 +355,7 @@ class _CarteAAffecter extends ConsumerWidget {
           context: context,
           builder: (_) => AffecterDialog(p: p),
         ),
-        child: Text(l.affecter),
+        child: Text(libelleAffecter(l, p)),
       ),
     );
     // Glisser la pièce sur la file d'une machine = affecter à cette machine.

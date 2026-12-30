@@ -4,10 +4,14 @@ import '../../core/config/app_config.dart';
 import '../../core/util/delais.dart';
 import '../../core/util/horloge.dart';
 import '../../core/util/numerotation.dart';
+import '../../core/util/periode.dart';
 import '../../core/util/recherche_sql.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
 import 'sequences_repository.dart';
+
+/// Commandes affichées : en cours (au moins une pièce active), terminées (annulées comprises), toutes.
+enum StatutCommandes { enCours, terminees, toutes }
 
 class SaisieLigne {
   const SaisieLigne({
@@ -300,7 +304,17 @@ class CommandesRepository {
             ..orderBy([(a) => OrderingTerm.asc(a.designation)]))
           .get();
 
-  Stream<List<CommandeResume>> surveiller({String filtre = '', int limite = 200, String? clientId, bool enRetard = false}) {
+  /// [periode] : date de commande dans la période.
+  Stream<List<CommandeResume>> surveiller({
+    String filtre = '',
+    int limite = 200,
+    String? clientId,
+    bool enRetard = false,
+    StatutCommandes statut = StatutCommandes.toutes,
+    Periode? periode,
+  }) {
+    const active =
+        "(c.statut <> 'annulee' AND EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'active'))";
     // Recherche aussi dans les pièces (désignation, référence) et le n° de BC du client.
     final f = conditionRecherche(filtre, const [
       'c.numero',
@@ -308,7 +322,7 @@ class CommandesRepository {
       'cl.societe',
       'c.bc_client',
       "(SELECT group_concat(p.designation || ' ' || IFNULL(p.reference, ''), ' ') FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0)",
-    ], premiere: 4);
+    ], premiere: 6);
     return db
         .customSelect(
           '''
@@ -324,6 +338,12 @@ FROM (
   WHERE c.supprime = 0 AND (?1 IS NULL OR c.client_id = ?1)
     AND (?3 IS NULL OR EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'active'
       AND +p.etape_actuelle NOT IN ('livraison','paiement','archive') AND IFNULL(p.delai, c.delai) < ?3))
+    AND (?4 IS NULL OR c.date_commande >= ?4) AND (?5 IS NULL OR c.date_commande < ?5)
+    ${switch (statut) {
+            StatutCommandes.enCours => 'AND $active',
+            StatutCommandes.terminees => 'AND NOT $active',
+            StatutCommandes.toutes => '',
+          }}
     AND (${f.sql})
   ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC LIMIT ?2
 ) c
@@ -332,6 +352,8 @@ ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC''',
             Variable<String>(clientId),
             Variable.withInt(limite),
             Variable<String>(enRetard ? debutJourLocal(horloge.maintenant()).toIso8601String() : null),
+            Variable<String>(periode?.sqlDebut),
+            Variable<String>(periode?.sqlFin),
             ...f.variables,
           ],
           readsFrom: {db.commandes, db.clients, db.pieces},

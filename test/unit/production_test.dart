@@ -1011,7 +1011,7 @@ void main() {
 
     test('calcul pur : opérations affectables d’une gamme', () {
       PieceAAffecter ligne(String piece, String op, int reste) => PieceAAffecter(
-      clientId: 'c1',
+        clientId: 'c1',
         piece: Piece(
           id: piece,
           createdAt: DateTime.utc(2026),

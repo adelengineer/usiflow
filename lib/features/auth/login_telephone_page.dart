@@ -6,6 +6,7 @@ import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
 import '../../domain/services/auth_service.dart';
+import '../../domain/services/demo_service.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../assistance/rapport_dialog.dart' show BoutonRapport;
@@ -31,6 +32,16 @@ class _LoginTelephonePageState extends ConsumerState<LoginTelephonePage> {
   String _pin = '';
   String? _erreur;
   bool _enCours = false;
+
+  /// Compte de démonstration : même PIN pour tous, ouvert d'un toucher.
+  void _choisir(Utilisateur u) {
+    final demo = u.appareilOrigine == DemoService.appareil;
+    setState(() {
+      _choisi = u;
+      _pin = demo ? DemoService.pinOuvriers : '';
+    });
+    if (demo) _valider();
+  }
 
   void _taper(String c) {
     if (_enCours || _pin.length >= AppConfig.longueurPin) return;
@@ -128,7 +139,7 @@ class _LoginTelephonePageState extends ConsumerState<LoginTelephonePage> {
             const SizedBox(height: 16),
             if (tries.isEmpty) Bandeau(l.aucunUtilisateurPin),
             for (final u in tries) ...[
-              _CarteNom(utilisateur: u, dernier: u.id == dernier, onTap: () => setState(() => _choisi = u)),
+              _CarteNom(utilisateur: u, dernier: u.id == dernier, onTap: () => _choisir(u)),
               const SizedBox(height: 10),
             ],
             const Align(child: BoutonRapport()),

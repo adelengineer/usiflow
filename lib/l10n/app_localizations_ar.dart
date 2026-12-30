@@ -443,7 +443,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deconnexion => 'تسجيل الخروج';
 
   @override
-  String get rechercher => 'بحث: رقم الطلبية، القطعة، الـ BL، الشركة…';
+  String get rechercher => 'بحث: الرقم، القطعة، BL، الشركة…';
 
   @override
   String get rechercheAucun => 'لا توجد نتائج.';
@@ -1387,7 +1387,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prioriteLibelle => 'الأولوية';
 
   @override
-  String get rechercherPiece => 'الرقم، القطعة، الزبون، المرجع…';
+  String get rechercherPiece => 'الرقم، القطعة، الزبون…';
 
   @override
   String pieceAvancee(String numero) {
@@ -2526,7 +2526,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String demoChargeeAide(String pin) {
-    return 'بيانات التجربة موجودة. عمال التجربة على الهاتف: PIN $pin. احذفها قبل العمل الحقيقي.';
+    return 'بيانات الديمو موجودة. كل الحسابات: كلمة السر demo1234 على الحاسوب، و PIN $pin على الهاتف. حسابات المكتب: demo.chef و demo.methodes و demo.achats و demo.controle و demo.compta و demo.livraison. احذف الديمو قبل العمل الحقيقي.';
   }
 
   @override
@@ -2976,7 +2976,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get demoGrandeChargee =>
-      'تم تحميل العرض الكبير. المكتب: المعرّف demo.chef وكلمة المرور demo1234. العمال: PIN 1111.';
+      'تم تحميل الديمو الكبيرة. كل الحسابات: كلمة السر demo1234 على الحاسوب، و PIN 1111 على الهاتف. حسابات المكتب: demo.chef و demo.methodes و demo.achats و demo.controle و demo.compta و demo.livraison.';
 
   @override
   String get factureTitre => 'فاتورة';
@@ -5475,4 +5475,202 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rechercherCourt => 'بحث…';
+
+  @override
+  String get alertesAppareil => 'تنبيهات هذا الحاسوب';
+
+  @override
+  String get deconnexionCourt => 'خروج';
+
+  @override
+  String get formeRond => 'دائري';
+
+  @override
+  String get formeCarre => 'مربع';
+
+  @override
+  String get formeHexagone => 'سداسي';
+
+  @override
+  String get formePlat => 'مسطح';
+
+  @override
+  String get formeTube => 'أنبوب';
+
+  @override
+  String get formeTole => 'صفيحة';
+
+  @override
+  String get formeAutre => 'أخرى';
+
+  @override
+  String get coteDiametre => 'القطر Ø (مم)';
+
+  @override
+  String get coteDiametreExt => 'القطر الخارجي Ø (مم)';
+
+  @override
+  String get coteCote => 'الضلع (مم)';
+
+  @override
+  String get coteEntrePlats => 'بين المسطحين (مم)';
+
+  @override
+  String get coteLargeur => 'العرض (مم)';
+
+  @override
+  String get coteEpaisseur => 'السُّمك (مم)';
+
+  @override
+  String get dimensionLibre => 'وصف القياس';
+
+  @override
+  String get dimensionLibreAide => 'مثال: زاوية 40×40×4، خام سباكة';
+
+  @override
+  String nombreDimensions(int n) {
+    return '$n قياسات';
+  }
+
+  @override
+  String get sansMatiere => 'مادة غير محددة';
+
+  @override
+  String get stockVide => 'فارغ';
+
+  @override
+  String get toutesLesFormes => 'كل الأشكال';
+
+  @override
+  String get formeStock => 'الشكل';
+
+  @override
+  String get rechercherMatiere => 'المادة، الشكل…';
+
+  @override
+  String get rechercherMachine => 'اسم الآلة، النوع، العامل…';
+
+  @override
+  String get anneePrecedente => 'السنة السابقة';
+
+  @override
+  String get anneeSuivante => 'السنة التالية';
+
+  @override
+  String touteLAnnee(String an) {
+    return 'كل سنة $an';
+  }
+
+  @override
+  String get entreDeuxDates => 'من … إلى …';
+
+  @override
+  String get dateDeCommande => 'تاريخ الطلبية';
+
+  @override
+  String get dateDuDevis => 'تاريخ عرض السعر';
+
+  @override
+  String get dateDuBl => 'تاريخ سند التسليم';
+
+  @override
+  String livreeLe(String date) {
+    return 'سُلّمت في $date';
+  }
+
+  @override
+  String archiveeLe(String date) {
+    return 'أُرشفت في $date';
+  }
+
+  @override
+  String commandeeLe(String date) {
+    return 'طُلبت في $date';
+  }
+
+  @override
+  String get commandesEnCours => 'الجارية';
+
+  @override
+  String get commandesTerminees => 'المنتهية';
+
+  @override
+  String get commandesToutes => 'الكل';
+
+  @override
+  String get chercherPartout => 'البحث في كل الطلبيات';
+
+  @override
+  String get delaiPropre => 'أجل خاص';
+
+  @override
+  String delaiPropreLe(String date) {
+    return 'الأجل: $date';
+  }
+
+  @override
+  String get enTranches => 'تكرار على دفعات';
+
+  @override
+  String get reparationCourt => 'تصليح';
+
+  @override
+  String get sectionAAffecter => 'للتكليف';
+
+  @override
+  String get sectionOperationsSuivantes => 'العمليات التالية';
+
+  @override
+  String affecterOp(int n) {
+    return 'تكليف العملية $n';
+  }
+
+  @override
+  String affecterReste(int n) {
+    return 'تكليف الباقي ($n)';
+  }
+
+  @override
+  String affecterOpReste(String op, int n) {
+    return 'العملية $op: الباقي ($n)';
+  }
+
+  @override
+  String get autresActions => 'إجراءات أخرى';
+
+  @override
+  String get demoComptesTitre => 'حسابات تجريبية: اضغط للدخول';
+
+  @override
+  String get bienDemarrerTitre => 'ابدأ من هنا';
+
+  @override
+  String get bienDemarrerAide =>
+      'اتبع هذه الخطوات مرة واحدة. تختفي البطاقة عند الانتهاء.';
+
+  @override
+  String get bienDemarrerEntreprise => 'المؤسسة: الاسم والعنوان والهاتف';
+
+  @override
+  String get bienDemarrerMachines => 'أضف آلاتك';
+
+  @override
+  String get bienDemarrerUtilisateurs => 'أضف المستخدمين وأدوارهم';
+
+  @override
+  String get bienDemarrerTelephone => 'اربط هاتفاً (QR)';
+
+  @override
+  String get bienDemarrerCommande => 'أنشئ أول طلبية';
+
+  @override
+  String get bienDemarrerDemo => 'جرّب أولاً بالديمو';
+
+  @override
+  String get bienDemarrerMasquer => 'إخفاء';
+
+  @override
+  String bienDemarrerFaites(int n) {
+    return '$n من 5';
+  }
 }

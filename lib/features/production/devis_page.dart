@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/util/periode.dart';
 import '../../data/repositories/clients_repository.dart';
 import '../../data/repositories/devis_repository.dart';
 import '../../l10n/l10n.dart';
@@ -13,6 +14,11 @@ import '../impression/impression.dart';
 import 'commun_production.dart';
 
 final devisListeProvider = StreamProvider<List<DevisDetail>>((ref) => ref.watch(devisRepoProvider).surveiller());
+
+/// Devis d'une période (tous, même anciens).
+final _devisPeriodeProvider = StreamProvider.family<List<DevisDetail>, Periode>(
+  (ref, p) => ref.watch(devisRepoProvider).surveiller(limite: 5000, periode: p),
+);
 final _clientsDevisProvider = StreamProvider<List<ClientDetail>>((ref) => ref.watch(clientsRepoProvider).surveiller());
 
 /// Devis à partir des temps réels : liste, nouveau devis, PDF, statut, conversion en commande.
@@ -35,7 +41,9 @@ class _DevisPageState extends ConsumerState<DevisPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final tous = ref.watch(devisListeProvider).value ?? const <DevisDetail>[];
+    final periode = _filtre.periode;
+    final tous =
+        (periode == null ? ref.watch(devisListeProvider) : ref.watch(_devisPeriodeProvider(periode))).value ?? const <DevisDetail>[];
     final maintenant = ref.watch(horlogeProvider).maintenant();
     final jours = ref.watch(joursRelanceDevisProvider).value ?? DevisRepository.joursRelanceDefaut;
     final nbRelances = tous.where((d) => d.aRelancer(maintenant, jours)).length;
@@ -77,6 +85,8 @@ class _DevisPageState extends ConsumerState<DevisPage> {
               onChange: (f) => setState(() => _filtre = f),
               aide: l.rechercherDevis,
               avecRetard: false,
+              libelleDate: l.dateDuDevis,
+              maintenant: maintenant,
               clients: {for (final d in tous) d.devis.clientId: d.societe},
             ),
             if (nbRelances > 0 || _aRelancer)
@@ -91,7 +101,7 @@ class _DevisPageState extends ConsumerState<DevisPage> {
         ),
         const SizedBox(height: 12),
         Expanded(
-          child: liste.isEmpty && tous.isNotEmpty
+          child: liste.isEmpty && (tous.isNotEmpty || periode != null)
               ? AucunResultat(onEffacer: _effacer)
               : liste.isEmpty
               ? ListeVide(l.aucunDevis, icone: Icons.request_quote_outlined)
