@@ -9574,7 +9574,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercherLivraison.
   ///
   /// In fr, this message translates to:
-  /// **'N°, BL, client, désignation…'**
+  /// **'N°, BL, client, pièce…'**
   String get rechercherLivraison;
 
   /// No description provided for @toutLivrer.

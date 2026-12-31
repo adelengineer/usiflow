@@ -5464,7 +5464,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get rechercherLivraison => 'N°, BL, client, désignation…';
+  String get rechercherLivraison => 'N°, BL, client, pièce…';
 
   @override
   String get toutLivrer => 'Tout';

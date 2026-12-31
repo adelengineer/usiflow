@@ -254,4 +254,28 @@ void main() {
     expect(tester.takeException(), isNull);
     await fermer(tester, c.db);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('Livraison : le plus urgent en premier, bouton « Livrer » visible sans défiler', (tester) async {
+    final c = await demoSurTelephone(tester);
+    final u = await compte(tester, c, 'demo.livraison');
+    final vue = (await tester.runAsync(() => ServeurDirect(c.db, u.id, null).vue(EcranTelephone.livraison)))!;
+    final delais = [
+      for (final x in vue['clients'] as List) [for (final p in (x as Map)['pieces'] as List) (p as Map)['delai'] as Comparable<Object?>],
+    ];
+    expect(delais, isNotEmpty);
+    for (final d in [
+      ...delais,
+      [for (final d in delais) d.first],
+    ]) {
+      expect(d, [...d]..sort((a, b) => a.compareTo(b)));
+    }
+    await lancer(tester, c.db, config: telephone, taille: const Size(360, 640), extra: bureauDirect(c.db));
+    await entrer(tester, c, 'demo.livraison');
+    for (var i = 0; i < 6 && cle('livrer-').evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(cle('livrer-').hitTestable(), findsWidgets);
+    await fermerDemo(tester, c);
+  });
 }

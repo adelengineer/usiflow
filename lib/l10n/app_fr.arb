@@ -2829,7 +2829,7 @@
   "etatChequeAttente": "Chèque en attente",
   "resteAPayer": "reste {montant}",
   "@resteAPayer": {"placeholders": {"montant": {"type": "String"}}},
-  "rechercherLivraison": "N°, BL, client, désignation…",
+  "rechercherLivraison": "N°, BL, client, pièce…",
   "toutLivrer": "Tout",
   "rienLivrer": "Rien",
   "allerEncaisser": "Aller à l'encaissement",

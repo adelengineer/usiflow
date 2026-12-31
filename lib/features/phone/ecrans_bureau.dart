@@ -286,13 +286,9 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
                     c['nom'] as String? ?? l.telClientMasque,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                   ),
-                  for (final p in _liste(c['pieces'])) ...[
-                    const Divider(height: 20),
-                    _Entete(p),
-                    Text(l.telPretes(p['pretes'] as int), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                  ],
                   if (modifier) ...[
-                    const SizedBox(height: 12),
+                    // En haut de la carte : avec beaucoup de pièces, le bouton restait loin en bas.
+                    const SizedBox(height: 10),
                     FilledButton.icon(
                       key: Key('livrer-${c['id']}'),
                       style: _grand(context),
@@ -300,6 +296,11 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
                       icon: const Icon(Icons.local_shipping_outlined),
                       label: Text(l.telLivrer),
                     ),
+                  ],
+                  for (final p in _liste(c['pieces'])) ...[
+                    const Divider(height: 20),
+                    _Entete(p),
+                    Text(l.telPretes(p['pretes'] as int), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ],
                 ],
               ),

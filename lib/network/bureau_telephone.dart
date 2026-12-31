@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:drift/drift.dart';
 
 import '../core/util/delais.dart';
@@ -224,9 +225,16 @@ class BureauTelephone {
         (groupes[p.clientId] ??= []).add(p);
       }
     }
+    // Le plus urgent en premier (clients, puis pièces de chaque client), comme les autres écrans.
+    int urgence(PieceALivrer a, PieceALivrer b) => a.delai.compareTo(b.delai);
+    for (final g in groupes.values) {
+      mergeSort(g, compare: urgence);
+    }
+    final ordre = groupes.entries.toList();
+    mergeSort(ordre, compare: (a, b) => urgence(a.value.first, b.value.first));
     return {
       'clients': [
-        for (final g in groupes.entries)
+        for (final g in ordre)
           {
             'id': g.key,
             'nom': clients ? g.value.first.societe : null,
