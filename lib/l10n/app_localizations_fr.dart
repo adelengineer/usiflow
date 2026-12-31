@@ -5428,7 +5428,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get finLeLendemain => 'le lendemain';
 
   @override
-  String get rechercherTravail => 'N°, pièce, client, ouvrier…';
+  String get rechercherTravail => 'N°, client, ouvrier…';
 
   @override
   String trouvees(int n) {
@@ -5621,7 +5621,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rechercherMatiere => 'Matière, forme…';
 
   @override
-  String get rechercherMachine => 'Nom de la machine, type, ouvrier…';
+  String get rechercherMachine => 'Machine, type, ouvrier…';
 
   @override
   String get anneePrecedente => 'Année précédente';

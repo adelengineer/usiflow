@@ -9514,7 +9514,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercherTravail.
   ///
   /// In fr, this message translates to:
-  /// **'N°, pièce, client, ouvrier…'**
+  /// **'N°, client, ouvrier…'**
   String get rechercherTravail;
 
   /// No description provided for @trouvees.
@@ -9856,7 +9856,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercherMachine.
   ///
   /// In fr, this message translates to:
-  /// **'Nom de la machine, type, ouvrier…'**
+  /// **'Machine, type, ouvrier…'**
   String get rechercherMachine;
 
   /// No description provided for @anneePrecedente.
