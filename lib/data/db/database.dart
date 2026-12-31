@@ -119,13 +119,15 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) async {
+    // Une seule transaction : une écriture sur le disque au lieu d'une par table (premier
+    // démarrage lent sur un vieux disque), et rien à moitié créé si le courant est coupé.
+    onCreate: (m) => transaction(() async {
       await m.createAll();
       await installerDeclencheursRevision();
       await ecrireEtat('rev_courante', '0');
       // Pas de données initiales ici : seul le Serveur les crée (activerModeServeur).
       // Un appareil client reçoit celles du Serveur, avec les mêmes identifiants.
-    },
+    }),
     onUpgrade: (m, from, to) async {
       // v2 : déclencheurs de la file d'envoi (synchro montante) — aucune table modifiée.
       // v3 : fichiers joints à une pièce (plans, photos, CAO).
