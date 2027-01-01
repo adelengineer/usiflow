@@ -1780,7 +1780,7 @@ abstract class AppLocalizations {
   /// No description provided for @aucunePieceAide.
   ///
   /// In fr, this message translates to:
-  /// **'Le responsable affecte les pièces depuis le PC. Elles apparaîtront ici à la prochaine synchronisation.'**
+  /// **'Le responsable affecte les pièces. Elles apparaîtront ici à la prochaine synchronisation.'**
   String get aucunePieceAide;
 
   /// No description provided for @scannerFiche.
@@ -9970,7 +9970,7 @@ abstract class AppLocalizations {
   /// No description provided for @sectionAAffecter.
   ///
   /// In fr, this message translates to:
-  /// **'À affecter'**
+  /// **'Première opération'**
   String get sectionAAffecter;
 
   /// No description provided for @sectionOperationsSuivantes.
@@ -10698,6 +10698,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le PC a la version {pc} : mettez à jour cet appareil (version {ici}).'**
   String appareilAMettreAJour(String pc, String ici);
+
+  /// No description provided for @tuileAAffecterDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} sans machine · {total} opérations suivantes'**
+  String tuileAAffecterDetail(int n, int total);
+
+  /// No description provided for @compteBl.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} BL'**
+  String compteBl(int n);
+
+  /// No description provided for @ratees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} pièce(s)'**
+  String ratees(int n);
+
+  /// No description provided for @erreurQuantiteMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'{piece} : {n} au maximum'**
+  String erreurQuantiteMax(String piece, int n);
+
+  /// No description provided for @prixRebutDeduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} pièce(s) en rebut, non livrée(s) : le prix est pour les {total} bonnes.'**
+  String prixRebutDeduit(int n, int total);
 }
 
 class _AppLocalizationsDelegate

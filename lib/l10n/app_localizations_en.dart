@@ -935,7 +935,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aucunePieceAide =>
-      'The manager assigns parts from the PC. They will appear here at the next sync.';
+      'The manager assigns the parts. They will appear here at the next sync.';
 
   @override
   String get scannerFiche => 'Scan a job card';
@@ -5658,7 +5658,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reparationCourt => 'Repair';
 
   @override
-  String get sectionAAffecter => 'To assign';
+  String get sectionAAffecter => 'First operation';
 
   @override
   String get sectionOperationsSuivantes => 'Next operations';
@@ -6088,5 +6088,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String appareilAMettreAJour(String pc, String ici) {
     return 'The PC runs version $pc: update this device (version $ici).';
+  }
+
+  @override
+  String tuileAAffecterDetail(int n, int total) {
+    return '$n no machine · $total next operations';
+  }
+
+  @override
+  String compteBl(int n) {
+    return '$n DN';
+  }
+
+  @override
+  String ratees(int n) {
+    return '$n part(s)';
+  }
+
+  @override
+  String erreurQuantiteMax(String piece, int n) {
+    return '$piece: $n at most';
+  }
+
+  @override
+  String prixRebutDeduit(int n, int total) {
+    return '$n scrapped part(s), not delivered: the price is for the $total good ones.';
   }
 }

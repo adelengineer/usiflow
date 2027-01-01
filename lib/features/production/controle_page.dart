@@ -295,6 +295,7 @@ class _ControleDialogState extends ConsumerState<ControleDialog> {
                     for (final d in decisions)
                       ChoiceChip(
                         key: Key('decision-${d.name}'),
+                        showCheckmark: false,
                         avatar: Icon(switch (d) {
                           _Decision.retouche => Icons.build_outlined,
                           _Decision.rebut => Icons.delete_outline,

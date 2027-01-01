@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -792,7 +793,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
                 s.references.isEmpty
                     ? l.devisAucuneReference
                     : '${l.devisBase(s.references.length)} : '
-                          '${s.minutesParPiece!.toStringAsFixed(1)} min/pièce · '
+                          '${NumberFormat('#0.0', Localizations.localeOf(context).languageCode).format(s.minutesParPiece)} ${l.minParPiece} · '
                           '${l.devisCoutTemps} ${montantDa(context, s.coutTempsParPiece!)} · '
                           '${l.matiere} ${montantDa(context, s.matiereParPiece ?? 0)} · '
                           '${l.marge} ${s.margePct.toStringAsFixed(0)} %'

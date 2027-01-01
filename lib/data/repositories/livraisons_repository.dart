@@ -280,7 +280,7 @@ FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id
       }
       pieces.add(p);
     }
-    final numero = await numerotation.prochainBl();
+    final numero = await numerotation.prochainBl(demo: await numerotation.toutDemo(lignes.keys));
     final id =
         (await db
                 .into(db.livraisons)

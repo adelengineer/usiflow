@@ -41,6 +41,8 @@ class TarificationPage extends ConsumerWidget {
 }
 
 /// Clé : pièce, retouche facturée (R2), frais divers (R4) encodés « libellé\tmontant » par ligne.
+final _rebutProvider = FutureProvider.autoDispose.family<int, String>((ref, pieceId) => ref.watch(fluxRepoProvider).quantiteRebut(pieceId));
+
 final _propositionProvider = FutureProvider.family<PropositionPrix?, (String, bool, String)>(
   (ref, k) => ref
       .watch(tarificationRepoProvider)
@@ -86,7 +88,9 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
     super.dispose();
   }
 
-  int get _quantite => widget.p.piece.quantite;
+  /// Pièces réellement livrables : sans celles mises au rebut. Un prix pour toute la quantité
+  /// divisé par 82 alors que 79 partent chez le client donnait une facture trop basse.
+  int get _quantite => max(1, widget.p.piece.quantite - (ref.read(_rebutProvider(widget.p.piece.id)).value ?? 0));
 
   double? _lire() => double.tryParse(_prix.text.trim().replaceAll(',', '.'));
 
@@ -124,7 +128,8 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
     final temps = ref.watch(tempsPieceProvider(widget.p.piece.id)).value;
     final pr = prop.value ?? prop.unwrapPrevious().value;
     final convenu = widget.p.piece.prixConvenu;
-    if (!_prerempli && prop.hasValue) {
+    final rebut = ref.watch(_rebutProvider(widget.p.piece.id));
+    if (!_prerempli && prop.hasValue && (rebut.hasValue || rebut.hasError)) {
       _prerempli = true;
       // D4 / R3 : le prix convenu (devis accepté, prix fixe) passe avant le calcul.
       if (convenu != null) {
@@ -265,6 +270,14 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
                 ),
             ],
             const SizedBox(height: 14),
+            if ((rebut.value ?? 0) > 0) ...[
+              Text(
+                l.prixRebutDeduit(rebut.value!, _quantite),
+                key: const Key('prix-rebut'),
+                style: const TextStyle(color: AppColors.texteSecondaire),
+              ),
+              const SizedBox(height: 8),
+            ],
             if (_quantite > 1) ...[
               SegmentedButton<bool>(
                 key: const Key('prix-mode'),

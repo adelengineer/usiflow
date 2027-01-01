@@ -305,6 +305,8 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
         width: 500,
         child: Form(
           key: _form,
+          // Une erreur affichée s'efface dès que la valeur est corrigée.
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

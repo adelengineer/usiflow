@@ -315,6 +315,8 @@ class _MachineDialogState extends ConsumerState<MachineDialog> {
         width: 560,
         child: Form(
           key: _form,
+          // Une erreur affichée s'efface dès que la valeur est corrigée.
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -406,6 +408,7 @@ class _MachineDialogState extends ConsumerState<MachineDialog> {
                       for (final d in utilisateurs)
                         FilterChip(
                           key: Key('m-ouvrier-${d.utilisateur.id}'),
+                          showCheckmark: false,
                           avatar: CircleAvatar(child: Text(initiales(d.utilisateur.nom), style: const TextStyle(fontSize: 10))),
                           label: Text(d.utilisateur.nom),
                           selected: _ouvriers.contains(d.utilisateur.id),

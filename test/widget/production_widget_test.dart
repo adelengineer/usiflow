@@ -572,7 +572,7 @@ void main() {
     await tester.tap(find.text('Clients à relancer'));
     await stabiliser(tester);
     expect(find.byKey(const Key('table-relances')), findsOneWidget);
-    expect(find.text('Sonelgaz (1)'), findsOneWidget);
+    expect(find.text('Sonelgaz · 1 BL'), findsOneWidget);
 
     // L2 — retour client : 1 pièce à retoucher.
     await tester.tap(find.text('Bons de livraison'));

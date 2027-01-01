@@ -52,6 +52,11 @@ String libelleNotification(AppLocalizations l, String type) => switch (type) {
 /// Texte affiché d'un message : les conflits du Serveur sont des codes, traduits ici.
 String? texteNotification(AppLocalizations l, NotificationAtelier n) {
   final t = n.texte;
+  if (t != null && n.type == TypeNotification.rebutMachine) {
+    // « 2 · motif » : dire de quoi il y en a 2.
+    final m = RegExp(r'^(\d+)').firstMatch(t);
+    return m == null ? t : t.replaceFirst(m[1]!, l.ratees(int.parse(m[1]!)));
+  }
   if (t == null || n.type != TypeNotification.conflitSynchro) return t;
   final i = t.indexOf(':');
   final code = i < 0 ? t : t.substring(0, i);

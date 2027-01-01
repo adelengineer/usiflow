@@ -319,7 +319,9 @@ class AchatsRepository {
       throw const FluxException(ErreurFlux.affectationTerminee);
     }
     final now = horloge.maintenant();
-    final numero = await numerotation.prochainBcf();
+    final numero = await numerotation.prochainBcf(
+      demo: lignes.every((a) => a.pieceId != null) && await numerotation.toutDemo([for (final a in lignes) a.pieceId!]),
+    );
     final bc = await db
         .into(db.commandesFournisseur)
         .insertReturning(

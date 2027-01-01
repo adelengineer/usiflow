@@ -819,11 +819,13 @@ WHERE pa.client_id = ?1 AND pa.supprime = 0 AND pa.statut = 'valide' AND pa.mode
     final tva = await tauxTva();
     final ttc = double.parse((ht * (1 + (tva ?? 0) / 100)).toStringAsFixed(2));
     final now = horloge.maintenant();
+    final pieces = await (db.select(db.livraisonLignes)..where((x) => x.livraisonId.equals(livraisonId) & x.supprime.equals(false))).get();
+    final demo = await numerotation.toutDemo([for (final x in pieces) x.pieceId]);
     final f = await db
         .into(db.factures)
         .insertReturning(
           FacturesCompanion.insert(
-            numero: await numerotation.prochaineFacture(),
+            numero: await numerotation.prochaineFacture(demo: demo),
             clientId: l.clientId,
             livraisonId: Value(livraisonId),
             date: now,

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../../core/config/app_config.dart';
@@ -152,20 +154,49 @@ class NumerotationServeur {
     }
   });
 
-  Future<String> prochainBl() async {
+  /// Document fait avec des pièces de démonstration seulement (DEMO-…) : il a sa propre série,
+  /// pour ne jamais prendre un vrai numéro (un essai sur la démo avait pris BL-2027-00001).
+  Future<bool> toutDemo(Iterable<String> pieceIds) async {
+    final ids = pieceIds.toSet().toList();
+    if (ids.isEmpty) return false;
+    final r = await db
+        .customSelect(
+          "SELECT COUNT(*) AS n FROM piece WHERE numero GLOB 'DEMO-*' AND id IN (SELECT value FROM json_each(?1))",
+          variables: [Variable.withString(jsonEncode(ids))],
+        )
+        .getSingle();
+    return r.read<int>('n') == ids.length;
+  }
+
+  Future<String> _serieDemo(String table, String colonne, String code) async {
+    final annee = horloge.maintenant().toLocal().year;
+    final prefixe = 'DEMO-$code-';
+    final r = await db
+        .customSelect(
+          'SELECT IFNULL(MAX(CAST(substr("$colonne", ?2) AS INTEGER)), 0) AS m FROM "$table" WHERE "$colonne" GLOB ?1',
+          variables: [Variable.withString('$prefixe[0-9][0-9][0-9][0-9]-*'), Variable.withInt(prefixe.length + 6)],
+        )
+        .getSingle();
+    return Numerotation.serie('DEMO-$code', annee, r.read<int>('m') + 1);
+  }
+
+  Future<String> prochainBl({bool demo = false}) async {
+    if (demo) return _serieDemo('livraison', 'numero_bl', 'BL');
     final prefixe = await _prefixe('prefixe_bl', AppConfig.prefixeBonLivraison);
     final annee = horloge.maintenant().toLocal().year;
     return Numerotation.serie(prefixe, annee, await sequences.prochain('BL', annee: annee));
   }
 
-  Future<String> prochaineFacture() async {
+  Future<String> prochaineFacture({bool demo = false}) async {
+    if (demo) return _serieDemo('facture', 'numero', 'FAC');
     final prefixe = await _prefixe('prefixe_facture', AppConfig.prefixeFacture);
     final annee = horloge.maintenant().toLocal().year;
     return Numerotation.serie(prefixe, annee, await sequences.prochain('FAC', annee: annee));
   }
 
   /// Bon de commande fournisseur : BCF-AAAA-NNNNN.
-  Future<String> prochainBcf() async {
+  Future<String> prochainBcf({bool demo = false}) async {
+    if (demo) return _serieDemo('commande_fournisseur', 'numero', 'BCF');
     final prefixe = await _prefixe('prefixe_bcf', 'BCF');
     final annee = horloge.maintenant().toLocal().year;
     return Numerotation.serie(prefixe, annee, await sequences.prochain('BCF', annee: annee));

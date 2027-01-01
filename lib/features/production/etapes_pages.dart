@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
@@ -117,6 +119,9 @@ class _PageEtapeState extends ConsumerState<PageEtape> {
   int _limite = taillePageEtape;
   int? _jetonCible;
 
+  /// Dernier filtre qui montrait au moins une pièce.
+  FiltreListe? _filtreVu;
+
   void _filtrer(FiltreListe f) {
     setState(() => _limite = taillePageEtape);
     ref.read(filtresEtapesProvider.notifier).definir(widget.etape.name, f);
@@ -170,6 +175,15 @@ class _PageEtapeState extends ConsumerState<PageEtape> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
             data: (pieces) {
+              if (pieces.isNotEmpty) {
+                _filtreVu = filtre;
+              } else if (filtre.actif && identical(filtre, _filtreVu) && !liste.isLoading) {
+                // La pièce cherchée vient de passer à l'étape suivante : la liste entière
+                // revient, au lieu d'un écran vide « Aucun résultat ».
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) _filtrer(FiltreListe.vide);
+                });
+              }
               if (pieces.isEmpty) return filtre.actif ? AucunResultat(onEffacer: () => _filtrer(FiltreListe.vide)) : ListeVide(widget.vide);
               final plus = pieces.length >= _limite;
               return Card(

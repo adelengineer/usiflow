@@ -54,6 +54,7 @@ class AffectationPage extends ConsumerStatefulWidget {
 class _AffectationPageState extends ConsumerState<AffectationPage> {
   /// Parties repliées de la liste.
   final _pliees = <String>{};
+  FiltreListe? _filtreVu;
   int? _jetonCible;
 
   String get _cle => widget.rejeteesSeulement ? 'rejetees' : 'affectation';
@@ -133,9 +134,17 @@ class _AffectationPageState extends ConsumerState<AffectationPage> {
           final visibles = filtre.actif ? base.where(pieceVisible).toList() : base;
           // Deux parties : ce qui n'a pas encore de machine, puis l'opération suivante de pièces
           // déjà commencées (avant, on les croyait oubliées dans « À affecter »).
-          final debut = widget.rejeteesSeulement ? visibles : visibles.where((p) => !_operationSuivante(p)).toList();
-          final suite = widget.rejeteesSeulement ? const <PieceAAffecter>[] : visibles.where(_operationSuivante).toList();
+          final debut = widget.rejeteesSeulement ? visibles : visibles.where((p) => !operationSuivante(p)).toList();
+          final suite = widget.rejeteesSeulement ? const <PieceAAffecter>[] : visibles.where(operationSuivante).toList();
           final pieces = [...debut, ...suite];
+          // La pièce cherchée vient d'être affectée : on rend la liste entière.
+          if (pieces.isNotEmpty) {
+            _filtreVu = filtre;
+          } else if (filtre.actif && identical(filtre, _filtreVu)) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _filtrer(FiltreListe.vide);
+            });
+          }
           // Une seule partie : pas de titre en plus. Un clic sur un titre replie sa partie.
           final lignes = <(PieceAAffecter?, String?, String?)>[
             for (final (cle, texte, liste) in [
@@ -152,15 +161,14 @@ class _AffectationPageState extends ConsumerState<AffectationPage> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (suite.isEmpty || filtre.actif)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-                  child: Text(
-                    filtre.actif ? '$titre · ${l.trouvees(pieces.length)}' : titre,
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
-                  ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                child: Text(
+                  filtre.actif ? '$titre · ${l.trouvees(pieces.length)}' : titre,
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                 ),
-              if (suite.isEmpty || filtre.actif) const Divider(),
+              ),
+              const Divider(),
               Expanded(
                 child: pieces.isEmpty
                     ? (filtre.actif && base.isNotEmpty
@@ -282,11 +290,11 @@ class _AffectationPageState extends ConsumerState<AffectationPage> {
 }
 
 /// L'opération suivante (Op. 2, 3…) d'une pièce déjà commencée.
-bool _operationSuivante(PieceAAffecter p) => p.rang > 1 && !p.rejetee;
+bool operationSuivante(PieceAAffecter p) => p.rang > 1 && !p.rejetee;
 
 /// Ce que fait vraiment le bouton : « Affecter », « Affecter Op. 2 », « Affecter le reste (15) ».
 String libelleAffecter(AppLocalizations l, PieceAAffecter p) {
-  final op = _operationSuivante(p);
+  final op = operationSuivante(p);
   if (p.partielle) return op ? l.affecterOpReste('${p.rang}', p.reste) : l.affecterReste(p.reste);
   return op ? l.affecterOp(p.rang) : l.affecter;
 }
@@ -340,7 +348,8 @@ class _CarteAAffecter extends ConsumerWidget {
                 fond: AppColors.succesFond,
                 couleur: AppColors.vert,
               ),
-            if (p.partielle) Etiquette(l.dejaSurMachines(p.affectationsActives), icone: Icons.call_split, couleur: AppColors.bleuAcier),
+            if (p.partielle && p.affectationsActives > 0)
+              Etiquette(l.dejaSurMachines(p.affectationsActives), icone: Icons.call_split, couleur: AppColors.bleuAcier),
             if (p.piece.quantiteLancee != null && !p.rejetee)
               Etiquette(
                 l.lanceePartiellement(p.piece.quantiteLancee!, p.piece.quantite),
@@ -512,6 +521,7 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
         for (final m in liste)
           ChoiceChip(
             key: Key('choix-machine-${m.machine.id}'),
+            showCheckmark: false, // la coche se dessinait par-dessus l'icône
             avatar: Icon(
               m.enPanne ? Icons.build_circle : Icons.precision_manufacturing_outlined,
               size: 18,
@@ -562,7 +572,10 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Bandeau(
-                        '${l.dejaSurMachines(widget.p.affectationsActives)} · ${l.resteAAffecter(widget.p.reste, widget.p.quantiteVisee)}',
+                        [
+                          if (widget.p.affectationsActives > 0) l.dejaSurMachines(widget.p.affectationsActives),
+                          l.resteAAffecter(widget.p.reste, widget.p.quantiteVisee),
+                        ].join(' · '),
                       ),
                     ),
                   if (_lignes.isNotEmpty) ...[

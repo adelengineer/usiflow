@@ -193,8 +193,10 @@ class SimulationGrandeDemo {
     for (var i = 0; i < _parcMachines.length; i++) {
       final (nom, type, cn, taux) = _parcMachines[i];
       final ouv = [_ouvriers[i], if (i < 8) _ouvriers[32 + i]];
-      final id = await _machinesRepo.creer(
-        SaisieMachine(nom: await DemoService.nomLibre(db, 'machine', nom), type: type, commandeNum: cn, tauxHoraire: taux, ouvrierIds: ouv.toSet()),
+      final id = await DemoService.machine(
+        db,
+        _machinesRepo,
+        SaisieMachine(nom: nom, type: type, commandeNum: cn, tauxHoraire: taux, ouvrierIds: ouv.toSet()),
         acteur: _resp,
       );
       _machines.add(_Machine(id, type, taux, ouv));
@@ -202,13 +204,28 @@ class SimulationGrandeDemo {
 
     // --- Matières
     for (final (nom, forme, prix) in _matieresDemo) {
-      _matiereIds[nom] = await _matieres.enregistrer(nom: await DemoService.nomLibre(db, 'matiere', nom), forme: forme, prixUnitaire: prix, acteur: _resp);
+      final ici = await DemoService.dejaLa(db, 'matiere', nom);
+      _matiereIds[nom] = await _matieres.enregistrer(
+        id: ici,
+        nom: ici == null ? await DemoService.nomLibre(db, 'matiere', nom) : nom,
+        forme: forme,
+        prixUnitaire: prix,
+        acteur: _resp,
+      );
     }
     // --- Magasin : un article (en kg) par matière ET par diamètre / section, comme dans un vrai
     // rack ; stock de départ + un reste de commande.
     final sections = <(String, String)>{for (final a in _articles) (a.matiere, _section(a.brut))};
     for (final (i, (nom, section)) in sections.indexed) {
+      // Matière reprise d'une ancienne démo : son article peut être encore là.
+      final ici =
+          (await (db.select(
+                db.articlesStock,
+              )..where((a) => a.supprime.equals(false) & a.unite.equals('kg') & a.matiereId.equals(_matiereIds[nom]!))).get())
+              .where((a) => DimensionMatiere.lire(a.dimension) == DimensionMatiere.lire(section))
+              .firstOrNull;
       final id = await _flux.stock.enregistrer(
+        id: ici?.id,
         matiereId: _matiereIds[nom],
         dimension: section,
         unite: 'kg',
@@ -226,9 +243,11 @@ class SimulationGrandeDemo {
       final tel =
           '0${[5, 6, 7][i % 3]}${(50 + i).toString().padLeft(2, '0')} 00 ${(10 + i).toString().padLeft(2, '0')} ${(20 + i * 3 % 70).toString().padLeft(2, '0')}';
       String chiffres(int n) => List.generate(n, (_) => _r.nextInt(10)).join();
-      final id = await _clients.creer(
-        SaisieClient(
-          societe: await DemoService.nomLibre(db, 'client', societe),
+      final id = await DemoService.client(
+        db,
+        _clients,
+        (societe) => SaisieClient(
+          societe: societe,
           telephone: tel,
           adresse: 'Zone industrielle, lot ${_entre(1, 120)}, $ville',
           nif: chiffres(15),
@@ -245,10 +264,13 @@ class SimulationGrandeDemo {
             SaisieContact(nom: _choix(_prenomsContacts), email: 'methodes@client${i + 1}.exemple.dz'),
           ],
         ),
+        societe,
         acteur: _resp,
       );
       _clientsIds.add(id);
-      _contacts[id] = [for (final c in await (db.select(db.clientContacts)..where((c) => c.clientId.equals(id))).get()) c.id];
+      _contacts[id] = [
+        for (final c in await (db.select(db.clientContacts)..where((c) => c.clientId.equals(id) & c.supprime.equals(false))).get()) c.id,
+      ];
     }
 
     // --- Motifs par code

@@ -63,7 +63,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.44';
+const versionApplication = '0.3.45';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -566,22 +566,22 @@ final ecransTelephoneProvider = FutureProvider<Map<EcranTelephone, Niveau>>((ref
   return ref.watch(rolesRepoProvider).ecransTelephoneDe(s.id);
 });
 
-/// La personne connectée travaille sur une machine (ou a le rôle Ouvrier, machine pas encore donnée).
-final estOuvrierProvider = StreamProvider<bool>((ref) {
+/// Ce que la personne connectée fait à l'atelier : elle est sur une machine, elle a le rôle Ouvrier.
+final posteOuvrierProvider = StreamProvider<({bool machine, bool role})>((ref) {
   final id = ref.watch(sessionProvider.select((s) => s?.id));
-  if (id == null) return Stream.value(false);
+  if (id == null) return Stream.value((machine: false, role: false));
   final db = ref.watch(databaseProvider);
   return db
       .customSelect(
         '''
-SELECT EXISTS (SELECT 1 FROM utilisateur_machine WHERE utilisateur_id = ?1 AND supprime = 0)
-  OR EXISTS (SELECT 1 FROM utilisateur_role ur JOIN role r ON r.id = ur.role_id
-             WHERE ur.utilisateur_id = ?1 AND ur.supprime = 0 AND r.supprime = 0 AND r.modele = 'ouvrier') AS oui''',
+SELECT EXISTS (SELECT 1 FROM utilisateur_machine WHERE utilisateur_id = ?1 AND supprime = 0) AS machine,
+  EXISTS (SELECT 1 FROM utilisateur_role ur JOIN role r ON r.id = ur.role_id
+          WHERE ur.utilisateur_id = ?1 AND ur.supprime = 0 AND r.supprime = 0 AND r.modele = 'ouvrier') AS role''',
         variables: [Variable.withString(id)],
         readsFrom: {db.utilisateurMachines, db.utilisateurRoles, db.roles},
       )
       .watchSingle()
-      .map((r) => r.read<bool>('oui'));
+      .map((r) => (machine: r.read<bool>('machine'), role: r.read<bool>('role')));
 });
 
 /// Contenu d'un plan : fichier local, sinon téléchargé au Serveur puis gardé en cache.

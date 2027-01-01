@@ -21,18 +21,36 @@ import '../setup/scanner_qr_page.dart';
 import 'ecrans_bureau.dart';
 import '../../core/util/delais.dart';
 
-/// Écran choisi en bas du téléphone ; null = « Mon travail » (machines).
-class _EcranChoisi extends Notifier<EcranTelephone?> {
+/// Écran choisi en bas du téléphone : null = rien choisi (le premier), sinon l'écran, où
+/// `ecran: null` est « Mon travail » (machines).
+class _EcranChoisi extends Notifier<({EcranTelephone? ecran})?> {
   @override
-  EcranTelephone? build() {
+  ({EcranTelephone? ecran})? build() {
     ref.watch(sessionProvider.select((s) => s?.id)); // une autre personne : son premier écran
     return null;
   }
 
-  void choisir(EcranTelephone? e) => state = e;
+  void choisir(EcranTelephone? e) => state = (ecran: e);
 }
 
-final ecranTelephoneChoisiProvider = NotifierProvider<_EcranChoisi, EcranTelephone?>(_EcranChoisi.new);
+final ecranTelephoneChoisiProvider = NotifierProvider<_EcranChoisi, ({EcranTelephone? ecran})?>(_EcranChoisi.new);
+
+/// Menu du téléphone, dans l'ordre (null = « Mon travail ») : chacun commence par SON métier.
+/// « Mon travail » (pièce suivante, DÉBUT / FIN) : pour qui a une machine ou un travail en file ;
+/// le rôle Ouvrier seul suffit quand la personne n'a aucun autre écran. En tête pour un ouvrier,
+/// après le reste pour qui dirige l'atelier ou n'est pas ouvrier (remarque d'Adel, 01/01/2027).
+List<EcranTelephone?> menuTelephone({
+  required Map<EcranTelephone, Niveau> ecrans,
+  required bool machine,
+  required bool roleOuvrier,
+  required bool aDuTravail,
+}) {
+  final travaille = machine || aDuTravail || (roleOuvrier && ecrans.isEmpty);
+  if (!travaille) return [...ecrans.keys];
+  final premier = ecrans.isEmpty || (roleOuvrier && ecrans[EcranTelephone.affectation] != Niveau.modifier);
+  // Jamais caché sous « Plus » : en première ou en deuxième place.
+  return premier ? [null, ...ecrans.keys] : [ecrans.keys.first, null, ...ecrans.keys.skip(1)];
+}
 
 /// Accueil du téléphone : « Pièce suivante » en grande carte (§ 5) pour qui travaille sur une
 /// machine, et les écrans du bureau ouverts à la personne (menu en bas s'il y en a plusieurs).
@@ -45,13 +63,19 @@ class AccueilTelephonePage extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     if (session == null) return const SizedBox.shrink();
     final ecrans = ref.watch(ecransTelephoneProvider).value;
-    final ouvrier = ref.watch(estOuvrierProvider).value;
-    final pret = ecrans != null && ouvrier != null;
+    final poste = ref.watch(posteOuvrierProvider).value;
+    final pret = ecrans != null && poste != null;
     final aDuTravail = (ref.watch(mesTravauxProvider(session.id)).value ?? const []).isNotEmpty;
-    // null = « Mon travail ».
-    final choix = <EcranTelephone?>[if ((ouvrier ?? false) || aDuTravail) null, ...?ecrans?.keys];
+    final choix = menuTelephone(
+      ecrans: ecrans ?? const {},
+      machine: poste?.machine ?? false,
+      roleOuvrier: poste?.role ?? false,
+      aDuTravail: aDuTravail,
+    );
     final voulu = ref.watch(ecranTelephoneChoisiProvider);
-    final actuel = choix.contains(voulu) ? voulu : choix.firstOrNull;
+    final actuel = voulu != null && choix.contains(voulu.ecran) ? voulu.ecran : choix.firstOrNull;
+    // Journée commencée avant de perdre « Mon travail » : il faut pouvoir la finir.
+    final journeeOuverte = pret && !choix.contains(null) && ref.watch(maJourneeProvider(session.id)).value != null;
     final menu = choix.length > 1;
     return Scaffold(
       bottomNavigationBar: menu
@@ -113,10 +137,12 @@ class AccueilTelephonePage extends ConsumerWidget {
             else if (actuel == null) ...[
               const _CarteJournee(),
               const Expanded(child: _MonTravail()),
-            ] else
+            ] else ...[
+              if (journeeOuverte) const _CarteJournee(),
               Expanded(
                 child: EcranBureau(key: ValueKey('bureau-${actuel.name}'), ecran: actuel, niveau: ecrans[actuel]!),
               ),
+            ],
             if (!menu)
               Padding(
                 padding: const EdgeInsets.all(16),

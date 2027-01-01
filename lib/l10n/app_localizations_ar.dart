@@ -933,7 +933,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aucunePieceAide =>
-      'المسؤول يعيّن القطع من الحاسوب، وتظهر هنا في المزامنة القادمة.';
+      'المسؤول يكلّف القطع. ستظهر هنا عند المزامنة القادمة.';
 
   @override
   String get scannerFiche => 'مسح رمز البطاقة';
@@ -5616,7 +5616,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reparationCourt => 'تصليح';
 
   @override
-  String get sectionAAffecter => 'للتكليف';
+  String get sectionAAffecter => 'العملية الأولى';
 
   @override
   String get sectionOperationsSuivantes => 'العمليات التالية';
@@ -6045,5 +6045,30 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String appareilAMettreAJour(String pc, String ici) {
     return 'الحاسوب على النسخة $pc: حدّث هذا الجهاز (نسخته $ici).';
+  }
+
+  @override
+  String tuileAAffecterDetail(int n, int total) {
+    return '$n بدون آلة · $total عمليات تالية';
+  }
+
+  @override
+  String compteBl(int n) {
+    return '$n BL';
+  }
+
+  @override
+  String ratees(int n) {
+    return '$n قطعة';
+  }
+
+  @override
+  String erreurQuantiteMax(String piece, int n) {
+    return '$piece: $n على الأكثر';
+  }
+
+  @override
+  String prixRebutDeduit(int n, int total) {
+    return '$n قطعة تالفة لن تُسلَّم: السعر للقطع الصالحة ($total).';
   }
 }

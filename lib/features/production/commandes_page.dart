@@ -482,6 +482,8 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
         width: 1040,
         child: Form(
           key: _form,
+          // Une erreur affichée s'efface dès que la valeur est corrigée.
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

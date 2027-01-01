@@ -188,7 +188,7 @@ extension BureauTelephoneSuite on BureauTelephone {
   Future<Map<String, Object?>> _vueTarification(String recherche, bool clients) async => {
     'pieces': [
       for (final p in await _pieces(etape: EtapeCode.tarification.name, recherche: recherche, clients: clients))
-        {..._ligne(p, clients), 'convenu': p.piece.prixConvenu},
+        {..._ligne(p, clients), 'convenu': p.piece.prixConvenu, 'rebut': await flux.quantiteRebut(p.piece.id)},
     ],
   };
 

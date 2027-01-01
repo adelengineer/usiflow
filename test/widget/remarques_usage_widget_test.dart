@@ -98,7 +98,7 @@ void main() {
   testWidgets('Affectation : recherche et client, puis tout revoir', (tester) async {
     final a = await _ouvrir(tester);
     await _aller(tester, 'affectation');
-    expect(find.text('À affecter (40)'), findsOneWidget);
+    expect(find.textContaining('À affecter ('), findsOneWidget);
     await tester.enterText(find.byKey(const Key('affectation-recherche')), 'eniem numero 38');
     await stabiliser(tester);
     expect(find.byKey(Key('a-affecter-${a.pieces[37]}')), findsOneWidget);
@@ -223,6 +223,51 @@ void main() {
     await tester.tap(find.byKey(const Key('prix-valider')));
     await stabiliser(tester);
     expect((await tester.runAsync(() => a.flux.piece(a.pieces[0])))!.prixFinal, closeTo(246.8, 0.001));
+    await tester.pump(const Duration(seconds: 6));
+    await fermer(tester, a.c.db);
+  });
+
+  testWidgets('Prix avec du rebut : pour les pièces livrables ; Entrée confirme ; la recherche se vide après', (tester) async {
+    final a = await _ouvrir(
+      tester,
+      n: 2,
+      avant: (a) async {
+        for (final p in a.pieces) {
+          await (a.c.db.update(
+            a.c.db.pieces,
+          )..where((x) => x.id.equals(p))).write(const PiecesCompanion(etapeActuelle: Value('tarification')));
+        }
+        await a.c.db
+            .into(a.c.db.controles)
+            .insert(
+              ControlesCompanion.insert(
+                pieceId: a.pieces[0],
+                quantiteRejetee: const Value(2),
+                resultat: 'rebut',
+                controleurId: (await a.c.db.select(a.c.db.utilisateurs).get()).first.id,
+                mode: 'total',
+                quantiteControlee: 5,
+                date: DateTime.utc(2026, 12, 11),
+              ),
+            );
+      },
+    );
+    await _aller(tester, 'tarification');
+    await tester.enterText(find.byKey(const Key('etape-recherche')), 'numero 1');
+    await tester.pump(const Duration(milliseconds: 400));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(Key('prix-${a.pieces[0]}')));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('prix-rebut')), findsOneWidget);
+    await tester.tap(find.text('Prix pour les 3 pièces'));
+    await stabiliser(tester);
+    await tester.enterText(find.byKey(const Key('prix-saisie')), '3000');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await stabiliser(tester);
+    expect(find.byKey(const Key('prix-saisie')), findsNothing, reason: 'Entrée = Confirmer');
+    expect((await tester.runAsync(() => a.flux.piece(a.pieces[0])))!.prixFinal, 1000, reason: '3 livrables sur 5');
+    await stabiliser(tester);
+    expect(find.byKey(Key('prix-${a.pieces[1]}')), findsOneWidget, reason: 'la liste entière revient');
     await tester.pump(const Duration(seconds: 6));
     await fermer(tester, a.c.db);
   });

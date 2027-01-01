@@ -120,7 +120,11 @@ extension _ContenuSuite on _EcranBureauState {
             child: ListTile(
               leading: Icon(Icons.person_outline, size: 30, color: p['fin'] == null ? AppColors.vert : AppColors.texteSecondaire),
               title: Text('${p['nom']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text(p['fin'] == null ? l.presentDepuis(depuisQuand(DateTime.parse(p['debut'] as String))) : ltr('${_heure(p['debut'])} – ${_heure(p['fin'])}')),
+              subtitle: Text(
+                p['fin'] == null
+                    ? l.presentDepuis(depuisQuand(DateTime.parse(p['debut'] as String)))
+                    : ltr('${_heure(p['debut'])} – ${_heure(p['fin'])}'),
+              ),
               trailing: Text(formatDuree(Duration(minutes: p['minutes'] as int)), style: const TextStyle(fontSize: 15)),
             ),
           ),
@@ -1305,7 +1309,10 @@ class _FeuillePrix extends ConsumerStatefulWidget {
 
 class _FeuillePrixState extends ConsumerState<_FeuillePrix> with _Feuille {
   final _prix = TextEditingController();
-  late final int _q = widget.p['quantite'] as int;
+  late final int _rebut = (widget.p['rebut'] as num? ?? 0).toInt();
+
+  /// Pièces livrables (sans le rebut) : le prix pour toute la quantité est pour elles.
+  late final int _q = max(1, (widget.p['quantite'] as int) - _rebut);
   bool _total = false, _lu = false;
   Donnees? _pr;
   double _minutes = 0;
@@ -1382,6 +1389,11 @@ class _FeuillePrixState extends ConsumerState<_FeuillePrix> with _Feuille {
         ],
         if (widget.p['convenu'] is num) ligne(l.prixConvenu, da(widget.p['convenu']), gras: true),
         _ecart,
+        if (_rebut > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(l.prixRebutDeduit(_rebut, _q), style: const TextStyle(color: AppColors.texteSecondaire)),
+          ),
         if (_q > 1) ...[
           SegmentedButton<bool>(
             key: const Key('tel-prix-mode'),

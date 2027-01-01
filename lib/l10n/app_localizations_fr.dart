@@ -942,7 +942,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aucunePieceAide =>
-      'Le responsable affecte les pièces depuis le PC. Elles apparaîtront ici à la prochaine synchronisation.';
+      'Le responsable affecte les pièces. Elles apparaîtront ici à la prochaine synchronisation.';
 
   @override
   String get scannerFiche => 'Scanner une fiche';
@@ -5689,7 +5689,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reparationCourt => 'Réparation';
 
   @override
-  String get sectionAAffecter => 'À affecter';
+  String get sectionAAffecter => 'Première opération';
 
   @override
   String get sectionOperationsSuivantes => 'Opérations suivantes';
@@ -6126,5 +6126,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String appareilAMettreAJour(String pc, String ici) {
     return 'Le PC a la version $pc : mettez à jour cet appareil (version $ici).';
+  }
+
+  @override
+  String tuileAAffecterDetail(int n, int total) {
+    return '$n sans machine · $total opérations suivantes';
+  }
+
+  @override
+  String compteBl(int n) {
+    return '$n BL';
+  }
+
+  @override
+  String ratees(int n) {
+    return '$n pièce(s)';
+  }
+
+  @override
+  String erreurQuantiteMax(String piece, int n) {
+    return '$piece : $n au maximum';
+  }
+
+  @override
+  String prixRebutDeduit(int n, int total) {
+    return '$n pièce(s) en rebut, non livrée(s) : le prix est pour les $total bonnes.';
   }
 }

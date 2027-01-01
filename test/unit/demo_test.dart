@@ -5,9 +5,11 @@ import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
+import 'package:usiflow/data/repositories/encaissements_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/journee_repository.dart';
+import 'package:usiflow/data/repositories/livraisons_repository.dart';
 import 'package:usiflow/data/repositories/machines_repository.dart';
 import 'package:usiflow/domain/services/auth_service.dart';
 import 'package:usiflow/domain/services/demo_service.dart';
@@ -114,6 +116,108 @@ void main() {
     expect(await c.db.reparerClientsCaches(), 1);
     expect(await nb("SELECT COUNT(*) AS n FROM client WHERE supprime = 0 AND id = '$clientDemo'"), 1);
     expect(await c.db.reparerClientsCaches(), 0, reason: 'les autres clients de démo, non utilisés, restent retirés');
+  });
+
+  test('essais faits sur la démo : numéros DEMO-…, retirés avec elle, aucun double au rechargement', () async {
+    final c = await Contexte.creer();
+    addTearDown(c.db.close);
+    final demo = DemoService(c.db, hachage: const Hachage.rapide(), horloge: c.horloge);
+    final admin = Acteur(utilisateurId: await c.creerAdmin(), appareilId: 'pc-1');
+    Future<int> nb(String sql) async => (await c.db.customSelect(sql).getSingle()).read<int>('n');
+    final flux = FluxRepository(c.db, c.historique, horloge: c.horloge);
+    final livraisons = LivraisonsRepository(c.db, c.historique, flux, horloge: c.horloge);
+    final encaissements = EncaissementsRepository(c.db, c.historique, flux, horloge: c.horloge);
+
+    /// BL + facture + paiement d'un vrai appareil sur [pieces].
+    Future<(String, String)> livrer(List<String> pieces) async {
+      for (final p in pieces) {
+        await c.db.customStatement(
+          "UPDATE piece SET etape_actuelle = 'livraison', quantite_acceptee = quantite, quantite_livree = 0, prix_final = 100 WHERE id = '$p'",
+        );
+      }
+      final client =
+          (await c.db
+                  .customSelect(
+                    "SELECT c.client_id AS id FROM piece p JOIN commande c ON c.id = p.commande_id WHERE p.id = '${pieces.first}'",
+                  )
+                  .getSingle())
+              .read<String>('id');
+      final numero = await livraisons.creerBl(clientId: client, quantites: {for (final p in pieces) p: 1}, surServeur: true, acteur: admin);
+      final bl = (await (c.db.select(c.db.livraisons)..where((l) => l.numeroBl.equals(numero))).getSingle()).id;
+      final f = await encaissements.facturer(bl, surServeur: true, acteur: admin);
+      await encaissements.enregistrer(livraisonId: bl, montant: 50, mode: 'especes', acteur: admin);
+      return (numero, f.numero);
+    }
+
+    Future<List<String>> piecesDemo() async => [
+      for (final r in await c.db.customSelect("SELECT id FROM piece WHERE supprime = 0 AND numero LIKE 'DEMO-%' ORDER BY numero").get())
+        r.read<String>('id'),
+    ];
+
+    await demo.charger();
+    final clients = await nb('SELECT COUNT(*) AS n FROM client WHERE supprime = 0');
+    final (bl, facture) = await livrer([(await piecesDemo()).first]);
+    expect(bl, startsWith('DEMO-BL-'));
+    expect(facture, startsWith('DEMO-FAC-'));
+    expect(await nb('SELECT IFNULL(MAX(dernier_numero), 0) AS n FROM sequence'), 0, reason: 'aucun vrai numéro pris');
+    await demo.retirer();
+    for (final t in [
+      'client',
+      'machine',
+      'piece',
+      'livraison',
+      'livraison_ligne',
+      'facture',
+      'paiement',
+      'article_client',
+      'client_contact',
+    ]) {
+      expect(await nb('SELECT COUNT(*) AS n FROM $t WHERE supprime = 0'), 0, reason: t);
+    }
+
+    // État laissé par v0.3.44 : la pièce est partie, son BL (vrai numéro) et le client sont restés.
+    await c.db.customStatement("UPDATE livraison SET supprime = 0, numero_bl = 'BL-2026-09999'");
+    await c.db.customStatement('UPDATE livraison_ligne SET supprime = 0');
+    await c.db.customStatement('UPDATE facture SET supprime = 0');
+    await c.db.customStatement('UPDATE paiement SET supprime = 0');
+    await c.db.customStatement('UPDATE client SET supprime = 0 WHERE id IN (SELECT client_id FROM livraison)');
+    await demo.recharger();
+    expect(await nb('SELECT COUNT(*) AS n FROM client WHERE supprime = 0'), clients);
+    expect(await nb("SELECT COUNT(*) AS n FROM client WHERE supprime = 0 AND societe LIKE '%(2)%'"), 0);
+    expect(await nb("SELECT COUNT(*) AS n FROM livraison WHERE supprime = 0 AND numero_bl = 'BL-2026-09999'"), 0);
+
+    // Un BL avec une vraie pièce est à l'atelier : il garde son vrai numéro et tout ce qu'il touche.
+    final clientDemo = (await c.db.customSelect('SELECT id, societe FROM client WHERE supprime = 0 ORDER BY societe LIMIT 1').getSingle());
+    final cmd = await CommandesRepository(c.db, c.historique, horloge: c.horloge).creer(
+      SaisieCommande(
+        clientId: clientDemo.read<String>('id'),
+        delai: DateTime.utc(2026, 12, 30),
+        lignes: const [SaisieLigne(designation: 'Vraie pièce', quantite: 2)],
+      ),
+      acteur: admin,
+      surServeur: true,
+    );
+    final vraie = (await (c.db.select(c.db.pieces)..where((p) => p.commandeId.equals(cmd))).getSingle()).id;
+    final (blMixte, factureMixte) = await livrer([vraie, (await piecesDemo()).first]);
+    expect(blMixte, startsWith('BL-'));
+    expect(factureMixte, isNot(startsWith('DEMO')));
+    await demo.recharger();
+    expect(await nb("SELECT COUNT(*) AS n FROM livraison WHERE supprime = 0 AND numero_bl = '$blMixte'"), 1);
+    expect(
+      await nb(
+        "SELECT COUNT(*) AS n FROM livraison_ligne WHERE supprime = 0 AND livraison_id = (SELECT id FROM livraison WHERE numero_bl = '$blMixte')",
+      ),
+      2,
+    );
+    expect(
+      await nb(
+        "SELECT COUNT(*) AS n FROM paiement WHERE supprime = 0 AND livraison_id = (SELECT id FROM livraison WHERE numero_bl = '$blMixte')",
+      ),
+      1,
+    );
+    // Le client gardé est repris, pas doublé.
+    expect(await nb('SELECT COUNT(*) AS n FROM client WHERE supprime = 0'), clients);
+    expect(await nb("SELECT COUNT(*) AS n FROM client WHERE supprime = 0 AND id = '${clientDemo.read<String>('id')}'"), 1);
   });
 
   test('démo : un compte par rôle, tous avec demo1234 et 1111, retirés avec elle', () async {

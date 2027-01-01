@@ -10,6 +10,7 @@ import '../production/atelier_pages.dart';
 import '../production/commandes_page.dart' show ListePiecesDialog;
 import '../production/suivi_page.dart' show filtreSuiviProvider;
 import '../production/machine_en_direct.dart';
+import '../../data/repositories/atelier_repository.dart' show PieceAAffecter;
 import '../../data/repositories/devis_repository.dart';
 import '../production/devis_page.dart' show devisListeProvider, joursRelanceDevisProvider;
 import '../../data/repositories/tableau_de_bord_repository.dart';
@@ -33,8 +34,17 @@ class AFairePage extends ConsumerWidget {
     final maintenant = ref.watch(horlogeProvider).maintenant();
     final joursRelance = ref.watch(joursRelanceDevisProvider).value ?? DevisRepository.joursRelanceDefaut;
     final devisARelancer = (ref.watch(devisListeProvider).value ?? const []).where((d) => d.aRelancer(maintenant, joursRelance)).length;
+    // Le même compte que la liste d'Affectation, avec ses deux parties.
+    final aAffecter = ref.watch(aAffecterProvider).value ?? const <PieceAAffecter>[];
+    final suite = aAffecter.where(operationSuivante).length;
     final tuiles = [
-      (l.tuileAAffecter, l.tuileAideAAffecter, c.aAffecter, AppColors.bleuAcier, Section.affectation),
+      (
+        l.tuileAAffecter,
+        suite == 0 ? l.tuileAideAAffecter : l.tuileAAffecterDetail(aAffecter.length - suite, suite),
+        c.aAffecter,
+        AppColors.bleuAcier,
+        Section.affectation,
+      ),
       (l.tuileRejetees, l.tuileAideRejetees, c.rejetees, AppColors.rejete, Section.notifications),
       (l.tuileEnRetard, l.tuileAideEnRetard, c.enRetard, AppColors.rouge, Section.suivi),
       (l.tuileTempsAVerifier, l.tuileAideTempsAVerifier, c.tempsAVerifier, const Color(0xFF9A3412), Section.controle),

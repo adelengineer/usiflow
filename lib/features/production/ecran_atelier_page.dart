@@ -270,11 +270,13 @@ class _TuileMachineTv extends ConsumerWidget {
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: couleur),
                 ),
               ),
-              if (t?.dernierHorodatage != null)
+              if (t?.dernierHorodatage != null) ...[
+                const SizedBox(width: 12),
                 Chrono(
                   t!.dernierHorodatage!,
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: couleur),
                 ),
+              ],
             ],
           ),
           const Spacer(),

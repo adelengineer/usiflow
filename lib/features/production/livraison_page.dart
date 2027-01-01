@@ -413,7 +413,8 @@ class _BlClientState extends ConsumerState<_BlClient> with AutomaticKeepAliveCli
                           for (final p in widget.pieces) {
                             final v = int.tryParse(_c(p).text) ?? 0;
                             if (v > p.disponible) {
-                              afficherMessage(context, l.erreurQuantite, erreur: true);
+                              final piece = '${p.piece.numero ?? p.commandeNumero} ${p.piece.designation}';
+                              afficherMessage(context, l.erreurQuantiteMax(piece, p.disponible), erreur: true);
                               return;
                             }
                             q[p.piece.id] = v;

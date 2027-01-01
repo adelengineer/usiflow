@@ -105,6 +105,8 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
         width: 560,
         child: Form(
           key: _form,
+          // Une erreur affichée s'efface dès que la valeur est corrigée.
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -153,6 +155,7 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
                     for (final d in machines)
                       FilterChip(
                         key: Key('u-machine-${d.machine.id}'),
+                        showCheckmark: false,
                         avatar: const Icon(Icons.precision_manufacturing_outlined, size: 16),
                         label: Text(d.machine.nom),
                         selected: _machines.contains(d.machine.id),

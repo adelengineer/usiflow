@@ -108,6 +108,53 @@ class DemoService {
     return nom;
   }
 
+  /// Ligne d'une ancienne démo gardée parce qu'une vraie donnée s'en sert : on la reprend, au
+  /// lieu d'en créer une deuxième (« EURL Chiffa (2) »). Modifiée par l'atelier, elle est à lui.
+  static Future<String?> dejaLa(AppDatabase db, String table, String nom) async {
+    final colonne = table == 'client' ? 'societe' : 'nom';
+    for (final r
+        in await db
+            .customSelect(
+              'SELECT id, "$colonne" AS nom FROM "$table" WHERE supprime = 0 AND appareil_origine = ?1',
+              variables: [Variable.withString(appareil)],
+            )
+            .get()) {
+      if (ClientsRepository.normaliser(r.read<String>('nom')) == ClientsRepository.normaliser(nom)) return r.read<String>('id');
+    }
+    return null;
+  }
+
+  static Future<String> machine(AppDatabase db, MachinesRepository repo, SaisieMachine s, {required Acteur acteur}) async {
+    final ici = await dejaLa(db, 'machine', s.nom);
+    if (ici == null) {
+      return repo.creer(
+        SaisieMachine(
+          nom: await nomLibre(db, 'machine', s.nom),
+          type: s.type,
+          commandeNum: s.commandeNum,
+          tauxHoraire: s.tauxHoraire,
+          ouvrierIds: s.ouvrierIds,
+        ),
+        acteur: acteur,
+      );
+    }
+    await repo.modifier(ici, s, acteur: acteur);
+    return ici;
+  }
+
+  static Future<String> client(
+    AppDatabase db,
+    ClientsRepository repo,
+    SaisieClient Function(String nom) saisie,
+    String nom, {
+    required Acteur acteur,
+  }) async {
+    final ici = await dejaLa(db, 'client', nom);
+    if (ici == null) return repo.creer(saisie(await nomLibre(db, 'client', nom)), acteur: acteur);
+    await repo.modifier(ici, saisie(nom), acteur: acteur);
+    return ici;
+  }
+
   /// Dernier numéro DEMO-… utilisé (les lignes retirées gardent le leur) : on continue après.
   static Future<int> dernierNumero(AppDatabase db, String table, String colonne, String prefixe) async {
     final r = await db
@@ -335,30 +382,45 @@ class DemoService {
     final resp = Acteur(utilisateurId: bureau['responsable'], appareilId: appareil);
 
     // --- Machines
-    final tourCn = await machines.creer(
-      SaisieMachine(nom: await nomLibre(db, 'machine', 'Tour CN 1 ($suffixe)'), type: 'Tour CN', ouvrierIds: {karim, samir}),
+    final tourCn = await machine(
+      db,
+      machines,
+      SaisieMachine(nom: 'Tour CN 1 ($suffixe)', type: 'Tour CN', ouvrierIds: {karim, samir}),
       acteur: resp,
     );
-    final fraiseuse = await machines.creer(
-      SaisieMachine(nom: await nomLibre(db, 'machine', 'Fraiseuse 3 axes ($suffixe)'), type: 'Fraiseuse CN', ouvrierIds: {yacine}),
+    final fraiseuse = await machine(
+      db,
+      machines,
+      SaisieMachine(nom: 'Fraiseuse 3 axes ($suffixe)', type: 'Fraiseuse CN', ouvrierIds: {yacine}),
       acteur: resp,
     );
-    final tourConv = await machines.creer(
-      SaisieMachine(nom: await nomLibre(db, 'machine', 'Tour conventionnel ($suffixe)'), type: 'Tour', ouvrierIds: {samir, karim}),
+    final tourConv = await machine(
+      db,
+      machines,
+      SaisieMachine(nom: 'Tour conventionnel ($suffixe)', type: 'Tour', ouvrierIds: {samir, karim}),
       acteur: resp,
     );
 
     // --- Clients
-    final meca = await clients.creer(
-      SaisieClient(societe: await nomLibre(db, 'client', 'SARL Méca Blida ($suffixe)'), telephone: '0555 00 00 01'),
+    final meca = await client(
+      db,
+      clients,
+      (nom) => SaisieClient(societe: nom, telephone: '0555 00 00 01'),
+      'SARL Méca Blida ($suffixe)',
       acteur: resp,
     );
-    final hydro = await clients.creer(
-      SaisieClient(societe: await nomLibre(db, 'client', 'EURL Hydro Mitidja ($suffixe)'), telephone: '0661 00 00 02'),
+    final hydro = await client(
+      db,
+      clients,
+      (nom) => SaisieClient(societe: nom, telephone: '0661 00 00 02'),
+      'EURL Hydro Mitidja ($suffixe)',
       acteur: resp,
     );
-    final agri = await clients.creer(
-      SaisieClient(societe: await nomLibre(db, 'client', 'Agri Pièces ($suffixe)'), telephone: '0770 00 00 03'),
+    final agri = await client(
+      db,
+      clients,
+      (nom) => SaisieClient(societe: nom, telephone: '0770 00 00 03'),
+      'Agri Pièces ($suffixe)',
       acteur: resp,
     );
 
@@ -584,8 +646,26 @@ class DemoService {
     'tarification',
     'devis',
     'devis_ligne',
+    'livraison_ligne',
+    'facture',
+    'paiement',
+    'retour_client',
   };
-  static const _travailDemo = {'commande', 'piece', 'lot', 'operation', 'affectation', 'devis', 'achat', 'sous_traitance'};
+  static const _travailDemo = {
+    'commande',
+    'piece',
+    'lot',
+    'operation',
+    'affectation',
+    'devis',
+    'achat',
+    'sous_traitance',
+    'livraison',
+    'facture',
+  };
+
+  /// Un BL peut mêler des pièces : ses lignes, retours et paiements le suivent LUI, pas la pièce.
+  static const _suitLeBl = {'livraison_ligne', 'retour_client'};
 
   /// Simples liens vers une personne ou une machine : ils partent avec elle et ne la retiennent
   /// jamais. (Un compte de démo ouvert une fois avait ses préférences d'écran : il restait.)
@@ -596,6 +676,8 @@ class DemoService {
     'presence',
     'notification',
     'appareil',
+    'client_contact',
+    'article_client',
   };
 
   /// Complète la liste à retirer, puis en enlève ce qu'une vraie donnée utilise encore :
@@ -603,7 +685,8 @@ class DemoService {
   /// 2. une ligne encore utilisée par une donnée qui reste (la vraie commande d'un client de
   ///    démo, une vraie pièce sur une machine de démo…) n'est pas retirée, de proche en
   ///    proche : jamais une commande de l'utilisateur ne pointe vers un client caché, et
-  ///    aucune commande, pièce, BL ou paiement de l'utilisateur n'est supprimé.
+  ///    aucune commande ou pièce de l'utilisateur n'est supprimée, ni un BL ou un paiement qui
+  ///    touche une vraie pièce (ceux faits seulement avec des pièces de démo sont des essais).
   Future<void> _completer(Map<String, Set<String>> retirer) async {
     final liens = <(String enfant, String colonne, String parent)>[];
     for (final t in tablesSynchronisees) {
@@ -613,7 +696,43 @@ class DemoService {
       }
     }
     // Liens sans clé étrangère déclarée : nouvelle version d'un devis.
-    liens.add(('devis', 'remplace_id', 'devis'));
+    liens
+      ..add(('devis', 'remplace_id', 'devis'))
+      ..add(('paiement', 'commande_id', 'commande')) // acompte
+      ..add(('achat', 'commande_fournisseur_id', 'commande_fournisseur'));
+    Future<Set<String>> lire(String sql) async => {for (final r in await db.customSelect(sql).get()) r.read<String>('id')};
+    // Pièces de démo déjà retirées : leurs BL, paiements et achats étaient restés (v0.3.44 et
+    // avant) et gardaient pour toujours les clients et les machines de chaque ancienne démo.
+    final anciens = {
+      'piece': await lire("SELECT id FROM piece WHERE supprime = 1 AND numero GLOB 'DEMO-*'"),
+      'commande': await lire("SELECT id FROM commande WHERE supprime = 1 AND numero GLOB 'DEMO-*'"),
+    };
+    Set<String> partants(String t) => {...?retirer[t], ...?anciens[t]};
+    // BL (ou bon de commande fournisseur) fait seulement avec des pièces de démo : c'est un essai.
+    Future<void> documents(String document, String ligne, String lien) async {
+      final pieces = partants('piece');
+      final contenu = <String, bool>{};
+      for (final r
+          in await db.customSelect('SELECT "$lien" AS doc, piece_id FROM "$ligne" WHERE supprime = 0 AND "$lien" IS NOT NULL').get()) {
+        final doc = r.read<String>('doc');
+        contenu[doc] = (contenu[doc] ?? true) && pieces.contains(r.readNullable<String>('piece_id'));
+      }
+      final existants = await lire('SELECT id FROM "$document" WHERE supprime = 0');
+      (retirer[document] ??= {}).addAll([
+        for (final e in contenu.entries)
+          if (e.value && existants.contains(e.key)) e.key,
+      ]);
+    }
+
+    await documents('livraison', 'livraison_ligne', 'livraison_id');
+    await documents('commande_fournisseur', 'achat', 'commande_fournisseur_id');
+    // Ni pièce, ni BL, ni commande : ne retiennent pas un client ou un article de démo.
+    final flottants = {
+      'paiement': await lire(
+        'SELECT id FROM paiement WHERE supprime = 0 AND livraison_id IS NULL AND facture_id IS NULL AND commande_id IS NULL',
+      ),
+      'mouvement_stock': await lire('SELECT id FROM mouvement_stock WHERE supprime = 0 AND piece_id IS NULL AND achat_id IS NULL'),
+    };
     Future<List<(String, String)>> references(String enfant, String colonne) async => [
       for (final r
           in await db.customSelect('SELECT id, "$colonne" AS ref FROM "$enfant" WHERE "$colonne" IS NOT NULL AND supprime = 0').get())
@@ -625,8 +744,9 @@ class DemoService {
       change = false;
       for (final (enfant, colonne, parent) in liens) {
         if (!_suitLaDemo.contains(enfant) || !_travailDemo.contains(parent)) continue;
-        final parents = retirer[parent];
-        if (parents == null || parents.isEmpty) continue;
+        if (_suitLeBl.contains(enfant) && parent != 'livraison') continue;
+        final parents = partants(parent);
+        if (parents.isEmpty) continue;
         final cible = retirer.putIfAbsent(enfant, () => <String>{});
         for (final (id, ref) in await references(enfant, colonne)) {
           if (parents.contains(ref) && cible.add(id)) change = true;
@@ -639,19 +759,21 @@ class DemoService {
       for (final (enfant, colonne, parent) in liens) {
         final candidats = retirer[parent];
         if (candidats == null || candidats.isEmpty || _liensSimples.contains(enfant)) continue;
-        final partants = retirer[enfant] ?? const <String>{};
+        final quittent = retirer[enfant] ?? const <String>{};
+        final libres = flottants[enfant] ?? const <String>{};
         for (final (id, ref) in await references(enfant, colonne)) {
-          if (!partants.contains(id) && candidats.remove(ref)) change = true;
+          if (!quittent.contains(id) && !libres.contains(id) && candidats.remove(ref)) change = true;
         }
       }
     }
     // Ce qui reste garde ses liens ; ce qui part emmène les siens (sauf l'appareil, bien réel).
     for (final (enfant, colonne, parent) in liens) {
-      if (!_liensSimples.contains(enfant) || enfant == 'appareil') continue;
-      final partants = retirer[parent];
-      if (partants == null || partants.isEmpty) continue;
+      final libres = flottants[enfant];
+      if ((!_liensSimples.contains(enfant) && libres == null) || enfant == 'appareil') continue;
+      final quittent = retirer[parent];
+      if (quittent == null || quittent.isEmpty) continue;
       for (final (id, ref) in await references(enfant, colonne)) {
-        if (partants.contains(ref)) (retirer[enfant] ??= {}).add(id);
+        if (quittent.contains(ref) && (libres == null || libres.contains(id))) (retirer[enfant] ??= {}).add(id);
       }
     }
   }

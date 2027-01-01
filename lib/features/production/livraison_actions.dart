@@ -1022,7 +1022,10 @@ class ClientsARelancer extends ConsumerWidget {
                         DataRow(
                           cells: [
                             DataCell(
-                              Text('${nomClient(context, c.societe)} (${c.nbBl})', style: const TextStyle(fontWeight: FontWeight.w600)),
+                              Text(
+                                '${nomClient(context, c.societe)} · ${l.compteBl(c.nbBl)}',
+                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              ),
                             ),
                             for (final (i, t) in c.tranches.indexed)
                               DataCell(
