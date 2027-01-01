@@ -22,6 +22,7 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/filtres.dart';
 import '../commun/widgets.dart';
+import '../production/etapes_pages.dart' show formaterQuantiteAchat;
 import '../production/alertes_delai.dart';
 import '../production/commun_production.dart' show ltr, montantDa;
 import '../production/whatsapp_dialog.dart';
@@ -842,7 +843,7 @@ class MatiereDialog extends ConsumerStatefulWidget {
 class _MatiereDialogState extends ConsumerState<MatiereDialog> {
   late final _nom = TextEditingController(text: widget.matiere?.nom ?? '');
   late final _forme = TextEditingController(text: widget.matiere?.forme ?? '');
-  late final _prix = TextEditingController(text: widget.matiere?.prixUnitaire?.toString() ?? '');
+  late final _prix = TextEditingController(text: switch (widget.matiere?.prixUnitaire) { final p? => formaterQuantiteAchat(p), _ => '' });
   late String _unite = widget.matiere?.unite ?? 'kg';
   String? _erreur;
 

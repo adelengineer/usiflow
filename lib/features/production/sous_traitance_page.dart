@@ -15,7 +15,7 @@ import '../commun/widgets.dart';
 import '../shell/sections.dart';
 import 'aller_a.dart';
 import 'commun_production.dart';
-import 'etapes_pages.dart' show filtresEtapesProvider;
+import 'etapes_pages.dart' show filtresEtapesProvider, formaterQuantiteAchat;
 
 final aEnvoyerProvider = StreamProvider<List<PieceAAffecter>>((ref) => ref.watch(atelierRepoProvider).surveillerAEnvoyer());
 final envoisSousTraitanceProvider = StreamProvider<List<EnvoiSousTraitance>>((ref) => ref.watch(atelierRepoProvider).surveillerEnvois());
@@ -376,7 +376,7 @@ class _ReceptionDialogState extends ConsumerState<_ReceptionDialog> {
   late final _bonnes = TextEditingController(text: '${widget.e.envoi.quantite}');
   final _refusees = TextEditingController(text: '0');
   final _motif = TextEditingController();
-  late final _cout = TextEditingController(text: widget.e.envoi.cout == null ? '' : '${widget.e.envoi.cout}');
+  late final _cout = TextEditingController(text: widget.e.envoi.cout == null ? '' : formaterQuantiteAchat(widget.e.envoi.cout!));
 
   @override
   void dispose() {
@@ -438,7 +438,7 @@ class _ReceptionDialogState extends ConsumerState<_ReceptionDialog> {
                 key: const Key('reception-motif'),
                 controller: _motif,
                 onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(labelText: l.defautConstate),
+                decoration: InputDecoration(labelText: '${l.defautConstate} *'),
               ),
             ],
             const SizedBox(height: 12),
