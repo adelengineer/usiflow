@@ -114,16 +114,16 @@ class EtatSynchro {
     DateTime? Function()? attenteDepuis,
     int? recues,
   }) => EtatSynchro(
-        connexion: connexion ?? this.connexion,
-        derniereSynchro: derniereSynchro ?? this.derniereSynchro,
-        enAttente: enAttente ?? this.enAttente,
-        ecartHorloge: ecartHorloge ?? this.ecartHorloge,
-        rejets: rejets ?? this.rejets,
-        miseAJourRequise: miseAJourRequise ?? this.miseAJourRequise,
-        erreurInterne: erreurInterne ?? this.erreurInterne,
-        attenteDepuis: attenteDepuis == null ? this.attenteDepuis : attenteDepuis(),
-        recues: recues ?? this.recues,
-      );
+    connexion: connexion ?? this.connexion,
+    derniereSynchro: derniereSynchro ?? this.derniereSynchro,
+    enAttente: enAttente ?? this.enAttente,
+    ecartHorloge: ecartHorloge ?? this.ecartHorloge,
+    rejets: rejets ?? this.rejets,
+    miseAJourRequise: miseAJourRequise ?? this.miseAJourRequise,
+    erreurInterne: erreurInterne ?? this.erreurInterne,
+    attenteDepuis: attenteDepuis == null ? this.attenteDepuis : attenteDepuis(),
+    recues: recues ?? this.recues,
+  );
 }
 
 /// Synchronisation d'un appareil client (poste client ou téléphone).
@@ -224,7 +224,9 @@ class ServiceSynchronisation {
       } on Object {
         // idem
       }
-      _emettre(_dernier.copyWith(connexion: EtatConnexion.horsLigne, enAttente: n, erreurInterne: true, attenteDepuis: () => depuis, recues: 0));
+      _emettre(
+        _dernier.copyWith(connexion: EtatConnexion.horsLigne, enAttente: n, erreurInterne: true, attenteDepuis: () => depuis, recues: 0),
+      );
     } finally {
       _enCours = false;
     }

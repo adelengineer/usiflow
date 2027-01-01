@@ -39,7 +39,7 @@ enum EcranTelephone {
 }
 
 /// Réglages d'une PERSONNE, en plus de ses rôles (remarque d'Adel : personne n'a d'office tout
-/// ce que son rôle permet). Vide = ce que donnent les rôles sur PC, et le minimum sur téléphone.
+/// ce que son rôle permet). Vide = ce que donnent les rôles sur PC, et son propre travail sur téléphone.
 class AccesPersonne {
   const AccesPersonne({this.pc = const {}, this.droits = const {}, this.telephone = const {}});
   static const vide = AccesPersonne();
@@ -78,7 +78,8 @@ class AccesPersonne {
       if (niveauTelephone(e, role) != Niveau.cache) e: niveauTelephone(e, role),
   };
 
-  /// Départ minimal : regarder seulement l'écran de son propre travail.
+  /// Départ : faire tout son propre travail depuis le téléphone (demande d'Adel, 01/01/2027) ;
+  /// les écrans des autres restent cachés. Le responsable réduit ou ouvre par personne.
   static Niveau parDefaut(EcranTelephone e, Permissions role) {
     final sien = switch (e) {
       EcranTelephone.suivi || EcranTelephone.affectation => role.a(Droit.affecter),
@@ -87,7 +88,8 @@ class AccesPersonne {
       EcranTelephone.controle => !role.estAdmin && role.confirme(EtapeCode.controle),
       EcranTelephone.livraison => !role.estAdmin && role.confirme(EtapeCode.livraison),
     };
-    return sien ? Niveau.voir : Niveau.cache;
+    if (!sien) return Niveau.cache;
+    return e.lectureSeule ? Niveau.voir : Niveau.modifier;
   }
 
   String? toJson() => estVide

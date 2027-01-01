@@ -47,7 +47,7 @@ class ServeurDirect implements AccesBureau {
   Future<Map<String, dynamic>> agir(String action, Map<String, Object?> d) =>
       _json(() => _b.agir(action, jsonDecode(jsonEncode(d)) as Map<String, dynamic>, utilisateurId: utilisateurId, appareilId: 'tel'));
   @override
-  Future<String> photo(EcranTelephone e, String pieceId, String nom, List<int> contenu) async => 'photo-1';
+  Future<String> photo(EcranTelephone e, String pieceId, String nom, List<int> contenu, {bool plan = false}) async => 'photo-1';
 }
 
 List<Override> bureauDirect(AppDatabase db) => [
@@ -86,6 +86,7 @@ Future<Utilisateur> compte(WidgetTester tester, Contexte c, String identifiant) 
 void main() {
   Future<void> toucher(WidgetTester tester, Finder f) async {
     await tester.ensureVisible(f.first);
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(f.first);
     await stabiliser(tester);
@@ -102,6 +103,15 @@ void main() {
 
   tearDown(() => ServeurDirect.coupe = false);
 
+  // La démo a été chargée hors du temps simulé : laisser finir ses requêtes.
+  Future<void> attendre(WidgetTester tester, Finder f) async {
+    for (var i = 0; i < 10 && f.evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await stabiliser(tester);
+    }
+    expect(f, findsWidgets);
+  }
+
   // Petit écran, texte agrandi : tout doit tenir, dans les trois langues.
   for (final langue in ['fr', 'ar', 'en']) {
     testWidgets('chaque rôle ouvre son écran et sa fenêtre d’action ($langue, petit écran)', (tester) async {
@@ -112,7 +122,7 @@ void main() {
       await lancer(tester, c.db, config: telephone, taille: const Size(360, 640), extra: bureauDirect(c.db));
       for (final (id, action) in [
         ('demo.chef', 'affecter-'),
-        ('demo.methodes', 'commenter-'),
+        ('demo.methodes', 'preparer-'),
         ('demo.achats', 'acheter-'),
         ('demo.controle', 'controler-'),
         ('demo.livraison', 'livrer-'),
@@ -136,8 +146,7 @@ void main() {
         await toucher(tester, bouton);
         expect(find.byKey(const Key('feuille-valider')), findsOneWidget, reason: '$id : fenêtre ouverte');
         expect(tester.takeException(), isNull, reason: id);
-        await tester.tapAt(const Offset(180, 8)); // fermer en touchant au-dessus
-        await stabiliser(tester);
+        await toucher(tester, find.byKey(const Key('tel-fermer')));
         expect(find.byKey(const Key('feuille-valider')), findsNothing);
         await toucher(tester, find.byKey(const Key('changer-utilisateur')));
       }
@@ -150,6 +159,7 @@ void main() {
     final c = await demoSurTelephone(tester);
     await lancer(tester, c.db, config: telephone, taille: const Size(390, 844), extra: bureauDirect(c.db));
     await entrer(tester, c, 'demo.achats');
+    await attendre(tester, cle('acheter-'));
     final avant = cle('piece-tel-').evaluate().length;
     expect(avant, greaterThan(0));
     await toucher(tester, cle('acheter-'));
@@ -276,6 +286,50 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(cle('livrer-').hitTestable(), findsWidgets);
+    await fermerDemo(tester, c);
+  });
+
+  testWidgets('Ingénieur : gamme, matière et envoi depuis le téléphone ; « ⋮ » : plan, photo, besoin, retour', (tester) async {
+    final c = await demoSurTelephone(tester);
+    await lancer(tester, c.db, config: telephone, taille: const Size(360, 640), extra: bureauDirect(c.db));
+    await entrer(tester, c, 'demo.methodes');
+    await attendre(tester, cle('preparer-'));
+    Future<int> nb(String sql) async => (await tester.runAsync(() => c.db.customSelect(sql).getSingle()))!.read<int>('n');
+    final bouton = cle('preparer-').first;
+    final id = '${tester.widget(bouton).key}'.replaceAll(RegExp(r".*preparer-|'.*"), '');
+    await toucher(tester, find.byKey(Key('plus-$id')));
+    for (final a in ['photo-plan', 'photo', 'commenter', 'besoin', 'reculer']) {
+      expect(find.byKey(Key('$a-$id')), findsOneWidget, reason: a);
+    }
+    await tester.tapAt(const Offset(180, 8));
+    await stabiliser(tester);
+    await toucher(tester, find.byKey(Key('preparer-$id')));
+    await tester.enterText(find.byKey(const Key('tel-brut')), 'Ø50 × 120');
+    await tester.ensureVisible(find.byKey(const Key('tel-op-0')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('tel-op-0')), 'Tournage ébauche');
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('feuille-valider')));
+    await tester.pump();
+    await toucher(tester, find.byKey(const Key('feuille-valider')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('feuille-valider')), findsNothing);
+    expect(await nb("SELECT COUNT(*) AS n FROM operation WHERE piece_id = '$id' AND supprime = 0 AND description = 'Tournage ébauche'"), 1);
+    await attendre(tester, find.byKey(Key('avancer-$id')));
+    await tester.ensureVisible(find.byKey(Key('avancer-$id')));
+    await tester.pump();
+    await toucher(tester, find.byKey(Key('avancer-$id')));
+    await toucher(tester, find.byKey(const Key('feuille-valider')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await stabiliser(tester);
+    for (var i = 0; i < 10 && find.byKey(Key('piece-tel-$id')).evaluate().isNotEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await stabiliser(tester);
+    }
+    expect(find.byKey(Key('piece-tel-$id')), findsNothing, reason: 'partie aux Achats');
+    expect(await nb("SELECT COUNT(*) AS n FROM piece WHERE id = '$id' AND etape_actuelle = 'achats'"), 1);
+    expect(tester.takeException(), isNull);
     await fermerDemo(tester, c);
   });
 }

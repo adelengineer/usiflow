@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:usiflow/core/security/hachage.dart';
 import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/device/config_appareil.dart';
+import 'package:usiflow/data/repositories/historique_repository.dart';
+import 'package:usiflow/data/repositories/utilisateurs_repository.dart';
 import 'package:usiflow/domain/services/demo_service.dart';
 
 import '../helpers.dart';
@@ -20,6 +22,21 @@ void main() {
     await stabiliser(tester);
   }
 
+  /// La liste des comptes est fermée au départ.
+  Future<void> ouvrirDemo(WidgetTester tester, String identifiant) async {
+    expect(find.byKey(Key('demo-compte-$identifiant')), findsNothing);
+    await toucher(tester, 'login-liste');
+    final ligne = find.byKey(Key('demo-compte-$identifiant'));
+    await tester.scrollUntilVisible(
+      ligne,
+      80,
+      scrollable: find.descendant(of: find.byKey(const Key('login-liste-comptes')), matching: find.byType(Scrollable)).last,
+    );
+    await tester.ensureVisible(ligne);
+    await tester.pump();
+    await toucher(tester, 'demo-compte-$identifiant');
+  }
+
   Future<void> admin(WidgetTester tester) async {
     await tester.enterText(find.byKey(const Key('login-identifiant')), 'admin');
     await tester.enterText(find.byKey(const Key('login-mdp')), 'secret123');
@@ -34,7 +51,7 @@ void main() {
     });
     await lancer(tester, c.db, config: pc, adminExiste: true, taille: ecran);
     for (final x in DemoService.comptesBureau) {
-      await toucher(tester, 'demo-compte-${x.identifiant}');
+      await ouvrirDemo(tester, x.identifiant);
       expect(find.byKey(const Key('login-valider')), findsNothing, reason: '${x.identifiant} est entré');
       expect(find.byKey(const Key('nav-parametres')), x.role == 'responsable' ? findsOneWidget : findsNothing);
       await toucher(tester, 'deconnexion');
@@ -49,6 +66,38 @@ void main() {
     await tester.runAsync(() => c.db.close().timeout(const Duration(seconds: 5), onTimeout: () {}));
   }, variant: windows);
 
+  testWidgets('Connexion : liste fermée, noms ajoutés par le responsable, puis mot de passe', (tester) async {
+    final c = (await tester.runAsync(Contexte.creer))!;
+    final id = (await tester.runAsync(() async {
+      await c.creerAdmin();
+      await c.creerOuvrier('Omar'); // téléphone seulement : pas de connexion PC
+      return c.utilisateurs.creer(
+        SaisieUtilisateur(
+          nom: 'Nadia B',
+          identifiant: 'nadia',
+          motDePasse: 'secret456',
+          fonction: 'Méthodes',
+          roleIds: {await c.roleId('ingenieur')},
+        ),
+        acteur: Acteur.systeme,
+      );
+    }))!;
+    await lancer(tester, c.db, config: pc, adminExiste: true, taille: ecran);
+    expect(find.text('Nadia B'), findsNothing);
+    await toucher(tester, 'login-liste');
+    expect(find.text('Nadia B'), findsOneWidget);
+    expect(find.text('Omar'), findsNothing);
+    await toucher(tester, 'login-compte-$id');
+    expect(find.byKey(const Key('login-liste-comptes')), findsNothing);
+    expect(find.text('nadia'), findsOneWidget);
+    tester.testTextInput.enterText('secret456'); // le curseur est déjà dans le mot de passe
+    await tester.pump();
+    await toucher(tester, 'login-valider');
+    expect(find.byKey(const Key('login-valider')), findsNothing);
+    expect(tester.takeException(), isNull);
+    await fermer(tester, c.db);
+  }, variant: windows);
+
   testWidgets('sans « Voir le nom des clients » : aucun nom, aucune commande à créer (14, 15)', (tester) async {
     final c = (await tester.runAsync(Contexte.creer))!;
     await tester.runAsync(() async {
@@ -57,12 +106,12 @@ void main() {
     });
     await lancer(tester, c.db, config: pc, adminExiste: true, taille: ecran);
     final client = find.textContaining('Méca Blida');
-    await toucher(tester, 'demo-compte-demo.methodes'); // Ingénieur : voit les noms, ne crée pas de commande
+    await ouvrirDemo(tester, 'demo.methodes'); // Ingénieur : voit les noms, ne crée pas de commande
     expect(find.byKey(const Key('barre-nouvelle-commande')), findsNothing);
     await toucher(tester, 'nav-suivi');
     expect(client, findsWidgets);
     await toucher(tester, 'deconnexion');
-    await toucher(tester, 'demo-compte-demo.achats'); // Achats : le rôle n'a pas ce droit
+    await ouvrirDemo(tester, 'demo.achats'); // Achats : le rôle n'a pas ce droit
     for (final page in ['nav-suivi', 'nav-achats']) {
       if (find.byKey(Key(page)).evaluate().isEmpty) continue;
       await toucher(tester, page);

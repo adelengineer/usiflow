@@ -60,10 +60,13 @@ void main() {
     });
 
     test('téléphone : départ minimal, en lecture seule', () {
-      expect(AccesPersonne.vide.ecransTelephone(ing), {EcranTelephone.preparation: Niveau.voir, EcranTelephone.achats: Niveau.voir});
+      expect(AccesPersonne.vide.ecransTelephone(ing), {
+        EcranTelephone.preparation: Niveau.modifier,
+        EcranTelephone.achats: Niveau.modifier,
+      });
       expect(AccesPersonne.vide.ecransTelephone(Permissions.tout), {
         EcranTelephone.suivi: Niveau.voir,
-        EcranTelephone.affectation: Niveau.voir,
+        EcranTelephone.affectation: Niveau.modifier,
       });
       expect(AccesPersonne.vide.ecransTelephone(Permissions.vide), isEmpty);
     });
@@ -260,7 +263,7 @@ void main() {
       final a = await entrer(ing);
       final v = await client.bureauVue(EcranTelephone.preparation, a);
       expect(pieces(v).map((p) => p['designation']), ['Axe']);
-      expect(v['niveau'], 'voir');
+      expect(v['niveau'], 'modifier');
       await expectLater(client.bureauVue(EcranTelephone.controle, a), refuse('droits_refuses'));
       await expectLater(client.bureauVue(EcranTelephone.suivi, a), refuse('droits_refuses'));
 
@@ -285,6 +288,7 @@ void main() {
     });
 
     test('« Voir » ne permet aucune action ; « Modifier » retiré : effet immédiat', () async {
+      await regler(ing, {EcranTelephone.preparation: Niveau.voir});
       final a = await entrer(ing);
       final d = {'piece': piece['Axe'], 'texte': 'Chanfrein 1×45'};
       await expectLater(client.bureauAction('commenter', d, a), refuse('droits_refuses'));
@@ -296,7 +300,7 @@ void main() {
       expect(await c.db.select(c.db.commentaires).get(), hasLength(1));
       // Tout changement d'accès est dans l'historique.
       final h = await (c.db.select(c.db.historiques)..where((h) => h.action.equals('acces'))).get();
-      expect(h, hasLength(2));
+      expect(h, hasLength(3));
       expect(h.every((x) => x.utilisateurId == admin), isTrue);
     });
 
@@ -318,6 +322,138 @@ void main() {
         for (final h in await (c.db.select(c.db.historiques)..where((h) => h.pieceId.equals(piece['Axe']!))).get()) h.action,
       ];
       expect(actions, containsAll(['commentaire', 'photo_ajoutee']));
+    });
+
+    test('Préparation complète depuis le téléphone, sans aucun réglage : gamme, besoin, plan, envoi, retour', () async {
+      final a = await entrer(ing);
+      final flux = FluxRepository(c.db, c.historique);
+      var v = await client.bureauVue(EcranTelephone.preparation, a);
+      expect(v['niveau'], 'modifier', reason: 'son propre travail : ouvert d’office');
+      expect(v['types'], isNotEmpty);
+      expect((v['natures'] as List).length, greaterThan(5));
+      Map<String, Object?> op(String d, {String? type, double? minutes, bool externe = false}) => {
+        'description': d,
+        'type': type,
+        'minutes': minutes,
+        'premiere': !externe,
+        'controleApres': false,
+        'nature': externe ? 'traitement_thermique' : 'usinage',
+        'externe': externe,
+        'fournisseur': externe ? 'Trempe Blida' : '',
+      };
+      final gamme = {
+        'piece': piece['Axe'],
+        'brut': 'Ø45 × 120',
+        'matiere': null,
+        'operations': [op('Tournage', type: 'Tour', minutes: 7.5), op('Trempe', externe: true)],
+        'lu': v['lu'],
+        'quandMeme': false,
+      };
+      await client.bureauAction('preparer', gamme, a);
+      final ops = await flux.operations(piece['Axe']!);
+      expect(ops.map((o) => (o.description, o.typeMachine, o.minutesEstimees, o.controlePremiere, o.externe, o.fournisseur)), [
+        ('Tournage', 'Tour', 7.5, true, false, null),
+        ('Trempe', null, null, false, true, 'Trempe Blida'),
+      ]);
+      v = await client.bureauVue(EcranTelephone.preparation, a);
+      final p = pieces(v).singleWhere((p) => p['designation'] == 'Axe');
+      expect((p['gamme'] as List).length, 2);
+      expect(p['brut'], 'Ø45 × 120');
+
+      // Modifiée au PC pendant la saisie : refusée, puis acceptée si la personne confirme.
+      await flux.definirPreparation(
+        piece['Axe']!,
+        operations: const [(description: 'Au PC', typeMachine: null)],
+        acteur: Acteur(utilisateurId: admin, appareilId: 'pc'),
+      );
+      await expectLater(client.bureauAction('preparer', {...gamme, 'lu': '2020-01-01T00:00:00Z'}, a), refuse('modifiee'));
+      expect((await flux.operations(piece['Axe']!)).single.description, 'Au PC');
+      await client.bureauAction('preparer', {...gamme, 'lu': '2020-01-01T00:00:00Z', 'quandMeme': true}, a);
+      expect(await flux.operations(piece['Axe']!), hasLength(2));
+      await expectLater(client.bureauAction('preparer', {...gamme, 'operations': 'x'}, a), refuse('requete_invalide'));
+
+      await client.bureauAction('besoin', {
+        'piece': piece['Axe'],
+        'matiere': false,
+        'designation': 'Plaquette CNMG',
+        'quantite': 2,
+        'unite': 'piece',
+      }, a);
+      expect((await (c.db.select(c.db.achats)..where((x) => x.nature.equals('outillage'))).getSingle()).designation, 'Plaquette CNMG');
+      final plan = await client.bureauPhoto(EcranTelephone.preparation, piece['Axe']!, 'dessin.jpg', [1, 2, 3], a, plan: true);
+      expect((await flux.piece(piece['Axe']!)).planId, plan);
+
+      await client.bureauAction('avancer', {'piece': piece['Axe']}, a);
+      expect((await flux.piece(piece['Axe']!)).etapeActuelle, EtapeCode.achats.name);
+      await expectLater(client.bureauAction('avancer', {'piece': piece['Axe']}, a), refuse('deja_fait'));
+      await expectLater(client.bureauAction('preparer', {...gamme, 'quandMeme': true}, a), refuse('deja_fait'));
+
+      // Achats la renvoie : motif obligatoire, seulement depuis son propre écran.
+      final b = await entrer(ach);
+      Map<String, Object?> retour(String ecran, {String? texte}) => {
+        'piece': piece['Axe'],
+        'ecran': ecran,
+        'motif': null,
+        'texte': texte,
+        'forcer': false,
+        'matiereRendue': true,
+      };
+      expect((await client.bureauVue(EcranTelephone.achats, b))['motifsRetour'], isNotEmpty);
+      await expectLater(client.bureauAction('reculer', retour('achats'), b), throwsA(isA<FluxException>()));
+      await expectLater(client.bureauAction('reculer', retour('preparation', texte: 'x'), b), refuse('droits_refuses'));
+      await client.bureauAction('reculer', retour('achats', texte: 'Brut introuvable'), b);
+      expect((await flux.piece(piece['Axe']!)).etapeActuelle, EtapeCode.ingenieur.name);
+    });
+
+    test('sans le droit « Retour arrière » : ni bouton, ni action', () async {
+      await regler(ach, {}, droits: {Droit.retourArriere: false});
+      final b = await entrer(ach);
+      expect((await client.bureauVue(EcranTelephone.achats, b)).containsKey('motifsRetour'), isFalse);
+      await expectLater(
+        client.bureauAction('reculer', {
+          'piece': piece['Bride'],
+          'ecran': 'achats',
+          'motif': null,
+          'texte': 'x',
+          'forcer': false,
+          'matiereRendue': true,
+        }, b),
+        refuse('droits_refuses'),
+      );
+    });
+
+    test('Achats : matière prise du stock, jamais plus que le disponible, aucun prix envoyé', () async {
+      final a = await entrer(ach);
+      final flux = FluxRepository(c.db, c.historique);
+      final article = await flux.stock.enregistrer(
+        dimension: 'Ø50',
+        unite: 'kg',
+        acteur: Acteur(utilisateurId: admin, appareilId: 'pc'),
+      );
+      await flux.stock.entree(
+        article,
+        quantite: 10,
+        origine: 'initial',
+        acteur: Acteur(utilisateurId: admin, appareilId: 'pc'),
+      );
+      final v = await client.bureauVue(EcranTelephone.achats, a);
+      final x = (v['articles'] as List).single as Map;
+      expect((x['id'], x['disponible'], x.keys.any((k) => '$k'.contains('prix'))), (article, 10, false));
+      Map<String, Object?> d(double q) => {
+        'piece': piece['Bride'],
+        'quantite': 0,
+        'quantiteStock': q,
+        'article': article,
+        'unite': 'kg',
+        'fournisseur': null,
+      };
+      await expectLater(
+        client.bureauAction('acheter', d(11), a),
+        throwsA(isA<FluxException>().having((e) => e.erreur, 'erreur', ErreurFlux.stockInsuffisant)),
+      );
+      await client.bureauAction('acheter', d(4), a);
+      expect((await flux.piece(piece['Bride']!)).etapeActuelle, EtapeCode.fabrication.name);
+      expect((await flux.stock.article(article)).disponible, 6);
     });
 
     test('Achats : confirme la matière, la pièce avance ; deux fois = déjà fait', () async {

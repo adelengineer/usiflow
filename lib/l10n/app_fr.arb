@@ -1254,9 +1254,12 @@
   "modeleWhatsAppAide": "Vide = message par défaut. Champs remplacés : [client], [pieces], [atelier].",
   "modeDemo": "Mode Démo",
   "demoAide": "Charge un atelier fictif (clients, machines, ouvriers, pièces à toutes les étapes, pointages) pour tout essayer sans rien saisir. Numéros DEMO-… : votre numérotation n'est pas touchée.",
-  "demoChargeeAide": "Données de démo présentes. Tous les comptes : mot de passe demo1234 sur PC, PIN {pin} sur téléphone. Bureau : demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison. Retirez la démo avant de travailler pour de vrai.",
+  "demoChargeeAide": "Données de démo présentes. Tous les comptes : mot de passe demo1234 sur PC, PIN {pin} sur téléphone. Bureau : {comptes}. Retirez la démo avant de travailler pour de vrai.",
   "@demoChargeeAide": {
     "placeholders": {
+      "comptes": {
+        "type": "String"
+      },
       "pin": {
         "type": "String"
       }
@@ -1504,7 +1507,8 @@
       }
     }
   },
-  "demoGrandeChargee": "Grande démo chargée. Tous les comptes : mot de passe demo1234 sur PC, PIN 1111 sur téléphone. Bureau : demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison.",
+  "demoGrandeChargee": "Grande démo chargée. Tous les comptes : mot de passe demo1234 sur PC, PIN 1111 sur téléphone. Bureau : {comptes}.",
+  "@demoGrandeChargee": {"placeholders": {"comptes": {"type": "String"}}},
   "factureTitre": "Facture",
   "dateLivraison": "Date de livraison",
   "tva": "TVA",
@@ -2915,7 +2919,6 @@
   "affecterOpReste": "Op. {op} : le reste ({n})",
   "@affecterOpReste": {"placeholders": {"op": {"type": "String"}, "n": {"type": "int"}}},
   "autresActions": "Autres actions",
-  "demoComptesTitre": "Comptes de démonstration : touchez pour ouvrir",
   "bienDemarrerTitre": "Bien démarrer",
   "bienDemarrerAide": "Suivez ces étapes une fois. La carte disparaît quand tout est fait.",
   "bienDemarrerEntreprise": "Entreprise : nom, adresse, téléphone",
@@ -2961,8 +2964,6 @@
   "telPhotoDefaut": "Photo du défaut",
   "telPhotoPrete": "Photo prête",
   "telPhotoImpossible": "Photo impossible. Autorisez l’appareil photo dans les réglages du téléphone.",
-  "telConfirmerAchat": "Matière achetée",
-  "telAchatFait": "Achat enregistré",
   "telControler": "Contrôler",
   "telAControler": "À contrôler : {n}",
   "@telAControler": {"placeholders": {"n": {"type": "int"}}},
@@ -2991,5 +2992,29 @@
   "actionPhotoAjoutee": "Photo ajoutée",
   "telReconnecter": "Votre code PIN a changé ou la connexion est finie. Changez d’utilisateur puis entrez votre code.",
   "telPinAbsent": "Ce compte n’a pas de code PIN. Le responsable l’ajoute sur le PC : Paramètres → Utilisateurs.",
-  "telConnexionPc": "Ce compte se connecte par le PC : vérifiez le Wi-Fi de l’atelier."
+  "telConnexionPc": "Ce compte se connecte par le PC : vérifiez le Wi-Fi de l’atelier.",
+  "demoGrandePrete": "Grande démo chargée. Pour changer de compte : déconnectez-vous, puis touchez un compte.",
+  "demoAncienne": "Cette démo vient d'une ancienne version : il lui manque les comptes du bureau ou leurs écrans sur téléphone. Rechargez-la (vos vraies données restent).",
+  "demoRecharger": "Recharger la démo",
+  "telPreparer": "Préparer la gamme",
+  "telModifierGamme": "Modifier la gamme",
+  "telEnvoyerSuite": "Envoyer à l’étape suivante",
+  "telEnvoyee": "{numero} envoyée à l’étape suivante",
+  "@telEnvoyee": {"placeholders": {"numero": {"type": "String"}}},
+  "telSansGamme": "Aucune opération notée : l’atelier ne saura pas quoi faire. Envoyer quand même ?",
+  "telPhotoPlan": "Photo du plan",
+  "telPhotoPiece": "Photo de la pièce",
+  "telPlanAjoute": "Plan ajouté à la pièce",
+  "telModifiee": "La pièce a été modifiée au PC ou par un collègue pendant votre saisie.",
+  "telOperationN": "Opération {n}",
+  "@telOperationN": {"placeholders": {"n": {"type": "int"}}},
+  "telMatierePrete": "Matière prête",
+  "telMotifRetour": "Pourquoi la renvoyer ?",
+  "telPlusOptions": "Plus de réglages",
+  "telQueFaire": "Que faire ?",
+  "loginChoisirNom": "Choisir mon nom dans la liste",
+  "loginChercherNom": "Chercher un nom…",
+  "demoIncomplete": "Le chargement de la démo s'est arrêté avant la fin : elle est vide ou incomplète. Rechargez-la d'un clic.",
+  "demoEchec": "La démo n'a pas pu être chargée ou retirée : {erreur}",
+  "@demoEchec": {"placeholders": {"erreur": {"type": "String"}}}
 }

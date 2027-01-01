@@ -63,7 +63,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.42';
+const versionApplication = '0.3.43';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -135,7 +135,10 @@ final changementsCommandeRepoProvider = Provider(
   ),
 );
 
-/// Comptes à proposer sur l'écran de connexion, tant qu'une démo est chargée.
+/// Comptes ajoutés par le responsable qui peuvent se connecter sur un PC.
+final comptesConnexionProvider = StreamProvider<List<Utilisateur>>((ref) => ref.watch(utilisateursRepoProvider).surveillerConnexionPc());
+
+/// Comptes de la démo présente.
 final comptesDemoProvider = StreamProvider<List<Utilisateur>>((ref) => ref.watch(demoServiceProvider).surveillerComptes());
 
 final demoServiceProvider = Provider(
@@ -449,7 +452,7 @@ final plansRepoProvider = Provider(
 abstract interface class AccesBureau {
   Future<Map<String, dynamic>> vue(EcranTelephone e, {String recherche});
   Future<Map<String, dynamic>> agir(String action, Map<String, Object?> donnees);
-  Future<String> photo(EcranTelephone e, String pieceId, String nom, List<int> contenu);
+  Future<String> photo(EcranTelephone e, String pieceId, String nom, List<int> contenu, {bool plan});
 }
 
 /// PIN tapé à la connexion et session ouverte sur le Serveur. En mémoire, effacés en sortant.
@@ -496,8 +499,8 @@ class _AccesBureauReseau implements AccesBureau {
   @override
   Future<Map<String, dynamic>> agir(String action, Map<String, Object?> donnees) => _avec((a) => client.bureauAction(action, donnees, a));
   @override
-  Future<String> photo(EcranTelephone e, String pieceId, String nom, List<int> contenu) =>
-      _avec((a) => client.bureauPhoto(e, pieceId, nom, contenu, a));
+  Future<String> photo(EcranTelephone e, String pieceId, String nom, List<int> contenu, {bool plan = false}) =>
+      _avec((a) => client.bureauPhoto(e, pieceId, nom, contenu, a, plan: plan));
 }
 
 /// Vérification du PIN d'un compte du bureau par le Serveur.

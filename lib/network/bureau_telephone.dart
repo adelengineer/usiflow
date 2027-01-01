@@ -8,19 +8,24 @@ import '../core/util/delais.dart';
 import '../core/util/horloge.dart';
 import '../core/util/texte.dart';
 import '../data/db/database.dart';
+import '../data/repositories/achats_repository.dart';
 import '../data/repositories/atelier_repository.dart';
 import '../data/repositories/flux_repository.dart';
 import '../data/repositories/historique_repository.dart';
 import '../data/repositories/listes_repository.dart';
 import '../data/repositories/livraisons_repository.dart';
 import '../data/repositories/machines_repository.dart';
+import '../data/repositories/parametres_repository.dart';
 import '../data/repositories/plans_repository.dart';
 import '../data/repositories/roles_repository.dart';
+import '../data/repositories/stock_repository.dart';
 import '../data/repositories/suivi_repository.dart';
 import '../data/repositories/utilisateurs_repository.dart';
 import '../domain/services/auth_service.dart';
 import '../domain/acces.dart';
+import '../domain/dimension_matiere.dart';
 import '../domain/etapes.dart';
+import '../domain/natures_operation.dart';
 import '../domain/permissions.dart';
 
 /// Refus d'une demande faite depuis un téléphone (droit absent, demande mal formée).
@@ -52,6 +57,7 @@ class BureauTelephone {
   late final atelier = AtelierRepository(db, historique, flux, horloge: horloge);
   late final suivi = SuiviRepository(db, horloge: horloge);
   late final livraisons = LivraisonsRepository(db, historique, flux, horloge: horloge);
+  late final achats = AchatsRepository(db, historique, flux, horloge: horloge);
   late final plans = PlansRepository(db, historique, dossier: dossierPlans, horloge: horloge);
 
   late final utilisateurs = UtilisateursRepository(db, historique, roles, horloge: horloge);
@@ -67,18 +73,36 @@ class BureauTelephone {
     if (niveau == Niveau.cache) throw BureauException.droit;
     final droits = await roles.permissionsDe(utilisateurId);
     final clients = droits.a(Droit.voirClients);
+    final etape = _etapeDe(e);
+    final retour = niveau == Niveau.modifier && etape != null && droits.peutReculer(etape);
     return {
       'niveau': niveau.name,
+      // Heure du Serveur : pour savoir si la pièce a changé pendant une saisie.
+      'lu': horloge.maintenant().toUtc().toIso8601String(),
+      if (retour)
+        'motifsRetour': [
+          for (final m in await ListesRepository(db, historique).motifs(TypeMotif.retour))
+            {'id': m.id, 'libelle': m.libelle, 'code': m.code},
+        ],
       ...switch (e) {
         EcranTelephone.suivi => await _suivi(recherche, clients),
-        EcranTelephone.affectation => await _affectation(recherche, clients),
-        EcranTelephone.preparation => await _etape(EtapeCode.ingenieur, recherche, clients, commentaires: true),
+        EcranTelephone.affectation => await _affectation(recherche, clients, retour: retour),
+        EcranTelephone.preparation => await _preparation(recherche, clients),
         EcranTelephone.achats => await _achats(recherche, clients),
         EcranTelephone.controle => await _controle(recherche, clients),
         EcranTelephone.livraison => await _livraison(recherche, clients),
       },
     };
   }
+
+  static EtapeCode? _etapeDe(EcranTelephone e) => switch (e) {
+    EcranTelephone.suivi => null,
+    EcranTelephone.affectation => EtapeCode.fabrication,
+    EcranTelephone.preparation => EtapeCode.ingenieur,
+    EcranTelephone.achats => EtapeCode.achats,
+    EcranTelephone.controle => EtapeCode.controle,
+    EcranTelephone.livraison => EtapeCode.livraison,
+  };
 
   Map<String, Object?> _piece(Piece p, {required String numero, required DateTime delai, String? societe}) => {
     'id': p.id,
@@ -127,7 +151,7 @@ class BureauTelephone {
     };
   }
 
-  Future<Map<String, Object?>> _affectation(String recherche, bool clients) async {
+  Future<Map<String, Object?>> _affectation(String recherche, bool clients, {required bool retour}) async {
     final tout = (await atelier.surveillerAAffecter().first).where((p) => !p.externe).toList();
     String numero(PieceAAffecter p) => p.piece.numero ?? '—';
     final liste = [
@@ -149,6 +173,9 @@ class BureauTelephone {
             'reste': p.reste,
             'partielle': p.partielle,
             'rejetee': p.rejetee,
+            // Questions à poser avant un retour arrière (J7).
+            if (retour) 'auTravail': await flux.machinesAuTravail(p.piece.id) > 0,
+            if (retour) 'matiereStock': await flux.matiereDuStock(p.piece.id),
           },
       ],
       'machines': [
@@ -166,12 +193,15 @@ class BureauTelephone {
     };
   }
 
-  Future<Map<String, Object?>> _etape(EtapeCode e, String recherche, bool clients, {bool commentaires = false}) async {
-    final pieces = await _pieces(etape: e.name, recherche: recherche, clients: clients);
+  /// Tout ce qu'il faut pour préparer la pièce : gamme, brut, matière, commentaires.
+  Future<Map<String, Object?>> _preparation(String recherche, bool clients) async {
+    final pieces = await _pieces(etape: EtapeCode.ingenieur.name, recherche: recherche, clients: clients);
+    final ids = [for (final p in pieces) p.piece.id];
     final textes = <String, List<Map<String, Object?>>>{};
-    if (commentaires && pieces.isNotEmpty) {
+    final gammes = <String, List<Map<String, Object?>>>{};
+    if (ids.isNotEmpty) {
       final q = db.select(db.commentaires).join([leftOuterJoin(db.utilisateurs, db.utilisateurs.id.equalsExp(db.commentaires.auteurId))])
-        ..where(db.commentaires.supprime.equals(false) & db.commentaires.pieceId.isIn([for (final p in pieces) p.piece.id]))
+        ..where(db.commentaires.supprime.equals(false) & db.commentaires.pieceId.isIn(ids))
         ..orderBy([OrderingTerm.asc(db.commentaires.date)]);
       for (final r in await q.get()) {
         final c = r.readTable(db.commentaires);
@@ -181,23 +211,78 @@ class BureauTelephone {
           'date': c.date.toUtc().toIso8601String(),
         });
       }
+      final ops =
+          await (db.select(db.operations)
+                ..where((o) => o.supprime.equals(false) & o.pieceId.isIn(ids))
+                ..orderBy([(o) => OrderingTerm.asc(o.ordre)]))
+              .get();
+      for (final o in ops) {
+        (gammes[o.pieceId] ??= []).add({
+          'description': o.description,
+          'type': o.typeMachine,
+          'minutes': o.minutesEstimees,
+          'premiere': o.controlePremiere,
+          'controleApres': o.controleApres,
+          'nature': o.nature,
+          'externe': o.externe,
+          'fournisseur': o.fournisseur,
+          // Déjà commencée (pièce revenue en arrière) : gardée telle quelle.
+          'statut': o.statut,
+        });
+      }
     }
+    final machines = await MachinesRepository(db, historique, horloge: horloge).surveiller().first;
+    final natures = NaturesOperation.depuisJson(await ParametresRepository(db, horloge: horloge).lire<Object>(NaturesOperation.cle));
     return {
       'pieces': [
-        for (final p in pieces) {..._ligne(p, clients), if (commentaires) 'commentaires': textes[p.piece.id] ?? const []},
+        for (final p in pieces)
+          {
+            ..._ligne(p, clients),
+            'commentaires': textes[p.piece.id] ?? const [],
+            'gamme': gammes[p.piece.id] ?? const [],
+            'brut': p.piece.brut,
+            'matiereId': p.piece.matiereId,
+          },
       ],
+      'types': {for (final m in machines) m.machine.type}.toList()..sort(),
+      'matieres': [
+        for (final m in await (db.select(db.matieres)..where((m) => m.supprime.equals(false) & m.actif.equals(true))).get())
+          {'id': m.id, 'nom': m.nom},
+      ],
+      'natures': NaturesOperation.versJson(natures),
     };
   }
 
   Future<Map<String, Object?>> _achats(String recherche, bool clients) async {
     final pieces = await _pieces(etape: EtapeCode.achats.name, recherche: recherche, clients: clients);
     final matieres = {for (final m in await db.select(db.matieres).get()) m.id: m.nom};
+    final articles = await flux.stock.surveiller().first;
     return {
       'pieces': [
-        for (final p in pieces) {..._ligne(p, clients), 'matiere': matieres[p.piece.matiereId], 'brut': p.piece.brut},
+        for (final p in pieces)
+          {
+            ..._ligne(p, clients),
+            'matiere': matieres[p.piece.matiereId],
+            'brut': p.piece.brut,
+            'article': _articlePropose(p.piece, articles)?.article.id,
+          },
+      ],
+      // Magasin : quantités seulement, jamais de prix.
+      'articles': [
+        for (final a in articles) {'id': a.article.id, 'libelle': a.libelle, 'disponible': a.disponible, 'unite': a.article.unite},
       ],
       'fournisseurs': await flux.fournisseursConnus(),
     };
+  }
+
+  /// L'article proposé : même matière et même diamètre que le brut, et il en reste. Jamais un
+  /// autre diamètre proposé tout seul (même règle que sur le PC).
+  ArticleStockDetail? _articlePropose(Piece p, List<ArticleStockDetail> articles) {
+    if (p.matiereId == null) return null;
+    final voulue = DimensionMatiere.duBrut(p.brut);
+    return articles
+        .where((a) => a.article.matiereId == p.matiereId && a.disponible > 0 && voulue != null && a.dimension == voulue)
+        .firstOrNull;
   }
 
   Future<Map<String, Object?>> _controle(String recherche, bool clients) async {
@@ -287,7 +372,8 @@ class BureauTelephone {
   }) async {
     final ecran = switch (action) {
       'affecter' => EcranTelephone.affectation,
-      'commenter' => EcranTelephone.preparation,
+      'commenter' || 'preparer' || 'avancer' || 'besoin' => EcranTelephone.preparation,
+      'reculer' => EcranTelephone.depuisCode(d['ecran']) ?? (throw BureauException.requete),
       'acheter' => EcranTelephone.achats,
       'controler' => EcranTelephone.controle,
       'livrer' => EcranTelephone.livraison,
@@ -322,11 +408,70 @@ class BureauTelephone {
         if (texte.isEmpty || texte.length > 2000) throw BureauException.requete;
         await encoreA(lire('piece'), EtapeCode.ingenieur);
         await _commenter(lire('piece'), texte, acteur);
+      case 'preparer':
+        final id = lire<String>('piece');
+        await encoreA(id, EtapeCode.ingenieur);
+        // Modifiée au PC ou par un collègue pendant la saisie : ne pas écraser son travail.
+        final lu = DateTime.tryParse(lire<String>('lu')) ?? (throw BureauException.requete);
+        final m = lire<bool>('quandMeme') ? null : await historique.modifieeDepuis(pieceIds: [id], depuis: lu, moi: acteur);
+        if (m != null) throw const BureauException('modifiee');
+        final ops = [
+          for (final o in lire<List<dynamic>>('operations'))
+            if (o is Map<String, dynamic>) o else throw BureauException.requete,
+        ];
+        if (ops.length > 50) throw BureauException.requete;
+        T champ<T>(Map<String, dynamic> o, String k) => o[k] is T ? o[k] as T : throw BureauException.requete;
+        await flux.definirPreparation(
+          id,
+          operations: [for (final o in ops) (description: champ<String>(o, 'description'), typeMachine: champ<String?>(o, 'type'))],
+          minutesEstimees: [for (final o in ops) champ<num?>(o, 'minutes')?.toDouble()],
+          options: [
+            for (final o in ops)
+              OptionsOperation(
+                controlePremiere: champ(o, 'premiere'),
+                controleApres: champ(o, 'controleApres'),
+                nature: champ(o, 'nature'),
+                externe: champ(o, 'externe'),
+                fournisseur: champ<String?>(o, 'fournisseur'),
+              ),
+          ],
+          brut: lire<String?>('brut'),
+          matiereId: lire<String?>('matiere'),
+          acteur: acteur,
+        );
+      case 'avancer':
+        await encoreA(lire('piece'), EtapeCode.ingenieur);
+        await flux.avancer(lire('piece'), acteur: acteur);
+      case 'besoin':
+        await encoreA(lire('piece'), EtapeCode.ingenieur);
+        await achats.creerBesoin(
+          pieceId: lire('piece'),
+          nature: lire<bool>('matiere') ? 'matiere' : 'outillage',
+          designation: lire('designation'),
+          quantite: lire<num>('quantite').toDouble(),
+          unite: lire('unite'),
+          acteur: acteur,
+        );
+      case 'reculer':
+        final etape = _etapeDe(ecran);
+        if (etape == null || !(await roles.permissionsDe(utilisateurId)).peutReculer(etape)) throw BureauException.droit;
+        await encoreA(lire('piece'), etape);
+        await flux.reculer(
+          lire('piece'),
+          motifId: lire<String?>('motif'),
+          motifTexte: lire<String?>('texte'),
+          forcer: lire('forcer'),
+          matiereRendue: lire('matiereRendue'),
+          acteur: acteur,
+        );
       case 'acheter':
         await encoreA(lire('piece'), EtapeCode.achats);
         await flux.confirmerAchat(
           lire('piece'),
           quantite: lire<num>('quantite').toDouble(),
+          // Absents : téléphone pas encore à jour (achat seulement).
+          quantiteStock: lire<num?>('quantiteStock')?.toDouble() ?? 0,
+          articleStockId: lire<String?>('article'),
           unite: lire('unite'),
           fournisseur: lire<String?>('fournisseur'),
           acteur: acteur,
@@ -402,7 +547,11 @@ class BureauTelephone {
     Uint8List contenu, {
     required String utilisateurId,
     required String appareilId,
+
+    /// Photo du dessin : devient le plan de la pièce (Préparation seulement).
+    bool plan = false,
   }) async {
+    if (plan && ecran != EcranTelephone.preparation) throw BureauException.requete;
     if (ecran != EcranTelephone.preparation && ecran != EcranTelephone.controle) throw BureauException.requete;
     if (PlansRepository.typeDe(nom) != 'image') throw BureauException.requete;
     if (await _niveau(utilisateurId, ecran) != Niveau.modifier) throw BureauException.droit;
@@ -410,7 +559,7 @@ class BureauTelephone {
       pieceId: pieceId,
       nomFichier: nom,
       contenu: contenu,
-      joint: true,
+      joint: !plan,
       acteur: Acteur(utilisateurId: utilisateurId, appareilId: appareilId),
     );
     return p.id;

@@ -2541,8 +2541,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Loads a fictitious workshop (clients, machines, workers, parts at every stage, time entries) to try everything without typing. DEMO-… numbers: your numbering is untouched.';
 
   @override
-  String demoChargeeAide(String pin) {
-    return 'Demo data is present. All accounts: password demo1234 on PC, PIN $pin on phone. Office: demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison. Remove the demo before real work.';
+  String demoChargeeAide(String comptes, String pin) {
+    return 'Demo data is present. All accounts: password demo1234 on PC, PIN $pin on phone. Office: $comptes. Remove the demo before real work.';
   }
 
   @override
@@ -2992,8 +2992,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get demoGrandeChargee =>
-      'Large demo loaded. All accounts: password demo1234 on PC, PIN 1111 on phone. Office: demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison.';
+  String demoGrandeChargee(String comptes) {
+    return 'Large demo loaded. All accounts: password demo1234 on PC, PIN 1111 on phone. Office: $comptes.';
+  }
 
   @override
   String get factureTitre => 'Invoice';
@@ -5681,9 +5682,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autresActions => 'Other actions';
 
   @override
-  String get demoComptesTitre => 'Demo accounts: tap to open';
-
-  @override
   String get bienDemarrerTitre => 'Getting started';
 
   @override
@@ -5822,12 +5820,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Photo not possible. Allow the camera in the phone settings.';
 
   @override
-  String get telConfirmerAchat => 'Material bought';
-
-  @override
-  String get telAchatFait => 'Purchase recorded';
-
-  @override
   String get telControler => 'Inspect';
 
   @override
@@ -5914,4 +5906,78 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get telConnexionPc =>
       'This account signs in through the PC: check the workshop Wi-Fi.';
+
+  @override
+  String get demoGrandePrete =>
+      'Large demo loaded. To switch account: sign out, then tap an account.';
+
+  @override
+  String get demoAncienne =>
+      'This demo comes from an older version: it lacks the office accounts or their phone screens. Reload it (your real data stays).';
+
+  @override
+  String get demoRecharger => 'Reload demo';
+
+  @override
+  String get telPreparer => 'Prepare routing';
+
+  @override
+  String get telModifierGamme => 'Edit routing';
+
+  @override
+  String get telEnvoyerSuite => 'Send to next stage';
+
+  @override
+  String telEnvoyee(String numero) {
+    return '$numero sent to the next stage';
+  }
+
+  @override
+  String get telSansGamme =>
+      'No operation entered: the shop floor will not know what to do. Send anyway?';
+
+  @override
+  String get telPhotoPlan => 'Photo of the drawing';
+
+  @override
+  String get telPhotoPiece => 'Photo of the part';
+
+  @override
+  String get telPlanAjoute => 'Drawing added to the part';
+
+  @override
+  String get telModifiee =>
+      'The part was changed on the PC or by a colleague while you were typing.';
+
+  @override
+  String telOperationN(int n) {
+    return 'Operation $n';
+  }
+
+  @override
+  String get telMatierePrete => 'Material ready';
+
+  @override
+  String get telMotifRetour => 'Why send it back?';
+
+  @override
+  String get telPlusOptions => 'More settings';
+
+  @override
+  String get telQueFaire => 'What to do?';
+
+  @override
+  String get loginChoisirNom => 'Choose my name from the list';
+
+  @override
+  String get loginChercherNom => 'Search a name…';
+
+  @override
+  String get demoIncomplete =>
+      'Loading the demo stopped before the end: it is empty or incomplete. Reload it in one click.';
+
+  @override
+  String demoEchec(String erreur) {
+    return 'The demo could not be loaded or removed: $erreur';
+  }
 }

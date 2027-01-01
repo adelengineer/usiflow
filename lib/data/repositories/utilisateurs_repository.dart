@@ -129,6 +129,13 @@ class UtilisateursRepository {
     db.utilisateurs,
   )..where((u) => u.identifiant.equals(normaliserIdentifiant(identifiant)) & u.supprime.equals(false))).getSingleOrNull();
 
+  /// Comptes proposés sur l'écran de connexion du PC (actifs, avec identifiant et mot de passe).
+  Stream<List<Utilisateur>> surveillerConnexionPc() =>
+      (db.select(db.utilisateurs)
+            ..where((u) => u.identifiant.isNotNull() & u.motDePasseHash.isNotNull() & u.actif.equals(true) & u.supprime.equals(false))
+            ..orderBy([(u) => OrderingTerm.asc(u.nom)]))
+          .watch();
+
   /// Utilisateurs proposés sur l'écran PIN du téléphone (actifs, avec PIN).
   Future<List<Utilisateur>> avecPin() =>
       (db.select(db.utilisateurs)

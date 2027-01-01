@@ -10,14 +10,18 @@ import 'package:uuid/uuid.dart';
 import '../../core/diagnostic/journal_erreurs.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/acces.dart';
+import '../../domain/achat_propose.dart';
 import '../../domain/etapes.dart';
+import '../../domain/natures_operation.dart';
 import '../../l10n/l10n.dart';
 import '../../network/client_serveur.dart';
 import '../../providers.dart';
 import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../production/commun_production.dart';
+import '../production/etapes_pages.dart' show formaterQuantiteAchat;
 import '../production/plan_widgets.dart';
+import '../production/stock_page.dart' show libelleUnite, quantiteStock;
 
 typedef Donnees = Map<String, dynamic>;
 
@@ -57,6 +61,7 @@ final _vuesProvider = NotifierProvider<_DernieresVues, Map<EcranTelephone, (Donn
 String _messageReseau(AppLocalizations l, ReseauException e, {bool action = false}) => switch (e.detail) {
   'droits_refuses' => l.telDroitRefuse,
   'deja_fait' => l.telDejaFait,
+  'modifiee' => l.telModifiee,
   'session_expiree' => l.telReconnecter,
   'erreur_serveur' || 'requete_invalide' => l.erreurInattendue('PC'),
   _ when e.erreur == ErreurReseau.injoignable => action ? l.telReponsePerdue : l.telHorsLigneVide,
@@ -206,6 +211,10 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
     final l = context.l10n;
     final pieces = _liste(d['pieces']);
     List<Widget> cartes(Widget Function(Donnees p) f) => pieces.isEmpty ? [const _Vide()] : [for (final p in pieces) f(p)];
+    // Renvoyer à l'étape d'avant : seulement si le Serveur a donné les motifs (droit de la personne).
+    _Action? retour(Donnees p) => !modifier || d['motifsRetour'] is! List
+        ? null
+        : _Action(const ValueKey('reculer'), Icons.undo, l.retourArriere, () => _ouvrir(_FeuilleRetour(p, d, widget.ecran)));
     return switch (widget.ecran) {
       EcranTelephone.suivi => [
         for (final m in _liste(d['machines'])) _CarteMachine(m),
@@ -229,6 +238,7 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
           action: !modifier
               ? null
               : _Action(const ValueKey('affecter'), Icons.assignment_ind_outlined, l.affecter, () => _ouvrir(_FeuilleAffecter(p, d))),
+          autres: [?retour(p)],
         ),
       ),
       EcranTelephone.preparation => cartes(
@@ -241,15 +251,28 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
                 child: Text('${c['auteur'] ?? '—'} : ${c['texte']}', style: const TextStyle(fontSize: 14)),
               ),
           ],
-          action: !modifier
-              ? null
-              : _Action(const ValueKey('commenter'), Icons.mode_comment_outlined, l.telCommentaire, () => _ouvrir(_FeuilleCommentaire(p))),
-          action2: !modifier
-              ? null
-              : _Action(const ValueKey('photo'), Icons.photo_camera_outlined, l.telPhoto, () async {
-                  final id = await envoyerPhoto(context, ref, EcranTelephone.preparation, p['id'] as String);
-                  if (id != null && context.mounted) afficherMessage(context, l.telPhotoAjoutee);
-                }),
+          infos: [
+            [if (_matiere(d, p['matiereId']) case final String m) m, if (p['brut'] != null) ltr('${p['brut']}')].join(' · '),
+            for (final (i, o) in _liste(p['gamme']).indexed)
+              '${i + 1}. ${nomOperation(l, o['description'] as String)}${o['type'] == null ? '' : ' · ${o['type']}'}',
+          ],
+          // Le bouton plein est la suite logique : d'abord la gamme, puis l'envoi.
+          action: !modifier ? null : (_liste(p['gamme']).isEmpty ? _gamme(p, d) : _envoyerSuite(p)),
+          action2: !modifier ? null : (_liste(p['gamme']).isEmpty ? _envoyerSuite(p) : _gamme(p, d)),
+          autres: !modifier
+              ? const []
+              : [
+                  _Action(const ValueKey('photo-plan'), Icons.document_scanner_outlined, l.telPhotoPlan, () => _photo(p, plan: true)),
+                  _Action(const ValueKey('photo'), Icons.photo_camera_outlined, l.telPhotoPiece, () => _photo(p)),
+                  _Action(
+                    const ValueKey('commenter'),
+                    Icons.mode_comment_outlined,
+                    l.telCommentaire,
+                    () => _ouvrir(_FeuilleCommentaire(p)),
+                  ),
+                  _Action(const ValueKey('besoin'), Icons.add_shopping_cart, l.besoinAAcheter, () => _ouvrir(_FeuilleBesoin(p))),
+                  ?retour(p),
+                ],
         ),
       ),
       EcranTelephone.achats => cartes(
@@ -260,7 +283,8 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
           ],
           action: !modifier
               ? null
-              : _Action(const ValueKey('acheter'), Icons.shopping_cart_checkout, l.telConfirmerAchat, () => _ouvrir(_FeuilleAchat(p, d))),
+              : _Action(const ValueKey('acheter'), Icons.shopping_cart_checkout, l.telMatierePrete, () => _ouvrir(_FeuilleAchat(p, d))),
+          autres: [?retour(p)],
         ),
       ),
       EcranTelephone.controle => cartes(
@@ -270,6 +294,7 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
           action: !modifier
               ? null
               : _Action(const ValueKey('controler'), Icons.fact_check_outlined, l.telControler, () => _ouvrir(_FeuilleControle(p, d))),
+          autres: [?retour(p)],
         ),
       ),
       EcranTelephone.livraison => [
@@ -299,7 +324,7 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
                   ],
                   for (final p in _liste(c['pieces'])) ...[
                     const Divider(height: 20),
-                    _Entete(p),
+                    _EnteteActions(p, [?retour(p)]),
                     Text(l.telPretes(p['pretes'] as int), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ],
                 ],
@@ -310,13 +335,36 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
     };
   }
 
+  static String? _matiere(Donnees d, Object? id) => _liste(d['matieres']).where((m) => m['id'] == id).firstOrNull?['nom'] as String?;
+
+  _Action _gamme(Donnees p, Donnees d) => _Action(
+    const ValueKey('preparer'),
+    Icons.architecture_outlined,
+    _liste(p['gamme']).isEmpty ? context.l10n.telPreparer : context.l10n.telModifierGamme,
+    () => _ouvrir(_FeuilleGamme(p, d), longue: true),
+  );
+
+  _Action _envoyerSuite(Donnees p) =>
+      _Action(const ValueKey('avancer'), Icons.arrow_forward, context.l10n.telEnvoyerSuite, () => _ouvrir(_FeuilleEnvoyer(p)));
+
+  Future<void> _photo(Donnees p, {bool plan = false}) async {
+    final l = context.l10n;
+    final id = await envoyerPhoto(context, ref, EcranTelephone.preparation, p['id'] as String, plan: plan);
+    if (id == null || !mounted) return;
+    afficherMessage(context, plan ? l.telPlanAjoute : l.telPhotoAjoutee);
+    await _charger();
+  }
+
   /// Ouvre une fenêtre d'action, puis relit la liste.
-  Future<void> _ouvrir(Widget feuille) async {
+  /// [longue] : une saisie longue ne se perd pas en touchant à côté ou en glissant.
+  Future<void> _ouvrir(Widget feuille, {bool longue = false}) async {
     await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
+      showDragHandle: !longue,
+      isDismissible: !longue,
+      enableDrag: !longue,
       builder: (c) => Padding(
         padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(c).bottom),
         child: SingleChildScrollView(child: feuille),
@@ -442,6 +490,56 @@ class _Entete extends StatelessWidget {
   }
 }
 
+/// En-tête d'une pièce, avec « ⋮ » s'il y a d'autres actions.
+class _EnteteActions extends StatelessWidget {
+  const _EnteteActions(this.p, this.autres);
+  final Donnees p;
+  final List<_Action> autres;
+
+  @override
+  Widget build(BuildContext context) => autres.isEmpty
+      ? _Entete(p)
+      : Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _Entete(p)),
+            IconButton(
+              key: Key('plus-${p['id']}'),
+              tooltip: context.l10n.plusDActions,
+              iconSize: 28,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(Icons.more_vert),
+              onPressed: () async {
+                final a = await showModalBottomSheet<_Action>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  showDragHandle: true,
+                  builder: (c) => SafeArea(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final a in autres)
+                            ListTile(
+                              key: Key('${a.cle.value}-${p['id']}'),
+                              minTileHeight: 58,
+                              leading: Icon(a.icone, size: 28),
+                              title: Text(a.texte, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                              onTap: () => Navigator.of(c).pop(a),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+                a?.faire();
+              },
+            ),
+          ],
+        );
+}
+
 class _Action {
   const _Action(this.cle, this.icone, this.texte, this.faire);
   final ValueKey<String> cle;
@@ -451,12 +549,23 @@ class _Action {
 }
 
 class _CartePiece extends StatelessWidget {
-  const _CartePiece({required this.p, this.infos = const [], this.suite = const [], this.etape = false, this.action, this.action2});
+  const _CartePiece({
+    required this.p,
+    this.infos = const [],
+    this.suite = const [],
+    this.etape = false,
+    this.action,
+    this.action2,
+    this.autres = const [],
+  });
   final Donnees p;
   final List<String> infos;
   final List<Widget> suite;
   final bool etape;
   final _Action? action, action2;
+
+  /// Actions moins courantes, derrière « ⋮ ».
+  final List<_Action> autres;
 
   @override
   Widget build(BuildContext context) {
@@ -482,7 +591,7 @@ class _CartePiece extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Entete(p),
+            _EnteteActions(p, autres),
             if (etape) ...[
               const SizedBox(height: 6),
               Align(alignment: AlignmentDirectional.centerStart, child: EtiquetteEtape(p['etape'] as String)),
@@ -524,7 +633,7 @@ final prendrePhotoProvider = Provider<Future<(String, Uint8List)?> Function(bool
 );
 
 /// Prend (ou choisit) une photo et la joint à la pièce ; rend l'identifiant du fichier.
-Future<String?> envoyerPhoto(BuildContext context, WidgetRef ref, EcranTelephone ecran, String pieceId) async {
+Future<String?> envoyerPhoto(BuildContext context, WidgetRef ref, EcranTelephone ecran, String pieceId, {bool plan = false}) async {
   final l = context.l10n;
   final camera = await showModalBottomSheet<bool>(
     context: context,
@@ -559,16 +668,17 @@ Future<String?> envoyerPhoto(BuildContext context, WidgetRef ref, EcranTelephone
   if (photo == null || !context.mounted) return null;
   final (nom, contenu) = photo;
   String? id;
-  await _agir(context, () async => id = await ref.read(accesBureauProvider)!.photo(ecran, pieceId, nom, contenu));
+  await _agir(context, () async => id = await ref.read(accesBureauProvider)!.photo(ecran, pieceId, nom, contenu, plan: plan));
   return id;
 }
 
 /// Fait une demande au Serveur ; message clair si elle est refusée ou perdue.
-Future<bool> _agir(BuildContext context, Future<void> Function() f, {String? succes}) async {
+Future<bool> _agir(BuildContext context, Future<void> Function() f, {String? succes, void Function(String? code)? refus}) async {
   final l = context.l10n;
   try {
     return await executer(context, f, succes: succes);
   } on ReseauException catch (e) {
+    refus?.call(e.detail);
     if (context.mounted) afficherMessage(context, _messageReseau(l, e, action: true), erreur: true);
     return false;
   }
@@ -582,6 +692,9 @@ mixin _Feuille<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   String? _dernierEnvoi;
   bool envoi = false;
 
+  /// Raison du dernier refus du Serveur (« modifiee »…).
+  String? refus;
+
   Future<void> envoyer(String action, Map<String, Object?> donnees, String Function(Donnees r) succes) async {
     // Autre contenu que l'essai précédent : c'est une autre demande.
     if (_dernierEnvoi != null && _dernierEnvoi != '$donnees') _demande = const Uuid().v4();
@@ -591,7 +704,7 @@ mixin _Feuille<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     Donnees? r;
     final ok = await _agir(context, () async {
       r = await ref.read(accesBureauProvider)!.agir(action, {...donnees, 'demande': _demande});
-    });
+    }, refus: (code) => refus = code);
     if (!mounted) return;
     setState(() => envoi = false);
     if (!ok) return;
@@ -618,14 +731,29 @@ class _TitreFeuille extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
-    child: Column(
+    child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          titre,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.bleuNuit),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                titre,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.bleuNuit),
+              ),
+              if (p != null) Text('${ltr('${p!['numero']}')} · ${p!['designation']}', style: const TextStyle(fontSize: 15)),
+            ],
+          ),
         ),
-        if (p != null) Text('${ltr('${p!['numero']}')} · ${p!['designation']}', style: const TextStyle(fontSize: 15)),
+        // Une fenêtre qui remplit l'écran n'a plus de bord à toucher pour la fermer.
+        IconButton(
+          key: const Key('tel-fermer'),
+          tooltip: context.l10n.actionFermer,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.close),
+        ),
       ],
     ),
   );
@@ -809,19 +937,313 @@ class _FeuilleCommentaireState extends ConsumerState<_FeuilleCommentaire> with _
   }
 }
 
-class _FeuilleAchat extends ConsumerStatefulWidget {
-  const _FeuilleAchat(this.p, this.d);
-  final Donnees p, d;
-  @override
-  ConsumerState<_FeuilleAchat> createState() => _FeuilleAchatState();
+/// Une opération en cours de saisie.
+class _Op {
+  _Op([Donnees o = const {}])
+    : description = TextEditingController(text: o['description'] as String? ?? ''),
+      minutes = TextEditingController(text: o['minutes'] == null ? '' : formaterQuantiteAchat((o['minutes'] as num).toDouble())),
+      fournisseur = TextEditingController(text: o['fournisseur'] as String? ?? ''),
+      type = o['type'] as String?,
+      nature = o['nature'] as String? ?? NaturesOperation.usinage,
+      externe = o['externe'] == true,
+      premiere = o['premiere'] == true,
+      controleApres = o['controleApres'] == true;
+  final TextEditingController description, minutes, fournisseur;
+  String? type;
+  String nature;
+  bool externe, premiere, controleApres;
+
+  Donnees get donnees => {
+    'description': description.text.trim(),
+    'type': type,
+    'minutes': double.tryParse(minutes.text.trim().replaceAll(',', '.')),
+    'premiere': premiere,
+    'controleApres': controleApres,
+    'nature': nature,
+    'externe': externe,
+    'fournisseur': fournisseur.text.trim(),
+  };
+
+  void dispose() {
+    for (final c in [description, minutes, fournisseur]) {
+      c.dispose();
+    }
+  }
 }
 
-class _FeuilleAchatState extends ConsumerState<_FeuilleAchat> with _Feuille {
-  final _q = TextEditingController();
-  String _fournisseur = '';
-  String _unite = 'kg';
+/// La gamme entière sur téléphone : brut, matière, opérations dans l'ordre avec leurs réglages.
+class _FeuilleGamme extends ConsumerStatefulWidget {
+  const _FeuilleGamme(this.p, this.d);
+  final Donnees p, d;
+  @override
+  ConsumerState<_FeuilleGamme> createState() => _FeuilleGammeState();
+}
+
+class _FeuilleGammeState extends ConsumerState<_FeuilleGamme> with _Feuille {
+  late final _brut = TextEditingController(text: widget.p['brut'] as String? ?? '');
+  late String? _matiere = widget.p['matiereId'] as String?;
+  late final _faites = _liste(widget.p['gamme']).where((o) => o['statut'] != 'a_faire').toList();
+  late final _ops = [for (final o in _liste(widget.p['gamme']).where((o) => o['statut'] == 'a_faire')) _Op(o)];
+  late final List<NatureOperation> _natures = NaturesOperation.depuisJson(widget.d['natures']);
+
+  @override
+  void initState() {
+    super.initState();
+    if (_ops.isEmpty && _faites.isEmpty) _ops.add(_Op());
+  }
+
   @override
   void dispose() {
+    _brut.dispose();
+    for (final o in _ops) {
+      o.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _enregistrer({bool quandMeme = false}) async {
+    final l = context.l10n;
+    await envoyer('preparer', {
+      'piece': widget.p['id'],
+      'brut': _brut.text.trim(),
+      'matiere': _matiere,
+      'operations': [for (final o in _ops) o.donnees],
+      'lu': widget.d['lu'],
+      'quandMeme': quandMeme,
+    }, (_) => l.gammeEnregistree);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final types = [for (final t in widget.d['types'] as List? ?? const []) '$t'];
+    final matieres = _liste(widget.d['matieres']);
+    Widget operation(int i) {
+      final o = _ops[i];
+      return Card(
+        key: ObjectKey(o),
+        margin: const EdgeInsets.only(bottom: 12),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l.telOperationN(_faites.length + i + 1),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                    ),
+                  ),
+                  IconButton(
+                    key: Key('tel-op-supprimer-$i'),
+                    tooltip: l.actionSupprimer,
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    onPressed: () => setState(() => _ops.removeAt(i)),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+                ],
+              ),
+              TextField(
+                key: Key('tel-op-$i'),
+                controller: o.description,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(labelText: l.telQueFaire, hintText: l.operationExemple),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String?>(
+                key: Key('tel-op-type-$i'),
+                initialValue: types.contains(o.type) ? o.type : null,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.typeMachine),
+                items: [
+                  DropdownMenuItem(child: Text(l.indifferent)),
+                  for (final t in types)
+                    DropdownMenuItem(
+                      value: t,
+                      child: Text(t, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (v) => setState(() => o.type = v),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                key: Key('tel-op-min-$i'),
+                controller: o.minutes,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9.,]')), LengthLimitingTextInputFormatter(8)],
+                decoration: InputDecoration(labelText: l.minParPiece),
+              ),
+              ExpansionTile(
+                key: Key('tel-op-plus-$i'),
+                tilePadding: EdgeInsets.zero,
+                shape: const Border(),
+                title: Text(l.telPlusOptions, style: const TextStyle(fontSize: 15, color: AppColors.bleuAcier)),
+                initiallyExpanded: o.externe || o.premiere || o.controleApres || o.nature != NaturesOperation.usinage,
+                childrenPadding: const EdgeInsets.only(top: 6, bottom: 8),
+                children: [
+                  DropdownButtonFormField<String>(
+                    key: Key('tel-op-nature-$i'),
+                    initialValue: _natures.any((n) => n.code == o.nature) ? o.nature : NaturesOperation.usinage,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l.natureLabel),
+                    items: [
+                      for (final n in _natures.where((n) => n.actif || n.code == o.nature))
+                        DropdownMenuItem(
+                          value: n.code,
+                          child: Text(libelleNature(l, n.code, _natures), overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() {
+                      final n = _natures.firstWhere((x) => x.code == v);
+                      // Description vide ou égale à l'ancien type : on met le nouveau (comme sur le PC).
+                      if (o.description.text.trim().isEmpty || o.description.text.trim() == libelleNature(l, o.nature, _natures)) {
+                        o.description.text = n.code == NaturesOperation.usinage ? '' : libelleNature(l, n.code, _natures);
+                      }
+                      o
+                        ..nature = n.code
+                        ..externe = n.externe;
+                      if (n.externe && o.fournisseur.text.trim().isEmpty) o.fournisseur.text = n.fournisseur ?? '';
+                    }),
+                  ),
+                  SwitchListTile(
+                    key: Key('tel-op-externe-$i'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.chezSousTraitant),
+                    value: o.externe,
+                    onChanged: (v) => setState(() => o.externe = v),
+                  ),
+                  if (o.externe)
+                    TextField(
+                      controller: o.fournisseur,
+                      decoration: InputDecoration(labelText: l.sousTraitantLabel),
+                    ),
+                  SwitchListTile(
+                    key: Key('tel-op-premiere-$i'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.optPremiere),
+                    subtitle: Text(l.optPremiereAide),
+                    value: o.premiere,
+                    onChanged: (v) => setState(() => o.premiere = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.optControleApres),
+                    subtitle: Text(l.optControleApresAide),
+                    value: o.controleApres,
+                    onChanged: (v) => setState(() => o.controleApres = v),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 16),
+        _TitreFeuille(l.gamme, widget.p),
+        TextField(
+          key: const Key('tel-brut'),
+          controller: _brut,
+          decoration: InputDecoration(labelText: l.brut, helperText: l.brutAide, helperMaxLines: 2),
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String?>(
+          key: const Key('tel-matiere'),
+          initialValue: matieres.any((m) => m['id'] == _matiere) ? _matiere : null,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: l.matiere),
+          items: [
+            DropdownMenuItem(child: Text(l.aucune)),
+            for (final m in matieres)
+              DropdownMenuItem(
+                value: m['id'] as String,
+                child: Text('${m['nom']}', overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (v) => setState(() => _matiere = v),
+        ),
+        const SizedBox(height: 16),
+        for (final (i, o) in _faites.indexed)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.lock_outline),
+            title: Text('${i + 1}. ${nomOperation(l, o['description'] as String)}'),
+            subtitle: Text(o['statut'] == 'terminee' ? l.operationTerminee : l.operationEnCours),
+          ),
+        for (var i = 0; i < _ops.length; i++) operation(i),
+        OutlinedButton.icon(
+          key: const Key('tel-op-ajouter'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+          onPressed: () => setState(() => _ops.add(_Op())),
+          icon: const Icon(Icons.add),
+          label: Text(l.ajouterOperation),
+        ),
+        if (refus == 'modifiee') ...[const SizedBox(height: 12), Bandeau.alerte(l.telModifiee)],
+        if (refus == 'modifiee')
+          valider(l.enregistrerQuandMeme, Icons.check, () => _enregistrer(quandMeme: true))
+        else
+          valider(l.actionEnregistrer, Icons.check, _enregistrer),
+        const SizedBox(height: 8),
+        TextButton(
+          key: const Key('tel-annuler'),
+          style: TextButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+          onPressed: envoi ? null : () => Navigator.of(context).pop(),
+          child: Text(l.actionAnnuler),
+        ),
+      ],
+    );
+  }
+}
+
+class _FeuilleEnvoyer extends ConsumerStatefulWidget {
+  const _FeuilleEnvoyer(this.p);
+  final Donnees p;
+  @override
+  ConsumerState<_FeuilleEnvoyer> createState() => _FeuilleEnvoyerState();
+}
+
+class _FeuilleEnvoyerState extends ConsumerState<_FeuilleEnvoyer> with _Feuille {
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _TitreFeuille(l.telEnvoyerSuite, widget.p),
+        if (_liste(widget.p['gamme']).isEmpty) Bandeau.alerte(l.telSansGamme),
+        valider(
+          l.envoyer,
+          Icons.arrow_forward,
+          () => envoyer('avancer', {'piece': widget.p['id']}, (_) => l.telEnvoyee(ltr('${widget.p['numero']}'))),
+        ),
+      ],
+    );
+  }
+}
+
+class _FeuilleBesoin extends ConsumerStatefulWidget {
+  const _FeuilleBesoin(this.p);
+  final Donnees p;
+  @override
+  ConsumerState<_FeuilleBesoin> createState() => _FeuilleBesoinState();
+}
+
+class _FeuilleBesoinState extends ConsumerState<_FeuilleBesoin> with _Feuille {
+  final _designation = TextEditingController(), _q = TextEditingController(text: '1');
+  bool _matiere = false;
+  String _unite = 'piece';
+
+  @override
+  void dispose() {
+    _designation.dispose();
     _q.dispose();
     super.dispose();
   }
@@ -830,53 +1252,312 @@ class _FeuilleAchatState extends ConsumerState<_FeuilleAchat> with _Feuille {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final q = double.tryParse(_q.text.replaceAll(',', '.')) ?? 0;
-    final connus = [for (final f in widget.d['fournisseurs'] as List? ?? const []) '$f'];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _TitreFeuille(l.telConfirmerAchat, widget.p),
+        _TitreFeuille(l.besoinAAcheter, widget.p),
+        SegmentedButton<bool>(
+          segments: [
+            ButtonSegment(value: false, label: Text(l.outillage)),
+            ButtonSegment(value: true, label: Text(l.matiere)),
+          ],
+          selected: {_matiere},
+          onSelectionChanged: (s) => setState(() => _matiere = s.first),
+        ),
+        const SizedBox(height: 12),
         TextField(
-          key: const Key('tel-quantite-achat'),
+          key: const Key('tel-besoin'),
+          controller: _designation,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(labelText: l.designation, hintText: l.besoinExemple),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        TextField(
           controller: _q,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9.,]')), LengthLimitingTextInputFormatter(10)],
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-          decoration: InputDecoration(labelText: l.quantiteAchetee),
+          decoration: InputDecoration(labelText: l.quantite),
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 12),
         SegmentedButton<String>(
           segments: [
+            ButtonSegment(value: 'piece', label: Text(l.unitePiece)),
             ButtonSegment(value: 'kg', label: Text(l.uniteKg)),
             ButtonSegment(value: 'm', label: Text(l.uniteM)),
-            ButtonSegment(value: 'piece', label: Text(l.unitePiece)),
           ],
           selected: {_unite},
           onSelectionChanged: (s) => setState(() => _unite = s.first),
         ),
-        const SizedBox(height: 12),
-        Autocomplete<String>(
-          optionsBuilder: (v) => v.text.trim().isEmpty ? connus : connus.where((f) => correspond(v.text, [f])),
-          onSelected: (f) => _fournisseur = f,
-          fieldViewBuilder: (context, c, focus, _) => TextField(
-            key: const Key('tel-fournisseur'),
-            controller: c,
-            focusNode: focus,
-            decoration: InputDecoration(labelText: l.fournisseur),
-            onChanged: (f) => _fournisseur = f,
-          ),
-        ),
         valider(
-          l.telConfirmerAchat,
+          l.actionEnregistrer,
           Icons.check,
-          q <= 0
+          q <= 0 || _designation.text.trim().isEmpty
+              ? null
+              : () => envoyer('besoin', {
+                  'piece': widget.p['id'],
+                  'matiere': _matiere,
+                  'designation': _designation.text.trim(),
+                  'quantite': q,
+                  'unite': _unite,
+                }, (_) => l.besoinNote),
+        ),
+      ],
+    );
+  }
+}
+
+/// Retour à l'étape d'avant : motif obligatoire, et les mêmes questions que sur le PC.
+class _FeuilleRetour extends ConsumerStatefulWidget {
+  const _FeuilleRetour(this.p, this.d, this.ecran);
+  final Donnees p, d;
+  final EcranTelephone ecran;
+  @override
+  ConsumerState<_FeuilleRetour> createState() => _FeuilleRetourState();
+}
+
+class _FeuilleRetourState extends ConsumerState<_FeuilleRetour> with _Feuille {
+  final _texte = TextEditingController();
+  String? _motif;
+
+  /// null : pas encore répondu.
+  late bool? _rendue = widget.p['matiereStock'] == true ? null : true;
+
+  @override
+  void dispose() {
+    _texte.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final auTravail = widget.p['auTravail'] == true;
+    Widget choix(String cle, String texte, bool actif, VoidCallback f) => ChoiceChip(
+      key: Key(cle),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      padding: const EdgeInsets.all(8),
+      label: Text(texte, style: const TextStyle(fontSize: 15)),
+      selected: actif,
+      onSelected: (_) => setState(f),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _TitreFeuille(l.retourArriere, widget.p),
+        Text('${l.telMotifRetour} *', style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final m in _liste(widget.d['motifsRetour']))
+              choix(
+                'tel-retour-${m['id']}',
+                l.libelleMotifDe(m['libelle'] as String?, m['code'] as String?),
+                _motif == m['id'],
+                () => _motif = _motif == m['id'] ? null : m['id'] as String,
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('tel-retour-texte'),
+          controller: _texte,
+          decoration: InputDecoration(labelText: l.precision),
+          onChanged: (_) => setState(() {}),
+        ),
+        if (widget.p['matiereStock'] == true) ...[
+          const SizedBox(height: 14),
+          Text(l.matiereRevientAuStock, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              choix('tel-rendue-oui', l.matiereRemiseAuStock, _rendue == true, () => _rendue = true),
+              choix('tel-rendue-non', l.matiereDejaUtilisee, _rendue == false, () => _rendue = false),
+            ],
+          ),
+        ],
+        if (auTravail) ...[const SizedBox(height: 12), Bandeau.alerte(l.machineAuTravailConfirmer)],
+        valider(
+          auTravail ? l.reculerQuandMeme : l.retourArriere,
+          Icons.undo,
+          (_motif == null && _texte.text.trim().isEmpty) || _rendue == null
+              ? null
+              : () => envoyer('reculer', {
+                  'piece': widget.p['id'],
+                  'ecran': widget.ecran.name,
+                  'motif': _motif,
+                  'texte': _texte.text.trim().isEmpty ? null : _texte.text.trim(),
+                  'forcer': auTravail,
+                  'matiereRendue': _rendue,
+                }, (_) => l.retourFait),
+          rouge: true,
+        ),
+      ],
+    );
+  }
+}
+
+class _FeuilleAchat extends ConsumerStatefulWidget {
+  const _FeuilleAchat(this.p, this.d);
+  final Donnees p, d;
+  @override
+  ConsumerState<_FeuilleAchat> createState() => _FeuilleAchatState();
+}
+
+class _FeuilleAchatState extends ConsumerState<_FeuilleAchat> with _Feuille {
+  final _q = TextEditingController(), _qStock = TextEditingController();
+  String _fournisseur = '';
+  late final String? _brut = widget.p['brut'] as String?;
+  late String _unite = AchatPropose.longueurDuBrut(_brut) != null ? 'm' : 'kg';
+  late final List<Donnees> _articles = _liste(widget.d['articles']);
+
+  /// D'où vient la matière : achetée, du stock, ou les deux (comme sur le PC).
+  bool _achat = true, _stock = false;
+  late String? _article = widget.p['article'] as String?;
+
+  @override
+  void dispose() {
+    _q.dispose();
+    _qStock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    double lire(TextEditingController c) => double.tryParse(c.text.replaceAll(',', '.')) ?? 0;
+    final q = lire(_q), qs = lire(_qStock);
+    final connus = [for (final f in widget.d['fournisseurs'] as List? ?? const []) '$f'];
+    final article = _articles.where((a) => a['id'] == _article).firstOrNull;
+    final manque = _stock && article != null && qs > (article['disponible'] as num) + 1e-9;
+    final propose = AchatPropose.calculer(quantitePieces: widget.p['quantite'] as int, unite: _unite, brut: _brut);
+    Widget nombre(Key cle, TextEditingController c, String libelle, {String? erreur, String? suffixe}) => TextField(
+      key: cle,
+      controller: c,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9.,]')), LengthLimitingTextInputFormatter(10)],
+      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+      decoration: InputDecoration(labelText: libelle, errorText: erreur, suffixText: suffixe),
+      onChanged: (_) => setState(() {}),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _TitreFeuille(l.telMatierePrete, widget.p),
+        Text(l.provenanceMatiere, style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (cle, texte, achat, stock) in [
+              ('achat', l.provenanceAchat, true, false),
+              ('stock', l.provenanceStock, false, true),
+              ('deux', l.provenanceLesDeux, true, true),
+            ])
+              ChoiceChip(
+                key: Key('tel-provenance-$cle'),
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                padding: const EdgeInsets.all(10),
+                label: Text(texte, style: const TextStyle(fontSize: 16)),
+                selected: _achat == achat && _stock == stock,
+                onSelected: (_) => setState(() {
+                  _achat = achat;
+                  _stock = stock;
+                }),
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        if (_stock) ...[
+          DropdownButtonFormField<String?>(
+            key: const Key('tel-article'),
+            initialValue: _articles.any((a) => a['id'] == _article) ? _article : null,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l.articleStock),
+            items: [
+              DropdownMenuItem(child: Text(l.articleNonSuivi, overflow: TextOverflow.ellipsis)),
+              for (final a in _articles)
+                if ((a['disponible'] as num) > 0)
+                  DropdownMenuItem(
+                    value: a['id'] as String,
+                    child: Text('${a['libelle']}', overflow: TextOverflow.ellipsis),
+                  ),
+            ],
+            onChanged: (v) => setState(() => _article = v),
+          ),
+          if (article != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                l.disponibleStock(quantiteStock(l, (article['disponible'] as num).toDouble(), article['unite'] as String)),
+                style: const TextStyle(color: AppColors.texteSecondaire),
+              ),
+            ),
+          const SizedBox(height: 12),
+          nombre(
+            const Key('tel-quantite-stock'),
+            _qStock,
+            l.quantiteStock,
+            erreur: manque ? l.erreurStockInsuffisant : null,
+            suffixe: article == null ? null : libelleUnite(l, article['unite'] as String),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (_achat) ...[nombre(const Key('tel-quantite-achat'), _q, l.quantiteAchetee), const SizedBox(height: 12)],
+        // L'article du magasin a déjà son unité.
+        if (_achat || article == null) ...[
+          SegmentedButton<String>(
+            segments: [
+              ButtonSegment(value: 'kg', label: Text(l.uniteKg)),
+              ButtonSegment(value: 'm', label: Text(l.uniteM)),
+              ButtonSegment(value: 'piece', label: Text(l.unitePiece)),
+            ],
+            selected: {_unite},
+            onSelectionChanged: (s) => setState(() => _unite = s.first),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (_achat && !_stock && propose != null) ...[
+          OutlinedButton.icon(
+            key: const Key('tel-proposition'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+            onPressed: () => setState(() => _q.text = formaterQuantiteAchat(propose.quantite)),
+            icon: const Icon(Icons.lightbulb_outline),
+            label: Text(l.quantiteProposee(ltr('${formaterQuantiteAchat(propose.quantite)} ${libelleUnite(l, _unite)}'))),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (_achat)
+          Autocomplete<String>(
+            optionsBuilder: (v) => v.text.trim().isEmpty ? connus : connus.where((f) => correspond(v.text, [f])),
+            onSelected: (f) => _fournisseur = f,
+            fieldViewBuilder: (context, c, focus, _) => TextField(
+              key: const Key('tel-fournisseur'),
+              controller: c,
+              focusNode: focus,
+              decoration: InputDecoration(labelText: l.fournisseur),
+              onChanged: (f) => _fournisseur = f,
+            ),
+          ),
+        valider(
+          l.telMatierePrete,
+          Icons.check,
+          (_achat && q <= 0) || (_stock && qs <= 0) || manque
               ? null
               : () => envoyer('acheter', {
                   'piece': widget.p['id'],
-                  'quantite': q,
+                  'quantite': _achat ? q : 0,
+                  'quantiteStock': _stock ? qs : 0,
+                  'article': _stock ? _article : null,
                   'unite': _unite,
-                  'fournisseur': _fournisseur.trim().isEmpty ? null : _fournisseur.trim(),
-                }, (_) => l.telAchatFait),
+                  'fournisseur': !_achat || _fournisseur.trim().isEmpty ? null : _fournisseur.trim(),
+                }, (_) => l.telEnvoyee(ltr('${widget.p['numero']}'))),
         ),
       ],
     );

@@ -181,7 +181,7 @@ void main() {
     await _aller(tester, 'livraison');
     await tester.tap(_cleCommencantPar('creer-bl-'));
     await stabiliser(tester);
-    expect(find.text('Bon de livraison BL-2026-00001 créé'), findsOneWidget);
+    expect(find.text('Bon de livraison BL-${DateTime.now().year}-00001 créé'), findsOneWidget);
     expect(await tester.runAsync(a.etape), 'paiement');
     await tester.tap(find.text('À encaisser'));
     await stabiliser(tester);

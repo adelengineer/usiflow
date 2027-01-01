@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 
@@ -69,8 +70,12 @@ class DemoService {
     },
   );
 
-  /// Identifiant libre : une démo retirée puis rechargée garde ses anciens comptes (supprimés) en base.
-  static Future<String> identifiantLibre(AppDatabase db, String souhaite) async {
+  /// Identifiant du compte : le même à chaque chargement. Une démo retirée garde ses comptes
+  /// (supprimés) en base : ils rendent leur identifiant. Un compte réel garde le sien.
+  static Future<String> identifiantLibre(AppDatabase db, String souhaite, {required DateTime maintenant}) async {
+    await (db.update(db.utilisateurs)..where((u) => u.identifiant.equals(souhaite) & u.supprime.equals(true))).write(
+      UtilisateursCompanion(identifiant: const Value(null), updatedAt: Value(maintenant)),
+    );
     final pris = {
       for (final r in await db.customSelect('SELECT identifiant FROM utilisateur WHERE identifiant IS NOT NULL').get())
         r.read<String>('identifiant'),
@@ -82,12 +87,161 @@ class DemoService {
     return ident;
   }
 
+  /// Nom libre pour une machine, une matière ou un client de démo. Une ligne d'une démo retirée
+  /// reste quand une vraie donnée l'utilise (ou porte le même nom) : sans cela, le nom déjà
+  /// pris arrêtait le chargement et laissait une démo vide.
+  static Future<String> nomLibre(AppDatabase db, String table, String souhaite) async {
+    final colonne = table == 'client' ? 'societe' : 'nom';
+    final pris = {
+      for (final r in await db.customSelect('SELECT "$colonne" AS nom FROM "$table" WHERE supprime = 0').get())
+        ClientsRepository.normaliser(r.read<String>('nom')),
+    };
+    var nom = souhaite;
+    for (var i = 2; pris.contains(ClientsRepository.normaliser(nom)); i++) {
+      nom = '$souhaite ($i)';
+    }
+    return nom;
+  }
+
+  /// Dernier numéro DEMO-… utilisé (les lignes retirées gardent le leur) : on continue après.
+  static Future<int> dernierNumero(AppDatabase db, String table, String colonne, String prefixe) async {
+    final r = await db
+        .customSelect(
+          'SELECT COUNT(*) AS n, IFNULL(MAX(CAST(substr("$colonne", ?2) AS INTEGER)), 0) AS m FROM "$table" WHERE "$colonne" GLOB ?1',
+          // « DEMO-2026-00012 » : le numéro suit le préfixe, l'année et un tiret.
+          variables: [Variable.withString('$prefixe[0-9][0-9][0-9][0-9]-*'), Variable.withInt(prefixe.length + 6)],
+        )
+        .getSingle();
+    return max(r.read<int>('n'), r.read<int>('m'));
+  }
+
   /// Comptes de démonstration du bureau, à proposer sur l'écran de connexion du PC.
-  Stream<List<Utilisateur>> surveillerComptes() =>
-      (db.select(db.utilisateurs)
-            ..where((u) => u.appareilOrigine.equals(appareil) & u.identifiant.isNotNull() & u.actif.equals(true) & u.supprime.equals(false))
-            ..orderBy([(u) => OrderingTerm.asc(u.createdAt), (u) => OrderingTerm.asc(u.identifiant)]))
-          .watch();
+  /// Reconnus par la liste mémorisée : `appareil_origine` change dès qu'on modifie un compte.
+  Stream<List<Utilisateur>> surveillerComptes() => db
+      .customSelect(
+        "SELECT * FROM utilisateur WHERE identifiant IS NOT NULL AND actif = 1 AND supprime = 0 AND (appareil_origine = ?1 "
+        "OR id IN (SELECT e.value FROM parametre p, json_each(p.valeur, '\$.utilisateur') e WHERE p.cle = ?2)) "
+        'ORDER BY created_at, identifiant',
+        variables: [Variable.withString(appareil), Variable.withString(cle)],
+        readsFrom: {db.utilisateurs, db.parametres},
+      )
+      .asyncMap((r) => db.utilisateurs.mapFromRow(r))
+      .watch();
+
+  /// Démo chargée par une version d'avant les comptes par rôle : il manque des comptes du bureau
+  /// ou leurs écrans sur téléphone.
+  static bool estAncienne(List<Utilisateur> comptes) => comptes.length < comptesBureau.length || comptes.every((u) => u.acces == null);
+
+  /// Remplace la démo présente par la même, à jour.
+  Future<void> recharger({String suffixe = 'démo'}) async {
+    await retirer();
+    await charger(suffixe: suffixe);
+  }
+
+  /// Marque écrite au début d'un chargement : application fermée au milieu = démo à recharger.
+  static const _enCours = 'chargement_en_cours';
+
+  /// Un seul chargement à la fois (retour sur l'écran pendant un chargement, double clic).
+  bool get occupe => _occupe;
+
+  /// Avancement de la grande démo (jours faits, total), lu par l'écran s'il est rouvert.
+  (int, int)? avancement;
+  bool _occupe = false;
+
+  /// Tout ou rien : une démo qui échoue est retirée, et l'erreur remonte à l'écran.
+  Future<void> _seul(Future<void> Function() travail) async {
+    if (_occupe) return;
+    _occupe = true;
+    try {
+      await _ecrire(const {_enCours: []});
+      try {
+        await travail();
+        await _memoriser();
+      } catch (_) {
+        await _memoriser();
+        await retirer();
+        rethrow;
+      }
+    } finally {
+      _occupe = false;
+      avancement = null;
+    }
+  }
+
+  /// Une démo est notée, mais son chargement s'est arrêté au milieu.
+  Future<bool> estIncomplete() async {
+    if (_occupe || !await estChargee()) return false;
+    final v = jsonDecode((await (db.select(db.parametres)..where((p) => p.cle.equals(cle))).getSingle()).valeur) as Map;
+    return v.containsKey(_enCours) || await nombreCommandes() == 0;
+  }
+
+  /// Au démarrage du Serveur : ferme les comptes laissés par d'anciennes démos (ouverts une
+  /// fois, ils restaient après « Retirer la démo », sans aucun droit). Les comptes de la démo
+  /// présente reprennent leur identifiant simple. Renvoie le nombre de comptes fermés.
+  Future<int> reparerComptes() => db.transaction(() async {
+    if (_occupe) return 0;
+    final comptes = await _comptes();
+    if (comptes.isEmpty) return 0;
+    final garder = <String, String>{};
+    if (await estChargee()) {
+      // Ordre de création (`rowid`) : le dernier qui a encore son rôle est celui de la démo présente.
+      final r = await db
+          .customSelect(
+            'SELECT u.id, u.identifiant FROM utilisateur u WHERE u.supprime = 0 AND u.actif = 1 AND u.identifiant IS NOT NULL '
+            'AND EXISTS (SELECT 1 FROM utilisateur_role l WHERE l.utilisateur_id = u.id AND l.supprime = 0) ORDER BY u.rowid',
+          )
+          .get();
+      for (final x in r) {
+        if (comptes.contains(x.read<String>('id'))) garder[_base(x.read<String>('identifiant'))] = x.read<String>('id');
+      }
+    }
+    final n = await _fermer(comptes.difference(garder.values.toSet()));
+    final now = horloge.maintenant();
+    for (final e in garder.entries) {
+      final u = await (db.select(db.utilisateurs)..where((u) => u.id.equals(e.value))).getSingle();
+      if (u.identifiant == e.key) continue;
+      final libre = await identifiantLibre(db, e.key, maintenant: now);
+      if (libre != e.key) continue;
+      await (db.update(
+        db.utilisateurs,
+      )..where((x) => x.id.equals(u.id))).write(UtilisateursCompanion(identifiant: Value(libre), updatedAt: Value(now)));
+    }
+    return n;
+  });
+
+  static String _base(String identifiant) => identifiant.replaceFirst(RegExp(r'\d+$'), '');
+
+  /// Comptes créés par une démo et encore présents (bureau et ouvriers). `appareil_origine` change
+  /// quand on modifie le compte : la création, elle, reste dans l'historique.
+  Future<Set<String>> _comptes() async => {
+    for (final r
+        in await db
+            .customSelect(
+              "SELECT id FROM utilisateur WHERE supprime = 0 AND actif = 1 AND identifiant IS NOT NULL AND (appareil_origine = ?1 OR "
+              "(identifiant LIKE 'demo.%' AND id IN (SELECT entite_id FROM historique WHERE entite = 'utilisateur' AND action = 'creation' AND appareil_id = ?1)))",
+              variables: [Variable.withString(appareil)],
+            )
+            .get())
+      r.read<String>('id'),
+  };
+
+  /// Archive ces comptes et efface leurs accès (mot de passe public « demo1234 »). Jamais le
+  /// dernier administrateur.
+  Future<int> _fermer(Set<String> ids) async {
+    if (ids.isEmpty) return 0;
+    final h = HistoriqueRepository(db, horloge: horloge);
+    final admins = await UtilisateursRepository(db, h, RolesRepository(db, h)).administrateursActifs();
+    if (admins.isNotEmpty && admins.every((a) => ids.contains(a.id))) ids = ids.difference({for (final a in admins) a.id});
+    return (db.update(db.utilisateurs)..where((u) => u.id.isIn(ids))).write(
+      UtilisateursCompanion(
+        actif: const Value(false),
+        identifiant: const Value(null),
+        motDePasseHash: const Value(null),
+        pinHash: const Value(null),
+        updatedAt: Value(horloge.maintenant()),
+      ),
+    );
+  }
 
   Future<bool> estChargee() async {
     final r = await (db.select(db.parametres)..where((p) => p.cle.equals(cle))).getSingleOrNull();
@@ -110,7 +264,12 @@ class DemoService {
           .read<int>('n');
 
   Future<void> charger({String suffixe = 'démo'}) async {
-    if (await estChargee()) return;
+    if (_occupe || await estChargee()) return;
+    await retirer(); // restes d'une démo interrompue
+    await _seul(() => _charger(suffixe));
+  }
+
+  Future<void> _charger(String suffixe) async {
     final reel = horloge.maintenant();
     // Horloge propre à la démo : l'histoire commence 6 h avant maintenant.
     final h = HorlogeFixe(reel.subtract(const Duration(hours: 6)));
@@ -143,7 +302,7 @@ class DemoService {
       bureau[x.role] = await utilisateurs.creer(
         SaisieUtilisateur(
           nom: '${x.nom} ($suffixe)',
-          identifiant: await identifiantLibre(db, x.identifiant),
+          identifiant: await identifiantLibre(db, x.identifiant, maintenant: reel),
           motDePasse: motDePasse,
           pin: pinOuvriers,
           fonction: x.fonction,
@@ -157,35 +316,35 @@ class DemoService {
 
     // --- Machines
     final tourCn = await machines.creer(
-      SaisieMachine(nom: 'Tour CN 1 ($suffixe)', type: 'Tour CN', ouvrierIds: {karim, samir}),
+      SaisieMachine(nom: await nomLibre(db, 'machine', 'Tour CN 1 ($suffixe)'), type: 'Tour CN', ouvrierIds: {karim, samir}),
       acteur: resp,
     );
     final fraiseuse = await machines.creer(
-      SaisieMachine(nom: 'Fraiseuse 3 axes ($suffixe)', type: 'Fraiseuse CN', ouvrierIds: {yacine}),
+      SaisieMachine(nom: await nomLibre(db, 'machine', 'Fraiseuse 3 axes ($suffixe)'), type: 'Fraiseuse CN', ouvrierIds: {yacine}),
       acteur: resp,
     );
     final tourConv = await machines.creer(
-      SaisieMachine(nom: 'Tour conventionnel ($suffixe)', type: 'Tour', ouvrierIds: {samir, karim}),
+      SaisieMachine(nom: await nomLibre(db, 'machine', 'Tour conventionnel ($suffixe)'), type: 'Tour', ouvrierIds: {samir, karim}),
       acteur: resp,
     );
 
     // --- Clients
     final meca = await clients.creer(
-      SaisieClient(societe: 'SARL Méca Blida ($suffixe)', telephone: '0555 00 00 01'),
+      SaisieClient(societe: await nomLibre(db, 'client', 'SARL Méca Blida ($suffixe)'), telephone: '0555 00 00 01'),
       acteur: resp,
     );
     final hydro = await clients.creer(
-      SaisieClient(societe: 'EURL Hydro Mitidja ($suffixe)', telephone: '0661 00 00 02'),
+      SaisieClient(societe: await nomLibre(db, 'client', 'EURL Hydro Mitidja ($suffixe)'), telephone: '0661 00 00 02'),
       acteur: resp,
     );
     final agri = await clients.creer(
-      SaisieClient(societe: 'Agri Pièces ($suffixe)', telephone: '0770 00 00 03'),
+      SaisieClient(societe: await nomLibre(db, 'client', 'Agri Pièces ($suffixe)'), telephone: '0770 00 00 03'),
       acteur: resp,
     );
 
     final jour = DateTime(reel.toLocal().year, reel.toLocal().month, reel.toLocal().day);
     // Les numéros DEMO-… d'une démo retirée restent en base (suppression logique) : on continue après.
-    var n = (await db.customSelect("SELECT COUNT(*) AS n FROM commande WHERE numero LIKE 'DEMO-%'").getSingle()).read<int>('n');
+    var n = await dernierNumero(db, 'commande', 'numero', 'DEMO-');
     Future<String> piece(
       String clientId,
       String designation,
@@ -298,8 +457,6 @@ class DemoService {
     await atelier.pause(a8, motifId: motif(0), acteur: ouv(yacine));
     h.valeur = reel.subtract(const Duration(minutes: 38));
     await atelier.debut(a9, acteur: ouv(karim));
-
-    await _memoriser();
   }
 
   /// « Grande démo » (test de charge) : 32 machines, 46 personnes, 520 commandes sur
@@ -307,44 +464,54 @@ class DemoService {
   /// Si une démo (petite ou grande) est déjà chargée, elle est d'abord retirée : la grande
   /// démo la remplace.
   Future<void> chargerGrande({void Function(int fait, int total)? progression}) async {
-    if (await estChargee()) await retirer();
-    try {
-      await SimulationGrandeDemo(
+    if (_occupe) return;
+    await retirer();
+    await _seul(
+      () => SimulationGrandeDemo(
         db,
         hachage: hachage,
         reel: horloge.maintenant(),
         dossierPlans: dossierPlans,
-        progression: progression,
-      ).executer();
-    } finally {
-      // Même en cas d'erreur, tout ce qui a été créé reste retirable d'un clic.
-      await _memoriser();
-    }
+        progression: (fait, total) {
+          avancement = (fait, total);
+          progression?.call(fait, total);
+        },
+      ).executer(),
+    );
   }
 
   /// Mémorise tout ce qui a été créé (marqué par l'appareil « demo »).
-  Future<void> _memoriser() async {
+  Future<void> _memoriser() async => _ecrire(await _lignesDemo());
+
+  Future<Map<String, List<String>>> _lignesDemo() async {
     final lignes = <String, List<String>>{};
     for (final t in tablesSynchronisees) {
       final ids = await db
-          .customSelect('SELECT id FROM "$t" WHERE appareil_origine = ?1', variables: [Variable.withString(appareil)])
+          .customSelect(
+            'SELECT id FROM "$t" WHERE appareil_origine = ?1 AND supprime = 0${t == 'parametre' ? " AND cle <> '$cle'" : ''}',
+            variables: [Variable.withString(appareil)],
+          )
           .get();
       if (ids.isNotEmpty) lignes[t] = [for (final r in ids) r.read<String>('id')];
     }
-    await _ecrire(lignes);
+    return lignes;
   }
 
   /// Retire toutes les données de démonstration (suppression logique, synchronisée).
   Future<int> retirer() => db.transaction(() async {
     final r = await (db.select(db.parametres)..where((p) => p.cle.equals(cle))).getSingleOrNull();
-    if (r == null) return 0;
-    final v = jsonDecode(r.valeur);
+    final v = r == null ? const <String, Object?>{} : jsonDecode(r.valeur);
     if (v is! Map) return 0;
     final now = horloge.maintenant().toIso8601String();
     final demo = <String, Set<String>>{
       for (final e in v.entries)
         if (tablesSynchronisees.contains(e.key)) e.key as String: (e.value as List).cast<String>().toSet(),
     };
+    // Aussi ce qui a été créé par une démo interrompue ou laissé par une précédente.
+    for (final e in (await _lignesDemo()).entries) {
+      (demo[e.key] ??= {}).addAll(e.value);
+    }
+    if (demo.values.every((l) => l.isEmpty)) return 0;
     await _completer(demo);
     var total = 0;
     for (final e in demo.entries) {
@@ -360,6 +527,20 @@ class DemoService {
         );
       }
     }
+    // Un compte encore cité par une vraie commande garde son nom, mais ne s'ouvre plus.
+    // Un ouvrier de démo gardé par un vrai travail en cours reste, le temps de le réaffecter.
+    await _fermer({
+      ...await _comptes(),
+      for (final r
+          in await db
+              .customSelect(
+                "SELECT id FROM utilisateur u WHERE appareil_origine = ?1 AND supprime = 0 AND actif = 1 AND NOT EXISTS "
+                "(SELECT 1 FROM affectation a WHERE a.ouvrier_id = u.id AND a.supprime = 0 AND a.statut IN ('en_file', 'en_cours'))",
+                variables: [Variable.withString(appareil)],
+              )
+              .get())
+        r.read<String>('id'),
+    });
     await _ecrire(const {});
     return total;
   });
@@ -385,6 +566,17 @@ class DemoService {
     'devis_ligne',
   };
   static const _travailDemo = {'commande', 'piece', 'lot', 'operation', 'affectation', 'devis', 'achat', 'sous_traitance'};
+
+  /// Simples liens vers une personne ou une machine : ils partent avec elle et ne la retiennent
+  /// jamais. (Un compte de démo ouvert une fois avait ses préférences d'écran : il restait.)
+  static const _liensSimples = {
+    'utilisateur_role',
+    'utilisateur_machine',
+    'preference_utilisateur',
+    'presence',
+    'notification',
+    'appareil',
+  };
 
   /// Complète la liste à retirer, puis en enlève ce qu'une vraie donnée utilise encore :
   /// 1. le travail fait sur une ligne de démo part avec elle ([_suitLaDemo]) ;
@@ -426,11 +618,20 @@ class DemoService {
       change = false;
       for (final (enfant, colonne, parent) in liens) {
         final candidats = retirer[parent];
-        if (candidats == null || candidats.isEmpty) continue;
+        if (candidats == null || candidats.isEmpty || _liensSimples.contains(enfant)) continue;
         final partants = retirer[enfant] ?? const <String>{};
         for (final (id, ref) in await references(enfant, colonne)) {
           if (!partants.contains(id) && candidats.remove(ref)) change = true;
         }
+      }
+    }
+    // Ce qui reste garde ses liens ; ce qui part emmène les siens (sauf l'appareil, bien réel).
+    for (final (enfant, colonne, parent) in liens) {
+      if (!_liensSimples.contains(enfant) || enfant == 'appareil') continue;
+      final partants = retirer[parent];
+      if (partants == null || partants.isEmpty) continue;
+      for (final (id, ref) in await references(enfant, colonne)) {
+        if (partants.contains(ref)) (retirer[enfant] ??= {}).add(id);
       }
     }
   }

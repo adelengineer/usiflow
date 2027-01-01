@@ -206,10 +206,10 @@ class ClientServeur {
   );
 
   /// Envoie une photo ; rend l'identifiant du fichier.
-  Future<String> bureauPhoto(EcranTelephone e, String pieceId, String nom, List<int> contenu, AuteurDemande a) async =>
+  Future<String> bureauPhoto(EcranTelephone e, String pieceId, String nom, List<int> contenu, AuteurDemande a, {bool plan = false}) async =>
       (await _bureau(
             () => _client.post(
-              _uri('${Protocole.bureau}/photo/${e.name}/$pieceId'),
+              _uri('${Protocole.bureau}/photo/${e.name}/$pieceId', {if (plan) 'plan': '1'}),
               headers: {
                 ..._entetes(a),
                 HttpHeaders.contentTypeHeader: 'application/octet-stream',

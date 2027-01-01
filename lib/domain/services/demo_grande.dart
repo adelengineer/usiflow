@@ -139,7 +139,7 @@ class SimulationGrandeDemo {
         (await (db.select(db.roles)..where((r) => r.modele.equals(m.name) & r.supprime.equals(false))).get()).first.id;
 
     Future<Acteur> bureau(String nom, String identifiant, String fonction, ModeleRole m) async {
-      final ident = await DemoService.identifiantLibre(db, identifiant);
+      final ident = await DemoService.identifiantLibre(db, identifiant, maintenant: reel);
       final id = await _utilisateurs.creer(
         SaisieUtilisateur(
           nom: nom,
@@ -194,7 +194,7 @@ class SimulationGrandeDemo {
       final (nom, type, cn, taux) = _parcMachines[i];
       final ouv = [_ouvriers[i], if (i < 8) _ouvriers[32 + i]];
       final id = await _machinesRepo.creer(
-        SaisieMachine(nom: nom, type: type, commandeNum: cn, tauxHoraire: taux, ouvrierIds: ouv.toSet()),
+        SaisieMachine(nom: await DemoService.nomLibre(db, 'machine', nom), type: type, commandeNum: cn, tauxHoraire: taux, ouvrierIds: ouv.toSet()),
         acteur: _resp,
       );
       _machines.add(_Machine(id, type, taux, ouv));
@@ -202,7 +202,7 @@ class SimulationGrandeDemo {
 
     // --- Matières
     for (final (nom, forme, prix) in _matieresDemo) {
-      _matiereIds[nom] = await _matieres.enregistrer(nom: nom, forme: forme, prixUnitaire: prix, acteur: _resp);
+      _matiereIds[nom] = await _matieres.enregistrer(nom: await DemoService.nomLibre(db, 'matiere', nom), forme: forme, prixUnitaire: prix, acteur: _resp);
     }
     // --- Magasin : un article (en kg) par matière ET par diamètre / section, comme dans un vrai
     // rack ; stock de départ + un reste de commande.
@@ -228,7 +228,7 @@ class SimulationGrandeDemo {
       String chiffres(int n) => List.generate(n, (_) => _r.nextInt(10)).join();
       final id = await _clients.creer(
         SaisieClient(
-          societe: societe,
+          societe: await DemoService.nomLibre(db, 'client', societe),
           telephone: tel,
           adresse: 'Zone industrielle, lot ${_entre(1, 120)}, $ville',
           nif: chiffres(15),
@@ -261,9 +261,9 @@ class SimulationGrandeDemo {
     for (final art in _articles) {
       _plansPdf[art.ref] = await _planPdf(art);
     }
-    _numCmd = (await db.customSelect("SELECT COUNT(*) AS n FROM commande WHERE numero LIKE 'DEMO-%'").getSingle()).read<int>('n');
-    _numBl = (await db.customSelect("SELECT COUNT(*) AS n FROM livraison WHERE numero_bl LIKE 'DEMO-BL-%'").getSingle()).read<int>('n');
-    _numDevis = (await db.customSelect("SELECT COUNT(*) AS n FROM devis WHERE numero LIKE 'DEMO-DEV-%'").getSingle()).read<int>('n');
+    _numCmd = await DemoService.dernierNumero(db, 'commande', 'numero', 'DEMO-');
+    _numBl = await DemoService.dernierNumero(db, 'livraison', 'numero_bl', 'DEMO-BL-');
+    _numDevis = await DemoService.dernierNumero(db, 'devis', 'numero', 'DEMO-DEV-');
   }
 
   // ================================================================ Une journée

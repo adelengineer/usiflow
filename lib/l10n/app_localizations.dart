@@ -4546,8 +4546,8 @@ abstract class AppLocalizations {
   /// No description provided for @demoChargeeAide.
   ///
   /// In fr, this message translates to:
-  /// **'Données de démo présentes. Tous les comptes : mot de passe demo1234 sur PC, PIN {pin} sur téléphone. Bureau : demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison. Retirez la démo avant de travailler pour de vrai.'**
-  String demoChargeeAide(String pin);
+  /// **'Données de démo présentes. Tous les comptes : mot de passe demo1234 sur PC, PIN {pin} sur téléphone. Bureau : {comptes}. Retirez la démo avant de travailler pour de vrai.'**
+  String demoChargeeAide(String comptes, String pin);
 
   /// No description provided for @demoSuffixe.
   ///
@@ -5314,8 +5314,8 @@ abstract class AppLocalizations {
   /// No description provided for @demoGrandeChargee.
   ///
   /// In fr, this message translates to:
-  /// **'Grande démo chargée. Tous les comptes : mot de passe demo1234 sur PC, PIN 1111 sur téléphone. Bureau : demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison.'**
-  String get demoGrandeChargee;
+  /// **'Grande démo chargée. Tous les comptes : mot de passe demo1234 sur PC, PIN 1111 sur téléphone. Bureau : {comptes}.'**
+  String demoGrandeChargee(String comptes);
 
   /// No description provided for @factureTitre.
   ///
@@ -10003,12 +10003,6 @@ abstract class AppLocalizations {
   /// **'Autres actions'**
   String get autresActions;
 
-  /// No description provided for @demoComptesTitre.
-  ///
-  /// In fr, this message translates to:
-  /// **'Comptes de démonstration : touchez pour ouvrir'**
-  String get demoComptesTitre;
-
   /// No description provided for @bienDemarrerTitre.
   ///
   /// In fr, this message translates to:
@@ -10249,18 +10243,6 @@ abstract class AppLocalizations {
   /// **'Photo impossible. Autorisez l’appareil photo dans les réglages du téléphone.'**
   String get telPhotoImpossible;
 
-  /// No description provided for @telConfirmerAchat.
-  ///
-  /// In fr, this message translates to:
-  /// **'Matière achetée'**
-  String get telConfirmerAchat;
-
-  /// No description provided for @telAchatFait.
-  ///
-  /// In fr, this message translates to:
-  /// **'Achat enregistré'**
-  String get telAchatFait;
-
   /// No description provided for @telControler.
   ///
   /// In fr, this message translates to:
@@ -10410,6 +10392,132 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce compte se connecte par le PC : vérifiez le Wi-Fi de l’atelier.'**
   String get telConnexionPc;
+
+  /// No description provided for @demoGrandePrete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grande démo chargée. Pour changer de compte : déconnectez-vous, puis touchez un compte.'**
+  String get demoGrandePrete;
+
+  /// No description provided for @demoAncienne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette démo vient d\'une ancienne version : il lui manque les comptes du bureau ou leurs écrans sur téléphone. Rechargez-la (vos vraies données restent).'**
+  String get demoAncienne;
+
+  /// No description provided for @demoRecharger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recharger la démo'**
+  String get demoRecharger;
+
+  /// No description provided for @telPreparer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparer la gamme'**
+  String get telPreparer;
+
+  /// No description provided for @telModifierGamme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la gamme'**
+  String get telModifierGamme;
+
+  /// No description provided for @telEnvoyerSuite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer à l’étape suivante'**
+  String get telEnvoyerSuite;
+
+  /// No description provided for @telEnvoyee.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} envoyée à l’étape suivante'**
+  String telEnvoyee(String numero);
+
+  /// No description provided for @telSansGamme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune opération notée : l’atelier ne saura pas quoi faire. Envoyer quand même ?'**
+  String get telSansGamme;
+
+  /// No description provided for @telPhotoPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du plan'**
+  String get telPhotoPlan;
+
+  /// No description provided for @telPhotoPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de la pièce'**
+  String get telPhotoPiece;
+
+  /// No description provided for @telPlanAjoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan ajouté à la pièce'**
+  String get telPlanAjoute;
+
+  /// No description provided for @telModifiee.
+  ///
+  /// In fr, this message translates to:
+  /// **'La pièce a été modifiée au PC ou par un collègue pendant votre saisie.'**
+  String get telModifiee;
+
+  /// No description provided for @telOperationN.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opération {n}'**
+  String telOperationN(int n);
+
+  /// No description provided for @telMatierePrete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière prête'**
+  String get telMatierePrete;
+
+  /// No description provided for @telMotifRetour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi la renvoyer ?'**
+  String get telMotifRetour;
+
+  /// No description provided for @telPlusOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de réglages'**
+  String get telPlusOptions;
+
+  /// No description provided for @telQueFaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que faire ?'**
+  String get telQueFaire;
+
+  /// No description provided for @loginChoisirNom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir mon nom dans la liste'**
+  String get loginChoisirNom;
+
+  /// No description provided for @loginChercherNom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher un nom…'**
+  String get loginChercherNom;
+
+  /// No description provided for @demoIncomplete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le chargement de la démo s\'est arrêté avant la fin : elle est vide ou incomplète. Rechargez-la d\'un clic.'**
+  String get demoIncomplete;
+
+  /// No description provided for @demoEchec.
+  ///
+  /// In fr, this message translates to:
+  /// **'La démo n\'a pas pu être chargée ou retirée : {erreur}'**
+  String demoEchec(String erreur);
 }
 
 class _AppLocalizationsDelegate

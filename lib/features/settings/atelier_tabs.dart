@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/diagnostic/journal_erreurs.dart';
 import '../../core/sauvegarde/sauvegarde_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/util/numerotation.dart';
@@ -318,6 +320,11 @@ final _demoCommandesProvider = FutureProvider<int>((ref) {
   return ref.watch(demoServiceProvider).nombreCommandes();
 });
 
+final _demoIncompleteProvider = FutureProvider<bool>((ref) {
+  ref.watch(_demoChargeeProvider);
+  return ref.watch(demoServiceProvider).estIncomplete();
+});
+
 class _CarteDemo extends ConsumerStatefulWidget {
   const _CarteDemo();
   @override
@@ -325,38 +332,81 @@ class _CarteDemo extends ConsumerStatefulWidget {
 }
 
 class _CarteDemoState extends ConsumerState<_CarteDemo> {
-  bool _occupe = false;
-  (int, int)? _progression;
+  late bool _occupe = ref.read(demoServiceProvider).occupe;
+  late (int, int)? _progression = ref.read(demoServiceProvider).avancement;
+  String? _erreur;
+  Timer? _suivi;
 
-  Future<void> _chargerGrande() async {
+  @override
+  void initState() {
+    super.initState();
+    // Écran rouvert pendant un chargement : il continue, on le suit.
+    if (_occupe) {
+      _suivi = Timer.periodic(const Duration(milliseconds: 500), (t) {
+        final demo = ref.read(demoServiceProvider);
+        if (!demo.occupe) {
+          t.cancel();
+          _rafraichir();
+        }
+        setState(() {
+          _occupe = demo.occupe;
+          _progression = demo.avancement;
+        });
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _suivi?.cancel();
+    super.dispose();
+  }
+
+  void _rafraichir() {
+    ref.invalidate(_demoChargeeProvider);
+    ref.invalidate(_demoCommandesProvider);
+    ref.invalidate(_demoIncompleteProvider);
+  }
+
+  /// Une action de la carte : l'erreur reste affichée sur la carte, jamais un échec muet.
+  Future<void> _agir(Future<void> Function() action, String succes) async {
     final l = context.l10n;
     setState(() {
       _occupe = true;
-      _progression = (0, 1);
+      _erreur = null;
     });
     try {
-      await ref
-          .read(demoServiceProvider)
-          .chargerGrande(
-            progression: (f, t) {
-              if (mounted) setState(() => _progression = (f, t));
-            },
-          );
-      ref.invalidate(_demoChargeeProvider);
-      ref.invalidate(_demoCommandesProvider);
-      if (mounted) afficherMessage(context, l.demoGrandeChargee);
-    } catch (e) {
-      ref.invalidate(_demoChargeeProvider);
-      ref.invalidate(_demoCommandesProvider);
-      if (mounted) afficherMessage(context, l.erreurInattendue('$e'), erreur: true);
+      await action();
+      if (mounted) afficherMessage(context, succes);
+    } catch (e, pile) {
+      journalErreurs.noter('démo', e, pile);
+      if (mounted) setState(() => _erreur = l.demoEchec('$e'));
     } finally {
       if (mounted) {
+        _rafraichir();
         setState(() {
           _occupe = false;
           _progression = null;
         });
       }
     }
+  }
+
+  Future<void> _recharger() =>
+      _agir(() => ref.read(demoServiceProvider).recharger(suffixe: context.l10n.demoSuffixe), context.l10n.demoChargee);
+
+  Future<void> _chargerGrande() {
+    setState(() => _progression = (0, 1));
+    return _agir(
+      () => ref
+          .read(demoServiceProvider)
+          .chargerGrande(
+            progression: (f, t) {
+              if (mounted) setState(() => _progression = (f, t));
+            },
+          ),
+      context.l10n.demoGrandePrete,
+    );
   }
 
   @override
@@ -366,6 +416,11 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
     final nbDemo = ref.watch(_demoCommandesProvider).value ?? 0;
     final grande = chargee && nbDemo >= DemoService.seuilGrande;
     final demo = ref.read(demoServiceProvider);
+    // Les comptes réellement présents : jamais un identifiant qui n'existe pas.
+    final comptes = ref.watch(comptesDemoProvider).value;
+    final incomplete = chargee && !_occupe && (ref.watch(_demoIncompleteProvider).value ?? false);
+    final ancienne = incomplete || (chargee && !_occupe && comptes != null && DemoService.estAncienne(comptes));
+    final noms = [for (final c in comptes ?? const <Utilisateur>[]) c.identifiant!].join(', ');
     return Card(
       key: const Key('carte-demo'),
       color: chargee ? AppColors.alerteFond : AppColors.infoFond,
@@ -388,7 +443,13 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        grande ? l.demoGrandeChargee : (chargee ? l.demoChargeeAide(DemoService.pinOuvriers) : l.demoAide),
+                        incomplete
+                            ? l.demoIncomplete
+                            : ancienne
+                            ? l.demoAncienne
+                            : grande
+                            ? l.demoGrandeChargee(noms)
+                            : (chargee ? l.demoChargeeAide(noms, DemoService.pinOuvriers) : l.demoAide),
                         style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
                       ),
                     ],
@@ -400,17 +461,7 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
                 else if (!chargee)
                   OutlinedButton.icon(
                     key: const Key('demo-charger'),
-                    onPressed: () async {
-                      setState(() => _occupe = true);
-                      try {
-                        await demo.charger(suffixe: l.demoSuffixe);
-                        if (context.mounted) afficherMessage(context, l.demoChargee);
-                      } catch (e) {
-                        if (context.mounted) afficherMessage(context, l.erreurInattendue('$e'), erreur: true);
-                      } finally {
-                        if (mounted) setState(() => _occupe = false);
-                      }
-                    },
+                    onPressed: () => _agir(() => demo.charger(suffixe: l.demoSuffixe), l.demoChargee),
                     icon: const Icon(Icons.play_circle_outline),
                     label: Text(l.demoCharger),
                   )
@@ -435,19 +486,26 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
                         ),
                       );
                       if (ok != true) return;
-                      setState(() => _occupe = true);
-                      try {
-                        await demo.retirer();
-                        if (context.mounted) afficherMessage(context, l.demoRetiree);
-                      } finally {
-                        if (mounted) setState(() => _occupe = false);
-                      }
+                      await _agir(demo.retirer, l.demoRetiree);
                     },
                     icon: const Icon(Icons.delete_sweep_outlined),
                     label: Text(l.demoRetirer),
                   ),
               ],
             ),
+            if (_erreur != null) ...[const SizedBox(height: 10), Bandeau.erreur(_erreur!, key: const Key('demo-erreur'))],
+            if (ancienne) ...[
+              const SizedBox(height: 10),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FilledButton.icon(
+                  key: const Key('demo-recharger'),
+                  onPressed: grande ? _chargerGrande : _recharger,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l.demoRecharger),
+                ),
+              ),
+            ],
             if (!grande && !_occupe) ...[
               const Divider(height: 24),
               Row(

@@ -2552,8 +2552,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Charge un atelier fictif (clients, machines, ouvriers, pièces à toutes les étapes, pointages) pour tout essayer sans rien saisir. Numéros DEMO-… : votre numérotation n\'est pas touchée.';
 
   @override
-  String demoChargeeAide(String pin) {
-    return 'Données de démo présentes. Tous les comptes : mot de passe demo1234 sur PC, PIN $pin sur téléphone. Bureau : demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison. Retirez la démo avant de travailler pour de vrai.';
+  String demoChargeeAide(String comptes, String pin) {
+    return 'Données de démo présentes. Tous les comptes : mot de passe demo1234 sur PC, PIN $pin sur téléphone. Bureau : $comptes. Retirez la démo avant de travailler pour de vrai.';
   }
 
   @override
@@ -3004,8 +3004,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get demoGrandeChargee =>
-      'Grande démo chargée. Tous les comptes : mot de passe demo1234 sur PC, PIN 1111 sur téléphone. Bureau : demo.chef, demo.methodes, demo.achats, demo.controle, demo.compta, demo.livraison.';
+  String demoGrandeChargee(String comptes) {
+    return 'Grande démo chargée. Tous les comptes : mot de passe demo1234 sur PC, PIN 1111 sur téléphone. Bureau : $comptes.';
+  }
 
   @override
   String get factureTitre => 'Facture';
@@ -5712,10 +5713,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get autresActions => 'Autres actions';
 
   @override
-  String get demoComptesTitre =>
-      'Comptes de démonstration : touchez pour ouvrir';
-
-  @override
   String get bienDemarrerTitre => 'Bien démarrer';
 
   @override
@@ -5857,12 +5854,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Photo impossible. Autorisez l’appareil photo dans les réglages du téléphone.';
 
   @override
-  String get telConfirmerAchat => 'Matière achetée';
-
-  @override
-  String get telAchatFait => 'Achat enregistré';
-
-  @override
   String get telControler => 'Contrôler';
 
   @override
@@ -5950,4 +5941,78 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get telConnexionPc =>
       'Ce compte se connecte par le PC : vérifiez le Wi-Fi de l’atelier.';
+
+  @override
+  String get demoGrandePrete =>
+      'Grande démo chargée. Pour changer de compte : déconnectez-vous, puis touchez un compte.';
+
+  @override
+  String get demoAncienne =>
+      'Cette démo vient d\'une ancienne version : il lui manque les comptes du bureau ou leurs écrans sur téléphone. Rechargez-la (vos vraies données restent).';
+
+  @override
+  String get demoRecharger => 'Recharger la démo';
+
+  @override
+  String get telPreparer => 'Préparer la gamme';
+
+  @override
+  String get telModifierGamme => 'Modifier la gamme';
+
+  @override
+  String get telEnvoyerSuite => 'Envoyer à l’étape suivante';
+
+  @override
+  String telEnvoyee(String numero) {
+    return '$numero envoyée à l’étape suivante';
+  }
+
+  @override
+  String get telSansGamme =>
+      'Aucune opération notée : l’atelier ne saura pas quoi faire. Envoyer quand même ?';
+
+  @override
+  String get telPhotoPlan => 'Photo du plan';
+
+  @override
+  String get telPhotoPiece => 'Photo de la pièce';
+
+  @override
+  String get telPlanAjoute => 'Plan ajouté à la pièce';
+
+  @override
+  String get telModifiee =>
+      'La pièce a été modifiée au PC ou par un collègue pendant votre saisie.';
+
+  @override
+  String telOperationN(int n) {
+    return 'Opération $n';
+  }
+
+  @override
+  String get telMatierePrete => 'Matière prête';
+
+  @override
+  String get telMotifRetour => 'Pourquoi la renvoyer ?';
+
+  @override
+  String get telPlusOptions => 'Plus de réglages';
+
+  @override
+  String get telQueFaire => 'Que faire ?';
+
+  @override
+  String get loginChoisirNom => 'Choisir mon nom dans la liste';
+
+  @override
+  String get loginChercherNom => 'Chercher un nom…';
+
+  @override
+  String get demoIncomplete =>
+      'Le chargement de la démo s\'est arrêté avant la fin : elle est vide ou incomplète. Rechargez-la d\'un clic.';
+
+  @override
+  String demoEchec(String erreur) {
+    return 'La démo n\'a pas pu être chargée ou retirée : $erreur';
+  }
 }

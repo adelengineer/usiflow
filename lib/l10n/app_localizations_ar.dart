@@ -2525,8 +2525,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'يحمّل ورشة وهمية (زبائن، آلات، عمال، قطع في كل المراحل، تسجيلات وقت) لتجربة كل شيء دون إدخال. الأرقام DEMO-… : ترقيمك الحقيقي لا يتأثر.';
 
   @override
-  String demoChargeeAide(String pin) {
-    return 'بيانات الديمو موجودة. كل الحسابات: كلمة السر demo1234 على الحاسوب، و PIN $pin على الهاتف. حسابات المكتب: demo.chef و demo.methodes و demo.achats و demo.controle و demo.compta و demo.livraison. احذف الديمو قبل العمل الحقيقي.';
+  String demoChargeeAide(String comptes, String pin) {
+    return 'بيانات الديمو موجودة. كل الحسابات: كلمة السر demo1234 على الحاسوب، و PIN $pin على الهاتف. حسابات المكتب: $comptes. احذف الديمو قبل العمل الحقيقي.';
   }
 
   @override
@@ -2975,8 +2975,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get demoGrandeChargee =>
-      'تم تحميل الديمو الكبيرة. كل الحسابات: كلمة السر demo1234 على الحاسوب، و PIN 1111 على الهاتف. حسابات المكتب: demo.chef و demo.methodes و demo.achats و demo.controle و demo.compta و demo.livraison.';
+  String demoGrandeChargee(String comptes) {
+    return 'تم تحميل الديمو الكبيرة. كل الحسابات: كلمة السر demo1234 على الحاسوب، و PIN 1111 على الهاتف. حسابات المكتب: $comptes.';
+  }
 
   @override
   String get factureTitre => 'فاتورة';
@@ -5639,9 +5640,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get autresActions => 'إجراءات أخرى';
 
   @override
-  String get demoComptesTitre => 'حسابات تجريبية: اضغط للدخول';
-
-  @override
   String get bienDemarrerTitre => 'ابدأ من هنا';
 
   @override
@@ -5778,12 +5776,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر أخذ الصورة. اسمح بالكاميرا من إعدادات الهاتف.';
 
   @override
-  String get telConfirmerAchat => 'تم شراء المادة';
-
-  @override
-  String get telAchatFait => 'سُجّل الشراء';
-
-  @override
   String get telControler => 'مراقبة';
 
   @override
@@ -5870,4 +5862,78 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get telConnexionPc =>
       'هذا الحساب يتصل عبر الحاسوب: تحقق من Wi-Fi الورشة.';
+
+  @override
+  String get demoGrandePrete =>
+      'تم تحميل الديمو الكبيرة. لتغيير الحساب: اخرج ثم اضغط على حساب.';
+
+  @override
+  String get demoAncienne =>
+      'هذه الديمو من نسخة قديمة: تنقصها حسابات المكتب أو شاشاتها على الهاتف. أعد تحميلها (بياناتك الحقيقية تبقى).';
+
+  @override
+  String get demoRecharger => 'إعادة تحميل الديمو';
+
+  @override
+  String get telPreparer => 'تحضير الـ Gamme';
+
+  @override
+  String get telModifierGamme => 'تعديل الـ Gamme';
+
+  @override
+  String get telEnvoyerSuite => 'إرسال إلى المرحلة التالية';
+
+  @override
+  String telEnvoyee(String numero) {
+    return 'أُرسلت $numero إلى المرحلة التالية';
+  }
+
+  @override
+  String get telSansGamme =>
+      'لا توجد أي عملية: الورشة لن تعرف ماذا تفعل. هل ترسلها رغم ذلك؟';
+
+  @override
+  String get telPhotoPlan => 'صورة الرسم';
+
+  @override
+  String get telPhotoPiece => 'صورة القطعة';
+
+  @override
+  String get telPlanAjoute => 'أُضيف الرسم إلى القطعة';
+
+  @override
+  String get telModifiee =>
+      'عُدّلت القطعة على الحاسوب أو من زميل أثناء كتابتك.';
+
+  @override
+  String telOperationN(int n) {
+    return 'العملية $n';
+  }
+
+  @override
+  String get telMatierePrete => 'المادة جاهزة';
+
+  @override
+  String get telMotifRetour => 'لماذا تُرجعها؟';
+
+  @override
+  String get telPlusOptions => 'إعدادات أكثر';
+
+  @override
+  String get telQueFaire => 'ماذا نفعل؟';
+
+  @override
+  String get loginChoisirNom => 'اختيار اسمي من القائمة';
+
+  @override
+  String get loginChercherNom => 'ابحث عن اسم…';
+
+  @override
+  String get demoIncomplete =>
+      'توقف تحميل البيانات التجريبية قبل النهاية: هي فارغة أو ناقصة. أعد تحميلها بنقرة واحدة.';
+
+  @override
+  String demoEchec(String erreur) {
+    return 'تعذّر تحميل البيانات التجريبية أو إزالتها: $erreur';
+  }
 }

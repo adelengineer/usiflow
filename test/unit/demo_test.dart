@@ -1,11 +1,14 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:usiflow/core/security/hachage.dart';
+import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/journee_repository.dart';
+import 'package:usiflow/data/repositories/machines_repository.dart';
 import 'package:usiflow/domain/services/auth_service.dart';
 import 'package:usiflow/domain/services/demo_service.dart';
 
@@ -131,6 +134,141 @@ void main() {
     expect(await demo.surveillerComptes().first, isEmpty);
     expect(await c.auth.connexionMotDePasse('demo.chef', DemoService.motDePasse, appareilId: 'pc'), isNot(isA<ConnexionReussie>()));
     await demo.charger(); // rechargée : pas de conflit d'identifiant
+    expect(await demo.surveillerComptes().first, hasLength(DemoService.comptesBureau.length));
+  });
+
+  test('retirée puis rechargée : mêmes identifiants, connexion possible ; compte modifié toujours proposé', () async {
+    final c = await Contexte.creer();
+    addTearDown(c.db.close);
+    await c.creerAdmin();
+    final demo = DemoService(c.db, hachage: const Hachage.rapide());
+    final attendus = [for (final x in DemoService.comptesBureau) x.identifiant];
+    await demo.charger();
+    for (var i = 0; i < 2; i++) {
+      await demo.recharger();
+      final comptes = await demo.surveillerComptes().first;
+      expect(comptes.map((u) => u.identifiant), unorderedEquals(attendus));
+      expect(DemoService.estAncienne(comptes), isFalse);
+      for (final x in attendus) {
+        expect(await c.auth.connexionMotDePasse(x, DemoService.motDePasse, appareilId: 'pc'), isA<ConnexionReussie>(), reason: x);
+      }
+    }
+    // Accès modifiés depuis un vrai PC : le compte reste sur l'écran de connexion.
+    Future<void> modifier(String sql) => c.db.customUpdate(sql, updates: {c.db.utilisateurs});
+    await modifier("UPDATE utilisateur SET appareil_origine = 'pc-1' WHERE identifiant = 'demo.achats'");
+    expect(await demo.surveillerComptes().first, hasLength(attendus.length));
+    // Démo d'une ancienne version : un chef sans identifiant, aucun compte du bureau.
+    await modifier("UPDATE utilisateur SET identifiant = NULL, acces = NULL WHERE identifiant LIKE 'demo.%'");
+    expect(DemoService.estAncienne(await demo.surveillerComptes().first), isTrue);
+    await demo.recharger();
+    expect((await demo.surveillerComptes().first).map((u) => u.identifiant), unorderedEquals(attendus));
+    await demo.retirer();
+    expect(await demo.surveillerComptes().first, isEmpty);
+  });
+
+  test('restes d’une ancienne démo : la grande démo se charge quand même, un seul compte par rôle (PC d’Adel, 2027-01-01)', () async {
+    final c = await Contexte.creer();
+    addTearDown(c.db.close);
+    final admin = Acteur(utilisateurId: await c.creerAdmin(), appareilId: 'pc-1');
+    final demo = DemoService(c.db, hachage: const Hachage.rapide());
+    Future<int> nb(String sql) async => (await c.db.customSelect(sql).getSingle()).read<int>('n');
+    const comptes = "SELECT COUNT(*) AS n FROM utilisateur WHERE supprime = 0 AND actif = 1 AND identifiant LIKE 'demo.%'";
+    // De vraies lignes portent les noms de la grande démo : elles arrêtaient le chargement.
+    final haas = await MachinesRepository(c.db, c.historique).creer(
+      const SaisieMachine(nom: 'Centre 1 - Haas VF-2', type: 'Centre', ouvrierIds: {}),
+      acteur: admin,
+    );
+    await ClientsRepository(c.db, c.historique).creer(const SaisieClient(societe: 'SARL Méca Blida (démo)'), acteur: admin);
+    await demo.charger();
+    // Chaque compte a été ouvert une fois : ses préférences d'écran viennent du vrai PC.
+    for (final u in await demo.surveillerComptes().first) {
+      await c.db
+          .into(c.db.preferencesUtilisateur)
+          .insert(
+            PreferencesUtilisateurCompanion.insert(utilisateurId: u.id, cle: 'vue', valeur: '1', appareilOrigine: const Value('pc-1')),
+          );
+    }
+    // L'administrateur s'est mis sur une machine de démo.
+    final tour = (await c.db.customSelect("SELECT id FROM machine WHERE nom LIKE 'Tour CN 1%'").getSingle()).read<String>('id');
+    await c.db
+        .into(c.db.utilisateurMachines)
+        .insert(
+          UtilisateurMachinesCompanion.insert(utilisateurId: admin.utilisateurId!, machineId: tour, appareilOrigine: const Value('pc-1')),
+        );
+    await demo.chargerGrande();
+    expect(await demo.nombreCommandes(), 520);
+    expect(await demo.estIncomplete(), isFalse);
+    expect(await nb(comptes), DemoService.comptesBureau.length + 1);
+    expect(await nb("SELECT COUNT(*) AS n FROM machine WHERE supprime = 0 AND id = '$tour'"), 0);
+    await demo.retirer();
+    expect(await nb(comptes), 0);
+    expect(await nb('SELECT COUNT(*) AS n FROM machine WHERE supprime = 0'), 1);
+    expect(await nb("SELECT COUNT(*) AS n FROM machine WHERE supprime = 0 AND id = '$haas'"), 1);
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  test('état laissé par v0.3.42 : comptes en double fermés au démarrage, démo vide signalée puis rechargée', () async {
+    final c = await Contexte.creer();
+    addTearDown(c.db.close);
+    await c.creerAdmin();
+    final demo = DemoService(c.db, hachage: const Hachage.rapide());
+    await demo.charger();
+    final anciens = await demo.surveillerComptes().first;
+    Future<void> sql(String s) => c.db.customUpdate(s, updates: c.db.allTables.toSet());
+    await sql(
+      "UPDATE utilisateur_role SET supprime = 1 WHERE utilisateur_id IN (SELECT id FROM utilisateur WHERE identifiant LIKE 'demo.%')",
+    );
+    await sql("UPDATE utilisateur SET identifiant = identifiant || '11', appareil_origine = 'garde' WHERE identifiant LIKE 'demo.%'");
+    for (final t in [
+      'commande',
+      'piece',
+      'parametre',
+      'affectation',
+      'operation',
+      'pointage',
+      'machine',
+      'client',
+      'achat',
+      'controle',
+      'lot',
+    ]) {
+      await sql("DELETE FROM $t WHERE appareil_origine = 'demo'".replaceAll('DELETE FROM $t', 'UPDATE $t SET supprime = 1'));
+    }
+    await sql("DELETE FROM parametre WHERE cle = '${DemoService.cle}'");
+    await demo.charger();
+    await sql("UPDATE utilisateur SET identifiant = identifiant || '12' WHERE identifiant LIKE 'demo.%' AND identifiant NOT LIKE '%1'");
+    await sql("UPDATE commande SET supprime = 1 WHERE appareil_origine = 'demo'"); // arrêtée au milieu : aucune commande
+    expect(await demo.estIncomplete(), isTrue);
+    await demo.reparerComptes();
+    expect(await demo.reparerComptes(), 0, reason: 'une seule fois');
+    final l = await (c.db.select(c.db.utilisateurs)..where((u) => u.identifiant.isNotNull() & u.actif.equals(true))).get();
+    expect(l.map((u) => u.identifiant), unorderedEquals(['admin', for (final x in DemoService.comptesBureau) x.identifiant]));
+    expect(
+      l.map((u) => u.id).toSet().intersection(anciens.map((u) => u.id).toSet()),
+      isEmpty,
+      reason: 'les comptes sans droits sont fermés',
+    );
+    for (final x in DemoService.comptesBureau) {
+      expect(await c.auth.connexionMotDePasse(x.identifiant, DemoService.motDePasse, appareilId: 'pc'), isA<ConnexionReussie>());
+    }
+    await demo.recharger();
+    expect(await demo.estIncomplete(), isFalse);
+    expect(await demo.surveillerComptes().first, hasLength(DemoService.comptesBureau.length));
+    await demo.retirer();
+    expect(await demo.reparerComptes(), 0);
+  });
+
+  test('chargement interrompu (erreur au milieu) : rien ne reste, l’erreur remonte, on peut recommencer', () async {
+    final c = await Contexte.creer();
+    addTearDown(c.db.close);
+    await c.creerAdmin();
+    final demo = DemoService(c.db, hachage: const Hachage.rapide());
+    await expectLater(demo.chargerGrande(progression: (f, t) => f == 3 ? throw StateError('panne') : null), throwsA(isA<StateError>()));
+    expect(demo.occupe, isFalse);
+    expect(await demo.estChargee(), isFalse);
+    expect(await demo.nombreCommandes(), 0);
+    expect(await demo.surveillerComptes().first, isEmpty);
+    // Deux clics : un seul chargement.
+    await Future.wait([demo.charger(), demo.charger()]);
     expect(await demo.surveillerComptes().first, hasLength(DemoService.comptesBureau.length));
   });
 }

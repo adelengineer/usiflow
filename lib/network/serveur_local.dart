@@ -337,7 +337,17 @@ class ServeurLocal {
       if (octets.length > PlansRepository.tailleMax) throw BureauException.requete;
     }
     final nom = Uri.decodeComponent(req.headers[Protocole.enteteNomFichier] ?? 'photo.jpg');
-    return {'id': await _bureau.photo(e, piece, nom, octets.takeBytes(), utilisateurId: id, appareilId: appareil)};
+    return {
+      'id': await _bureau.photo(
+        e,
+        piece,
+        nom,
+        octets.takeBytes(),
+        utilisateurId: id,
+        appareilId: appareil,
+        plan: req.url.queryParameters['plan'] == '1',
+      ),
+    };
   });
 
   Future<Appareil?> _authentifier(Request req) async {
