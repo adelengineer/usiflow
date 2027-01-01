@@ -23,6 +23,7 @@ abstract final class Protocole {
   static const plans = '/v1/plans';
 
   static const bureau = '/v1/bureau';
+  static const bureauAccueil = 'accueil';
 
   static const enteteAppareil = 'x-appareil-id';
   static const enteteSession = 'x-session-bureau';

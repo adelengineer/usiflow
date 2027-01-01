@@ -93,6 +93,9 @@ abstract final class AppSizes {
   static const double hauteurBoutonAtelier = 96; // boutons « gants » sur téléphone
   static const double touchePin = 76; // touches du clavier PIN
   static const double espace = 16;
+
+  /// Place sous la dernière ligne d'une liste : ses boutons passent au-dessus d'un message.
+  static const EdgeInsets basDeListe = EdgeInsets.only(bottom: 76);
 }
 
 /// Construit le ThemeData d'UsiFlow pour une langue donnée.

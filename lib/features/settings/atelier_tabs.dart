@@ -415,7 +415,27 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
     final chargee = ref.watch(_demoChargeeProvider).value ?? false;
     // Tant qu'on ne sait pas, rien n'est proposé.
     final reel = ref.watch(travailReelProvider).value ?? true;
-    if (reel && !chargee && !_occupe && _erreur == null) return const SizedBox.shrink();
+    if (reel && !chargee && !_occupe && _erreur == null) {
+      final n = ref.watch(commandesReellesProvider).value ?? 0;
+      if (n == 0) return const SizedBox.shrink();
+      // On dit pourquoi le bouton n'est pas là, au lieu de le faire disparaître.
+      return Padding(
+        key: const Key('demo-masquee'),
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            const Icon(Icons.science_outlined, color: AppColors.texteSecondaire, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '${l.modeDemo} · ${l.demoMasqueeTravail(n)}',
+                style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     final nbDemo = ref.watch(_demoCommandesProvider).value ?? 0;
     final grande = chargee && nbDemo >= DemoService.seuilGrande;
     final demo = ref.read(demoServiceProvider);

@@ -322,7 +322,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get erreurAucunAcces =>
-      'يلزم وسيلة دخول واحدة على الأقل: كلمة سر (حاسوب) أو PIN (هاتف).';
+      'يلزم كلمة سر (حاسوب) أو PIN (هاتف). وحده العامل بلا هاتف لا يحتاجهما.';
 
   @override
   String get erreurMotDePasseSansIdentifiant =>
@@ -1637,7 +1637,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aAffecterTitre(int n) {
-    return 'للتكليف ($n)';
+    return 'للتوزيع ($n)';
   }
 
   @override
@@ -5345,7 +5345,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String pcResteRevient(int n) {
-    return '$n قطع غير منجزة: ترجع إلى قائمة « À affecter ».';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n قطعة لم تُنجز: تعود إلى « للتوزيع ».',
+      few: '$n قطع لم تُنجز: تعود إلى « للتوزيع ».',
+      two: 'قطعتان لم تُنجزا: تعودان إلى « للتوزيع ».',
+      one: 'قطعة واحدة لم تُنجز: تعود إلى « للتوزيع ».',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6078,4 +6086,223 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get telAucunOuvrierAide =>
       'لا يوجد عامل مؤهَّل لهذه الآلة. اختر آلة أخرى، أو أضفها إلى عامل من الإعدادات على الحاسوب.';
+
+  @override
+  String telBonjour(String nom) {
+    return 'مرحبا $nom';
+  }
+
+  @override
+  String telAutresRoles(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n دورا آخر',
+      few: '$n أدوار أخرى',
+      two: 'دوران آخران',
+      one: 'دور آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telAccueil => 'الرئيسية';
+
+  @override
+  String get telMesEcrans => 'شاشاتي';
+
+  @override
+  String get telMesEcransAide => 'فقط ما فتحه لك المسؤول';
+
+  @override
+  String get telScanner => 'مسح QR';
+
+  @override
+  String get telConnecte => 'متصل';
+
+  @override
+  String telAEnvoyer(int n) {
+    return '$n للإرسال';
+  }
+
+  @override
+  String get telChercherPiece => 'ابحث عن قطعة أو عميل…';
+
+  @override
+  String get telChercherPieceSeule => 'ابحث عن قطعة…';
+
+  @override
+  String get telAFaire => 'للإنجاز الآن';
+
+  @override
+  String get telToutFait => 'لا شيء ينتظر، كل شيء منجز.';
+
+  @override
+  String get telRetards => 'متأخرة';
+
+  @override
+  String telPlusAncienne(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'الأقدم: $n يوما',
+      few: 'الأقدم: $n أيام',
+      two: 'الأقدم: يومان',
+      one: 'الأقدم: يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telTitreAffectation => 'للتوزيع';
+
+  @override
+  String get telAideAffectation => 'جاهزة وبلا آلة';
+
+  @override
+  String get telTitrePreparation => 'للتحضير';
+
+  @override
+  String get telAidePreparation => 'المخطط والـ gamme والخام';
+
+  @override
+  String get telTitreAchats => 'للشراء';
+
+  @override
+  String get telAideAchats => 'مادة ناقصة';
+
+  @override
+  String get telTitreControle => 'للمراقبة';
+
+  @override
+  String get telAideControle => 'أنهاها العمال';
+
+  @override
+  String get telTitreLivraison => 'للتسليم';
+
+  @override
+  String get telAideLivraison => 'مراقَبة وجاهزة';
+
+  @override
+  String get telTitreCommandes => 'طلبات للتأكيد';
+
+  @override
+  String get telAideCommandes => 'لم تُرسل بعد إلى الورشة';
+
+  @override
+  String get telTitreSousTraitance => 'المناولة';
+
+  @override
+  String get telAideSousTraitance => 'للإرسال، أو عودة متأخرة';
+
+  @override
+  String get telTitreTarification => 'أسعار للتحديد';
+
+  @override
+  String get telAideTarification => 'مراقَبة وبلا سعر';
+
+  @override
+  String get telTitrePaiement => 'للتحصيل';
+
+  @override
+  String get telAidePaiement => 'وصولات تسليم غير مدفوعة';
+
+  @override
+  String get telAtelierMaintenant => 'الورشة الآن';
+
+  @override
+  String get telEnMarche => 'تعمل';
+
+  @override
+  String get telEnPauseMin => 'متوقفة مؤقتا';
+
+  @override
+  String get telLibres => 'حرة';
+
+  @override
+  String get telEnPanne => 'معطلة';
+
+  @override
+  String get telGroupeAtelier => 'الورشة';
+
+  @override
+  String get telGroupeCommandes => 'الطلبات والمادة';
+
+  @override
+  String get telGroupeArgent => 'المال';
+
+  @override
+  String get telGroupeReglages => 'الإعدادات';
+
+  @override
+  String telRetardJours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'متأخرة بـ $n يوما',
+      few: 'متأخرة بـ $n أيام',
+      two: 'متأخرة بيومين',
+      one: 'متأخرة بيوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telAujourdhui => 'اليوم';
+
+  @override
+  String telDansJours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'بعد $n يوما',
+      few: 'بعد $n أيام',
+      two: 'بعد يومين',
+      one: 'بعد يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String telNbPieces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n قطعة',
+      few: '$n قطع',
+      two: 'قطعتان',
+      one: 'قطعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telPlanJoint => 'المخطط مرفق';
+
+  @override
+  String get telPiecesMot => 'قطع';
+
+  @override
+  String telMinutes(int n) {
+    return '$n د';
+  }
+
+  @override
+  String get telParPiece => 'للقطعة';
+
+  @override
+  String get telEnsuite => 'بعدها';
+
+  @override
+  String telMinutesTexte(String m) {
+    return '$m د';
+  }
+
+  @override
+  String demoMasqueeTravail(int n) {
+    return 'مخفي: $n commande جارية. يعود وضع الديمو عندما تنتهي أو تُلغى، حتى لا يختلط بعملك.';
+  }
+
+  @override
+  String get pinSansTelephone => 'فارغ: بلا هاتف، fiche ورقية';
 }

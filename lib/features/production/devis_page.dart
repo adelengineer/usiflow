@@ -108,6 +108,7 @@ class _DevisPageState extends ConsumerState<DevisPage> {
               ? ListeVide(l.aucunDevis, icone: Icons.request_quote_outlined)
               : Card(
                   child: ListView.separated(
+                    padding: AppSizes.basDeListe,
                     itemCount: liste.length,
                     separatorBuilder: (_, _) => const Divider(),
                     itemBuilder: (context, i) => _LigneDevis(d: liste[i]),

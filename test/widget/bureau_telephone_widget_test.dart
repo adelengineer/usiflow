@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -13,11 +14,13 @@ import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/livraisons_repository.dart';
+import 'package:usiflow/data/repositories/roles_repository.dart';
 import 'package:usiflow/data/repositories/stock_repository.dart';
 import 'package:usiflow/data/repositories/utilisateurs_repository.dart';
 import 'package:usiflow/device/config_appareil.dart';
 import 'package:usiflow/domain/acces.dart';
 import 'package:usiflow/domain/services/demo_service.dart';
+import 'package:usiflow/features/phone/accueil_telephone_page.dart';
 import 'package:usiflow/features/phone/ecrans_bureau.dart';
 import 'package:usiflow/l10n/l10n.dart';
 import 'package:usiflow/network/bureau_telephone.dart';
@@ -49,6 +52,8 @@ class ServeurDirect implements AccesBureau {
   Future<Map<String, dynamic>> vue(EcranTelephone e, {String recherche = ''}) =>
       _json(() => _b.vue(e, utilisateurId, recherche: recherche));
   @override
+  Future<Map<String, dynamic>> accueil() => _json(() => _b.accueil(utilisateurId));
+  @override
   Future<Map<String, dynamic>> agir(String action, Map<String, Object?> d) =>
       _json(() => _b.agir(action, jsonDecode(jsonEncode(d)) as Map<String, dynamic>, utilisateurId: utilisateurId, appareilId: 'tel'));
   @override
@@ -61,6 +66,8 @@ class AncienServeur extends ServeurDirect {
   @override
   Future<Map<String, dynamic>> vue(EcranTelephone e, {String recherche = ''}) async =>
       throw const ReseauException(ErreurReseau.reponseInvalide, 'droits_refuses');
+  @override
+  Future<Map<String, dynamic>> accueil() async => throw const ReseauException(ErreurReseau.reponseInvalide, 'requete_invalide');
 }
 
 List<Override> bureauDirect(AppDatabase db) => [
@@ -125,6 +132,13 @@ void main() {
     expect(f, findsWidgets);
   }
 
+  // Menu du bas, ou « Mes écrans ».
+  Future<void> ecran(WidgetTester tester, EcranTelephone e) async {
+    final f = find.byKey(Key('menu-tel-${e.name}'));
+    if (f.evaluate().isEmpty) await toucher(tester, find.byKey(const Key('menu-tel-plus')));
+    await toucher(tester, f);
+  }
+
   // Petit écran, texte agrandi : tout doit tenir, dans les trois langues.
   for (final langue in ['fr', 'ar', 'en']) {
     testWidgets('chaque rôle ouvre son écran et sa fenêtre d’action ($langue, petit écran)', (tester) async {
@@ -142,7 +156,7 @@ void main() {
       ]) {
         await entrer(tester, c, id);
         expect(find.byKey(const Key('changer-utilisateur')), findsOneWidget, reason: '$id est entré');
-        if (id == 'demo.chef') await toucher(tester, find.byKey(const Key('menu-tel-affectation')));
+        if (id == 'demo.chef') await ecran(tester, EcranTelephone.affectation);
         final bouton = cle(action);
         if (id == 'demo.methodes' && find.byKey(const Key('menu-tel-preparation')).evaluate().isNotEmpty) {
           await toucher(tester, find.byKey(const Key('menu-tel-preparation')));
@@ -166,13 +180,6 @@ void main() {
       expect(tester.takeException(), isNull);
       await fermerDemo(tester, c);
     });
-  }
-
-  // Menu du bas, ou « Plus ».
-  Future<void> ecran(WidgetTester tester, EcranTelephone e) async {
-    final f = find.byKey(Key('menu-tel-${e.name}'));
-    if (f.evaluate().isEmpty) await toucher(tester, find.byKey(const Key('menu-tel-plus')));
-    await toucher(tester, f);
   }
 
   for (final langue in ['fr', 'ar', 'en']) {
@@ -352,7 +359,7 @@ void main() {
     expect(find.byKey(const Key('changer-utilisateur')), findsNothing);
     await pin('1111');
     expect(find.byKey(const Key('menu-tel-suivi')), findsOneWidget);
-    expect(find.byKey(const Key('menu-tel-affectation')), findsOneWidget);
+    expect(find.byKey(const Key('menu-tel-plus')), findsOneWidget);
     await fermer(tester, c.db);
   });
 
@@ -442,6 +449,44 @@ void main() {
     expect(tester.takeException(), isNull);
     await fermer(tester, c.db);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('Scanner la fiche d’un autre : qui voit le Suivi y retrouve la pièce ; les autres ont le message', (tester) async {
+    final c = await demoSurTelephone(tester);
+    final chef = await compte(tester, c, 'demo.chef');
+    final (aff, numero) = (await tester.runAsync(() async {
+      final r = await c.db
+          .customSelect(
+            "SELECT a.id, p.numero FROM affectation a JOIN operation o ON o.id = a.operation_id JOIN piece p ON p.id = o.piece_id "
+            "WHERE a.supprime = 0 AND a.statut <> 'terminee' AND a.statut <> 'retiree' AND a.ouvrier_id IS NOT NULL AND a.ouvrier_id <> ?1 "
+            'AND p.numero IS NOT NULL LIMIT 1',
+            variables: [Variable.withString(chef.id)],
+          )
+          .getSingle();
+      return (r.read<String>('id'), r.read<String>('numero'));
+    }))!;
+    await lancer(tester, c.db, config: telephone, taille: const Size(360, 740), extra: bureauDirect(c.db));
+    await entrer(tester, c, 'demo.chef');
+    await attendre(tester, find.byKey(const Key('scanner-fiche')));
+    final page = tester.element(find.byType(AccueilTelephonePage));
+    unawaited(ouvrirFicheScannee(page, page as WidgetRef, texteLu: 'USIFLOW:AFF:$aff'));
+    await attendre(tester, find.byKey(const Key('recherche-tel')));
+    expect(tester.widget<TextField>(find.byKey(const Key('recherche-tel'))).controller!.text, numero);
+    await attendre(tester, find.textContaining(numero).hitTestable());
+    expect(tester.takeException(), isNull);
+    await fermerDemo(tester, c);
+  });
+
+  testWidgets('Accueil : seuls les écrans ouverts sont comptés', (tester) async {
+    final c = await demoSurTelephone(tester);
+    final achats = await compte(tester, c, 'demo.achats');
+    final chef = await compte(tester, c, 'demo.chef');
+    final d = (await tester.runAsync(() => ServeurDirect(c.db, achats.id, null).accueil()))!;
+    final tout = (await tester.runAsync(() => ServeurDirect(c.db, chef.id, null).accueil()))!;
+    final vus = (await tester.runAsync(() => RolesRepository(c.db, c.historique).ecransTelephoneDe(achats.id)))!;
+    expect((d['comptes'] as Map).keys.toSet().difference({for (final e in vus.keys) e.name}), isEmpty);
+    expect((tout['comptes'] as Map).length, greaterThan((d['comptes'] as Map).length));
+    await fermerDemo(tester, c);
+  });
 
   testWidgets('Livraison : le plus urgent en premier, bouton « Livrer » visible sans défiler', (tester) async {
     final c = await demoSurTelephone(tester);

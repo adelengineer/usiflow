@@ -195,6 +195,11 @@ class UtilisateursRepository {
     return rs.any((r) => r.systeme || Permissions.fromJson(r.permissions).estAdmin);
   }
 
+  Future<bool> _ouvrierSeulement(Set<String> roleIds) async {
+    final rs = await (db.select(db.roles)..where((r) => r.id.isIn(roleIds))).get();
+    return rs.isNotEmpty && rs.every((r) => r.modele == 'ouvrier' && !Permissions.fromJson(r.permissions).estAdmin);
+  }
+
   Future<void> _valider(SaisieUtilisateur s, {String? idExistant, Utilisateur? existant}) async {
     if (s.nom.trim().isEmpty) throw const UtilisateurException(ErreurUtilisateur.nomVide);
     if (s.roleIds.isEmpty) throw const UtilisateurException(ErreurUtilisateur.aucunRole);
@@ -207,7 +212,10 @@ class UtilisateursRepository {
     }
     final auraMotDePasse = (s.motDePasse?.isNotEmpty ?? false) || (existant?.motDePasseHash != null);
     final auraPin = (s.pin?.isNotEmpty ?? false) || (existant?.pinHash != null);
-    if (!auraMotDePasse && !auraPin) throw const UtilisateurException(ErreurUtilisateur.aucunAcces);
+    // Un ouvrier sans téléphone travaille avec la fiche papier : aucun accès à lui donner.
+    if (!auraMotDePasse && !auraPin && !await _ouvrierSeulement(s.roleIds)) {
+      throw const UtilisateurException(ErreurUtilisateur.aucunAcces);
+    }
     if (auraMotDePasse && ident == null) throw const UtilisateurException(ErreurUtilisateur.motDePasseSansIdentifiant);
     if (ident != null) {
       final autre = await parIdentifiant(ident);

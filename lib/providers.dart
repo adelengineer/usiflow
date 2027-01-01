@@ -142,6 +142,7 @@ final comptesConnexionProvider = StreamProvider<List<Utilisateur>>((ref) => ref.
 final comptesDemoProvider = StreamProvider<List<Utilisateur>>((ref) => ref.watch(demoServiceProvider).surveillerComptes());
 
 /// De vraies commandes existent : la démo n'est plus proposée.
+final commandesReellesProvider = StreamProvider<int>((ref) => ref.watch(demoServiceProvider).surveillerCommandesReelles());
 final travailReelProvider = StreamProvider<bool>((ref) => ref.watch(demoServiceProvider).surveillerTravailReel());
 
 final demoServiceProvider = Provider(
@@ -485,6 +486,9 @@ final plansRepoProvider = Provider(
 /// Accès aux écrans du bureau servis par le Serveur (téléphone appairé, personne connectée).
 abstract interface class AccesBureau {
   Future<Map<String, dynamic>> vue(EcranTelephone e, {String recherche});
+
+  /// Nombres de l'accueil : ce qui attend sur chaque écran ouvert, retards, machines.
+  Future<Map<String, dynamic>> accueil();
   Future<Map<String, dynamic>> agir(String action, Map<String, Object?> donnees);
   Future<String> photo(EcranTelephone e, String pieceId, String nom, List<int> contenu, {bool plan});
 }
@@ -530,6 +534,8 @@ class _AccesBureauReseau implements AccesBureau {
 
   @override
   Future<Map<String, dynamic>> vue(EcranTelephone e, {String recherche = ''}) => _avec((a) => client.bureauVue(e, a, recherche: recherche));
+  @override
+  Future<Map<String, dynamic>> accueil() => _avec(client.bureauAccueil);
   @override
   Future<Map<String, dynamic>> agir(String action, Map<String, Object?> donnees) => _avec((a) => client.bureauAction(action, donnees, a));
   @override

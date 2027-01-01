@@ -149,7 +149,7 @@ void main() {
     await fermer(tester, c.db);
   }, variant: windows);
 
-  testWidgets('une vraie commande existe : la démo n’est plus proposée ; annulée : elle revient', (tester) async {
+  testWidgets('une vraie commande existe : la démo n’est plus proposée ; terminée ou annulée : elle revient', (tester) async {
     final c = (await tester.runAsync(Contexte.creer))!;
     await tester.runAsync(() async {
       await c.creerAdmin();
@@ -165,6 +165,9 @@ void main() {
               delai: DateTime.now().toUtc(),
             ),
           );
+      await c.db
+          .into(c.db.pieces)
+          .insert(PiecesCompanion.insert(id: const Value('p'), commandeId: 'A', ligne: 1, designation: 'Axe', quantite: 1));
     });
     await lancer(tester, c.db, config: pc, adminExiste: true, taille: ecran);
     await admin(tester);
@@ -172,9 +175,17 @@ void main() {
     expect(find.byKey(const Key('bien-demarrer-demo')), findsNothing);
     await toucher(tester, 'bien-demarrer-entreprise');
     expect(find.byKey(const Key('carte-demo')), findsNothing);
+    // On dit pourquoi, au lieu de faire disparaître le bouton.
+    expect(find.byKey(const Key('demo-masquee')), findsOneWidget);
+    unawaited(c.db.customUpdate("UPDATE piece SET statut = 'archivee'", updates: {c.db.pieces}));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('demo-charger')), findsOneWidget, reason: 'terminée');
+    unawaited(c.db.customUpdate("UPDATE piece SET statut = 'active'", updates: {c.db.pieces}));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('demo-charger')), findsNothing);
     unawaited(c.db.customUpdate("UPDATE commande SET statut = 'annulee'", updates: {c.db.commandes}));
     await stabiliser(tester);
-    expect(find.byKey(const Key('demo-charger')), findsOneWidget);
+    expect(find.byKey(const Key('demo-charger')), findsOneWidget, reason: 'annulée');
     expect(tester.takeException(), isNull);
     await fermer(tester, c.db);
   }, variant: windows);

@@ -73,10 +73,14 @@ class ChampRechercheListe extends StatefulWidget {
     this.largeur = 300,
     this.cleChamp,
     this.attente = Duration.zero,
+    this.autofocus = false,
   });
   final String valeur;
   final ValueChanged<String> onChange;
   final String? aide;
+
+  /// Ouvrir le clavier tout de suite (recherche demandée depuis un autre écran).
+  final bool autofocus;
 
   /// Largeur fixe ; null = toute la place disponible.
   final double? largeur;
@@ -132,6 +136,7 @@ class _ChampRechercheListeState extends State<ChampRechercheListe> {
   @override
   Widget build(BuildContext context) {
     final champ = TextField(
+      autofocus: widget.autofocus,
       key: widget.cleChamp,
       controller: _c,
       onChanged: _change,

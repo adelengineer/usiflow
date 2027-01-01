@@ -652,7 +652,7 @@ abstract class AppLocalizations {
   /// No description provided for @erreurAucunAcces.
   ///
   /// In fr, this message translates to:
-  /// **'Il faut au moins un moyen de connexion : mot de passe (PC) ou PIN (téléphone).'**
+  /// **'Il faut un mot de passe (PC) ou un PIN (téléphone). Seul un ouvrier sans téléphone peut s\'en passer.'**
   String get erreurAucunAcces;
 
   /// No description provided for @erreurMotDePasseSansIdentifiant.
@@ -9496,7 +9496,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcResteRevient.
   ///
   /// In fr, this message translates to:
-  /// **'{n} pièces pas faites : elles reviennent dans « À affecter ».'**
+  /// **'{n, plural, =1{1 pièce pas faite : elle revient dans « À affecter ».} other{{n} pièces pas faites : elles reviennent dans « À affecter ».}}'**
   String pcResteRevient(int n);
 
   /// No description provided for @pcTerminerAide.
@@ -10740,6 +10740,324 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucun ouvrier ne sait travailler sur cette machine. Choisissez une autre machine, ou ajoutez-la à un ouvrier dans Paramètres, sur le PC.'**
   String get telAucunOuvrierAide;
+
+  /// No description provided for @telBonjour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour {nom}'**
+  String telBonjour(String nom);
+
+  /// No description provided for @telAutresRoles.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 autre rôle} other{{n} autres rôles}}'**
+  String telAutresRoles(int n);
+
+  /// No description provided for @telAccueil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get telAccueil;
+
+  /// No description provided for @telMesEcrans.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes écrans'**
+  String get telMesEcrans;
+
+  /// No description provided for @telMesEcransAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seulement ce qui vous est ouvert'**
+  String get telMesEcransAide;
+
+  /// No description provided for @telScanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner'**
+  String get telScanner;
+
+  /// No description provided for @telConnecte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connecté'**
+  String get telConnecte;
+
+  /// No description provided for @telAEnvoyer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} à envoyer'**
+  String telAEnvoyer(int n);
+
+  /// No description provided for @telChercherPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher une pièce, un client…'**
+  String get telChercherPiece;
+
+  /// No description provided for @telChercherPieceSeule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher une pièce…'**
+  String get telChercherPieceSeule;
+
+  /// No description provided for @telAFaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'À faire maintenant'**
+  String get telAFaire;
+
+  /// No description provided for @telToutFait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n’attend. Tout est à jour.'**
+  String get telToutFait;
+
+  /// No description provided for @telRetards.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get telRetards;
+
+  /// No description provided for @telPlusAncienne.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{la plus ancienne : 1 jour} other{la plus ancienne : {n} jours}}'**
+  String telPlusAncienne(int n);
+
+  /// No description provided for @telTitreAffectation.
+  ///
+  /// In fr, this message translates to:
+  /// **'À affecter'**
+  String get telTitreAffectation;
+
+  /// No description provided for @telAideAffectation.
+  ///
+  /// In fr, this message translates to:
+  /// **'prêtes, sans machine'**
+  String get telAideAffectation;
+
+  /// No description provided for @telTitrePreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'À préparer'**
+  String get telTitrePreparation;
+
+  /// No description provided for @telAidePreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'plan, gamme, brut'**
+  String get telAidePreparation;
+
+  /// No description provided for @telTitreAchats.
+  ///
+  /// In fr, this message translates to:
+  /// **'À acheter'**
+  String get telTitreAchats;
+
+  /// No description provided for @telAideAchats.
+  ///
+  /// In fr, this message translates to:
+  /// **'matière manquante'**
+  String get telAideAchats;
+
+  /// No description provided for @telTitreControle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À contrôler'**
+  String get telTitreControle;
+
+  /// No description provided for @telAideControle.
+  ///
+  /// In fr, this message translates to:
+  /// **'finies par les ouvriers'**
+  String get telAideControle;
+
+  /// No description provided for @telTitreLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'À livrer'**
+  String get telTitreLivraison;
+
+  /// No description provided for @telAideLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'contrôlées, prêtes'**
+  String get telAideLivraison;
+
+  /// No description provided for @telTitreCommandes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes à valider'**
+  String get telTitreCommandes;
+
+  /// No description provided for @telAideCommandes.
+  ///
+  /// In fr, this message translates to:
+  /// **'pas encore envoyées à l’atelier'**
+  String get telAideCommandes;
+
+  /// No description provided for @telTitreSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-traitance'**
+  String get telTitreSousTraitance;
+
+  /// No description provided for @telAideSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'à envoyer, ou retour en retard'**
+  String get telAideSousTraitance;
+
+  /// No description provided for @telTitreTarification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix à fixer'**
+  String get telTitreTarification;
+
+  /// No description provided for @telAideTarification.
+  ///
+  /// In fr, this message translates to:
+  /// **'contrôlées, sans prix'**
+  String get telAideTarification;
+
+  /// No description provided for @telTitrePaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'À encaisser'**
+  String get telTitrePaiement;
+
+  /// No description provided for @telAidePaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'bons de livraison pas payés'**
+  String get telAidePaiement;
+
+  /// No description provided for @telAtelierMaintenant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Atelier en ce moment'**
+  String get telAtelierMaintenant;
+
+  /// No description provided for @telEnMarche.
+  ///
+  /// In fr, this message translates to:
+  /// **'en marche'**
+  String get telEnMarche;
+
+  /// No description provided for @telEnPauseMin.
+  ///
+  /// In fr, this message translates to:
+  /// **'en pause'**
+  String get telEnPauseMin;
+
+  /// No description provided for @telLibres.
+  ///
+  /// In fr, this message translates to:
+  /// **'libres'**
+  String get telLibres;
+
+  /// No description provided for @telEnPanne.
+  ///
+  /// In fr, this message translates to:
+  /// **'en panne'**
+  String get telEnPanne;
+
+  /// No description provided for @telGroupeAtelier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Atelier'**
+  String get telGroupeAtelier;
+
+  /// No description provided for @telGroupeCommandes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes et matière'**
+  String get telGroupeCommandes;
+
+  /// No description provided for @telGroupeArgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent'**
+  String get telGroupeArgent;
+
+  /// No description provided for @telGroupeReglages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get telGroupeReglages;
+
+  /// No description provided for @telRetardJours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{En retard de 1 jour} other{En retard de {n} jours}}'**
+  String telRetardJours(int n);
+
+  /// No description provided for @telAujourdhui.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd’hui'**
+  String get telAujourdhui;
+
+  /// No description provided for @telDansJours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{Dans 1 jour} other{Dans {n} jours}}'**
+  String telDansJours(int n);
+
+  /// No description provided for @telNbPieces.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 pièce} other{{n} pièces}}'**
+  String telNbPieces(int n);
+
+  /// No description provided for @telPlanJoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan joint'**
+  String get telPlanJoint;
+
+  /// No description provided for @telPiecesMot.
+  ///
+  /// In fr, this message translates to:
+  /// **'pièces'**
+  String get telPiecesMot;
+
+  /// No description provided for @telMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} min'**
+  String telMinutes(int n);
+
+  /// No description provided for @telParPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'par pièce'**
+  String get telParPiece;
+
+  /// No description provided for @telEnsuite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ensuite'**
+  String get telEnsuite;
+
+  /// No description provided for @telMinutesTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{m} min'**
+  String telMinutesTexte(String m);
+
+  /// No description provided for @demoMasqueeTravail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masqué : {n} commande(s) en cours. Le mode démo revient quand elles sont terminées ou annulées, pour ne pas se mélanger à votre travail.'**
+  String demoMasqueeTravail(int n);
+
+  /// No description provided for @pinSansTelephone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide : sans téléphone, fiche papier'**
+  String get pinSansTelephone;
 }
 
 class _AppLocalizationsDelegate

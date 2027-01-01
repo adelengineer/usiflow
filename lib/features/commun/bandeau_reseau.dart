@@ -12,7 +12,10 @@ import '../assistance/sante_widgets.dart' show messageSante;
 
 /// Bande fixe : vert = connecté, orange = hors ligne, avec actions en attente (§ 5 UX).
 class BandeauReseau extends ConsumerWidget {
-  const BandeauReseau({super.key});
+  const BandeauReseau({super.key, this.alertesSeules = false});
+
+  /// Sans la bande verte / orange (l'en-tête du téléphone dit déjà s'il est connecté).
+  final bool alertesSeules;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,7 +30,7 @@ class BandeauReseau extends ConsumerWidget {
     };
     // B4 — heure de l'appareil décalée : les DÉBUT / FIN seraient faux.
     final decalage = etat.ecartHorloge.inMinutes.abs();
-    final bandeau = _bande(context, ref, etat, couleur, enLigne, texte);
+    final bandeau = alertesSeules ? const SizedBox.shrink() : _bande(context, ref, etat, couleur, enLigne, texte);
     final depuis = etat.attenteDepuis;
     final attente = depuis == null || etat.enAttente == 0 ? Duration.zero : ref.read(horlogeProvider).maintenant().difference(depuis);
     final sante = messageSante(l, ref.watch(santeProvider).value, serveur: false);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -592,11 +594,19 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
                 for (final (i, x) in _lignes.indexed) _ligne(context, i, x),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    key: const Key('cmd-ajouter-ligne'),
-                    onPressed: () => setState(() => _lignes.add(_Ligne())),
-                    icon: const Icon(Icons.add),
-                    label: Text(l.ajouterPiece),
+                  child: Builder(
+                    builder: (bouton) => TextButton.icon(
+                      key: const Key('cmd-ajouter-ligne'),
+                      onPressed: () {
+                        setState(() => _lignes.add(_Ligne()));
+                        // La nouvelle ligne et ce bouton restent à l'écran : on enchaîne sans défiler.
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (bouton.mounted) unawaited(Scrollable.ensureVisible(bouton, alignment: 1));
+                        });
+                      },
+                      icon: const Icon(Icons.add),
+                      label: Text(l.ajouterPiece),
+                    ),
                   ),
                 ),
                 if (_erreur != null) Bandeau.erreur(_erreur!),

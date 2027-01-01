@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'dart:typed_data';
+import 'dart:math' show Random;
 
 import 'package:drift/drift.dart' hide isNull, isNotNull, Column;
 import 'package:flutter/gestures.dart' show HitTestTarget;
@@ -304,7 +304,13 @@ class Essai {
     expect(k('encaisser-valider'), findsNothing, reason: 'encaissé');
   }
 
-  /// Téléphone de bureau : ouvre l'écran (menu du bas ou « Plus »).
+  /// Téléphone de l'ouvrier : « Mon travail ».
+  Future<void> ouvrirTravail() async {
+    if (k('bouton-debut').evaluate().isNotEmpty || k('menu-tel-travail').evaluate().isEmpty) return;
+    await bouton('menu-tel-travail');
+  }
+
+  /// Téléphone de bureau : ouvre l'écran (menu du bas ou « Mes écrans »).
   Future<void> ecran(String nom) async {
     for (var i = 0; i < 4 && k('bureau-$nom').evaluate().isEmpty && k('menu-tel-$nom').evaluate().isEmpty; i++) {
       if (k('menu-tel-plus').evaluate().isNotEmpty) await bouton('menu-tel-plus');
@@ -369,6 +375,44 @@ class Essai {
   }
 }
 
+/// Programme vide : assistant, machines, comptes, clients.
+Future<void> monter(Essai e) async {
+  // ------------------------------------------------------------------ 1. Programme vide
+  await e._ouvrir(const ConfigAppareil(appareilId: 'pc-1'), const Size(1456, 819), adminExiste: false);
+  await e.bouton('mode-serveur');
+  await e.bouton('mode-continuer');
+  for (final (c, v) in [('atelier', 'Atelier Blida'), ('nom', 'Adel M.'), ('identifiant', 'adel'), ('mdp', 'atelier2027'), ('mdp2', 'atelier2027')]) {
+    await e.saisir('assistant-$c', v);
+  }
+  await e.bouton('assistant-creer');
+  expect(find.text('À faire maintenant'), findsWidgets);
+
+  // ------------------------------------------------------------------ 2. Machines, personnes, clients
+  await e.aller('parametres');
+  await e.onglet('Machines');
+  await e.machine('Tour CN 1', 'Tour CN');
+  await e.machine('Fraiseuse 1', 'Fraiseuse CN', taux: '3000');
+  await e.machine('Rectifieuse', 'Rectifieuse');
+  await e.onglet('Utilisateurs');
+  await e.utilisateur('Nadia', 'ingenieur', identifiant: 'nadia');
+  await e.utilisateur('Amine', 'achats', identifiant: 'amine');
+  await e.utilisateur('Samira', 'controle', identifiant: 'samira');
+  await e.utilisateur('Leila', 'livraison', identifiant: 'leila');
+  await e.utilisateur('Farid', 'facturation', identifiant: 'farid');
+  await e.utilisateur('Karim', 'ouvrier', machines: ['Tour CN 1']);
+  await e.utilisateur('Yacine', 'ouvrier', machines: ['Fraiseuse 1']);
+  await e.utilisateur('Omar', 'ouvrier', identifiant: 'omar', autres: ['controle'], machines: ['Rectifieuse', 'Tour CN 1']);
+  expect(await e.nb('utilisateur WHERE supprime = 0'), 9);
+  await e.onglet('Clients');
+  for (final (n, tel) in [('SARL Atlas', '0550000001'), ('شركة النور', '0660000002'), ('EURL Sud Meca', '0770000003')]) {
+    await e.bouton('ajouter-client');
+    await e.saisir('c-societe', n);
+    await e.saisir('c-tel', tel);
+    await e.bouton('c-enregistrer');
+    expect(e.k('c-enregistrer'), findsNothing);
+  }
+}
+
 void main() {
   // Les vraies polices : celle des tests, plus large, ferait déborder à tort.
   setUpAll(() async {
@@ -385,40 +429,7 @@ void main() {
     final db = (await t.runAsync(() => baseDeTest(serveur: false)))!;
     final e = Essai(t, db);
 
-    // ------------------------------------------------------------------ 1. Programme vide
-    await e._ouvrir(const ConfigAppareil(appareilId: 'pc-1'), const Size(1456, 819), adminExiste: false);
-    await e.bouton('mode-serveur');
-    await e.bouton('mode-continuer');
-    for (final (c, v) in [('atelier', 'Atelier Blida'), ('nom', 'Adel M.'), ('identifiant', 'adel'), ('mdp', 'atelier2027'), ('mdp2', 'atelier2027')]) {
-      await e.saisir('assistant-$c', v);
-    }
-    await e.bouton('assistant-creer');
-    expect(find.text('À faire maintenant'), findsWidgets);
-
-    // ------------------------------------------------------------------ 2. Machines, personnes, clients
-    await e.aller('parametres');
-    await e.onglet('Machines');
-    await e.machine('Tour CN 1', 'Tour CN');
-    await e.machine('Fraiseuse 1', 'Fraiseuse CN', taux: '3000');
-    await e.machine('Rectifieuse', 'Rectifieuse');
-    await e.onglet('Utilisateurs');
-    await e.utilisateur('Nadia', 'ingenieur', identifiant: 'nadia');
-    await e.utilisateur('Amine', 'achats', identifiant: 'amine');
-    await e.utilisateur('Samira', 'controle', identifiant: 'samira');
-    await e.utilisateur('Leila', 'livraison', identifiant: 'leila');
-    await e.utilisateur('Farid', 'facturation', identifiant: 'farid');
-    await e.utilisateur('Karim', 'ouvrier', machines: ['Tour CN 1']);
-    await e.utilisateur('Yacine', 'ouvrier', machines: ['Fraiseuse 1']);
-    await e.utilisateur('Omar', 'ouvrier', identifiant: 'omar', autres: ['controle'], machines: ['Rectifieuse', 'Tour CN 1']);
-    expect(await e.nb('utilisateur WHERE supprime = 0'), 9);
-    await e.onglet('Clients');
-    for (final (n, tel) in [('SARL Atlas', '0550000001'), ('شركة النور', '0660000002'), ('EURL Sud Meca', '0770000003')]) {
-      await e.bouton('ajouter-client');
-      await e.saisir('c-societe', n);
-      await e.saisir('c-tel', tel);
-      await e.bouton('c-enregistrer');
-      expect(e.k('c-enregistrer'), findsNothing);
-    }
+    await monter(e);
 
     // ------------------------------------------------------------------ 3. Commandes
     await e.commande('SARL Atlas', [('Axe cannelé', 10, ''), ('Bride zinguée', 4, '')]);
@@ -724,4 +735,198 @@ void main() {
     await e.etat();
     await fermer(t, db);
   });
+
+  // Très grand : GRAND_TOURS=40 GRAND_GRAINE=7 flutter test test/widget/grand_essai_test.dart --name « grandes séries »
+  final tours = int.parse(Platform.environment['GRAND_TOURS'] ?? '1');
+  final parTour = int.parse(Platform.environment['GRAND_COMMANDES'] ?? '3');
+  final graine = int.parse(Platform.environment['GRAND_GRAINE'] ?? '1');
+  testWidgets('grandes séries : $tours × $parTour commandes, tous les comptes, rien ne se perd', (t) async {
+    final db = (await t.runAsync(() => baseDeTest(serveur: false)))!;
+    final e = Essai(t, db);
+    final hasard = Random(graine);
+    await monter(e);
+    await e.aller('parametres');
+    await e.onglet('Machines');
+    await e.machine('Tour CN 2', 'Tour CN');
+    await e.machine('Fraiseuse 2', 'Fraiseuse CN');
+    await e.onglet('Utilisateurs');
+    await e.utilisateur('Salim', 'ouvrier', machines: ['Tour CN 2', 'Fraiseuse 2', 'Rectifieuse']);
+    const clients = ['SARL Atlas', 'شركة النور', 'EURL Sud Meca'];
+    const noms = ['Axe', 'Bride', 'مسنن', 'Flasque', 'Douille', 'Vis', 'Moyeu', 'Poulie', 'Chape', 'Entretoise'];
+    var n = 0;
+    final debut = DateTime.now();
+
+    /// Tant qu'il reste une ligne avec ce bouton, traite la première.
+    Future<void> tous(String cle, Future<void> Function(String id) f, {bool Function(String id)? si}) async {
+      for (var garde = 0; garde < 400; garde++) {
+        await stabiliser(t);
+        final ids = [
+          for (final w in e.kd(cle).evaluate()) (w.widget.key! as ValueKey<String>).value.substring(cle.length),
+        ].where((x) => x.length == 36 && (si?.call(x) ?? true)).toList();
+        if (ids.isEmpty) return;
+        await f(ids.first);
+      }
+      fail('$cle : la liste ne se vide jamais');
+    }
+
+    Future<int> reste(String etape) => e.nb("piece WHERE statut = 'active' AND supprime = 0 AND etape_actuelle = '$etape'");
+
+    Future<void> atelier() async {
+      // Affecter, travailler, contrôler, jusqu'à ce que plus rien n'attende dans l'atelier.
+      for (var passe = 0; passe < 25 && await reste('fabrication') + await reste('controle') > 0; passe++) {
+        await e.pc('adel');
+        await e.aller('affectation');
+        await tous('affecter-', (id) async {
+          await e.bouton('affecter-$id');
+          final machines = e.kd('choix-machine-');
+          await e.toucher(machines.at(hasard.nextInt(machines.evaluate().length)));
+          final ouvriers = e.kd('choix-ouvrier-');
+          await e.toucher(ouvriers.at(hasard.nextInt(ouvriers.evaluate().length)));
+          await e.bouton('affecter-valider');
+          expect(e.k('affecter-valider'), findsNothing, reason: e.erreurTel());
+        });
+        for (final o in ['Karim', 'Yacine', 'Omar', 'Salim']) {
+          final ouvrier = await e.id('utilisateur', 'nom', o);
+          if (await e.nb("affectation WHERE supprime = 0 AND statut IN ('en_file','en_cours') AND ouvrier_id = '$ouvrier'") == 0) continue;
+          await e.tel(o);
+          await e.ouvrirTravail();
+          for (var i = 0; i < 200 && e.k('bouton-debut').evaluate().isNotEmpty; i++) {
+            await e.bouton('bouton-debut');
+            final q = await e.lire(
+              () async => (await db
+                      .customSelect("SELECT quantite AS q FROM affectation WHERE ouvrier_id = '$ouvrier' AND statut = 'en_cours' AND supprime = 0")
+                      .getSingle())
+                  .read<int>('q'),
+            );
+            e.horloge.avancer(Duration(minutes: 3 + hasard.nextInt(40)));
+            final rebut = q > 3 && hasard.nextInt(5) == 0 ? 1 + hasard.nextInt(2) : 0;
+            await e.bouton('bouton-fin');
+            await e.saisir('fin-quantite', '${q - rebut}');
+            if (rebut > 0) {
+              await e.saisir('fin-rebut', '$rebut');
+              await e.saisir('fin-motif-rebut', 'outil cassé');
+            }
+            await e.bouton('fin-valider');
+            expect(e.k('fin-valider'), findsNothing, reason: e.erreurTel());
+          }
+        }
+        if (await reste('controle') == 0) continue;
+        await e.pc('samira');
+        await e.aller('controle');
+        await tous('controler-', (id) async {
+          await e.bouton('controler-$id');
+          final p = await e.lire(() => (db.select(db.pieces)..where((x) => x.id.equals(id))).getSingle());
+          final aVoir = p.quantite - p.quantiteAcceptee;
+          if (aVoir > 2 && hasard.nextInt(6) == 0) {
+            await e.saisir('controle-rejet', '1');
+            await stabiliser(t);
+            await e.toucher(e.kd('rejet-'));
+            if (hasard.nextBool()) await e.bouton('decision-rebut');
+          }
+          await e.bouton('controle-valider');
+          expect(e.k('controle-valider'), findsNothing, reason: e.erreurTel());
+        });
+      }
+      expect(await reste('fabrication') + await reste('controle'), 0, reason: 'l’atelier se vide');
+    }
+
+    Future<void> argent({required bool tout}) async {
+      await e.pc('farid');
+      await e.aller('tarification');
+      await tous('prix-', (id) async {
+        await e.bouton('prix-$id');
+        await e.saisir('prix-saisie', '${100 + hasard.nextInt(9000)},5');
+        await e.bouton('prix-valider');
+      });
+      await e.pc('leila');
+      await e.aller('livraison');
+      for (final c in clients) {
+        final idClient = await e.id('client', 'societe', c);
+        if (e.k('creer-bl-$idClient').evaluate().isEmpty) continue;
+        if (!tout) {
+          // Livraison partielle : chaque quantité proposée peut être réduite.
+          for (final cle in [for (final w in e.kd('bl-qte-').evaluate()) (w.widget.key! as ValueKey<String>).value]) {
+            // Une ligne sortie de l'écran par le défilement : elle garde sa quantité proposée.
+            if (e.k(cle).evaluate().isEmpty) continue;
+            final q = int.tryParse(t.widget<TextField>(e.k(cle)).controller!.text) ?? 0;
+            if (q > 1 && hasard.nextBool()) await e.saisir(cle, '${1 + hasard.nextInt(q - 1)}');
+          }
+        }
+        await e.bouton('creer-bl-$idClient');
+      }
+      await e.pc('farid');
+      await e.aller('livraison');
+      await e.texte('À encaisser');
+      final vus = <String>{};
+      await tous('encaisser-', si: (id) => !vus.contains(id), (id) async {
+        vus.add(id);
+        await e.bouton('encaisser-$id');
+        if (!tout && hasard.nextInt(3) == 0) await e.saisir('encaisser-montant', '${50 + hasard.nextInt(50)}');
+        await e.bouton('mode-${['especes', 'virement'][hasard.nextInt(2)]}');
+        await e.bouton('encaisser-valider');
+        expect(e.k('encaisser-valider'), findsNothing, reason: e.erreurTel());
+      });
+    }
+
+    Future<void> verifier({required bool fin}) async {
+      Future<List<Map<String, Object?>>> q(String sql) => e.lire(() async => [for (final r in await db.customSelect(sql).get()) r.data]);
+      expect(
+        await q('SELECT numero, designation, quantite, quantite_acceptee, quantite_livree FROM piece '
+            'WHERE supprime = 0 AND (quantite_livree > quantite_acceptee OR quantite_acceptee > quantite OR quantite_livree < 0)'),
+        isEmpty,
+        reason: 'jamais plus livré qu’accepté, ni plus accepté que commandé',
+      );
+      expect(
+        await q('SELECT p.numero, p.quantite_livree AS l, SUM(x.quantite) AS s FROM piece p JOIN livraison_ligne x ON x.piece_id = p.id AND x.supprime = 0 '
+            'GROUP BY p.id HAVING l <> s'),
+        isEmpty,
+        reason: 'les BL et les pièces disent la même quantité',
+      );
+      for (final (table, col) in [('commande', 'numero'), ('livraison', 'numero_bl'), ('piece', 'numero')]) {
+        expect(await q('SELECT $col, COUNT(*) AS n FROM $table WHERE $col IS NOT NULL GROUP BY $col HAVING n > 1'), isEmpty, reason: 'numéros $table');
+      }
+      final bl = [for (final r in await q('SELECT numero_bl AS b FROM livraison ORDER BY numero_bl')) int.parse('${r['b']}'.split('-').last)];
+      expect(bl, [for (var i = 1; i <= bl.length; i++) i], reason: 'numéros de BL sans trou');
+      if (!fin) return;
+      expect(await q("SELECT numero, etape_actuelle, quantite_acceptee, quantite_livree FROM piece WHERE supprime = 0 AND etape_actuelle <> 'archive'"), isEmpty,
+          reason: 'tout est payé et archivé');
+      expect(e.kd('encaisser-'), findsNothing, reason: 'plus rien à encaisser');
+    }
+
+    for (var tour = 1; tour <= tours; tour++) {
+      await e.pc('adel');
+      for (var c = 0; c < parTour; c++) {
+        await e.commande(clients[hasard.nextInt(3)], [
+          for (var i = 0; i < 1 + hasard.nextInt(3); i++) ('${noms[hasard.nextInt(noms.length)]} ${++n}', 1 + hasard.nextInt(300), ''),
+        ]);
+        await e.toucher(e.kd('valider-commande-'));
+      }
+      await e.pc('nadia');
+      await e.aller('preparation');
+      await tous('preparer-', (id) async {
+        final p = await e.lire(() => (db.select(db.pieces)..where((x) => x.id.equals(id))).getSingle());
+        await e.preparer(p.designation, 'Ø${20 + hasard.nextInt(100)} × ${10 + hasard.nextInt(300)}', [
+          ('Tournage', 'Tour CN', '${1 + hasard.nextInt(20)}'),
+          if (hasard.nextBool()) ('Fraisage', 'Fraiseuse CN', '${1 + hasard.nextInt(20)}'),
+          if (hasard.nextInt(4) == 0) ('Rectification', 'Rectifieuse', '5'),
+        ]);
+      });
+      await e.pc('amine');
+      await e.aller('achats');
+      await tous('acheter-', (id) async {
+        await e.bouton('acheter-$id');
+        await e.saisir('achat-quantite', '${1 + hasard.nextInt(60)},5');
+        await e.entree();
+      });
+      await atelier();
+      await argent(tout: false);
+      await verifier(fin: false);
+      print('@@ tour $tour/$tours : $n pièces, ${await e.nb('livraison')} BL, ${await e.nb('paiement')} paiements, ${DateTime.now().difference(debut).inSeconds} s');
+    }
+    for (var i = 0; i < 2; i++) {
+      await argent(tout: true);
+    }
+    await verifier(fin: true);
+    await fermer(t, db);
+  }, timeout: const Timeout(Duration(hours: 2)));
 }

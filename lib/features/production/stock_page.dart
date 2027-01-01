@@ -156,6 +156,7 @@ class _StockPageState extends ConsumerState<StockPage> {
               return Card(
                 clipBehavior: Clip.antiAlias,
                 child: ListView.separated(
+                  padding: AppSizes.basDeListe,
                   itemCount: lignes.length,
                   separatorBuilder: (_, _) => const Divider(),
                   itemBuilder: (context, i) => lignes[i](),

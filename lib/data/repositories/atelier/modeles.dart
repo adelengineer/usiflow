@@ -154,9 +154,13 @@ class TravailEnFile {
     required this.clientId,
     this.societe = '',
     this.reference,
+    this.minutesEstimees,
   });
   final String clientId, societe;
   final String? reference;
+
+  /// Temps prévu par pièce (gamme), en minutes.
+  final double? minutesEstimees;
   final Affectation affectation;
   final String pieceId;
   final String numero;

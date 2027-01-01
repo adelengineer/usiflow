@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/diagnostic/journal_erreurs.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/util/delais.dart';
 import '../../data/repositories/clients_repository.dart' show ClientException;
 import '../../data/repositories/devis_repository.dart' show DevisRepository;
 import '../../data/repositories/encaissements_repository.dart' show modesPaiement;
@@ -57,6 +58,44 @@ IconData iconeEcran(EcranTelephone e) => switch (e) {
   EcranTelephone.utilisateurs => Icons.admin_panel_settings_outlined,
 };
 
+/// Couleur d'un écran : celle de son étape, comme sur le PC.
+Color couleurEcran(EcranTelephone e) => switch (e) {
+  EcranTelephone.suivi || EcranTelephone.affectation => AppColors.etapeFabrication,
+  EcranTelephone.commandes || EcranTelephone.clients => AppColors.etapeCommande,
+  EcranTelephone.preparation => AppColors.etapePreparation,
+  EcranTelephone.achats || EcranTelephone.stock || EcranTelephone.sousTraitance => AppColors.etapeAchats,
+  EcranTelephone.controle => AppColors.etapeControle,
+  EcranTelephone.livraison => AppColors.etapeLivraison,
+  EcranTelephone.tarification || EcranTelephone.devis => AppColors.etapeTarification,
+  EcranTelephone.paiement => AppColors.etapePaiement,
+  EcranTelephone.journee || EcranTelephone.archive => AppColors.etapeArchive,
+  EcranTelephone.utilisateurs => AppColors.bleuNuit,
+};
+
+/// Rond de couleur avec un nombre.
+class RondNombre extends StatelessWidget {
+  const RondNombre(this.n, this.couleur, {super.key, this.petit = false});
+  final int n;
+  final Color couleur;
+  final bool petit;
+  @override
+  Widget build(BuildContext context) {
+    final cote = petit ? 21.0 : 30.0;
+    return Container(
+      height: cote,
+      constraints: BoxConstraints(minWidth: cote),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(999)),
+      alignment: Alignment.center,
+      child: Text(
+        n > 999 ? '999+' : '$n',
+        textScaler: TextScaler.noScaling,
+        style: TextStyle(color: Colors.white, fontSize: petit ? 12 : 15, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
 String nomEcran(AppLocalizations l, EcranTelephone e) => switch (e) {
   EcranTelephone.suivi => l.telSuivi,
   EcranTelephone.affectation => l.navAffectation,
@@ -74,6 +113,18 @@ String nomEcran(AppLocalizations l, EcranTelephone e) => switch (e) {
   EcranTelephone.journee => l.navJournee,
   EcranTelephone.archive => l.navArchive,
   EcranTelephone.utilisateurs => l.telPersonnes,
+};
+
+/// Ce qu'il y a à faire sur un écran (« À préparer ») ; son nom pour les autres.
+String titreAFaire(AppLocalizations l, EcranTelephone e) => switch (e) {
+  EcranTelephone.affectation => l.telTitreAffectation,
+  EcranTelephone.preparation => l.telTitrePreparation,
+  EcranTelephone.achats => l.telTitreAchats,
+  EcranTelephone.controle => l.telTitreControle,
+  EcranTelephone.livraison => l.telTitreLivraison,
+  EcranTelephone.tarification => l.telTitreTarification,
+  EcranTelephone.paiement => l.telTitrePaiement,
+  _ => nomEcran(l, e),
 };
 
 /// Dernière liste reçue de chaque écran, pour la personne connectée : visible tout de suite
@@ -107,9 +158,18 @@ String _messageReseau(AppLocalizations l, ReseauException e, {bool action = fals
 
 /// Un écran du bureau sur téléphone : demandé au Serveur, qui vérifie les droits de la personne.
 class EcranBureau extends ConsumerStatefulWidget {
-  const EcranBureau({super.key, required this.ecran, required this.niveau});
+  const EcranBureau({super.key, required this.ecran, required this.niveau, this.chercher = false, this.mot = '', this.onRetour});
   final EcranTelephone ecran;
   final Niveau niveau;
+
+  /// Ouvrir le clavier de recherche en arrivant.
+  final bool chercher;
+
+  /// Recherche déjà remplie (numéro lu sur une fiche).
+  final String mot;
+
+  /// Flèche de retour (écran ouvert depuis l'accueil ou « Mes écrans ») ; null : pas de flèche.
+  final VoidCallback? onRetour;
 
   /// Rafraîchissement automatique tant que l'écran est affiché.
   static const intervalle = Duration(seconds: 20);
@@ -120,7 +180,7 @@ class EcranBureau extends ConsumerStatefulWidget {
 
 class _EcranBureauState extends ConsumerState<EcranBureau> {
   Timer? _tic;
-  String _recherche = '';
+  late String _recherche = widget.mot;
   ReseauException? _erreur;
   int _demande = 0;
 
@@ -183,27 +243,39 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Sous « Plus », le menu ne dit pas quel écran est ouvert.
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-          child: Row(
-            children: [
-              Icon(iconeEcran(widget.ecran), size: 22, color: AppColors.bleuAcier),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  nomEcran(l, widget.ecran),
-                  key: const Key('titre-ecran-tel'),
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+          padding: EdgeInsetsDirectional.fromSTEB(widget.onRetour == null ? 18 : 6, 8, 18, 0),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Row(
+              children: [
+                if (widget.onRetour != null)
+                  IconButton(
+                    key: const Key('retour-ecran'),
+                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    onPressed: widget.onRetour,
+                    icon: const Icon(Icons.arrow_back, color: AppColors.bleuNuit),
+                  ),
+                Icon(iconeEcran(widget.ecran), size: 26, color: couleurEcran(widget.ecran)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    titreAFaire(l, widget.ecran),
+                    key: const Key('titre-ecran-tel'),
+                    style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                  ),
                 ),
-              ),
-            ],
+                if (_recherche.isEmpty && _total(d) > 0) RondNombre(_total(d), couleurEcran(widget.ecran)),
+              ],
+            ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
           child: ChampRechercheListe(
             cleChamp: const Key('recherche-tel'),
+            autofocus: widget.chercher,
             valeur: _recherche,
             aide: switch (widget.ecran) {
               EcranTelephone.clients => l.rechercherClient,
@@ -277,6 +349,18 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
       ],
     );
   }
+
+  /// Nombre de pièces qui attendent, à côté du titre (écrans de travail seulement).
+  int _total(Donnees? d) => switch (widget.ecran) {
+    _ when d == null => 0,
+    EcranTelephone.affectation ||
+    EcranTelephone.preparation ||
+    EcranTelephone.achats ||
+    EcranTelephone.controle ||
+    EcranTelephone.tarification => (d['total'] as int?) ?? _liste(d['pieces']).length,
+    EcranTelephone.livraison => [for (final c in _liste(d['clients'])) _liste(c['pieces']).length].fold(0, (a, b) => a + b),
+    _ => 0,
+  };
 
   List<Widget> _contenu(BuildContext context, Donnees d, bool modifier) {
     final l = context.l10n;
@@ -540,6 +624,55 @@ class _CarteMachine extends StatelessWidget {
   }
 }
 
+/// Délai en clair : « En retard de 1 jour », « Aujourd'hui », « Dans 2 jours » ; la date au-delà de deux semaines.
+class PastilleDelai extends ConsumerWidget {
+  const PastilleDelai(this.delai, {super.key});
+  final DateTime delai;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final j = joursAvant(delai, ref.watch(horlogeProvider).maintenant());
+    final (fond, couleur) = j < 0
+        ? (AppColors.erreurFond, AppColors.rouge)
+        : j <= 3
+        ? (AppColors.alerteFond, AppColors.alerteTexte)
+        : (AppColors.succesFond, AppColors.vert);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(999)),
+      child: Text(
+        j < 0
+            ? l.telRetardJours(-j)
+            : j == 0
+            ? l.telAujourdhui
+            : j <= 14
+            ? l.telDansJours(j)
+            : dateCourte(context, delai),
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: couleur),
+      ),
+    );
+  }
+}
+
+/// Petite icône et son texte (quantité, client, date).
+class _Detail extends StatelessWidget {
+  const _Detail(this.icone, this.texte);
+  final IconData icone;
+  final String texte;
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icone, size: 18, color: AppColors.texteSecondaire),
+      const SizedBox(width: 5),
+      Flexible(
+        child: Text(texte, style: const TextStyle(fontSize: 15, color: AppColors.texteSecondaire)),
+      ),
+    ],
+  );
+}
+
 class _Entete extends StatelessWidget {
   const _Entete(this.p);
   final Donnees p;
@@ -547,23 +680,31 @@ class _Entete extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final retard = p['retard'] == true;
+    final delai = DateTime.parse(p['delai'] as String);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          ltr('${p['numero']}'),
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.bleuAcier),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(ltr('${p['numero']}'), style: const TextStyle(fontSize: 14, color: AppColors.texteSecondaire)),
+            PastilleDelai(delai),
+            if (p['priorite'] == 'urgente') const EtiquettePriorite('urgente'),
+          ],
         ),
-        Text('${p['designation']}  × ${p['quantite']}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        if (p['client'] != null) Text('${p['client']}', style: const TextStyle(fontSize: 14)),
-        Text(
-          '${l.delai} : ${dateCourte(context, DateTime.parse(p['delai'] as String))}',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: retard ? FontWeight.w700 : FontWeight.w400,
-            color: retard ? AppColors.rouge : AppColors.texteSecondaire,
-          ),
+        const SizedBox(height: 4),
+        Text('${p['designation']}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 14,
+          runSpacing: 4,
+          children: [
+            _Detail(Icons.inventory_2_outlined, l.telNbPieces(p['quantite'] as int)),
+            _Detail(Icons.event_outlined, dateCourte(context, delai)),
+            if (p['client'] != null) _Detail(Icons.business_outlined, '${p['client']}'),
+          ],
         ),
       ],
     );

@@ -34,7 +34,7 @@ class AtelierRepository {
   static final _selectTravail =
       '''
 SELECT a.*, p.id AS piece_id, IFNULL(p.numero, '—') AS numero, p.designation, p.priorite, p.brut, p.quantite AS qte_cmd,
-  o.description AS operation, o.controle_premiere AS op_premiere, IFNULL(p.delai, c.delai) AS delai_eff, m.nom AS machine_nom, u.nom AS ouvrier_nom,
+  o.description AS operation, o.minutes_estimees AS op_minutes, o.controle_premiere AS op_premiere, IFNULL(p.delai, c.delai) AS delai_eff, m.nom AS machine_nom, u.nom AS ouvrier_nom,
   (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0 AND o2.ordre <= o.ordre) AS op_rang,
   (SELECT COUNT(*) FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0) AS nb_ops,
   EXISTS (SELECT 1 FROM operation o2 WHERE o2.piece_id = o.piece_id AND o2.supprime = 0 AND o2.ordre > o.ordre) AS a_suivante,
@@ -65,6 +65,7 @@ WHERE a.supprime = 0 AND a.statut IN ('en_file', 'en_cours') AND p.supprime = 0 
     machineNom: r.read<String>('machine_nom'),
     ouvrierNom: r.readNullable<String>('ouvrier_nom'),
     brut: r.readNullable<String>('brut'),
+    minutesEstimees: r.readNullable<double>('op_minutes'),
     dernierPointage: r.readNullable<String>('dernier'),
     dernierHorodatage: switch (r.readNullable<String>('dernier_h')) {
       null => null,

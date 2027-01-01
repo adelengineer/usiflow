@@ -28,6 +28,7 @@ import '../data/repositories/plans_repository.dart';
 import '../data/repositories/roles_repository.dart';
 import '../data/repositories/stock_repository.dart';
 import '../data/repositories/suivi_repository.dart';
+import '../data/repositories/tableau_de_bord_repository.dart';
 import '../data/repositories/utilisateurs_repository.dart';
 import '../domain/services/auth_service.dart';
 import '../domain/acces.dart';
@@ -113,6 +114,56 @@ class BureauTelephone {
         EcranTelephone.archive => await _vueArchive(recherche, clients),
         EcranTelephone.utilisateurs => await _vueUtilisateurs(recherche),
       },
+    };
+  }
+
+  /// Accueil du téléphone : combien de choses attendent sur chaque écran ouvert à la personne
+  /// (mêmes listes que les écrans), les retards et l'état des machines. Jamais un écran caché.
+  Future<Map<String, Object?>> accueil(String utilisateurId) async {
+    final ouverts = (await roles.ecransTelephoneDe(utilisateurId)).keys.toSet();
+    final c = await TableauDeBordRepository(db, horloge: horloge).surveillerCompteurs().first;
+    final comptes = <EcranTelephone, int>{
+      for (final e in ouverts)
+        e: switch (e) {
+          EcranTelephone.affectation => (await atelier.surveillerAAffecter().first).where((p) => !p.externe).length,
+          EcranTelephone.commandes =>
+            (await db
+                    .customSelect(
+                      "SELECT COUNT(DISTINCT p.commande_id) AS n FROM piece p JOIN commande c ON c.id = p.commande_id "
+                      "WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'commande' AND c.supprime = 0 AND c.statut <> 'annulee'",
+                    )
+                    .getSingle())
+                .read<int>('n'),
+          EcranTelephone.preparation => c.preparation,
+          EcranTelephone.achats => c.matiereNonAchetee,
+          EcranTelephone.sousTraitance => c.sousTraitance,
+          EcranTelephone.controle => c.controle,
+          EcranTelephone.livraison => (await livraisons.surveillerALivrer().first).length,
+          EcranTelephone.tarification => c.tarification,
+          EcranTelephone.paiement => (await _encaissements.surveillerAEncaisser().first).length,
+          _ => 0,
+        },
+    };
+    final retard = !ouverts.contains(EcranTelephone.suivi)
+        ? null
+        : await db
+              .customSelect(
+                "SELECT COUNT(*) AS n, MIN(IFNULL(p.delai, c.delai)) AS d FROM piece p JOIN commande c ON c.id = p.commande_id "
+                "WHERE p.supprime = 0 AND p.statut = 'active' AND IFNULL(p.delai, c.delai) < ?1 "
+                "AND p.etape_actuelle NOT IN ('livraison','paiement','archive')",
+                variables: [Variable.withString(debutJourLocal(horloge.maintenant()).toIso8601String())],
+              )
+              .getSingle();
+    final machines = !ouverts.contains(EcranTelephone.suivi) && !ouverts.contains(EcranTelephone.affectation)
+        ? const <String>[]
+        : [for (final f in await atelier.surveillerFiles().first) _machine(f)['etat']! as String];
+    return {
+      'comptes': {for (final e in comptes.entries) e.key.name: e.value},
+      if (retard != null) 'retard': {'n': retard.read<int>('n'), 'delai': retard.readNullable<String>('d')},
+      if (machines.isNotEmpty)
+        'machines': {
+          for (final etat in const ['marche', 'pause', 'libre', 'panne']) etat: machines.where((m) => m == etat).length,
+        },
     };
   }
 

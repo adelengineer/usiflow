@@ -98,6 +98,7 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
     final l = context.l10n;
     final roles = ref.watch(rolesActifsProvider).value ?? const [];
     final machines = ref.watch(machinesActivesProvider).value ?? const [];
+    final ouvrier = _roles.isNotEmpty && roles.where((r) => _roles.contains(r.id)).every((r) => r.modele == 'ouvrier');
     final conserver = _edition ? l.motDePasseConserver : null;
     return AlertDialog(
       title: Text(_edition ? l.modifierUtilisateur : l.nouvelUtilisateur),
@@ -199,7 +200,7 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
                         obscureText: true,
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(AppConfig.longueurPin)],
-                        decoration: InputDecoration(labelText: l.pin(AppConfig.longueurPin), helperText: conserver),
+                        decoration: InputDecoration(labelText: l.pin(AppConfig.longueurPin), helperText: conserver ?? (ouvrier ? l.pinSansTelephone : null)),
                         validator: (v) =>
                             (v == null || v.isEmpty || ReglesSecrets.pinValide(v)) ? null : l.erreurPin(AppConfig.longueurPin),
                       ),

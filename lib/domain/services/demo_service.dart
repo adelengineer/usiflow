@@ -302,20 +302,24 @@ class DemoService {
     return v is Map && v.isNotEmpty;
   }
 
-  /// L'atelier travaille pour de vrai : une commande non annulée, hors démo. La démo n'est alors
-  /// plus proposée (elle se mélangerait au travail). Une commande d'essai saisie avec un compte
-  /// de démonstration ne compte pas.
-  Stream<bool> surveillerTravailReel() => db
+  /// L'atelier travaille pour de vrai : une commande EN COURS, hors démo. La démo n'est alors
+  /// plus proposée (elle se mélangerait au travail). Une commande terminée ou annulée, ou un essai
+  /// saisi avec un compte de démonstration, ne compte pas.
+  Stream<bool> surveillerTravailReel() => surveillerCommandesReelles().map((n) => n > 0);
+
+  /// Nombre de vraies commandes en cours (voir [surveillerTravailReel]).
+  Stream<int> surveillerCommandesReelles() => db
       .customSelect(
-        "SELECT EXISTS (SELECT 1 FROM commande c WHERE c.supprime = 0 AND c.statut <> 'annulee' AND IFNULL(c.numero, '') NOT LIKE 'DEMO-%' "
+        "SELECT COUNT(*) AS n FROM commande c WHERE c.supprime = 0 AND c.statut <> 'annulee' AND IFNULL(c.numero, '') NOT LIKE 'DEMO-%' "
+        "AND EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'active') "
         "AND NOT EXISTS (SELECT 1 FROM utilisateur u WHERE u.id = c.cree_par_id AND u.appareil_origine = ?1) "
         "AND NOT EXISTS (SELECT 1 FROM historique h WHERE h.entite = 'utilisateur' AND h.entite_id = c.cree_par_id "
-        "AND h.action = 'creation' AND h.appareil_id = ?1)) AS n",
+        "AND h.action = 'creation' AND h.appareil_id = ?1)",
         variables: [Variable.withString(appareil)],
-        readsFrom: {db.commandes, db.utilisateurs},
+        readsFrom: {db.commandes, db.pieces, db.utilisateurs},
       )
       .watchSingle()
-      .map((r) => r.read<int>('n') == 1);
+      .map((r) => r.read<int>('n'));
 
   /// Seuil au-delà duquel la démo chargée est la « grande démo ».
   static const seuilGrande = 100;

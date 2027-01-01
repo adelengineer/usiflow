@@ -317,6 +317,7 @@ class ServeurLocal {
   }
 
   Future<Response> _bureauVue(Request req, String ecran) => _avecPersonne(req, (id, _) {
+    if (ecran == Protocole.bureauAccueil) return _bureau.accueil(id);
     final e = EcranTelephone.depuisCode(ecran);
     if (e == null) throw BureauException.requete;
     return _bureau.vue(e, id, recherche: req.url.queryParameters['q'] ?? '');
@@ -538,10 +539,11 @@ Map<String, String> filtresTelephone(DateTime avant) {
         'OR NOT EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = commande.id)',
     'piece': 'id NOT IN ($anciennes)',
     'plan': 'piece_id IS NULL OR piece_id NOT IN ($anciennes)',
-    'operation': 'piece_id NOT IN ($anciennes)',
-    'affectation': 'operation_id NOT IN ($ops)',
-    'pointage': 'affectation_id NOT IN ($affs)',
-    'transfert_operation': 'affectation_id NOT IN ($affs)',
+    // Une ligne changée récemment part toujours : un FIN corrigé sur une vieille pièce doit arriver partout.
+    'operation': "julianday(updated_at) >= $d OR piece_id NOT IN ($anciennes)",
+    'affectation': "julianday(updated_at) >= $d OR operation_id NOT IN ($ops)",
+    'pointage': "julianday(updated_at) >= $d OR affectation_id NOT IN ($affs)",
+    'transfert_operation': "julianday(updated_at) >= $d OR affectation_id NOT IN ($affs)",
     'notification': "julianday(date) >= $d",
   };
 }

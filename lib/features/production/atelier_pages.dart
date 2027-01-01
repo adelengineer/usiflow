@@ -634,7 +634,14 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                       ),
                     ),
                   const SizedBox(height: 14),
-                  Text(l.ouvrier, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                  // Bouton encore éteint : dire ce qui manque.
+                  if (choisie != null && _ouvrier == null && ouvriers.isNotEmpty)
+                    Text(
+                      l.telChoisirOuvrier,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.orange),
+                    )
+                  else
+                    Text(l.ouvrier, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
                   const SizedBox(height: 6),
                   if (choisie == null)
                     Text(
@@ -651,7 +658,8 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                           key: Key('choix-ouvrier-${u.id}'),
                           label: Text(u.nom),
                           selected: _ouvrier == u.id,
-                          onSelected: (v) => setState(() => _ouvrier = v ? u.id : null),
+                          // Toucher l'ouvrier déjà choisi ne l'enlève pas : il en faut toujours un.
+                          onSelected: (_) => setState(() => _ouvrier = u.id),
                         ),
                     ],
                   ),
@@ -904,7 +912,7 @@ class _ColonneMachineState extends ConsumerState<_ColonneMachine> {
                       ? ListeVide(l.aucunDansCetteFile, icone: Icons.search_off)
                       : ReorderableListView.builder(
                           scrollController: _guide.controleur,
-                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          padding: const EdgeInsets.only(top: 4, bottom: 76),
                           buildDefaultDragHandles: false,
                           itemCount: lignes.length,
                           onReorderItem: (ancien, nouveau) {
@@ -1161,6 +1169,7 @@ class _SaisiePageState extends ConsumerState<SaisiePage> {
     ];
     final imprimees = ref.watch(fichesEnAttenteProvider).value ?? const <String>{};
     return ListView(
+      padding: AppSizes.basDeListe,
       children: [
         Text(l.aideSaisie, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
         const SizedBox(height: 12),

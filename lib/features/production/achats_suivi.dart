@@ -145,6 +145,7 @@ class _PanneauAchatsEnCoursState extends ConsumerState<PanneauAchatsEnCours> {
                 : lignes.isEmpty
                 ? ListeVide(l.aucuneCommandeFournisseur, icone: Icons.local_shipping_outlined)
                 : ListView.separated(
+                    padding: AppSizes.basDeListe,
                     itemCount: lignes.length,
                     separatorBuilder: (_, _) => const Divider(),
                     itemBuilder: (context, i) {

@@ -324,7 +324,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get erreurAucunAcces =>
-      'Il faut au moins un moyen de connexion : mot de passe (PC) ou PIN (téléphone).';
+      'Il faut un mot de passe (PC) ou un PIN (téléphone). Seul un ouvrier sans téléphone peut s\'en passer.';
 
   @override
   String get erreurMotDePasseSansIdentifiant =>
@@ -5418,7 +5418,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String pcResteRevient(int n) {
-    return '$n pièces pas faites : elles reviennent dans « À affecter ».';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pièces pas faites : elles reviennent dans « À affecter ».',
+      one: '1 pièce pas faite : elle revient dans « À affecter ».',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6159,4 +6165,213 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get telAucunOuvrierAide =>
       'Aucun ouvrier ne sait travailler sur cette machine. Choisissez une autre machine, ou ajoutez-la à un ouvrier dans Paramètres, sur le PC.';
+
+  @override
+  String telBonjour(String nom) {
+    return 'Bonjour $nom';
+  }
+
+  @override
+  String telAutresRoles(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n autres rôles',
+      one: '1 autre rôle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telAccueil => 'Accueil';
+
+  @override
+  String get telMesEcrans => 'Mes écrans';
+
+  @override
+  String get telMesEcransAide => 'Seulement ce qui vous est ouvert';
+
+  @override
+  String get telScanner => 'Scanner';
+
+  @override
+  String get telConnecte => 'Connecté';
+
+  @override
+  String telAEnvoyer(int n) {
+    return '$n à envoyer';
+  }
+
+  @override
+  String get telChercherPiece => 'Chercher une pièce, un client…';
+
+  @override
+  String get telChercherPieceSeule => 'Chercher une pièce…';
+
+  @override
+  String get telAFaire => 'À faire maintenant';
+
+  @override
+  String get telToutFait => 'Rien n’attend. Tout est à jour.';
+
+  @override
+  String get telRetards => 'En retard';
+
+  @override
+  String telPlusAncienne(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'la plus ancienne : $n jours',
+      one: 'la plus ancienne : 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telTitreAffectation => 'À affecter';
+
+  @override
+  String get telAideAffectation => 'prêtes, sans machine';
+
+  @override
+  String get telTitrePreparation => 'À préparer';
+
+  @override
+  String get telAidePreparation => 'plan, gamme, brut';
+
+  @override
+  String get telTitreAchats => 'À acheter';
+
+  @override
+  String get telAideAchats => 'matière manquante';
+
+  @override
+  String get telTitreControle => 'À contrôler';
+
+  @override
+  String get telAideControle => 'finies par les ouvriers';
+
+  @override
+  String get telTitreLivraison => 'À livrer';
+
+  @override
+  String get telAideLivraison => 'contrôlées, prêtes';
+
+  @override
+  String get telTitreCommandes => 'Commandes à valider';
+
+  @override
+  String get telAideCommandes => 'pas encore envoyées à l’atelier';
+
+  @override
+  String get telTitreSousTraitance => 'Sous-traitance';
+
+  @override
+  String get telAideSousTraitance => 'à envoyer, ou retour en retard';
+
+  @override
+  String get telTitreTarification => 'Prix à fixer';
+
+  @override
+  String get telAideTarification => 'contrôlées, sans prix';
+
+  @override
+  String get telTitrePaiement => 'À encaisser';
+
+  @override
+  String get telAidePaiement => 'bons de livraison pas payés';
+
+  @override
+  String get telAtelierMaintenant => 'Atelier en ce moment';
+
+  @override
+  String get telEnMarche => 'en marche';
+
+  @override
+  String get telEnPauseMin => 'en pause';
+
+  @override
+  String get telLibres => 'libres';
+
+  @override
+  String get telEnPanne => 'en panne';
+
+  @override
+  String get telGroupeAtelier => 'Atelier';
+
+  @override
+  String get telGroupeCommandes => 'Commandes et matière';
+
+  @override
+  String get telGroupeArgent => 'Argent';
+
+  @override
+  String get telGroupeReglages => 'Réglages';
+
+  @override
+  String telRetardJours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'En retard de $n jours',
+      one: 'En retard de 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telAujourdhui => 'Aujourd’hui';
+
+  @override
+  String telDansJours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Dans $n jours',
+      one: 'Dans 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String telNbPieces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pièces',
+      one: '1 pièce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telPlanJoint => 'Plan joint';
+
+  @override
+  String get telPiecesMot => 'pièces';
+
+  @override
+  String telMinutes(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get telParPiece => 'par pièce';
+
+  @override
+  String get telEnsuite => 'Ensuite';
+
+  @override
+  String telMinutesTexte(String m) {
+    return '$m min';
+  }
+
+  @override
+  String demoMasqueeTravail(int n) {
+    return 'Masqué : $n commande(s) en cours. Le mode démo revient quand elles sont terminées ou annulées, pour ne pas se mélanger à votre travail.';
+  }
+
+  @override
+  String get pinSansTelephone => 'Vide : sans téléphone, fiche papier';
 }

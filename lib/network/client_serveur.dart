@@ -198,6 +198,10 @@ class ClientServeur {
   Future<Map<String, dynamic>> bureauVue(EcranTelephone e, AuteurDemande a, {String recherche = ''}) =>
       _bureau(() => _client.get(_uri('${Protocole.bureau}/${e.name}', {if (recherche.isNotEmpty) 'q': recherche}), headers: _entetes(a)));
 
+  /// Nombres de l'accueil du téléphone.
+  Future<Map<String, dynamic>> bureauAccueil(AuteurDemande a) =>
+      _bureau(() => _client.get(_uri('${Protocole.bureau}/${Protocole.bureauAccueil}'), headers: _entetes(a)));
+
   Future<Map<String, dynamic>> bureauAction(String action, Map<String, Object?> donnees, AuteurDemande a) => _bureau(
     () => _client.post(
       _uri('${Protocole.bureau}/action/$action'),

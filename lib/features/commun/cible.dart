@@ -207,6 +207,7 @@ class _ListeCiblableState extends ConsumerState<ListeCiblable> {
     _guide.guider(c, vise, n);
     return ListView.separated(
       controller: _guide.controleur,
+      padding: AppSizes.basDeListe,
       itemCount: n + (widget.pied == null ? 0 : 1),
       separatorBuilder: (_, _) => widget.separateur ?? const Divider(),
       itemBuilder: (context, i) {
