@@ -204,14 +204,23 @@ class CarteMachineEnDirect extends StatelessWidget {
         children: [
           Row(
             children: [
-              // Nom sur une ligne : toutes les cartes d'une rangée ont la même hauteur.
+              // Place pour deux lignes sur chaque carte : même hauteur partout, et un nom long
+              // garde la même taille de texte que les autres.
               Expanded(
                 child: Tooltip(
                   message: f.machine.nom,
                   waitDuration: const Duration(milliseconds: 500),
-                  child: TexteAjuste(
-                    f.machine.nom,
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                  child: SizedBox(
+                    height: MediaQuery.textScalerOf(context).scale(36),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        f.machine.nom,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700, height: 1.25, color: AppColors.bleuNuit),
+                      ),
+                    ),
                   ),
                 ),
               ),

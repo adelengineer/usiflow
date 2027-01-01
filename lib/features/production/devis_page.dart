@@ -13,6 +13,7 @@ import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../impression/impression.dart';
 import 'commun_production.dart';
+import '../commun/saisie_nombres.dart';
 
 final devisListeProvider = StreamProvider<List<DevisDetail>>((ref) => ref.watch(devisRepoProvider).surveiller());
 
@@ -369,8 +370,8 @@ class _LignesDevisDialogState extends ConsumerState<LignesDevisDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    double? prix(String id) => double.tryParse(_prix[id]!.text.trim().replaceAll(',', '.'));
-    final valide = widget.d.lignes.every((x) => (int.tryParse(_qte[x.id]!.text) ?? 0) > 0 && (prix(x.id) ?? -1) >= 0);
+    double? prix(String id) => lireNombre(_prix[id]!.text);
+    final valide = widget.d.lignes.every((x) => (lireEntier(_qte[x.id]!.text) ?? 0) > 0 && (prix(x.id) ?? -1) >= 0);
     return AlertDialog(
       title: Text('${l.devisModifierLignes} · ${widget.d.numeroAffiche}'),
       scrollable: true,
@@ -392,7 +393,7 @@ class _LignesDevisDialogState extends ConsumerState<LignesDevisDialog> {
                       child: TextField(
                         key: Key('devis-qte-${x.id}'),
                         controller: _qte[x.id],
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        inputFormatters: saisieEntier,
                         onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(labelText: l.quantite, isDense: true),
                       ),
@@ -403,7 +404,7 @@ class _LignesDevisDialogState extends ConsumerState<LignesDevisDialog> {
                       child: TextField(
                         key: Key('devis-prix-${x.id}'),
                         controller: _prix[x.id],
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        inputFormatters: saisieNombre,
                         onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(labelText: l.prixUnitaire, isDense: true),
                       ),
@@ -427,7 +428,7 @@ class _LignesDevisDialogState extends ConsumerState<LignesDevisDialog> {
                           .read(devisRepoProvider)
                           .modifierLigne(
                             x.id,
-                            quantite: int.parse(_qte[x.id]!.text),
+                            quantite: lireEntier(_qte[x.id]!.text)!,
                             prixUnitaire: prix(x.id),
                             acteur: ref.read(acteurProvider),
                           );
@@ -470,7 +471,7 @@ class _ConversionDevisDialogState extends ConsumerState<ConversionDevisDialog> {
     final l = context.l10n;
     final quantites = {
       for (final x in widget.d.lignes)
-        if (_retenues[x.id]!) x.id: int.tryParse(_qte[x.id]!.text) ?? 0,
+        if (_retenues[x.id]!) x.id: lireEntier(_qte[x.id]!.text) ?? 0,
     };
     final valide = _delai != null && quantites.isNotEmpty && quantites.values.every((q) => q > 0);
     return AlertDialog(
@@ -499,7 +500,7 @@ class _ConversionDevisDialogState extends ConsumerState<ConversionDevisDialog> {
                       key: Key('conv-qte-${x.id}'),
                       controller: _qte[x.id],
                       enabled: _retenues[x.id],
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      inputFormatters: saisieEntier,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(labelText: l.quantite, isDense: true, helperText: '/ ${x.quantite}'),
                     ),
@@ -609,13 +610,13 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
     });
   }
 
-  double? _prix(_LigneSaisie x) => double.tryParse(x.prix.text.trim().replaceAll(',', '.').replaceAll(' ', ''));
+  double? _prix(_LigneSaisie x) => lireNombre(x.prix.text);
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final clients = ref.watch(_clientsDevisProvider).value ?? const <ClientDetail>[];
-    final total = _lignes.fold<double>(0, (t, x) => t + (_prix(x) ?? 0) * (int.tryParse(x.quantite.text) ?? 0));
+    final total = _lignes.fold<double>(0, (t, x) => t + (_prix(x) ?? 0) * (lireEntier(x.quantite.text) ?? 0));
     return AlertDialog(
       title: Text(l.nouveauDevis),
       content: SizedBox(
@@ -661,7 +662,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
                     width: 160,
                     child: TextField(
                       controller: _validite,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      inputFormatters: saisieEntier,
                       decoration: InputDecoration(labelText: l.devisValidite, suffixText: l.jours),
                     ),
                   ),
@@ -698,7 +699,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
                       if (x.designation.text.trim().isNotEmpty)
                         SaisieLigneDevis(
                           designation: x.designation.text,
-                          quantite: int.tryParse(x.quantite.text) ?? 0,
+                          quantite: lireEntier(x.quantite.text) ?? 0,
                           prixUnitaire: _prix(x) ?? -1,
                           minutesParPiece: x.suggestion?.minutesParPiece,
                           coutTempsParPiece: x.suggestion?.coutTempsParPiece,
@@ -713,7 +714,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
                         .creer(
                           clientId: _client!,
                           lignes: lignes,
-                          validiteJours: int.tryParse(_validite.text) ?? 30,
+                          validiteJours: lireEntier(_validite.text) ?? 30,
                           note: _note.text,
                           surServeur: ref.read(estServeurProvider),
                           acteur: ref.read(acteurProvider),
@@ -753,7 +754,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
                 child: TextField(
                   key: Key('devis-quantite-$i'),
                   controller: x.quantite,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: saisieEntier,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(labelText: l.quantite, isDense: true),
                 ),

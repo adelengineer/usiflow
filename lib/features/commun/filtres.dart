@@ -94,9 +94,18 @@ class ChampRechercheListe extends StatefulWidget {
 }
 
 class _ChampRechercheListeState extends State<ChampRechercheListe> {
-  late final _c = TextEditingController(text: widget.valeur);
-  late String _envoye = widget.valeur;
+  late final TextEditingController _c;
+  late String _envoye;
   Timer? _minuterie;
+
+  /// Dès l'ouverture, pas au premier usage : sinon un filtre gardé puis effacé par
+  /// « Effacer les filtres » laissait l'ancien texte dans le champ.
+  @override
+  void initState() {
+    super.initState();
+    _c = TextEditingController(text: widget.valeur);
+    _envoye = widget.valeur;
+  }
 
   @override
   void didUpdateWidget(ChampRechercheListe ancien) {

@@ -1,4 +1,5 @@
-import 'package:flutter/services.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ import '../shell/sections.dart';
 import 'aller_a.dart';
 import 'commun_production.dart';
 import 'etapes_pages.dart' show filtresEtapesProvider, formaterQuantiteAchat;
+import '../commun/saisie_nombres.dart';
 
 final aEnvoyerProvider = StreamProvider<List<PieceAAffecter>>((ref) => ref.watch(atelierRepoProvider).surveillerAEnvoyer());
 final envoisSousTraitanceProvider = StreamProvider<List<EnvoiSousTraitance>>((ref) => ref.watch(atelierRepoProvider).surveillerEnvois());
@@ -114,29 +116,28 @@ class SousTraitancePage extends ConsumerWidget {
                                   '${p.piece.numero ?? '—'} · ${p.piece.designation}',
                                   style: const TextStyle(fontWeight: FontWeight.w600),
                                 ),
-                                subtitle: Text(
-                                  [
-                                    '${p.rang}. ${p.operation} (${libelleNature(l, p.nature, natures)})',
-                                    nomClient(context, p.societe),
-                                    if ((p.fournisseurPrevu ?? '').isNotEmpty) p.fournisseurPrevu!,
-                                    l.envoyablesTexte(p.envoyables),
-                                  ].join(' · '),
-                                ),
-                                trailing: Wrap(
-                                  spacing: 8,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    TexteDelai(p.delai),
-                                    FilledButton.tonalIcon(
-                                      key: Key('envoyer-${p.operationId}'),
-                                      onPressed: () => showDialog<void>(
-                                        context: context,
-                                        builder: (_) => _EnvoiDialog(p: p),
-                                      ),
-                                      icon: const Icon(Icons.outbound_outlined),
-                                      label: Text(l.envoyer),
+                                    Text(
+                                      [
+                                        '${p.rang}. ${p.operation} (${libelleNature(l, p.nature, natures)})',
+                                        nomClient(context, p.societe),
+                                        if ((p.fournisseurPrevu ?? '').isNotEmpty) p.fournisseurPrevu!,
+                                        l.envoyablesTexte(p.envoyables),
+                                      ].join(' · '),
                                     ),
+                                    TexteDelai(p.delai),
                                   ],
+                                ),
+                                trailing: FilledButton.tonalIcon(
+                                  key: Key('envoyer-${p.operationId}'),
+                                  onPressed: () => showDialog<void>(
+                                    context: context,
+                                    builder: (_) => _EnvoiDialog(p: p),
+                                  ),
+                                  icon: const Icon(Icons.outbound_outlined),
+                                  label: Text(l.envoyer),
                                 ),
                               );
                             },
@@ -243,6 +244,20 @@ class _EnvoiDialogState extends ConsumerState<_EnvoiDialog> {
   DateTime? _retour;
 
   @override
+  void initState() {
+    super.initState();
+    if (_fournisseur.text.isEmpty) unawaited(_dernier());
+  }
+
+  /// Le reste d'un lot part presque toujours chez le même : son nom est déjà mis.
+  Future<void> _dernier() async {
+    final op = widget.p.operationId;
+    if (op == null) return;
+    final f = await ref.read(atelierRepoProvider).dernierSousTraitant(op);
+    if (mounted && f != null && _fournisseur.text.isEmpty) setState(() => _fournisseur.text = f);
+  }
+
+  @override
   void dispose() {
     for (final c in [_fournisseur, _qte, _bon, _cout]) {
       c.dispose();
@@ -255,7 +270,7 @@ class _EnvoiDialogState extends ConsumerState<_EnvoiDialog> {
     final l = context.l10n;
     final p = widget.p;
     final connus = ref.watch(_sousTraitantsProvider).value ?? const <String>[];
-    final q = int.tryParse(_qte.text) ?? 0;
+    final q = lireEntier(_qte.text) ?? 0;
     final locale = Localizations.localeOf(context).languageCode;
     return AlertDialog(
       title: Text('${l.envoyerTitre} · ${p.piece.numero ?? '—'}'),
@@ -284,7 +299,7 @@ class _EnvoiDialogState extends ConsumerState<_EnvoiDialog> {
             TextField(
               key: const Key('envoi-quantite'),
               controller: _qte,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: saisieEntier,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l.quantite,
@@ -323,7 +338,7 @@ class _EnvoiDialogState extends ConsumerState<_EnvoiDialog> {
                   child: TextField(
                     controller: _cout,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                    inputFormatters: saisieNombre,
                     decoration: InputDecoration(labelText: l.coutDa),
                   ),
                 ),
@@ -351,7 +366,7 @@ class _EnvoiDialogState extends ConsumerState<_EnvoiDialog> {
                           // Fin de journée locale : « en retard » le lendemain seulement.
                           retourPrevu: _retour == null ? null : DateTime(_retour!.year, _retour!.month, _retour!.day, 12).toUtc(),
                           numeroBon: _bon.text,
-                          cout: double.tryParse(_cout.text.replaceAll(',', '.')),
+                          cout: lireNombre(_cout.text),
                           acteur: ref.read(acteurProvider),
                         ),
                     succes: l.envoiFait,
@@ -390,11 +405,11 @@ class _ReceptionDialogState extends ConsumerState<_ReceptionDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final e = widget.e;
-    final b = int.tryParse(_bonnes.text) ?? 0;
-    final r = int.tryParse(_refusees.text) ?? 0;
+    final b = lireEntier(_bonnes.text) ?? 0;
+    final r = lireEntier(_refusees.text) ?? 0;
     final total = e.envoi.quantite;
     final valide = b + r > 0 && b + r <= total && (r == 0 || _motif.text.trim().isNotEmpty);
-    final chiffres = [FilteringTextInputFormatter.digitsOnly];
+    final chiffres = saisieEntier;
     return AlertDialog(
       title: Text('${l.receptionTitre} · ${e.envoi.fournisseur}'),
       scrollable: true,
@@ -429,7 +444,7 @@ class _ReceptionDialogState extends ConsumerState<_ReceptionDialog> {
                 ),
               ],
             ),
-            if (b + r > total) Padding(padding: const EdgeInsets.only(top: 6), child: Bandeau.erreur('≤ $total')),
+            if (b + r > total) Padding(padding: const EdgeInsets.only(top: 6), child: Bandeau.erreur(l.tropRecues(b + r, total))),
             if (b + r < total && b + r > 0)
               Padding(padding: const EdgeInsets.only(top: 6), child: Bandeau.alerte(l.resteChezSousTraitant(total - b - r))),
             if (r > 0) ...[
@@ -446,7 +461,7 @@ class _ReceptionDialogState extends ConsumerState<_ReceptionDialog> {
               key: const Key('reception-cout'),
               controller: _cout,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              inputFormatters: saisieNombre,
               decoration: InputDecoration(labelText: l.coutDa),
             ),
           ],
@@ -468,7 +483,7 @@ class _ReceptionDialogState extends ConsumerState<_ReceptionDialog> {
                           bonnes: b,
                           refusees: r,
                           motifRefus: _motif.text,
-                          cout: double.tryParse(_cout.text.replaceAll(',', '.')),
+                          cout: lireNombre(_cout.text),
                           acteur: ref.read(acteurProvider),
                         ),
                     succes: l.receptionFaite,

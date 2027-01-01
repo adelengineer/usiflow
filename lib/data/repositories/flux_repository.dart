@@ -642,6 +642,9 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
     if (derogation && derogationAccord.trim().isEmpty) throw const FluxException(ErreurFlux.accordObligatoire);
     final now = horloge.maintenant();
     final p = await piece(pieceId);
+    // Jamais plus que ce qui reste à accepter (500 contrôlées sur 82 : faute de frappe).
+    final restant = p.quantite - p.quantiteAcceptee;
+    if (quantiteControlee > (restant > 0 ? restant : p.quantite)) throw const FluxException(ErreurFlux.quantiteInvalide);
     final acceptees = quantiteControlee - quantiteRejetee;
     Future<void> ligne(String resultat, int controlee, int rejetee) => db
         .into(db.controles)

@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart' show BooleanExpressionOperators, OrderingTerm;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +15,7 @@ import '../commun/widgets.dart';
 import '../impression/impression.dart';
 import 'commandes_page.dart';
 import 'commun_production.dart';
+import '../commun/saisie_nombres.dart';
 
 /// Libellé traduit d'un mode de paiement (y compris les modes internes v14).
 String libelleModePaiement(AppLocalizations l, String mode) => switch (mode) {
@@ -30,8 +30,14 @@ String libelleModePaiement(AppLocalizations l, String mode) => switch (mode) {
   _ => mode,
 };
 
+/// Montant dans un champ de saisie : « 25000 », ou « 25000,50 » s'il y a des centimes.
+String montantSaisi(double v) {
+  final s = v.toStringAsFixed(2);
+  return s.endsWith('.00') ? s.substring(0, s.length - 3) : s.replaceAll('.', ',');
+}
+
 double? lireMontant(String s) {
-  final v = double.tryParse(s.trim().replaceAll(',', '.').replaceAll(' ', ''));
+  final v = lireNombre(s);
   return v == null || v.isNaN ? null : v;
 }
 
@@ -98,7 +104,7 @@ class RemiseDialog extends ConsumerStatefulWidget {
 }
 
 class _RemiseDialogState extends ConsumerState<RemiseDialog> {
-  late final _valeur = TextEditingController(text: widget.b.livraison.remise?.toStringAsFixed(2) ?? '');
+  late final _valeur = TextEditingController(text: widget.b.livraison.remise == null ? '' : montantSaisi(widget.b.livraison.remise!));
   late final _motif = TextEditingController(text: widget.b.livraison.remiseMotif ?? '');
   bool _pct = false;
 
@@ -114,6 +120,7 @@ class _RemiseDialogState extends ConsumerState<RemiseDialog> {
     final l = context.l10n;
     final v = lireMontant(_valeur.text) ?? 0;
     final remise = _pct ? widget.b.brut * v / 100 : v;
+    final trop = remise > widget.b.brut + 0.005;
     return AlertDialog(
       title: Text('${l.remiseBl} · ${widget.b.livraison.numeroBl}'),
       content: SizedBox(
@@ -137,19 +144,25 @@ class _RemiseDialogState extends ConsumerState<RemiseDialog> {
               key: const Key('remise-valeur'),
               controller: _valeur,
               autofocus: true,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-              decoration: InputDecoration(labelText: l.remise, suffixText: _pct ? '%' : 'DA', helperText: l.remiseAide),
+              inputFormatters: saisieNombre,
+              decoration: InputDecoration(
+                labelText: l.remise,
+                suffixText: _pct ? '%' : 'DA',
+                helperText: l.remiseAide,
+                errorText: trop ? l.remiseTropGrande : null,
+              ),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 10),
             TextField(
               key: const Key('remise-motif'),
               controller: _motif,
-              decoration: InputDecoration(labelText: l.motifSaisie),
+              decoration: InputDecoration(labelText: '${l.motifSaisie} *'),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 10),
-            Text('${l.totalHt} : ${montantDa(context, widget.b.brut - remise)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+            if (!trop)
+              Text('${l.totalHt} : ${montantDa(context, widget.b.brut - remise)}', style: const TextStyle(fontWeight: FontWeight.w700)),
           ],
         ),
       ),
@@ -157,7 +170,7 @@ class _RemiseDialogState extends ConsumerState<RemiseDialog> {
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
         FilledButton(
           key: const Key('remise-valider'),
-          onPressed: v > 0 && _motif.text.trim().isEmpty
+          onPressed: trop || (v > 0 && _motif.text.trim().isEmpty)
               ? null
               : () async {
                   final ok = await executer(
@@ -217,7 +230,7 @@ class _AnnulerBlDialogState extends ConsumerState<AnnulerBlDialog> {
               key: const Key('annuler-bl-motif'),
               controller: _motif,
               autofocus: true,
-              decoration: InputDecoration(labelText: l.motifSaisie),
+              decoration: InputDecoration(labelText: '${l.motifSaisie} *'),
               onChanged: (_) => setState(() {}),
             ),
           ],
@@ -262,6 +275,18 @@ class _RetourClientDialogState extends ConsumerState<RetourClientDialog> {
   final _avoir = TextEditingController();
   DecisionRetour _decision = DecisionRetour.retouche;
 
+  /// Dernier avoir proposé : il suit la pièce et la quantité tant qu'il n'est pas retapé.
+  String _propose = '';
+
+  /// Ce que le client a vraiment payé pour ces pièces : remise du BL et TVA de la facture comprises.
+  void _proposerAvoir() {
+    if (_decision != DecisionRetour.avoir || _avoir.text != _propose) return;
+    final prix = widget.b.lignes.where((x) => x.pieceId == _piece).map((x) => x.prixUnitaire).nonNulls.firstOrNull;
+    final q = lireEntier(_qte.text) ?? 0, brut = widget.b.brut;
+    if (prix == null || q <= 0 || brut <= 0) return;
+    _propose = _avoir.text = montantSaisi(prix * q * (widget.b.aPayer ?? widget.b.montant) / brut);
+  }
+
   @override
   void dispose() {
     _qte.dispose();
@@ -279,7 +304,7 @@ class _RetourClientDialogState extends ConsumerState<RetourClientDialog> {
       pieces[x.pieceId] = (numero: x.numero, designation: x.designation, q: (e?.q ?? 0) + x.quantite, prix: e?.prix ?? x.prixUnitaire);
     }
     final choisie = pieces[_piece]!;
-    final q = int.tryParse(_qte.text) ?? 0;
+    final q = lireEntier(_qte.text) ?? 0;
     final valide =
         q > 0 &&
         q <= choisie.q &&
@@ -306,21 +331,24 @@ class _RetourClientDialogState extends ConsumerState<RetourClientDialog> {
                     child: Text('${e.value.numero} · ${e.value.designation} (× ${e.value.q})', overflow: TextOverflow.ellipsis),
                   ),
               ],
-              onChanged: (v) => setState(() => _piece = v ?? _piece),
+              onChanged: (v) => setState(() {
+                _piece = v ?? _piece;
+                _proposerAvoir();
+              }),
             ),
             const SizedBox(height: 10),
             TextField(
               key: const Key('retour-qte'),
               controller: _qte,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: saisieEntier,
               decoration: InputDecoration(labelText: l.quantiteRevenue, helperText: l.surLivrees(choisie.q)),
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => setState(_proposerAvoir),
             ),
             const SizedBox(height: 10),
             TextField(
               key: const Key('retour-motif'),
               controller: _motif,
-              decoration: InputDecoration(labelText: l.motifSaisie),
+              decoration: InputDecoration(labelText: '${l.motifSaisie} *'),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 12),
@@ -329,9 +357,7 @@ class _RetourClientDialogState extends ConsumerState<RetourClientDialog> {
               groupValue: _decision,
               onChanged: (v) => setState(() {
                 _decision = v ?? _decision;
-                if (_decision == DecisionRetour.avoir && _avoir.text.isEmpty && choisie.prix != null) {
-                  _avoir.text = (choisie.prix! * q).toStringAsFixed(2);
-                }
+                _proposerAvoir();
               }),
               child: Column(
                 children: [
@@ -358,7 +384,7 @@ class _RetourClientDialogState extends ConsumerState<RetourClientDialog> {
               TextField(
                 key: const Key('retour-avoir'),
                 controller: _avoir,
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                inputFormatters: saisieNombre,
                 decoration: InputDecoration(labelText: l.montantAvoir, suffixText: 'DA'),
                 onChanged: (_) => setState(() {}),
               ),
@@ -432,7 +458,7 @@ class _ChampsPaiement extends StatelessWidget {
           controller: montant,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+          inputFormatters: saisieNombre,
           decoration: InputDecoration(labelText: l.montant, helperText: aide),
         ),
         const SizedBox(height: 12),
@@ -498,7 +524,7 @@ class EncaisserDialog extends ConsumerStatefulWidget {
 }
 
 class _EncaisserDialogState extends ConsumerState<EncaisserDialog> {
-  late final _montant = TextEditingController(text: widget.b.reste.toStringAsFixed(2));
+  late final _montant = TextEditingController(text: montantSaisi(widget.b.reste));
   final _note = TextEditingController();
   String _mode = modesPaiement.first;
   DateTime _date = DateTime.now();
@@ -790,7 +816,7 @@ class _PerteDialogState extends ConsumerState<PerteDialog> {
               key: const Key('perte-motif'),
               controller: _motif,
               autofocus: true,
-              decoration: InputDecoration(labelText: l.motifSaisie),
+              decoration: InputDecoration(labelText: '${l.motifSaisie} *'),
               onChanged: (_) => setState(() {}),
             ),
           ],

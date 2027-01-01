@@ -118,6 +118,9 @@ void main() {
     // 6 partent, puis 4.
     final e1 = await atelier.envoyerSousTraitance(pieceId: p, operationId: ops[1].id, fournisseur: 'Thermo DZ', quantite: 6, acteur: resp);
     expect((await atelier.surveillerAEnvoyer().first).single.envoyables, 4);
+    // Il en reste 4 à envoyer : le compteur du menu ne disparaît pas.
+    expect((await TableauDeBordRepository(c.db, horloge: c.horloge).surveillerCompteurs().first).sousTraitance, 1);
+    expect(await atelier.dernierSousTraitant(ops[1].id), 'Thermo DZ');
     await expectLater(
       atelier.envoyerSousTraitance(pieceId: p, operationId: ops[1].id, fournisseur: 'Thermo DZ', quantite: 5, acteur: resp),
       throwsA(isA<FluxException>()),

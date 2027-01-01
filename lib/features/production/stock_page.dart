@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +14,7 @@ import '../commun/widgets.dart';
 import 'commandes_page.dart' show peutConfirmer;
 import 'commun_production.dart';
 import 'etapes_pages.dart' show matieresActivesProvider, formaterQuantiteAchat;
+import '../commun/saisie_nombres.dart';
 
 final articlesStockProvider = StreamProvider.family<List<ArticleStockDetail>, bool>(
   (ref, inactifs) => ref.watch(stockRepoProvider).surveiller(inclureInactifs: inactifs),
@@ -311,11 +311,8 @@ class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
   ];
   bool _incomplete = false;
 
-  DimensionMatiere get _dimension => DimensionMatiere(
-    _forme,
-    texte: _libre.text,
-    cotes: [for (var i = 0; i < _forme.nombreCotes; i++) double.tryParse(_cotes[i].text.replaceAll(',', '.')) ?? 0],
-  );
+  DimensionMatiere get _dimension =>
+      DimensionMatiere(_forme, texte: _libre.text, cotes: [for (var i = 0; i < _forme.nombreCotes; i++) lireNombre(_cotes[i].text) ?? 0]);
   late final _emplacement = TextEditingController(text: widget.article?.emplacement ?? '');
   late final _note = TextEditingController(text: widget.article?.note ?? '');
   late String _unite = widget.article?.unite ?? 'm';
@@ -377,7 +374,7 @@ class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
                         key: Key('article-cote-$i'),
                         controller: _cotes[i],
                         autofocus: i == 0,
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        inputFormatters: saisieNombre,
                         onChanged: (_) => setState(() => _incomplete = false),
                         decoration: InputDecoration(labelText: '$nom *'),
                       ),
@@ -430,7 +427,7 @@ class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
                       child: TextField(
                         key: const Key('article-quantite'),
                         controller: _quantite,
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        inputFormatters: saisieNombre,
                         decoration: InputDecoration(labelText: l.quantite, suffixText: libelleUnite(l, _unite)),
                       ),
                     ),
@@ -453,7 +450,7 @@ class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
             if (!_dimension.complete) return setState(() => _incomplete = true);
             final repo = ref.read(stockRepoProvider);
             final acteur = ref.read(acteurProvider);
-            final q = double.tryParse(_quantite.text.replaceAll(',', '.'));
+            final q = lireNombre(_quantite.text);
             final ok = await executer(context, () async {
               final id = await repo.enregistrer(
                 id: widget.article?.id,
@@ -549,7 +546,7 @@ class _MouvementStockDialogState extends ConsumerState<MouvementStockDialog> {
               key: const Key('mouvement-quantite'),
               controller: _quantite,
               autofocus: true,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              inputFormatters: saisieNombre,
               decoration: InputDecoration(
                 labelText: widget.sens == SensMouvement.inventaire ? l.quantiteComptee : l.quantite,
                 suffixText: libelleUnite(l, a.article.unite),
@@ -573,7 +570,7 @@ class _MouvementStockDialogState extends ConsumerState<MouvementStockDialog> {
         FilledButton(
           key: const Key('mouvement-valider'),
           onPressed: () async {
-            final q = double.tryParse(_quantite.text.replaceAll(',', '.')) ?? -1;
+            final q = lireNombre(_quantite.text) ?? -1;
             final repo = ref.read(stockRepoProvider);
             final acteur = ref.read(acteurProvider);
             double? ecart;
@@ -733,7 +730,7 @@ class _ResteEnStockDialogState extends ConsumerState<ResteEnStockDialog> {
             TextField(
               key: const Key('reste-quantite'),
               controller: _quantite,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              inputFormatters: saisieNombre,
               decoration: InputDecoration(
                 labelText: '${l.quantite} *',
                 suffixText: choisi == null ? null : libelleUnite(l, choisi.article.unite),
@@ -754,7 +751,7 @@ class _ResteEnStockDialogState extends ConsumerState<ResteEnStockDialog> {
           onPressed: _article == null
               ? null
               : () async {
-                  final q = double.tryParse(_quantite.text.replaceAll(',', '.')) ?? -1;
+                  final q = lireNombre(_quantite.text) ?? -1;
                   final ok = await executer(
                     context,
                     () => ref

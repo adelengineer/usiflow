@@ -258,6 +258,12 @@ void main() {
     await _aller(tester, 'controle');
     await tester.tap(find.byKey(Key('controler-${a.piece}')));
     await stabiliser(tester);
+    // Plus que ce qui existe : dit sous le champ, rien à valider.
+    await tester.enterText(find.byKey(const Key('controle-quantite')), '500');
+    await stabiliser(tester);
+    expect(find.textContaining('au maximum'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('controle-valider'))).onPressed, isNull);
+    await tester.enterText(find.byKey(const Key('controle-quantite')), '5');
     await tester.enterText(find.byKey(const Key('controle-rejet')), '2');
     await stabiliser(tester);
     expect(find.text('Motif du rejet'), findsOneWidget);
@@ -567,12 +573,30 @@ void main() {
     await tester.tap(find.byKey(const Key('bl-remise')));
     await stabiliser(tester);
     await tester.tap(find.text('%'));
+    await tester.enterText(find.byKey(const Key('remise-valeur')), '200');
+    await stabiliser(tester);
+    expect(find.text('La remise dépasse le total du BL'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('remise-valeur')), '10');
     await tester.enterText(find.byKey(const Key('remise-motif')), 'Client fidèle');
     await stabiliser(tester);
     await tester.tap(find.byKey(const Key('remise-valider')));
     await stabiliser(tester);
     expect((await tester.runAsync(() => a.encaissements.montantBl(bl)))!, 4500);
+
+    // L'avoir proposé tient compte de la remise, et suit la quantité.
+    await tester.tap(find.byKey(Key('menu-bl-$bl')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('bl-retour')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('retour-avoir')).first);
+    await stabiliser(tester);
+    String avoir() => tester.widget<TextField>(find.byKey(const Key('retour-avoir')).last).controller!.text;
+    expect(avoir(), '900');
+    await tester.enterText(find.byKey(const Key('retour-qte')), '2');
+    await stabiliser(tester);
+    expect(avoir(), '1800');
+    await tester.tap(find.text('Annuler').last);
+    await stabiliser(tester);
 
     // Y3 + Y4 — un chèque de 6 000 DA : 4 500 sur le BL, 1 500 en crédit ; puis rejeté.
     await tester.tap(find.text('À encaisser'));

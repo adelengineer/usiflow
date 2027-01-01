@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,6 +22,7 @@ import 'commandes_changements.dart';
 import 'commun_production.dart';
 import 'etapes_pages.dart' show filtresEtapesProvider;
 import '../../core/util/delais.dart';
+import '../commun/saisie_nombres.dart';
 
 /// Commandes affichées ; la recherche porte sur toutes (n°, client, BC, pièces).
 class _LimiteCommandes extends Notifier<int> {
@@ -454,7 +454,7 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
                   SaisieLigne(
                     designation: x.designation.text,
                     reference: x.reference.text,
-                    quantite: int.tryParse(x.quantite.text) ?? 0,
+                    quantite: lireEntier(x.quantite.text) ?? 0,
                     priorite: x.priorite,
                     brut: x.brut.text,
                     articleClientId: x.articleId,
@@ -708,9 +708,9 @@ class _NouvelleCommandeDialogState extends ConsumerState<NouvelleCommandeDialog>
                   key: Key('cmd-quantite-$i'),
                   controller: x.quantite,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: saisieEntier,
                   decoration: InputDecoration(labelText: '${l.quantite} *', isDense: true),
-                  validator: (v) => (int.tryParse(v ?? '') ?? 0) > 0 ? null : l.erreurQuantite,
+                  validator: (v) => (lireEntier(v) ?? 0) > 0 ? null : l.erreurQuantite,
                 ),
               ),
               const SizedBox(width: 8),
@@ -835,8 +835,8 @@ class _TranchesDialogState extends State<_TranchesDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final n = int.tryParse(_n.text) ?? 0;
-    final j = int.tryParse(_jours.text) ?? 0;
+    final n = lireEntier(_n.text) ?? 0;
+    final j = lireEntier(_jours.text) ?? 0;
     return AlertDialog(
       title: Text(l.repeterEnTranches),
       content: SizedBox(
@@ -850,7 +850,7 @@ class _TranchesDialogState extends State<_TranchesDialog> {
             TextField(
               key: const Key('tranches-n'),
               controller: _n,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: saisieEntier,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(labelText: l.nombreTranches),
             ),
@@ -858,7 +858,7 @@ class _TranchesDialogState extends State<_TranchesDialog> {
             TextField(
               key: const Key('tranches-jours'),
               controller: _jours,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: saisieEntier,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(labelText: l.joursEntreTranches),
             ),

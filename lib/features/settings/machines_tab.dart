@@ -10,6 +10,7 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/filtres.dart';
 import '../commun/widgets.dart';
+import '../commun/saisie_nombres.dart';
 
 class _ArchivesMachines extends Notifier<bool> {
   @override
@@ -285,7 +286,7 @@ class _MachineDialogState extends ConsumerState<MachineDialog> {
       nom: _nom.text,
       type: _type.text,
       commandeNum: _cn.text,
-      tauxHoraire: double.tryParse(_taux.text.replaceAll(',', '.').replaceAll(' ', '')),
+      tauxHoraire: lireNombre(_taux.text),
       ouvrierIds: _ouvriers,
     );
     final repo = ref.read(machinesRepoProvider);
@@ -386,7 +387,7 @@ class _MachineDialogState extends ConsumerState<MachineDialog> {
                         ),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return null;
-                          final n = double.tryParse(v.replaceAll(',', '.').replaceAll(' ', ''));
+                          final n = lireNombre(v);
                           return (n == null || n < 0) ? l.erreurNombre : null;
                         },
                       ),

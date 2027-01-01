@@ -111,11 +111,15 @@ SELECT
        -- Comme l'écran Saisie : seulement les travaux encore en file ou en cours sur une machine active.
        AND EXISTS (SELECT 1 FROM affectation a JOIN machine m ON m.id = a.machine_id
          WHERE a.id = f.affectation_id AND a.supprime = 0 AND a.statut IN ('en_file','en_cours') AND m.supprime = 0 AND m.actif = 1)) AS fiches,
-  -- Sous-traitance : opération externe en cours sans aucun lot parti, + retours en retard
+  -- Sous-traitance : opération externe en cours avec des pièces à envoyer, + retours en retard
   (SELECT COUNT(*) FROM piece p WHERE p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication'
      AND EXISTS (SELECT 1 FROM operation oe WHERE oe.piece_id = p.id AND oe.supprime = 0 AND oe.externe = 1
        AND oe.ordre = (SELECT MIN(o3.ordre) FROM operation o3 WHERE o3.piece_id = p.id AND o3.supprime = 0 AND o3.statut <> 'terminee'))
-     AND NOT EXISTS (SELECT 1 FROM sous_traitance st WHERE st.piece_id = p.id AND st.supprime = 0 AND st.statut = 'envoye'))
+     -- Parties (sauf refusées) : il en reste à envoyer après un envoi partiel.
+     AND (SELECT IFNULL(SUM(st.quantite - st.quantite_rejetee), 0) FROM sous_traitance st JOIN operation oe ON oe.id = st.operation_id
+          WHERE oe.piece_id = p.id AND st.supprime = 0 AND st.statut <> 'annule' AND oe.externe = 1
+            AND oe.ordre = (SELECT MIN(o3.ordre) FROM operation o3 WHERE o3.piece_id = p.id AND o3.supprime = 0 AND o3.statut <> 'terminee'))
+         < IFNULL(p.quantite_lancee, p.quantite) + p.quantite_a_refaire)
    + (SELECT COUNT(*) FROM sous_traitance st WHERE st.supprime = 0 AND st.statut = 'envoye' AND st.retour_prevu IS NOT NULL
        AND julianday(st.retour_prevu) < julianday(?1)) AS sous_traitance,
   (SELECT COUNT(*) FROM notification n WHERE n.supprime = 0 AND n.destinataire_id IS NULL

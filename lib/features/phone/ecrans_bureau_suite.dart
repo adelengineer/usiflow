@@ -236,7 +236,7 @@ String _heure(Object? iso) => iso is String ? ltr(DateFormat.Hm('fr').format(Dat
 /// « 2027-01-31 » : un jour, sans heure ni fuseau.
 String _jourIso(DateTime d) => DateFormat('yyyy-MM-dd', 'en').format(d);
 
-double? _nombre(TextEditingController c) => double.tryParse(c.text.trim().replaceAll(' ', '').replaceAll(',', '.'));
+double? _nombre(TextEditingController c) => lireNombre(c.text);
 
 typedef _Ouvrir = Future<void> Function(Widget feuille, {bool longue});
 
@@ -555,7 +555,7 @@ class _ChampNombre extends StatelessWidget {
   Widget build(BuildContext context) => TextField(
     controller: c,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9.,]')), LengthLimitingTextInputFormatter(13)],
+    inputFormatters: [const ChiffresLatins(), FilteringTextInputFormatter.allow(RegExp('[0-9.,]')), LengthLimitingTextInputFormatter(13)],
     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
     decoration: InputDecoration(labelText: libelle, suffixText: suffixe),
     onChanged: (_) => onChange(),
@@ -680,7 +680,7 @@ class _LigneTel {
   String? calcule;
   String? aide;
   String get nom => designation.text.trim();
-  int get q => int.tryParse(quantite.text) ?? 0;
+  int get q => lireEntier(quantite.text) ?? 0;
   void dispose() {
     designation.dispose();
     quantite.dispose();
@@ -1191,7 +1191,7 @@ class _FeuilleEnvoiSTState extends ConsumerState<_FeuilleEnvoiST> with _Feuille 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final max = widget.p['envoyables'] as int, q = int.tryParse(_q.text) ?? 0;
+    final max = widget.p['envoyables'] as int, q = lireEntier(_q.text) ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1259,7 +1259,7 @@ class _FeuilleReceptionSTState extends ConsumerState<_FeuilleReceptionST> with _
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final b = int.tryParse(_bonnes.text) ?? 0, r = int.tryParse(_refusees.text) ?? 0;
+    final b = lireEntier(_bonnes.text) ?? 0, r = lireEntier(_refusees.text) ?? 0;
     final reste = _total - b - r;
     void maj() => setState(() {});
     return Column(
@@ -1562,7 +1562,7 @@ class _FeuilleDevisState extends ConsumerState<_FeuilleDevis> with _Feuille {
   Widget build(BuildContext context) {
     final l = context.l10n;
     void maj() => setState(() {});
-    final validite = int.tryParse(_validite.text) ?? 0;
+    final validite = lireEntier(_validite.text) ?? 0;
     final pret = _client != null && validite > 0 && _lignes.every((x) => x.nom.isNotEmpty && x.q > 0 && _nombre(x.prix) != null);
     final total = _lignes.fold<double>(0, (t, x) => t + x.q * (_nombre(x.prix) ?? 0));
     return Column(
@@ -1621,7 +1621,7 @@ class _FeuilleDevisState extends ConsumerState<_FeuilleDevis> with _Feuille {
         TextField(
           controller: _validite,
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+          inputFormatters: [const ChiffresLatins(), FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
           decoration: InputDecoration(labelText: l.devisValidite, suffixText: l.jours),
           onChanged: (_) => maj(),
         ),

@@ -34,6 +34,7 @@ import '../production/plan_widgets.dart';
 import '../production/stock_page.dart' show libelleForme, libelleOrigine, libelleUnite, libellesCotes, quantiteStock;
 import '../settings/acces_dialog.dart';
 import '../settings/clients_tab.dart' show messageErreurClient;
+import '../commun/saisie_nombres.dart';
 
 part 'ecrans_bureau_suite.dart';
 
@@ -606,7 +607,17 @@ class _CarteMachine extends StatelessWidget {
       child: ListTile(
         leading: Icon(Icons.precision_manufacturing_outlined, color: couleur, size: 30),
         title: Text('${m['nom']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: m['piece'] == null ? null : Text([m['piece'], if (m['ouvrier'] != null) m['ouvrier']].join('\n')),
+        subtitle: m['piece'] == null
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // « N° · désignation » : le N° reste entier, même avec un texte agrandi.
+                  for (final (i, t) in '${m['piece']}'.split(' · ').indexed)
+                    if (i == 0) FittedBox(fit: BoxFit.scaleDown, child: Text(ltr(t), maxLines: 1)) else Text(t),
+                  if (m['ouvrier'] != null) Text('${m['ouvrier']}'),
+                ],
+              ),
         isThreeLine: m['piece'] != null && m['ouvrier'] != null,
         trailing: Column(
           mainAxisSize: MainAxisSize.min,
@@ -995,7 +1006,7 @@ class _Quantite extends StatelessWidget {
   final VoidCallback onChange;
 
   void _bouger(int d) {
-    c.text = '${((int.tryParse(c.text) ?? 0) + d).clamp(min, max)}';
+    c.text = '${((lireEntier(c.text) ?? 0) + d).clamp(min, max)}';
     onChange();
   }
 
@@ -1009,7 +1020,7 @@ class _Quantite extends StatelessWidget {
           controller: c,
           textAlign: TextAlign.center,
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+          inputFormatters: [const ChiffresLatins(), FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
           decoration: InputDecoration(labelText: libelle),
           onChanged: (_) => onChange(),
@@ -1054,7 +1065,7 @@ class _FeuilleAffecterState extends ConsumerState<_FeuilleAffecter> with _Feuill
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final q = int.tryParse(_q.text) ?? 0;
+    final q = lireEntier(_q.text) ?? 0;
     final ouvriers = _ouvriers;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1197,7 +1208,7 @@ class _Op {
   Donnees get donnees => {
     'description': description.text.trim(),
     'type': type,
-    'minutes': double.tryParse(minutes.text.trim().replaceAll(',', '.')),
+    'minutes': lireNombre(minutes.text),
     'premiere': premiere,
     'controleApres': controleApres,
     'nature': nature,
@@ -1315,7 +1326,11 @@ class _FeuilleGammeState extends ConsumerState<_FeuilleGamme> with _Feuille {
                 key: Key('tel-op-min-$i'),
                 controller: o.minutes,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9.,]')), LengthLimitingTextInputFormatter(8)],
+                inputFormatters: [
+                  const ChiffresLatins(),
+                  FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+                  LengthLimitingTextInputFormatter(8),
+                ],
                 decoration: InputDecoration(labelText: l.minParPiece),
               ),
               ExpansionTile(
@@ -1492,7 +1507,7 @@ class _FeuilleBesoinState extends ConsumerState<_FeuilleBesoin> with _Feuille {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final q = double.tryParse(_q.text.replaceAll(',', '.')) ?? 0;
+    final q = lireNombre(_q.text) ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1517,7 +1532,11 @@ class _FeuilleBesoinState extends ConsumerState<_FeuilleBesoin> with _Feuille {
         TextField(
           controller: _q,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9.,]')), LengthLimitingTextInputFormatter(10)],
+          inputFormatters: [
+            const ChiffresLatins(),
+            FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+            LengthLimitingTextInputFormatter(10),
+          ],
           decoration: InputDecoration(labelText: l.quantite),
           onChanged: (_) => setState(() {}),
         ),
@@ -1671,7 +1690,7 @@ class _FeuilleAchatState extends ConsumerState<_FeuilleAchat> with _Feuille {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    double lire(TextEditingController c) => double.tryParse(c.text.replaceAll(',', '.')) ?? 0;
+    double lire(TextEditingController c) => lireNombre(c.text) ?? 0;
     final q = lire(_q), qs = lire(_qStock);
     final connus = [for (final f in widget.d['fournisseurs'] as List? ?? const []) '$f'];
     final article = _articles.where((a) => a['id'] == _article).firstOrNull;
@@ -1681,7 +1700,7 @@ class _FeuilleAchatState extends ConsumerState<_FeuilleAchat> with _Feuille {
       key: cle,
       controller: c,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9.,]')), LengthLimitingTextInputFormatter(10)],
+      inputFormatters: [const ChiffresLatins(), FilteringTextInputFormatter.allow(RegExp('[0-9.,]')), LengthLimitingTextInputFormatter(10)],
       style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
       decoration: InputDecoration(labelText: libelle, errorText: erreur, suffixText: suffixe),
       onChanged: (_) => setState(() {}),
@@ -1832,11 +1851,11 @@ class _FeuilleControleState extends ConsumerState<_FeuilleControle> with _Feuill
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final controlee = int.tryParse(_controlee.text) ?? 0, rejet = int.tryParse(_rejetee.text) ?? 0;
+    final controlee = lireEntier(_controlee.text) ?? 0, rejet = lireEntier(_rejetee.text) ?? 0;
     void maj() => setState(() {});
     final valable =
         controlee > 0 &&
-        controlee <= (widget.p['quantite'] as int) &&
+        controlee <= _aControler(widget.p) &&
         rejet <= controlee &&
         (rejet == 0 || _motif != null || _texte.text.trim().isNotEmpty);
     return Column(
@@ -1848,7 +1867,7 @@ class _FeuilleControleState extends ConsumerState<_FeuilleControle> with _Feuill
           style: const TextStyle(color: AppColors.texteSecondaire),
         ),
         const SizedBox(height: 14),
-        _Quantite(c: _controlee, libelle: l.quantiteControlee, min: 1, max: widget.p['quantite'] as int, onChange: maj),
+        _Quantite(c: _controlee, libelle: l.quantiteControlee, min: 1, max: _aControler(widget.p), onChange: maj),
         const SizedBox(height: 14),
         _Quantite(key: const Key('tel-rejetee'), c: _rejetee, libelle: l.quantiteRejetee, max: controlee, onChange: maj),
         if (rejet > 0) ...[
@@ -1963,7 +1982,7 @@ class _FeuilleLivraisonState extends ConsumerState<_FeuilleLivraison> with _Feui
     final l = context.l10n;
     final quantites = {
       for (final e in _q.entries)
-        if ((int.tryParse(e.value.text) ?? 0) > 0) e.key: int.parse(e.value.text),
+        if ((lireEntier(e.value.text) ?? 0) > 0) e.key: lireEntier(e.value.text)!,
     };
     final valable = quantites.isNotEmpty && _pieces.every((p) => (quantites[p['id']] ?? 0) <= (p['pretes'] as int));
     return Column(

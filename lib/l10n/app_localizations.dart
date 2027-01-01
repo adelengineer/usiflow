@@ -9526,7 +9526,7 @@ abstract class AppLocalizations {
   /// No description provided for @trouvees.
   ///
   /// In fr, this message translates to:
-  /// **'{n} trouvées'**
+  /// **'{n, plural, =0{aucune trouvée} =1{1 trouvée} other{{n} trouvées}}'**
   String trouvees(int n);
 
   /// No description provided for @aucunDansCetteFile.
@@ -11070,6 +11070,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réception de la matière'**
   String get receptionFournisseurTitre;
+
+  /// No description provided for @auMaximum.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} au maximum'**
+  String auMaximum(int n);
+
+  /// No description provided for @tropRecues.
+  ///
+  /// In fr, this message translates to:
+  /// **'{recues} saisies, mais seulement {envoyees} envoyées'**
+  String tropRecues(int recues, int envoyees);
+
+  /// No description provided for @remiseTropGrande.
+  ///
+  /// In fr, this message translates to:
+  /// **'La remise dépasse le total du BL'**
+  String get remiseTropGrande;
 }
 
 class _AppLocalizationsDelegate

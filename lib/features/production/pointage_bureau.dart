@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +12,7 @@ import '../../providers.dart';
 import '../commun/widgets.dart';
 import 'atelier_pages.dart' show SaisieFicheDialog;
 import 'commun_production.dart';
+import '../commun/saisie_nombres.dart';
 
 enum ActionPointage { demarrer, reprendre, pause, terminer }
 
@@ -156,8 +156,8 @@ class _PointageBureauDialogState extends ConsumerState<PointageBureauDialog> {
         (forcer) => repo.terminerBureau(
           id,
           heure: heure,
-          quantite: int.tryParse(_qte.text) ?? 0,
-          rebut: int.tryParse(_rebut.text) ?? 0,
+          quantite: lireEntier(_qte.text) ?? 0,
+          rebut: lireEntier(_rebut.text) ?? 0,
           motifRebut: _motifRebut.text,
           forcer: forcer,
           acteur: acteur,
@@ -207,8 +207,8 @@ class _PointageBureauDialogState extends ConsumerState<PointageBureauDialog> {
     final terminer = widget.action == ActionPointage.terminer;
     final pause = widget.action == ActionPointage.pause;
     final motifs = pause ? ref.watch(motifsActifsProvider(TypeMotif.pause)).value ?? const [] : const [];
-    final q = int.tryParse(_qte.text);
-    final reb = int.tryParse(_rebut.text) ?? 0;
+    final q = lireEntier(_qte.text);
+    final reb = lireEntier(_rebut.text) ?? 0;
     final max = t.affectation.quantite;
     final reste = max - (q ?? 0);
     final tropTot = _heure != null && t.dernierHorodatage != null && _heure!.isBefore(t.dernierHorodatage!);
@@ -247,6 +247,7 @@ class _PointageBureauDialogState extends ConsumerState<PointageBureauDialog> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ChoiceChip(
                   key: const Key('pc-maintenant'),
@@ -304,7 +305,7 @@ class _PointageBureauDialogState extends ConsumerState<PointageBureauDialog> {
                     child: TextField(
                       key: const Key('pc-quantite'),
                       controller: _qte,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      inputFormatters: saisieEntier,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         labelText: l.pcQuantiteBonne,
@@ -318,7 +319,7 @@ class _PointageBureauDialogState extends ConsumerState<PointageBureauDialog> {
                     child: TextField(
                       key: const Key('pc-rebut'),
                       controller: _rebut,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      inputFormatters: saisieEntier,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(labelText: l.piecesRatees),
                     ),

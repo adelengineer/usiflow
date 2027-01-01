@@ -5443,7 +5443,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String trouvees(int n) {
-    return '$n trouvées';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n trouvées',
+      one: '1 trouvée',
+      zero: 'aucune trouvée',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6381,4 +6388,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get receptionFournisseurTitre => 'Réception de la matière';
+
+  @override
+  String auMaximum(int n) {
+    return '$n au maximum';
+  }
+
+  @override
+  String tropRecues(int recues, int envoyees) {
+    return '$recues saisies, mais seulement $envoyees envoyées';
+  }
+
+  @override
+  String get remiseTropGrande => 'La remise dépasse le total du BL';
 }

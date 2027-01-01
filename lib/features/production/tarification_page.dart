@@ -43,6 +43,10 @@ class TarificationPage extends ConsumerWidget {
 /// Clé : pièce, retouche facturée (R2), frais divers (R4) encodés « libellé\tmontant » par ligne.
 final _rebutProvider = FutureProvider.autoDispose.family<int, String>((ref, pieceId) => ref.watch(fluxRepoProvider).quantiteRebut(pieceId));
 
+final _coutsConnusProvider = FutureProvider.autoDispose.family<({double matiere, double exterieur}), String>(
+  (ref, pieceId) => ref.watch(tarificationRepoProvider).coutsConnus(pieceId),
+);
+
 final _propositionProvider = FutureProvider.family<PropositionPrix?, (String, bool, String)>(
   (ref, k) => ref
       .watch(tarificationRepoProvider)
@@ -92,7 +96,7 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
   /// divisé par 82 alors que 79 partent chez le client donnait une facture trop basse.
   int get _quantite => max(1, widget.p.piece.quantite - (ref.read(_rebutProvider(widget.p.piece.id)).value ?? 0));
 
-  double? _lire() => double.tryParse(_prix.text.trim().replaceAll(',', '.'));
+  double? _lire() => lireNombre(_prix.text);
 
   void _saisi(String _) => setState(() {
     final v = _lire();
@@ -117,8 +121,8 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
 
   String get _cleFrais => [
     for (final (a, b) in _frais)
-      if ((double.tryParse(b.text.trim().replaceAll(',', '.')) ?? 0) > 0)
-        '${a.text.trim().isEmpty ? '—' : a.text.trim().replaceAll('\t', ' ').replaceAll('\n', ' ')}\t${double.parse(b.text.trim().replaceAll(',', '.'))}',
+      if ((lireNombre(b.text) ?? 0) > 0)
+        '${a.text.trim().isEmpty ? '—' : a.text.trim().replaceAll('\t', ' ').replaceAll('\n', ' ')}\t${lireNombre(b.text)!}',
   ].join('\n');
 
   @override
@@ -168,8 +172,13 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
           children: [
             if (temps != null) ligne(l.tempsReel, formatDuree(Duration(minutes: temps.round()))),
             if (prop.isLoading) const LinearProgressIndicator(),
-            if (pr == null && prop.hasValue)
+            if (pr == null && prop.hasValue) ...[
+              if (ref.watch(_coutsConnusProvider(widget.p.piece.id)).value case final c?) ...[
+                if (c.matiere > 0) ligne(l.elementMatiere, montantDa(context, c.matiere)),
+                if (c.exterieur > 0) ligne(l.elementExterieur, montantDa(context, c.exterieur)),
+              ],
               Text(l.aucuneMethodeTarif, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            ],
             if (pr != null) ...[
               const Divider(),
               ligne(l.elementTemps, montantDa(context, pr.coutTemps)),
@@ -213,7 +222,7 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
                         child: TextField(
                           key: Key('frais-montant-$i'),
                           controller: b,
-                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                          inputFormatters: saisieNombre,
                           decoration: const InputDecoration(isDense: true, suffixText: 'DA'),
                           onChanged: (_) => setState(() {}),
                         ),
@@ -295,7 +304,7 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
               controller: _prix,
               autofocus: true,
               onChanged: _saisi,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              inputFormatters: saisieNombre,
               decoration: InputDecoration(labelText: _total ? l.prixTotalHt : l.prixUnitaire),
             ),
             if (_quantite > 1 && _unitaire != null)

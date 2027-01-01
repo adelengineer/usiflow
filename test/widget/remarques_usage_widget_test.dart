@@ -166,6 +166,23 @@ void main() {
     await fermer(tester, a.c.db);
   });
 
+  testWidgets('Recherche gardée en revenant sur l’écran, puis « Effacer les filtres » : le champ se vide aussi', (tester) async {
+    final a = await _ouvrir(tester, n: 1, avant: (a) => a.aLivrer(a.pieces[0]));
+    await _aller(tester, 'livraison');
+    await tester.enterText(find.byKey(const Key('livraison-recherche')), 'introuvable');
+    await stabiliser(tester);
+    await _aller(tester, 'controle');
+    await _aller(tester, 'livraison');
+    String champ() => tester.widget<TextField>(find.byKey(const Key('livraison-recherche'))).controller!.text;
+    expect(champ(), 'introuvable');
+    await tester.tap(find.text('Effacer les filtres').last);
+    await stabiliser(tester);
+    expect(find.byKey(Key('bl-qte-${a.pieces[0]}')), findsOneWidget);
+    expect(champ(), isEmpty, reason: 'la liste est entière : le champ ne doit plus montrer l’ancienne recherche');
+    await tester.pump(const Duration(seconds: 6));
+    await fermer(tester, a.c.db);
+  });
+
   testWidgets('Livraison : toutes les pièces du client restent visibles, quantités à jour après un BL partiel, état de paiement', (
     tester,
   ) async {

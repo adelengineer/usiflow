@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,6 +22,7 @@ import 'livraison_actions.dart';
 
 export 'livraison_actions.dart' show libelleModePaiement, EncaisserDialog;
 import 'whatsapp_dialog.dart';
+import '../commun/saisie_nombres.dart';
 
 final aLivrerProvider = StreamProvider<List<PieceALivrer>>((ref) => ref.watch(livraisonsRepoProvider).surveillerALivrer());
 
@@ -255,7 +255,7 @@ class _BlClientState extends ConsumerState<_BlClient> with AutomaticKeepAliveCli
       final q = _qte[p.piece.id];
       if (q == null || q.$2 == p.disponible) continue;
       change = true;
-      final n = int.tryParse(q.$1.text);
+      final n = lireEntier(q.$1.text);
       final garder = !_apresBl && n != null && n != q.$2 && n <= p.disponible;
       _qte[p.piece.id] = (TextEditingController(text: garder ? q.$1.text : '${p.disponible}'), p.disponible);
       WidgetsBinding.instance.addPostFrameCallback((_) => q.$1.dispose());
@@ -384,7 +384,7 @@ class _BlClientState extends ConsumerState<_BlClient> with AutomaticKeepAliveCli
                           controller: _c(p),
                           enabled: peut,
                           onChanged: (_) => updateKeepAlive(),
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          inputFormatters: saisieEntier,
                           decoration: InputDecoration(isDense: true, labelText: l.aLivrer),
                         ),
                       ),

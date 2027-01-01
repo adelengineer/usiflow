@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +17,7 @@ import 'commandes_page.dart' show peutConfirmer;
 import 'commun_production.dart';
 import 'etapes_pages.dart' show formaterQuantiteAchat;
 import 'stock_page.dart' show libelleUnite;
+import '../commun/saisie_nombres.dart';
 
 /// Achats au-delà de « matière prête » : besoins, commandes fournisseur en cours,
 /// réceptions, bon de commande fournisseur (BCF), manque matière à la machine.
@@ -28,8 +28,8 @@ final _fournisseursProvider = FutureProvider<List<String>>((ref) {
   return ref.watch(fluxRepoProvider).fournisseursConnus();
 });
 
-double? _lire(String s) => double.tryParse(s.trim().replaceAll(',', '.'));
-final _nombres = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
+double? _lire(String s) => lireNombre(s);
+final _nombres = saisieNombre;
 
 /// Panneau « Commandes fournisseur en cours » (à droite de l'écran Achats).
 class PanneauAchatsEnCours extends ConsumerStatefulWidget {
@@ -685,7 +685,7 @@ class _LancerPartielDialogState extends ConsumerState<LancerPartielDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final total = widget.piece.piece.quantite;
-    final q = int.tryParse(_qte.text) ?? 0;
+    final q = lireEntier(_qte.text) ?? 0;
     return AlertDialog(
       title: Text(l.lancerPartielTitre),
       content: SizedBox(
@@ -702,7 +702,7 @@ class _LancerPartielDialogState extends ConsumerState<LancerPartielDialog> {
               key: const Key('lancer-quantite'),
               controller: _qte,
               autofocus: true,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: saisieEntier,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l.piecesALancer,

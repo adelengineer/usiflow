@@ -12,6 +12,7 @@ import '../../providers.dart';
 import '../commun/erreurs.dart';
 import '../commun/widgets.dart';
 import 'machines_tab.dart';
+import '../commun/saisie_nombres.dart';
 
 final rolesActifsProvider = FutureProvider<List<Role>>((ref) => ref.watch(rolesRepoProvider).rolesActifs());
 
@@ -199,7 +200,11 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
                         controller: _pin,
                         obscureText: true,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(AppConfig.longueurPin)],
+                        inputFormatters: [
+                          const ChiffresLatins(),
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(AppConfig.longueurPin),
+                        ],
                         decoration: InputDecoration(
                           labelText: l.pin(AppConfig.longueurPin),
                           helperText: conserver ?? (ouvrier ? l.pinSansTelephone : null),

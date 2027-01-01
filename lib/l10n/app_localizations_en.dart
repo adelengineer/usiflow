@@ -6342,4 +6342,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receptionFournisseurTitre => 'Receive material';
+
+  @override
+  String auMaximum(int n) {
+    return '$n at most';
+  }
+
+  @override
+  String tropRecues(int recues, int envoyees) {
+    return '$recues entered, but only $envoyees were sent';
+  }
+
+  @override
+  String get remiseTropGrande =>
+      'The discount is more than the delivery note total';
 }

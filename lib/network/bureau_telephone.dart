@@ -36,6 +36,7 @@ import '../domain/dimension_matiere.dart';
 import '../domain/etapes.dart';
 import '../domain/natures_operation.dart';
 import '../domain/permissions.dart';
+import '../core/util/nombres.dart';
 
 part 'bureau_telephone_suite.dart';
 
@@ -441,6 +442,7 @@ class BureauTelephone {
     required String utilisateurId,
     required String appareilId,
   }) async {
+    if (!_raisonnable(d)) throw BureauException.requete;
     final suite = BureauTelephoneSuite._ecranDe(action, d);
     if (suite != null) {
       final (e, voirSuffit) = suite;
@@ -478,6 +480,8 @@ class BureauTelephone {
     switch (action) {
       case 'affecter':
         await encoreA(lire('piece'), EtapeCode.fabrication);
+        await _existe(db.machines, lire('machine'));
+        await _existe(db.utilisateurs, lire('ouvrier'));
         await atelier.affecter(
           pieceId: lire('piece'),
           machineId: lire('machine'),
@@ -498,6 +502,7 @@ class BureauTelephone {
         final lu = DateTime.tryParse(lire<String>('lu')) ?? (throw BureauException.requete);
         final m = lire<bool>('quandMeme') ? null : await historique.modifieeDepuis(pieceIds: [id], depuis: lu, moi: acteur);
         if (m != null) throw const BureauException('modifiee');
+        if (lire<String?>('matiere') case final m?) await _existe(db.matieres, m);
         final ops = [
           for (final o in lire<List<dynamic>>('operations'))
             if (o is Map<String, dynamic>) o else throw BureauException.requete,
@@ -576,7 +581,10 @@ class BureauTelephone {
       case 'livrer':
         final droits = await roles.permissionsDe(utilisateurId);
         final client = lire<String>('client');
-        final quantites = {for (final e in lire<Map<String, dynamic>>('quantites').entries) e.key: (e.value as num).toInt()};
+        final quantites = {
+          for (final MapEntry(:key, :value) in lire<Map<String, dynamic>>('quantites').entries)
+            key: value is num ? value.toInt() : throw BureauException.requete,
+        };
         // Un BL = un client : chaque pièce doit être prête, et à lui.
         final siennes = {
           for (final p in await livraisons.surveillerALivrer().first)
@@ -595,6 +603,24 @@ class BureauTelephone {
     }
     return const {};
   }
+
+  /// Supprimé entre l'affichage et l'appui, ou inconnu : refus clair, pas une erreur du Serveur.
+  Future<void> _existe<T extends Table, R>(TableInfo<T, R> table, String id) async {
+    final r = await db
+        .customSelect('SELECT 1 FROM "${table.actualTableName}" WHERE id = ?1 AND supprime = 0', variables: [Variable(id)])
+        .get();
+    if (r.isEmpty) throw const BureauException('deja_fait');
+  }
+
+  /// Un nombre infini ou énorme (faute de frappe) fausserait les totaux pour toujours.
+  static bool _raisonnable(Object? v) => switch (v) {
+    final num n => n.isFinite && n.abs() <= montantMax,
+    final List<dynamic> l => l.every(_raisonnable),
+    final Map<dynamic, dynamic> m => m.entries.every(
+      (e) => _raisonnable(e.value) && !('${e.key}'.startsWith('quantite') && e.value is num && (e.value as num).abs() > quantiteMax),
+    ),
+    _ => true,
+  };
 
   Future<void> _commenter(String pieceId, String texte, Acteur acteur) => db.transaction(() async {
     final now = horloge.maintenant();

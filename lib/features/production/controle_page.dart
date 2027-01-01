@@ -184,12 +184,13 @@ class _ControleDialogState extends ConsumerState<ControleDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final rejet = int.tryParse(_rejetee.text) ?? 0;
+    final rejet = lireEntier(_rejetee.text) ?? 0;
     final motifs = ref.watch(motifsActifsProvider(TypeMotif.rejet)).value ?? const <Motif>[];
-    final chiffres = [FilteringTextInputFormatter.digitsOnly];
+    final chiffres = saisieEntier;
     final p = widget.p;
     final c = widget.c;
-    final controlee = int.tryParse(_controlee.text) ?? 0;
+    final controlee = lireEntier(_controlee.text) ?? 0;
+    final trop = controlee > _restant(), tropRejet = rejet > controlee;
     final decisions = [_Decision.retouche, if (c == null) _Decision.rebut, _Decision.refaire, _Decision.derogation];
     return AlertDialog(
       title: Text(
@@ -244,7 +245,7 @@ class _ControleDialogState extends ConsumerState<ControleDialog> {
                       key: const Key('controle-quantite'),
                       controller: _controlee,
                       inputFormatters: chiffres,
-                      decoration: InputDecoration(labelText: l.quantiteControlee),
+                      decoration: InputDecoration(labelText: l.quantiteControlee, errorText: trop ? l.auMaximum(_restant()) : null),
                       onChanged: (_) => setState(() {}),
                     ),
                   ),
@@ -254,13 +255,13 @@ class _ControleDialogState extends ConsumerState<ControleDialog> {
                       key: const Key('controle-rejet'),
                       controller: _rejetee,
                       inputFormatters: chiffres,
-                      decoration: InputDecoration(labelText: l.quantiteRejetee),
+                      decoration: InputDecoration(labelText: l.quantiteRejetee, errorText: tropRejet ? l.auMaximum(controlee) : null),
                       onChanged: (_) => setState(() {}),
                     ),
                   ),
                 ],
               ),
-              if (rejet > 0) ...[
+              if (rejet > 0 && !tropRejet) ...[
                 const SizedBox(height: 14),
                 Text(
                   l.motifRejet,
@@ -340,44 +341,46 @@ class _ControleDialogState extends ConsumerState<ControleDialog> {
         FilledButton(
           key: const Key('controle-valider'),
           style: rejet > 0 && _decision != _Decision.derogation ? FilledButton.styleFrom(backgroundColor: AppColors.rouge) : null,
-          onPressed: () async {
-            final perdu = rejet > 0 && (_decision == _Decision.rebut || _decision == _Decision.refaire);
-            final accord = rejet > 0 && _decision == _Decision.derogation ? _accord.text : null;
-            final flux = ref.read(fluxRepoProvider);
-            final acteur = ref.read(acteurProvider);
-            final ok = await executer(
-              context,
-              () => c != null
-                  ? flux.enregistrerControleIntermediaire(
-                      c.operation.id,
-                      quantiteControlee: controlee,
-                      quantiteRejetee: rejet,
-                      motifId: rejet > 0 ? _motif : null,
-                      motifTexte: rejet > 0 ? _texte.text : null,
-                      rebut: perdu,
-                      derogationAccord: accord,
-                      acteur: acteur,
-                    )
-                  : flux.enregistrerControle(
-                      p!.piece.id,
-                      quantiteControlee: controlee,
-                      quantiteRejetee: rejet,
-                      motifId: rejet > 0 ? _motif : null,
-                      motifTexte: rejet > 0 ? _texte.text : null,
-                      mode: _mode,
-                      rebut: perdu,
-                      refaire: rejet > 0 && _decision == _Decision.refaire,
-                      derogationAccord: accord,
-                      acteur: acteur,
-                    ),
-              succes: c != null
-                  ? l.controleFait
-                  : rejet == 0 || _decision == _Decision.derogation
-                  ? l.controleConforme
-                  : (perdu ? l.controleRebut(rejet) : l.controleRejete),
-            );
-            if (ok && context.mounted) Navigator.of(context).pop();
-          },
+          onPressed: trop || tropRejet || controlee == 0
+              ? null
+              : () async {
+                  final perdu = rejet > 0 && (_decision == _Decision.rebut || _decision == _Decision.refaire);
+                  final accord = rejet > 0 && _decision == _Decision.derogation ? _accord.text : null;
+                  final flux = ref.read(fluxRepoProvider);
+                  final acteur = ref.read(acteurProvider);
+                  final ok = await executer(
+                    context,
+                    () => c != null
+                        ? flux.enregistrerControleIntermediaire(
+                            c.operation.id,
+                            quantiteControlee: controlee,
+                            quantiteRejetee: rejet,
+                            motifId: rejet > 0 ? _motif : null,
+                            motifTexte: rejet > 0 ? _texte.text : null,
+                            rebut: perdu,
+                            derogationAccord: accord,
+                            acteur: acteur,
+                          )
+                        : flux.enregistrerControle(
+                            p!.piece.id,
+                            quantiteControlee: controlee,
+                            quantiteRejetee: rejet,
+                            motifId: rejet > 0 ? _motif : null,
+                            motifTexte: rejet > 0 ? _texte.text : null,
+                            mode: _mode,
+                            rebut: perdu,
+                            refaire: rejet > 0 && _decision == _Decision.refaire,
+                            derogationAccord: accord,
+                            acteur: acteur,
+                          ),
+                    succes: c != null
+                        ? l.controleFait
+                        : rejet == 0 || _decision == _Decision.derogation
+                        ? l.controleConforme
+                        : (perdu ? l.controleRebut(rejet) : l.controleRejete),
+                  );
+                  if (ok && context.mounted) Navigator.of(context).pop();
+                },
           child: Text(rejet > 0 && _decision != _Decision.derogation ? l.rejeter : l.valider),
         ),
       ],

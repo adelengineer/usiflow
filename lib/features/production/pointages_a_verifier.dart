@@ -12,6 +12,7 @@ import '../commun/widgets.dart';
 import 'aller_a.dart';
 import 'commun_production.dart';
 import 'messages_atelier.dart';
+import '../commun/saisie_nombres.dart';
 
 /// Horaires de travail de l'atelier (Paramètres) : sert à repérer les temps à vérifier.
 final horairesProvider = StreamProvider<HorairesTravail>(
@@ -101,7 +102,7 @@ class _CartePointagesAVerifierState extends ConsumerState<CartePointagesAVerifie
                       final h = await _choisirHeure(context, t.dernierHorodatage!.toLocal(), heureDefaut: horaires.finMinutes);
                       if (h == null || !context.mounted) return;
                       final q = await demanderTexte(context, titre: l.combienFaites, initial: '${t.affectation.quantite}');
-                      final n = int.tryParse(q ?? '');
+                      final n = lireEntier(q);
                       if (n == null || !context.mounted) return;
                       await executer(
                         context,
@@ -162,7 +163,7 @@ class _CartePointagesAVerifierState extends ConsumerState<CartePointagesAVerifie
                               titre: l.corrigerQuantite,
                               initial: '${(p.pointage.quantiteFaite ?? 0) - p.pointage.ecartFlux!}',
                             );
-                            final n = int.tryParse(q ?? '');
+                            final n = lireEntier(q);
                             if (n == null || !context.mounted) return;
                             await executer(
                               context,
@@ -305,7 +306,7 @@ class _CarteHorairesState extends ConsumerState<CarteHoraires> {
                   child: TextField(
                     key: const Key('horaires-tolerance'),
                     controller: _tolerance,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    inputFormatters: saisieEntier,
                     decoration: InputDecoration(labelText: l.toleranceMinutes, isDense: true),
                   ),
                 ),
@@ -347,7 +348,7 @@ class _CarteHorairesState extends ConsumerState<CarteHoraires> {
                   pauseDebutMinutes: pd,
                   pauseFinMinutes: pf,
                   joursRepos: {..._repos},
-                  toleranceMinutes: int.tryParse(_tolerance.text) ?? 30,
+                  toleranceMinutes: lireEntier(_tolerance.text) ?? 30,
                 );
                 await executer(
                   context,

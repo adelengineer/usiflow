@@ -315,7 +315,8 @@ extension BureauTelephoneSuite on BureauTelephone {
       final t = lire<String?>(k);
       if (t == null) return null;
       final v = DateTime.tryParse(t);
-      return v == null ? throw BureauException.requete : DateTime(v.year, v.month, v.day, 12);
+      if (v == null || v.year < 2000 || v.year > 2100) throw BureauException.requete;
+      return DateTime(v.year, v.month, v.day, 12);
     }
 
     DateTime delai() => delaiDuJour(jour('delai') ?? (throw BureauException.requete));
@@ -331,13 +332,6 @@ extension BureauTelephoneSuite on BureauTelephone {
 
     Future<void> licence() async {
       if (await _licenceExpiree()) throw const BureauException('licence_expiree');
-    }
-
-    Future<void> existe<T extends Table, R>(TableInfo<T, R> table, String id) async {
-      final r = await db
-          .customSelect('SELECT 1 FROM "${table.actualTableName}" WHERE id = ?1 AND supprime = 0', variables: [Variable(id)])
-          .get();
-      if (r.isEmpty) throw const BureauException('deja_fait');
     }
 
     switch (action) {
@@ -388,7 +382,7 @@ extension BureauTelephoneSuite on BureauTelephone {
         voirClients();
         await licence();
         final client = lire<String>('client');
-        await existe(db.clients, client);
+        await _existe(db.clients, client);
         final connus = {for (final a in await _commandesRepo.articlesDuClient(client)) a.designation: a};
         final toutes = lignes();
         if (toutes.length > 200) throw BureauException.requete;
@@ -438,7 +432,7 @@ extension BureauTelephoneSuite on BureauTelephone {
         });
       case 'delaiCommande':
         final id = lire<String>('commande');
-        await existe(db.commandes, id);
+        await _existe(db.commandes, id);
         await ChangementsCommandeRepository(
           db,
           historique,
@@ -462,7 +456,7 @@ extension BureauTelephoneSuite on BureauTelephone {
         };
       case 'stock':
         final article = lire<String>('article'), q = nombre('quantite'), note = lire<String?>('note');
-        await existe(db.articlesStock, article);
+        await _existe(db.articlesStock, article);
         switch (lire<String>('type')) {
           case 'entree':
             await flux.stock.entree(article, quantite: q, note: note, acteur: acteur);
@@ -477,6 +471,7 @@ extension BureauTelephoneSuite on BureauTelephone {
       case 'creerArticle':
         final unite = lire<String>('unite');
         if (!const {'m', 'kg', 'piece'}.contains(unite)) throw BureauException.requete;
+        if (lire<String?>('matiere') case final m?) await _existe(db.matieres, m);
         await db.transaction(() async {
           final id = await flux.stock.enregistrer(
             matiereId: lire<String?>('matiere'),
@@ -499,7 +494,7 @@ extension BureauTelephoneSuite on BureauTelephone {
           acteur: acteur,
         );
       case 'recevoirSousTraitance':
-        await existe(db.sousTraitances, lire('envoi'));
+        await _existe(db.sousTraitances, lire('envoi'));
         await atelier.recevoirSousTraitance(
           lire('envoi'),
           bonnes: lire('bonnes'),
@@ -509,7 +504,7 @@ extension BureauTelephoneSuite on BureauTelephone {
         );
       case 'proposerPrix':
         final id = lire<String>('piece');
-        await existe(db.pieces, id);
+        await _existe(db.pieces, id);
         final p = await _tarifs.proposer(id);
         return {
           'minutes': await flux.tempsReelMinutes(id),
@@ -547,7 +542,7 @@ extension BureauTelephoneSuite on BureauTelephone {
       case 'encaisser':
         final bl = lire<String>('bl'), mode = lire<String>('mode');
         if (!modesPaiement.contains(mode)) throw BureauException.requete;
-        await existe(db.livraisons, bl);
+        await _existe(db.livraisons, bl);
         await _encaissements.enregistrer(
           livraisonId: bl,
           montant: nombre('montant'),
@@ -564,9 +559,10 @@ extension BureauTelephoneSuite on BureauTelephone {
         voirClients();
         await licence();
         final client = lire<String>('client');
-        await existe(db.clients, client);
+        await _existe(db.clients, client);
         final toutes = lignes();
         if (toutes.length > 200) throw BureauException.requete;
+        if (lire<int>('validite') case < 1 || > 3650) throw BureauException.requete;
         final saisies = <SaisieLigneDevis>[];
         for (final x in toutes) {
           // Le détail du calcul est gardé avec la ligne, comme sur le PC.
@@ -594,7 +590,7 @@ extension BureauTelephoneSuite on BureauTelephone {
         return {'numero': (await _devisRepo.detail(id)).numeroAffiche};
       case 'statutDevis' || 'refuserDevis' || 'convertirDevis':
         final id = lire<String>('devis');
-        await existe(db.devisEntetes, id);
+        await _existe(db.devisEntetes, id);
         final statut = (await _devisRepo.detail(id)).devis;
         // Changé entre-temps au PC : converti, refusé ou remplacé.
         if (statut.commandeId != null || statut.statut == 'refuse' || statut.statut == 'remplace') throw const BureauException('deja_fait');

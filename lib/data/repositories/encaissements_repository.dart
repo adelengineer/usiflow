@@ -532,6 +532,8 @@ FROM paiement WHERE client_id = ?1 AND supprime = 0 AND statut = 'valide' ''';
         if (montant <= 0 || montant.isNaN) throw const EncaissementException(ErreurEncaissement.montantInvalide);
         if (motif.trim().isEmpty) throw const EncaissementException(ErreurEncaissement.motifObligatoire);
         final d = await detail(livraisonId);
+        // Jamais plus que le BL entier : le surplus deviendrait du crédit pour le client.
+        if (montant > d.aPayer + 0.5) throw const EncaissementException(ErreurEncaissement.montantInvalide);
         final surBl = min(montant, d.reste);
         if (surBl >= 0.5) {
           await enregistrer(livraisonId: livraisonId, montant: surBl, mode: 'avoir', note: motif, acteur: acteur);

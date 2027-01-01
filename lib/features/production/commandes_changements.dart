@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +16,7 @@ import '../../providers.dart';
 import '../commun/filtres.dart' show nomClient;
 import '../commun/widgets.dart';
 import 'commun_production.dart';
+import '../commun/saisie_nombres.dart';
 
 /// Menu d'une commande : modifier les lignes, N° BC client, ajouter une tranche, annuler.
 class MenuCommande extends ConsumerWidget {
@@ -161,10 +161,10 @@ class _ModifierCommandeDialogState extends ConsumerState<ModifierCommandeDialog>
     final donnees = ref.watch(_piecesCommandeProvider(widget.c.commande.id));
     if (_lignes == null && donnees.hasValue) _lignes = [for (final (p, e) in donnees.value!) _LigneModif(p, e)];
     final lignes = _lignes ?? const <_LigneModif>[];
-    double? lirePrix(String s) => s.trim().isEmpty ? null : double.tryParse(s.trim().replaceAll(',', '.'));
+    double? lirePrix(String s) => s.trim().isEmpty ? null : lireNombre(s);
     final erreurs = [
       for (final x in lignes)
-        if ((int.tryParse(x.quantite.text) ?? 0) < (x.e.minimum == 0 ? 1 : x.e.minimum) ||
+        if ((lireEntier(x.quantite.text) ?? 0) < (x.e.minimum == 0 ? 1 : x.e.minimum) ||
             (x.prix.text.trim().isNotEmpty && lirePrix(x.prix.text) == null))
           x.p.id,
     ];
@@ -225,12 +225,12 @@ class _ModifierCommandeDialogState extends ConsumerState<ModifierCommandeDialog>
                       child: TextField(
                         key: Key('modif-quantite-${x.p.id}'),
                         controller: x.quantite,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        inputFormatters: saisieEntier,
                         onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(
                           labelText: l.quantite,
                           isDense: true,
-                          errorText: (int.tryParse(x.quantite.text) ?? 0) < (x.e.minimum == 0 ? 1 : x.e.minimum)
+                          errorText: (lireEntier(x.quantite.text) ?? 0) < (x.e.minimum == 0 ? 1 : x.e.minimum)
                               ? '≥ ${x.e.minimum == 0 ? 1 : x.e.minimum}'
                               : null,
                         ),
@@ -262,7 +262,7 @@ class _ModifierCommandeDialogState extends ConsumerState<ModifierCommandeDialog>
                       child: TextField(
                         key: Key('modif-prix-${x.p.id}'),
                         controller: x.prix,
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        inputFormatters: saisieNombre,
                         onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(labelText: l.prixConvenu, isDense: true, suffixText: 'DA'),
                       ),
@@ -306,7 +306,7 @@ class _ModifierCommandeDialogState extends ConsumerState<ModifierCommandeDialog>
                       await ch.modifierDelaiCommande(widget.c.commande.id, _delai, motif: _motif.text, acteur: acteur);
                     }
                     for (final x in lignes) {
-                      final q = int.parse(x.quantite.text);
+                      final q = lireEntier(x.quantite.text)!;
                       final prix = lirePrix(x.prix.text);
                       final changeDelai = x.delai != x.p.delai;
                       final changePrix = prix != x.p.prixConvenu;
@@ -548,7 +548,7 @@ class _AjouterTrancheDialogState extends ConsumerState<AjouterTrancheDialog> {
     final pieces = [
       for (final (p, _) in ref.watch(_piecesCommandeProvider(widget.c.commande.id)).value ?? const <(Piece, EngagementPiece)>[]) p,
     ];
-    final q = int.tryParse(_quantite.text) ?? 0;
+    final q = lireEntier(_quantite.text) ?? 0;
     return AlertDialog(
       title: Text('${l.ajouterTranche} · ${widget.c.numeroAffiche}'),
       content: SizedBox(
@@ -579,7 +579,7 @@ class _AjouterTrancheDialogState extends ConsumerState<AjouterTrancheDialog> {
             TextField(
               key: const Key('tranche-quantite'),
               controller: _quantite,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: saisieEntier,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(labelText: '${l.quantite} *'),
             ),

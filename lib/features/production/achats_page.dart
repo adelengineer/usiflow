@@ -157,8 +157,8 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final nombres = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
-    double? lire(String s) => double.tryParse(s.replaceAll(',', '.'));
+    final nombres = saisieNombre;
+    double? lire(String s) => lireNombre(s);
     String? quantiteObligatoire(String? v) => (lire(v ?? '') ?? 0) > 0 ? null : l.erreurQuantite;
     String? nombreOptionnel(String? v) => (v ?? '').trim().isEmpty || lire(v!) != null ? null : l.erreurNombre;
     final pr = AchatPropose.calculer(quantitePieces: widget.p.piece.quantite, unite: _unite, brut: widget.p.piece.brut);

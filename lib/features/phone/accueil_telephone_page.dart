@@ -25,6 +25,7 @@ import '../production/plan_widgets.dart';
 import '../setup/scanner_qr_page.dart';
 import 'ecrans_bureau.dart';
 import '../../core/util/delais.dart';
+import '../commun/saisie_nombres.dart';
 
 part 'accueil_telephone_suite.dart';
 
@@ -1060,11 +1061,11 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
     super.dispose();
   }
 
-  int get _nbRebut => int.tryParse(_rebut.text) ?? 0;
+  int get _nbRebut => lireEntier(_rebut.text) ?? 0;
 
   // Quantité affectée = maximum (une faute de frappe ne doit pas donner 22423 pièces).
-  void _changer(int d) => setState(() => _c.text = '${((int.tryParse(_c.text) ?? 0) + d).clamp(0, widget.defaut)}');
-  bool get _tropGrand => (int.tryParse(_c.text) ?? 0) + _nbRebut > widget.defaut;
+  void _changer(int d) => setState(() => _c.text = '${((lireEntier(_c.text) ?? 0) + d).clamp(0, widget.defaut)}');
+  bool get _tropGrand => (lireEntier(_c.text) ?? 0) + _nbRebut > widget.defaut;
 
   @override
   Widget build(BuildContext context) {
@@ -1081,7 +1082,7 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
             controller: _c,
             textAlign: TextAlign.center,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: saisieEntier,
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(errorText: _tropGrand ? '≤ ${widget.defaut}' : null),
@@ -1115,7 +1116,7 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
                       controller: _rebut,
                       textAlign: TextAlign.center,
                       keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      inputFormatters: saisieEntier,
                       style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.rouge),
                       onChanged: (_) => setState(() {}),
                     ),
@@ -1141,7 +1142,7 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
           onPressed: _tropGrand
               ? null
               : () => Navigator.of(context).pop<_ResultatFin>((
-                  bonnes: int.tryParse(_c.text) ?? 0,
+                  bonnes: lireEntier(_c.text) ?? 0,
                   rebut: widget.avecRebut ? _nbRebut : 0,
                   motif: _motif.text.trim().isEmpty ? null : _motif.text.trim(),
                 )),

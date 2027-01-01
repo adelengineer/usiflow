@@ -26,6 +26,7 @@ import '../production/etapes_pages.dart' show formaterQuantiteAchat;
 import '../production/alertes_delai.dart';
 import '../production/commun_production.dart' show ltr, montantDa;
 import '../production/whatsapp_dialog.dart';
+import '../commun/saisie_nombres.dart';
 
 // ======================================================================= Entreprise
 /// Coordonnées de l'atelier (en-tête des BL et factures). Tout est facultatif.
@@ -184,7 +185,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                   controller: _tva,
                   enabled: modifiable,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                  inputFormatters: saisieNombre,
                   decoration: InputDecoration(labelText: l.tvaPct, suffixText: '%', helperText: l.tvaPctAide, helperMaxLines: 2),
                 ),
               ),
@@ -207,7 +208,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                         controller: _timbre[cle],
                         enabled: modifiable,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        inputFormatters: saisieNombre,
                         decoration: InputDecoration(labelText: libelle, suffixText: suffixe, isDense: true),
                       ),
                     ),
@@ -250,7 +251,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                   controller: _joursAlerte,
                   enabled: modifiable,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: saisieEntier,
                   decoration: InputDecoration(labelText: l.joursAlerteDelai, helperText: l.joursAlerteDelaiAide),
                 ),
               ),
@@ -262,7 +263,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                   controller: _joursRelance,
                   enabled: modifiable,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: saisieEntier,
                   decoration: InputDecoration(labelText: l.joursRelanceDevis),
                 ),
               ),
@@ -280,20 +281,20 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                             await repo.ecrire(k, _c[k]!.text.trim(), appareilId: app);
                           }
                           await repo.ecrire(cleModeleWhatsApp, _modeleWhatsApp.text.trim(), appareilId: app);
-                          final tva = double.tryParse(_tva.text.replaceAll(',', '.'));
+                          final tva = lireNombre(_tva.text);
                           await repo.ecrire(EncaissementsRepository.cleTva, tva == null || tva <= 0 ? '' : tva, appareilId: app);
                           for (final e in _timbre.entries) {
-                            final v = double.tryParse(e.value.text.replaceAll(',', '.'));
+                            final v = lireNombre(e.value.text);
                             await repo.ecrire(e.key, v == null || v <= 0 ? '' : v, appareilId: app);
                           }
                           await repo.ecrire(
                             DevisRepository.cleJoursRelance,
-                            (int.tryParse(_joursRelance.text) ?? DevisRepository.joursRelanceDefaut).clamp(1, 90),
+                            (lireEntier(_joursRelance.text) ?? DevisRepository.joursRelanceDefaut).clamp(1, 90),
                             appareilId: app,
                           );
                           await repo.ecrire(
                             cleAlerteDelaiJours,
-                            (int.tryParse(_joursAlerte.text) ?? AppConfig.alerteDelaiJours).clamp(0, 60),
+                            (lireEntier(_joursAlerte.text) ?? AppConfig.alerteDelaiJours).clamp(0, 60),
                             appareilId: app,
                           );
                           if (context.mounted) afficherMessage(context, l.enregistre);
@@ -709,7 +710,7 @@ class _NumerotationTabState extends ConsumerState<NumerotationTab> {
                                     libelle: l.dernierNumeroUtilise,
                                     aide: l.dernierNumeroAide,
                                   );
-                                  final n = int.tryParse(v ?? '');
+                                  final n = lireEntier(v);
                                   if (n == null || !context.mounted) return;
                                   final ok = await ref.read(sequencesRepoProvider).definirDernier(serie, annee: _annee, valeur: n);
                                   if (!context.mounted) return;
@@ -843,7 +844,12 @@ class MatiereDialog extends ConsumerStatefulWidget {
 class _MatiereDialogState extends ConsumerState<MatiereDialog> {
   late final _nom = TextEditingController(text: widget.matiere?.nom ?? '');
   late final _forme = TextEditingController(text: widget.matiere?.forme ?? '');
-  late final _prix = TextEditingController(text: switch (widget.matiere?.prixUnitaire) { final p? => formaterQuantiteAchat(p), _ => '' });
+  late final _prix = TextEditingController(
+    text: switch (widget.matiere?.prixUnitaire) {
+      final p? => formaterQuantiteAchat(p),
+      _ => '',
+    },
+  );
   late String _unite = widget.matiere?.unite ?? 'kg';
   String? _erreur;
 
@@ -884,7 +890,7 @@ class _MatiereDialogState extends ConsumerState<MatiereDialog> {
                   child: TextField(
                     key: const Key('matiere-prix'),
                     controller: _prix,
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                    inputFormatters: saisieNombre,
                     decoration: InputDecoration(labelText: l.prixUnitaire, helperText: l.tauxHoraireAide),
                   ),
                 ),
@@ -909,7 +915,7 @@ class _MatiereDialogState extends ConsumerState<MatiereDialog> {
           key: const Key('matiere-enregistrer'),
           onPressed: () async {
             final t = _prix.text.trim().replaceAll(',', '.');
-            final prix = t.isEmpty ? null : double.tryParse(t);
+            final prix = t.isEmpty ? null : lireNombre(t);
             if (t.isNotEmpty && prix == null) {
               setState(() => _erreur = l.erreurNombre);
               return;
@@ -1030,7 +1036,7 @@ class _TarificationTabState extends ConsumerState<TarificationTab> {
                     key: const Key('tarif-marge'),
                     controller: _marge,
                     enabled: modifiable,
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                    inputFormatters: saisieNombre,
                     decoration: InputDecoration(labelText: l.margeParDefaut, suffixText: '%', helperText: l.margeParDefautAide),
                   ),
                 ),
@@ -1045,7 +1051,7 @@ class _TarificationTabState extends ConsumerState<TarificationTab> {
                   onPressed: !modifiable
                       ? null
                       : () async {
-                          final marge = double.tryParse(_marge.text.trim().replaceAll(',', '.'));
+                          final marge = lireNombre(_marge.text);
                           final repo = ref.read(tarificationRepoProvider);
                           final acteur = ref.read(acteurProvider);
                           if (_active) {
@@ -1295,7 +1301,7 @@ class _SauvegardeTabState extends ConsumerState<SauvegardeTab> {
               width: 140,
               child: TextField(
                 controller: _conserver,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: saisieEntier,
                 decoration: InputDecoration(labelText: l.sauvegardesConservees),
               ),
             ),

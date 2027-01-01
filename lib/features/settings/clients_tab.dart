@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +6,7 @@ import '../../data/repositories/clients_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
+import '../commun/saisie_nombres.dart';
 
 class _FiltreClients extends Notifier<({String texte, bool archives})> {
   @override
@@ -276,7 +276,7 @@ class _ClientDialogState extends ConsumerState<ClientDialog> {
       rc: _rc.text,
       nis: _nis.text,
       articleImposition: _ai.text,
-      margePct: double.tryParse(_marge.text.replaceAll(',', '.')),
+      margePct: lireNombre(_marge.text),
       contacts: [for (final k in _contacts) SaisieContact(id: k.id, nom: k.nom.text, telephone: k.telephone.text, email: k.email.text)],
     );
     final repo = ref.read(clientsRepoProvider);
@@ -338,15 +338,14 @@ class _ClientDialogState extends ConsumerState<ClientDialog> {
                         key: const Key('c-marge'),
                         controller: _marge,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        inputFormatters: saisieNombre,
                         decoration: InputDecoration(
                           labelText: l.margePropre,
                           suffixText: '%',
                           helperText: l.margePropreAide,
                           helperMaxLines: 2,
                         ),
-                        validator: (v) =>
-                            (v == null || v.isEmpty || double.tryParse(v.replaceAll(',', '.')) != null) ? null : l.erreurNombre,
+                        validator: (v) => (v == null || v.isEmpty || lireNombre(v) != null) ? null : l.erreurNombre,
                       ),
                     ),
                   ],

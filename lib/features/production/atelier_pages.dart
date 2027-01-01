@@ -25,6 +25,7 @@ import 'machine_en_direct.dart';
 import 'messages_atelier.dart';
 import 'etapes_pages.dart';
 import 'pointage_bureau.dart';
+import '../commun/saisie_nombres.dart';
 
 final aAffecterProvider = StreamProvider<List<PieceAAffecter>>((ref) => ref.watch(atelierRepoProvider).surveillerAAffecter());
 final filesMachinesProvider = StreamProvider<List<FileMachine>>((ref) => ref.watch(atelierRepoProvider).surveillerFiles());
@@ -468,7 +469,7 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
 
   /// Ajoute la machine en cours de choix au partage ; le champ quantité propose le reste.
   void _ajouterLigne(MachineDetail m) {
-    final q = int.tryParse(_qte.text) ?? 0;
+    final q = lireEntier(_qte.text) ?? 0;
     setState(() {
       _lignes.add(_LignePartage(m, _ouvrier!, q));
       _machine = null;
@@ -509,7 +510,7 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
     final duType = type == null ? machines : machines.where((m) => m.machine.type == type).toList();
     final autres = type == null ? const <MachineDetail>[] : machines.where((m) => m.machine.type != type).toList();
     final autresOuvertes = duType.isEmpty || autres.any((m) => m.machine.id == _machine);
-    final qteCourante = int.tryParse(_qte.text) ?? 0;
+    final qteCourante = lireEntier(_qte.text) ?? 0;
     final courantComplet = _machine != null && _ouvrier != null && qteCourante > 0;
     final total = _dejaPartage + (courantComplet ? qteCourante : 0);
     final depasse = total > _reste;
@@ -678,7 +679,7 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                         child: TextField(
                           key: const Key('affecter-quantite'),
                           controller: _qte,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          inputFormatters: saisieEntier,
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
                             labelText: l.quantite,
@@ -1082,7 +1083,7 @@ Future<int?> demanderPretes(BuildContext context, TravailEnFile t) {
             key: const Key('pretes-quantite'),
             controller: c,
             autofocus: true,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: saisieEntier,
             decoration: InputDecoration(labelText: l.combienPretes, helperText: '≤ ${t.affectation.quantite}', helperMaxLines: 2),
           ),
         ),
@@ -1090,7 +1091,7 @@ Future<int?> demanderPretes(BuildContext context, TravailEnFile t) {
           TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
           FilledButton(
             key: const Key('pretes-valider'),
-            onPressed: () => Navigator.of(context).pop(int.tryParse(c.text)),
+            onPressed: () => Navigator.of(context).pop(lireEntier(c.text)),
             child: Text(l.actionConfirmer),
           ),
         ],
@@ -1154,6 +1155,9 @@ class SaisiePage extends ConsumerStatefulWidget {
 class _SaisiePageState extends ConsumerState<SaisiePage> {
   FiltreListe _filtre = FiltreListe.vide;
 
+  /// Dernier filtre qui montrait au moins une ligne.
+  FiltreListe? _filtreVu;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -1185,6 +1189,14 @@ class _SaisiePageState extends ConsumerState<SaisiePage> {
             _filtre.contient([p.numero, p.piece.designation, p.piece.reference, nomClient(context, p.societe)]))
           p,
     ];
+    if (travaux.isNotEmpty || fabrication.isNotEmpty) {
+      _filtreVu = _filtre;
+    } else if (_filtre.actif && identical(_filtre, _filtreVu)) {
+      // Le travail cherché vient de se terminer : la liste entière revient (comme aux autres étapes).
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _filtre = FiltreListe.vide);
+      });
+    }
     final imprimees = ref.watch(fichesEnAttenteProvider).value ?? const <String>{};
     // Des centaines de lignes après un an : seules celles à l'écran sont construites.
     return CustomScrollView(
@@ -1468,12 +1480,12 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
             TextField(
               key: const Key('fiche-quantite'),
               controller: _qte,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: saisieEntier,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l.quantiteFaite,
                 helperText: '≤ ${widget.t.affectation.quantite}',
-                errorText: (int.tryParse(_qte.text) ?? 0) > widget.t.affectation.quantite
+                errorText: (lireEntier(_qte.text) ?? 0) > widget.t.affectation.quantite
                     ? l.erreurQuantiteFaite(widget.t.affectation.quantite)
                     : null,
               ),
@@ -1486,13 +1498,13 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
                   child: TextField(
                     key: const Key('fiche-rebut'),
                     controller: _rebut,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    inputFormatters: saisieEntier,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(labelText: l.piecesRatees, isDense: true),
                   ),
                 ),
                 const SizedBox(width: 10),
-                if ((int.tryParse(_rebut.text) ?? 0) > 0)
+                if ((lireEntier(_rebut.text) ?? 0) > 0)
                   Expanded(
                     child: TextField(
                       key: const Key('fiche-motif-rebut'),
@@ -1530,8 +1542,8 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
                           widget.t.affectation.id,
                           debut: _a(_debut!),
                           fin: _a(_fin!, jours: _finLeLendemain ? 1 : 0),
-                          quantite: int.tryParse(_qte.text) ?? 0,
-                          rebut: int.tryParse(_rebut.text) ?? 0,
+                          quantite: lireEntier(_qte.text) ?? 0,
+                          rebut: lireEntier(_rebut.text) ?? 0,
                           motifRebut: _motifRebut.text.trim().isEmpty ? null : _motifRebut.text.trim(),
                           fichePerdue: _perdue,
                           acteur: ref.read(acteurProvider),

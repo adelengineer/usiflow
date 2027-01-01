@@ -6311,4 +6311,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get receptionFournisseurTitre => 'استلام المادة';
+
+  @override
+  String auMaximum(int n) {
+    return '$n على الأكثر';
+  }
+
+  @override
+  String tropRecues(int recues, int envoyees) {
+    return 'أدخلت $recues بينما أُرسلت $envoyees فقط';
+  }
+
+  @override
+  String get remiseTropGrande => 'الخصم أكبر من مجموع الـ BL';
 }

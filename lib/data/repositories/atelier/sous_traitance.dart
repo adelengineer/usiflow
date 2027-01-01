@@ -53,6 +53,15 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
       r.read<String>('f').trim(),
   ];
 
+  /// Chez qui le dernier lot de cette opération est parti.
+  Future<String?> dernierSousTraitant(String operationId) async =>
+      (await (db.select(db.sousTraitances)
+                ..where((s) => s.operationId.equals(operationId) & s.supprime.equals(false) & s.statut.equals('annule').not())
+                ..orderBy([(s) => OrderingTerm.desc(s.dateSortie)])
+                ..limit(1))
+              .getSingleOrNull())
+          ?.fournisseur;
+
   /// Envoie [quantite] pièces de l'opération [operationId] chez [fournisseur].
   Future<String> envoyerSousTraitance({
     required String pieceId,

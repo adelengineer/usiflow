@@ -11,6 +11,7 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/erreurs.dart';
 import '../commun/widgets.dart';
+import '../commun/saisie_nombres.dart';
 
 /// Premier démarrage du Serveur : nom de l'atelier + compte du responsable.
 class AssistantServeurPage extends ConsumerStatefulWidget {
@@ -139,7 +140,11 @@ class _AssistantServeurPageState extends ConsumerState<AssistantServeurPage> {
                   controller: _pin,
                   obscureText: true,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(AppConfig.longueurPin)],
+                  inputFormatters: [
+                    const ChiffresLatins(),
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(AppConfig.longueurPin),
+                  ],
                   decoration: InputDecoration(labelText: '${l.pin(AppConfig.longueurPin)} (${l.optionnel})'),
                   validator: (v) => (v == null || v.isEmpty || ReglesSecrets.pinValide(v)) ? null : l.erreurPin(AppConfig.longueurPin),
                 ),

@@ -68,8 +68,8 @@ class Atelier {
   final machines = <String, String>{};
   final appareils = <Appareil>[];
 
-  Future<void> demarrer() async {
-    s = await Contexte.creer();
+  Future<void> demarrer({AppDatabase? base}) async {
+    s = base == null ? await Contexte.creer() : Contexte(base);
     resp = Acteur(utilisateurId: await s.creerAdmin(), appareilId: 'srv');
     for (final n in ['Karim', 'Yacine', 'Sofiane', 'Amine']) {
       ouvriers[n] = await s.creerOuvrier(n, pin: '1111');

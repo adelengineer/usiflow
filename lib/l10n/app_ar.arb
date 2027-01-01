@@ -1893,5 +1893,8 @@
   "demoMasqueeTravail": "مخفي: {n} commande جارية. يعود وضع الديمو عندما تنتهي أو تُلغى، حتى لا يختلط بعملك.",
   "@demoMasqueeTravail": {"placeholders": {"n": {"type": "int"}}},
   "pinSansTelephone": "فارغ: بلا هاتف، fiche ورقية",
-  "receptionFournisseurTitre": "استلام المادة"
+  "receptionFournisseurTitre": "استلام المادة",
+  "auMaximum": "{n} على الأكثر",
+  "tropRecues": "أدخلت {recues} بينما أُرسلت {envoyees} فقط",
+  "remiseTropGrande": "الخصم أكبر من مجموع الـ BL"
 }

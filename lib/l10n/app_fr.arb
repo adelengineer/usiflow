@@ -2822,7 +2822,7 @@
   "pcTerminerAide": "Le temps s'arrête. Si c'était la dernière opération, la pièce passe à l'étape suivante.",
   "finLeLendemain": "le lendemain",
   "rechercherTravail": "N°, client, ouvrier…",
-  "trouvees": "{n} trouvées",
+  "trouvees": "{n, plural, =0{aucune trouvée} =1{1 trouvée} other{{n} trouvées}}",
   "@trouvees": {"placeholders": {"n": {"type": "int"}}},
   "aucunDansCetteFile": "Rien ici avec cette recherche",
   "suiviLimite": "Les {n} pièces les plus urgentes sont affichées. Utilisez la recherche ou les filtres pour les autres.",
@@ -3132,5 +3132,25 @@
   "demoMasqueeTravail": "Masqué : {n} commande(s) en cours. Le mode démo revient quand elles sont terminées ou annulées, pour ne pas se mélanger à votre travail.",
   "@demoMasqueeTravail": {"placeholders": {"n": {"type": "int"}}},
   "pinSansTelephone": "Vide : sans téléphone, fiche papier",
-  "receptionFournisseurTitre": "Réception de la matière"
+  "receptionFournisseurTitre": "Réception de la matière",
+  "auMaximum": "{n} au maximum",
+  "@auMaximum": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tropRecues": "{recues} saisies, mais seulement {envoyees} envoyées",
+  "@tropRecues": {
+    "placeholders": {
+      "recues": {
+        "type": "int"
+      },
+      "envoyees": {
+        "type": "int"
+      }
+    }
+  },
+  "remiseTropGrande": "La remise dépasse le total du BL"
 }
