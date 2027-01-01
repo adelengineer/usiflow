@@ -1852,6 +1852,7 @@ class _FeuilleControleState extends ConsumerState<_FeuilleControle> with _Feuill
   Widget build(BuildContext context) {
     final l = context.l10n;
     final controlee = lireEntier(_controlee.text) ?? 0, rejet = lireEntier(_rejetee.text) ?? 0;
+    final reste = _aControler(widget.p) - controlee;
     void maj() => setState(() {});
     final valable =
         controlee > 0 &&
@@ -1939,17 +1940,23 @@ class _FeuilleControleState extends ConsumerState<_FeuilleControle> with _Feuill
           rejet > 0 ? Icons.close : Icons.check,
           !valable
               ? null
-              : () => envoyer('controler', {
-                  'piece': widget.p['id'],
-                  'controlee': controlee,
-                  'rejetee': rejet,
-                  'motif': rejet > 0 ? _motif : null,
-                  'texte': rejet > 0 ? _texte.text.trim() : null,
-                  'mode': widget.p['mode'],
-                  'rebut': rejet > 0 && _sort != _Sort.retouche,
-                  'refaire': rejet > 0 && _sort == _Sort.refaire,
-                  'photo': rejet > 0 ? _photo : null,
-                }, (_) => rejet == 0 ? l.controleConforme : (_sort == _Sort.retouche ? l.controleRejete : l.controleRebut(rejet))),
+              : () => envoyer(
+                  'controler',
+                  {
+                    'piece': widget.p['id'],
+                    'controlee': controlee,
+                    'rejetee': rejet,
+                    'motif': rejet > 0 ? _motif : null,
+                    'texte': rejet > 0 ? _texte.text.trim() : null,
+                    'mode': widget.p['mode'],
+                    'rebut': rejet > 0 && _sort != _Sort.retouche,
+                    'refaire': rejet > 0 && _sort == _Sort.refaire,
+                    'photo': rejet > 0 ? _photo : null,
+                  },
+                  (_) => rejet == 0
+                      ? (reste > 0 ? l.controleReste(controlee, reste) : l.controleConforme)
+                      : (_sort == _Sort.retouche ? l.controleRejete : l.controleRebut(rejet)),
+                ),
           rouge: rejet > 0,
         ),
       ],

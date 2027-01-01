@@ -191,6 +191,8 @@ class _ControleDialogState extends ConsumerState<ControleDialog> {
     final c = widget.c;
     final controlee = lireEntier(_controlee.text) ?? 0;
     final trop = controlee > _restant(), tropRejet = rejet > controlee;
+    // Une partie seulement : dire ce qui reste ici, sinon la pièce semble bloquée au Contrôle.
+    final reste = c == null && controlee > 0 ? _restant() - controlee : 0;
     final decisions = [_Decision.retouche, if (c == null) _Decision.rebut, _Decision.refaire, _Decision.derogation];
     return AlertDialog(
       title: Text(
@@ -261,6 +263,7 @@ class _ControleDialogState extends ConsumerState<ControleDialog> {
                   ),
                 ],
               ),
+              if (reste > 0 && rejet == 0) ...[const SizedBox(height: 10), Bandeau(l.controleReste(controlee, reste))],
               if (rejet > 0 && !tropRejet) ...[
                 const SizedBox(height: 14),
                 Text(
@@ -376,7 +379,7 @@ class _ControleDialogState extends ConsumerState<ControleDialog> {
                     succes: c != null
                         ? l.controleFait
                         : rejet == 0 || _decision == _Decision.derogation
-                        ? l.controleConforme
+                        ? (reste > 0 ? l.controleReste(controlee, reste) : l.controleConforme)
                         : (perdu ? l.controleRebut(rejet) : l.controleRejete),
                   );
                   if (ok && context.mounted) Navigator.of(context).pop();

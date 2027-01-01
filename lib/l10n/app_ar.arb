@@ -415,7 +415,7 @@
   "designation": "التسمية",
   "prioriteLibelle": "الأولوية",
   "rechercherPiece": "الرقم، القطعة، الزبون…",
-  "pieceAvancee": "{numero} → المرحلة التالية",
+  "pieceAvancee": "{numero} ← المرحلة التالية",
   "etapeSuivante": "المرحلة التالية",
   "aucunePieceEtape": "لا توجد قطع في هذه المرحلة.",
   "aucunePieceActive": "لا توجد قطع جارية. أنشئ طلبية للبدء.",
@@ -529,7 +529,7 @@
   "aucunBl": "لا توجد وصولات تسليم.",
   "rienAEncaisser": "لا شيء للتحصيل.",
   "marquerPayee": "مدفوعة",
-  "marqueePayee": "{numero} مدفوعة → مؤرشفة",
+  "marqueePayee": "{numero} مدفوعة ← مؤرشفة",
   "ensuite": "بعد ذلك ({n})",
   "pasCommence": "لم يبدأ",
   "debutBouton": "بداية",
@@ -551,7 +551,7 @@
   "prefixe": "البادئة",
   "reprendreNumerotation": "مواصلة ترقيم سابق",
   "dernierNumeroUtilise": "آخر رقم مستعمل هذه السنة",
-  "dernierNumeroAide": "مثال: 154 → التالية 155",
+  "dernierNumeroAide": "مثال: 154 ← التالية 155",
   "aideMatieres": "نوعيات المواد وآخر سعر معروف لها (دج لكل كغ أو متر). لا يوجد سعر افتراضي. المادة المعطّلة تبقى في السجل.",
   "nouvelleMatiere": "مادة جديدة",
   "modifierMatiere": "تعديل المادة",
@@ -1079,7 +1079,7 @@
   "articleStock": "مادة من المخزن",
   "articleNonSuivi": "غير متابعة في المخزن",
   "disponibleStock": "المتوفر: {q}",
-  "mettreResteEnStock": "البقايا → المخزن",
+  "mettreResteEnStock": "البقايا ← المخزن",
   "resteDeLaPiece": "بقايا {numero}",
   "articleExistantOuNouveau": "المادة (أو أنشئها في شاشة Stock)",
   "enFluxPretes": "تدفق: {n} / {total} جاهزة ({op})",
@@ -1896,5 +1896,6 @@
   "receptionFournisseurTitre": "استلام المادة",
   "auMaximum": "{n} على الأكثر",
   "tropRecues": "أدخلت {recues} بينما أُرسلت {envoyees} فقط",
-  "remiseTropGrande": "الخصم أكبر من مجموع الـ BL"
+  "remiseTropGrande": "الخصم أكبر من مجموع الـ BL",
+  "controleReste": "قُبلت {n}، وبقيت {m} للمراقبة"
 }

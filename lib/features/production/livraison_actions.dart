@@ -606,7 +606,15 @@ final _clientsEncaissementProvider = StreamProvider<List<Client>>((ref) {
   return (db.select(db.clients)
         ..where((c) => c.supprime.equals(false))
         ..orderBy([(c) => OrderingTerm.asc(c.societe)]))
-      .watch();
+      .watch()
+      .asyncMap((tous) async {
+        // Client archivé : seulement s'il doit encore de l'argent.
+        final repo = ref.read(encaissementsRepoProvider);
+        return [
+          for (final c in tous)
+            if (c.actif || (await repo.aEncaisser(clientId: c.id, limite: 1)).isNotEmpty) c,
+        ];
+      });
 });
 
 final _commandesClientProvider = FutureProvider.family<List<Commande>, String>((ref, clientId) {
@@ -1157,7 +1165,7 @@ class _ReleveDialogState extends ConsumerState<ReleveDialog> {
                 if (p != null) setState(() => _periode = p);
               },
               icon: const Icon(Icons.date_range),
-              label: Text('${dateCourte(context, _periode.start)} → ${dateCourte(context, _periode.end)}'),
+              label: Text('${dateCourte(context, _periode.start)} ${fleche(context)} ${dateCourte(context, _periode.end)}'),
             ),
           ],
         ),

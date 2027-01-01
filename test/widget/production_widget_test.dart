@@ -406,6 +406,44 @@ void main() {
     await fermer(tester, c.db);
   });
 
+  testWidgets('PC : 2e envoi dehors — le sous-traitant du 1er est repris ET visible', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    final a = _Atelier(c!);
+    await tester.runAsync(() async {
+      await a.preparer();
+      final resp = Acteur(utilisateurId: a.admin, appareilId: 'pc-1');
+      await a.flux.avancer(a.piece, acteur: resp);
+      await a.flux.definirPreparation(
+        a.piece,
+        operations: const [(description: 'Tournage', typeMachine: 'Tour CN'), (description: 'Zingage', typeMachine: null)],
+        options: const [OptionsOperation(), OptionsOperation(nature: 'traitement_surface', externe: true)],
+        acteur: resp,
+      );
+      await a.flux.avancer(a.piece, acteur: resp);
+      await a.flux.confirmerAchat(a.piece, quantite: 3, acteur: resp);
+      final aff = await a.atelier.affecter(pieceId: a.piece, machineId: a.tour, ouvrierId: a.karim, acteur: resp);
+      await a.atelier.debut(aff, acteur: resp);
+      await a.atelier.fin(aff, quantite: 5, acteur: resp);
+      final op = (await a.flux.operations(a.piece))[1].id;
+      await a.atelier.envoyerSousTraitance(pieceId: a.piece, operationId: op, fournisseur: 'Galva Blida', quantite: 2, acteur: resp);
+    });
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
+    await _connecterAdmin(tester);
+    await _aller(tester, 'sous-traitance');
+    await tester.tap(_cleCommencantPar('envoyer-'));
+    await stabiliser(tester);
+    expect(tester.widget<TextField>(find.byKey(const Key('envoi-fournisseur'))).controller!.text, 'Galva Blida');
+    await tester.tap(find.byKey(const Key('envoi-valider')));
+    await stabiliser(tester);
+    expect(find.text('Chez les sous-traitants (2)'), findsOneWidget);
+    await fermer(tester, c.db);
+  });
+
   testWidgets('PC Achats : commander au fournisseur, puis réception avec N° de coulée → Fabrication', (tester) async {
     final c = await tester.runAsync(Contexte.creer);
     final a = _Atelier(c!);

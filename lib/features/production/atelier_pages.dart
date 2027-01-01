@@ -317,7 +317,8 @@ class _CarteAAffecter extends ConsumerWidget {
         spacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(
+          // Jamais coupé en deux lignes (« …03610-0 / 1 »).
+          TexteAjuste(
             numero,
             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
           ),

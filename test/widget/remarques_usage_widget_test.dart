@@ -218,6 +218,41 @@ void main() {
     await fermer(tester, a.c.db);
   });
 
+  testWidgets('Double clic sur « Créer le BL » avec une quantité partielle : un seul BL ; un 2e BL voulu reste possible', (tester) async {
+    final a = await _ouvrir(tester, n: 1, avant: (a) => a.aLivrer(a.pieces[0]));
+    await _aller(tester, 'livraison');
+    final bouton = find.byKey(Key('creer-bl-${a.atlas}'));
+    Future<int> nbBl() async => (await tester.runAsync(() => a.c.db.select(a.c.db.livraisons).get()))!.length;
+    Future<void> unePiece() => tester.enterText(find.byKey(Key('bl-qte-${a.pieces[0]}')), '1');
+    await unePiece();
+    final ou = tester.getCenter(bouton);
+    await tester.tapAt(ou);
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.tapAt(ou);
+    await stabiliser(tester);
+    expect(await nbBl(), 1);
+    // Plus tard, un vrai deuxième clic fait bien un deuxième BL.
+    await tester.pump(const Duration(seconds: 1));
+    await unePiece();
+    await tester.tap(bouton);
+    await stabiliser(tester);
+    expect(await nbBl(), 2);
+    await tester.pump(const Duration(seconds: 6));
+    await fermer(tester, a.c.db);
+  });
+
+  testWidgets('Recherche du haut sans résultat : le dit', (tester) async {
+    final a = await _ouvrir(tester, n: 1, avant: (a) async {});
+    final champ = find.byKey(const Key('recherche'));
+    await tester.enterText(champ, 'zzzz');
+    await stabiliser(tester);
+    expect(find.text('Aucun résultat.'), findsOneWidget);
+    await tester.enterText(champ, '');
+    await stabiliser(tester);
+    expect(find.text('Aucun résultat.'), findsNothing);
+    await fermer(tester, a.c.db);
+  });
+
   testWidgets('Prix : pour toute la quantité ou par pièce', (tester) async {
     final a = await _ouvrir(
       tester,

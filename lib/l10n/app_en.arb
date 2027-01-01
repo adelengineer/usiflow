@@ -1896,5 +1896,6 @@
   "receptionFournisseurTitre": "Receive material",
   "auMaximum": "{n} at most",
   "tropRecues": "{recues} entered, but only {envoyees} were sent",
-  "remiseTropGrande": "The discount is more than the delivery note total"
+  "remiseTropGrande": "The discount is more than the delivery note total",
+  "controleReste": "{n} accepted, {m} left to inspect"
 }

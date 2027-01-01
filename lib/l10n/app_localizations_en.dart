@@ -6356,4 +6356,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remiseTropGrande =>
       'The discount is more than the delivery note total';
+
+  @override
+  String controleReste(int n, int m) {
+    return '$n accepted, $m left to inspect';
+  }
 }

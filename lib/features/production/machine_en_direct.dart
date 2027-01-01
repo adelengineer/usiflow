@@ -125,6 +125,7 @@ class EtatMachineEnDirect extends ConsumerWidget {
     final couleur = couleurEtatMachine(e.etat);
     final motifs = ref.watch(motifsParIdProvider).value ?? const {};
     final t = e.travail;
+    final styleEtat = TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: couleur);
     final libelle = switch (e.etat) {
       EtatMachine.enMarche => l.enMarche,
       EtatMachine.enPause =>
@@ -151,19 +152,18 @@ class EtatMachineEnDirect extends ConsumerWidget {
             ),
             const SizedBox(width: 6),
             Flexible(
-              child: TexteAjuste(
-                libelle,
-                key: Key('etat-machine-${f.machine.id}'),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: couleur),
-              ),
+              // Colonne étroite : à la ligne plutôt qu'en tout petit, le chrono en dessous s'il ne tient pas.
+              child: colonne
+                  ? Wrap(
+                      spacing: 6,
+                      children: [
+                        Text(libelle, key: Key('etat-machine-${f.machine.id}'), style: styleEtat),
+                        if (t?.dernierHorodatage != null) Chrono(t!.dernierHorodatage!, style: styleEtat),
+                      ],
+                    )
+                  : TexteAjuste(libelle, key: Key('etat-machine-${f.machine.id}'), style: styleEtat),
             ),
-            if (t?.dernierHorodatage != null) ...[
-              const SizedBox(width: 6),
-              Chrono(
-                t!.dernierHorodatage!,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: couleur),
-              ),
-            ],
+            if (!colonne && t?.dernierHorodatage != null) ...[const SizedBox(width: 6), Chrono(t!.dernierHorodatage!, style: styleEtat)],
           ],
         ),
         // Ligne toujours présente (vide si machine libre) : cartes de même hauteur.

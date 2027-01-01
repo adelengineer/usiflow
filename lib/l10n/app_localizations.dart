@@ -11088,6 +11088,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La remise dépasse le total du BL'**
   String get remiseTropGrande;
+
+  /// No description provided for @controleReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{{n} acceptée} other{{n} acceptées}}, {m, plural, =1{{m} reste à contrôler} other{{m} restent à contrôler}}'**
+  String controleReste(int n, int m);
 }
 
 class _AppLocalizationsDelegate

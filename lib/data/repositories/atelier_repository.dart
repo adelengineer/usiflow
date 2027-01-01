@@ -288,6 +288,19 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
     return res;
   }
 
+  /// Nombre de lignes de « À envoyer » (compteur du menu et de « À faire ») : opérations
+  /// externes dont des pièces déjà finies par la précédente ne sont pas encore parties.
+  static final String sqlNombreAEnvoyer =
+      '''
+(SELECT COUNT(*) FROM operation o JOIN piece p ON p.id = o.piece_id
+   WHERE o.supprime = 0 AND o.externe = 1 AND o.statut <> 'terminee'
+     AND p.supprime = 0 AND p.statut = 'active' AND p.etape_actuelle = 'fabrication'
+     AND IFNULL($_sqlBloqueControle, 0) = 0
+     AND (SELECT IFNULL(SUM(st.quantite - st.quantite_rejetee), 0) FROM sous_traitance st
+          WHERE st.operation_id = o.id AND st.supprime = 0 AND st.statut <> 'annule')
+       < CASE WHEN IFNULL(${_sqlPrecedente('statut')}, 'terminee') = 'terminee' THEN IFNULL(p.quantite_lancee, p.quantite) + p.quantite_a_refaire
+              ELSE MIN(IFNULL(p.quantite_lancee, p.quantite) + p.quantite_a_refaire, ${sqlFaitOperation(_sqlPrecedente('id'))}) END)''';
+
   /// Pièces (et opérations) dont une partie au moins attend encore une machine.
   Stream<List<PieceAAffecter>> surveillerAAffecter() => db
       .customSelect(_sqlAAffecter(''), readsFrom: _tablesAAffecter)

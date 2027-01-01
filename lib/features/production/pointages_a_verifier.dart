@@ -142,7 +142,7 @@ class _CartePointagesAVerifierState extends ConsumerState<CartePointagesAVerifie
                       [
                         if (p.precedent != null) ltr(f.format(p.precedent!.toLocal())),
                         l.typePointage(libellePointage(l, p.pointage.type), ltr(f.format(p.pointage.horodatage.toLocal()))),
-                      ].join(' → '),
+                      ].join(' ${fleche(context)} '),
                       if (p.pointage.note == 'fiche_perdue') l.noteFichePerdue,
                       if (p.pointage.note == 'heure_declaree') l.noteHeureDeclaree,
                       if ((p.pointage.ecartFlux ?? 0) > 0)

@@ -1391,7 +1391,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String pieceAvancee(String numero) {
-    return '$numero → المرحلة التالية';
+    return '$numero ← المرحلة التالية';
   }
 
   @override
@@ -1777,7 +1777,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String marqueePayee(String numero) {
-    return '$numero مدفوعة → مؤرشفة';
+    return '$numero مدفوعة ← مؤرشفة';
   }
 
   @override
@@ -1850,7 +1850,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dernierNumeroUtilise => 'آخر رقم مستعمل هذه السنة';
 
   @override
-  String get dernierNumeroAide => 'مثال: 154 → التالية 155';
+  String get dernierNumeroAide => 'مثال: 154 ← التالية 155';
 
   @override
   String get aideMatieres =>
@@ -3690,7 +3690,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mettreResteEnStock => 'البقايا → المخزن';
+  String get mettreResteEnStock => 'البقايا ← المخزن';
 
   @override
   String resteDeLaPiece(String numero) {
@@ -6324,4 +6324,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get remiseTropGrande => 'الخصم أكبر من مجموع الـ BL';
+
+  @override
+  String controleReste(int n, int m) {
+    return 'قُبلت $n، وبقيت $m للمراقبة';
+  }
 }

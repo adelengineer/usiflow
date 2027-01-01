@@ -7,6 +7,7 @@ import 'core/theme/app_theme.dart';
 import 'device/fenetre.dart';
 import 'features/assistance/assistance_providers.dart';
 import 'features/commun/choix_periode.dart' show appliquerMoisAlgeriens;
+import 'features/commun/double_clic.dart';
 import 'features/commun/entree_valide.dart';
 import 'l10n/l10n.dart';
 import 'providers.dart';
@@ -38,7 +39,7 @@ class UsiFlowApp extends ConsumerWidget {
         appliquerMoisAlgeriens();
         final contenu = CallbackShortcuts(
           bindings: {const SingleActivator(LogicalKeyboardKey.f11): basculerPleinEcran},
-          child: EntreeValide(child: child ?? const SizedBox.shrink()),
+          child: GardeDoubleClic(child: EntreeValide(child: child ?? const SizedBox.shrink())),
         );
         if (!fenetrePersonnalisee) return contenu;
         return Column(

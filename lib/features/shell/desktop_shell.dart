@@ -650,8 +650,12 @@ class _ChampRecherche extends ConsumerStatefulWidget {
 class _ChampRechercheState extends ConsumerState<_ChampRecherche> {
   final _controleur = TextEditingController();
 
+  /// La dernière recherche n'a rien trouvé : le dire, au lieu de ne rien montrer.
+  final _rien = ValueNotifier(false);
+
   @override
   void dispose() {
+    _rien.dispose();
     _controleur.dispose();
     super.dispose();
   }
@@ -666,7 +670,11 @@ class _ChampRechercheState extends ConsumerState<_ChampRecherche> {
         child: RawAutocomplete<ResultatRecherche>(
           focusNode: widget.focusNode,
           textEditingController: _controleur,
-          optionsBuilder: (v) => ref.read(rechercheRepoProvider).rechercher(v.text, parClient: ref.read(voitClientsProvider)),
+          optionsBuilder: (v) async {
+            final r = await ref.read(rechercheRepoProvider).rechercher(v.text, parClient: ref.read(voitClientsProvider));
+            if (mounted && _controleur.text == v.text) _rien.value = r.isEmpty && v.text.trim().isNotEmpty;
+            return r;
+          },
           displayStringForOption: (r) => r.numero ?? r.designation,
           onSelected: (r) {
             _controleur.clear();
@@ -683,16 +691,25 @@ class _ChampRechercheState extends ConsumerState<_ChampRecherche> {
               prefixIcon: const Icon(Icons.search, color: AppColors.texteSecondaire),
               suffixIcon: Padding(
                 padding: const EdgeInsets.all(10),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.bordure),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: const Text(
-                    'Ctrl+K',
-                    textDirection: TextDirection.ltr,
-                    style: TextStyle(fontSize: 11, color: AppColors.texteSecondaire),
+                child: ValueListenableBuilder(
+                  valueListenable: _rien,
+                  builder: (_, rien, touches) => rien
+                      ? Align(
+                          widthFactor: 1,
+                          child: Text(l.rechercheAucun, style: const TextStyle(fontSize: 12, color: AppColors.orange)),
+                        )
+                      : touches!,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: AppColors.bordure),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: const Text(
+                      'Ctrl+K',
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(fontSize: 11, color: AppColors.texteSecondaire),
+                    ),
                   ),
                 ),
               ),

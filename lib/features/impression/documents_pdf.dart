@@ -470,11 +470,18 @@ class DocumentsPdf {
     return doc.save();
   }
 
+  /// Prix par pièce : 2 décimales, jusqu'à 4 s'il vient d'un prix total (25 000 pour 14 =
+  /// 1 785,7143), pour que prix × quantité retombe sur le montant imprimé.
+  NumberFormat get _prixUnitaire => NumberFormat.decimalPattern(l.localeName)
+    ..minimumFractionDigits = 2
+    ..maximumFractionDigits = 4;
+
   // ------------------------------------------------------------------ Bon de livraison
   Future<Uint8List> bonLivraison(BonLivraison b, {required Client client, required bool avecPrix}) {
     final s = _Style(reglages.modele(TypeDocument.bonLivraison));
     final doc = _document(b.livraison.numeroBl);
     final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
+    final prixUnitaire = _prixUnitaire;
     doc.addPage(
       pw.MultiPage(
         pageFormat: s.format,
@@ -518,7 +525,7 @@ class DocumentsPdf {
                     ].join(' · '),
                 ].join('\n'),
                 'quantite': '${x.quantite}',
-                'prixUnitaire': x.prixUnitaire == null ? '' : montant.format(x.prixUnitaire),
+                'prixUnitaire': x.prixUnitaire == null ? '' : prixUnitaire.format(x.prixUnitaire),
                 'montant': x.prixUnitaire == null ? '' : montant.format(x.prixUnitaire! * x.quantite),
               },
           ], exclues: avecPrix ? const {} : const {'prixUnitaire', 'montant'}),
@@ -546,6 +553,7 @@ class DocumentsPdf {
     final s = _Style(reglages.modele(TypeDocument.facture));
     final doc = _document(f.numero);
     final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
+    final prixUnitaire = _prixUnitaire;
     final tva = f.tauxTvaPct;
     pw.Widget ligneTotal(String libelle, double v, {bool gras = false}) => pw.Row(
       mainAxisSize: pw.MainAxisSize.min,
@@ -608,7 +616,7 @@ class DocumentsPdf {
                 'numero': x.numero,
                 'designation': x.designation,
                 'quantite': '${x.quantite}',
-                'prixUnitaire': montant.format(x.prixUnitaire ?? 0),
+                'prixUnitaire': prixUnitaire.format(x.prixUnitaire ?? 0),
                 'montant': montant.format((x.prixUnitaire ?? 0) * x.quantite),
               },
           ]),
@@ -798,6 +806,7 @@ class DocumentsPdf {
     final numero = d.devis.numero ?? l.devisProvisoire;
     final doc = _document(numero);
     final montant = NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: 2);
+    final prixUnitaire = _prixUnitaire;
     doc.addPage(
       pw.MultiPage(
         pageFormat: s.format,
@@ -828,7 +837,7 @@ class DocumentsPdf {
                 'designation': x.designation,
                 'reference': x.reference ?? '',
                 'quantite': '${x.quantite}',
-                'prixUnitaire': montant.format(x.prixUnitaire),
+                'prixUnitaire': prixUnitaire.format(x.prixUnitaire),
                 'montant': montant.format(x.prixUnitaire * x.quantite),
               },
           ]),

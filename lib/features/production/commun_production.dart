@@ -21,6 +21,7 @@ import '../../domain/natures_operation.dart';
 import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/double_clic.dart';
 import '../commun/filtres.dart' show nomClient;
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
@@ -145,6 +146,8 @@ Future<bool> executerAvance(
 }
 
 Future<bool> executer(BuildContext context, Future<void> Function() action, {String? succes}) async {
+  // 2e clic d'un double clic : l'action est déjà partie.
+  if (GardeDoubleClic.refuse()) return false;
   final l = context.l10n;
   try {
     await action();
@@ -293,6 +296,9 @@ Future<bool> reculerPiece(BuildContext context, WidgetRef ref, String pieceId, (
 /// Isole un texte technique latin (brut, cotes, références) dans une phrase arabe :
 /// sans cela « Plat 130 × 20 » s'affiche dans le désordre en RTL.
 String ltr(String s) => '\u2066$s\u2069';
+
+/// « → » dans le sens de lecture : en arabe la suite est à gauche.
+String fleche(BuildContext context) => Directionality.of(context) == TextDirection.rtl ? '←' : '→';
 
 /// « BC 117 » reste « BC 117 » : le sigle n'est ajouté que si le client ne l'a pas déjà écrit.
 String bcAffiche(AppLocalizations l, String numero) {
@@ -700,7 +706,7 @@ class FichePiece extends ConsumerWidget {
                               color: retour ? AppColors.orange : AppColors.vert,
                               size: 20,
                             ),
-                            title: Text('${_libelleAction(l, etapes, h)}${_precision(context, h)}'),
+                            title: Text('${_libelleAction(context, l, etapes, h)}${_precision(context, h)}'),
                             subtitle: Text(
                               '${format.format(h.horodatage.toLocal())} · ${evts[i].auteur ?? l.systeme}'
                               '${h.motif != null && h.motif!.length < 40 && !h.motif!.contains('-') ? ' · ${h.motif}' : ''}',
@@ -746,17 +752,17 @@ class FichePiece extends ConsumerWidget {
       final d = (jsonDecode(h.details!) as Map<String, dynamic>)['delai'];
       if (d is! Map) return '';
       String date(Object? v) => v is String ? dateCourte(context, DateTime.parse(v)) : context.l10n.delaiDeLaCommande;
-      return ' · ${context.l10n.delai} : ${date(d['avant'])} → ${date(d['apres'])}';
+      return ' · ${context.l10n.delai} : ${date(d['avant'])} ${fleche(context)} ${date(d['apres'])}';
     } on FormatException {
       return '';
     }
   }
 
-  static String _libelleAction(AppLocalizations l, Map<String, Etape> etapes, Historique h) {
+  static String _libelleAction(BuildContext context, AppLocalizations l, Map<String, Etape> etapes, Historique h) {
     String e(String? c) => c == null ? '' : nomEtape(l, etapes, c);
     return switch (h.action) {
-      'etape_suivante' => '${e(h.etapeAvant)} → ${e(h.etapeApres)}',
-      'retour_arriere' => '${l.retourArriere} : ${e(h.etapeAvant)} → ${e(h.etapeApres)}',
+      'etape_suivante' => '${e(h.etapeAvant)} ${fleche(context)} ${e(h.etapeApres)}',
+      'retour_arriere' => '${l.retourArriere} : ${e(h.etapeAvant)} ${fleche(context)} ${e(h.etapeApres)}',
       'preparation' => l.actionPreparation,
       'affectation' => l.actionAffectation,
       'affectation_retouche' => l.actionAffectationRetouche,

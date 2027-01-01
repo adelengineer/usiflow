@@ -3152,5 +3152,7 @@
       }
     }
   },
-  "remiseTropGrande": "La remise dépasse le total du BL"
+  "remiseTropGrande": "La remise dépasse le total du BL",
+  "controleReste": "{n, plural, =1{{n} acceptée} other{{n} acceptées}}, {m, plural, =1{{m} reste à contrôler} other{{m} restent à contrôler}}",
+  "@controleReste": {"placeholders": {"n": {"type": "int"}, "m": {"type": "int"}}}
 }

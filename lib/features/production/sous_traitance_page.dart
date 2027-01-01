@@ -243,6 +243,9 @@ class _EnvoiDialogState extends ConsumerState<_EnvoiDialog> {
   final _cout = TextEditingController();
   DateTime? _retour;
 
+  /// Le champ est recréé avec le nom repris : `Autocomplete` ne lit sa valeur qu'à la création.
+  bool _prerempli = false;
+
   @override
   void initState() {
     super.initState();
@@ -254,7 +257,12 @@ class _EnvoiDialogState extends ConsumerState<_EnvoiDialog> {
     final op = widget.p.operationId;
     if (op == null) return;
     final f = await ref.read(atelierRepoProvider).dernierSousTraitant(op);
-    if (mounted && f != null && _fournisseur.text.isEmpty) setState(() => _fournisseur.text = f);
+    if (mounted && f != null && _fournisseur.text.isEmpty) {
+      setState(() {
+        _fournisseur.text = f;
+        _prerempli = true;
+      });
+    }
   }
 
   @override
@@ -284,6 +292,7 @@ class _EnvoiDialogState extends ConsumerState<_EnvoiDialog> {
             Text('${p.piece.designation} · ${p.rang}. ${p.operation}'),
             const SizedBox(height: 12),
             Autocomplete<String>(
+              key: ValueKey(_prerempli),
               initialValue: TextEditingValue(text: _fournisseur.text),
               optionsBuilder: (v) => connus.where((f) => f.toLowerCase().contains(v.text.toLowerCase())),
               onSelected: (f) => _fournisseur.text = f,

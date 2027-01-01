@@ -6401,4 +6401,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get remiseTropGrande => 'La remise dépasse le total du BL';
+
+  @override
+  String controleReste(int n, int m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n acceptées',
+      one: '$n acceptée',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      m,
+      locale: localeName,
+      other: '$m restent à contrôler',
+      one: '$m reste à contrôler',
+    );
+    return '$_temp0, $_temp1';
+  }
 }
