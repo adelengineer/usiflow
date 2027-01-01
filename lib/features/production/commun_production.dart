@@ -76,6 +76,10 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.remiseInvalide => l.erreurRemise,
   ErreurFlux.blAnnule => l.erreurBlAnnule,
   ErreurFlux.livraisonSansPrix => l.erreurLivraisonSansPrix,
+  ErreurFlux.dejaAvancee => l.telDejaFait,
+  ErreurFlux.controleNonTermine => l.erreurControleNonTermine,
+  ErreurFlux.livraisonNonTerminee => l.erreurLivraisonNonTerminee,
+  ErreurFlux.paiementNonTermine => l.erreurPaiementNonTermine,
 };
 
 /// X3 — avant d'enregistrer une fenêtre ouverte à [ouverteA] : si quelqu'un d'autre a

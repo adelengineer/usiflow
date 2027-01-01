@@ -212,6 +212,27 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
     await _apresSousTraitance(pieceId, ops.isEmpty ? null : ops.last.id, acteur);
   }
 
+  /// La pièce (re)vient en Fabrication : si tout y est déjà fait, elle passe au Contrôle au
+  /// lieu d'attendre sans que personne ne puisse l'affecter.
+  Future<void> reprendreFabrication(String pieceId, {required Acteur acteur}) async {
+    final ops = await flux.operations(pieceId);
+    if (ops.isEmpty || !ops.any((o) => o.statut != 'a_faire')) return; // première fois
+    final ctl = await db
+        .customSelect(
+          "SELECT resultat FROM controle WHERE piece_id = ?1 AND supprime = 0 AND type = 'final' ORDER BY date DESC LIMIT 1",
+          variables: [Variable.withString(pieceId)],
+        )
+        .getSingleOrNull();
+    if (ctl?.read<String>('resultat') == 'non_conforme') {
+      // Retouche : finie seulement si l'opération rouverte l'est.
+      await _terminerOperationsFinies(await flux.piece(pieceId), acteur);
+      if ((await flux.operations(pieceId)).every((o) => o.statut == 'terminee')) await flux.avancer(pieceId, acteur: acteur);
+      return;
+    }
+    await reconcilierFlux(pieceId, acteur: acteur);
+    await recalculerFabrication(pieceId, acteur: acteur);
+  }
+
   /// Après une réception : opérations finies, quantité faite, passage au Contrôle.
   Future<void> _apresSousTraitance(String pieceId, String? operationId, Acteur acteur) async {
     final p = await flux.piece(pieceId);

@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
 import '../../domain/etapes.dart';
+import 'atelier_repository.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
 import 'notifications_repository.dart';
@@ -75,6 +76,18 @@ enum ErreurFlux {
 
   /// v14 — L3 : pièce sans prix et pas le droit « Livrer sans prix ».
   livraisonSansPrix,
+
+  /// Quelqu'un d'autre a déjà fait avancer (ou reculer) la pièce.
+  dejaAvancee,
+
+  /// La pièce ne quitte le Contrôle que contrôlée.
+  controleNonTermine,
+
+  /// La pièce ne passe au Paiement que livrée par un BL.
+  livraisonNonTerminee,
+
+  /// La pièce ne va à l'Archive que payée.
+  paiementNonTermine,
 }
 
 /// Options d'une opération de la gamme.
@@ -181,7 +194,7 @@ class FluxRepository {
   }
 
   /// Vérifie qu'une pièce peut quitter son étape actuelle (conditions du § 3).
-  Future<void> _verifierSortie(Piece p, {bool sansTemps = false}) async {
+  Future<void> _verifierSortie(Piece p, {bool sansTemps = false, bool solde = false}) async {
     switch (EtapeCode.depuisCode(p.etapeActuelle)) {
       case EtapeCode.achats:
         // Lancée avec une partie de la matière reçue (A3) : la limite suffit.
@@ -218,17 +231,33 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
         }
       case EtapeCode.tarification:
         if (p.prixFinal == null) throw const FluxException(ErreurFlux.prixObligatoire);
+      // Glisser la carte dans le Kanban (ou arriver après un collègue) ne remplace ni le
+      // contrôle, ni le BL, ni l'encaissement : sans BL, la pièce ne serait jamais facturée.
+      case EtapeCode.controle:
+        if (p.quantiteAcceptee + await quantiteRebut(p.id) < p.quantite) throw const FluxException(ErreurFlux.controleNonTermine);
+      case EtapeCode.livraison:
+        if (p.quantiteLivree < p.quantiteAcceptee || p.quantiteLivree < p.quantite - await quantiteRebut(p.id)) throw const FluxException(ErreurFlux.livraisonNonTerminee);
+      case EtapeCode.paiement:
+        if (!solde) throw const FluxException(ErreurFlux.paiementNonTermine);
       default:
         break;
     }
   }
 
   /// Passe la pièce à l'étape suivante. [sansTemps] : « Passer sans temps » (PC seulement),
-  /// la pièce est marquée « temps non saisi ».
-  Future<String?> avancer(String pieceId, {required Acteur acteur, bool sansTemps = false, Map<String, Object?>? details}) =>
+  /// la pièce est marquée « temps non saisi ». [depuis] : étape que la personne avait à
+  /// l'écran ; si un collègue l'a déjà fait avancer, on ne l'avance pas une deuxième fois.
+  Future<String?> avancer(
+    String pieceId, {
+    required Acteur acteur,
+    String? depuis,
+    bool sansTemps = false,
+    Map<String, Object?>? details,
+  }) =>
       db.transaction(() async {
         final p = await piece(pieceId);
-        await _verifierSortie(p, sansTemps: sansTemps);
+        if (depuis != null && p.etapeActuelle != depuis) throw const FluxException(ErreurFlux.dejaAvancee);
+        await _verifierSortie(p, sansTemps: sansTemps, solde: details?['solde'] == true);
         final s = await suivante(p);
         if (s == null) throw const FluxException(ErreurFlux.dejaDerniere);
         if (sansTemps) {
@@ -266,17 +295,47 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
             updates: {db.affectations},
           );
         }
+        // Retour en Fabrication d'une pièce reculée alors que le travail était déjà fait (ou fini
+        // entre-temps sur un téléphone) : rien à affecter, elle continue au Contrôle.
+        if (s == EtapeCode.fabrication.name) {
+          await AtelierRepository(db, historique, this, horloge: horloge).reprendreFabrication(pieceId, acteur: acteur);
+          return (await piece(pieceId)).etapeActuelle;
+        }
+        // Tout est au rebut, rien à refaire ni jamais livré : ni prix, ni BL, ni paiement.
+        if (s == EtapeCode.tarification.name) {
+          final p2 = await piece(pieceId);
+          if (p2.quantiteAcceptee == 0 && await quantiteRebut(pieceId) >= p2.quantite) {
+            if (!await _aUnBl(pieceId)) {
+              await _deplacer(p2, EtapeCode.archive.name, acteur: acteur, type: 'avance', details: {'tout_rebut': true});
+              return EtapeCode.archive.name;
+            }
+            // Livrée, revenue du client puis mise au rebut : le prix est connu, le BL reste à solder.
+            if (p2.prixFinal != null) return avancer(pieceId, acteur: acteur, details: {'tout_rebut': true});
+          }
+        }
         // Arrivée en Livraison alors que tout ce qui reste a déjà été livré en avance
         // (le reste au rebut) : rien à livrer, la pièce passe directement au Paiement.
         if (s == EtapeCode.livraison.name) {
           final p2 = await piece(pieceId);
-          if (p2.quantiteLivree > 0 && p2.quantiteLivree >= p2.quantite - await quantiteRebut(pieceId)) {
+          // (Rebut puis retour client refait : le rebut d'avant est remplacé, ces pièces restent à livrer.)
+          if (p2.quantiteLivree >= p2.quantiteAcceptee &&
+              p2.quantiteLivree >= p2.quantite - await quantiteRebut(pieceId)) {
             await avancer(pieceId, acteur: acteur, details: {'deja_livree': true});
             return EtapeCode.paiement.name;
           }
         }
         return s;
       });
+
+  Future<bool> _aUnBl(String pieceId) async =>
+      (await db
+              .customSelect(
+                "SELECT 1 FROM livraison_ligne l JOIN livraison b ON b.id = l.livraison_id "
+                "WHERE l.piece_id = ?1 AND l.supprime = 0 AND b.supprime = 0 AND b.statut = 'valide' LIMIT 1",
+                variables: [Variable.withString(pieceId)],
+              )
+              .getSingleOrNull()) !=
+      null;
 
   /// J7 — affectations en cours (une machine travaille) sur la pièce.
   Future<int> machinesAuTravail(String pieceId) async => (await db
@@ -362,6 +421,13 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
           OperationsCompanion(statut: const Value('en_cours'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
         );
       }
+    }
+    if (prec == EtapeCode.controle.name) {
+      // Tout est déjà chez le client : plus rien à contrôler ici (« Retour client », ou annuler le BL).
+      if (p.quantiteLivree >= p.quantite) throw const FluxException(ErreurFlux.pieceTropAvancee);
+      // On revient au Contrôle : il est à refaire (sauf ce qui est déjà chez le client). Sinon
+      // des pièces rejetées cette fois-ci resteraient « acceptées », donc livrables.
+      await (db.update(db.pieces)..where((x) => x.id.equals(p.id))).write(PiecesCompanion(quantiteAcceptee: Value(p.quantiteLivree)));
     }
     if (prec == EtapeCode.achats.name) {
       // On revient à Achats : l'achat confirmé par erreur est annulé (jamais supprimé),
@@ -530,6 +596,7 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
     if (quantite == 0 && quantiteStock == 0) throw const FluxException(ErreurFlux.provenanceInvalide);
     final now = horloge.maintenant();
     final p = await piece(pieceId);
+    if (p.etapeActuelle != EtapeCode.achats.name) throw const FluxException(ErreurFlux.dejaAvancee);
     // Article du magasin : la ligne prend son unité, et la quantité sort du stock.
     final article = articleStockId == null || quantiteStock == 0 ? null : await stock.article(articleStockId);
     Future<String> ligne(String origine, double q, double? valeur, String? f, String u) async =>
@@ -610,6 +677,10 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
     await (db.update(db.operations)..where((o) => o.pieceId.equals(pieceId) & o.statut.equals('terminee') & o.supprime.equals(false)))
         .write(OperationsCompanion(statut: const Value('en_cours'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)));
     await revenirEnFabrication(pieceId, acteur: acteur, motif: motif, details: {'a_refaire': n});
+    // Plus de pièces déclarées que commandées : celles en trop remplacent le rebut.
+    if ((await piece(pieceId)).etapeActuelle == EtapeCode.fabrication.name) {
+      await AtelierRepository(db, historique, this, horloge: horloge).reprendreFabrication(pieceId, acteur: acteur);
+    }
   }
 
   /// Contrôle (final) d'une quantité. Les rejetées sont, au choix :
@@ -642,6 +713,7 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
     if (derogation && derogationAccord.trim().isEmpty) throw const FluxException(ErreurFlux.accordObligatoire);
     final now = horloge.maintenant();
     final p = await piece(pieceId);
+    if (p.etapeActuelle != EtapeCode.controle.name) throw const FluxException(ErreurFlux.dejaAvancee);
     // Jamais plus que ce qui reste à accepter (500 contrôlées sur 82 : faute de frappe).
     final restant = p.quantite - p.quantiteAcceptee;
     if (quantiteControlee > (restant > 0 ? restant : p.quantite)) throw const FluxException(ErreurFlux.quantiteInvalide);
@@ -900,6 +972,7 @@ ${sqlFromControlesIntermediaires}ORDER BY o.updated_at''',
     required Acteur acteur,
   }) => db.transaction(() async {
     if (prixUnitaire < 0) throw const FluxException(ErreurFlux.quantiteInvalide);
+    if ((await piece(pieceId)).etapeActuelle != EtapeCode.tarification.name) throw const FluxException(ErreurFlux.dejaAvancee);
     final now = horloge.maintenant();
     await db
         .into(db.tarifications)

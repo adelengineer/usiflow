@@ -39,6 +39,7 @@ class Fuzz {
   int actions = 0;
   int maxPaiements = 0;
   String? motifPause;
+  bool derniereFinSeulement = false;
 
   T _pick<T>(List<T> l) => l[r.nextInt(l.length)];
 
@@ -152,6 +153,15 @@ class Fuzz {
   };
 
   Future<Map<String, Object?>?> _affectation(Appareil? a, String statuts) async {
+    // Comme sur le téléphone : « FIN par erreur » seulement pour son dernier travail fini.
+    if (statuts.contains('terminee') && derniereFinSeulement) {
+      final ouverts = await _affectation(a, "'en_file','en_cours'");
+      if (ouverts != null || r.nextInt(4) > 0) return ouverts;
+      return (await _q(a, "SELECT a.id, a.ouvrier_id, a.quantite, a.statut FROM affectation a JOIN pointage p ON p.affectation_id = a.id AND p.type = 'fin' AND p.supprime = 0 "
+              "WHERE a.supprime = 0 AND a.ouvrier_id = '${ouvrierDuTel[a!.id]}' ORDER BY p.horodatage DESC LIMIT 1"))
+          .where((x) => x['statut'] == 'terminee')
+          .firstOrNull;
+    }
     final filtre = a != null && ouvrierDuTel.containsKey(a.id) ? " AND ouvrier_id = '${ouvrierDuTel[a.id]}'" : '';
     final l = await _q(a, "SELECT id, ouvrier_id, quantite, statut FROM affectation WHERE statut IN ($statuts) AND supprime = 0$filtre");
     return l.isEmpty ? null : _pick(l);
@@ -206,19 +216,18 @@ class Fuzz {
     final ps = await _piecesA('tarification');
     if (ps.isEmpty) return;
     final p = _pick(ps);
-    await _faire('srv:prix+avancer', () async {
-      await w.flux.fixerPrix(p, prixUnitaire: (1 + r.nextInt(50)) * 100.0, acteur: w.resp);
-      await w.flux.avancer(p, acteur: w.resp);
+    await _faire('srv:prix', () async {
+      await w.flux.fixerPrix(p, prixUnitaire: (1 + r.nextInt(50)) * 100.0, acteur: w.resp); // passe aussi en Livraison
     });
   }
 
   Future<void> livrer() async {
-    final ps = await _q(null, "SELECT id, quantite_faite FROM piece WHERE etape_actuelle = 'livraison' AND supprime = 0");
+    final ps = await _q(null, "SELECT p.id, p.quantite_faite, c.client_id FROM piece p JOIN commande c ON c.id = p.commande_id WHERE p.etape_actuelle = 'livraison' AND p.supprime = 0");
     if (ps.isEmpty) return;
     final p = _pick(ps);
     final q = max(1, (p['quantite_faite'] as int) - r.nextInt(2));
     await _faire('srv:BL', () async {
-      await w.livraisons.creerBl(clientId: w.clientId, quantites: {p['id'] as String: q}, surServeur: true, acteur: w.resp);
+      await w.livraisons.creerBl(clientId: p['client_id'] as String, quantites: {p['id'] as String: q}, surServeur: true, acteur: w.resp);
     });
   }
 
@@ -394,9 +403,9 @@ class Fuzz {
           "WHERE a.statut = 'en_file' AND a.supprime = 0 AND pc.etape_actuelle NOT IN ('fabrication','achats','preparation','commande')",
     );
     await regle(
-      'livré > fait',
-      "SELECT pc.id, pc.quantite_faite, SUM(l.quantite) s FROM livraison_ligne l JOIN livraison b ON b.id = l.livraison_id JOIN piece pc ON pc.id = l.piece_id "
-          "WHERE b.statut = 'valide' AND l.supprime = 0 GROUP BY pc.id HAVING s > pc.quantite + pc.quantite_sans_facture",
+      'livré (retours déduits) > commandé',
+      "SELECT pc.id piece, pc.quantite, SUM(l.quantite) - (SELECT IFNULL(SUM(r.quantite), 0) FROM retour_client r WHERE r.piece_id = pc.id AND r.supprime = 0 AND r.decision <> 'avoir') s FROM livraison_ligne l JOIN livraison b ON b.id = l.livraison_id JOIN piece pc ON pc.id = l.piece_id "
+          "WHERE b.statut = 'valide' AND l.supprime = 0 GROUP BY pc.id HAVING s > pc.quantite",
     );
     await regle(
       'BL payé plus que son montant',

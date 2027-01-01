@@ -3774,6 +3774,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Quality control has already decided: ask the manager (step back).';
 
   @override
+  String get erreurControleNonTermine =>
+      'Inspect the part first (Quality control page).';
+
+  @override
+  String get erreurLivraisonNonTerminee =>
+      'Deliver the part first: create its delivery note (Delivery & payment page).';
+
+  @override
+  String get erreurPaiementNonTermine =>
+      'Record the payment first (Delivery & payment page).';
+
+  @override
   String get erreurMachineIdentique =>
       'Choose another machine or another worker.';
 

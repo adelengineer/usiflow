@@ -422,11 +422,14 @@ class BureauTelephone {
     required String appareilId,
   }) async {
     final demande = d['demande'];
-    if (demande is! String || demande.isEmpty) return _agir(action, d, utilisateurId: utilisateurId, appareilId: appareilId);
+    // D'un bloc : la pièce ne peut pas bouger entre la vérification et l'action, même si deux
+    // collègues appuient en même temps.
+    Future<Map<String, Object?>> faire() => db.transaction(() => _agir(action, d, utilisateurId: utilisateurId, appareilId: appareilId));
+    if (demande is! String || demande.isEmpty) return faire();
     final cle = '$appareilId/$utilisateurId/$demande';
     final deja = _faites[cle];
     if (deja != null) return deja;
-    final f = _faites[cle] = _agir(action, d, utilisateurId: utilisateurId, appareilId: appareilId);
+    final f = _faites[cle] = faire();
     if (_faites.length > _demandesGardees) _faites.remove(_faites.keys.first);
     try {
       return await f;

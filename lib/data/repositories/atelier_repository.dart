@@ -1130,6 +1130,16 @@ ORDER BY CASE a.statut WHEN 'en_cours' THEN 0 ELSE 1 END, o.ordre, a.rang_file L
     final cible = p.quantite + p.quantiteARefaire;
     if (q <= cible) return q;
     final surplus = q - cible;
+    final texte = 'surplus:${p.designation}|$surplus|$cible';
+    final deja = await db
+        .customSelect(
+          'SELECT 1 FROM notification WHERE piece_id = ?1 AND texte = ?2 LIMIT 1',
+          variables: [Variable.withString(pieceId), Variable.withString(texte)],
+        )
+        .getSingleOrNull();
+    // Signalé une seule fois : sinon la FIN redevient « à vérifier » dès que le bureau la
+    // valide, et la pièce ne quitte jamais la Fabrication.
+    if (deja != null) return cible;
     final derniere = await db
         .customSelect(
           "SELECT pt.id FROM pointage pt JOIN affectation a ON a.id = pt.affectation_id WHERE a.operation_id = ?1 AND a.supprime = 0 "
@@ -1142,16 +1152,7 @@ ORDER BY CASE a.statut WHEN 'en_cours' THEN 0 ELSE 1 END, o.ordre, a.rang_file L
         PointagesCompanion(aVerifier: const Value(true), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
       );
     }
-    final texte = 'surplus:${p.designation}|$surplus|$cible';
-    final deja = await db
-        .customSelect(
-          'SELECT 1 FROM notification WHERE piece_id = ?1 AND texte = ?2 LIMIT 1',
-          variables: [Variable.withString(pieceId), Variable.withString(texte)],
-        )
-        .getSingleOrNull();
-    if (deja == null) {
-      await notifications.envoyer(type: TypeNotification.conflitSynchro, pieceId: pieceId, texte: texte, acteur: acteur);
-    }
+    await notifications.envoyer(type: TypeNotification.conflitSynchro, pieceId: pieceId, texte: texte, acteur: acteur);
     return cible;
   }
 
@@ -1222,15 +1223,27 @@ ORDER BY CASE a.statut WHEN 'en_cours' THEN 0 ELSE 1 END, o.ordre, a.rang_file L
   Future<void> _terminerOperationsFinies(Piece p, Acteur acteur) async {
     final now = horloge.maintenant();
     final cible = p.quantite + p.quantiteARefaire;
-    for (final o in await flux.operations(p.id)) {
+    // Revenue du contrôle : une opération est finie quand toute la quantité à retoucher a eu
+    // sa machine (comme [fin]), même si une ancienne FIN a été annulée ou baissée depuis.
+    // Sinon « À affecter » n'a plus rien à proposer et la pièce reste bloquée.
+    final retouches = {
+      for (final x in (await db.customSelect(_sqlAAffecter('AND p.id = ?1'), variables: [Variable.withString(p.id)]).get()).map(
+        _pieceAAffecter,
+      ))
+        if (x.rejetee) x.operationId: x.reste == 0,
+    };
+    final ops = await flux.operations(p.id);
+    for (final o in ops) {
       if (o.statut == 'terminee') continue;
+      final retouchee = retouches[o.id];
       final r = await db
           .customSelect(
             "SELECT (SELECT COUNT(*) FROM affectation WHERE operation_id = ?1 AND supprime = 0 AND statut IN ('en_file','en_cours')) AS n",
             variables: [Variable.withString(o.id)],
           )
           .getSingle();
-      if (r.read<int>('n') > 0 || await _faiteOperation(o.id) < cible || await ecartEnAttente(o.id) > 0) return;
+      final faite = (retouchee ?? false) || ((retouchee == null || o.id != ops.last.id) && await _faiteOperation(o.id) >= cible);
+      if (r.read<int>('n') > 0 || !faite || await ecartEnAttente(o.id) > 0) return;
       await (db.update(db.operations)..where((x) => x.id.equals(o.id))).write(
         OperationsCompanion(statut: const Value('terminee'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
       );

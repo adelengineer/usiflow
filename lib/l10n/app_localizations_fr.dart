@@ -3793,6 +3793,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le contrôle a déjà décidé : demandez au responsable (retour arrière).';
 
   @override
+  String get erreurControleNonTermine =>
+      'Contrôlez d’abord la pièce (page Contrôle).';
+
+  @override
+  String get erreurLivraisonNonTerminee =>
+      'Livrez d’abord la pièce : créez son BL (page Livraison & paiement).';
+
+  @override
+  String get erreurPaiementNonTermine =>
+      'Encaissez d’abord le BL (page Livraison & paiement).';
+
+  @override
   String get erreurMachineIdentique =>
       'Choisissez une autre machine ou un autre ouvrier.';
 

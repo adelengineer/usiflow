@@ -214,7 +214,9 @@ void main() {
     expect(bons.map((b) => b.livraison.numeroBl), containsAll(['BL-2026-00001', 'BL-2026-00002']));
     expect(bons.firstWhere((b) => b.livraison.numeroBl == bl1).montant, 6 * 1800);
 
-    await flux.avancer(p, acteur: resp);
+    // Carte glissée vers l'archive sans paiement : refusé. Soldée : archivée.
+    await expectLater(flux.avancer(p, acteur: resp), throwsA(isA<FluxException>()));
+    await flux.avancer(p, acteur: resp, details: {'solde': true});
     final fin = await flux.piece(p);
     expect(fin.etapeActuelle, 'archive');
     expect(fin.statut, 'archivee');

@@ -857,7 +857,7 @@ class SimulationGrandeDemo {
     bl.solde = true;
     for (final p in bl.pieces) {
       if (p.etape == EtapeCode.paiement && p.bls.every((b) => b.solde)) {
-        await _flux.avancer(p.id, acteur: _compta);
+        await _flux.avancer(p.id, acteur: _compta, details: {'solde': true});
         p.etape = EtapeCode.archive;
       }
     }

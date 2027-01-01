@@ -332,7 +332,9 @@ FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id
         action: 'livraison',
         details: {'bl': numero, 'quantite': q},
       );
-      if (livree >= p.quantite - await flux.quantiteRebut(p.id) && p.etapeActuelle == EtapeCode.livraison.name) {
+      if (livree >= p.quantiteAcceptee &&
+          livree >= p.quantite - await flux.quantiteRebut(p.id) &&
+          p.etapeActuelle == EtapeCode.livraison.name) {
         await flux.avancer(p.id, acteur: acteur, details: {'bl': numero});
       }
     }

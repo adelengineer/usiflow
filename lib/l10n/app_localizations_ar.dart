@@ -3751,6 +3751,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'المراقبة قررت بالفعل: اطلب من المسؤول (تراجع).';
 
   @override
+  String get erreurControleNonTermine => 'راقب القطعة أولاً (صفحة المراقبة).';
+
+  @override
+  String get erreurLivraisonNonTerminee =>
+      'سلّم القطعة أولاً: أنشئ وصل التسليم BL (صفحة التسليم والدفع).';
+
+  @override
+  String get erreurPaiementNonTermine =>
+      'سجّل دفع الـ BL أولاً (صفحة التسليم والدفع).';
+
+  @override
   String get erreurMachineIdentique => 'اختر آلة أخرى أو عاملاً آخر.';
 
   @override

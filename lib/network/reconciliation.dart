@@ -322,9 +322,7 @@ class ReconciliationServeur {
       await atelier.recalculerFabrication(pieceId, acteur: acteur);
       return;
     }
-    // Retouche : les opérations sont terminées par l'appareil (en avant seulement).
-    final ops = await flux.operations(pieceId);
-    if (ops.isNotEmpty && ops.every((o) => o.statut == 'terminee')) await flux.avancer(pieceId, acteur: acteur);
+    await atelier.reprendreFabrication(pieceId, acteur: acteur);
   }
 
   /// B5 — deux appareils hors ligne ont encaissé le même BL : ce qui dépasse devient du

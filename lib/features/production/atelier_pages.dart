@@ -1321,7 +1321,9 @@ class _SaisiePageState extends ConsumerState<SaisiePage> {
                       await executerAvance(
                         context,
                         ref,
-                        () => ref.read(fluxRepoProvider).avancer(p.piece.id, sansTemps: true, acteur: ref.read(acteurProvider)),
+                        () => ref
+                            .read(fluxRepoProvider)
+                            .avancer(p.piece.id, depuis: p.piece.etapeActuelle, sansTemps: true, acteur: ref.read(acteurProvider)),
                         pieceId: p.piece.id,
                         numero: p.numero,
                       );

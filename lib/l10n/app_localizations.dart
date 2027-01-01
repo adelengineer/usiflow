@@ -6673,6 +6673,24 @@ abstract class AppLocalizations {
   /// **'Le contrôle a déjà décidé : demandez au responsable (retour arrière).'**
   String get erreurDejaControlee;
 
+  /// No description provided for @erreurControleNonTermine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôlez d’abord la pièce (page Contrôle).'**
+  String get erreurControleNonTermine;
+
+  /// No description provided for @erreurLivraisonNonTerminee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrez d’abord la pièce : créez son BL (page Livraison & paiement).'**
+  String get erreurLivraisonNonTerminee;
+
+  /// No description provided for @erreurPaiementNonTermine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissez d’abord le BL (page Livraison & paiement).'**
+  String get erreurPaiementNonTermine;
+
   /// No description provided for @erreurMachineIdentique.
   ///
   /// In fr, this message translates to:

@@ -486,9 +486,10 @@ void main() {
     await e.pc('adel');
     await commande('EURL Agro-Pièces Mitidja', [('Bride Ø80', 8), ('Couvercle Ø90', 5)]);
     await preparer('Bride Ø80', [('Tournage', 'Tour CN', '10'), ('Fraisage', 'Fraiseuse CN', '8')]);
-    await preparer('Couvercle Ø90', [('Tournage', 'Tour CN', '10'), ('Fraisage', 'Fraiseuse CN', '5')]);
+    await preparer('Couvercle Ø90', [('Tournage', 'Tour CN', '10'), ('Fraisage', 'Fraiseuse CN', '5')], brut: 'Ø95 × 30');
     await acheter('Bride Ø80', achat: '1');
-    await acheter('Couvercle Ø90', achat: '1');
+    await article('Alu 2017', '95', '1');
+    await acheter('Couvercle Ø90', stock: '0,5');
     await affecter('Bride Ø80', [('Tour CN 1', 'Karim', null)]);
     await affecter('Bride Ø80', [('Fraiseuse CN', 'Youcef', null)], suite: true);
     await affecter('Couvercle Ø90', [('Tour CN 1', 'Karim', null)]);
@@ -566,14 +567,15 @@ void main() {
     await e.bouton('fiche-retour-$couvercle');
     await e.toucher(e.kd('motif-choix-'));
     await e.bouton('motif-valider');
-    if (e.k('matiere-rendue-oui').evaluate().isNotEmpty) await e.bouton('matiere-rendue-oui');
+    // La matière prise au stock revient-elle ? Puis : une machine travaille dessus.
+    await e.bouton('matiere-rendue-oui');
     await e.bouton('machine-au-travail-ok');
     await etape('Couvercle Ø90', 'achats');
     await e.tel('Karim');
     await e.ouvrirTravail();
     expect(find.text('Couvercle Ø90'), findsNothing);
     await e.pc('adel');
-    await acheter('Couvercle Ø90', achat: '1');
+    await acheter('Couvercle Ø90', stock: '0,5');
     a(5, 10, 40);
     final blC2 = await livrer('SNC Frères Benali', {'Entretoise Ø25×15': 48});
     await e.encaisser(blC2, mode: 'cheque');

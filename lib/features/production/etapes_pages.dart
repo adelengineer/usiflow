@@ -231,7 +231,7 @@ Widget _boutonAvancer(BuildContext context, WidgetRef ref, PieceSuivi p, {String
     onPressed: () => executerAvance(
       context,
       ref,
-      () => ref.read(fluxRepoProvider).avancer(p.piece.id, acteur: ref.read(acteurProvider)),
+      () => ref.read(fluxRepoProvider).avancer(p.piece.id, depuis: p.piece.etapeActuelle, acteur: ref.read(acteurProvider)),
       pieceId: p.piece.id,
       numero: p.numero,
     ),

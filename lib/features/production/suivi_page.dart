@@ -170,7 +170,7 @@ class _Kanban extends ConsumerWidget {
         await executerAvance(
           context,
           ref,
-          () => flux.avancer(p.piece.id, acteur: acteur),
+          () => flux.avancer(p.piece.id, depuis: p.piece.etapeActuelle, acteur: acteur),
           pieceId: p.piece.id,
           numero: p.numero,
         );
