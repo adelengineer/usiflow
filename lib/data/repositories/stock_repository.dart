@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
+import '../../domain/dimension_matiere.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
 
@@ -20,6 +21,9 @@ class ArticleStockDetail {
   final double disponible;
   final String? matiereNom;
   final DateTime? dernierMouvement;
+
+  /// Forme et cotes relues dans le texte de l'article.
+  DimensionMatiere get dimension => DimensionMatiere.lire(article.dimension);
 
   /// « C45 · Ø50 » (ou la dimension seule si aucune matière).
   String get libelle => matiereNom == null ? article.dimension : '$matiereNom · ${article.dimension}';
@@ -72,7 +76,18 @@ WHERE a.supprime = 0''';
         readsFrom: {db.articlesStock, db.mouvementsStock, db.matieres},
       )
       .watch()
-      .map((rows) => [for (final r in rows) _detail(r)]);
+      .map((rows) {
+        // Par matière, puis par forme et par taille croissante (Ø8, Ø20, Ø100).
+        final liste = [for (final r in rows) _detail(r)];
+        final cle = {for (final a in liste) a: a.dimension};
+        liste.sort((a, b) {
+          if (a.article.actif != b.article.actif) return a.article.actif ? -1 : 1;
+          if ((a.matiereNom == null) != (b.matiereNom == null)) return a.matiereNom == null ? 1 : -1;
+          final m = (a.matiereNom ?? '').toLowerCase().compareTo((b.matiereNom ?? '').toLowerCase());
+          return m != 0 ? m : cle[a]!.compareTo(cle[b]!);
+        });
+        return liste;
+      });
 
   Future<ArticleStockDetail> article(String id) async =>
       _detail(await db.customSelect('$_select AND a.id = ?1', variables: [Variable.withString(id)]).getSingle());
@@ -123,8 +138,8 @@ WHERE mv.article_id = ?1 AND mv.supprime = 0 ORDER BY mv.date DESC, mv.created_a
                   (matiereId == null ? a.matiereId.isNull() : a.matiereId.equals(matiereId)),
             ))
             .get();
-    // Comparaison en Dart : lower() de SQLite ignore « Ø / ø ».
-    if (existants.any((a) => a.id != id && a.dimension.toLowerCase() == dim.toLowerCase())) {
+    // Comparaison en Dart : « Rond 50 », « ø50 » et « Ø50 » sont le même article.
+    if (existants.any((a) => a.id != id && DimensionMatiere.lire(a.dimension) == DimensionMatiere.lire(dim))) {
       throw const StockException(ErreurStock.doublon);
     }
     final now = horloge.maintenant();

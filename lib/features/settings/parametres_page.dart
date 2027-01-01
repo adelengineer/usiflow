@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../assistance/sante_widgets.dart' show SanteTab;
 import '../commun/widgets.dart';
 import '../production/pointages_a_verifier.dart' show CarteHoraires;
 import 'appareils_tab.dart';
@@ -17,7 +18,11 @@ import 'machines_tab.dart';
 import 'roles_tab.dart';
 import 'utilisateurs_tab.dart';
 
-/// Rubriques ouvertes directement depuis la barre du haut (rappel USB, licence).
+/// Rubriques ouvertes directement depuis la barre du haut (rappel USB, licence) et de « Bien démarrer ».
+const ongletUtilisateurs = 0;
+const ongletMachines = 1;
+const ongletAppareils = 9;
+const ongletEntreprise = 12;
 const ongletSauvegarde = 14;
 const ongletLicence = 15;
 
@@ -57,6 +62,7 @@ class ParametresPage extends ConsumerWidget {
       (l.ongletImpression, Icons.print_outlined, const ImpressionTab()),
       (l.ongletSauvegarde, Icons.backup_outlined, const SauvegardeTab()),
       (l.ongletLicence, Icons.verified_outlined, const LicenceTab()),
+      (l.santeOnglet, Icons.health_and_safety_outlined, const SanteTab()),
     ];
     final actif = ref.watch(ongletParametresProvider).clamp(0, onglets.length - 1);
     return Column(
@@ -71,7 +77,7 @@ class ParametresPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                width: 190,
+                width: 230,
                 child: Card(
                   child: ListView(
                     padding: const EdgeInsets.symmetric(vertical: 6),

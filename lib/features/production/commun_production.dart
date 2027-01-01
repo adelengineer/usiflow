@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
@@ -19,12 +21,19 @@ import '../../domain/natures_operation.dart';
 import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/double_clic.dart';
+import 'etapes_pages.dart' show peutReculer;
+import '../commun/filtres.dart' show nomClient;
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
+import 'aller_a.dart';
+import 'pointages_a_verifier.dart' show libellePointage;
+import 'commandes_changements.dart' show BoutonDelai;
 import 'commandes_page.dart' show peutConfirmer;
 import 'plan_widgets.dart';
 import 'stock_page.dart';
 import '../../core/util/delais.dart';
+import 'journee_page.dart' show formatDuree;
 
 String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.etapeIntrouvable => l.erreurEtapeIntrouvable,
@@ -67,6 +76,10 @@ String messageErreurFlux(AppLocalizations l, ErreurFlux e) => switch (e) {
   ErreurFlux.remiseInvalide => l.erreurRemise,
   ErreurFlux.blAnnule => l.erreurBlAnnule,
   ErreurFlux.livraisonSansPrix => l.erreurLivraisonSansPrix,
+  ErreurFlux.dejaAvancee => l.telDejaFait,
+  ErreurFlux.controleNonTermine => l.erreurControleNonTermine,
+  ErreurFlux.livraisonNonTerminee => l.erreurLivraisonNonTerminee,
+  ErreurFlux.paiementNonTermine => l.erreurPaiementNonTermine,
 };
 
 /// X3 — avant d'enregistrer une fenêtre ouverte à [ouverteA] : si quelqu'un d'autre a
@@ -138,6 +151,8 @@ Future<bool> executerAvance(
 }
 
 Future<bool> executer(BuildContext context, Future<void> Function() action, {String? succes}) async {
+  // 2e clic d'un double clic : l'action est déjà partie.
+  if (GardeDoubleClic.refuse()) return false;
   final l = context.l10n;
   try {
     await action();
@@ -207,7 +222,11 @@ Future<bool> executerFin(BuildContext context, Future<void> Function(bool forcer
           content: Text(l.depassePrecedenteConfirmer),
           actions: [
             TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
-            FilledButton(key: const Key('depasse-precedente-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.declarerQuandMeme)),
+            FilledButton(
+              key: const Key('depasse-precedente-ok'),
+              onPressed: () => Navigator.of(c).pop(true),
+              child: Text(l.declarerQuandMeme),
+            ),
           ],
         ),
       );
@@ -226,7 +245,9 @@ Future<bool> reculerPiece(BuildContext context, WidgetRef ref, String pieceId, (
   final acteur = ref.read(acteurProvider);
   final p = await flux.piece(pieceId);
   var matiereRendue = true;
-  if (p.etapeActuelle == EtapeCode.fabrication.name && await flux.precedente(p) == EtapeCode.achats.name && await flux.matiereDuStock(pieceId)) {
+  if (p.etapeActuelle == EtapeCode.fabrication.name &&
+      await flux.precedente(p) == EtapeCode.achats.name &&
+      await flux.matiereDuStock(pieceId)) {
     if (!context.mounted) return false;
     final r = await showDialog<bool>(
       context: context,
@@ -236,7 +257,11 @@ Future<bool> reculerPiece(BuildContext context, WidgetRef ref, String pieceId, (
         content: Text(l.matiereRevientAuStock),
         actions: [
           TextButton(key: const Key('matiere-rendue-non'), onPressed: () => Navigator.of(c).pop(false), child: Text(l.matiereDejaUtilisee)),
-          FilledButton(key: const Key('matiere-rendue-oui'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.matiereRemiseAuStock)),
+          FilledButton(
+            key: const Key('matiere-rendue-oui'),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(l.matiereRemiseAuStock),
+          ),
         ],
       ),
     );
@@ -259,7 +284,11 @@ Future<bool> reculerPiece(BuildContext context, WidgetRef ref, String pieceId, (
           content: Text(l.machineAuTravailConfirmer),
           actions: [
             TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionAnnuler)),
-            FilledButton(key: const Key('machine-au-travail-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.reculerQuandMeme)),
+            FilledButton(
+              key: const Key('machine-au-travail-ok'),
+              onPressed: () => Navigator.of(c).pop(true),
+              child: Text(l.reculerQuandMeme),
+            ),
           ],
         ),
       );
@@ -273,7 +302,23 @@ Future<bool> reculerPiece(BuildContext context, WidgetRef ref, String pieceId, (
 /// sans cela « Plat 130 × 20 » s'affiche dans le désordre en RTL.
 String ltr(String s) => '\u2066$s\u2069';
 
+/// « → » dans le sens de lecture : en arabe la suite est à gauche.
+String fleche(BuildContext context) => Directionality.of(context) == TextDirection.rtl ? '←' : '→';
+
+/// « BC 117 » reste « BC 117 » : le sigle n'est ajouté que si le client ne l'a pas déjà écrit.
+String bcAffiche(AppLocalizations l, String numero) {
+  final n = numero.trim();
+  return RegExp(r'^(bc|po)\b', caseSensitive: false).hasMatch(n) ? n : '${l.bcClientCourt} $n';
+}
+
 String dateCourte(BuildContext context, DateTime d) => DateFormat.yMMMd(Localizations.localeOf(context).languageCode).format(d.toLocal());
+
+/// « 08:15 » aujourd'hui, « 31/12 08:15 » un autre jour (journée ou machine jamais arrêtée).
+String depuisQuand(DateTime d, {DateTime? maintenant}) {
+  final l = d.toLocal(), n = (maintenant ?? DateTime.now()).toLocal();
+  final memeJour = l.year == n.year && l.month == n.month && l.day == n.day;
+  return ltr(DateFormat(memeJour ? 'HH:mm' : 'dd/MM HH:mm', 'fr').format(l));
+}
 
 String montantDa(BuildContext context, double v) =>
     '${NumberFormat.decimalPatternDigits(locale: Localizations.localeOf(context).languageCode, decimalDigits: 2).format(v)} DA';
@@ -337,12 +382,15 @@ class TexteDelai extends ConsumerWidget {
           color: retard ? AppColors.rouge : AppColors.texteSecondaire,
         ),
         const SizedBox(width: 4),
-        Text(
-          dateCourte(context, delai),
-          style: TextStyle(
-            fontSize: 12,
-            color: retard ? AppColors.rouge : AppColors.texteSecondaire,
-            fontWeight: retard ? FontWeight.w700 : null,
+        Flexible(
+          child: Text(
+            dateCourte(context, delai),
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              color: retard ? AppColors.rouge : AppColors.texteSecondaire,
+              fontWeight: retard ? FontWeight.w700 : null,
+            ),
           ),
         ),
       ],
@@ -433,22 +481,25 @@ class _DialogMotifState extends ConsumerState<_DialogMotif> {
 
 /// Bouton « ↩ Retour arrière » (toutes les étapes, motif obligatoire).
 class BoutonRetour extends ConsumerWidget {
-  const BoutonRetour({super.key, required this.pieceId});
+  const BoutonRetour({super.key, required this.pieceId, this.texte = false});
   final String pieceId;
+
+  /// Avec son nom (fiche de la pièce), au lieu de la flèche seule.
+  final bool texte;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return IconButton(
-      key: Key('retour-$pieceId'),
-      tooltip: l.retourArriere,
-      icon: const Icon(Icons.undo, color: AppColors.orange),
-      onPressed: () async {
-        final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.retourArriere);
-        if (m == null || !context.mounted) return;
-        await reculerPiece(context, ref, pieceId, m);
-      },
-    );
+    const icone = Icon(Icons.undo, color: AppColors.orange);
+    Future<void> reculer() async {
+      final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.retourArriere);
+      if (m == null || !context.mounted) return;
+      await reculerPiece(context, ref, pieceId, m);
+    }
+
+    return texte
+        ? TextButton.icon(key: Key('fiche-retour-$pieceId'), onPressed: reculer, icon: icone, label: Text(l.retourArriere))
+        : IconButton(key: Key('retour-$pieceId'), tooltip: l.retourArriere, icon: icone, onPressed: reculer);
   }
 }
 
@@ -463,64 +514,77 @@ class LignePiece extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return ListTile(
-      key: Key('piece-${p.piece.id}'),
-      onTap: onTap ?? () => ouvrirFichePiece(context, p),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      title: Wrap(
-        spacing: 10,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            p.numero,
-            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit, fontFamily: AppFonts.latin),
+    final boutons = [
+      // Pas de 2e bouton plan quand l'étape affiche déjà « Plan · indice X » (Préparation).
+      if (!actions.any((a) => a is BoutonPlan)) BoutonPlan(pieceId: p.piece.id, compact: true),
+      for (final a in actions) ...[if (a is! SizedBox) const SizedBox(width: 6), a],
+    ];
+    return LayoutBuilder(
+      builder: (context, c) {
+        // Panneau étroit : les boutons passent sous le texte, qui garde toute la largeur.
+        final etroit = c.maxWidth < 560 && actions.isNotEmpty;
+        return ListTile(
+          key: Key('piece-${p.piece.id}'),
+          onTap: onTap ?? () => ouvrirFichePiece(context, p),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          title: Wrap(
+            spacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                p.numero,
+                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit, fontFamily: AppFonts.latin),
+              ),
+              Text(p.piece.designation, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text('× ${p.piece.quantite}', style: const TextStyle(color: AppColors.texteSecondaire)),
+            ],
           ),
-          Text(p.piece.designation, style: const TextStyle(fontWeight: FontWeight.w600)),
-          Text('× ${p.piece.quantite}', style: const TextStyle(color: AppColors.texteSecondaire)),
-        ],
-      ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Wrap(
-          spacing: 10,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(p.societe, style: const TextStyle(fontSize: 12)),
-            TexteDelai(
-              p.delai,
-              actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle),
-            ),
-            if (p.piece.priorite != 'normale' && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle))
-              EtiquettePriorite(p.piece.priorite),
-            if (p.piece.reparation)
-              Tooltip(
-                message: p.piece.etatReception ?? '',
-                child: Etiquette(
-                  p.piece.etatReception == null ? l.reparation : '${l.reparation} · ${p.piece.etatReception}',
-                  icone: Icons.handyman,
-                  fond: AppColors.alerteFond,
-                  couleur: AppColors.orange,
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(nomClient(context, p.societe), style: const TextStyle(fontSize: 12)),
+                TexteDelai(
+                  p.delai,
+                  actif: delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle),
                 ),
-              )
-            else if (p.matiereClient)
-              Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-            if (p.piece.tempsNonSaisi) Etiquette(l.tempsNonSaisi, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
-            ?sousTitre,
-          ],
-        ),
-      ),
-      // Boutons à droite, espacés régulièrement et centrés verticalement : la même
-      // action tombe au même endroit d'une ligne à l'autre.
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Pas de 2e bouton plan quand l'étape affiche déjà « Plan · indice X » (Préparation).
-          if (!actions.any((a) => a is BoutonPlan)) BoutonPlan(pieceId: p.piece.id, compact: true),
-          for (final a in actions) ...[if (a is! SizedBox) const SizedBox(width: 6), a],
-        ],
-      ),
+                if (p.piece.priorite != 'normale' && delaiSuivi(statut: p.piece.statut, etape: p.piece.etapeActuelle))
+                  EtiquettePriorite(p.piece.priorite),
+                if (p.piece.reparation)
+                  Tooltip(
+                    message: p.piece.etatReception ?? '',
+                    child: Etiquette(
+                      p.piece.etatReception == null ? l.reparation : '${l.reparation} · ${p.piece.etatReception}',
+                      icone: Icons.handyman,
+                      fond: AppColors.alerteFond,
+                      couleur: AppColors.orange,
+                    ),
+                  )
+                else if (p.matiereClient)
+                  Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
+                if (p.piece.tempsNonSaisi) Etiquette(l.tempsNonSaisi, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
+                ?sousTitre,
+                if (etroit)
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: 4,
+                      children: boutons,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          // Boutons à droite, espacés régulièrement et centrés verticalement : la même
+          // action tombe au même endroit d'une ligne à l'autre.
+          trailing: etroit ? null : Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: boutons),
+        );
+      },
     );
   }
 }
@@ -534,16 +598,34 @@ Future<void> ouvrirFichePiece(BuildContext context, PieceSuivi p) => showDialog<
 final _historiqueProvider = StreamProvider.family<List<EvenementPiece>, String>(
   (ref, id) => ref.watch(suiviRepoProvider).surveillerHistorique(id),
 );
+final _pieceProvider = StreamProvider.autoDispose.family<PieceSuivi?, String>(
+  (ref, id) => ref.watch(suiviRepoProvider).surveillerPiece(id),
+);
 final _matiereProvider = StreamProvider.family<List<Achat>, String>((ref, id) => ref.watch(suiviRepoProvider).surveillerMatierePiece(id));
 final _tempsProvider = FutureProvider.family<EstimeReel, String>((ref, id) => ref.watch(performanceRepoProvider).estimeReel(id));
 
 class FichePiece extends ConsumerWidget {
-  const FichePiece({super.key, required this.p});
-  final PieceSuivi p;
+  const FichePiece({super.key, required PieceSuivi p}) : _ouverte = p;
+
+  static final _reculables = {
+    for (final e in [
+      EtapeCode.ingenieur,
+      EtapeCode.achats,
+      EtapeCode.fabrication,
+      EtapeCode.controle,
+      EtapeCode.tarification,
+      EtapeCode.livraison,
+    ])
+      e.name,
+  };
+
+  /// Pièce telle qu'elle était à l'ouverture ; la fiche suit ensuite les changements.
+  final PieceSuivi _ouverte;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final p = ref.watch(_pieceProvider(_ouverte.piece.id)).value ?? _ouverte;
     final etapes = ref.watch(etapesParCodeProvider);
     final evts = ref.watch(_historiqueProvider(p.piece.id)).value ?? const [];
     final temps = ref.watch(_tempsProvider(p.piece.id)).value;
@@ -587,7 +669,7 @@ class FichePiece extends ConsumerWidget {
               spacing: 18,
               runSpacing: 8,
               children: [
-                _Info(l.societe, p.societe),
+                _Info(l.societe, nomClient(context, p.societe)),
                 _Info(l.quantite, '${p.piece.quantite}'),
                 _Info(l.quantiteFaite, '${p.piece.quantiteFaite}'),
                 _Info(l.quantiteAcceptee, '${p.piece.quantiteAcceptee}'),
@@ -605,8 +687,9 @@ class FichePiece extends ConsumerWidget {
                             : '${l.achatDetailAchat(qte(a))}${a.fournisseur == null ? '' : ' (${a.fournisseur})'}',
                     ].join(' · '),
                   ),
-                if (temps?.minutesEstimees != null) _Info(l.tempsEstime, l.minutes(temps!.minutesEstimees!.toStringAsFixed(0))),
-                if (temps != null && temps.minutesReelles > 0) _Info(l.tempsReel, l.minutes(temps.minutesReelles.toStringAsFixed(0))),
+                if (temps?.minutesEstimees != null) _Info(l.tempsEstime, formatDuree(Duration(minutes: temps!.minutesEstimees!.round()))),
+                if (temps != null && temps.minutesReelles > 0)
+                  _Info(l.tempsReel, formatDuree(Duration(minutes: temps.minutesReelles.round()))),
                 if (temps?.ecartPct != null && temps!.minutesReelles > 0)
                   _Info(
                     l.ecartEstime,
@@ -624,46 +707,90 @@ class FichePiece extends ConsumerWidget {
             ),
             const SizedBox(height: 6),
             Expanded(
-              child: Card(
-                child: ListView.separated(
-                  itemCount: evts.length,
-                  separatorBuilder: (_, _) => const Divider(),
-                  itemBuilder: (_, i) {
-                    final h = evts[i].historique;
-                    final retour = h.type == 'retour';
-                    return ListTile(
-                      dense: true,
-                      leading: Icon(
-                        retour ? Icons.undo : Icons.check_circle_outline,
-                        color: retour ? AppColors.orange : AppColors.vert,
-                        size: 20,
+              child: evts.isEmpty
+                  ? Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: Text(l.historiqueVide, style: const TextStyle(color: AppColors.texteSecondaire)),
+                    )
+                  : Card(
+                      child: ListView.separated(
+                        itemCount: evts.length,
+                        separatorBuilder: (_, _) => const Divider(),
+                        itemBuilder: (_, i) {
+                          final h = evts[i].historique;
+                          final retour = h.type == 'retour';
+                          return ListTile(
+                            dense: true,
+                            leading: Icon(
+                              retour ? Icons.undo : Icons.check_circle_outline,
+                              color: retour ? AppColors.orange : AppColors.vert,
+                              size: 20,
+                            ),
+                            title: Text('${_libelleAction(context, l, etapes, h)}${_precision(context, h)}'),
+                            subtitle: Text(
+                              '${format.format(h.horodatage.toLocal())} · ${evts[i].auteur ?? l.systeme}'
+                              '${h.motif != null && h.motif!.length < 40 && !h.motif!.contains('-') ? ' · ${h.motif}' : ''}',
+                            ),
+                          );
+                        },
                       ),
-                      title: Text(_libelleAction(l, etapes, h)),
-                      subtitle: Text(
-                        '${format.format(h.horodatage.toLocal())} · ${evts[i].auteur ?? l.systeme}'
-                        '${h.motif != null && h.motif!.length < 40 && !h.motif!.contains('-') ? ' · ${h.motif}' : ''}',
-                      ),
-                    );
-                  },
-                ),
-              ),
+                    ),
             ),
           ],
         ),
       ),
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer))],
+      actions: [
+        // En Fabrication, aucune liste n'a la flèche ↩ : elle est ici, comme à toutes les étapes.
+        if (p.piece.statut == 'active' && _reculables.contains(p.piece.etapeActuelle) && peutReculer(ref, p.piece.etapeActuelle))
+          BoutonRetour(pieceId: p.piece.id, texte: true),
+        BoutonDelai(p: p, texte: true),
+        BoutonAllerA(pieceId: p.piece.id, texte: true),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer)),
+      ],
     );
   }
 
-  static String _libelleAction(AppLocalizations l, Map<String, Etape> etapes, Historique h) {
+  /// « : 12 janv. 2027 → 20 janv. 2027 » quand l'événement a changé le délai ;
+  /// « · Fin 28/12 14:30 » pour un temps saisi au bureau.
+  static String _precision(BuildContext context, Historique h) {
+    if (h.action == 'pointage_bureau' && h.details != null) {
+      try {
+        final d = jsonDecode(h.details!) as Map<String, dynamic>;
+        final heure = DateTime.parse('${d['heure']}').toLocal();
+        final f = DateFormat('dd/MM HH:mm', Localizations.localeOf(context).languageCode);
+        return ' · ${libellePointage(context.l10n, '${d['type']}')} ${ltr(f.format(heure))}';
+      } on FormatException {
+        return '';
+      }
+    }
+    if (h.action == 'commentaire' && h.details != null) {
+      try {
+        return ' : ${(jsonDecode(h.details!) as Map<String, dynamic>)['texte']}';
+      } on FormatException {
+        return '';
+      }
+    }
+    if (h.action != 'commande_modifiee' || h.details == null) return '';
+    try {
+      final d = (jsonDecode(h.details!) as Map<String, dynamic>)['delai'];
+      if (d is! Map) return '';
+      String date(Object? v) => v is String ? dateCourte(context, DateTime.parse(v)) : context.l10n.delaiDeLaCommande;
+      return ' · ${context.l10n.delai} : ${date(d['avant'])} ${fleche(context)} ${date(d['apres'])}';
+    } on FormatException {
+      return '';
+    }
+  }
+
+  static String _libelleAction(BuildContext context, AppLocalizations l, Map<String, Etape> etapes, Historique h) {
     String e(String? c) => c == null ? '' : nomEtape(l, etapes, c);
     return switch (h.action) {
-      'etape_suivante' => '${e(h.etapeAvant)} → ${e(h.etapeApres)}',
-      'retour_arriere' => '${l.retourArriere} : ${e(h.etapeAvant)} → ${e(h.etapeApres)}',
+      'etape_suivante' => '${e(h.etapeAvant)} ${fleche(context)} ${e(h.etapeApres)}',
+      'retour_arriere' => '${l.retourArriere} : ${e(h.etapeAvant)} ${fleche(context)} ${e(h.etapeApres)}',
       'preparation' => l.actionPreparation,
       'affectation' => l.actionAffectation,
       'affectation_retouche' => l.actionAffectationRetouche,
       'fin' => l.actionFinPointage,
+      'pointage_bureau' => l.actionPointageBureau,
       'pretes_suivante' => l.actionPretesSuivante,
       'stock_entree' => l.actionStockEntree,
       'stock_sortie' => l.actionStockSortie,
@@ -680,6 +807,8 @@ class FichePiece extends ConsumerWidget {
       'premiere_refusee' => l.actionPremiereRefusee,
       'interruption_urgence' => l.actionInterruption,
       'transfert' => l.actionTransfert,
+      'commentaire' => l.actionCommentaire,
+      'photo_ajoutee' => l.actionPhotoAjoutee,
       'releve' => l.actionReleve,
       'probleme_signale' => l.actionProblemeSignale,
       'probleme_traite' => l.actionProblemeTraite,
@@ -784,3 +913,93 @@ String libelleNature(AppLocalizations l, String code, [List<NatureOperation> nat
 final naturesOperationProvider = StreamProvider<List<NatureOperation>>(
   (ref) => ref.watch(parametresRepoProvider).surveiller<Object?>(NaturesOperation.cle).map(NaturesOperation.depuisJson),
 );
+
+/// Ouvriers d'une machine, reconnaissables d'un coup d'œil : icône personne et couleur à part
+/// (la machine garde son icône et le bleu nuit). [actif] : celui qui travaille, en gras, le premier.
+class NomsOuvriers extends StatelessWidget {
+  const NomsOuvriers(this.noms, {super.key, this.actif, this.max = 3, this.taille = 12, this.lignes = 2});
+  final List<String> noms;
+  final String? actif;
+
+  /// Au-delà : « +2 » (tous les noms dans l'info-bulle).
+  final int max;
+  final double taille;
+  final int lignes;
+
+  @override
+  Widget build(BuildContext context) {
+    final tous = [?actif, ...noms.where((n) => n != actif)];
+    if (tous.isEmpty) {
+      return Text(
+        context.l10n.aucunOuvrierMachine,
+        style: TextStyle(fontSize: taille, color: AppColors.orange),
+      );
+    }
+    final montres = tous.take(max).toList();
+    final ligne = Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.person, size: taille + 4, color: AppColors.ouvrier),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                for (final (i, n) in montres.indexed)
+                  TextSpan(
+                    text: i == 0 ? n : ' · $n',
+                    style: TextStyle(fontWeight: n == actif ? FontWeight.w700 : FontWeight.w500),
+                  ),
+                if (tous.length > max) TextSpan(text: ' ${ltr('+${tous.length - max}')}'),
+              ],
+            ),
+            maxLines: lignes,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: taille, color: AppColors.ouvrier),
+          ),
+        ),
+      ],
+    );
+    return tous.length > max ? Tooltip(message: tous.join('\n'), child: ligne) : ligne;
+  }
+}
+
+/// Une machine avec ses ouvriers dessous (listes de choix).
+class MachineEtOuvriers extends StatelessWidget {
+  const MachineEtOuvriers({
+    super.key,
+    required this.machine,
+    required this.ouvriers,
+    this.icone = Icons.precision_manufacturing_outlined,
+    this.couleurIcone = AppColors.bleuNuit,
+  });
+  final String machine;
+  final List<String> ouvriers;
+  final IconData icone;
+  final Color couleurIcone;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icone, size: 18, color: couleurIcone),
+      const SizedBox(width: 8),
+      Flexible(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              machine,
+              maxLines: 2, // « Centre 3 - DMG DMU 50 (5 axes) » en entier
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+            ),
+            NomsOuvriers(ouvriers, max: 2),
+          ],
+        ),
+      ),
+    ],
+  );
+}

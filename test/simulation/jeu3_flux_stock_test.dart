@@ -193,7 +193,7 @@ void main() {
     final fiches = await w.s.db.select(w.s.db.fichesImprimees).get();
     expect(enAttente, {a});
     expect(fiches.where((f) => f.statut == 'en_attente'), hasLength(1));
-    await w.atelier.saisirFiche(a, debut: w.s.horloge.maintenant(), fin: w.s.horloge.maintenant().add(const Duration(hours: 1)), quantite: 3, acteur: w.resp);
+    await w.atelier.saisirFiche(a, debut: w.s.horloge.maintenant().subtract(const Duration(hours: 1)), fin: w.s.horloge.maintenant(), quantite: 3, acteur: w.resp);
     expect(await w.atelier.surveillerFichesEnAttente().first, isEmpty);
     expect((await w.flux.piece(p)).etapeActuelle, 'controle');
   });

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/util/horloge.dart';
+import '../../core/util/periode.dart';
 import '../../core/util/numerotation.dart';
 import '../db/database.dart';
 import 'clients_repository.dart';
@@ -22,6 +23,7 @@ class ReferenceDevis {
     required this.minutes,
     required this.coutTemps,
     required this.matiere,
+    this.exterieur = 0,
     required this.tauxManquant,
   });
   final String pieceId;
@@ -38,12 +40,16 @@ class ReferenceDevis {
   final double coutTemps;
   final double matiere;
 
+  /// Sous-traitance payée pour la pièce (DA) : trempe, zingage…
+  final double exterieur;
+
   /// Une machine utilisée n'a pas de taux horaire : le coût du temps est incomplet.
   final bool tauxManquant;
 
   double get minutesParPiece => minutes / quantite;
   double get coutTempsParPiece => coutTemps / quantite;
   double get matiereParPiece => matiere / quantite;
+  double get exterieurParPiece => exterieur / quantite;
 }
 
 /// Proposition pour une ligne de devis (moyenne des dernières pièces identiques).
@@ -51,7 +57,8 @@ class ReferenceDevis {
 ///   minutes / pièce   = moyenne des (temps réel / quantité faite)
 ///   coût temps / pièce = moyenne des (Σ minutes / 60 × taux machine DA/h) / quantité faite
 ///   matière / pièce   = moyenne des (Σ prix des achats DA) / quantité faite
-///   prix unitaire     = (coût temps + matière) / pièce × (1 + marge / 100)
+///   sous-traitance / pièce = moyenne des (Σ coûts des envois DA) / quantité faite
+///   prix unitaire     = (coût temps + matière + sous-traitance) / pièce × (1 + marge / 100)
 /// La marge : celle du client, sinon celle de la méthode de tarification active, sinon 0.
 class SuggestionDevis {
   const SuggestionDevis({
@@ -59,15 +66,18 @@ class SuggestionDevis {
     required this.minutesParPiece,
     required this.coutTempsParPiece,
     required this.matiereParPiece,
+    this.exterieurParPiece,
     required this.margePct,
   });
   final List<ReferenceDevis> references;
   final double? minutesParPiece;
   final double? coutTempsParPiece;
   final double? matiereParPiece;
+  final double? exterieurParPiece;
   final double margePct;
 
-  double? get prixUnitaire => coutTempsParPiece == null ? null : (coutTempsParPiece! + (matiereParPiece ?? 0)) * (1 + margePct / 100);
+  double? get prixUnitaire =>
+      coutTempsParPiece == null ? null : (coutTempsParPiece! + (matiereParPiece ?? 0) + (exterieurParPiece ?? 0)) * (1 + margePct / 100);
 
   /// Calcul pur (testé) à partir des références.
   static SuggestionDevis depuis(List<ReferenceDevis> refs, {required double margePct}) {
@@ -79,6 +89,7 @@ class SuggestionDevis {
       minutesParPiece: moyenne((r) => r.minutesParPiece),
       coutTempsParPiece: moyenne((r) => r.coutTempsParPiece),
       matiereParPiece: moyenne((r) => r.matiereParPiece),
+      exterieurParPiece: moyenne((r) => r.exterieurParPiece),
       margePct: margePct,
     );
   }
@@ -112,6 +123,10 @@ class DevisDetail {
   final List<DevisLigne> lignes;
   double get totalHt => lignes.fold(0, (t, l) => t + l.prixUnitaire * l.quantite);
   String get numeroAffiche => devis.numero ?? '—';
+
+  /// Peut être supprimé : un brouillon jamais envoyé, ou un devis de la démo ;
+  /// jamais un devis déjà passé en commande.
+  bool get supprimable => devis.commandeId == null && (devis.statut == 'brouillon' || (devis.numero ?? '').startsWith('DEMO-'));
 
   /// D2 — validité dépassée sans réponse (jour local fini).
   bool expire(DateTime maintenant) {
@@ -181,6 +196,10 @@ LIMIT 400''',
       final achats = await (db.select(
         db.achats,
       )..where((a) => a.pieceId.equals(id) & a.statut.equals('valide') & a.supprime.equals(false))).get();
+      // Même règle que la Tarification : sans ce coût, le devis serait trop bas.
+      final envois = await (db.select(
+        db.sousTraitances,
+      )..where((s) => s.pieceId.equals(id) & s.supprime.equals(false) & s.statut.equals('annule').not())).get();
       res.add(
         ReferenceDevis(
           pieceId: id,
@@ -192,6 +211,7 @@ LIMIT 400''',
           minutes: minutes,
           coutTemps: temps.fold<double>(0, (t, x) => t + (x.tauxHoraire == null ? 0 : x.minutes / 60 * x.tauxHoraire!)),
           matiere: achats.fold<double>(0, (t, a) => t + (a.prix ?? 0)),
+          exterieur: envois.fold<double>(0, (t, s) => t + (s.cout ?? 0)),
           tauxManquant: temps.any((x) => x.tauxHoraire == null && x.minutes > 0),
         ),
       );
@@ -407,6 +427,33 @@ LIMIT 400''',
     return id;
   });
 
+  /// Supprime un devis encore en brouillon (jamais envoyé, pas converti) ou un devis de démo. S'il remplaçait
+  /// une version précédente, celle-ci redevient un brouillon modifiable. Le numéro n'est
+  /// pas réutilisé (un devis n'est pas une pièce comptable : un trou dans la suite est admis).
+  Future<void> supprimer(String devisId, {required Acteur acteur}) => db.transaction(() async {
+    final d = await detail(devisId);
+    if (!d.supprimable) throw const DevisException(ErreurDevis.pasModifiable);
+    final now = horloge.maintenant();
+    final efface = DevisEntetesCompanion(supprime: const Value(true), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId));
+    await (db.update(db.devisEntetes)..where((x) => x.id.equals(devisId))).write(efface);
+    await (db.update(db.devisLignes)..where((x) => x.devisId.equals(devisId))).write(
+      DevisLignesCompanion(supprime: const Value(true), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+    );
+    final precedent = d.devis.remplaceId;
+    if (precedent != null) {
+      await (db.update(db.devisEntetes)..where((x) => x.id.equals(precedent) & x.statut.equals('remplace'))).write(
+        DevisEntetesCompanion(statut: const Value('brouillon'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+      );
+    }
+    await historique.journaliser(
+      acteur: acteur,
+      entite: 'devis',
+      entiteId: devisId,
+      action: 'devis_supprime',
+      details: {'numero': d.numeroAffiche},
+    );
+  });
+
   /// Modifier une ligne d'un devis en brouillon (nouvelle version : quantité, prix, délai…).
   Future<void> modifierLigne(String ligneId, {int? quantite, double? prixUnitaire, required Acteur acteur}) async {
     final l = await (db.select(db.devisLignes)..where((x) => x.id.equals(ligneId))).getSingle();
@@ -479,9 +526,15 @@ LIMIT 400''',
     return DevisDetail(devis: d, societe: c.societe, lignes: lignes);
   }
 
-  Stream<List<DevisDetail>> surveiller({int limite = 300}) =>
+  Stream<List<DevisDetail>> surveiller({int limite = 300, Periode? periode}) =>
       (db.select(db.devisEntetes)
-            ..where((d) => d.supprime.equals(false))
+            ..where(
+              (d) =>
+                  d.supprime.equals(false) &
+                  (periode == null
+                      ? const Constant(true)
+                      : d.date.isBiggerOrEqualValue(periode.debut.toUtc()) & d.date.isSmallerThanValue(periode.finExclue.toUtc())),
+            )
             ..orderBy([(d) => OrderingTerm.desc(d.date)])
             ..limit(limite))
           .watch()

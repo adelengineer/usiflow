@@ -167,6 +167,11 @@ void main() {
     );
     expect((await enc.detail(bl)).reste, 0);
     expect(await enc.creditClient(client), 500);
+    // Plus que le BL entier : faute de frappe, refusé.
+    await expectLater(
+      enc.donnerAvoir(bl, montant: 10001, motif: 'x', acteur: acteur),
+      throwsA(isA<EncaissementException>().having((e) => e.erreur, 'e', ErreurEncaissement.montantInvalide)),
+    );
   });
 
   test('L3 BL sans prix : droit requis, prix reporté au BL ensuite, facture bloquée avant', () async {

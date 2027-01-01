@@ -145,6 +145,55 @@ class ReconciliationServeur {
     );
   }
 
+  /// Travail pointé (en partie) par le bureau : la suite des pointages doit rester possible
+  /// (début → pause → reprise → fin). Une ligne du téléphone qui n'y entre pas (deuxième
+  /// DÉBUT, PAUSE ou FIN après la FIN du bureau) est écartée : ni temps ni quantité comptés
+  /// deux fois, et un travail terminé par le bureau ne se rouvre pas. Vrai si écarté.
+  Future<bool> _prioriteBureau(String affectationId, String appareilId) async {
+    final pts = await _pointages(affectationId);
+    bool duPc(Pointage x) => x.source == PointageBureau.sourcePc;
+    if (!pts.any(duPc)) return false;
+    final aEcarter = <String>{};
+    final finPc = pts.where((x) => x.type == 'fin' && duPc(x)).lastOrNull;
+    // Poste hors ligne qui envoie sa FIN alors que le Serveur avait déjà celle du
+    // téléphone (pièce peut-être déjà contrôlée) : la première arrivée reste.
+    final dejaFinie = pts.any((x) => x.type == 'fin' && !duPc(x) && x.appareilOrigine != appareilId);
+    if (finPc != null && finPc.appareilOrigine == appareilId && dejaFinie) {
+      aEcarter.addAll([
+        for (final x in pts)
+          if (duPc(x) && x.appareilOrigine == appareilId) x.id,
+      ]);
+    } else if (finPc != null) {
+      for (final x in pts) {
+        if (duPc(x)) continue;
+        if (x.type == 'fin' || x.horodatage.isAfter(finPc.horodatage)) aEcarter.add(x.id);
+      }
+    }
+    Pointage? avant;
+    var marche = false;
+    for (final x in pts) {
+      if (aEcarter.contains(x.id)) continue;
+      final ouvre = x.type == 'debut' || x.type == 'reprise' || x.type == 'reglage';
+      // RÉGLAGE puis DÉBUT : suite normale.
+      final double = ouvre && marche && !(avant?.type == 'reglage' && x.type == 'debut');
+      final pauseDePlus = x.type == 'pause' && !marche;
+      if (double || pauseDePlus) {
+        if (!duPc(x)) {
+          aEcarter.add(x.id);
+          continue;
+        }
+        if (avant != null && !duPc(avant)) aEcarter.add(avant.id);
+      }
+      avant = x;
+      if (ouvre) marche = true;
+      if (x.type == 'pause' || x.type == 'fin') marche = false;
+    }
+    for (final id in aEcarter) {
+      await _supprimerPointage(id, note: 'doublon');
+    }
+    return aEcarter.isNotEmpty;
+  }
+
   /// Une affectation : FIN en double, « FIN par erreur » trop tardive, travail sur une
   /// affectation retirée, puis statut déduit des pointages (le temps réel fait foi,
   /// pas l'heure de l'appareil).
@@ -153,6 +202,12 @@ class ReconciliationServeur {
     if (a == null) return;
     final op = await (db.select(db.operations)..where((o) => o.id.equals(a.operationId))).getSingle();
     final p = await flux.piece(op.pieceId);
+
+    // Le bureau a pointé à la place de l'ouvrier (téléphone éteint) puis le téléphone
+    // revient avec ses propres pointages : ceux du bureau font foi.
+    if (await _prioriteBureau(id, appareilId)) {
+      await conflit(CodeConflit.finDoublon, pieceId: p.id, affectationId: id, appareilId: appareilId);
+    }
 
     // B2 — deux FIN valides : on garde celle du téléphone (heure réelle), sinon la première.
     var pts = await _pointages(id);
@@ -238,6 +293,7 @@ class ReconciliationServeur {
   /// B1 — la pièce : le Serveur, qui voit TOUTES les machines, termine les opérations
   /// finies, met à jour la quantité faite et passe la pièce au Contrôle.
   Future<void> _piece(String pieceId, String appareilId) async {
+    await _blAnnuleEntreTemps(pieceId, appareilId);
     final p = await flux.piece(pieceId);
     if (p.etapeActuelle != EtapeCode.fabrication.name) {
       // F2 — FIN corrigée hors ligne alors que le reste a été refait ailleurs : la pièce
@@ -267,9 +323,47 @@ class ReconciliationServeur {
       await atelier.recalculerFabrication(pieceId, acteur: acteur);
       return;
     }
-    // Retouche : les opérations sont terminées par l'appareil (en avant seulement).
-    final ops = await flux.operations(pieceId);
-    if (ops.isNotEmpty && ops.every((o) => o.statut == 'terminee')) await flux.avancer(pieceId, acteur: acteur);
+    await atelier.reprendreFabrication(pieceId, acteur: acteur);
+  }
+
+  /// Un poste hors ligne a encaissé un BL que le Serveur avait annulé entre-temps : sa copie de
+  /// la pièce (« livrée », Archive) écraserait l'annulation, et la pièce ne serait jamais
+  /// relivrée. Les BL ne se font que sur le Serveur : la quantité livrée vient d'eux.
+  Future<void> _blAnnuleEntreTemps(String pieceId, String appareilId) async {
+    final r = await db
+        .customSelect(
+          "SELECT IFNULL(SUM(CASE WHEN b.statut = 'valide' THEN l.quantite END), 0) AS q, "
+          "IFNULL(SUM(CASE WHEN b.statut = 'valide' AND l.prix_unitaire = 0 THEN l.quantite END), 0) AS gratuites, "
+          "IFNULL(SUM(b.statut = 'annule'), 0) AS annules, "
+          '(SELECT IFNULL(SUM(r.quantite), 0) FROM retour_client r JOIN livraison b3 ON b3.id = r.livraison_id '
+          "WHERE r.piece_id = ?1 AND r.supprime = 0 AND b3.statut = 'valide' AND r.decision <> 'avoir') AS revenues, "
+          "(SELECT b2.numero_bl FROM livraison_ligne l2 JOIN livraison b2 ON b2.id = l2.livraison_id WHERE l2.piece_id = ?1 AND b2.statut = 'annule' "
+          'ORDER BY b2.updated_at DESC LIMIT 1) AS bl '
+          'FROM livraison_ligne l JOIN livraison b ON b.id = l.livraison_id WHERE l.piece_id = ?1 AND l.supprime = 0 AND b.supprime = 0',
+          variables: [Variable.withString(pieceId)],
+        )
+        .getSingle();
+    if (r.read<int>('annules') == 0) return;
+    final p = await flux.piece(pieceId);
+    final revenues = r.read<int>('revenues');
+    final livree = (r.read<int>('q') - revenues).clamp(0, p.quantite);
+    if (p.quantiteLivree <= livree) return;
+    await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(
+      PiecesCompanion(
+        quantiteLivree: Value(livree),
+        quantiteSansFacture: Value((revenues - r.read<int>('gratuites')).clamp(0, p.quantite)),
+        updatedAt: Value(horloge.maintenant()),
+      ),
+    );
+    if (const ['paiement', 'archive'].contains(p.etapeActuelle)) {
+      await flux.revenirA(
+        pieceId,
+        EtapeCode.livraison.name,
+        acteur: _acteur(appareilId),
+        motif: 'erreur',
+        details: {'bl_annule': r.readNullable<String>('bl')},
+      );
+    }
   }
 
   /// B5 — deux appareils hors ligne ont encaissé le même BL : ce qui dépasse devient du
@@ -279,8 +373,10 @@ class ReconciliationServeur {
     if (l == null) return;
     final r = await db
         .customSelect(
-          'SELECT CAST(IFNULL((SELECT SUM(quantite * IFNULL(prix_unitaire, 0)) FROM livraison_ligne WHERE livraison_id = ?1 AND supprime = 0), 0) '
-          '- IFNULL((SELECT remise FROM livraison WHERE id = ?1), 0) AS REAL) AS m, '
+          // BL annulé entre-temps : il ne doit plus rien, tout ce qui a été payé devient du crédit.
+          "SELECT CAST(CASE WHEN (SELECT statut FROM livraison WHERE id = ?1) = 'annule' THEN 0 ELSE "
+          'IFNULL((SELECT SUM(quantite * IFNULL(prix_unitaire, 0)) FROM livraison_ligne WHERE livraison_id = ?1 AND supprime = 0), 0) '
+          '- IFNULL((SELECT remise FROM livraison WHERE id = ?1), 0) END AS REAL) AS m, '
           "CAST(IFNULL((SELECT SUM(montant) FROM paiement WHERE livraison_id = ?1 AND supprime = 0 AND statut = 'valide'), 0) AS REAL) AS paye",
           variables: [Variable.withString(livraisonId)],
         )

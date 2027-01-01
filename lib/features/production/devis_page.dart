@@ -1,27 +1,61 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/util/periode.dart';
 import '../../data/repositories/clients_repository.dart';
 import '../../data/repositories/devis_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../impression/impression.dart';
 import 'commun_production.dart';
+import '../commun/saisie_nombres.dart';
 
 final devisListeProvider = StreamProvider<List<DevisDetail>>((ref) => ref.watch(devisRepoProvider).surveiller());
+
+/// Devis d'une période (tous, même anciens).
+final _devisPeriodeProvider = StreamProvider.family<List<DevisDetail>, Periode>(
+  (ref, p) => ref.watch(devisRepoProvider).surveiller(limite: 5000, periode: p),
+);
 final _clientsDevisProvider = StreamProvider<List<ClientDetail>>((ref) => ref.watch(clientsRepoProvider).surveiller());
 
 /// Devis à partir des temps réels : liste, nouveau devis, PDF, statut, conversion en commande.
-class DevisPage extends ConsumerWidget {
+class DevisPage extends ConsumerStatefulWidget {
   const DevisPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DevisPage> createState() => _DevisPageState();
+}
+
+class _DevisPageState extends ConsumerState<DevisPage> {
+  FiltreListe _filtre = FiltreListe.vide;
+  bool _aRelancer = false;
+
+  void _effacer() => setState(() {
+    _filtre = FiltreListe.vide;
+    _aRelancer = false;
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    final liste = ref.watch(devisListeProvider).value ?? const <DevisDetail>[];
+    final periode = _filtre.periode;
+    final tous =
+        (periode == null ? ref.watch(devisListeProvider) : ref.watch(_devisPeriodeProvider(periode))).value ?? const <DevisDetail>[];
+    final maintenant = ref.watch(horlogeProvider).maintenant();
+    final jours = ref.watch(joursRelanceDevisProvider).value ?? DevisRepository.joursRelanceDefaut;
+    final nbRelances = tous.where((d) => d.aRelancer(maintenant, jours)).length;
+    final liste = [
+      for (final d in tous)
+        if ((_filtre.clientId == null || d.devis.clientId == _filtre.clientId) &&
+            (!_aRelancer || d.aRelancer(maintenant, jours)) &&
+            _filtre.contient([d.numeroAffiche, nomClient(context, d.societe), for (final x in d.lignes) x.designation]))
+          d,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -41,12 +75,41 @@ class DevisPage extends ConsumerWidget {
             ),
           ],
         ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            BarreFiltres(
+              cleChamp: const Key('devis-recherche'),
+              filtre: _filtre,
+              onChange: (f) => setState(() => _filtre = f),
+              aide: l.rechercherDevis,
+              avecRetard: false,
+              libelleDate: l.dateDuDevis,
+              maintenant: maintenant,
+              clients: {for (final d in tous) d.devis.clientId: d.societe},
+            ),
+            if (nbRelances > 0 || _aRelancer)
+              FilterChip(
+                key: const Key('devis-filtre-relancer'),
+                avatar: _aRelancer ? null : const Icon(Icons.phone_callback_outlined, size: 18, color: AppColors.orange),
+                label: Text('${l.devisARelancer} ($nbRelances)'),
+                selected: _aRelancer,
+                onSelected: (v) => setState(() => _aRelancer = v),
+              ),
+          ],
+        ),
         const SizedBox(height: 12),
         Expanded(
-          child: liste.isEmpty
+          child: liste.isEmpty && (tous.isNotEmpty || periode != null)
+              ? AucunResultat(onEffacer: _effacer)
+              : liste.isEmpty
               ? ListeVide(l.aucunDevis, icone: Icons.request_quote_outlined)
               : Card(
                   child: ListView.separated(
+                    padding: AppSizes.basDeListe,
                     itemCount: liste.length,
                     separatorBuilder: (_, _) => const Divider(),
                     itemBuilder: (context, i) => _LigneDevis(d: liste[i]),
@@ -100,6 +163,13 @@ class _LigneDevis extends ConsumerWidget {
     final modifiable = d.devis.commandeId == null && d.devis.statut != 'remplace';
     return ListTile(
       key: Key('devis-${d.devis.id}'),
+      // Un clic ouvre le devis : ses lignes tant qu'il est en brouillon, sinon le document.
+      onTap: () => d.devis.statut == 'brouillon' && !lectureSeule
+          ? showDialog<void>(
+              context: context,
+              builder: (_) => LignesDevisDialog(d: d),
+            )
+          : imprimerDevis(context, ref, d),
       title: Wrap(
         spacing: 10,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -108,7 +178,7 @@ class _LigneDevis extends ConsumerWidget {
             d.numeroAffiche,
             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
           ),
-          Text(d.societe, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(nomClient(context, d.societe), style: const TextStyle(fontWeight: FontWeight.w600)),
           Etiquette(libelle, fond: fond, couleur: couleur),
           if (aRelancer)
             Etiquette(l.devisARelancer, icone: Icons.phone_callback_outlined, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
@@ -157,6 +227,16 @@ class _LigneDevis extends ConsumerWidget {
                   );
                 case 'version':
                   await executer(context, () => repo.nouvelleVersion(d.devis.id, acteur: acteur), succes: l.devisNouvelleVersionFaite);
+                case 'supprimer':
+                  final oui = await confirmerDanger(
+                    context,
+                    titre: l.devisSupprimerTitre(d.numeroAffiche),
+                    texte: l.devisSupprimerTexte,
+                    bouton: l.actionSupprimer,
+                  );
+                  if (oui && context.mounted) {
+                    await executer(context, () => repo.supprimer(d.devis.id, acteur: acteur), succes: l.devisSupprime);
+                  }
                 case 'lignes':
                   await showDialog<void>(
                     context: context,
@@ -174,6 +254,14 @@ class _LigneDevis extends ConsumerWidget {
               if (modifiable) PopupMenuItem(value: 'version', enabled: !lectureSeule, child: Text(l.devisNouvelleVersion)),
               if (modifiable && d.devis.statut != 'refuse')
                 PopupMenuItem(value: 'commande', enabled: !lectureSeule, child: Text(l.devisVersCommande)),
+              if (d.supprimable)
+                PopupMenuItem(
+                  value: 'supprimer',
+                  child: Text(
+                    d.devis.statut == 'brouillon' ? l.devisSupprimerBrouillon : l.actionSupprimer,
+                    style: const TextStyle(color: AppColors.alerteTexte),
+                  ),
+                ),
             ],
           ),
         ],
@@ -282,13 +370,13 @@ class _LignesDevisDialogState extends ConsumerState<LignesDevisDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    double? prix(String id) => double.tryParse(_prix[id]!.text.trim().replaceAll(',', '.'));
-    final valide = widget.d.lignes.every((x) => (int.tryParse(_qte[x.id]!.text) ?? 0) > 0 && (prix(x.id) ?? -1) >= 0);
+    double? prix(String id) => lireNombre(_prix[id]!.text);
+    final valide = widget.d.lignes.every((x) => (lireEntier(_qte[x.id]!.text) ?? 0) > 0 && (prix(x.id) ?? -1) >= 0);
     return AlertDialog(
       title: Text('${l.devisModifierLignes} · ${widget.d.numeroAffiche}'),
       scrollable: true,
       content: SizedBox(
-        width: 560,
+        width: 620,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -305,20 +393,20 @@ class _LignesDevisDialogState extends ConsumerState<LignesDevisDialog> {
                       child: TextField(
                         key: Key('devis-qte-${x.id}'),
                         controller: _qte[x.id],
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        inputFormatters: saisieEntier,
                         onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(labelText: l.quantite, isDense: true),
                       ),
                     ),
                     const SizedBox(width: 8),
                     SizedBox(
-                      width: 150,
+                      width: 230,
                       child: TextField(
                         key: Key('devis-prix-${x.id}'),
                         controller: _prix[x.id],
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        inputFormatters: saisieNombre,
                         onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(labelText: l.prixUnitaire, isDense: true, suffixText: 'DA'),
+                        decoration: InputDecoration(labelText: l.prixUnitaire, isDense: true),
                       ),
                     ),
                   ],
@@ -340,7 +428,7 @@ class _LignesDevisDialogState extends ConsumerState<LignesDevisDialog> {
                           .read(devisRepoProvider)
                           .modifierLigne(
                             x.id,
-                            quantite: int.parse(_qte[x.id]!.text),
+                            quantite: lireEntier(_qte[x.id]!.text)!,
                             prixUnitaire: prix(x.id),
                             acteur: ref.read(acteurProvider),
                           );
@@ -383,7 +471,7 @@ class _ConversionDevisDialogState extends ConsumerState<ConversionDevisDialog> {
     final l = context.l10n;
     final quantites = {
       for (final x in widget.d.lignes)
-        if (_retenues[x.id]!) x.id: int.tryParse(_qte[x.id]!.text) ?? 0,
+        if (_retenues[x.id]!) x.id: lireEntier(_qte[x.id]!.text) ?? 0,
     };
     final valide = _delai != null && quantites.isNotEmpty && quantites.values.every((q) => q > 0);
     return AlertDialog(
@@ -412,7 +500,7 @@ class _ConversionDevisDialogState extends ConsumerState<ConversionDevisDialog> {
                       key: Key('conv-qte-${x.id}'),
                       controller: _qte[x.id],
                       enabled: _retenues[x.id],
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      inputFormatters: saisieEntier,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(labelText: l.quantite, isDense: true, helperText: '/ ${x.quantite}'),
                     ),
@@ -522,17 +610,17 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
     });
   }
 
-  double? _prix(_LigneSaisie x) => double.tryParse(x.prix.text.trim().replaceAll(',', '.').replaceAll(' ', ''));
+  double? _prix(_LigneSaisie x) => lireNombre(x.prix.text);
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final clients = ref.watch(_clientsDevisProvider).value ?? const <ClientDetail>[];
-    final total = _lignes.fold<double>(0, (t, x) => t + (_prix(x) ?? 0) * (int.tryParse(x.quantite.text) ?? 0));
+    final total = _lignes.fold<double>(0, (t, x) => t + (_prix(x) ?? 0) * (lireEntier(x.quantite.text) ?? 0));
     return AlertDialog(
       title: Text(l.nouveauDevis),
       content: SizedBox(
-        width: 820,
+        width: 890,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -574,7 +662,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
                     width: 160,
                     child: TextField(
                       controller: _validite,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      inputFormatters: saisieEntier,
                       decoration: InputDecoration(labelText: l.devisValidite, suffixText: l.jours),
                     ),
                   ),
@@ -611,7 +699,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
                       if (x.designation.text.trim().isNotEmpty)
                         SaisieLigneDevis(
                           designation: x.designation.text,
-                          quantite: int.tryParse(x.quantite.text) ?? 0,
+                          quantite: lireEntier(x.quantite.text) ?? 0,
                           prixUnitaire: _prix(x) ?? -1,
                           minutesParPiece: x.suggestion?.minutesParPiece,
                           coutTempsParPiece: x.suggestion?.coutTempsParPiece,
@@ -626,7 +714,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
                         .creer(
                           clientId: _client!,
                           lignes: lignes,
-                          validiteJours: int.tryParse(_validite.text) ?? 30,
+                          validiteJours: lireEntier(_validite.text) ?? 30,
                           note: _note.text,
                           surServeur: ref.read(estServeurProvider),
                           acteur: ref.read(acteurProvider),
@@ -666,7 +754,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
                 child: TextField(
                   key: Key('devis-quantite-$i'),
                   controller: x.quantite,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: saisieEntier,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(labelText: l.quantite, isDense: true),
                 ),
@@ -682,14 +770,14 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
               ),
               const SizedBox(width: 8),
               SizedBox(
-                width: 130,
+                width: 230,
                 child: TextField(
                   key: Key('devis-prix-$i'),
                   controller: x.prix,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9., ]'))],
                   onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(labelText: l.prixUnitaire, suffixText: 'DA', isDense: true),
+                  decoration: InputDecoration(labelText: l.prixUnitaire, isDense: true),
                 ),
               ),
               if (_lignes.length > 1)
@@ -707,9 +795,10 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
                 s.references.isEmpty
                     ? l.devisAucuneReference
                     : '${l.devisBase(s.references.length)} : '
-                          '${s.minutesParPiece!.toStringAsFixed(1)} min/pièce · '
+                          '${NumberFormat('#0.0', Localizations.localeOf(context).languageCode).format(s.minutesParPiece)} ${l.minParPiece} · '
                           '${l.devisCoutTemps} ${montantDa(context, s.coutTempsParPiece!)} · '
                           '${l.matiere} ${montantDa(context, s.matiereParPiece ?? 0)} · '
+                          '${(s.exterieurParPiece ?? 0) > 0 ? '${l.navSousTraitance} ${montantDa(context, s.exterieurParPiece!)} · ' : ''}'
                           '${l.marge} ${s.margePct.toStringAsFixed(0)} %'
                           '${s.references.any((r) => r.tauxManquant) ? ' · ${l.devisTauxManquant}' : ''}',
                 style: TextStyle(fontSize: 12, color: s.references.isEmpty ? AppColors.alerteTexte : AppColors.texteSecondaire),

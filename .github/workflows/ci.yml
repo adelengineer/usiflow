@@ -1,5 +1,9 @@
 name: CI
 
+# Chaque push construit l'installateur et les APK et remplace ceux de la page « apk-test ».
+# « [sans publication] » dans le message du dernier commit : construit et teste sans les remplacer
+# (deux branches en cours : celle à essayer reste en ligne).
+
 on:
   push:
     branches: [main, 'claude/**']
@@ -40,7 +44,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21' # le lint d'Android plante avec Java 17 (List.removeLast)
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -69,7 +73,7 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
       # Dernier APK de test aussi en pré-version « apk-test » (téléchargement direct, sans zip).
       - name: Publier l'APK de test
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[sans publication]')) || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           USIFLOW_KEYSTORE_PASSWORD: ${{ secrets.USIFLOW_KEYSTORE_PASSWORD }}
@@ -100,6 +104,8 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter --version
       - run: flutter pub get
+      # Appel système propre à Windows (place libre) : invisible pour les tests Linux.
+      - run: flutter test test/unit/diagnostic_test.dart
       - run: flutter build windows --release
       - name: Installateur (Inno Setup)
         shell: pwsh
@@ -111,6 +117,23 @@ jobs:
           }
           & $iscc "/DVersion=$version" installer\usiflow.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # Comme chez un client : première installation (en arabe), démarrage, mise à jour par-dessus
+      # la version en ligne pendant qu'elle tourne, désinstallation. Avant toute publication.
+      - name: Essai d'installation
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PHOTOS_JOURNAL: ${{ contains(github.event.head_commit.message, '[photos]') }}
+        run: |
+          gh release download apk-test -p UsiFlow-Setup-test.exe -D "$env:RUNNER_TEMP\ancienne"
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Version en ligne introuvable : mise à jour essayée avec la même version." }
+          tool\essai_installation.ps1 -Setup (Get-Item installer\Output\*.exe).FullName -Ancien "$env:RUNNER_TEMP\ancienne\UsiFlow-Setup-test.exe" -Images "$env:RUNNER_TEMP\images"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Essai-installation
+          path: ${{ runner.temp }}/images
+          if-no-files-found: ignore
       # Générateur de licences de l'ÉDITEUR (inutile sans la clé privée usiflow-editeur.key,
       # qui n'est jamais dans le dépôt). Pas dans l'installateur des clients.
       - name: Générateur de licences (éditeur)
@@ -121,7 +144,7 @@ jobs:
           name: UsiFlow-Generateur-Licence
           path: UsiFlow-Generateur-Licence.exe
       - name: Publier le générateur (pré-version « outils-editeur »)
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[sans publication]')) || github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -134,7 +157,7 @@ jobs:
           path: installer/Output/*.exe
       # Installateur Windows aussi dans la pré-version « apk-test » (même page que les APK).
       - name: Publier l'installateur de test
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[sans publication]')) || github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

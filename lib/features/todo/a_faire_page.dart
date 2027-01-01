@@ -3,17 +3,23 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../commun/cible.dart';
+import '../commun/filtres.dart';
+import '../production/aller_a.dart';
 import '../production/atelier_pages.dart';
+import '../production/commandes_page.dart' show ListePiecesDialog;
+import '../production/suivi_page.dart' show filtreSuiviProvider;
 import '../production/machine_en_direct.dart';
+import '../../data/repositories/atelier_repository.dart' show PieceAAffecter;
 import '../../data/repositories/devis_repository.dart';
 import '../production/devis_page.dart' show devisListeProvider, joursRelanceDevisProvider;
 import '../../data/repositories/tableau_de_bord_repository.dart';
 import '../../l10n/l10n.dart';
+import '../commun/widgets.dart';
 import '../../providers.dart';
 import '../../router.dart';
 import '../shell/sections.dart';
-
-final _compteursProvider = StreamProvider<CompteursAFaire>((ref) => ref.watch(tableauDeBordRepoProvider).surveillerCompteurs());
+import 'bien_demarrer.dart';
 
 /// « À faire maintenant » : tuiles par type d'action + état des machines (maquette).
 class AFairePage extends ConsumerWidget {
@@ -22,14 +28,23 @@ class AFairePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = ref.watch(_compteursProvider).value ?? const CompteursAFaire();
+    final c = ref.watch(compteursAFaireProvider).value ?? const CompteursAFaire();
     final machines = ref.watch(filesMachinesProvider).value ?? const [];
     // D2 — devis envoyés sans réponse depuis N jours.
     final maintenant = ref.watch(horlogeProvider).maintenant();
     final joursRelance = ref.watch(joursRelanceDevisProvider).value ?? DevisRepository.joursRelanceDefaut;
     final devisARelancer = (ref.watch(devisListeProvider).value ?? const []).where((d) => d.aRelancer(maintenant, joursRelance)).length;
+    // Le même compte que la liste d'Affectation, avec ses deux parties.
+    final aAffecter = ref.watch(aAffecterProvider).value ?? const <PieceAAffecter>[];
+    final suite = aAffecter.where(operationSuivante).length;
     final tuiles = [
-      (l.tuileAAffecter, l.tuileAideAAffecter, c.aAffecter, AppColors.bleuAcier, Section.affectation),
+      (
+        l.tuileAAffecter,
+        suite == 0 ? l.tuileAideAAffecter : l.tuileAAffecterDetail(aAffecter.length - suite, suite),
+        c.aAffecter,
+        AppColors.bleuAcier,
+        Section.affectation,
+      ),
       (l.tuileRejetees, l.tuileAideRejetees, c.rejetees, AppColors.rejete, Section.notifications),
       (l.tuileEnRetard, l.tuileAideEnRetard, c.enRetard, AppColors.rouge, Section.suivi),
       (l.tuileTempsAVerifier, l.tuileAideTempsAVerifier, c.tempsAVerifier, const Color(0xFF9A3412), Section.controle),
@@ -43,9 +58,26 @@ class AFairePage extends ConsumerWidget {
       (l.tuileDevisARelancer, l.tuileAideDevisARelancer, devisARelancer, AppColors.orange, Section.devis),
       (l.chequesAEncaisser, l.tuileAideChequesEchus, c.chequesEchus, AppColors.vert, Section.livraison),
     ];
+    final permissions = ref.watch(sessionProvider)?.permissions;
+    // La tuile amène à la liste exacte (filtre, onglet), pas seulement à l'écran.
+    void ouvrir(Section s, String titre) {
+      if (titre == l.tuileTempsAVerifier) {
+        showDialog<void>(
+          context: context,
+          builder: (_) => ListePiecesDialog(titre: titre, aide: l.tempsNonSaisiListe, requete: (commandeId: null, tempsNonSaisi: true)),
+        );
+        return;
+      }
+      if (titre == l.tuileEnRetard) ref.read(filtreSuiviProvider.notifier).definir(const FiltreListe(enRetard: true));
+      if (titre == l.chequesAEncaisser) ref.read(cibleProvider.notifier).viser('', s, onglet: OngletLivraison.aEncaisser);
+      context.go(s.route);
+    }
+
+    final voitAffectation = permissions != null && Section.affectation.autorisee(permissions);
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
       children: [
+        const CarteBienDemarrer(),
         LayoutBuilder(
           builder: (context, box) {
             final colonnes = (box.maxWidth / 190).floor().clamp(1, 5);
@@ -63,7 +95,7 @@ class AFairePage extends ConsumerWidget {
                       valeur: t.$3,
                       couleur: t.$4,
                       alerte: t.$5 == Section.suivi,
-                      onTap: () => context.go(t.$5.route),
+                      onTap: permissions != null && t.$5.autorisee(permissions) ? () => ouvrir(t.$5, t.$1) : null,
                     ),
                   ),
               ],
@@ -116,7 +148,18 @@ class AFairePage extends ConsumerWidget {
                   for (final f in machines)
                     SizedBox(
                       width: largeur,
-                      child: CarteMachineEnDirect(f: f),
+                      child: CarteMachineEnDirect(
+                        f: f,
+                        // Un clic ouvre la file de cette machine.
+                        onTap: !voitAffectation
+                            ? null
+                            : () {
+                                ref
+                                    .read(cibleProvider.notifier)
+                                    .viser(f.machine.id, Section.affectation, numero: f.machine.nom, machineId: f.machine.id);
+                                context.go(Section.affectation.route);
+                              },
+                      ),
                     ),
                 ],
               );
@@ -141,7 +184,7 @@ class _Tuile extends StatelessWidget {
   final String aide;
   final int valeur;
   final Color couleur;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -174,12 +217,7 @@ class _Tuile extends StatelessWidget {
                 style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: couleur),
               ),
             ),
-            Text(
-              titre,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
+            TexteAjuste(titre, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
             // Hauteur fixe de 2 lignes : les tuiles restent alignées.
             SizedBox(

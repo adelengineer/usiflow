@@ -9,13 +9,17 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'core/diagnostic/journal_erreurs.dart';
 import 'core/sauvegarde/sauvegarde_service.dart';
 import 'data/db/database.dart';
+import 'domain/services/demo_service.dart';
 import 'data/repositories/historique_repository.dart';
 import 'data/repositories/roles_repository.dart';
 import 'data/repositories/utilisateurs_repository.dart';
 import 'device/config_appareil.dart';
 import 'device/fenetre.dart';
+import 'features/assistance/assistance_providers.dart';
+import 'features/assistance/ecran_secours.dart';
 import 'providers.dart';
 
 Future<void> main() async {
@@ -24,10 +28,12 @@ Future<void> main() async {
   final surErreurFlutter = FlutterError.onError;
   FlutterError.onError = (d) {
     signalerSiDisquePlein(d.exception);
+    journalErreurs.noter('ecran', d.exception, d.stack);
     surErreurFlutter?.call(d);
   };
   PlatformDispatcher.instance.onError = (e, pile) {
     signalerSiDisquePlein(e);
+    journalErreurs.noter('application', e, pile);
     return false;
   };
   // Usage algérien : chiffres latins (0-9) aussi dans les dates en arabe.
@@ -44,6 +50,7 @@ Future<void> main() async {
 
   // Base SQLite dans le dossier de l'application (pas dans « Documents »).
   final donnees = await getApplicationSupportDirectory();
+  journalErreurs.ouvrir(donnees);
   final fichierBase = File('${donnees.path}${Platform.pathSeparator}${AppConfig.nomBaseDeDonnees}.sqlite');
   // Restauration demandée dans Paramètres → Sauvegarde : faite AVANT d'ouvrir la base.
   final dossierRestaure = await SauvegardeService.appliquerRestaurationEnAttente(fichierBase);
@@ -56,20 +63,37 @@ Future<void> main() async {
     clesEtrangeres: config.mode == null || config.mode == ModeAppareil.serveur,
   );
 
-  if (dossierRestaure != null) {
-    // Jamais de numéro réutilisé : les séquences remontent au niveau de la copie de protection.
-    await SauvegardeService(db, dossier: dossierRestaure).appliquerProtection();
-    // R1 — nouvelle époque : les appareils rendent au Serveur ce qu'il a perdu.
-    await db.nouvelleEpoque(DateTime.now());
+  final bool adminExiste;
+  try {
+    // Première lecture : c'est ici qu'une base endommagée se voit (en-tête, mise à niveau).
+    await db.customSelect('SELECT COUNT(*) FROM sqlite_master').getSingle();
+    if (dossierRestaure != null) {
+      // Jamais de numéro réutilisé : les séquences remontent au niveau de la copie de protection.
+      await SauvegardeService(db, dossier: dossierRestaure).appliquerProtection();
+      // R1 — nouvelle époque : les appareils rendent au Serveur ce qu'il a perdu.
+      await db.nouvelleEpoque(DateTime.now());
+    }
+    final historique = HistoriqueRepository(db);
+    adminExiste =
+        config.mode == ModeAppareil.serveur &&
+        await UtilisateursRepository(db, historique, RolesRepository(db, historique)).existeAdministrateur();
+    if (config.mode == ModeAppareil.serveur) {
+      try {
+        await DemoService(db).reparerComptes();
+      } on Object catch (e, pile) {
+        journalErreurs.noter('comptes de démo', e, pile); // jamais bloquant
+      }
+    }
+  } on Object catch (e, pile) {
+    signalerSiDisquePlein(e);
+    journalErreurs.noter('ouverture', e, pile);
+    runApp(EcranSecours(erreur: e, config: config, db: db, donnees: donnees));
+    return;
   }
-
-  final historique = HistoriqueRepository(db);
-  final adminExiste =
-      config.mode == ModeAppareil.serveur &&
-      await UtilisateursRepository(db, historique, RolesRepository(db, historique)).existeAdministrateur();
 
   runApp(
     ProviderScope(
+      observers: const [ObservateurErreurs()],
       overrides: [
         databaseProvider.overrideWithValue(db),
         stockageConfigProvider.overrideWithValue(stockage),

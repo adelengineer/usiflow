@@ -21,6 +21,7 @@ import 'package:usiflow/network/envoi.dart';
 import 'atelier_simule_test.dart' show Atelier, Appareil;
 
 final elargi = Platform.environment['FUZZ_ELARGI'] != '0';
+final _ecart = int.parse(Platform.environment['FUZZ_ECART'] ?? '0');
 final _tous = int.parse(Platform.environment['FUZZ_TOUS'] ?? '5');
 const _refusMetier = <Type>[FluxException, EncaissementException, CommandeException, ClientException];
 
@@ -38,6 +39,7 @@ class Fuzz {
   int actions = 0;
   int maxPaiements = 0;
   String? motifPause;
+  bool derniereFinSeulement = false;
 
   T _pick<T>(List<T> l) => l[r.nextInt(l.length)];
 
@@ -81,7 +83,12 @@ class Fuzz {
 
   Future<void> demarrer() async {
     // Horloges : tel-2 retarde de 20 min, tel-3 avance de 7 min (B4).
-    const decalages = [Duration.zero, Duration(minutes: -20), Duration(minutes: 7)];
+    // FUZZ_ECART=minutes : écarts tirés au hasard jusqu'à ± cette valeur.
+    final ecart = _ecart;
+    final decalages = ecart == 0
+        ? const [Duration.zero, Duration(minutes: -20), Duration(minutes: 7)]
+        : [for (var i = 0; i < 3; i++) Duration(minutes: r.nextInt(2 * ecart + 1) - ecart)];
+    journal.add('écarts ${decalages.map((d) => d.inMinutes)}');
     tels = [for (var i = 1; i <= 3; i++) await w.appareil('tel-$i', 'telephone', decalage: decalages[i - 1])];
     poste = await w.appareil('poste-1', 'poste_client');
     motifPause = (await _q(null, "SELECT id FROM motif WHERE type = 'pause' LIMIT 1")).firstOrNull?['id'] as String?;
@@ -146,6 +153,15 @@ class Fuzz {
   };
 
   Future<Map<String, Object?>?> _affectation(Appareil? a, String statuts) async {
+    // Comme sur le téléphone : « FIN par erreur » seulement pour son dernier travail fini.
+    if (statuts.contains('terminee') && derniereFinSeulement) {
+      final ouverts = await _affectation(a, "'en_file','en_cours'");
+      if (ouverts != null || r.nextInt(4) > 0) return ouverts;
+      return (await _q(a, "SELECT a.id, a.ouvrier_id, a.quantite, a.statut FROM affectation a JOIN pointage p ON p.affectation_id = a.id AND p.type = 'fin' AND p.supprime = 0 "
+              "WHERE a.supprime = 0 AND a.ouvrier_id = '${ouvrierDuTel[a!.id]}' ORDER BY p.horodatage DESC LIMIT 1"))
+          .where((x) => x['statut'] == 'terminee')
+          .firstOrNull;
+    }
     final filtre = a != null && ouvrierDuTel.containsKey(a.id) ? " AND ouvrier_id = '${ouvrierDuTel[a.id]}'" : '';
     final l = await _q(a, "SELECT id, ouvrier_id, quantite, statut FROM affectation WHERE statut IN ($statuts) AND supprime = 0$filtre");
     return l.isEmpty ? null : _pick(l);
@@ -200,19 +216,18 @@ class Fuzz {
     final ps = await _piecesA('tarification');
     if (ps.isEmpty) return;
     final p = _pick(ps);
-    await _faire('srv:prix+avancer', () async {
-      await w.flux.fixerPrix(p, prixUnitaire: (1 + r.nextInt(50)) * 100.0, acteur: w.resp);
-      await w.flux.avancer(p, acteur: w.resp);
+    await _faire('srv:prix', () async {
+      await w.flux.fixerPrix(p, prixUnitaire: (1 + r.nextInt(50)) * 100.0, acteur: w.resp); // passe aussi en Livraison
     });
   }
 
   Future<void> livrer() async {
-    final ps = await _q(null, "SELECT id, quantite_faite FROM piece WHERE etape_actuelle = 'livraison' AND supprime = 0");
+    final ps = await _q(null, "SELECT p.id, p.quantite_faite, c.client_id FROM piece p JOIN commande c ON c.id = p.commande_id WHERE p.etape_actuelle = 'livraison' AND p.supprime = 0");
     if (ps.isEmpty) return;
     final p = _pick(ps);
     final q = max(1, (p['quantite_faite'] as int) - r.nextInt(2));
     await _faire('srv:BL', () async {
-      await w.livraisons.creerBl(clientId: w.clientId, quantites: {p['id'] as String: q}, surServeur: true, acteur: w.resp);
+      await w.livraisons.creerBl(clientId: p['client_id'] as String, quantites: {p['id'] as String: q}, surServeur: true, acteur: w.resp);
     });
   }
 
@@ -295,6 +310,29 @@ class Fuzz {
     await _faire('${t.id}:prêtes', () => t.atelier.signalerPretes(a['id'] as String, quantite: r.nextInt((a['quantite'] as int) + 1), acteur: _acteurTel(t, a['ouvrier_id'] as String?)));
   }
 
+  /// v0.3.37 — le bureau pointe à la place de l'ouvrier, pendant qu'un téléphone hors ligne
+  /// a peut-être déjà pointé le même travail de son côté.
+  Future<void> pointerAuBureau() async {
+    final a = await _affectation(null, "'en_file','en_cours'");
+    if (a == null) return;
+    final id = a['id'] as String;
+    final dernier = (await _q(null, "SELECT type, horodatage FROM pointage WHERE affectation_id = '$id' AND supprime = 0 ORDER BY horodatage DESC, rowid DESC LIMIT 1")).firstOrNull;
+    final maintenant = w.s.horloge.maintenant();
+    final avant = dernier == null ? maintenant.subtract(const Duration(hours: 4)) : DateTime.parse(dernier['horodatage'] as String);
+    // Entre le dernier pointage et maintenant (tel-3 avance : l'écart peut être négatif).
+    final ecart = max(0, maintenant.difference(avant).inSeconds);
+    final heure = maintenant.subtract(Duration(seconds: r.nextInt(ecart + 1)));
+    final type = dernier?['type'];
+    if (type == null || type == 'pause') {
+      await _faire('srv:bureau debut', () => w.atelier.demarrerBureau(id, heure: heure, acteur: w.resp));
+    } else if (motifPause != null && r.nextInt(3) == 0) {
+      await _faire('srv:bureau pause', () => w.atelier.pauseBureau(id, heure: heure, motifId: motifPause!, acteur: w.resp));
+    } else {
+      final q = r.nextInt((a['quantite'] as int) + 1);
+      await _faire('srv:bureau fin(q=$q)', () => w.atelier.terminerBureau(id, heure: heure, quantite: q, forcer: r.nextBool(), acteur: w.resp));
+    }
+  }
+
   Future<void> facturer() async {
     final bls = await _q(null, "SELECT id FROM livraison WHERE statut = 'valide' AND supprime = 0");
     if (bls.isEmpty) return;
@@ -365,9 +403,9 @@ class Fuzz {
           "WHERE a.statut = 'en_file' AND a.supprime = 0 AND pc.etape_actuelle NOT IN ('fabrication','achats','preparation','commande')",
     );
     await regle(
-      'livré > fait',
-      "SELECT pc.id, pc.quantite_faite, SUM(l.quantite) s FROM livraison_ligne l JOIN livraison b ON b.id = l.livraison_id JOIN piece pc ON pc.id = l.piece_id "
-          "WHERE b.statut = 'valide' AND l.supprime = 0 GROUP BY pc.id HAVING s > pc.quantite + pc.quantite_sans_facture",
+      'livré (retours déduits) > commandé',
+      "SELECT pc.id piece, pc.quantite, SUM(l.quantite) - (SELECT IFNULL(SUM(r.quantite), 0) FROM retour_client r WHERE r.piece_id = pc.id AND r.supprime = 0 AND r.decision <> 'avoir') s FROM livraison_ligne l JOIN livraison b ON b.id = l.livraison_id JOIN piece pc ON pc.id = l.piece_id "
+          "WHERE b.statut = 'valide' AND l.supprime = 0 GROUP BY pc.id HAVING s > pc.quantite",
     );
     await regle(
       'BL payé plus que son montant',
@@ -384,6 +422,15 @@ class Fuzz {
       'crédit client négatif',
       "SELECT c.id, (SELECT IFNULL(SUM(montant),0) FROM paiement p WHERE p.client_id = c.id AND p.livraison_id IS NULL AND p.supprime = 0 AND p.statut = 'valide' AND p.mode <> 'credit') "
           "- (SELECT IFNULL(SUM(montant),0) FROM paiement p WHERE p.client_id = c.id AND p.supprime = 0 AND p.statut = 'valide' AND p.mode = 'credit') AS credit FROM client c WHERE credit < -0.5",
+    );
+    await regle(
+      'affectation terminée dont le dernier pointage n’est pas une FIN (ou l’inverse)',
+      "SELECT a.id, a.statut, o.piece_id piece FROM affectation a JOIN operation o ON o.id = a.operation_id WHERE a.supprime = 0 AND a.statut IN ('terminee','en_cours') AND (a.statut = 'terminee') <> IFNULL("
+          "(SELECT p.type = 'fin' FROM pointage p WHERE p.affectation_id = a.id AND p.supprime = 0 ORDER BY p.horodatage DESC, p.created_at DESC, p.rowid DESC LIMIT 1), a.statut = 'terminee')",
+    );
+    await regle(
+      'pointage dans le futur sans « à vérifier »',
+      "SELECT id, type, horodatage, appareil_origine FROM pointage WHERE supprime = 0 AND a_verifier = 0 AND julianday(horodatage) > julianday('${w.s.horloge.maintenant().add(const Duration(minutes: 2)).toIso8601String()}')",
     );
     await regle('montant négatif ou nul', "SELECT id, montant FROM paiement WHERE montant <= 0 AND supprime = 0");
     await regle('quantité livrée nulle ou négative', "SELECT id, quantite FROM livraison_ligne WHERE quantite < 0 AND supprime = 0");
@@ -496,7 +543,7 @@ class Fuzz {
       } else if (x < 85) {
         await annulerBl();
       } else if (x < 92 && elargi) {
-        await switch (r.nextInt(8)) {
+        await switch (r.nextInt(10)) {
           0 => cheque(),
           1 => paiementGlobal(),
           2 => acompte(),
@@ -504,6 +551,7 @@ class Fuzz {
           4 => interrompreOuTransferer(),
           5 => pretes(_pick(tels)),
           6 => facturer(),
+          7 || 8 => pointerAuBureau(),
           _ => reponsePerdue(),
         };
       } else {
@@ -511,6 +559,13 @@ class Fuzz {
         await _faire('${a.id}:synchro', () async => a.synchro());
       }
       w.avancer(Duration(minutes: r.nextInt(30)));
+      // Quelqu'un change l'heure d'un téléphone en pleine journée (FUZZ_ECART).
+      if (_ecart > 0 && r.nextInt(60) == 0) {
+        final t = _pick(tels);
+        final saut = r.nextInt(2 * _ecart + 1) - _ecart;
+        journal.add('${t.id}:heure changée de $saut min');
+        t.horloge.avancer(Duration(minutes: saut));
+      }
       if (i % _tous == 0) await invariants('pas $i');
     }
     await bilan();
@@ -527,7 +582,7 @@ class Fuzz {
 }
 
 void main() {
-  // Lancé seulement à la demande (FUZZ_GRAINES=…) : il sert à chercher des bugs, pas à la CI.
+  // Lancé seulement à la demande (FUZZ_GRAINES=…) : chaque nuit par .github/workflows/nuit.yml, ou à la main pour chercher des bugs.
   final demande = Platform.environment['FUZZ_GRAINES'];
   final graines = (demande ?? '1').split(',').map(int.parse).toList();
   final pas = int.parse(Platform.environment['FUZZ_PAS'] ?? '300');
@@ -539,10 +594,14 @@ void main() {
       try {
         await f.lancer(pas);
       } finally {
-        final rep = f.rapport();
-        // ignore: avoid_print
-        print(rep);
-        File('/tmp/fuzz-$g.txt').writeAsStringSync(rep);
+        // De nuit : seulement les graines en échec. À la main : toutes.
+        final dossier = Platform.environment['FUZZ_DOSSIER'];
+        if (dossier == null || f.bugs.isNotEmpty) {
+          final rep = f.rapport();
+          // ignore: avoid_print
+          print(rep);
+          File('${dossier ?? '/tmp'}/fuzz-$g.txt').writeAsStringSync(rep);
+        }
         await w.arreter();
       }
       expect(f.bugs, isEmpty, reason: f.rapport());

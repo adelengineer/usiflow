@@ -10,7 +10,9 @@ import '../../data/repositories/journee_repository.dart';
 import '../../data/repositories/performance_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import 'commun_production.dart' show depuisQuand, fleche;
 import '../impression/impression.dart';
+import 'aller_a.dart';
 import 'pointages_a_verifier.dart';
 
 /// Données de l'écran « Journée » pour un jour local (date sans heure).
@@ -358,8 +360,8 @@ class _CartePresence extends StatelessWidget {
                   title: Text(p.nom, style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
                     p.present
-                        ? l.presentDepuis(h.format(p.debut.toLocal()))
-                        : '${h.format(p.debut.toLocal())} → ${h.format(p.fin!.toLocal())}',
+                        ? l.presentDepuis(depuisQuand(p.debut))
+                        : '${h.format(p.debut.toLocal())} ${fleche(context)} ${h.format(p.fin!.toLocal())}',
                   ),
                   trailing: Text(formatDuree(p.duree), style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
@@ -370,12 +372,12 @@ class _CartePresence extends StatelessWidget {
   }
 }
 
-class _CarteArrets extends StatelessWidget {
+class _CarteArrets extends ConsumerWidget {
   const _CarteArrets({required this.a});
   final ArretsDuJour a;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final h = DateFormat.Hm(Localizations.localeOf(context).languageCode);
     String motif(TotalArret t) => t.motif == null ? l.motifInconnu : l.libelleMotif(t.motif!);
@@ -449,6 +451,7 @@ class _CarteArrets extends StatelessWidget {
                 ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
+                  onTap: x.pieceId == null ? null : () => ouvrirFicheParId(context, ref, x.pieceId!),
                   leading: Icon(
                     x.enCours ? Icons.pause_circle : Icons.pause_circle_outline,
                     color: x.enCours ? AppColors.orange : AppColors.texteSecondaire,
@@ -460,8 +463,8 @@ class _CarteArrets extends StatelessWidget {
                   subtitle: Text('${x.ouvrierNom} · ${x.machineNom} · ${x.pieceNumero} ${x.designation}'),
                   trailing: Text(
                     x.enCours
-                        ? '${h.format(x.debut.toLocal())} → ${l.enCours}'
-                        : '${h.format(x.debut.toLocal())} → ${h.format(x.fin.toLocal())}',
+                        ? '${h.format(x.debut.toLocal())} ${fleche(context)} ${l.enCours}'
+                        : '${h.format(x.debut.toLocal())} ${fleche(context)} ${h.format(x.fin.toLocal())}',
                   ),
                 ),
             ],

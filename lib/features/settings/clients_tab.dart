@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +6,7 @@ import '../../data/repositories/clients_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
+import '../commun/saisie_nombres.dart';
 
 class _FiltreClients extends Notifier<({String texte, bool archives})> {
   @override
@@ -144,9 +144,10 @@ class ClientsTab extends ConsumerWidget {
                                     couleur: AppColors.neutreTexte,
                                   ),
                                 if (c.nif != null) Etiquette('NIF ${c.nif}', fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-                                for (final k in d.contacts) Etiquette(k.nom),
+                                for (final nom in {for (final k in d.contacts) k.nom}) Etiquette(nom),
                                 Etiquette(l.nombreCommandes(d.nombreCommandes), fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
-                                if (c.margePct != null) Etiquette(l.margeClient(c.margePct!.toString())),
+                                if (c.margePct != null)
+                                  Etiquette(l.margeClient(c.margePct!.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), ''))),
                                 if (!c.actif) Etiquette(l.etatArchive, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
                               ],
                             ),
@@ -173,6 +174,8 @@ class ClientsTab extends ConsumerWidget {
                                         key: Key('retirer-client-${c.id}'),
                                         tooltip: '${l.actionArchiver} / ${l.actionSupprimer}',
                                         onPressed: () async {
+                                          final archive = await repo.aDesDocuments(c.id);
+                                          if (!context.mounted || !await confirmerRetrait(context, c.societe, archive: archive)) return;
                                           final r = await repo.retirer(c.id, acteur: acteur);
                                           if (context.mounted) {
                                             afficherMessage(
@@ -180,6 +183,7 @@ class ClientsTab extends ConsumerWidget {
                                               r == ResultatRetraitClient.supprime
                                                   ? l.clientSupprime(c.societe)
                                                   : l.clientArchive(c.societe),
+                                              onAnnuler: () => repo.reactiver(c.id, acteur: acteur),
                                             );
                                           }
                                         },
@@ -272,7 +276,7 @@ class _ClientDialogState extends ConsumerState<ClientDialog> {
       rc: _rc.text,
       nis: _nis.text,
       articleImposition: _ai.text,
-      margePct: double.tryParse(_marge.text.replaceAll(',', '.')),
+      margePct: lireNombre(_marge.text),
       contacts: [for (final k in _contacts) SaisieContact(id: k.id, nom: k.nom.text, telephone: k.telephone.text, email: k.email.text)],
     );
     final repo = ref.read(clientsRepoProvider);
@@ -308,6 +312,8 @@ class _ClientDialogState extends ConsumerState<ClientDialog> {
         width: 620,
         child: Form(
           key: _form,
+          // Une erreur affichée s'efface dès que la valeur est corrigée.
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -332,15 +338,14 @@ class _ClientDialogState extends ConsumerState<ClientDialog> {
                         key: const Key('c-marge'),
                         controller: _marge,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        inputFormatters: saisieNombre,
                         decoration: InputDecoration(
                           labelText: l.margePropre,
                           suffixText: '%',
                           helperText: l.margePropreAide,
                           helperMaxLines: 2,
                         ),
-                        validator: (v) =>
-                            (v == null || v.isEmpty || double.tryParse(v.replaceAll(',', '.')) != null) ? null : l.erreurNombre,
+                        validator: (v) => (v == null || v.isEmpty || lireNombre(v) != null) ? null : l.erreurNombre,
                       ),
                     ),
                   ],

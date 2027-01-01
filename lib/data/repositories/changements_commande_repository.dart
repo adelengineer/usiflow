@@ -183,7 +183,13 @@ FROM operation o WHERE o.piece_id = ?1 AND o.supprime = 0 ORDER BY o.ordre''',
       motif: motif.trim(),
       details: details,
     );
-    final texte = [if (details['quantite'] case {'avant': final a, 'apres': final b}) '$a → $b', motif.trim()].join(' · ');
+    // Le téléphone de l'ouvrier reçoit la nouvelle quantité et la nouvelle date, pas seulement le motif.
+    final commande = await (db.select(db.commandes)..where((c) => c.id.equals(p.commandeId))).getSingle();
+    final texte = [
+      if (details['quantite'] case {'avant': final a, 'apres': final b}) '$a → $b',
+      if (changerDelai) _dates(p.delai ?? commande.delai, delai ?? commande.delai),
+      motif.trim(),
+    ].join(' · ');
     await _notifications.envoyerAuxOuvriersDeLaPiece(pieceId, TypeNotification.commandeModifiee, texte: texte, acteur: acteur);
   });
 
@@ -332,12 +338,31 @@ FROM operation o WHERE o.piece_id = ?1 AND o.supprime = 0 ORDER BY o.ordre''',
     );
   }
 
-  /// Délai de toute la commande (les lignes qui ont leur propre délai le gardent).
-  Future<void> modifierDelaiCommande(String commandeId, DateTime delai, {required String motif, required Acteur acteur}) async {
+  /// « 12/01/2027 → 20/01/2027 » (chiffres : lisible dans toutes les langues).
+  static String _dates(DateTime avant, DateTime apres) {
+    String d(DateTime x) {
+      final l = x.toLocal();
+      return '${l.day.toString().padLeft(2, '0')}/${l.month.toString().padLeft(2, '0')}/${l.year}';
+    }
+
+    return '\u2066${d(avant)} → ${d(apres)}\u2069';
+  }
+
+  /// Délai de toute la commande. Les lignes qui ont leur propre délai (tranches) le gardent,
+  /// sauf [aussi] (identifiants) qui reprennent celui de la commande. Chaque pièce concernée
+  /// garde la trace dans sa fiche et ses ouvriers sont prévenus.
+  Future<void> modifierDelaiCommande(
+    String commandeId,
+    DateTime delai, {
+    required String motif,
+    Set<String> aussi = const {},
+    required Acteur acteur,
+  }) => db.transaction(() async {
     if (motif.trim().isEmpty) throw const FluxException(ErreurFlux.motifObligatoire);
+    final now = horloge.maintenant();
     final c = await (db.select(db.commandes)..where((x) => x.id.equals(commandeId))).getSingle();
     await (db.update(db.commandes)..where((x) => x.id.equals(commandeId))).write(
-      CommandesCompanion(delai: Value(delai), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+      CommandesCompanion(delai: Value(delai), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
     );
     await historique.journaliser(
       acteur: acteur,
@@ -349,7 +374,37 @@ FROM operation o WHERE o.piece_id = ?1 AND o.supprime = 0 ORDER BY o.ordre''',
         'delai': {'avant': c.delai.toIso8601String(), 'apres': delai.toIso8601String()},
       },
     );
-  }
+    final pieces = await (db.select(
+      db.pieces,
+    )..where((p) => p.commandeId.equals(commandeId) & p.statut.equals('active') & p.supprime.equals(false))).get();
+    for (final p in pieces) {
+      if (p.delai != null && !aussi.contains(p.id)) continue;
+      final avant = p.delai ?? c.delai;
+      if (p.delai != null) {
+        await (db.update(db.pieces)..where((x) => x.id.equals(p.id))).write(
+          PiecesCompanion(delai: const Value(null), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),
+        );
+      }
+      if (avant == delai) continue;
+      await historique.journaliser(
+        acteur: acteur,
+        entite: 'piece',
+        entiteId: p.id,
+        pieceId: p.id,
+        action: 'commande_modifiee',
+        motif: motif.trim(),
+        details: {
+          'delai': {'avant': avant.toIso8601String(), 'apres': delai.toIso8601String()},
+        },
+      );
+      await _notifications.envoyerAuxOuvriersDeLaPiece(
+        p.id,
+        TypeNotification.commandeModifiee,
+        texte: '${_dates(avant, delai)} · ${motif.trim()}',
+        acteur: acteur,
+      );
+    }
+  });
 
   /// C8 — Nouvelle tranche d'une commande (ouverte ou non) : une ligne de plus, avec son délai.
   /// Elle reprend l'article, le brut et le plan de [modelePieceId] si donné.

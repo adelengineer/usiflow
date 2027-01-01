@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -6,13 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/stock_repository.dart';
+import '../../domain/dimension_matiere.dart';
 import '../../domain/etapes.dart';
+import '../../domain/permissions.dart' show Droit;
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import 'commandes_page.dart' show peutConfirmer;
 import 'commun_production.dart';
 import 'etapes_pages.dart' show matieresActivesProvider, formaterQuantiteAchat;
+import '../commun/saisie_nombres.dart';
+import '../settings/atelier_tabs.dart' show MatiereDialog;
 
 final articlesStockProvider = StreamProvider.family<List<ArticleStockDetail>, bool>(
   (ref, inactifs) => ref.watch(stockRepoProvider).surveiller(inclureInactifs: inactifs),
@@ -40,8 +44,29 @@ String libelleOrigine(AppLocalizations l, String o) => switch (o) {
   _ => l.origineManuel,
 };
 
+String libelleForme(AppLocalizations l, FormeMatiere f) => switch (f) {
+  FormeMatiere.rond => l.formeRond,
+  FormeMatiere.carre => l.formeCarre,
+  FormeMatiere.hexagone => l.formeHexagone,
+  FormeMatiere.plat => l.formePlat,
+  FormeMatiere.tube => l.formeTube,
+  FormeMatiere.tole => l.formeTole,
+  FormeMatiere.autre => l.formeAutre,
+};
+
+/// Noms des cotes à saisir pour une forme.
+List<String> libellesCotes(AppLocalizations l, FormeMatiere f) => switch (f) {
+  FormeMatiere.rond => [l.coteDiametre],
+  FormeMatiere.carre => [l.coteCote],
+  FormeMatiere.hexagone => [l.coteEntrePlats],
+  FormeMatiere.plat => [l.coteLargeur, l.coteEpaisseur],
+  FormeMatiere.tube => [l.coteDiametreExt, l.coteEpaisseur],
+  FormeMatiere.tole => [l.coteEpaisseur],
+  FormeMatiere.autre => const [],
+};
+
 // ======================================================================= Écran Stock
-/// Magasin matière : articles (matière + dimension), disponible, entrées / sorties / inventaire.
+/// Magasin matière : pour chaque matière, ses diamètres / dimensions, disponible, entrées / sorties / inventaire.
 class StockPage extends ConsumerStatefulWidget {
   const StockPage({super.key});
 
@@ -50,21 +75,15 @@ class StockPage extends ConsumerStatefulWidget {
 }
 
 class _StockPageState extends ConsumerState<StockPage> {
-  final _recherche = TextEditingController();
+  String _recherche = '';
   bool _inactifs = false;
-
-  @override
-  void dispose() {
-    _recherche.dispose();
-    super.dispose();
-  }
+  String? _forme;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final modifiable = peutConfirmer(ref, EtapeCode.achats);
     final articles = ref.watch(articlesStockProvider(_inactifs));
-    final t = _recherche.text.trim().toLowerCase();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -73,14 +92,20 @@ class _StockPageState extends ConsumerState<StockPage> {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            SizedBox(
-              width: 320,
-              child: TextField(
-                key: const Key('stock-recherche'),
-                controller: _recherche,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.rechercherStock, isDense: true),
-              ),
+            ChampRechercheListe(
+              cleChamp: const Key('stock-recherche'),
+              largeur: 320,
+              valeur: _recherche,
+              aide: l.rechercherStock,
+              onChange: (v) => setState(() => _recherche = v),
+            ),
+            FiltreChoix(
+              key: const Key('stock-forme'),
+              libelle: l.formeStock,
+              icone: Icons.category_outlined,
+              choix: {for (final f in FormeMatiere.values) f.name: libelleForme(l, f)},
+              valeur: _forme,
+              onChange: (v) => setState(() => _forme = v),
             ),
             FilterChip(
               key: const Key('stock-inactifs'),
@@ -104,23 +129,80 @@ class _StockPageState extends ConsumerState<StockPage> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
             data: (tous) {
-              final liste = t.isEmpty
-                  ? tous
-                  : tous
-                        .where((a) => '${a.libelle} ${a.article.emplacement ?? ''} ${a.article.note ?? ''}'.toLowerCase().contains(t))
-                        .toList();
+              final liste = [
+                for (final a in tous)
+                  if ((_forme == null || a.dimension.forme.name == _forme) &&
+                      correspond(_recherche, [a.libelle, libelleForme(l, a.dimension.forme), a.article.emplacement, a.article.note]))
+                    a,
+              ];
+              if (liste.isEmpty && tous.isNotEmpty) {
+                return AucunResultat(
+                  onEffacer: () => setState(() {
+                    _recherche = '';
+                    _forme = null;
+                  }),
+                );
+              }
               if (liste.isEmpty) return ListeVide(l.aucunArticleStock, icone: Icons.warehouse_outlined);
+              // Une matière, puis chacun de ses diamètres / dimensions.
+              final groupes = <String?, List<ArticleStockDetail>>{};
+              for (final a in liste) {
+                (groupes[a.matiereNom] ??= []).add(a);
+              }
+              final lignes = <Widget Function()>[
+                for (final g in groupes.entries) ...[
+                  () => _TitreMatiere(nom: g.key, articles: g.value),
+                  for (final a in g.value) () => _LigneArticle(a: a, modifiable: modifiable),
+                ],
+              ];
               return Card(
+                clipBehavior: Clip.antiAlias,
                 child: ListView.separated(
-                  itemCount: liste.length,
+                  padding: AppSizes.basDeListe,
+                  itemCount: lignes.length,
                   separatorBuilder: (_, _) => const Divider(),
-                  itemBuilder: (context, i) => _LigneArticle(a: liste[i], modifiable: modifiable),
+                  itemBuilder: (context, i) => lignes[i](),
                 ),
               );
             },
           ),
         ),
       ],
+    );
+  }
+}
+
+/// En-tête d'une matière : nombre de dimensions et total disponible, par unité.
+class _TitreMatiere extends StatelessWidget {
+  const _TitreMatiere({required this.nom, required this.articles});
+  final String? nom;
+  final List<ArticleStockDetail> articles;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final totaux = <String, double>{};
+    for (final a in articles) {
+      totaux[a.article.unite] = (totaux[a.article.unite] ?? 0) + a.disponible;
+    }
+    return Container(
+      key: Key('stock-matiere-${nom ?? ''}'),
+      color: AppColors.neutreFond,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              nom == null ? l.sansMatiere : ltr(nom!),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.bleuNuit),
+            ),
+          ),
+          Text(
+            [l.nombreDimensions(articles.length), for (final t in totaux.entries) ltr(quantiteStock(l, t.value, t.key))].join(' · '),
+            style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.texteSecondaire),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -138,10 +220,11 @@ class _LigneArticle extends ConsumerWidget {
     return ListTile(
       key: Key('article-${a.article.id}'),
       enabled: a.article.actif,
-      leading: Icon(Icons.inventory_2_outlined, color: vide ? AppColors.texteSecondaire : AppColors.bleuAcier),
-      title: Text(ltr(a.libelle), style: const TextStyle(fontWeight: FontWeight.w700)),
+      contentPadding: const EdgeInsetsDirectional.only(start: 32, end: 16),
+      title: Text(ltr(a.dimension.libelle), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
       subtitle: Text(
         [
+          libelleForme(l, a.dimension.forme),
           if (a.article.emplacement != null) '${l.emplacement} : ${a.article.emplacement}',
           if (a.article.note != null) a.article.note!,
           if (!a.article.actif) l.motifDesactive,
@@ -220,7 +303,21 @@ class ArticleStockDialog extends ConsumerStatefulWidget {
 
 class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
   late String? _matiere = widget.article?.matiereId ?? widget.matiereInitiale;
-  late final _dimension = TextEditingController(text: widget.article?.dimension ?? '');
+  late final _initiale = widget.article == null
+      ? const DimensionMatiere(FormeMatiere.rond)
+      : DimensionMatiere.lire(widget.article!.dimension);
+  late FormeMatiere _forme = _initiale.forme;
+  late final _libre = TextEditingController(text: _initiale.texte);
+  late final _cotes = [
+    for (var i = 0; i < 2; i++) TextEditingController(text: i < _initiale.cotes.length ? DimensionMatiere.cote(_initiale.cotes[i]) : ''),
+  ];
+  bool _incomplete = false;
+
+  /// Matière ajoutée depuis cette fenêtre.
+  String? _creee;
+
+  DimensionMatiere get _dimension =>
+      DimensionMatiere(_forme, texte: _libre.text, cotes: [for (var i = 0; i < _forme.nombreCotes; i++) lireNombre(_cotes[i].text) ?? 0]);
   late final _emplacement = TextEditingController(text: widget.article?.emplacement ?? '');
   late final _note = TextEditingController(text: widget.article?.note ?? '');
   late String _unite = widget.article?.unite ?? 'm';
@@ -229,7 +326,7 @@ class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
 
   @override
   void dispose() {
-    for (final c in [_dimension, _emplacement, _note, _quantite]) {
+    for (final c in [_libre, ..._cotes, _emplacement, _note, _quantite]) {
       c.dispose();
     }
     super.dispose();
@@ -249,24 +346,82 @@ class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              DropdownButtonFormField<String?>(
-                key: const Key('article-matiere'),
-                initialValue: matieres.any((m) => m.id == _matiere) ? _matiere : null,
-                decoration: InputDecoration(labelText: l.matiere),
-                items: [
-                  const DropdownMenuItem<String?>(value: null, child: Text('—')),
-                  for (final m in matieres)
-                    DropdownMenuItem<String?>(value: m.id, child: Text(m.forme == null ? m.nom : '${m.nom} (${m.forme})')),
+              Row(
+                children: [
+                  Expanded(
+                    child: KeyedSubtree(
+                      // Le champ ne lit sa valeur qu'à la création : recréé quand la matière ajoutée arrive.
+                      key: ValueKey(matieres.any((m) => m.id == _creee) ? _creee : null),
+                      child: DropdownButtonFormField<String?>(
+                        key: const Key('article-matiere'),
+                        initialValue: matieres.any((m) => m.id == _matiere) ? _matiere : null,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: l.matiere),
+                        items: [
+                          const DropdownMenuItem<String?>(value: null, child: Text('—')),
+                          for (final m in matieres)
+                            DropdownMenuItem<String?>(value: m.id, child: Text(m.forme == null ? m.nom : '${m.nom} (${m.forme})')),
+                        ],
+                        onChanged: (v) => setState(() => _matiere = v),
+                      ),
+                    ),
+                  ),
+                  // Atelier neuf : aucune matière à choisir, on l'ajoute sans quitter le Stock.
+                  if (ref.watch(peutModifierReferentielProvider) &&
+                      (ref.watch(sessionProvider)?.permissions.a(Droit.parametres) ?? false)) ...[
+                    const SizedBox(width: 8),
+                    TextButton.icon(
+                      key: const Key('article-nouvelle-matiere'),
+                      onPressed: () async {
+                        final id = await showDialog<String>(context: context, builder: (_) => const MatiereDialog());
+                        if (id != null && mounted) setState(() => _matiere = _creee = id);
+                      },
+                      icon: const Icon(Icons.add, size: 18),
+                      label: Text(l.nouvelleMatiere),
+                    ),
+                  ],
                 ],
-                onChanged: (v) => setState(() => _matiere = v),
               ),
               const SizedBox(height: 12),
-              TextField(
-                key: const Key('article-dimension'),
-                controller: _dimension,
-                autofocus: true,
-                decoration: InputDecoration(labelText: '${l.dimension} *', helperText: l.dimensionAide),
+              // La forme d'abord, puis seulement les cotes de cette forme.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<FormeMatiere>(
+                      key: const Key('article-forme'),
+                      initialValue: _forme,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l.formeStock),
+                      items: [for (final f in FormeMatiere.values) DropdownMenuItem(value: f, child: Text(libelleForme(l, f)))],
+                      onChanged: (v) => setState(() => _forme = v ?? _forme),
+                    ),
+                  ),
+                  for (final (i, nom) in libellesCotes(l, _forme).indexed) ...[
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextField(
+                        key: Key('article-cote-$i'),
+                        controller: _cotes[i],
+                        autofocus: i == 0,
+                        inputFormatters: saisieNombre,
+                        onChanged: (_) => setState(() => _incomplete = false),
+                        decoration: InputDecoration(labelText: '$nom *'),
+                      ),
+                    ),
+                  ],
+                ],
               ),
+              if (_forme == FormeMatiere.autre) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('article-dimension'),
+                  controller: _libre,
+                  onChanged: (_) => setState(() => _incomplete = false),
+                  decoration: InputDecoration(labelText: '${l.dimensionLibre} *', helperText: l.dimensionLibreAide),
+                ),
+              ],
+              if (_incomplete) ...[const SizedBox(height: 8), Bandeau.erreur(l.erreurStockDimension)],
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -302,7 +457,7 @@ class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
                       child: TextField(
                         key: const Key('article-quantite'),
                         controller: _quantite,
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        inputFormatters: saisieNombre,
                         decoration: InputDecoration(labelText: l.quantite, suffixText: libelleUnite(l, _unite)),
                       ),
                     ),
@@ -322,14 +477,15 @@ class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
         FilledButton(
           key: const Key('article-enregistrer'),
           onPressed: () async {
+            if (!_dimension.complete) return setState(() => _incomplete = true);
             final repo = ref.read(stockRepoProvider);
             final acteur = ref.read(acteurProvider);
-            final q = double.tryParse(_quantite.text.replaceAll(',', '.'));
+            final q = lireNombre(_quantite.text);
             final ok = await executer(context, () async {
               final id = await repo.enregistrer(
                 id: widget.article?.id,
                 matiereId: _matiere,
-                dimension: _dimension.text,
+                dimension: _dimension.libelle,
                 unite: _unite,
                 emplacement: _emplacement.text,
                 note: _note.text,
@@ -420,7 +576,7 @@ class _MouvementStockDialogState extends ConsumerState<MouvementStockDialog> {
               key: const Key('mouvement-quantite'),
               controller: _quantite,
               autofocus: true,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              inputFormatters: saisieNombre,
               decoration: InputDecoration(
                 labelText: widget.sens == SensMouvement.inventaire ? l.quantiteComptee : l.quantite,
                 suffixText: libelleUnite(l, a.article.unite),
@@ -444,7 +600,7 @@ class _MouvementStockDialogState extends ConsumerState<MouvementStockDialog> {
         FilledButton(
           key: const Key('mouvement-valider'),
           onPressed: () async {
-            final q = double.tryParse(_quantite.text.replaceAll(',', '.')) ?? -1;
+            final q = lireNombre(_quantite.text) ?? -1;
             final repo = ref.read(stockRepoProvider);
             final acteur = ref.read(acteurProvider);
             double? ecart;
@@ -604,7 +760,7 @@ class _ResteEnStockDialogState extends ConsumerState<ResteEnStockDialog> {
             TextField(
               key: const Key('reste-quantite'),
               controller: _quantite,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              inputFormatters: saisieNombre,
               decoration: InputDecoration(
                 labelText: '${l.quantite} *',
                 suffixText: choisi == null ? null : libelleUnite(l, choisi.article.unite),
@@ -625,7 +781,7 @@ class _ResteEnStockDialogState extends ConsumerState<ResteEnStockDialog> {
           onPressed: _article == null
               ? null
               : () async {
-                  final q = double.tryParse(_quantite.text.replaceAll(',', '.')) ?? -1;
+                  final q = lireNombre(_quantite.text) ?? -1;
                   final ok = await executer(
                     context,
                     () => ref

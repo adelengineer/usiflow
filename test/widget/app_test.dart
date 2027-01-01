@@ -85,7 +85,12 @@ void main() {
     expect(find.text('À faire maintenant'), findsWidgets);
     expect(find.text('Paramètres'), findsOneWidget);
     expect(find.byKey(const Key('nav-parametres')), findsOneWidget);
-    expect(find.text('Aucune machine pour l’instant. Elles s’ajoutent dans Paramètres → Machines.'), findsOneWidget);
+    // PC neuf : la carte « Bien démarrer » d'abord, les machines plus bas.
+    expect(find.byKey(const Key('bien-demarrer')), findsOneWidget);
+    final aucune = find.text('Aucune machine pour l’instant. Elles s’ajoutent dans Paramètres → Machines.');
+    await tester.drag(find.byKey(const Key('bien-demarrer')), const Offset(0, -500));
+    await stabiliser(tester);
+    expect(aucune, findsOneWidget);
     await fermer(tester, db);
   });
 

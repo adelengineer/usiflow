@@ -59,6 +59,10 @@ class Permissions {
   bool voit(EtapeCode e) => estAdmin || etapesVisibles.contains(e) || etapesConfirmables.contains(e);
   bool confirme(EtapeCode e) => estAdmin || etapesConfirmables.contains(e);
 
+  /// « Retour arrière » : avec ce droit, et seulement depuis ses propres étapes (celles qu'on
+  /// confirme ; Fabrication pour qui affecte), pas depuis toutes celles qu'on voit.
+  bool peutReculer(EtapeCode e) => a(Droit.retourArriere) && (confirme(e) || (e == EtapeCode.fabrication && a(Droit.affecter)));
+
   /// Union des permissions de plusieurs rôles (un utilisateur peut en cumuler).
   Permissions union(Permissions o) => Permissions(
     etapesVisibles: {...etapesVisibles, ...o.etapesVisibles},

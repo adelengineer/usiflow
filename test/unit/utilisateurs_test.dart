@@ -37,11 +37,19 @@ void main() {
     test('au moins un moyen de connexion', () async {
       expect(
         c.utilisateurs.creer(
-          SaisieUtilisateur(nom: 'X', roleIds: {await c.roleId('ouvrier')}),
+          SaisieUtilisateur(nom: 'X', roleIds: {await c.roleId('ouvrier'), await c.roleId('controle')}),
           acteur: Acteur.systeme,
         ),
         erreur(ErreurUtilisateur.aucunAcces),
       );
+    });
+    test('un ouvrier sans téléphone : ni PIN ni mot de passe', () async {
+      final id = await c.utilisateurs.creer(
+        SaisieUtilisateur(nom: 'Sans téléphone', roleIds: {await c.roleId('ouvrier')}),
+        acteur: Acteur.systeme,
+      );
+      final u = await (c.db.select(c.db.utilisateurs)..where((x) => x.id.equals(id))).getSingle();
+      expect((u.pinHash, u.motDePasseHash, u.identifiant), (null, null, null));
     });
     test('au moins un rôle', () async {
       expect(

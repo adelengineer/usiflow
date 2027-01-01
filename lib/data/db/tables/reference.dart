@@ -46,6 +46,9 @@ class Utilisateurs extends Table with ColonnesSync {
 
   /// Ouvre automatiquement l'impression de la fiche suiveuse à l'affectation.
   BoolColumn get fichePapierDefaut => boolean().withDefault(const Constant(false))();
+
+  /// v17 — réglages propres à la personne (voir `AccesPersonne`), null = comme ses rôles.
+  TextColumn get acces => text().nullable()();
   BoolColumn get actif => boolean().withDefault(const Constant(true))();
   IntColumn get echecsConnexion => integer().withDefault(const Constant(0))();
   DateTimeColumn get verrouilleJusqua => dateTime().nullable()();

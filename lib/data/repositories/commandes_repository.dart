@@ -1,11 +1,20 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/util/delais.dart';
 import '../../core/util/horloge.dart';
 import '../../core/util/numerotation.dart';
+import '../../core/util/periode.dart';
+import '../../core/util/recherche_sql.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
+import 'plans_repository.dart';
 import 'sequences_repository.dart';
+
+/// Commandes affichées : en cours (au moins une pièce active), terminées (annulées comprises), toutes.
+enum StatutCommandes { enCours, terminees, toutes }
 
 class SaisieLigne {
   const SaisieLigne({
@@ -88,6 +97,7 @@ class CommandeResume {
     required this.nombrePieces,
     required this.piecesALaCommande,
     required this.piecesArchivees,
+    required this.piecesActives,
   });
   final Commande commande;
   final String societe;
@@ -96,6 +106,10 @@ class CommandeResume {
   /// Pièces encore à l'étape Commande (à valider).
   final int piecesALaCommande;
   final int piecesArchivees;
+  final int piecesActives;
+
+  /// Plus aucune pièce en cours (archivées, d'autres annulées en route) : rien à modifier ni à annuler.
+  bool get terminee => piecesArchivees > 0 && piecesActives == 0;
 
   String get numeroAffiche => commande.numero ?? commande.numeroProvisoire ?? '—';
 }
@@ -146,20 +160,49 @@ class NumerotationServeur {
     }
   });
 
-  Future<String> prochainBl() async {
+  /// Document fait avec des pièces de démonstration seulement (DEMO-…) : il a sa propre série,
+  /// pour ne jamais prendre un vrai numéro (un essai sur la démo avait pris BL-2027-00001).
+  Future<bool> toutDemo(Iterable<String> pieceIds) async {
+    final ids = pieceIds.toSet().toList();
+    if (ids.isEmpty) return false;
+    final r = await db
+        .customSelect(
+          "SELECT COUNT(*) AS n FROM piece WHERE numero GLOB 'DEMO-*' AND id IN (SELECT value FROM json_each(?1))",
+          variables: [Variable.withString(jsonEncode(ids))],
+        )
+        .getSingle();
+    return r.read<int>('n') == ids.length;
+  }
+
+  Future<String> _serieDemo(String table, String colonne, String code) async {
+    final annee = horloge.maintenant().toLocal().year;
+    final prefixe = 'DEMO-$code-';
+    final r = await db
+        .customSelect(
+          'SELECT IFNULL(MAX(CAST(substr("$colonne", ?2) AS INTEGER)), 0) AS m FROM "$table" WHERE "$colonne" GLOB ?1',
+          variables: [Variable.withString('$prefixe[0-9][0-9][0-9][0-9]-*'), Variable.withInt(prefixe.length + 6)],
+        )
+        .getSingle();
+    return Numerotation.serie('DEMO-$code', annee, r.read<int>('m') + 1);
+  }
+
+  Future<String> prochainBl({bool demo = false}) async {
+    if (demo) return _serieDemo('livraison', 'numero_bl', 'BL');
     final prefixe = await _prefixe('prefixe_bl', AppConfig.prefixeBonLivraison);
     final annee = horloge.maintenant().toLocal().year;
     return Numerotation.serie(prefixe, annee, await sequences.prochain('BL', annee: annee));
   }
 
-  Future<String> prochaineFacture() async {
+  Future<String> prochaineFacture({bool demo = false}) async {
+    if (demo) return _serieDemo('facture', 'numero', 'FAC');
     final prefixe = await _prefixe('prefixe_facture', AppConfig.prefixeFacture);
     final annee = horloge.maintenant().toLocal().year;
     return Numerotation.serie(prefixe, annee, await sequences.prochain('FAC', annee: annee));
   }
 
   /// Bon de commande fournisseur : BCF-AAAA-NNNNN.
-  Future<String> prochainBcf() async {
+  Future<String> prochainBcf({bool demo = false}) async {
+    if (demo) return _serieDemo('commande_fournisseur', 'numero', 'BCF');
     final prefixe = await _prefixe('prefixe_bcf', 'BCF');
     final annee = horloge.maintenant().toLocal().year;
     return Numerotation.serie(prefixe, annee, await sequences.prochain('BCF', annee: annee));
@@ -224,10 +267,16 @@ class CommandesRepository {
             .id;
     for (final (i, l) in s.lignes.indexed) {
       final articleId = l.articleClientId ?? await _article(s.clientId, l, acteur, now);
-      // Même article déjà commandé : on reprend son dernier plan.
+      // Même article déjà commandé : on reprend son dernier plan (jamais une photo jointe : défaut, montage…).
       final plan =
           await (db.select(db.plans)
-                ..where((p) => p.articleClientId.equals(articleId) & p.supprime.equals(false) & p.typeFichier.isNotValue('cao'))
+                ..where(
+                  (p) =>
+                      p.articleClientId.equals(articleId) &
+                      p.supprime.equals(false) &
+                      p.typeFichier.isNotValue('cao') &
+                      p.indice.isNotValue(PlansRepository.indiceJoint),
+                )
                 ..orderBy([(p) => OrderingTerm.desc(p.date)])
                 ..limit(1))
               .getSingleOrNull();
@@ -298,25 +347,60 @@ class CommandesRepository {
             ..orderBy([(a) => OrderingTerm.asc(a.designation)]))
           .get();
 
-  Stream<List<CommandeResume>> surveiller({String filtre = '', int limite = 200}) {
-    final f = '%${filtre.trim().toLowerCase()}%';
+  /// [periode] : date de commande dans la période.
+  Stream<List<CommandeResume>> surveiller({
+    String filtre = '',
+    int limite = 200,
+    String? clientId,
+    bool enRetard = false,
+    StatutCommandes statut = StatutCommandes.toutes,
+    Periode? periode,
+    bool parClient = true,
+  }) {
+    const active =
+        "(c.statut <> 'annulee' AND EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'active'))";
+    // Recherche aussi dans les pièces (désignation, référence) et le n° de BC du client.
+    final f = conditionRecherche(filtre, [
+      'c.numero',
+      'c.numero_provisoire',
+      if (parClient) 'cl.societe',
+      'c.bc_client',
+      "(SELECT group_concat(p.designation || ' ' || IFNULL(p.reference, ''), ' ') FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0)",
+    ], premiere: 6);
     return db
         .customSelect(
           '''
 SELECT c.*,
   (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0) AS nb,
   (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.etape_actuelle = 'commande' AND +p.statut = 'active') AS a_valider,
-  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'archivee') AS archivees
+  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'archivee') AS archivees,
+  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'active') AS actives
 FROM (
   -- « +colonne » : passer par l'index des pièces DE la commande, pas par celui des statuts.
   -- Les [limite] commandes d'abord, les comptes ensuite : sinon SQLite compte les pièces
   -- de TOUTES les commandes avant de trier (1,5 s sur un an de travail).
   SELECT c.*, cl.societe AS societe FROM commande c JOIN client cl ON cl.id = c.client_id
-  WHERE c.supprime = 0 AND (?1 = '%%' OR lower(IFNULL(c.numero, IFNULL(c.numero_provisoire, ''))) LIKE ?1 OR lower(cl.societe) LIKE ?1)
+  WHERE c.supprime = 0 AND (?1 IS NULL OR c.client_id = ?1)
+    AND (?3 IS NULL OR EXISTS (SELECT 1 FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'active'
+      AND +p.etape_actuelle NOT IN ('livraison','paiement','archive') AND IFNULL(p.delai, c.delai) < ?3))
+    AND (?4 IS NULL OR c.date_commande >= ?4) AND (?5 IS NULL OR c.date_commande < ?5)
+    ${switch (statut) {
+            StatutCommandes.enCours => 'AND $active',
+            StatutCommandes.terminees => 'AND NOT $active',
+            StatutCommandes.toutes => '',
+          }}
+    AND (${f.sql})
   ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC LIMIT ?2
 ) c
 ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC''',
-          variables: [Variable.withString(f), Variable.withInt(limite)],
+          variables: [
+            Variable<String>(clientId),
+            Variable.withInt(limite),
+            Variable<String>(enRetard ? debutJourLocal(horloge.maintenant()).toIso8601String() : null),
+            Variable<String>(periode?.sqlDebut),
+            Variable<String>(periode?.sqlFin),
+            ...f.variables,
+          ],
           readsFrom: {db.commandes, db.clients, db.pieces},
         )
         .watch()
@@ -329,6 +413,7 @@ ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC''',
                 nombrePieces: r.read<int>('nb'),
                 piecesALaCommande: r.read<int>('a_valider'),
                 piecesArchivees: r.read<int>('archivees'),
+                piecesActives: r.read<int>('actives'),
               ),
           ],
         );

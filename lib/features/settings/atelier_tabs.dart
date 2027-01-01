@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/diagnostic/journal_erreurs.dart';
 import '../../core/sauvegarde/sauvegarde_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/util/numerotation.dart';
@@ -18,9 +20,13 @@ import '../../data/repositories/tarification_repository.dart';
 import '../../domain/services/demo_service.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
+import '../production/etapes_pages.dart' show formaterQuantiteAchat;
 import '../production/alertes_delai.dart';
+import '../production/commun_production.dart' show ltr, montantDa;
 import '../production/whatsapp_dialog.dart';
+import '../commun/saisie_nombres.dart';
 
 // ======================================================================= Entreprise
 /// Coordonnées de l'atelier (en-tête des BL et factures). Tout est facultatif.
@@ -179,7 +185,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                   controller: _tva,
                   enabled: modifiable,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                  inputFormatters: saisieNombre,
                   decoration: InputDecoration(labelText: l.tvaPct, suffixText: '%', helperText: l.tvaPctAide, helperMaxLines: 2),
                 ),
               ),
@@ -202,7 +208,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                         controller: _timbre[cle],
                         enabled: modifiable,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        inputFormatters: saisieNombre,
                         decoration: InputDecoration(labelText: libelle, suffixText: suffixe, isDense: true),
                       ),
                     ),
@@ -245,7 +251,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                   controller: _joursAlerte,
                   enabled: modifiable,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: saisieEntier,
                   decoration: InputDecoration(labelText: l.joursAlerteDelai, helperText: l.joursAlerteDelaiAide),
                 ),
               ),
@@ -257,7 +263,7 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                   controller: _joursRelance,
                   enabled: modifiable,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: saisieEntier,
                   decoration: InputDecoration(labelText: l.joursRelanceDevis),
                 ),
               ),
@@ -275,20 +281,20 @@ class _EntrepriseTabState extends ConsumerState<EntrepriseTab> {
                             await repo.ecrire(k, _c[k]!.text.trim(), appareilId: app);
                           }
                           await repo.ecrire(cleModeleWhatsApp, _modeleWhatsApp.text.trim(), appareilId: app);
-                          final tva = double.tryParse(_tva.text.replaceAll(',', '.'));
+                          final tva = lireNombre(_tva.text);
                           await repo.ecrire(EncaissementsRepository.cleTva, tva == null || tva <= 0 ? '' : tva, appareilId: app);
                           for (final e in _timbre.entries) {
-                            final v = double.tryParse(e.value.text.replaceAll(',', '.'));
+                            final v = lireNombre(e.value.text);
                             await repo.ecrire(e.key, v == null || v <= 0 ? '' : v, appareilId: app);
                           }
                           await repo.ecrire(
                             DevisRepository.cleJoursRelance,
-                            (int.tryParse(_joursRelance.text) ?? DevisRepository.joursRelanceDefaut).clamp(1, 90),
+                            (lireEntier(_joursRelance.text) ?? DevisRepository.joursRelanceDefaut).clamp(1, 90),
                             appareilId: app,
                           );
                           await repo.ecrire(
                             cleAlerteDelaiJours,
-                            (int.tryParse(_joursAlerte.text) ?? AppConfig.alerteDelaiJours).clamp(0, 60),
+                            (lireEntier(_joursAlerte.text) ?? AppConfig.alerteDelaiJours).clamp(0, 60),
                             appareilId: app,
                           );
                           if (context.mounted) afficherMessage(context, l.enregistre);
@@ -316,6 +322,11 @@ final _demoCommandesProvider = FutureProvider<int>((ref) {
   return ref.watch(demoServiceProvider).nombreCommandes();
 });
 
+final _demoIncompleteProvider = FutureProvider<bool>((ref) {
+  ref.watch(_demoChargeeProvider);
+  return ref.watch(demoServiceProvider).estIncomplete();
+});
+
 class _CarteDemo extends ConsumerStatefulWidget {
   const _CarteDemo();
   @override
@@ -323,32 +334,58 @@ class _CarteDemo extends ConsumerStatefulWidget {
 }
 
 class _CarteDemoState extends ConsumerState<_CarteDemo> {
-  bool _occupe = false;
-  (int, int)? _progression;
+  late bool _occupe = ref.read(demoServiceProvider).occupe;
+  late (int, int)? _progression = ref.read(demoServiceProvider).avancement;
+  String? _erreur;
+  Timer? _suivi;
 
-  Future<void> _chargerGrande() async {
+  @override
+  void initState() {
+    super.initState();
+    // Écran rouvert pendant un chargement : il continue, on le suit.
+    if (_occupe) {
+      _suivi = Timer.periodic(const Duration(milliseconds: 500), (t) {
+        final demo = ref.read(demoServiceProvider);
+        if (!demo.occupe) {
+          t.cancel();
+          _rafraichir();
+        }
+        setState(() {
+          _occupe = demo.occupe;
+          _progression = demo.avancement;
+        });
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _suivi?.cancel();
+    super.dispose();
+  }
+
+  void _rafraichir() {
+    ref.invalidate(_demoChargeeProvider);
+    ref.invalidate(_demoCommandesProvider);
+    ref.invalidate(_demoIncompleteProvider);
+  }
+
+  /// Une action de la carte : l'erreur reste affichée sur la carte, jamais un échec muet.
+  Future<void> _agir(Future<void> Function() action, String succes) async {
     final l = context.l10n;
     setState(() {
       _occupe = true;
-      _progression = (0, 1);
+      _erreur = null;
     });
     try {
-      await ref
-          .read(demoServiceProvider)
-          .chargerGrande(
-            progression: (f, t) {
-              if (mounted) setState(() => _progression = (f, t));
-            },
-          );
-      ref.invalidate(_demoChargeeProvider);
-      ref.invalidate(_demoCommandesProvider);
-      if (mounted) afficherMessage(context, l.demoGrandeChargee);
-    } catch (e) {
-      ref.invalidate(_demoChargeeProvider);
-      ref.invalidate(_demoCommandesProvider);
-      if (mounted) afficherMessage(context, l.erreurInattendue('$e'), erreur: true);
+      await action();
+      if (mounted) afficherMessage(context, succes);
+    } catch (e, pile) {
+      journalErreurs.noter('démo', e, pile);
+      if (mounted) setState(() => _erreur = l.demoEchec('$e'));
     } finally {
       if (mounted) {
+        _rafraichir();
         setState(() {
           _occupe = false;
           _progression = null;
@@ -357,13 +394,58 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
     }
   }
 
+  Future<void> _recharger() =>
+      _agir(() => ref.read(demoServiceProvider).recharger(suffixe: context.l10n.demoSuffixe), context.l10n.demoChargee);
+
+  Future<void> _chargerGrande() {
+    setState(() => _progression = (0, 1));
+    return _agir(
+      () => ref
+          .read(demoServiceProvider)
+          .chargerGrande(
+            progression: (f, t) {
+              if (mounted) setState(() => _progression = (f, t));
+            },
+          ),
+      context.l10n.demoGrandePrete,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final chargee = ref.watch(_demoChargeeProvider).value ?? false;
+    // Tant qu'on ne sait pas, rien n'est proposé.
+    final reel = ref.watch(travailReelProvider).value ?? true;
+    if (reel && !chargee && !_occupe && _erreur == null) {
+      final n = ref.watch(commandesReellesProvider).value ?? 0;
+      if (n == 0) return const SizedBox.shrink();
+      // On dit pourquoi le bouton n'est pas là, au lieu de le faire disparaître.
+      return Padding(
+        key: const Key('demo-masquee'),
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            const Icon(Icons.science_outlined, color: AppColors.texteSecondaire, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '${l.modeDemo} · ${l.demoMasqueeTravail(n)}',
+                style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     final nbDemo = ref.watch(_demoCommandesProvider).value ?? 0;
     final grande = chargee && nbDemo >= DemoService.seuilGrande;
     final demo = ref.read(demoServiceProvider);
+    // Les comptes réellement présents : jamais un identifiant qui n'existe pas.
+    final comptes = ref.watch(comptesDemoProvider).value;
+    final incomplete = chargee && !_occupe && (ref.watch(_demoIncompleteProvider).value ?? false);
+    final ancienne = incomplete || (chargee && !_occupe && comptes != null && DemoService.estAncienne(comptes));
+    final noms = [for (final c in comptes ?? const <Utilisateur>[]) c.identifiant!].join(', ');
     return Card(
       key: const Key('carte-demo'),
       color: chargee ? AppColors.alerteFond : AppColors.infoFond,
@@ -386,7 +468,13 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        grande ? l.demoGrandeChargee : (chargee ? l.demoChargeeAide(DemoService.pinOuvriers) : l.demoAide),
+                        incomplete
+                            ? l.demoIncomplete
+                            : ancienne
+                            ? l.demoAncienne
+                            : grande
+                            ? l.demoGrandeChargee(noms)
+                            : (chargee ? l.demoChargeeAide(noms, DemoService.pinOuvriers) : l.demoAide),
                         style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
                       ),
                     ],
@@ -395,24 +483,14 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
                 const SizedBox(width: 12),
                 if (_occupe)
                   const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
-                else if (!chargee)
+                else if (!chargee && !reel)
                   OutlinedButton.icon(
                     key: const Key('demo-charger'),
-                    onPressed: () async {
-                      setState(() => _occupe = true);
-                      try {
-                        await demo.charger(suffixe: l.demoSuffixe);
-                        if (context.mounted) afficherMessage(context, l.demoChargee);
-                      } catch (e) {
-                        if (context.mounted) afficherMessage(context, l.erreurInattendue('$e'), erreur: true);
-                      } finally {
-                        if (mounted) setState(() => _occupe = false);
-                      }
-                    },
+                    onPressed: () => _agir(() => demo.charger(suffixe: l.demoSuffixe), l.demoChargee),
                     icon: const Icon(Icons.play_circle_outline),
                     label: Text(l.demoCharger),
                   )
-                else
+                else if (chargee)
                   OutlinedButton.icon(
                     key: const Key('demo-retirer'),
                     style: OutlinedButton.styleFrom(foregroundColor: AppColors.rouge),
@@ -433,20 +511,28 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
                         ),
                       );
                       if (ok != true) return;
-                      setState(() => _occupe = true);
-                      try {
-                        await demo.retirer();
-                        if (context.mounted) afficherMessage(context, l.demoRetiree);
-                      } finally {
-                        if (mounted) setState(() => _occupe = false);
-                      }
+                      await _agir(demo.retirer, l.demoRetiree);
                     },
                     icon: const Icon(Icons.delete_sweep_outlined),
                     label: Text(l.demoRetirer),
                   ),
               ],
             ),
-            if (!grande && !_occupe) ...[
+            if (_erreur != null) ...[const SizedBox(height: 10), Bandeau.erreur(_erreur!, key: const Key('demo-erreur'))],
+            if (reel && chargee && !_occupe) ...[const SizedBox(height: 10), Bandeau.alerte(l.demoAvecTravail)],
+            if (ancienne && !reel) ...[
+              const SizedBox(height: 10),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FilledButton.icon(
+                  key: const Key('demo-recharger'),
+                  onPressed: grande ? _chargerGrande : _recharger,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l.demoRecharger),
+                ),
+              ),
+            ],
+            if (!grande && !_occupe && !reel) ...[
               const Divider(height: 24),
               Row(
                 children: [
@@ -624,7 +710,7 @@ class _NumerotationTabState extends ConsumerState<NumerotationTab> {
                                     libelle: l.dernierNumeroUtilise,
                                     aide: l.dernierNumeroAide,
                                   );
-                                  final n = int.tryParse(v ?? '');
+                                  final n = lireEntier(v);
                                   if (n == null || !context.mounted) return;
                                   final ok = await ref.read(sequencesRepoProvider).definirDernier(serie, annee: _annee, valeur: n);
                                   if (!context.mounted) return;
@@ -652,20 +738,37 @@ class _NumerotationTabState extends ConsumerState<NumerotationTab> {
 // ======================================================================= Matières
 final _matieresToutesProvider = StreamProvider<List<Matiere>>((ref) => ref.watch(matieresRepoProvider).surveiller(inclureInactives: true));
 
-class MatieresTab extends ConsumerWidget {
+class MatieresTab extends ConsumerStatefulWidget {
   const MatieresTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MatieresTab> createState() => _MatieresTabState();
+}
+
+class _MatieresTabState extends ConsumerState<MatieresTab> {
+  String _recherche = '';
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final modifiable = ref.watch(peutModifierReferentielProvider);
-    final matieres = ref.watch(_matieresToutesProvider).value ?? const <Matiere>[];
+    final toutes = ref.watch(_matieresToutesProvider).value ?? const <Matiere>[];
+    final matieres = [
+      for (final m in toutes)
+        if (correspond(_recherche, [m.nom, m.forme])) m,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BarreOnglet(
           aide: l.aideMatieres,
           actions: [
+            ChampRechercheListe(
+              cleChamp: const Key('recherche-matiere'),
+              aide: l.rechercherMatiere,
+              valeur: _recherche,
+              onChange: (v) => setState(() => _recherche = v),
+            ),
             FilledButton.icon(
               key: const Key('nouvelle-matiere'),
               onPressed: modifiable ? () => showDialog<void>(context: context, builder: (_) => const MatiereDialog()) : null,
@@ -675,7 +778,9 @@ class MatieresTab extends ConsumerWidget {
           ],
         ),
         Expanded(
-          child: matieres.isEmpty
+          child: matieres.isEmpty && toutes.isNotEmpty
+              ? AucunResultat(onEffacer: () => setState(() => _recherche = ''))
+              : matieres.isEmpty
               ? Center(
                   child: Text(l.aucuneMatiere, style: const TextStyle(color: AppColors.texteSecondaire)),
                 )
@@ -693,7 +798,7 @@ class MatieresTab extends ConsumerWidget {
                         subtitle: Text(
                           [
                             if (m.forme != null) m.forme!,
-                            m.prixUnitaire == null ? l.prixNonSaisi : '${m.prixUnitaire!.toStringAsFixed(2)} DA/${m.unite}',
+                            m.prixUnitaire == null ? l.prixNonSaisi : ltr('${montantDa(context, m.prixUnitaire!)}/${m.unite}'),
                             if (!m.actif) l.motifDesactive,
                           ].join(' · '),
                         ),
@@ -728,6 +833,7 @@ class MatieresTab extends ConsumerWidget {
   }
 }
 
+/// Rend l'id de la matière enregistrée.
 class MatiereDialog extends ConsumerStatefulWidget {
   const MatiereDialog({super.key, this.matiere});
   final Matiere? matiere;
@@ -739,7 +845,12 @@ class MatiereDialog extends ConsumerStatefulWidget {
 class _MatiereDialogState extends ConsumerState<MatiereDialog> {
   late final _nom = TextEditingController(text: widget.matiere?.nom ?? '');
   late final _forme = TextEditingController(text: widget.matiere?.forme ?? '');
-  late final _prix = TextEditingController(text: widget.matiere?.prixUnitaire?.toString() ?? '');
+  late final _prix = TextEditingController(
+    text: switch (widget.matiere?.prixUnitaire) {
+      final p? => formaterQuantiteAchat(p),
+      _ => '',
+    },
+  );
   late String _unite = widget.matiere?.unite ?? 'kg';
   String? _erreur;
 
@@ -780,8 +891,8 @@ class _MatiereDialogState extends ConsumerState<MatiereDialog> {
                   child: TextField(
                     key: const Key('matiere-prix'),
                     controller: _prix,
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                    decoration: InputDecoration(labelText: l.prixUnitaire, suffixText: 'DA', helperText: l.tauxHoraireAide),
+                    inputFormatters: saisieNombre,
+                    decoration: InputDecoration(labelText: l.prixUnitaire, helperText: l.tauxHoraireAide),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -805,13 +916,13 @@ class _MatiereDialogState extends ConsumerState<MatiereDialog> {
           key: const Key('matiere-enregistrer'),
           onPressed: () async {
             final t = _prix.text.trim().replaceAll(',', '.');
-            final prix = t.isEmpty ? null : double.tryParse(t);
+            final prix = t.isEmpty ? null : lireNombre(t);
             if (t.isNotEmpty && prix == null) {
               setState(() => _erreur = l.erreurNombre);
               return;
             }
             try {
-              await ref
+              final id = await ref
                   .read(matieresRepoProvider)
                   .enregistrer(
                     id: widget.matiere?.id,
@@ -821,7 +932,7 @@ class _MatiereDialogState extends ConsumerState<MatiereDialog> {
                     unite: _unite,
                     acteur: ref.read(acteurProvider),
                   );
-              if (context.mounted) Navigator.of(context).pop();
+              if (context.mounted) Navigator.of(context).pop(id);
             } on MatiereException catch (e) {
               setState(
                 () => _erreur = switch (e.erreur) {
@@ -926,7 +1037,7 @@ class _TarificationTabState extends ConsumerState<TarificationTab> {
                     key: const Key('tarif-marge'),
                     controller: _marge,
                     enabled: modifiable,
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                    inputFormatters: saisieNombre,
                     decoration: InputDecoration(labelText: l.margeParDefaut, suffixText: '%', helperText: l.margeParDefautAide),
                   ),
                 ),
@@ -941,7 +1052,7 @@ class _TarificationTabState extends ConsumerState<TarificationTab> {
                   onPressed: !modifiable
                       ? null
                       : () async {
-                          final marge = double.tryParse(_marge.text.trim().replaceAll(',', '.'));
+                          final marge = lireNombre(_marge.text);
                           final repo = ref.read(tarificationRepoProvider);
                           final acteur = ref.read(acteurProvider);
                           if (_active) {
@@ -1191,7 +1302,7 @@ class _SauvegardeTabState extends ConsumerState<SauvegardeTab> {
               width: 140,
               child: TextField(
                 controller: _conserver,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: saisieEntier,
                 decoration: InputDecoration(labelText: l.sauvegardesConservees),
               ),
             ),

@@ -71,7 +71,17 @@ extension CasReelsAtelier on AtelierRepository {
     final d = await _dernier(affectationId);
     if (d != 'debut' && d != 'reprise' && d != 'reglage') throw const FluxException(ErreurFlux.pasEnCours);
     final motif = await (db.select(db.motifs)..where((m) => m.type.equals('pause') & m.code.equals('attente_controle'))).getSingleOrNull();
-    await _pointer(a, 'pause', acteur, motifPauseId: motif?.id, note: 'premiere_piece');
+    // Depuis le PC (ouvrier sans téléphone) : le temps reste celui de l'ouvrier.
+    final bureau = acteur.utilisateurId != a.ouvrierId;
+    await _pointer(
+      a,
+      'pause',
+      acteur,
+      motifPauseId: motif?.id,
+      note: 'premiere_piece',
+      saisie: bureau,
+      source: bureau ? PointageBureau.sourcePc : null,
+    );
     final now = horloge.maintenant();
     await (db.update(db.affectations)..where((x) => x.id.equals(a.id))).write(
       AffectationsCompanion(premiereStatut: const Value('attente'), updatedAt: Value(now), appareilOrigine: Value(acteur.appareilId)),

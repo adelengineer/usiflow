@@ -247,6 +247,222 @@ abstract class AppLocalizations {
   /// **'Une erreur est survenue : {detail}'**
   String erreurInattendue(String detail);
 
+  /// No description provided for @santeOnglet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Santé et assistance'**
+  String get santeOnglet;
+
+  /// No description provided for @santeTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle de santé'**
+  String get santeTitre;
+
+  /// No description provided for @santeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fait à chaque démarrage. UsiFlow prévient ici et en haut de l\'écran avant qu\'un problème n\'arrête le travail.'**
+  String get santeAide;
+
+  /// No description provided for @santeRefaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier maintenant'**
+  String get santeRefaire;
+
+  /// No description provided for @santeEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification en cours…'**
+  String get santeEnCours;
+
+  /// No description provided for @santeBase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Base de données'**
+  String get santeBase;
+
+  /// No description provided for @santeBaseOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intacte'**
+  String get santeBaseOk;
+
+  /// No description provided for @santeBaseInconnue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore vérifiée. Réessayez dans un instant.'**
+  String get santeBaseInconnue;
+
+  /// No description provided for @santeBaseKo.
+  ///
+  /// In fr, this message translates to:
+  /// **'La base est endommagée. Arrêtez la saisie, puis restaurez la dernière sauvegarde dans Paramètres → Sauvegarde sur le PC Serveur.'**
+  String get santeBaseKo;
+
+  /// No description provided for @santeBaseKoClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les données de cet appareil sont endommagées. Arrêtez la saisie sur cet appareil et prévenez le responsable. Le PC Serveur n\'est pas concerné.'**
+  String get santeBaseKoClient;
+
+  /// No description provided for @santeBaseKoCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Base endommagée'**
+  String get santeBaseKoCourt;
+
+  /// No description provided for @santeEspace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Place libre sur le disque'**
+  String get santeEspace;
+
+  /// No description provided for @santeEspaceLibre.
+  ///
+  /// In fr, this message translates to:
+  /// **'{taille} libres'**
+  String santeEspaceLibre(String taille);
+
+  /// No description provided for @santeEspaceInconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille inconnue sur cet appareil'**
+  String get santeEspaceInconnu;
+
+  /// No description provided for @santeEspaceFaible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne reste que {taille} sur le disque. Supprimez des fichiers inutiles : sans place, UsiFlow ne peut plus enregistrer ni sauvegarder.'**
+  String santeEspaceFaible(String taille);
+
+  /// No description provided for @santeEspaceCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disque presque plein'**
+  String get santeEspaceCourt;
+
+  /// No description provided for @santeSauvegarde.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière sauvegarde'**
+  String get santeSauvegarde;
+
+  /// No description provided for @santeSauvegardeAucune.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pour l\'instant. La première se fait toute seule, une minute après le démarrage.'**
+  String get santeSauvegardeAucune;
+
+  /// No description provided for @rapportTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport d\'erreur'**
+  String get rapportTitre;
+
+  /// No description provided for @rapportBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un rapport d\'erreur'**
+  String get rapportBouton;
+
+  /// No description provided for @rapportCarteAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un problème dans UsiFlow ? Ce bouton réunit les détails techniques dans un seul fichier à envoyer à votre support.'**
+  String get rapportCarteAide;
+
+  /// No description provided for @rapportDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que s\'est-il passé ?'**
+  String get rapportDescription;
+
+  /// No description provided for @rapportConfidentialite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier ne contient ni nom de client, ni prix, ni plan, ni clé de licence, ni mot de passe. Il contient le texte que vous écrivez ci-dessus. Rien ne part sans vous.'**
+  String get rapportConfidentialite;
+
+  /// No description provided for @rapportVoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le contenu'**
+  String get rapportVoir;
+
+  /// No description provided for @rapportCreer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer le fichier'**
+  String get rapportCreer;
+
+  /// No description provided for @rapportPartager.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager le fichier'**
+  String get rapportPartager;
+
+  /// No description provided for @rapportPret.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier prêt : {nom}. Joignez-le à votre message au support (WhatsApp ou email).'**
+  String rapportPret(String nom);
+
+  /// No description provided for @rapportOuvrirDossier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le dossier'**
+  String get rapportOuvrirDossier;
+
+  /// No description provided for @rapportEchec.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier n\'a pas pu être créé : {detail}'**
+  String rapportEchec(String detail);
+
+  /// No description provided for @secoursTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'UsiFlow ne peut pas ouvrir ses données'**
+  String get secoursTitre;
+
+  /// No description provided for @secoursEndommagee.
+  ///
+  /// In fr, this message translates to:
+  /// **'La base est endommagée (coupure de courant, disque qui s\'abîme…). Vos sauvegardes sont à part : choisissez la plus récente.'**
+  String get secoursEndommagee;
+
+  /// No description provided for @secoursEndommageeClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les données de cet appareil sont endommagées. Le travail déjà envoyé au PC Serveur n\'est pas perdu. Créez un rapport et contactez votre support.'**
+  String get secoursEndommageeClient;
+
+  /// No description provided for @secoursAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermez UsiFlow puis rouvrez-le. Si le message revient, créez un rapport et contactez votre support. N\'effacez rien.'**
+  String get secoursAutre;
+
+  /// No description provided for @secoursAucuneCopie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune sauvegarde trouvée dans : {dossier}'**
+  String secoursAucuneCopie(String dossier);
+
+  /// No description provided for @secoursAutreDossier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher dans un autre dossier'**
+  String get secoursAutreDossier;
+
+  /// No description provided for @secoursPerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui a été saisi après cette copie sera à refaire, sauf ce que les téléphones et les postes peuvent rendre. La base actuelle est gardée à côté.'**
+  String get secoursPerte;
+
   /// No description provided for @chargement.
   ///
   /// In fr, this message translates to:
@@ -436,7 +652,7 @@ abstract class AppLocalizations {
   /// No description provided for @erreurAucunAcces.
   ///
   /// In fr, this message translates to:
-  /// **'Il faut au moins un moyen de connexion : mot de passe (PC) ou PIN (téléphone).'**
+  /// **'Il faut un mot de passe (PC) ou un PIN (téléphone). Seul un ouvrier sans téléphone peut s\'en passer.'**
   String get erreurAucunAcces;
 
   /// No description provided for @erreurMotDePasseSansIdentifiant.
@@ -646,7 +862,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercher.
   ///
   /// In fr, this message translates to:
-  /// **'Rechercher : n° commande, pièce, BL, société…'**
+  /// **'N°, pièce, BL, société…'**
   String get rechercher;
 
   /// No description provided for @rechercheAucun.
@@ -658,7 +874,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercheAide.
   ///
   /// In fr, this message translates to:
-  /// **'Résultats pendant la frappe · Entrée ouvre la fiche'**
+  /// **'Entrée ou clic : aller à la pièce · ⓘ : ouvrir sa fiche'**
   String get rechercheAide;
 
   /// No description provided for @nouvelleCommande.
@@ -778,7 +994,7 @@ abstract class AppLocalizations {
   /// No description provided for @sousTitreSaisie.
   ///
   /// In fr, this message translates to:
-  /// **'Fiche papier remplie à la machine, recopiée ici ensuite'**
+  /// **'Démarrer, arrêter ou recopier le temps d\'un ouvrier sans téléphone'**
   String get sousTitreSaisie;
 
   /// No description provided for @navAchats.
@@ -1390,7 +1606,7 @@ abstract class AppLocalizations {
   /// No description provided for @nouveauRole.
   ///
   /// In fr, this message translates to:
-  /// **'Nouveau rôle (nom libre)'**
+  /// **'Nouveau rôle'**
   String get nouveauRole;
 
   /// No description provided for @creerRole.
@@ -1564,7 +1780,7 @@ abstract class AppLocalizations {
   /// No description provided for @aucunePieceAide.
   ///
   /// In fr, this message translates to:
-  /// **'Le responsable affecte les pièces depuis le PC. Elles apparaîtront ici à la prochaine synchronisation.'**
+  /// **'Le responsable affecte les pièces. Elles apparaîtront ici à la prochaine synchronisation.'**
   String get aucunePieceAide;
 
   /// No description provided for @scannerFiche.
@@ -2368,7 +2584,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercherPiece.
   ///
   /// In fr, this message translates to:
-  /// **'N°, pièce, client, référence…'**
+  /// **'N°, pièce, client…'**
   String get rechercherPiece;
 
   /// No description provided for @pieceAvancee.
@@ -2464,7 +2680,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercherCommande.
   ///
   /// In fr, this message translates to:
-  /// **'N°, client…'**
+  /// **'N°, client, BC, pièce…'**
   String get rechercherCommande;
 
   /// No description provided for @aucuneCommande.
@@ -2596,7 +2812,7 @@ abstract class AppLocalizations {
   /// No description provided for @operationExemple.
   ///
   /// In fr, this message translates to:
-  /// **'Ex. Tournage ébauche + finition'**
+  /// **'Ex. Tournage ébauche'**
   String get operationExemple;
 
   /// No description provided for @ajouterOperation.
@@ -2776,7 +2992,7 @@ abstract class AppLocalizations {
   /// No description provided for @prixUnitaire.
   ///
   /// In fr, this message translates to:
-  /// **'Prix unitaire'**
+  /// **'Prix unitaire HT (DA)'**
   String get prixUnitaire;
 
   /// No description provided for @prixUnitaireDa.
@@ -2908,13 +3124,13 @@ abstract class AppLocalizations {
   /// No description provided for @aideSaisie.
   ///
   /// In fr, this message translates to:
-  /// **'Recopiez ici les fiches suiveuses papier (Début, Fin, Quantité écrits par l’ouvrier). Le temps est compté pour l’ouvrier de la fiche.'**
+  /// **'Pour un ouvrier sans téléphone (ou téléphone éteint) : démarrez, mettez en pause ou terminez son travail ici, ou recopiez sa fiche papier avec « Début et fin ». Le temps est compté pour l\'ouvrier.'**
   String get aideSaisie;
 
   /// No description provided for @fichesASaisir.
   ///
   /// In fr, this message translates to:
-  /// **'Travaux en file ({n})'**
+  /// **'Travaux sur les machines ({n})'**
   String fichesASaisir(int n);
 
   /// No description provided for @aucuneFiche.
@@ -4330,8 +4546,8 @@ abstract class AppLocalizations {
   /// No description provided for @demoChargeeAide.
   ///
   /// In fr, this message translates to:
-  /// **'Données de démo présentes. Ouvriers de démo sur le téléphone : PIN {pin}. Retirez-les avant de travailler pour de vrai.'**
-  String demoChargeeAide(String pin);
+  /// **'Données de démo présentes. Tous les comptes : mot de passe demo1234 sur PC, PIN {pin} sur téléphone. Bureau : {comptes}. Retirez la démo avant de travailler pour de vrai.'**
+  String demoChargeeAide(String comptes, String pin);
 
   /// No description provided for @demoSuffixe.
   ///
@@ -4438,13 +4654,13 @@ abstract class AppLocalizations {
   /// No description provided for @visiteAffectation.
   ///
   /// In fr, this message translates to:
-  /// **'Glissez une pièce de « À affecter » sur la file d\'une machine pour l\'affecter.\nDans une file, glissez les lignes pour changer l\'ordre ; « En premier » pour une urgence.\nL\'en-tête de chaque machine montre son état et le chrono en direct.'**
+  /// **'En haut : recherche et filtres (client, machine, en retard) sur la liste et sur toutes les files.\nGlissez une pièce de « À affecter » sur la file d\'une machine ; glissez les lignes pour changer l\'ordre.\nOuvrier sans téléphone ou téléphone éteint : Démarrer, Pause et Terminer sont sur chaque ligne ; « Terminer » passe la pièce à l\'étape suivante.'**
   String get visiteAffectation;
 
   /// No description provided for @visiteSaisie.
   ///
   /// In fr, this message translates to:
-  /// **'Ici on saisit les fiches papier rendues par les ouvriers sans téléphone.\nEntrez la date, l\'heure de début et de fin et la quantité faite.\nUne fiche non saisie bloque la pièce en Fabrication (sauf « passer sans temps »).'**
+  /// **'Ici on saisit les temps des ouvriers sans téléphone : en direct (Démarrer, Pause, Terminer) ou d\'après la fiche papier (Début et fin).\nEntrez la date, l\'heure de début et de fin et la quantité faite.\nUn travail non terminé bloque la pièce en Fabrication (sauf « passer sans temps »).'**
   String get visiteSaisie;
 
   /// No description provided for @visiteJournee.
@@ -4468,13 +4684,13 @@ abstract class AppLocalizations {
   /// No description provided for @visiteTarification.
   ///
   /// In fr, this message translates to:
-  /// **'Le prix proposé vient des temps réels pointés (méthode réglable dans Paramètres).\nVous pouvez le modifier : le prix final est gardé avec sa méthode.\nLa marge du client l\'emporte sur la marge générale.'**
+  /// **'Le prix proposé vient des temps réels pointés (méthode réglable dans Paramètres).\nVous pouvez le modifier : tapez le prix d\'une pièce ou le prix de toute la quantité, l\'autre est calculé.\nLa marge du client l\'emporte sur la marge générale.'**
   String get visiteTarification;
 
   /// No description provided for @visiteLivraison.
   ///
   /// In fr, this message translates to:
-  /// **'Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\n« Prévenir le client » ouvre WhatsApp avec le message prêt.\nOnglet « À encaisser » : enregistrez les paiements, même partiels.'**
+  /// **'Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\nLa recherche et le filtre client valent pour les quatre onglets.\nOnglet « BL » : chaque bon montre s\'il est payé ; « À encaisser » : enregistrez les paiements, même partiels.'**
   String get visiteLivraison;
 
   /// No description provided for @visiteArchive.
@@ -5098,8 +5314,8 @@ abstract class AppLocalizations {
   /// No description provided for @demoGrandeChargee.
   ///
   /// In fr, this message translates to:
-  /// **'Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111.'**
-  String get demoGrandeChargee;
+  /// **'Grande démo chargée. Tous les comptes : mot de passe demo1234 sur PC, PIN 1111 sur téléphone. Bureau : {comptes}.'**
+  String demoGrandeChargee(String comptes);
 
   /// No description provided for @factureTitre.
   ///
@@ -5110,7 +5326,7 @@ abstract class AppLocalizations {
   /// No description provided for @dateLivraison.
   ///
   /// In fr, this message translates to:
-  /// **'Livré le'**
+  /// **'Date de livraison'**
   String get dateLivraison;
 
   /// No description provided for @tva.
@@ -6334,7 +6550,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercherStock.
   ///
   /// In fr, this message translates to:
-  /// **'Matière, dimension, emplacement…'**
+  /// **'Matière, taille, lieu…'**
   String get rechercherStock;
 
   /// No description provided for @articleStock.
@@ -6457,6 +6673,24 @@ abstract class AppLocalizations {
   /// **'Le contrôle a déjà décidé : demandez au responsable (retour arrière).'**
   String get erreurDejaControlee;
 
+  /// No description provided for @erreurControleNonTermine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôlez d’abord la pièce (page Contrôle).'**
+  String get erreurControleNonTermine;
+
+  /// No description provided for @erreurLivraisonNonTerminee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrez d’abord la pièce : créez son BL (page Livraison & paiement).'**
+  String get erreurLivraisonNonTerminee;
+
+  /// No description provided for @erreurPaiementNonTermine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissez d’abord le BL (page Livraison & paiement).'**
+  String get erreurPaiementNonTermine;
+
   /// No description provided for @erreurMachineIdentique.
   ///
   /// In fr, this message translates to:
@@ -6544,7 +6778,7 @@ abstract class AppLocalizations {
   /// No description provided for @piecesRatees.
   ///
   /// In fr, this message translates to:
-  /// **'Pièces ratées (rebut)'**
+  /// **'Pièces ratées'**
   String get piecesRatees;
 
   /// No description provided for @motifRebutLabel.
@@ -7180,7 +7414,7 @@ abstract class AppLocalizations {
   /// No description provided for @pointagesAVerifierAide.
   ///
   /// In fr, this message translates to:
-  /// **'Temps hors des horaires de travail (FIN oubliée, nuit, jour de repos) ou heure donnée de mémoire.'**
+  /// **'Hors horaires, ou heure donnée de mémoire'**
   String get pointagesAVerifierAide;
 
   /// No description provided for @aucunPointageAVerifier.
@@ -8050,7 +8284,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuileAideAchatsRetard.
   ///
   /// In fr, this message translates to:
-  /// **'Livraisons fournisseur en retard et machines arrêtées pour manque matière'**
+  /// **'Livraisons en retard, machines sans matière'**
   String get tuileAideAchatsRetard;
 
   /// No description provided for @reparation.
@@ -8098,7 +8332,7 @@ abstract class AppLocalizations {
   /// No description provided for @prixConvenu.
   ///
   /// In fr, this message translates to:
-  /// **'Prix convenu (par pièce)'**
+  /// **'Prix convenu / pièce'**
   String get prixConvenu;
 
   /// No description provided for @prixConvenuGain.
@@ -8188,8 +8422,14 @@ abstract class AppLocalizations {
   /// No description provided for @annulerCommandeAide.
   ///
   /// In fr, this message translates to:
-  /// **'Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés. Pour les pièces déjà faites, choisissez :'**
+  /// **'Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés.'**
   String get annulerCommandeAide;
+
+  /// No description provided for @annulerCommandeFaites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour les pièces déjà faites, choisissez :'**
+  String get annulerCommandeFaites;
 
   /// No description provided for @piecesFinies.
   ///
@@ -8956,7 +9196,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuileAideChequesEchus.
   ///
   /// In fr, this message translates to:
-  /// **'Chèques arrivés à échéance : passez-les à la banque, puis « Encaissé » ou « Rejeté ».'**
+  /// **'Chèques échus à passer à la banque'**
   String get tuileAideChequesEchus;
 
   /// No description provided for @histBlAnnule.
@@ -8982,6 +9222,1908 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Afficher plus ({n} affichées)'**
   String afficherPlus(int n);
+
+  /// No description provided for @devisSupprimerBrouillon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le brouillon'**
+  String get devisSupprimerBrouillon;
+
+  /// No description provided for @devisSupprimerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le devis {numero} ?'**
+  String devisSupprimerTitre(String numero);
+
+  /// No description provided for @devisSupprimerTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le devis est retiré de la liste. S\'il remplaçait une version précédente, celle-ci redevient un brouillon modifiable.'**
+  String get devisSupprimerTexte;
+
+  /// No description provided for @devisSupprime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon supprimé'**
+  String get devisSupprime;
+
+  /// No description provided for @effacerRecherche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la recherche'**
+  String get effacerRecherche;
+
+  /// No description provided for @effacerFiltre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enlever ce filtre'**
+  String get effacerFiltre;
+
+  /// No description provided for @effacerFiltres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer les filtres'**
+  String get effacerFiltres;
+
+  /// No description provided for @rechercherDansListe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher dans la liste…'**
+  String get rechercherDansListe;
+
+  /// No description provided for @filtreTous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get filtreTous;
+
+  /// No description provided for @filtreEnRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get filtreEnRetard;
+
+  /// No description provided for @aucunResultatFiltre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat avec cette recherche ou ces filtres'**
+  String get aucunResultatFiltre;
+
+  /// No description provided for @allerALaPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aller à la pièce'**
+  String get allerALaPiece;
+
+  /// No description provided for @fichePieceTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche de la pièce'**
+  String get fichePieceTitre;
+
+  /// No description provided for @alertesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clic sur une pièce : aller à sa place dans le programme. Le calendrier change son délai.'**
+  String get alertesAide;
+
+  /// No description provided for @changerDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le délai'**
+  String get changerDelai;
+
+  /// No description provided for @delaiActuel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai actuel : {date}'**
+  String delaiActuel(String date);
+
+  /// No description provided for @nouveauDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau délai : {date}'**
+  String nouveauDelai(String date);
+
+  /// No description provided for @choisirNouvelleDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir la nouvelle date'**
+  String get choisirNouvelleDate;
+
+  /// No description provided for @delaiCettePiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette pièce seulement'**
+  String get delaiCettePiece;
+
+  /// No description provided for @delaiTouteCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la commande ({n} pièces)'**
+  String delaiTouteCommande(int n);
+
+  /// No description provided for @delaiAussiPropres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aussi pour les {n} lignes qui ont leur propre délai'**
+  String delaiAussiPropres(int n);
+
+  /// No description provided for @pourquoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi ?'**
+  String get pourquoi;
+
+  /// No description provided for @raisonDelaiClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande du client'**
+  String get raisonDelaiClient;
+
+  /// No description provided for @raisonDelaiMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière en retard'**
+  String get raisonDelaiMatiere;
+
+  /// No description provided for @raisonDelaiAtelier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retard de l\'atelier'**
+  String get raisonDelaiAtelier;
+
+  /// No description provided for @delaiChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} : nouveau délai le {date}'**
+  String delaiChange(String numero, String date);
+
+  /// No description provided for @notifBureauPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bureau a mis ce travail en pause'**
+  String get notifBureauPause;
+
+  /// No description provided for @notifBureauFin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bureau a terminé ce travail'**
+  String get notifBureauFin;
+
+  /// No description provided for @premiereAuControle.
+  ///
+  /// In fr, this message translates to:
+  /// **'1ère pièce au contrôle : attendre la réponse'**
+  String get premiereAuControle;
+
+  /// No description provided for @pcDemarrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer'**
+  String get pcDemarrer;
+
+  /// No description provided for @pcReprendre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre'**
+  String get pcReprendre;
+
+  /// No description provided for @pcPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get pcPause;
+
+  /// No description provided for @pcTerminer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get pcTerminer;
+
+  /// No description provided for @pcDebutEtFin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début et fin'**
+  String get pcDebutEtFin;
+
+  /// No description provided for @pcDemarrerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer le travail'**
+  String get pcDemarrerTitre;
+
+  /// No description provided for @pcReprendreTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre le travail'**
+  String get pcReprendreTitre;
+
+  /// No description provided for @pcPauseTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre en pause'**
+  String get pcPauseTitre;
+
+  /// No description provided for @pcTerminerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer le travail'**
+  String get pcTerminerTitre;
+
+  /// No description provided for @pcFaitDemarrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} : le temps tourne'**
+  String pcFaitDemarrer(String numero);
+
+  /// No description provided for @pcFaitPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} : en pause'**
+  String pcFaitPause(String numero);
+
+  /// No description provided for @pcFaitTerminer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} : travail terminé'**
+  String pcFaitTerminer(String numero);
+
+  /// No description provided for @pcEnPauseDepuis.
+  ///
+  /// In fr, this message translates to:
+  /// **'En pause depuis {heure}'**
+  String pcEnPauseDepuis(String heure);
+
+  /// No description provided for @pcEnMarcheDepuis.
+  ///
+  /// In fr, this message translates to:
+  /// **'En marche depuis {heure}'**
+  String pcEnMarcheDepuis(String heure);
+
+  /// No description provided for @pcQuand.
+  ///
+  /// In fr, this message translates to:
+  /// **'À quelle heure ?'**
+  String get pcQuand;
+
+  /// No description provided for @pcMaintenant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenant'**
+  String get pcMaintenant;
+
+  /// No description provided for @pcAutreHeure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre heure'**
+  String get pcAutreHeure;
+
+  /// No description provided for @pcHeureFuture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette heure n\'est pas encore arrivée.'**
+  String get pcHeureFuture;
+
+  /// No description provided for @pcHeureAvant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une heure après {heure} (dernier pointage).'**
+  String pcHeureAvant(String heure);
+
+  /// No description provided for @pcQuantiteBonne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces bonnes faites'**
+  String get pcQuantiteBonne;
+
+  /// No description provided for @pcResteRevient.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 pièce pas faite : elle revient dans « À affecter ».} other{{n} pièces pas faites : elles reviennent dans « À affecter ».}}'**
+  String pcResteRevient(int n);
+
+  /// No description provided for @pcTerminerAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le temps s\'arrête. Si c\'était la dernière opération, la pièce passe à l\'étape suivante.'**
+  String get pcTerminerAide;
+
+  /// No description provided for @finLeLendemain.
+  ///
+  /// In fr, this message translates to:
+  /// **'le lendemain'**
+  String get finLeLendemain;
+
+  /// No description provided for @rechercherTravail.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°, client, ouvrier…'**
+  String get rechercherTravail;
+
+  /// No description provided for @trouvees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =0{aucune trouvée} =1{1 trouvée} other{{n} trouvées}}'**
+  String trouvees(int n);
+
+  /// No description provided for @aucunDansCetteFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien ici avec cette recherche'**
+  String get aucunDansCetteFile;
+
+  /// No description provided for @suiviLimite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les {n} pièces les plus urgentes sont affichées. Utilisez la recherche ou les filtres pour les autres.'**
+  String suiviLimite(int n);
+
+  /// No description provided for @etatNonPaye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non payé'**
+  String get etatNonPaye;
+
+  /// No description provided for @etatPartiel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé en partie'**
+  String get etatPartiel;
+
+  /// No description provided for @etatPaye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé'**
+  String get etatPaye;
+
+  /// No description provided for @etatPerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'En perte'**
+  String get etatPerte;
+
+  /// No description provided for @etatChequeAttente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chèque en attente'**
+  String get etatChequeAttente;
+
+  /// No description provided for @resteAPayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'reste {montant}'**
+  String resteAPayer(String montant);
+
+  /// No description provided for @rechercherLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°, BL, client, pièce…'**
+  String get rechercherLivraison;
+
+  /// No description provided for @toutLivrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get toutLivrer;
+
+  /// No description provided for @rienLivrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien'**
+  String get rienLivrer;
+
+  /// No description provided for @allerEncaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aller à l\'encaissement'**
+  String get allerEncaisser;
+
+  /// No description provided for @prixParPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix par pièce'**
+  String get prixParPiece;
+
+  /// No description provided for @prixQuantiteTotale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix pour les {n} pièces'**
+  String prixQuantiteTotale(int n);
+
+  /// No description provided for @prixTotalHt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix total HT (DA)'**
+  String get prixTotalHt;
+
+  /// No description provided for @prixSoitTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soit {montant} HT pour les {n} pièces'**
+  String prixSoitTotal(String montant, int n);
+
+  /// No description provided for @prixSoitUnitaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soit {montant} HT par pièce (× {n})'**
+  String prixSoitUnitaire(String montant, int n);
+
+  /// No description provided for @rechercherAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière, fournisseur, pièce, BCF…'**
+  String get rechercherAchat;
+
+  /// No description provided for @rechercherSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°, client, sous-traitant…'**
+  String get rechercherSousTraitance;
+
+  /// No description provided for @rechercherDevis.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°, client, désignation…'**
+  String get rechercherDevis;
+
+  /// No description provided for @actionPointageBureau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps saisi au bureau (PC)'**
+  String get actionPointageBureau;
+
+  /// No description provided for @tempsNonSaisiListe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces passées « sans temps » : leur coût réel est incomplet. Vérifiez leur prix en Tarification.'**
+  String get tempsNonSaisiListe;
+
+  /// No description provided for @rechercheParametres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom, rôle, machine…'**
+  String get rechercheParametres;
+
+  /// No description provided for @historiqueVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mouvement pour l\'instant.'**
+  String get historiqueVide;
+
+  /// No description provided for @retirerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer « {nom} » ?'**
+  String retirerTitre(String nom);
+
+  /// No description provided for @retirerArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà utilisé : il sera archivé. Son historique reste et vous pourrez le réactiver avec « Afficher les archivés ».'**
+  String get retirerArchive;
+
+  /// No description provided for @retirerSupprime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jamais utilisé : il sera supprimé. Vous aurez quelques secondes pour annuler.'**
+  String get retirerSupprime;
+
+  /// No description provided for @desactiverAppareilTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver « {nom} » ?'**
+  String desactiverAppareilTitre(String nom);
+
+  /// No description provided for @desactiverAppareilTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet appareil ne pourra plus se connecter tant que vous ne le réactivez pas ici.'**
+  String get desactiverAppareilTexte;
+
+  /// No description provided for @pausePremiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause : début'**
+  String get pausePremiere;
+
+  /// No description provided for @pauseDerniere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause : fin'**
+  String get pauseDerniere;
+
+  /// No description provided for @rechercherCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher…'**
+  String get rechercherCourt;
+
+  /// No description provided for @alertesAppareil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alertes de cet ordinateur'**
+  String get alertesAppareil;
+
+  /// No description provided for @deconnexionCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortir'**
+  String get deconnexionCourt;
+
+  /// No description provided for @formeRond.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rond'**
+  String get formeRond;
+
+  /// No description provided for @formeCarre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carré'**
+  String get formeCarre;
+
+  /// No description provided for @formeHexagone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hexagone'**
+  String get formeHexagone;
+
+  /// No description provided for @formePlat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plat'**
+  String get formePlat;
+
+  /// No description provided for @formeTube.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tube'**
+  String get formeTube;
+
+  /// No description provided for @formeTole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tôle / plaque'**
+  String get formeTole;
+
+  /// No description provided for @formeAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get formeAutre;
+
+  /// No description provided for @coteDiametre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Diamètre Ø (mm)'**
+  String get coteDiametre;
+
+  /// No description provided for @coteDiametreExt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ø extérieur (mm)'**
+  String get coteDiametreExt;
+
+  /// No description provided for @coteCote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Côté (mm)'**
+  String get coteCote;
+
+  /// No description provided for @coteEntrePlats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre plats (mm)'**
+  String get coteEntrePlats;
+
+  /// No description provided for @coteLargeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Largeur (mm)'**
+  String get coteLargeur;
+
+  /// No description provided for @coteEpaisseur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épaisseur (mm)'**
+  String get coteEpaisseur;
+
+  /// No description provided for @dimensionLibre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description de la dimension'**
+  String get dimensionLibre;
+
+  /// No description provided for @dimensionLibreAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Cornière 40×40×4, brut de fonderie'**
+  String get dimensionLibreAide;
+
+  /// No description provided for @nombreDimensions.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} dimensions'**
+  String nombreDimensions(int n);
+
+  /// No description provided for @sansMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière non précisée'**
+  String get sansMatiere;
+
+  /// No description provided for @stockVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide'**
+  String get stockVide;
+
+  /// No description provided for @toutesLesFormes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les formes'**
+  String get toutesLesFormes;
+
+  /// No description provided for @formeStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forme'**
+  String get formeStock;
+
+  /// No description provided for @rechercherMatiere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière, forme…'**
+  String get rechercherMatiere;
+
+  /// No description provided for @rechercherMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Machine, type, ouvrier…'**
+  String get rechercherMachine;
+
+  /// No description provided for @anneePrecedente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année précédente'**
+  String get anneePrecedente;
+
+  /// No description provided for @anneeSuivante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année suivante'**
+  String get anneeSuivante;
+
+  /// No description provided for @touteLAnnee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute l’année {an}'**
+  String touteLAnnee(String an);
+
+  /// No description provided for @entreDeuxDates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Du … au …'**
+  String get entreDeuxDates;
+
+  /// No description provided for @dateDeCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de commande'**
+  String get dateDeCommande;
+
+  /// No description provided for @dateDuDevis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date du devis'**
+  String get dateDuDevis;
+
+  /// No description provided for @dateDuBl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date du BL'**
+  String get dateDuBl;
+
+  /// No description provided for @livreeLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée le {date}'**
+  String livreeLe(String date);
+
+  /// No description provided for @archiveeLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivée le {date}'**
+  String archiveeLe(String date);
+
+  /// No description provided for @commandeeLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandée le {date}'**
+  String commandeeLe(String date);
+
+  /// No description provided for @commandesEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get commandesEnCours;
+
+  /// No description provided for @commandesTerminees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminées'**
+  String get commandesTerminees;
+
+  /// No description provided for @commandesToutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get commandesToutes;
+
+  /// No description provided for @chercherPartout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher dans toutes les commandes'**
+  String get chercherPartout;
+
+  /// No description provided for @delaiPropre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai propre'**
+  String get delaiPropre;
+
+  /// No description provided for @delaiPropreLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai : {date}'**
+  String delaiPropreLe(String date);
+
+  /// No description provided for @enTranches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répéter en tranches'**
+  String get enTranches;
+
+  /// No description provided for @reparationCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réparation'**
+  String get reparationCourt;
+
+  /// No description provided for @sectionAAffecter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Première opération'**
+  String get sectionAAffecter;
+
+  /// No description provided for @sectionOperationsSuivantes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opérations suivantes'**
+  String get sectionOperationsSuivantes;
+
+  /// No description provided for @affecterOp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affecter Op. {n}'**
+  String affecterOp(int n);
+
+  /// No description provided for @affecterReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affecter le reste ({n})'**
+  String affecterReste(int n);
+
+  /// No description provided for @affecterOpReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Op. {op} : le reste ({n})'**
+  String affecterOpReste(String op, int n);
+
+  /// No description provided for @autresActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres actions'**
+  String get autresActions;
+
+  /// No description provided for @bienDemarrerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bien démarrer'**
+  String get bienDemarrerTitre;
+
+  /// No description provided for @bienDemarrerAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez ces étapes une fois. La carte disparaît quand tout est fait.'**
+  String get bienDemarrerAide;
+
+  /// No description provided for @bienDemarrerEntreprise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entreprise : nom, adresse, téléphone'**
+  String get bienDemarrerEntreprise;
+
+  /// No description provided for @bienDemarrerMachines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter vos machines'**
+  String get bienDemarrerMachines;
+
+  /// No description provided for @bienDemarrerUtilisateurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter les utilisateurs et leurs rôles'**
+  String get bienDemarrerUtilisateurs;
+
+  /// No description provided for @bienDemarrerTelephone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relier un téléphone (QR)'**
+  String get bienDemarrerTelephone;
+
+  /// No description provided for @bienDemarrerCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer la première commande'**
+  String get bienDemarrerCommande;
+
+  /// No description provided for @bienDemarrerDemo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essayer d\'abord avec la démo'**
+  String get bienDemarrerDemo;
+
+  /// No description provided for @bienDemarrerMasquer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer'**
+  String get bienDemarrerMasquer;
+
+  /// No description provided for @bienDemarrerFaites.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} sur 5'**
+  String bienDemarrerFaites(int n);
+
+  /// No description provided for @telSuivi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi'**
+  String get telSuivi;
+
+  /// No description provided for @telMonTravail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon travail'**
+  String get telMonTravail;
+
+  /// No description provided for @telPlus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus'**
+  String get telPlus;
+
+  /// No description provided for @telLectureSeule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture seule : demandez au responsable le droit « Modifier » pour cet écran.'**
+  String get telLectureSeule;
+
+  /// No description provided for @telSansEcran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte n’a pas encore d’écran sur téléphone.'**
+  String get telSansEcran;
+
+  /// No description provided for @telSansEcranAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le responsable l’ouvre sur le PC : Paramètres → Utilisateurs → Accès.'**
+  String get telSansEcranAide;
+
+  /// No description provided for @telHorsLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'PC injoignable. Voici la liste de {h}.'**
+  String telHorsLigne(String h);
+
+  /// No description provided for @telHorsLigneVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'PC injoignable. Cet écran a besoin du Wi-Fi de l’atelier.'**
+  String get telHorsLigneVide;
+
+  /// No description provided for @telReponsePerdue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réponse du PC. Appuyez encore : l’action ne sera pas faite deux fois.'**
+  String get telReponsePerdue;
+
+  /// No description provided for @telDroitRefuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n’avez plus ce droit. Demandez au responsable.'**
+  String get telDroitRefuse;
+
+  /// No description provided for @telDejaFait.
+  ///
+  /// In fr, this message translates to:
+  /// **'La pièce a déjà avancé (faite au PC ou sur un autre téléphone).'**
+  String get telDejaFait;
+
+  /// No description provided for @telMiseAJourPc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettez à jour UsiFlow sur le PC pour utiliser cet écran.'**
+  String get telMiseAJourPc;
+
+  /// No description provided for @telEnRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces en retard ({n})'**
+  String telEnRetard(int n);
+
+  /// No description provided for @telAucunRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pièce en retard.'**
+  String get telAucunRetard;
+
+  /// No description provided for @telMachineLibre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libre'**
+  String get telMachineLibre;
+
+  /// No description provided for @telRien.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à faire ici pour l’instant.'**
+  String get telRien;
+
+  /// No description provided for @telAffecterA.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affecter à'**
+  String get telAffecterA;
+
+  /// No description provided for @telReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste {n}'**
+  String telReste(int n);
+
+  /// No description provided for @telAffectee.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} affectée à {ouvrier}'**
+  String telAffectee(String numero, String ouvrier);
+
+  /// No description provided for @telAucuneMachine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune machine disponible avec un ouvrier.'**
+  String get telAucuneMachine;
+
+  /// No description provided for @telCommentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire'**
+  String get telCommentaire;
+
+  /// No description provided for @telCommentaires.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaires'**
+  String get telCommentaires;
+
+  /// No description provided for @telCommentaireAjoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire ajouté'**
+  String get telCommentaireAjoute;
+
+  /// No description provided for @telPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get telPhoto;
+
+  /// No description provided for @telPrendrePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get telPrendrePhoto;
+
+  /// No description provided for @telChoisirPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get telChoisirPhoto;
+
+  /// No description provided for @telPhotoAjoutee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo jointe à la pièce'**
+  String get telPhotoAjoutee;
+
+  /// No description provided for @telPhotoDefaut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du défaut'**
+  String get telPhotoDefaut;
+
+  /// No description provided for @telPhotoPrete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo prête'**
+  String get telPhotoPrete;
+
+  /// No description provided for @telPhotoImpossible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo impossible. Autorisez l’appareil photo dans les réglages du téléphone.'**
+  String get telPhotoImpossible;
+
+  /// No description provided for @telControler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôler'**
+  String get telControler;
+
+  /// No description provided for @telAControler.
+  ///
+  /// In fr, this message translates to:
+  /// **'À contrôler : {n}'**
+  String telAControler(int n);
+
+  /// No description provided for @telPretes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêtes : {n}'**
+  String telPretes(int n);
+
+  /// No description provided for @telLivrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer'**
+  String get telLivrer;
+
+  /// No description provided for @telLivrerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer la livraison'**
+  String get telLivrerTitre;
+
+  /// No description provided for @telClientMasque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client (nom masqué)'**
+  String get telClientMasque;
+
+  /// No description provided for @accesTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès de {nom}'**
+  String accesTitre(String nom);
+
+  /// No description provided for @accesBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès (PC et téléphone)'**
+  String get accesBouton;
+
+  /// No description provided for @accesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le rôle donne le départ. Ici, vous réglez cette personne seulement. Chaque changement est noté dans l’historique.'**
+  String get accesAide;
+
+  /// No description provided for @accesPc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur le PC'**
+  String get accesPc;
+
+  /// No description provided for @accesDroits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Droits particuliers'**
+  String get accesDroits;
+
+  /// No description provided for @accesTelephone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur le téléphone'**
+  String get accesTelephone;
+
+  /// No description provided for @accesTelephoneAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tarification, Paiement et Devis montrent les prix : cachés pour tous tant que vous ne les ouvrez pas ici. Il faut aussi un code PIN.'**
+  String get accesTelephoneAide;
+
+  /// No description provided for @accesResponsable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le responsable garde tous les droits sur le PC.'**
+  String get accesResponsable;
+
+  /// No description provided for @niveauCache.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caché'**
+  String get niveauCache;
+
+  /// No description provided for @niveauVoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir'**
+  String get niveauVoir;
+
+  /// No description provided for @niveauModifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get niveauModifier;
+
+  /// No description provided for @accesCommeRole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir au rôle'**
+  String get accesCommeRole;
+
+  /// No description provided for @accesEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès de {nom} enregistré'**
+  String accesEnregistre(String nom);
+
+  /// No description provided for @accesRegle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès réglé'**
+  String get accesRegle;
+
+  /// No description provided for @actionCommentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire'**
+  String get actionCommentaire;
+
+  /// No description provided for @actionPhotoAjoutee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo ajoutée'**
+  String get actionPhotoAjoutee;
+
+  /// No description provided for @telReconnecter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre code PIN a changé ou la connexion est finie. Changez d’utilisateur puis entrez votre code.'**
+  String get telReconnecter;
+
+  /// No description provided for @telPinAbsent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte n’a pas de code PIN. Le responsable l’ajoute sur le PC : Paramètres → Utilisateurs.'**
+  String get telPinAbsent;
+
+  /// No description provided for @telConnexionPc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte se connecte par le PC : vérifiez le Wi-Fi de l’atelier.'**
+  String get telConnexionPc;
+
+  /// No description provided for @demoGrandePrete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grande démo chargée. Pour changer de compte : déconnectez-vous, puis touchez un compte.'**
+  String get demoGrandePrete;
+
+  /// No description provided for @demoAncienne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette démo vient d\'une ancienne version : il lui manque les comptes du bureau ou leurs écrans sur téléphone. Rechargez-la (vos vraies données restent).'**
+  String get demoAncienne;
+
+  /// No description provided for @demoRecharger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recharger la démo'**
+  String get demoRecharger;
+
+  /// No description provided for @telPreparer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparer la gamme'**
+  String get telPreparer;
+
+  /// No description provided for @telModifierGamme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la gamme'**
+  String get telModifierGamme;
+
+  /// No description provided for @telEnvoyerSuite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer à l’étape suivante'**
+  String get telEnvoyerSuite;
+
+  /// No description provided for @telEnvoyee.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} envoyée à l’étape suivante'**
+  String telEnvoyee(String numero);
+
+  /// No description provided for @telSansGamme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune opération notée : l’atelier ne saura pas quoi faire. Envoyer quand même ?'**
+  String get telSansGamme;
+
+  /// No description provided for @telPhotoPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du plan'**
+  String get telPhotoPlan;
+
+  /// No description provided for @telPhotoPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de la pièce'**
+  String get telPhotoPiece;
+
+  /// No description provided for @telPlanAjoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan ajouté à la pièce'**
+  String get telPlanAjoute;
+
+  /// No description provided for @telModifiee.
+  ///
+  /// In fr, this message translates to:
+  /// **'La pièce a été modifiée au PC ou par un collègue pendant votre saisie.'**
+  String get telModifiee;
+
+  /// No description provided for @telOperationN.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opération {n}'**
+  String telOperationN(int n);
+
+  /// No description provided for @telMatierePrete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière prête'**
+  String get telMatierePrete;
+
+  /// No description provided for @telMotifRetour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi la renvoyer ?'**
+  String get telMotifRetour;
+
+  /// No description provided for @telPlusOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de réglages'**
+  String get telPlusOptions;
+
+  /// No description provided for @telQueFaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que faire ?'**
+  String get telQueFaire;
+
+  /// No description provided for @loginChoisirNom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir mon nom dans la liste'**
+  String get loginChoisirNom;
+
+  /// No description provided for @loginChercherNom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher un nom…'**
+  String get loginChercherNom;
+
+  /// No description provided for @demoIncomplete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le chargement de la démo s\'est arrêté avant la fin : elle est vide ou incomplète. Rechargez-la d\'un clic.'**
+  String get demoIncomplete;
+
+  /// No description provided for @demoEchec.
+  ///
+  /// In fr, this message translates to:
+  /// **'La démo n\'a pas pu être chargée ou retirée : {erreur}'**
+  String demoEchec(String erreur);
+
+  /// No description provided for @demoAvecTravail.
+  ///
+  /// In fr, this message translates to:
+  /// **'De vraies commandes existent : retirez la démo pour ne pas la mélanger à votre travail. Vos commandes ne seront pas touchées.'**
+  String get demoAvecTravail;
+
+  /// No description provided for @telPersonnes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes'**
+  String get telPersonnes;
+
+  /// No description provided for @telClientsMasques.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom des clients est caché pour ce compte.'**
+  String get telClientsMasques;
+
+  /// No description provided for @telLicenceExpiree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence expirée : plus de nouvelle commande ni de devis.'**
+  String get telLicenceExpiree;
+
+  /// No description provided for @telChoisirClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le client'**
+  String get telChoisirClient;
+
+  /// No description provided for @telDateLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de livraison'**
+  String get telDateLivraison;
+
+  /// No description provided for @telPourquoiDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi le délai change ?'**
+  String get telPourquoiDelai;
+
+  /// No description provided for @telChangerDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le délai'**
+  String get telChangerDelai;
+
+  /// No description provided for @telEnregistrerEnvoyer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer et envoyer'**
+  String get telEnregistrerEnvoyer;
+
+  /// No description provided for @telEnregistrerSeul.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer sans envoyer'**
+  String get telEnregistrerSeul;
+
+  /// No description provided for @telCommandeCreee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande {numero} créée'**
+  String telCommandeCreee(String numero);
+
+  /// No description provided for @telPieceN.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce {n}'**
+  String telPieceN(int n);
+
+  /// No description provided for @telReparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réparation d’une pièce du client'**
+  String get telReparation;
+
+  /// No description provided for @telStockEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock enregistré : {q}'**
+  String telStockEnregistre(String q);
+
+  /// No description provided for @telQuantiteDepart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité de départ'**
+  String get telQuantiteDepart;
+
+  /// No description provided for @telAvecSousTraitant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez les sous-traitants'**
+  String get telAvecSousTraitant;
+
+  /// No description provided for @telPrixFixe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix fixé pour {numero}'**
+  String telPrixFixe(String numero);
+
+  /// No description provided for @telAucunPaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est payé.'**
+  String get telAucunPaiement;
+
+  /// No description provided for @telResteTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste à encaisser : {montant}'**
+  String telResteTotal(String montant);
+
+  /// No description provided for @telPayeSur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé : {paye} sur {montant}'**
+  String telPayeSur(String paye, String montant);
+
+  /// No description provided for @telEcheanceCheque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date du chèque'**
+  String get telEcheanceCheque;
+
+  /// No description provided for @telCalculerPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer le prix'**
+  String get telCalculerPrix;
+
+  /// No description provided for @telDevisCree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devis {numero} créé'**
+  String telDevisCree(String numero);
+
+  /// No description provided for @telAPreparer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt à partir'**
+  String get telAPreparer;
+
+  /// No description provided for @telPiecesDuClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà faites pour ce client'**
+  String get telPiecesDuClient;
+
+  /// No description provided for @telSansPin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de code PIN : ne peut pas encore entrer sur le téléphone.'**
+  String get telSansPin;
+
+  /// No description provided for @telReglerAcces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Régler les accès'**
+  String get telReglerAcces;
+
+  /// No description provided for @accesMontrePrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'montre les prix'**
+  String get accesMontrePrix;
+
+  /// No description provided for @pcAMettreAJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le PC a encore la version {pc} : installez la {ici} sur le PC aussi.'**
+  String pcAMettreAJour(String pc, String ici);
+
+  /// No description provided for @appareilAMettreAJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le PC a la version {pc} : mettez à jour cet appareil (version {ici}).'**
+  String appareilAMettreAJour(String pc, String ici);
+
+  /// No description provided for @tuileAAffecterDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} sans machine · {total} opérations suivantes'**
+  String tuileAAffecterDetail(int n, int total);
+
+  /// No description provided for @compteBl.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} BL'**
+  String compteBl(int n);
+
+  /// No description provided for @ratees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} pièce(s)'**
+  String ratees(int n);
+
+  /// No description provided for @erreurQuantiteMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'{piece} : {n} au maximum'**
+  String erreurQuantiteMax(String piece, int n);
+
+  /// No description provided for @prixRebutDeduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} pièce(s) en rebut, non livrée(s) : le prix est pour les {total} bonnes.'**
+  String prixRebutDeduit(int n, int total);
+
+  /// No description provided for @telChoisirOuvrier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez l’ouvrier'**
+  String get telChoisirOuvrier;
+
+  /// No description provided for @telAucunOuvrierAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun ouvrier ne sait travailler sur cette machine. Choisissez une autre machine, ou ajoutez-la à un ouvrier dans Paramètres, sur le PC.'**
+  String get telAucunOuvrierAide;
+
+  /// No description provided for @telBonjour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour {nom}'**
+  String telBonjour(String nom);
+
+  /// No description provided for @telAutresRoles.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 autre rôle} other{{n} autres rôles}}'**
+  String telAutresRoles(int n);
+
+  /// No description provided for @telAccueil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get telAccueil;
+
+  /// No description provided for @telMesEcrans.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes écrans'**
+  String get telMesEcrans;
+
+  /// No description provided for @telMesEcransAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seulement ce qui vous est ouvert'**
+  String get telMesEcransAide;
+
+  /// No description provided for @telScanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner'**
+  String get telScanner;
+
+  /// No description provided for @telConnecte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connecté'**
+  String get telConnecte;
+
+  /// No description provided for @telAEnvoyer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} à envoyer'**
+  String telAEnvoyer(int n);
+
+  /// No description provided for @telChercherPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher une pièce, un client…'**
+  String get telChercherPiece;
+
+  /// No description provided for @telChercherPieceSeule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher une pièce…'**
+  String get telChercherPieceSeule;
+
+  /// No description provided for @telAFaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'À faire maintenant'**
+  String get telAFaire;
+
+  /// No description provided for @telToutFait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n’attend. Tout est à jour.'**
+  String get telToutFait;
+
+  /// No description provided for @telRetards.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get telRetards;
+
+  /// No description provided for @telPlusAncienne.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{la plus ancienne : 1 jour} other{la plus ancienne : {n} jours}}'**
+  String telPlusAncienne(int n);
+
+  /// No description provided for @telTitreAffectation.
+  ///
+  /// In fr, this message translates to:
+  /// **'À affecter'**
+  String get telTitreAffectation;
+
+  /// No description provided for @telAideAffectation.
+  ///
+  /// In fr, this message translates to:
+  /// **'prêtes, sans machine'**
+  String get telAideAffectation;
+
+  /// No description provided for @telTitrePreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'À préparer'**
+  String get telTitrePreparation;
+
+  /// No description provided for @telAidePreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'plan, gamme, brut'**
+  String get telAidePreparation;
+
+  /// No description provided for @telTitreAchats.
+  ///
+  /// In fr, this message translates to:
+  /// **'À acheter'**
+  String get telTitreAchats;
+
+  /// No description provided for @telAideAchats.
+  ///
+  /// In fr, this message translates to:
+  /// **'matière manquante'**
+  String get telAideAchats;
+
+  /// No description provided for @telTitreControle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À contrôler'**
+  String get telTitreControle;
+
+  /// No description provided for @telAideControle.
+  ///
+  /// In fr, this message translates to:
+  /// **'finies par les ouvriers'**
+  String get telAideControle;
+
+  /// No description provided for @telTitreLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'À livrer'**
+  String get telTitreLivraison;
+
+  /// No description provided for @telAideLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'contrôlées, prêtes'**
+  String get telAideLivraison;
+
+  /// No description provided for @telTitreCommandes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes à valider'**
+  String get telTitreCommandes;
+
+  /// No description provided for @telAideCommandes.
+  ///
+  /// In fr, this message translates to:
+  /// **'pas encore envoyées à l’atelier'**
+  String get telAideCommandes;
+
+  /// No description provided for @telTitreSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-traitance'**
+  String get telTitreSousTraitance;
+
+  /// No description provided for @telAideSousTraitance.
+  ///
+  /// In fr, this message translates to:
+  /// **'à envoyer, ou retour en retard'**
+  String get telAideSousTraitance;
+
+  /// No description provided for @telTitreTarification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix à fixer'**
+  String get telTitreTarification;
+
+  /// No description provided for @telAideTarification.
+  ///
+  /// In fr, this message translates to:
+  /// **'contrôlées, sans prix'**
+  String get telAideTarification;
+
+  /// No description provided for @telTitrePaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'À encaisser'**
+  String get telTitrePaiement;
+
+  /// No description provided for @telAidePaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'bons de livraison pas payés'**
+  String get telAidePaiement;
+
+  /// No description provided for @telAtelierMaintenant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Atelier en ce moment'**
+  String get telAtelierMaintenant;
+
+  /// No description provided for @telEnMarche.
+  ///
+  /// In fr, this message translates to:
+  /// **'en marche'**
+  String get telEnMarche;
+
+  /// No description provided for @telEnPauseMin.
+  ///
+  /// In fr, this message translates to:
+  /// **'en pause'**
+  String get telEnPauseMin;
+
+  /// No description provided for @telLibres.
+  ///
+  /// In fr, this message translates to:
+  /// **'libres'**
+  String get telLibres;
+
+  /// No description provided for @telEnPanne.
+  ///
+  /// In fr, this message translates to:
+  /// **'en panne'**
+  String get telEnPanne;
+
+  /// No description provided for @telGroupeAtelier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Atelier'**
+  String get telGroupeAtelier;
+
+  /// No description provided for @telGroupeCommandes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes et matière'**
+  String get telGroupeCommandes;
+
+  /// No description provided for @telGroupeArgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent'**
+  String get telGroupeArgent;
+
+  /// No description provided for @telGroupeReglages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get telGroupeReglages;
+
+  /// No description provided for @telRetardJours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{En retard de 1 jour} other{En retard de {n} jours}}'**
+  String telRetardJours(int n);
+
+  /// No description provided for @telAujourdhui.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd’hui'**
+  String get telAujourdhui;
+
+  /// No description provided for @telDansJours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{Dans 1 jour} other{Dans {n} jours}}'**
+  String telDansJours(int n);
+
+  /// No description provided for @telNbPieces.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 pièce} other{{n} pièces}}'**
+  String telNbPieces(int n);
+
+  /// No description provided for @telPlanJoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan joint'**
+  String get telPlanJoint;
+
+  /// No description provided for @telPiecesMot.
+  ///
+  /// In fr, this message translates to:
+  /// **'pièces'**
+  String get telPiecesMot;
+
+  /// No description provided for @telMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} min'**
+  String telMinutes(int n);
+
+  /// No description provided for @telParPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'par pièce'**
+  String get telParPiece;
+
+  /// No description provided for @telEnsuite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ensuite'**
+  String get telEnsuite;
+
+  /// No description provided for @telMinutesTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{m} min'**
+  String telMinutesTexte(String m);
+
+  /// No description provided for @demoMasqueeTravail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masqué : {n} commande(s) en cours. Le mode démo revient quand elles sont terminées ou annulées, pour ne pas se mélanger à votre travail.'**
+  String demoMasqueeTravail(int n);
+
+  /// No description provided for @pinSansTelephone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide : sans téléphone, fiche papier'**
+  String get pinSansTelephone;
+
+  /// No description provided for @receptionFournisseurTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception de la matière'**
+  String get receptionFournisseurTitre;
+
+  /// No description provided for @auMaximum.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} au maximum'**
+  String auMaximum(int n);
+
+  /// No description provided for @tropRecues.
+  ///
+  /// In fr, this message translates to:
+  /// **'{recues} saisies, mais seulement {envoyees} envoyées'**
+  String tropRecues(int recues, int envoyees);
+
+  /// No description provided for @remiseTropGrande.
+  ///
+  /// In fr, this message translates to:
+  /// **'La remise dépasse le total du BL'**
+  String get remiseTropGrande;
+
+  /// No description provided for @controleReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{{n} acceptée} other{{n} acceptées}}, {m, plural, =1{{m} reste à contrôler} other{{m} restent à contrôler}}'**
+  String controleReste(int n, int m);
+
+  /// No description provided for @photoDu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du {date}'**
+  String photoDu(String date);
+
+  /// No description provided for @voirPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{Voir la photo} other{Voir les {n} photos}}'**
+  String voirPhotos(int n);
 }
 
 class _AppLocalizationsDelegate

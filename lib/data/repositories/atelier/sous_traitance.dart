@@ -14,7 +14,7 @@ extension SousTraitanceAtelier on AtelierRepository {
       .customSelect(
         """
 SELECT st.*, IFNULL(p.numero, '—') AS numero, p.designation, o.description AS op, IFNULL(o.nature, 'usinage') AS nature,
-  cl.societe AS societe, IFNULL(p.delai, c.delai) AS delai_eff
+  cl.id AS client_id, cl.societe AS societe, IFNULL(p.delai, c.delai) AS delai_eff
 FROM sous_traitance st
 JOIN piece p ON p.id = st.piece_id JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 LEFT JOIN operation o ON o.id = st.operation_id
@@ -32,6 +32,7 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
               designation: r.read<String>('designation'),
               operation: r.readNullable<String>('op') ?? '',
               nature: r.read<String>('nature'),
+              clientId: r.read<String>('client_id'),
               societe: r.read<String>('societe'),
               delai: DateTime.parse(r.read<String>('delai_eff')),
             ),
@@ -51,6 +52,15 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
             .get())
       r.read<String>('f').trim(),
   ];
+
+  /// Chez qui le dernier lot de cette opération est parti.
+  Future<String?> dernierSousTraitant(String operationId) async =>
+      (await (db.select(db.sousTraitances)
+                ..where((s) => s.operationId.equals(operationId) & s.supprime.equals(false) & s.statut.equals('annule').not())
+                ..orderBy([(s) => OrderingTerm.desc(s.dateSortie)])
+                ..limit(1))
+              .getSingleOrNull())
+          ?.fournisseur;
 
   /// Envoie [quantite] pièces de l'opération [operationId] chez [fournisseur].
   Future<String> envoyerSousTraitance({
@@ -200,6 +210,27 @@ ORDER BY CASE WHEN st.retour_prevu IS NULL THEN 1 ELSE 0 END, st.retour_prevu, s
   Future<void> recalculerFabrication(String pieceId, {required Acteur acteur}) async {
     final ops = await flux.operations(pieceId);
     await _apresSousTraitance(pieceId, ops.isEmpty ? null : ops.last.id, acteur);
+  }
+
+  /// La pièce (re)vient en Fabrication : si tout y est déjà fait, elle passe au Contrôle au
+  /// lieu d'attendre sans que personne ne puisse l'affecter.
+  Future<void> reprendreFabrication(String pieceId, {required Acteur acteur}) async {
+    final ops = await flux.operations(pieceId);
+    if (ops.isEmpty || !ops.any((o) => o.statut != 'a_faire')) return; // première fois
+    final ctl = await db
+        .customSelect(
+          "SELECT resultat FROM controle WHERE piece_id = ?1 AND supprime = 0 AND type = 'final' ORDER BY date DESC LIMIT 1",
+          variables: [Variable.withString(pieceId)],
+        )
+        .getSingleOrNull();
+    if (ctl?.read<String>('resultat') == 'non_conforme') {
+      // Retouche : finie seulement si l'opération rouverte l'est.
+      await _terminerOperationsFinies(await flux.piece(pieceId), acteur);
+      if ((await flux.operations(pieceId)).every((o) => o.statut == 'terminee')) await flux.avancer(pieceId, acteur: acteur);
+      return;
+    }
+    await reconcilierFlux(pieceId, acteur: acteur);
+    await recalculerFabrication(pieceId, acteur: acteur);
   }
 
   /// Après une réception : opérations finies, quantité faite, passage au Contrôle.

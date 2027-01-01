@@ -87,6 +87,135 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get santeOnglet => 'Santé et assistance';
+
+  @override
+  String get santeTitre => 'Contrôle de santé';
+
+  @override
+  String get santeAide =>
+      'Fait à chaque démarrage. UsiFlow prévient ici et en haut de l\'écran avant qu\'un problème n\'arrête le travail.';
+
+  @override
+  String get santeRefaire => 'Vérifier maintenant';
+
+  @override
+  String get santeEnCours => 'Vérification en cours…';
+
+  @override
+  String get santeBase => 'Base de données';
+
+  @override
+  String get santeBaseOk => 'Intacte';
+
+  @override
+  String get santeBaseInconnue =>
+      'Pas encore vérifiée. Réessayez dans un instant.';
+
+  @override
+  String get santeBaseKo =>
+      'La base est endommagée. Arrêtez la saisie, puis restaurez la dernière sauvegarde dans Paramètres → Sauvegarde sur le PC Serveur.';
+
+  @override
+  String get santeBaseKoClient =>
+      'Les données de cet appareil sont endommagées. Arrêtez la saisie sur cet appareil et prévenez le responsable. Le PC Serveur n\'est pas concerné.';
+
+  @override
+  String get santeBaseKoCourt => 'Base endommagée';
+
+  @override
+  String get santeEspace => 'Place libre sur le disque';
+
+  @override
+  String santeEspaceLibre(String taille) {
+    return '$taille libres';
+  }
+
+  @override
+  String get santeEspaceInconnu => 'Taille inconnue sur cet appareil';
+
+  @override
+  String santeEspaceFaible(String taille) {
+    return 'Il ne reste que $taille sur le disque. Supprimez des fichiers inutiles : sans place, UsiFlow ne peut plus enregistrer ni sauvegarder.';
+  }
+
+  @override
+  String get santeEspaceCourt => 'Disque presque plein';
+
+  @override
+  String get santeSauvegarde => 'Dernière sauvegarde';
+
+  @override
+  String get santeSauvegardeAucune =>
+      'Aucune pour l\'instant. La première se fait toute seule, une minute après le démarrage.';
+
+  @override
+  String get rapportTitre => 'Rapport d\'erreur';
+
+  @override
+  String get rapportBouton => 'Envoyer un rapport d\'erreur';
+
+  @override
+  String get rapportCarteAide =>
+      'Un problème dans UsiFlow ? Ce bouton réunit les détails techniques dans un seul fichier à envoyer à votre support.';
+
+  @override
+  String get rapportDescription => 'Que s\'est-il passé ?';
+
+  @override
+  String get rapportConfidentialite =>
+      'Le fichier ne contient ni nom de client, ni prix, ni plan, ni clé de licence, ni mot de passe. Il contient le texte que vous écrivez ci-dessus. Rien ne part sans vous.';
+
+  @override
+  String get rapportVoir => 'Voir le contenu';
+
+  @override
+  String get rapportCreer => 'Créer le fichier';
+
+  @override
+  String get rapportPartager => 'Partager le fichier';
+
+  @override
+  String rapportPret(String nom) {
+    return 'Fichier prêt : $nom. Joignez-le à votre message au support (WhatsApp ou email).';
+  }
+
+  @override
+  String get rapportOuvrirDossier => 'Ouvrir le dossier';
+
+  @override
+  String rapportEchec(String detail) {
+    return 'Le fichier n\'a pas pu être créé : $detail';
+  }
+
+  @override
+  String get secoursTitre => 'UsiFlow ne peut pas ouvrir ses données';
+
+  @override
+  String get secoursEndommagee =>
+      'La base est endommagée (coupure de courant, disque qui s\'abîme…). Vos sauvegardes sont à part : choisissez la plus récente.';
+
+  @override
+  String get secoursEndommageeClient =>
+      'Les données de cet appareil sont endommagées. Le travail déjà envoyé au PC Serveur n\'est pas perdu. Créez un rapport et contactez votre support.';
+
+  @override
+  String get secoursAutre =>
+      'Fermez UsiFlow puis rouvrez-le. Si le message revient, créez un rapport et contactez votre support. N\'effacez rien.';
+
+  @override
+  String secoursAucuneCopie(String dossier) {
+    return 'Aucune sauvegarde trouvée dans : $dossier';
+  }
+
+  @override
+  String get secoursAutreDossier => 'Chercher dans un autre dossier';
+
+  @override
+  String get secoursPerte =>
+      'Ce qui a été saisi après cette copie sera à refaire, sauf ce que les téléphones et les postes peuvent rendre. La base actuelle est gardée à côté.';
+
+  @override
   String get chargement => 'Chargement…';
 
   @override
@@ -195,7 +324,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get erreurAucunAcces =>
-      'Il faut au moins un moyen de connexion : mot de passe (PC) ou PIN (téléphone).';
+      'Il faut un mot de passe (PC) ou un PIN (téléphone). Seul un ouvrier sans téléphone peut s\'en passer.';
 
   @override
   String get erreurMotDePasseSansIdentifiant =>
@@ -317,14 +446,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deconnexion => 'Se déconnecter';
 
   @override
-  String get rechercher => 'Rechercher : n° commande, pièce, BL, société…';
+  String get rechercher => 'N°, pièce, BL, société…';
 
   @override
   String get rechercheAucun => 'Aucun résultat.';
 
   @override
   String get rechercheAide =>
-      'Résultats pendant la frappe · Entrée ouvre la fiche';
+      'Entrée ou clic : aller à la pièce · ⓘ : ouvrir sa fiche';
 
   @override
   String get nouvelleCommande => 'Nouvelle commande';
@@ -390,7 +519,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sousTitreSaisie =>
-      'Fiche papier remplie à la machine, recopiée ici ensuite';
+      'Démarrer, arrêter ou recopier le temps d\'un ouvrier sans téléphone';
 
   @override
   String get navAchats => 'Achats';
@@ -716,7 +845,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les 7 rôles de base sont des modèles modifiables. La fonction affichée est libre ; les droits viennent du rôle.';
 
   @override
-  String get nouveauRole => 'Nouveau rôle (nom libre)';
+  String get nouveauRole => 'Nouveau rôle';
 
   @override
   String get creerRole => '+ Créer le rôle';
@@ -813,7 +942,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aucunePieceAide =>
-      'Le responsable affecte les pièces depuis le PC. Elles apparaîtront ici à la prochaine synchronisation.';
+      'Le responsable affecte les pièces. Elles apparaîtront ici à la prochaine synchronisation.';
 
   @override
   String get scannerFiche => 'Scanner une fiche';
@@ -1276,7 +1405,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prioriteLibelle => 'Priorité';
 
   @override
-  String get rechercherPiece => 'N°, pièce, client, référence…';
+  String get rechercherPiece => 'N°, pièce, client…';
 
   @override
   String pieceAvancee(String numero) {
@@ -1327,7 +1456,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionLivraison => 'Livrée (BL)';
 
   @override
-  String get rechercherCommande => 'N°, client…';
+  String get rechercherCommande => 'N°, client, BC, pièce…';
 
   @override
   String get aucuneCommande =>
@@ -1416,7 +1545,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une ligne par opération. Vide = une seule opération « Usinage ».';
 
   @override
-  String get operationExemple => 'Ex. Tournage ébauche + finition';
+  String get operationExemple => 'Ex. Tournage ébauche';
 
   @override
   String get ajouterOperation => 'Ajouter une opération';
@@ -1513,7 +1642,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fixerPrix => 'Fixer le prix';
 
   @override
-  String get prixUnitaire => 'Prix unitaire';
+  String get prixUnitaire => 'Prix unitaire HT (DA)';
 
   @override
   String get prixUnitaireDa => 'Prix par pièce (DA)';
@@ -1584,11 +1713,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aideSaisie =>
-      'Recopiez ici les fiches suiveuses papier (Début, Fin, Quantité écrits par l’ouvrier). Le temps est compté pour l’ouvrier de la fiche.';
+      'Pour un ouvrier sans téléphone (ou téléphone éteint) : démarrez, mettez en pause ou terminez son travail ici, ou recopiez sa fiche papier avec « Début et fin ». Le temps est compté pour l\'ouvrier.';
 
   @override
   String fichesASaisir(int n) {
-    return 'Travaux en file ($n)';
+    return 'Travaux sur les machines ($n)';
   }
 
   @override
@@ -2423,8 +2552,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Charge un atelier fictif (clients, machines, ouvriers, pièces à toutes les étapes, pointages) pour tout essayer sans rien saisir. Numéros DEMO-… : votre numérotation n\'est pas touchée.';
 
   @override
-  String demoChargeeAide(String pin) {
-    return 'Données de démo présentes. Ouvriers de démo sur le téléphone : PIN $pin. Retirez-les avant de travailler pour de vrai.';
+  String demoChargeeAide(String comptes, String pin) {
+    return 'Données de démo présentes. Tous les comptes : mot de passe demo1234 sur PC, PIN $pin sur téléphone. Bureau : $comptes. Retirez la démo avant de travailler pour de vrai.';
   }
 
   @override
@@ -2488,11 +2617,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get visiteAffectation =>
-      'Glissez une pièce de « À affecter » sur la file d\'une machine pour l\'affecter.\nDans une file, glissez les lignes pour changer l\'ordre ; « En premier » pour une urgence.\nL\'en-tête de chaque machine montre son état et le chrono en direct.';
+      'En haut : recherche et filtres (client, machine, en retard) sur la liste et sur toutes les files.\nGlissez une pièce de « À affecter » sur la file d\'une machine ; glissez les lignes pour changer l\'ordre.\nOuvrier sans téléphone ou téléphone éteint : Démarrer, Pause et Terminer sont sur chaque ligne ; « Terminer » passe la pièce à l\'étape suivante.';
 
   @override
   String get visiteSaisie =>
-      'Ici on saisit les fiches papier rendues par les ouvriers sans téléphone.\nEntrez la date, l\'heure de début et de fin et la quantité faite.\nUne fiche non saisie bloque la pièce en Fabrication (sauf « passer sans temps »).';
+      'Ici on saisit les temps des ouvriers sans téléphone : en direct (Démarrer, Pause, Terminer) ou d\'après la fiche papier (Début et fin).\nEntrez la date, l\'heure de début et de fin et la quantité faite.\nUn travail non terminé bloque la pièce en Fabrication (sauf « passer sans temps »).';
 
   @override
   String get visiteJournee =>
@@ -2508,11 +2637,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get visiteTarification =>
-      'Le prix proposé vient des temps réels pointés (méthode réglable dans Paramètres).\nVous pouvez le modifier : le prix final est gardé avec sa méthode.\nLa marge du client l\'emporte sur la marge générale.';
+      'Le prix proposé vient des temps réels pointés (méthode réglable dans Paramètres).\nVous pouvez le modifier : tapez le prix d\'une pièce ou le prix de toute la quantité, l\'autre est calculé.\nLa marge du client l\'emporte sur la marge générale.';
 
   @override
   String get visiteLivraison =>
-      'Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\n« Prévenir le client » ouvre WhatsApp avec le message prêt.\nOnglet « À encaisser » : enregistrez les paiements, même partiels.';
+      'Pièces prêtes groupées par client : livraison partielle possible, le BL est numéroté par le Serveur.\nLa recherche et le filtre client valent pour les quatre onglets.\nOnglet « BL » : chaque bon montre s\'il est payé ; « À encaisser » : enregistrez les paiements, même partiels.';
 
   @override
   String get visiteArchive =>
@@ -2875,14 +3004,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get demoGrandeChargee =>
-      'Grande démo chargée. Bureau : identifiant demo.chef, mot de passe demo1234. Ouvriers : PIN 1111.';
+  String demoGrandeChargee(String comptes) {
+    return 'Grande démo chargée. Tous les comptes : mot de passe demo1234 sur PC, PIN 1111 sur téléphone. Bureau : $comptes.';
+  }
 
   @override
   String get factureTitre => 'Facture';
 
   @override
-  String get dateLivraison => 'Livré le';
+  String get dateLivraison => 'Date de livraison';
 
   @override
   String get tva => 'TVA';
@@ -3585,7 +3715,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get afficherInactifs => 'Afficher les articles désactivés';
 
   @override
-  String get rechercherStock => 'Matière, dimension, emplacement…';
+  String get rechercherStock => 'Matière, taille, lieu…';
 
   @override
   String get articleStock => 'Article du magasin';
@@ -3663,6 +3793,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le contrôle a déjà décidé : demandez au responsable (retour arrière).';
 
   @override
+  String get erreurControleNonTermine =>
+      'Contrôlez d’abord la pièce (page Contrôle).';
+
+  @override
+  String get erreurLivraisonNonTerminee =>
+      'Livrez d’abord la pièce : créez son BL (page Livraison & paiement).';
+
+  @override
+  String get erreurPaiementNonTermine =>
+      'Encaissez d’abord le BL (page Livraison & paiement).';
+
+  @override
   String get erreurMachineIdentique =>
       'Choisissez une autre machine ou un autre ouvrier.';
 
@@ -3711,7 +3853,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get piecesBonnes => 'Pièces bonnes';
 
   @override
-  String get piecesRatees => 'Pièces ratées (rebut)';
+  String get piecesRatees => 'Pièces ratées';
 
   @override
   String get motifRebutLabel => 'Pourquoi ? (outil cassé, erreur de réglage…)';
@@ -4087,7 +4229,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pointagesAVerifierAide =>
-      'Temps hors des horaires de travail (FIN oubliée, nuit, jour de repos) ou heure donnée de mémoire.';
+      'Hors horaires, ou heure donnée de mémoire';
 
   @override
   String get aucunPointageAVerifier => 'Aucun pointage à vérifier.';
@@ -4576,7 +4718,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tuileAideAchatsRetard =>
-      'Livraisons fournisseur en retard et machines arrêtées pour manque matière';
+      'Livraisons en retard, machines sans matière';
 
   @override
   String get reparation => 'Réparation';
@@ -4605,7 +4747,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pièce trop avancée pour ce changement (contrôlée, livrée ou annulée).';
 
   @override
-  String get prixConvenu => 'Prix convenu (par pièce)';
+  String get prixConvenu => 'Prix convenu / pièce';
 
   @override
   String prixConvenuGain(String cout, String ecart) {
@@ -4662,7 +4804,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get annulerCommandeAide =>
-      'Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés. Pour les pièces déjà faites, choisissez :';
+      'Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés.';
+
+  @override
+  String get annulerCommandeFaites =>
+      'Pour les pièces déjà faites, choisissez :';
 
   @override
   String piecesFinies(int n) {
@@ -5095,8 +5241,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chequesAEncaisser => 'Chèques à encaisser';
 
   @override
-  String get tuileAideChequesEchus =>
-      'Chèques arrivés à échéance : passez-les à la banque, puis « Encaissé » ou « Rejeté ».';
+  String get tuileAideChequesEchus => 'Chèques échus à passer à la banque';
 
   @override
   String get histBlAnnule => 'BL annulé';
@@ -5110,5 +5255,1195 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String afficherPlus(int n) {
     return 'Afficher plus ($n affichées)';
+  }
+
+  @override
+  String get devisSupprimerBrouillon => 'Supprimer le brouillon';
+
+  @override
+  String devisSupprimerTitre(String numero) {
+    return 'Supprimer le devis $numero ?';
+  }
+
+  @override
+  String get devisSupprimerTexte =>
+      'Le devis est retiré de la liste. S\'il remplaçait une version précédente, celle-ci redevient un brouillon modifiable.';
+
+  @override
+  String get devisSupprime => 'Brouillon supprimé';
+
+  @override
+  String get effacerRecherche => 'Effacer la recherche';
+
+  @override
+  String get effacerFiltre => 'Enlever ce filtre';
+
+  @override
+  String get effacerFiltres => 'Effacer les filtres';
+
+  @override
+  String get rechercherDansListe => 'Rechercher dans la liste…';
+
+  @override
+  String get filtreTous => 'Tous';
+
+  @override
+  String get filtreEnRetard => 'En retard';
+
+  @override
+  String get aucunResultatFiltre =>
+      'Aucun résultat avec cette recherche ou ces filtres';
+
+  @override
+  String get allerALaPiece => 'Aller à la pièce';
+
+  @override
+  String get fichePieceTitre => 'Fiche de la pièce';
+
+  @override
+  String get alertesAide =>
+      'Clic sur une pièce : aller à sa place dans le programme. Le calendrier change son délai.';
+
+  @override
+  String get changerDelai => 'Changer le délai';
+
+  @override
+  String delaiActuel(String date) {
+    return 'Délai actuel : $date';
+  }
+
+  @override
+  String nouveauDelai(String date) {
+    return 'Nouveau délai : $date';
+  }
+
+  @override
+  String get choisirNouvelleDate => 'Choisir la nouvelle date';
+
+  @override
+  String get delaiCettePiece => 'Cette pièce seulement';
+
+  @override
+  String delaiTouteCommande(int n) {
+    return 'Toute la commande ($n pièces)';
+  }
+
+  @override
+  String delaiAussiPropres(int n) {
+    return 'Aussi pour les $n lignes qui ont leur propre délai';
+  }
+
+  @override
+  String get pourquoi => 'Pourquoi ?';
+
+  @override
+  String get raisonDelaiClient => 'Demande du client';
+
+  @override
+  String get raisonDelaiMatiere => 'Matière en retard';
+
+  @override
+  String get raisonDelaiAtelier => 'Retard de l\'atelier';
+
+  @override
+  String delaiChange(String numero, String date) {
+    return '$numero : nouveau délai le $date';
+  }
+
+  @override
+  String get notifBureauPause => 'Le bureau a mis ce travail en pause';
+
+  @override
+  String get notifBureauFin => 'Le bureau a terminé ce travail';
+
+  @override
+  String get premiereAuControle =>
+      '1ère pièce au contrôle : attendre la réponse';
+
+  @override
+  String get pcDemarrer => 'Démarrer';
+
+  @override
+  String get pcReprendre => 'Reprendre';
+
+  @override
+  String get pcPause => 'Pause';
+
+  @override
+  String get pcTerminer => 'Terminer';
+
+  @override
+  String get pcDebutEtFin => 'Début et fin';
+
+  @override
+  String get pcDemarrerTitre => 'Démarrer le travail';
+
+  @override
+  String get pcReprendreTitre => 'Reprendre le travail';
+
+  @override
+  String get pcPauseTitre => 'Mettre en pause';
+
+  @override
+  String get pcTerminerTitre => 'Terminer le travail';
+
+  @override
+  String pcFaitDemarrer(String numero) {
+    return '$numero : le temps tourne';
+  }
+
+  @override
+  String pcFaitPause(String numero) {
+    return '$numero : en pause';
+  }
+
+  @override
+  String pcFaitTerminer(String numero) {
+    return '$numero : travail terminé';
+  }
+
+  @override
+  String pcEnPauseDepuis(String heure) {
+    return 'En pause depuis $heure';
+  }
+
+  @override
+  String pcEnMarcheDepuis(String heure) {
+    return 'En marche depuis $heure';
+  }
+
+  @override
+  String get pcQuand => 'À quelle heure ?';
+
+  @override
+  String get pcMaintenant => 'Maintenant';
+
+  @override
+  String get pcAutreHeure => 'Autre heure';
+
+  @override
+  String get pcHeureFuture => 'Cette heure n\'est pas encore arrivée.';
+
+  @override
+  String pcHeureAvant(String heure) {
+    return 'Choisir une heure après $heure (dernier pointage).';
+  }
+
+  @override
+  String get pcQuantiteBonne => 'Pièces bonnes faites';
+
+  @override
+  String pcResteRevient(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pièces pas faites : elles reviennent dans « À affecter ».',
+      one: '1 pièce pas faite : elle revient dans « À affecter ».',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pcTerminerAide =>
+      'Le temps s\'arrête. Si c\'était la dernière opération, la pièce passe à l\'étape suivante.';
+
+  @override
+  String get finLeLendemain => 'le lendemain';
+
+  @override
+  String get rechercherTravail => 'N°, client, ouvrier…';
+
+  @override
+  String trouvees(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n trouvées',
+      one: '1 trouvée',
+      zero: 'aucune trouvée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aucunDansCetteFile => 'Rien ici avec cette recherche';
+
+  @override
+  String suiviLimite(int n) {
+    return 'Les $n pièces les plus urgentes sont affichées. Utilisez la recherche ou les filtres pour les autres.';
+  }
+
+  @override
+  String get etatNonPaye => 'Non payé';
+
+  @override
+  String get etatPartiel => 'Payé en partie';
+
+  @override
+  String get etatPaye => 'Payé';
+
+  @override
+  String get etatPerte => 'En perte';
+
+  @override
+  String get etatChequeAttente => 'Chèque en attente';
+
+  @override
+  String resteAPayer(String montant) {
+    return 'reste $montant';
+  }
+
+  @override
+  String get rechercherLivraison => 'N°, BL, client, pièce…';
+
+  @override
+  String get toutLivrer => 'Tout';
+
+  @override
+  String get rienLivrer => 'Rien';
+
+  @override
+  String get allerEncaisser => 'Aller à l\'encaissement';
+
+  @override
+  String get prixParPiece => 'Prix par pièce';
+
+  @override
+  String prixQuantiteTotale(int n) {
+    return 'Prix pour les $n pièces';
+  }
+
+  @override
+  String get prixTotalHt => 'Prix total HT (DA)';
+
+  @override
+  String prixSoitTotal(String montant, int n) {
+    return 'Soit $montant HT pour les $n pièces';
+  }
+
+  @override
+  String prixSoitUnitaire(String montant, int n) {
+    return 'Soit $montant HT par pièce (× $n)';
+  }
+
+  @override
+  String get rechercherAchat => 'Matière, fournisseur, pièce, BCF…';
+
+  @override
+  String get rechercherSousTraitance => 'N°, client, sous-traitant…';
+
+  @override
+  String get rechercherDevis => 'N°, client, désignation…';
+
+  @override
+  String get actionPointageBureau => 'Temps saisi au bureau (PC)';
+
+  @override
+  String get tempsNonSaisiListe =>
+      'Pièces passées « sans temps » : leur coût réel est incomplet. Vérifiez leur prix en Tarification.';
+
+  @override
+  String get rechercheParametres => 'Nom, rôle, machine…';
+
+  @override
+  String get historiqueVide => 'Aucun mouvement pour l\'instant.';
+
+  @override
+  String retirerTitre(String nom) {
+    return 'Retirer « $nom » ?';
+  }
+
+  @override
+  String get retirerArchive =>
+      'Déjà utilisé : il sera archivé. Son historique reste et vous pourrez le réactiver avec « Afficher les archivés ».';
+
+  @override
+  String get retirerSupprime =>
+      'Jamais utilisé : il sera supprimé. Vous aurez quelques secondes pour annuler.';
+
+  @override
+  String desactiverAppareilTitre(String nom) {
+    return 'Désactiver « $nom » ?';
+  }
+
+  @override
+  String get desactiverAppareilTexte =>
+      'Cet appareil ne pourra plus se connecter tant que vous ne le réactivez pas ici.';
+
+  @override
+  String get pausePremiere => 'Pause : début';
+
+  @override
+  String get pauseDerniere => 'Pause : fin';
+
+  @override
+  String get rechercherCourt => 'Rechercher…';
+
+  @override
+  String get alertesAppareil => 'Alertes de cet ordinateur';
+
+  @override
+  String get deconnexionCourt => 'Sortir';
+
+  @override
+  String get formeRond => 'Rond';
+
+  @override
+  String get formeCarre => 'Carré';
+
+  @override
+  String get formeHexagone => 'Hexagone';
+
+  @override
+  String get formePlat => 'Plat';
+
+  @override
+  String get formeTube => 'Tube';
+
+  @override
+  String get formeTole => 'Tôle / plaque';
+
+  @override
+  String get formeAutre => 'Autre';
+
+  @override
+  String get coteDiametre => 'Diamètre Ø (mm)';
+
+  @override
+  String get coteDiametreExt => 'Ø extérieur (mm)';
+
+  @override
+  String get coteCote => 'Côté (mm)';
+
+  @override
+  String get coteEntrePlats => 'Entre plats (mm)';
+
+  @override
+  String get coteLargeur => 'Largeur (mm)';
+
+  @override
+  String get coteEpaisseur => 'Épaisseur (mm)';
+
+  @override
+  String get dimensionLibre => 'Description de la dimension';
+
+  @override
+  String get dimensionLibreAide => 'Ex. Cornière 40×40×4, brut de fonderie';
+
+  @override
+  String nombreDimensions(int n) {
+    return '$n dimensions';
+  }
+
+  @override
+  String get sansMatiere => 'Matière non précisée';
+
+  @override
+  String get stockVide => 'Vide';
+
+  @override
+  String get toutesLesFormes => 'Toutes les formes';
+
+  @override
+  String get formeStock => 'Forme';
+
+  @override
+  String get rechercherMatiere => 'Matière, forme…';
+
+  @override
+  String get rechercherMachine => 'Machine, type, ouvrier…';
+
+  @override
+  String get anneePrecedente => 'Année précédente';
+
+  @override
+  String get anneeSuivante => 'Année suivante';
+
+  @override
+  String touteLAnnee(String an) {
+    return 'Toute l’année $an';
+  }
+
+  @override
+  String get entreDeuxDates => 'Du … au …';
+
+  @override
+  String get dateDeCommande => 'Date de commande';
+
+  @override
+  String get dateDuDevis => 'Date du devis';
+
+  @override
+  String get dateDuBl => 'Date du BL';
+
+  @override
+  String livreeLe(String date) {
+    return 'Livrée le $date';
+  }
+
+  @override
+  String archiveeLe(String date) {
+    return 'Archivée le $date';
+  }
+
+  @override
+  String commandeeLe(String date) {
+    return 'Commandée le $date';
+  }
+
+  @override
+  String get commandesEnCours => 'En cours';
+
+  @override
+  String get commandesTerminees => 'Terminées';
+
+  @override
+  String get commandesToutes => 'Toutes';
+
+  @override
+  String get chercherPartout => 'Chercher dans toutes les commandes';
+
+  @override
+  String get delaiPropre => 'Délai propre';
+
+  @override
+  String delaiPropreLe(String date) {
+    return 'Délai : $date';
+  }
+
+  @override
+  String get enTranches => 'Répéter en tranches';
+
+  @override
+  String get reparationCourt => 'Réparation';
+
+  @override
+  String get sectionAAffecter => 'Première opération';
+
+  @override
+  String get sectionOperationsSuivantes => 'Opérations suivantes';
+
+  @override
+  String affecterOp(int n) {
+    return 'Affecter Op. $n';
+  }
+
+  @override
+  String affecterReste(int n) {
+    return 'Affecter le reste ($n)';
+  }
+
+  @override
+  String affecterOpReste(String op, int n) {
+    return 'Op. $op : le reste ($n)';
+  }
+
+  @override
+  String get autresActions => 'Autres actions';
+
+  @override
+  String get bienDemarrerTitre => 'Bien démarrer';
+
+  @override
+  String get bienDemarrerAide =>
+      'Suivez ces étapes une fois. La carte disparaît quand tout est fait.';
+
+  @override
+  String get bienDemarrerEntreprise => 'Entreprise : nom, adresse, téléphone';
+
+  @override
+  String get bienDemarrerMachines => 'Ajouter vos machines';
+
+  @override
+  String get bienDemarrerUtilisateurs =>
+      'Ajouter les utilisateurs et leurs rôles';
+
+  @override
+  String get bienDemarrerTelephone => 'Relier un téléphone (QR)';
+
+  @override
+  String get bienDemarrerCommande => 'Créer la première commande';
+
+  @override
+  String get bienDemarrerDemo => 'Essayer d\'abord avec la démo';
+
+  @override
+  String get bienDemarrerMasquer => 'Masquer';
+
+  @override
+  String bienDemarrerFaites(int n) {
+    return '$n sur 5';
+  }
+
+  @override
+  String get telSuivi => 'Suivi';
+
+  @override
+  String get telMonTravail => 'Mon travail';
+
+  @override
+  String get telPlus => 'Plus';
+
+  @override
+  String get telLectureSeule =>
+      'Lecture seule : demandez au responsable le droit « Modifier » pour cet écran.';
+
+  @override
+  String get telSansEcran =>
+      'Votre compte n’a pas encore d’écran sur téléphone.';
+
+  @override
+  String get telSansEcranAide =>
+      'Le responsable l’ouvre sur le PC : Paramètres → Utilisateurs → Accès.';
+
+  @override
+  String telHorsLigne(String h) {
+    return 'PC injoignable. Voici la liste de $h.';
+  }
+
+  @override
+  String get telHorsLigneVide =>
+      'PC injoignable. Cet écran a besoin du Wi-Fi de l’atelier.';
+
+  @override
+  String get telReponsePerdue =>
+      'Pas de réponse du PC. Appuyez encore : l’action ne sera pas faite deux fois.';
+
+  @override
+  String get telDroitRefuse =>
+      'Vous n’avez plus ce droit. Demandez au responsable.';
+
+  @override
+  String get telDejaFait =>
+      'La pièce a déjà avancé (faite au PC ou sur un autre téléphone).';
+
+  @override
+  String get telMiseAJourPc =>
+      'Mettez à jour UsiFlow sur le PC pour utiliser cet écran.';
+
+  @override
+  String telEnRetard(int n) {
+    return 'Pièces en retard ($n)';
+  }
+
+  @override
+  String get telAucunRetard => 'Aucune pièce en retard.';
+
+  @override
+  String get telMachineLibre => 'Libre';
+
+  @override
+  String get telRien => 'Rien à faire ici pour l’instant.';
+
+  @override
+  String get telAffecterA => 'Affecter à';
+
+  @override
+  String telReste(int n) {
+    return 'Reste $n';
+  }
+
+  @override
+  String telAffectee(String numero, String ouvrier) {
+    return '$numero affectée à $ouvrier';
+  }
+
+  @override
+  String get telAucuneMachine => 'Aucune machine disponible avec un ouvrier.';
+
+  @override
+  String get telCommentaire => 'Commentaire';
+
+  @override
+  String get telCommentaires => 'Commentaires';
+
+  @override
+  String get telCommentaireAjoute => 'Commentaire ajouté';
+
+  @override
+  String get telPhoto => 'Photo';
+
+  @override
+  String get telPrendrePhoto => 'Prendre une photo';
+
+  @override
+  String get telChoisirPhoto => 'Choisir dans la galerie';
+
+  @override
+  String get telPhotoAjoutee => 'Photo jointe à la pièce';
+
+  @override
+  String get telPhotoDefaut => 'Photo du défaut';
+
+  @override
+  String get telPhotoPrete => 'Photo prête';
+
+  @override
+  String get telPhotoImpossible =>
+      'Photo impossible. Autorisez l’appareil photo dans les réglages du téléphone.';
+
+  @override
+  String get telControler => 'Contrôler';
+
+  @override
+  String telAControler(int n) {
+    return 'À contrôler : $n';
+  }
+
+  @override
+  String telPretes(int n) {
+    return 'Prêtes : $n';
+  }
+
+  @override
+  String get telLivrer => 'Livrer';
+
+  @override
+  String get telLivrerTitre => 'Enregistrer la livraison';
+
+  @override
+  String get telClientMasque => 'Client (nom masqué)';
+
+  @override
+  String accesTitre(String nom) {
+    return 'Accès de $nom';
+  }
+
+  @override
+  String get accesBouton => 'Accès (PC et téléphone)';
+
+  @override
+  String get accesAide =>
+      'Le rôle donne le départ. Ici, vous réglez cette personne seulement. Chaque changement est noté dans l’historique.';
+
+  @override
+  String get accesPc => 'Sur le PC';
+
+  @override
+  String get accesDroits => 'Droits particuliers';
+
+  @override
+  String get accesTelephone => 'Sur le téléphone';
+
+  @override
+  String get accesTelephoneAide =>
+      'Tarification, Paiement et Devis montrent les prix : cachés pour tous tant que vous ne les ouvrez pas ici. Il faut aussi un code PIN.';
+
+  @override
+  String get accesResponsable =>
+      'Le responsable garde tous les droits sur le PC.';
+
+  @override
+  String get niveauCache => 'Caché';
+
+  @override
+  String get niveauVoir => 'Voir';
+
+  @override
+  String get niveauModifier => 'Modifier';
+
+  @override
+  String get accesCommeRole => 'Revenir au rôle';
+
+  @override
+  String accesEnregistre(String nom) {
+    return 'Accès de $nom enregistré';
+  }
+
+  @override
+  String get accesRegle => 'Accès réglé';
+
+  @override
+  String get actionCommentaire => 'Commentaire';
+
+  @override
+  String get actionPhotoAjoutee => 'Photo ajoutée';
+
+  @override
+  String get telReconnecter =>
+      'Votre code PIN a changé ou la connexion est finie. Changez d’utilisateur puis entrez votre code.';
+
+  @override
+  String get telPinAbsent =>
+      'Ce compte n’a pas de code PIN. Le responsable l’ajoute sur le PC : Paramètres → Utilisateurs.';
+
+  @override
+  String get telConnexionPc =>
+      'Ce compte se connecte par le PC : vérifiez le Wi-Fi de l’atelier.';
+
+  @override
+  String get demoGrandePrete =>
+      'Grande démo chargée. Pour changer de compte : déconnectez-vous, puis touchez un compte.';
+
+  @override
+  String get demoAncienne =>
+      'Cette démo vient d\'une ancienne version : il lui manque les comptes du bureau ou leurs écrans sur téléphone. Rechargez-la (vos vraies données restent).';
+
+  @override
+  String get demoRecharger => 'Recharger la démo';
+
+  @override
+  String get telPreparer => 'Préparer la gamme';
+
+  @override
+  String get telModifierGamme => 'Modifier la gamme';
+
+  @override
+  String get telEnvoyerSuite => 'Envoyer à l’étape suivante';
+
+  @override
+  String telEnvoyee(String numero) {
+    return '$numero envoyée à l’étape suivante';
+  }
+
+  @override
+  String get telSansGamme =>
+      'Aucune opération notée : l’atelier ne saura pas quoi faire. Envoyer quand même ?';
+
+  @override
+  String get telPhotoPlan => 'Photo du plan';
+
+  @override
+  String get telPhotoPiece => 'Photo de la pièce';
+
+  @override
+  String get telPlanAjoute => 'Plan ajouté à la pièce';
+
+  @override
+  String get telModifiee =>
+      'La pièce a été modifiée au PC ou par un collègue pendant votre saisie.';
+
+  @override
+  String telOperationN(int n) {
+    return 'Opération $n';
+  }
+
+  @override
+  String get telMatierePrete => 'Matière prête';
+
+  @override
+  String get telMotifRetour => 'Pourquoi la renvoyer ?';
+
+  @override
+  String get telPlusOptions => 'Plus de réglages';
+
+  @override
+  String get telQueFaire => 'Que faire ?';
+
+  @override
+  String get loginChoisirNom => 'Choisir mon nom dans la liste';
+
+  @override
+  String get loginChercherNom => 'Chercher un nom…';
+
+  @override
+  String get demoIncomplete =>
+      'Le chargement de la démo s\'est arrêté avant la fin : elle est vide ou incomplète. Rechargez-la d\'un clic.';
+
+  @override
+  String demoEchec(String erreur) {
+    return 'La démo n\'a pas pu être chargée ou retirée : $erreur';
+  }
+
+  @override
+  String get demoAvecTravail =>
+      'De vraies commandes existent : retirez la démo pour ne pas la mélanger à votre travail. Vos commandes ne seront pas touchées.';
+
+  @override
+  String get telPersonnes => 'Personnes';
+
+  @override
+  String get telClientsMasques =>
+      'Le nom des clients est caché pour ce compte.';
+
+  @override
+  String get telLicenceExpiree =>
+      'Licence expirée : plus de nouvelle commande ni de devis.';
+
+  @override
+  String get telChoisirClient => 'Choisir le client';
+
+  @override
+  String get telDateLivraison => 'Date de livraison';
+
+  @override
+  String get telPourquoiDelai => 'Pourquoi le délai change ?';
+
+  @override
+  String get telChangerDelai => 'Changer le délai';
+
+  @override
+  String get telEnregistrerEnvoyer => 'Enregistrer et envoyer';
+
+  @override
+  String get telEnregistrerSeul => 'Enregistrer sans envoyer';
+
+  @override
+  String telCommandeCreee(String numero) {
+    return 'Commande $numero créée';
+  }
+
+  @override
+  String telPieceN(int n) {
+    return 'Pièce $n';
+  }
+
+  @override
+  String get telReparation => 'Réparation d’une pièce du client';
+
+  @override
+  String telStockEnregistre(String q) {
+    return 'Stock enregistré : $q';
+  }
+
+  @override
+  String get telQuantiteDepart => 'Quantité de départ';
+
+  @override
+  String get telAvecSousTraitant => 'Chez les sous-traitants';
+
+  @override
+  String telPrixFixe(String numero) {
+    return 'Prix fixé pour $numero';
+  }
+
+  @override
+  String get telAucunPaiement => 'Tout est payé.';
+
+  @override
+  String telResteTotal(String montant) {
+    return 'Reste à encaisser : $montant';
+  }
+
+  @override
+  String telPayeSur(String paye, String montant) {
+    return 'Payé : $paye sur $montant';
+  }
+
+  @override
+  String get telEcheanceCheque => 'Date du chèque';
+
+  @override
+  String get telCalculerPrix => 'Proposer le prix';
+
+  @override
+  String telDevisCree(String numero) {
+    return 'Devis $numero créé';
+  }
+
+  @override
+  String get telAPreparer => 'Prêt à partir';
+
+  @override
+  String get telPiecesDuClient => 'Déjà faites pour ce client';
+
+  @override
+  String get telSansPin =>
+      'Pas de code PIN : ne peut pas encore entrer sur le téléphone.';
+
+  @override
+  String get telReglerAcces => 'Régler les accès';
+
+  @override
+  String get accesMontrePrix => 'montre les prix';
+
+  @override
+  String pcAMettreAJour(String pc, String ici) {
+    return 'Le PC a encore la version $pc : installez la $ici sur le PC aussi.';
+  }
+
+  @override
+  String appareilAMettreAJour(String pc, String ici) {
+    return 'Le PC a la version $pc : mettez à jour cet appareil (version $ici).';
+  }
+
+  @override
+  String tuileAAffecterDetail(int n, int total) {
+    return '$n sans machine · $total opérations suivantes';
+  }
+
+  @override
+  String compteBl(int n) {
+    return '$n BL';
+  }
+
+  @override
+  String ratees(int n) {
+    return '$n pièce(s)';
+  }
+
+  @override
+  String erreurQuantiteMax(String piece, int n) {
+    return '$piece : $n au maximum';
+  }
+
+  @override
+  String prixRebutDeduit(int n, int total) {
+    return '$n pièce(s) en rebut, non livrée(s) : le prix est pour les $total bonnes.';
+  }
+
+  @override
+  String get telChoisirOuvrier => 'Choisissez l’ouvrier';
+
+  @override
+  String get telAucunOuvrierAide =>
+      'Aucun ouvrier ne sait travailler sur cette machine. Choisissez une autre machine, ou ajoutez-la à un ouvrier dans Paramètres, sur le PC.';
+
+  @override
+  String telBonjour(String nom) {
+    return 'Bonjour $nom';
+  }
+
+  @override
+  String telAutresRoles(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n autres rôles',
+      one: '1 autre rôle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telAccueil => 'Accueil';
+
+  @override
+  String get telMesEcrans => 'Mes écrans';
+
+  @override
+  String get telMesEcransAide => 'Seulement ce qui vous est ouvert';
+
+  @override
+  String get telScanner => 'Scanner';
+
+  @override
+  String get telConnecte => 'Connecté';
+
+  @override
+  String telAEnvoyer(int n) {
+    return '$n à envoyer';
+  }
+
+  @override
+  String get telChercherPiece => 'Chercher une pièce, un client…';
+
+  @override
+  String get telChercherPieceSeule => 'Chercher une pièce…';
+
+  @override
+  String get telAFaire => 'À faire maintenant';
+
+  @override
+  String get telToutFait => 'Rien n’attend. Tout est à jour.';
+
+  @override
+  String get telRetards => 'En retard';
+
+  @override
+  String telPlusAncienne(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'la plus ancienne : $n jours',
+      one: 'la plus ancienne : 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telTitreAffectation => 'À affecter';
+
+  @override
+  String get telAideAffectation => 'prêtes, sans machine';
+
+  @override
+  String get telTitrePreparation => 'À préparer';
+
+  @override
+  String get telAidePreparation => 'plan, gamme, brut';
+
+  @override
+  String get telTitreAchats => 'À acheter';
+
+  @override
+  String get telAideAchats => 'matière manquante';
+
+  @override
+  String get telTitreControle => 'À contrôler';
+
+  @override
+  String get telAideControle => 'finies par les ouvriers';
+
+  @override
+  String get telTitreLivraison => 'À livrer';
+
+  @override
+  String get telAideLivraison => 'contrôlées, prêtes';
+
+  @override
+  String get telTitreCommandes => 'Commandes à valider';
+
+  @override
+  String get telAideCommandes => 'pas encore envoyées à l’atelier';
+
+  @override
+  String get telTitreSousTraitance => 'Sous-traitance';
+
+  @override
+  String get telAideSousTraitance => 'à envoyer, ou retour en retard';
+
+  @override
+  String get telTitreTarification => 'Prix à fixer';
+
+  @override
+  String get telAideTarification => 'contrôlées, sans prix';
+
+  @override
+  String get telTitrePaiement => 'À encaisser';
+
+  @override
+  String get telAidePaiement => 'bons de livraison pas payés';
+
+  @override
+  String get telAtelierMaintenant => 'Atelier en ce moment';
+
+  @override
+  String get telEnMarche => 'en marche';
+
+  @override
+  String get telEnPauseMin => 'en pause';
+
+  @override
+  String get telLibres => 'libres';
+
+  @override
+  String get telEnPanne => 'en panne';
+
+  @override
+  String get telGroupeAtelier => 'Atelier';
+
+  @override
+  String get telGroupeCommandes => 'Commandes et matière';
+
+  @override
+  String get telGroupeArgent => 'Argent';
+
+  @override
+  String get telGroupeReglages => 'Réglages';
+
+  @override
+  String telRetardJours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'En retard de $n jours',
+      one: 'En retard de 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telAujourdhui => 'Aujourd’hui';
+
+  @override
+  String telDansJours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Dans $n jours',
+      one: 'Dans 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String telNbPieces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pièces',
+      one: '1 pièce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telPlanJoint => 'Plan joint';
+
+  @override
+  String get telPiecesMot => 'pièces';
+
+  @override
+  String telMinutes(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get telParPiece => 'par pièce';
+
+  @override
+  String get telEnsuite => 'Ensuite';
+
+  @override
+  String telMinutesTexte(String m) {
+    return '$m min';
+  }
+
+  @override
+  String demoMasqueeTravail(int n) {
+    return 'Masqué : $n commande(s) en cours. Le mode démo revient quand elles sont terminées ou annulées, pour ne pas se mélanger à votre travail.';
+  }
+
+  @override
+  String get pinSansTelephone => 'Vide : sans téléphone, fiche papier';
+
+  @override
+  String get receptionFournisseurTitre => 'Réception de la matière';
+
+  @override
+  String auMaximum(int n) {
+    return '$n au maximum';
+  }
+
+  @override
+  String tropRecues(int recues, int envoyees) {
+    return '$recues saisies, mais seulement $envoyees envoyées';
+  }
+
+  @override
+  String get remiseTropGrande => 'La remise dépasse le total du BL';
+
+  @override
+  String controleReste(int n, int m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n acceptées',
+      one: '$n acceptée',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      m,
+      locale: localeName,
+      other: '$m restent à contrôler',
+      one: '$m reste à contrôler',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String photoDu(String date) {
+    return 'Photo du $date';
+  }
+
+  @override
+  String voirPhotos(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Voir les $n photos',
+      one: 'Voir la photo',
+    );
+    return '$_temp0';
   }
 }

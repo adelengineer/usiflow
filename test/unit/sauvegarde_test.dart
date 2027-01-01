@@ -134,6 +134,7 @@ void main() {
     await File('${plans.path}/en-cours.pdf.tmp').writeAsBytes([9]);
     final s = SauvegardeService(db, dossier: dossier, dossierPlans: plans, horloge: horloge);
     await s.sauvegarder();
+    await s.travauxEnCours;
     expect(await File('${dossier.path}/Plans/a.pdf').length(), 1000);
     expect(await File('${dossier.path}/Plans/BC/bc.pdf').exists(), isTrue);
     expect(await File('${dossier.path}/Plans/en-cours.pdf.tmp').exists(), isFalse, reason: 'écriture en cours ignorée');
@@ -162,6 +163,7 @@ void main() {
     final taillePleine = (await s.lister()).first.taille;
     horloge.avancer(const Duration(hours: 25));
     await s.sauvegarder();
+    await s.travauxEnCours;
     final liste = await s.lister();
     expect(liste, hasLength(2));
     expect(liste.first.nom, endsWith('.sqlite'), reason: 'la plus récente reste telle quelle');

@@ -23,8 +23,8 @@ Future<String> blServeur(Atelier w, {int quantite = 2, double prix = 5000}) asyn
   final a = await w.atelier.affecter(pieceId: p, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, acteur: w.resp);
   await w.atelier.saisirFiche(
     a,
-    debut: w.s.horloge.maintenant(),
-    fin: w.s.horloge.maintenant().add(const Duration(hours: 1)),
+    debut: w.s.horloge.maintenant().subtract(const Duration(hours: 1)),
+    fin: w.s.horloge.maintenant(),
     quantite: quantite,
     acteur: w.resp,
   );

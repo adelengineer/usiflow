@@ -27,6 +27,10 @@ abstract final class TypeNotification {
   static const rebutMachine = 'rebut_machine';
   static const commandeModifiee = 'commande_modifiee';
 
+  /// Le bureau a arrêté (pause) ou terminé le travail à la place de l'ouvrier.
+  static const bureauPause = 'bureau_pause';
+  static const bureauFin = 'bureau_fin';
+
   /// Serveur → bureau : conflit entre appareils hors ligne (texte = code, voir `CodeConflit`).
   static const conflitSynchro = 'conflit_synchro';
 }

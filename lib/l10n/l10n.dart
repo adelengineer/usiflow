@@ -95,7 +95,8 @@ extension LibellesMetier on AppLocalizations {
     return code == null ? e.code : etape(code);
   }
 
-  String libelleMotif(Motif m) => m.libelle ?? (m.code == null ? '' : motifCode(m.code!) ?? m.code!);
+  String libelleMotif(Motif m) => libelleMotifDe(m.libelle, m.code);
+  String libelleMotifDe(String? libelle, String? code) => libelle ?? (code == null ? '' : motifCode(code) ?? code);
 
   String typeMotif(TypeMotif t) => switch (t) {
     TypeMotif.pause => typeMotifPause,

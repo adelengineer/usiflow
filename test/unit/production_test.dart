@@ -214,7 +214,9 @@ void main() {
     expect(bons.map((b) => b.livraison.numeroBl), containsAll(['BL-2026-00001', 'BL-2026-00002']));
     expect(bons.firstWhere((b) => b.livraison.numeroBl == bl1).montant, 6 * 1800);
 
-    await flux.avancer(p, acteur: resp);
+    // Carte glissée vers l'archive sans paiement : refusé. Soldée : archivée.
+    await expectLater(flux.avancer(p, acteur: resp), throwsA(isA<FluxException>()));
+    await flux.avancer(p, acteur: resp, details: {'solde': true});
     final fin = await flux.piece(p);
     expect(fin.etapeActuelle, 'archive');
     expect(fin.statut, 'archivee');
@@ -559,6 +561,23 @@ void main() {
     expect(s.margePct, 25);
     expect(s.prixUnitaire, closeTo((100 + 300) * 1.25, 1e-9));
     expect((await devis.suggerer('Inconnue', clientId: clientId)).prixUnitaire, isNull);
+    // Une trempe payée dehors entre dans le prix proposé (1000 DA / 10 pièces) ; annulée, elle n'y est pas.
+    for (final (statut, cout) in [('recu', 1000.0), ('annule', 9000.0)]) {
+      await c.db
+          .into(c.db.sousTraitances)
+          .insert(
+            SousTraitancesCompanion.insert(
+              pieceId: s.references.single.pieceId,
+              fournisseur: 'Trempe',
+              dateSortie: c.horloge.maintenant(),
+              cout: Value(cout),
+              statut: Value(statut),
+            ),
+          );
+    }
+    final avec = await devis.suggerer('Axe Ø40', clientId: clientId);
+    expect(avec.exterieurParPiece, 100);
+    expect(avec.prixUnitaire, closeTo((100 + 300 + 100) * 1.25, 1e-9));
 
     final id = await devis.creer(
       clientId: clientId,
@@ -1011,6 +1030,7 @@ void main() {
 
     test('calcul pur : opérations affectables d’une gamme', () {
       PieceAAffecter ligne(String piece, String op, int reste) => PieceAAffecter(
+        clientId: 'c1',
         piece: Piece(
           id: piece,
           createdAt: DateTime.utc(2026),

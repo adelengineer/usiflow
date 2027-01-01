@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../core/config/app_config.dart';
+import '../core/diagnostic/journal_erreurs.dart';
 import '../core/util/disque_plein.dart';
 import '../core/util/horloge.dart';
 import '../data/db/database.dart';
@@ -113,16 +114,16 @@ class EtatSynchro {
     DateTime? Function()? attenteDepuis,
     int? recues,
   }) => EtatSynchro(
-        connexion: connexion ?? this.connexion,
-        derniereSynchro: derniereSynchro ?? this.derniereSynchro,
-        enAttente: enAttente ?? this.enAttente,
-        ecartHorloge: ecartHorloge ?? this.ecartHorloge,
-        rejets: rejets ?? this.rejets,
-        miseAJourRequise: miseAJourRequise ?? this.miseAJourRequise,
-        erreurInterne: erreurInterne ?? this.erreurInterne,
-        attenteDepuis: attenteDepuis == null ? this.attenteDepuis : attenteDepuis(),
-        recues: recues ?? this.recues,
-      );
+    connexion: connexion ?? this.connexion,
+    derniereSynchro: derniereSynchro ?? this.derniereSynchro,
+    enAttente: enAttente ?? this.enAttente,
+    ecartHorloge: ecartHorloge ?? this.ecartHorloge,
+    rejets: rejets ?? this.rejets,
+    miseAJourRequise: miseAJourRequise ?? this.miseAJourRequise,
+    erreurInterne: erreurInterne ?? this.erreurInterne,
+    attenteDepuis: attenteDepuis == null ? this.attenteDepuis : attenteDepuis(),
+    recues: recues ?? this.recues,
+  );
 }
 
 /// Synchronisation d'un appareil client (poste client ou téléphone).
@@ -162,8 +163,26 @@ class ServiceSynchronisation {
 
   void demarrer(Duration intervalle) {
     _timer?.cancel();
-    unawaited(synchroniser());
+    unawaited(_reprendreEcart().whenComplete(synchroniser));
     _timer = Timer.periodic(intervalle, (_) => unawaited(synchroniser()));
+  }
+
+  /// Heure brute de l'appareil, sans la correction.
+  DateTime _heureAppareil() => switch (horloge) {
+    final HorlogePartagee h => h.source.maintenant(),
+    final h => h.maintenant(),
+  };
+
+  /// Dernier écart connu : sert tant que le Serveur n'a pas encore répondu (hors ligne).
+  Future<void> _reprendreEcart() async {
+    final h = horloge;
+    if (h is! HorlogePartagee) return;
+    try {
+      final ms = int.tryParse(await db.lireEtat('ecart_horloge_ms') ?? '');
+      if (ms != null) h.regler(Duration(milliseconds: ms));
+    } on Object catch (e, st) {
+      journalErreurs.noter('synchro', e, st);
+    }
   }
 
   /// Un cycle complet (envoi puis réception). Renvoie le nombre de lignes reçues.
@@ -208,6 +227,7 @@ class ServiceSynchronisation {
       // S1 — erreur inattendue (base, disque plein, données) : on ne prétend pas être
       // « connecté », on ne l'avale pas non plus : bandeau rouge + trace.
       signalerSiDisquePlein(e);
+      journalErreurs.noter('synchro', e, st);
       debugPrint('Synchro : erreur locale $e\n$st');
       try {
         await db.ecrireEtat('derniere_erreur_synchro', '${horloge.maintenant().toIso8601String()} $e');
@@ -222,7 +242,9 @@ class ServiceSynchronisation {
       } on Object {
         // idem
       }
-      _emettre(_dernier.copyWith(connexion: EtatConnexion.horsLigne, enAttente: n, erreurInterne: true, attenteDepuis: () => depuis, recues: 0));
+      _emettre(
+        _dernier.copyWith(connexion: EtatConnexion.horsLigne, enAttente: n, erreurInterne: true, attenteDepuis: () => depuis, recues: 0),
+      );
     } finally {
       _enCours = false;
     }
@@ -273,7 +295,9 @@ class ServiceSynchronisation {
       await applicateur.appliquer(r.page);
       total += r.page.nombreLignes;
       depuis = r.page.jusqua;
-      final ecart = horloge.maintenant().difference(r.heureServeur);
+      final ecart = _heureAppareil().difference(r.heureServeur);
+      final h = horloge;
+      if (h is HorlogePartagee) h.regler(ecart);
       await db.ecrireEtat('ecart_horloge_ms', '${ecart.inMilliseconds}');
       _ecart = ecart;
       if (r.page.complet) break;

@@ -11,6 +11,7 @@ import '../../core/licence/licence.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/alerte_barre.dart';
 import '../commun/widgets.dart';
 
 final _estEditeurProvider = FutureProvider<bool>((ref) async => await ref.watch(licenceServiceProvider)?.estEditeur() ?? false);
@@ -419,43 +420,28 @@ class _CarteEditeurState extends ConsumerState<_CarteEditeur> {
   }
 }
 
-/// Bandeau dans la barre du haut (essai, bientôt fini, grâce, expirée).
-class BandeauLicence extends ConsumerWidget {
-  const BandeauLicence({super.key, this.onOuvrir});
-
-  /// Ouvre Paramètres → Licence (null si l'utilisateur n'a pas accès aux Paramètres).
-  final VoidCallback? onOuvrir;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final etat = ref.watch(etatLicenceProvider).value;
-    if (etat == null || (etat.statut == StatutLicence.active && etat.transfertJours == null)) return const SizedBox.shrink();
-    final (couleur, fond, icone) = etat.transfertJours != null ? _couleurs(StatutLicence.grace) : _couleurs(etat.statut);
-    final texte = etat.transfertJours != null
-        ? l.licenceBandeauTransfert(etat.transfertJours!)
-        : switch (etat.statut) {
-            StatutLicence.essai => l.licenceBandeauEssai(etat.joursRestants),
-            StatutLicence.alerte => l.licenceBandeauAlerte(etat.joursRestants + 1),
-            StatutLicence.grace => l.licenceBandeauGrace(ReglesLicence.joursGrace + etat.joursRestants + 1),
-            _ => l.licenceBandeauExpiree,
-          };
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 10),
-      child: Tooltip(
-        message: l.licenceRenouveler,
-        child: ActionChip(
-          key: const Key('bandeau-licence'),
-          backgroundColor: fond,
-          side: BorderSide(color: couleur.withValues(alpha: 0.5)),
-          avatar: Icon(icone, color: couleur, size: 18),
-          label: Text(
-            texte,
-            style: TextStyle(color: couleur, fontWeight: FontWeight.w600),
-          ),
-          onPressed: onOuvrir,
-        ),
-      ),
-    );
-  }
+/// Barre du haut : essai en cours, licence qui se termine ou expirée. [ouvrir] mène à
+/// Paramètres → Licence (null si l'utilisateur n'a pas accès aux Paramètres).
+AlerteBarre? alerteLicence(BuildContext context, WidgetRef ref, VoidCallback? ouvrir) {
+  final l = context.l10n;
+  final etat = ref.watch(etatLicenceProvider).value;
+  if (etat == null || (etat.statut == StatutLicence.active && etat.transfertJours == null)) return null;
+  final (couleur, fond, icone) = etat.transfertJours != null ? _couleurs(StatutLicence.grace) : _couleurs(etat.statut);
+  final texte = etat.transfertJours != null
+      ? l.licenceBandeauTransfert(etat.transfertJours!)
+      : switch (etat.statut) {
+          StatutLicence.essai => l.licenceBandeauEssai(etat.joursRestants),
+          StatutLicence.alerte => l.licenceBandeauAlerte(etat.joursRestants + 1),
+          StatutLicence.grace => l.licenceBandeauGrace(ReglesLicence.joursGrace + etat.joursRestants + 1),
+          _ => l.licenceBandeauExpiree,
+        };
+  return AlerteBarre(
+    cle: 'bandeau-licence',
+    icone: icone,
+    texte: texte,
+    aide: l.licenceRenouveler,
+    couleur: couleur,
+    fond: fond,
+    action: ouvrir,
+  );
 }

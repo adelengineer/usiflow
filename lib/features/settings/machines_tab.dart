@@ -8,13 +8,23 @@ import '../../data/repositories/machines_repository.dart';
 import '../../data/repositories/utilisateurs_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
+import '../commun/saisie_nombres.dart';
 
 class _ArchivesMachines extends Notifier<bool> {
   @override
   bool build() => false;
   void basculer() => state = !state;
 }
+
+class _RechercheMachines extends Notifier<String> {
+  @override
+  String build() => '';
+  void changer(String t) => state = t;
+}
+
+final _rechercheMachinesProvider = NotifierProvider.autoDispose<_RechercheMachines, String>(_RechercheMachines.new);
 
 final _archivesMachinesProvider = NotifierProvider<_ArchivesMachines, bool>(_ArchivesMachines.new);
 
@@ -55,6 +65,7 @@ class MachinesTab extends ConsumerWidget {
     final l = context.l10n;
     final modifiable = ref.watch(peutModifierReferentielProvider);
     final archives = ref.watch(_archivesMachinesProvider);
+    final recherche = ref.watch(_rechercheMachinesProvider);
     final liste = ref.watch(machinesListeProvider);
     final locale = Localizations.localeOf(context).languageCode;
     final repo = ref.read(machinesRepoProvider);
@@ -65,6 +76,12 @@ class MachinesTab extends ConsumerWidget {
         BarreOnglet(
           aide: l.aideMachines,
           actions: [
+            ChampRechercheListe(
+              cleChamp: const Key('recherche-machine'),
+              aide: l.rechercherMachine,
+              valeur: recherche,
+              onChange: ref.read(_rechercheMachinesProvider.notifier).changer,
+            ),
             FilledButton.icon(
               key: const Key('ajouter-machine'),
               onPressed: modifiable ? () => _ouvrir(context) : null,
@@ -82,120 +99,135 @@ class MachinesTab extends ConsumerWidget {
           child: liste.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
-            data: (machines) => machines.isEmpty
-                ? Align(alignment: AlignmentDirectional.topStart, child: Bandeau(l.aucuneMachine))
-                : Card(
-                    child: ListView.separated(
-                      itemCount: machines.length,
-                      separatorBuilder: (_, _) => const Divider(),
-                      itemBuilder: (context, i) {
-                        final d = machines[i];
-                        final m = d.machine;
-                        final acteur = ref.read(acteurProvider);
-                        return ListTile(
-                          key: Key('machine-${m.id}'),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                          leading: CircleAvatar(
-                            backgroundColor: !m.actif
-                                ? AppColors.neutreFond
-                                : d.enPanne
-                                ? AppColors.erreurFond
-                                : AppColors.infoFond,
-                            child: Icon(
-                              Icons.precision_manufacturing_outlined,
-                              color: !m.actif ? AppColors.neutreTexte : (d.enPanne ? AppColors.rouge : AppColors.bleuNuit),
-                            ),
-                          ),
-                          title: Wrap(
-                            spacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(m.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
-                              Text(
-                                '· ${m.type}${m.commandeNum == null ? '' : ' · ${m.commandeNum}'}',
-                                style: const TextStyle(color: AppColors.texteSecondaire),
+            data: (tous) {
+              final machines = [
+                for (final d in tous)
+                  if (correspond(recherche, [d.machine.nom, d.machine.type, d.machine.commandeNum, for (final u in d.ouvriers) u.nom])) d,
+              ];
+              if (machines.isEmpty && tous.isNotEmpty) {
+                return AucunResultat(onEffacer: () => ref.read(_rechercheMachinesProvider.notifier).changer(''));
+              }
+              return machines.isEmpty
+                  ? Align(alignment: AlignmentDirectional.topStart, child: Bandeau(l.aucuneMachine))
+                  : Card(
+                      child: ListView.separated(
+                        itemCount: machines.length,
+                        separatorBuilder: (_, _) => const Divider(),
+                        itemBuilder: (context, i) {
+                          final d = machines[i];
+                          final m = d.machine;
+                          final acteur = ref.read(acteurProvider);
+                          return ListTile(
+                            key: Key('machine-${m.id}'),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                            leading: CircleAvatar(
+                              backgroundColor: !m.actif
+                                  ? AppColors.neutreFond
+                                  : d.enPanne
+                                  ? AppColors.erreurFond
+                                  : AppColors.infoFond,
+                              child: Icon(
+                                Icons.precision_manufacturing_outlined,
+                                color: !m.actif ? AppColors.neutreTexte : (d.enPanne ? AppColors.rouge : AppColors.bleuNuit),
                               ),
-                            ],
-                          ),
-                          subtitle: Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
+                            ),
+                            title: Wrap(
+                              spacing: 8,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                if (!m.actif)
-                                  Etiquette(l.etatArchive, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte)
-                                else if (d.enPanne)
-                                  Etiquette(l.machineEnPanne, fond: AppColors.erreurFond, couleur: AppColors.rouge)
-                                else
-                                  Etiquette(l.machineActive, fond: AppColors.succesFond, couleur: AppColors.vert),
-                                Etiquette(
-                                  libelleTaux(l, m.tauxHoraire, locale),
-                                  fond: AppColors.neutreFond,
-                                  couleur: AppColors.neutreTexte,
+                                Text(m.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                Text(
+                                  '· ${m.type}${m.commandeNum == null ? '' : ' · ${m.commandeNum}'}',
+                                  style: const TextStyle(color: AppColors.texteSecondaire),
                                 ),
-                                if (d.ouvriers.isEmpty)
-                                  Etiquette(l.aucunOuvrierMachine, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte)
-                                else
-                                  for (final u in d.ouvriers) Etiquette(u.nom),
                               ],
                             ),
-                          ),
-                          trailing: !modifiable
-                              ? null
-                              : Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (m.actif) ...[
-                                      IconButton(
-                                        key: Key('modifier-machine-${m.id}'),
-                                        tooltip: l.actionModifier,
-                                        onPressed: () => _ouvrir(context, d),
-                                        icon: const Icon(Icons.edit_outlined),
-                                      ),
-                                      IconButton(
-                                        key: Key('panne-${m.id}'),
-                                        tooltip: d.enPanne ? l.remettreEnService : l.declarerPanne,
-                                        onPressed: () async {
-                                          await repo.definirEnPanne(m.id, !d.enPanne, acteur: acteur);
-                                          if (context.mounted) {
-                                            afficherMessage(
-                                              context,
-                                              d.enPanne ? l.machineRemiseEnService(m.nom) : l.machineDeclareeEnPanne(m.nom),
-                                              onAnnuler: () => repo.definirEnPanne(m.id, d.enPanne, acteur: acteur),
-                                            );
-                                          }
-                                        },
-                                        icon: Icon(
-                                          d.enPanne ? Icons.build_circle : Icons.build_circle_outlined,
-                                          color: d.enPanne ? AppColors.vert : AppColors.orange,
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  if (!m.actif)
+                                    Etiquette(l.etatArchive, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte)
+                                  else if (d.enPanne)
+                                    Etiquette(l.machineEnPanne, fond: AppColors.erreurFond, couleur: AppColors.rouge)
+                                  else
+                                    Etiquette(l.machineActive, fond: AppColors.succesFond, couleur: AppColors.vert),
+                                  Etiquette(
+                                    libelleTaux(l, m.tauxHoraire, locale),
+                                    fond: AppColors.neutreFond,
+                                    couleur: AppColors.neutreTexte,
+                                  ),
+                                  if (d.ouvriers.isEmpty)
+                                    Etiquette(l.aucunOuvrierMachine, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte)
+                                  else
+                                    for (final u in d.ouvriers) Etiquette(u.nom),
+                                ],
+                              ),
+                            ),
+                            trailing: !modifiable
+                                ? null
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (m.actif) ...[
+                                        IconButton(
+                                          key: Key('modifier-machine-${m.id}'),
+                                          tooltip: l.actionModifier,
+                                          onPressed: () => _ouvrir(context, d),
+                                          icon: const Icon(Icons.edit_outlined),
                                         ),
-                                      ),
-                                      IconButton(
-                                        key: Key('retirer-machine-${m.id}'),
-                                        tooltip: '${l.actionArchiver} / ${l.actionSupprimer}',
-                                        onPressed: () async {
-                                          final r = await repo.retirer(m.id, acteur: acteur);
-                                          if (context.mounted) {
-                                            afficherMessage(
-                                              context,
-                                              r == ResultatRetraitMachine.supprimee ? l.machineSupprimee(m.nom) : l.machineArchivee(m.nom),
-                                            );
-                                          }
-                                        },
-                                        icon: const Icon(Icons.delete_outline, color: AppColors.rouge),
-                                      ),
-                                    ] else
-                                      TextButton(
-                                        onPressed: () => repo.reactiver(m.id, acteur: acteur),
-                                        child: Text(l.actionReactiver),
-                                      ),
-                                  ],
-                                ),
-                        );
-                      },
-                    ),
-                  ),
+                                        IconButton(
+                                          key: Key('panne-${m.id}'),
+                                          tooltip: d.enPanne ? l.remettreEnService : l.declarerPanne,
+                                          onPressed: () async {
+                                            await repo.definirEnPanne(m.id, !d.enPanne, acteur: acteur);
+                                            if (context.mounted) {
+                                              afficherMessage(
+                                                context,
+                                                d.enPanne ? l.machineRemiseEnService(m.nom) : l.machineDeclareeEnPanne(m.nom),
+                                                onAnnuler: () => repo.definirEnPanne(m.id, d.enPanne, acteur: acteur),
+                                              );
+                                            }
+                                          },
+                                          icon: Icon(
+                                            d.enPanne ? Icons.build_circle : Icons.build_circle_outlined,
+                                            color: d.enPanne ? AppColors.vert : AppColors.orange,
+                                          ),
+                                        ),
+                                        IconButton(
+                                          key: Key('retirer-machine-${m.id}'),
+                                          tooltip: '${l.actionArchiver} / ${l.actionSupprimer}',
+                                          onPressed: () async {
+                                            final archive = await repo.aServi(m.id);
+                                            if (!context.mounted || !await confirmerRetrait(context, m.nom, archive: archive)) return;
+                                            final r = await repo.retirer(m.id, acteur: acteur);
+                                            if (context.mounted) {
+                                              afficherMessage(
+                                                context,
+                                                r == ResultatRetraitMachine.supprimee
+                                                    ? l.machineSupprimee(m.nom)
+                                                    : l.machineArchivee(m.nom),
+                                                onAnnuler: () =>
+                                                    repo.reactiver(m.id, acteur: acteur, ouvriers: {for (final u in d.ouvriers) u.id}),
+                                              );
+                                            }
+                                          },
+                                          icon: const Icon(Icons.delete_outline, color: AppColors.rouge),
+                                        ),
+                                      ] else
+                                        TextButton(
+                                          onPressed: () => repo.reactiver(m.id, acteur: acteur),
+                                          child: Text(l.actionReactiver),
+                                        ),
+                                    ],
+                                  ),
+                          );
+                        },
+                      ),
+                    );
+            },
           ),
         ),
       ],
@@ -254,7 +286,7 @@ class _MachineDialogState extends ConsumerState<MachineDialog> {
       nom: _nom.text,
       type: _type.text,
       commandeNum: _cn.text,
-      tauxHoraire: double.tryParse(_taux.text.replaceAll(',', '.').replaceAll(' ', '')),
+      tauxHoraire: lireNombre(_taux.text),
       ouvrierIds: _ouvriers,
     );
     final repo = ref.read(machinesRepoProvider);
@@ -284,6 +316,8 @@ class _MachineDialogState extends ConsumerState<MachineDialog> {
         width: 560,
         child: Form(
           key: _form,
+          // Une erreur affichée s'efface dès que la valeur est corrigée.
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -353,7 +387,7 @@ class _MachineDialogState extends ConsumerState<MachineDialog> {
                         ),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return null;
-                          final n = double.tryParse(v.replaceAll(',', '.').replaceAll(' ', ''));
+                          final n = lireNombre(v);
                           return (n == null || n < 0) ? l.erreurNombre : null;
                         },
                       ),
@@ -375,6 +409,7 @@ class _MachineDialogState extends ConsumerState<MachineDialog> {
                       for (final d in utilisateurs)
                         FilterChip(
                           key: Key('m-ouvrier-${d.utilisateur.id}'),
+                          showCheckmark: false,
                           avatar: CircleAvatar(child: Text(initiales(d.utilisateur.nom), style: const TextStyle(fontSize: 10))),
                           label: Text(d.utilisateur.nom),
                           selected: _ouvriers.contains(d.utilisateur.id),

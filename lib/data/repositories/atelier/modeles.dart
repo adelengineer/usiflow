@@ -7,6 +7,7 @@ class PieceAAffecter {
   const PieceAAffecter({
     required this.piece,
     required this.societe,
+    required this.clientId,
     required this.delai,
     required this.rejetee,
     required this.operationId,
@@ -30,7 +31,7 @@ class PieceAAffecter {
     this.nature = 'usinage',
   });
   final Piece piece;
-  final String societe;
+  final String societe, clientId;
   final DateTime delai;
 
   /// Revenue du contrôle (retouche).
@@ -98,6 +99,7 @@ class PieceAAffecter {
   }
 
   PieceAAffecter copieAvec({required bool premiere}) => PieceAAffecter(
+    clientId: clientId,
     piece: piece,
     societe: societe,
     delai: delai,
@@ -149,7 +151,16 @@ class TravailEnFile {
     this.pretesPrecedente,
     this.controlePremiere = false,
     this.operationId,
+    required this.clientId,
+    this.societe = '',
+    this.reference,
+    this.minutesEstimees,
   });
+  final String clientId, societe;
+  final String? reference;
+
+  /// Temps prévu par pièce (gamme), en minutes.
+  final double? minutesEstimees;
   final Affectation affectation;
   final String pieceId;
   final String numero;
@@ -215,6 +226,7 @@ class LigneAffectation {
 class PointageAVerifier {
   const PointageAVerifier({
     required this.pointage,
+    required this.pieceId,
     required this.ouvrier,
     required this.numero,
     required this.designation,
@@ -223,6 +235,7 @@ class PointageAVerifier {
     this.precedent,
   });
   final Pointage pointage;
+  final String pieceId;
   final String ouvrier;
   final String numero;
   final String designation;
@@ -241,10 +254,12 @@ class EnvoiSousTraitance {
     required this.designation,
     required this.operation,
     required this.nature,
+    required this.clientId,
     required this.societe,
     required this.delai,
   });
   final SousTraitance envoi;
+  final String clientId;
   final String numero;
   final String designation;
   final String operation;

@@ -157,8 +157,8 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final nombres = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
-    double? lire(String s) => double.tryParse(s.replaceAll(',', '.'));
+    final nombres = saisieNombre;
+    double? lire(String s) => lireNombre(s);
     String? quantiteObligatoire(String? v) => (lire(v ?? '') ?? 0) > 0 ? null : l.erreurQuantite;
     String? nombreOptionnel(String? v) => (v ?? '').trim().isEmpty || lire(v!) != null ? null : l.erreurNombre;
     final pr = AchatPropose.calculer(quantitePieces: widget.p.piece.quantite, unite: _unite, brut: widget.p.piece.brut);
@@ -210,15 +210,22 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
       );
     }
 
-    // Articles du magasin : ceux de la matière de la pièce d'abord ; le premier qui en a est proposé.
+    // Articles du magasin : même matière et même diamètre que le brut d'abord ; le premier qui en
+    // a est proposé. Un autre diamètre reste au choix, il n'est jamais proposé tout seul.
+    final voulue = DimensionMatiere.duBrut(widget.p.piece.brut);
+    bool autreTaille(ArticleStockDetail x) => voulue != null && x.dimension.forme != FormeMatiere.autre && x.dimension != voulue;
     final articles = [...ref.watch(articlesStockProvider(false)).value ?? const <ArticleStockDetail>[]]
       ..sort((a, b) {
-        int rang(ArticleStockDetail x) => (x.article.matiereId == widget.p.piece.matiereId ? 0 : 2) + (x.disponible > 0 ? 0 : 1);
-        return rang(a) - rang(b);
+        int rang(ArticleStockDetail x) =>
+            (x.article.matiereId == widget.p.piece.matiereId ? 0 : 4) + (x.dimension == voulue ? 0 : 2) + (x.disponible > 0 ? 0 : 1);
+        final r = rang(a) - rang(b);
+        return r != 0 ? r : a.dimension.compareTo(b.dimension);
       });
     if (!_articleChoisi && articles.isNotEmpty) {
       final propose = articles.first;
-      if (propose.disponible > 0 && (widget.p.piece.matiereId == null || propose.article.matiereId == widget.p.piece.matiereId)) {
+      if (propose.disponible > 0 &&
+          !autreTaille(propose) &&
+          (widget.p.piece.matiereId == null || propose.article.matiereId == widget.p.piece.matiereId)) {
         _article = propose.article.id;
       }
       _articleChoisi = true;
@@ -298,6 +305,8 @@ class _AchatDialogState extends ConsumerState<AchatDialog> {
         width: 500,
         child: Form(
           key: _form,
+          // Une erreur affichée s'efface dès que la valeur est corrigée.
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

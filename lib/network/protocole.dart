@@ -9,6 +9,10 @@
 /// | GET     | /v1/sync/tirer   | jeton           | lignes modifiées depuis `depuis` (rev) |
 /// | POST    | /v1/sync/pousser | jeton           | écritures locales de l'appareil        |
 /// | GET     | `/v1/plans/:id`  | jeton           | fichier du plan (PDF ou image)         |
+/// | POST    | `/v1/bureau/session` | jeton | PIN vérifié par le Serveur → session     |
+/// | GET     | `/v1/bureau/:ecran` | jeton + session | écran du bureau sur téléphone     |
+/// | POST    | `/v1/bureau/action/:nom` | jeton + session | action du bureau (droits vérifiés) |
+/// | POST    | `/v1/bureau/photo/:ecran/:piece` | jeton + session | photo jointe à la pièce |
 ///
 /// En-têtes d'authentification : `X-Appareil-Id` et `Authorization: Bearer <jeton>`.
 abstract final class Protocole {
@@ -18,7 +22,17 @@ abstract final class Protocole {
   static const pousser = '/v1/sync/pousser';
   static const plans = '/v1/plans';
 
+  static const bureau = '/v1/bureau';
+  static const bureauAccueil = 'accueil';
+
   static const enteteAppareil = 'x-appareil-id';
+  static const enteteSession = 'x-session-bureau';
+  static const erreurSession = 'session_expiree';
+  static const enteteNomFichier = 'x-nom-fichier';
+
+  /// Erreurs métier rendues telles quelles : « flux:quantiteInvalide », « plan:… ».
+  static const prefixeFlux = 'flux:';
+  static const prefixePlan = 'plan:';
 
   // Codes d'erreur renvoyés dans {"erreur": "..."}
   static const erreurCodeInvalide = 'code_invalide';

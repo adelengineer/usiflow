@@ -246,6 +246,18 @@ WHERE o.piece_id = ?1 AND pt.supprime = 0 AND (?2 IS NULL OR af.retouche = ?2) O
   }
 
   /// Prix proposé selon la méthode active ; null si aucune méthode.
+  /// Ce que la pièce a déjà coûté en matière et en sous-traitance, même sans méthode de calcul.
+  Future<({double matiere, double exterieur})> coutsConnus(String pieceId) async {
+    final r = await db
+        .customSelect(
+          "SELECT (SELECT IFNULL(SUM(prix), 0) FROM achat WHERE piece_id = ?1 AND statut = 'valide' AND supprime = 0) AS m, "
+          "(SELECT IFNULL(SUM(cout), 0) FROM sous_traitance WHERE piece_id = ?1 AND statut <> 'annule' AND supprime = 0) AS e",
+          variables: [Variable.withString(pieceId)],
+        )
+        .getSingle();
+    return (matiere: r.read<double>('m'), exterieur: r.read<double>('e'));
+  }
+
   Future<PropositionPrix?> proposer(
     String pieceId, {
     bool facturerRetouche = false,

@@ -833,6 +833,15 @@ class $UtilisateursTable extends Utilisateurs
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _accesMeta = const VerificationMeta('acces');
+  @override
+  late final GeneratedColumn<String> acces = GeneratedColumn<String>(
+    'acces',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _actifMeta = const VerificationMeta('actif');
   @override
   late final GeneratedColumn<bool> actif = GeneratedColumn<bool>(
@@ -898,6 +907,7 @@ class $UtilisateursTable extends Utilisateurs
     langue,
     photo,
     fichePapierDefaut,
+    acces,
     actif,
     echecsConnexion,
     verrouilleJusqua,
@@ -1010,6 +1020,12 @@ class $UtilisateursTable extends Utilisateurs
         ),
       );
     }
+    if (data.containsKey('acces')) {
+      context.handle(
+        _accesMeta,
+        acces.isAcceptableOrUnknown(data['acces']!, _accesMeta),
+      );
+    }
     if (data.containsKey('actif')) {
       context.handle(
         _actifMeta,
@@ -1108,6 +1124,10 @@ class $UtilisateursTable extends Utilisateurs
         DriftSqlType.bool,
         data['${effectivePrefix}fiche_papier_defaut'],
       )!,
+      acces: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}acces'],
+      ),
       actif: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}actif'],
@@ -1156,6 +1176,9 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
 
   /// Ouvre automatiquement l'impression de la fiche suiveuse à l'affectation.
   final bool fichePapierDefaut;
+
+  /// v17 — réglages propres à la personne (voir `AccesPersonne`), null = comme ses rôles.
+  final String? acces;
   final bool actif;
   final int echecsConnexion;
   final DateTime? verrouilleJusqua;
@@ -1175,6 +1198,7 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
     required this.langue,
     this.photo,
     required this.fichePapierDefaut,
+    this.acces,
     required this.actif,
     required this.echecsConnexion,
     this.verrouilleJusqua,
@@ -1209,6 +1233,9 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
       map['photo'] = Variable<String>(photo);
     }
     map['fiche_papier_defaut'] = Variable<bool>(fichePapierDefaut);
+    if (!nullToAbsent || acces != null) {
+      map['acces'] = Variable<String>(acces);
+    }
     map['actif'] = Variable<bool>(actif);
     map['echecs_connexion'] = Variable<int>(echecsConnexion);
     if (!nullToAbsent || verrouilleJusqua != null) {
@@ -1248,6 +1275,9 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
           ? const Value.absent()
           : Value(photo),
       fichePapierDefaut: Value(fichePapierDefaut),
+      acces: acces == null && nullToAbsent
+          ? const Value.absent()
+          : Value(acces),
       actif: Value(actif),
       echecsConnexion: Value(echecsConnexion),
       verrouilleJusqua: verrouilleJusqua == null && nullToAbsent
@@ -1279,6 +1309,7 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
       langue: serializer.fromJson<String>(json['langue']),
       photo: serializer.fromJson<String?>(json['photo']),
       fichePapierDefaut: serializer.fromJson<bool>(json['fichePapierDefaut']),
+      acces: serializer.fromJson<String?>(json['acces']),
       actif: serializer.fromJson<bool>(json['actif']),
       echecsConnexion: serializer.fromJson<int>(json['echecsConnexion']),
       verrouilleJusqua: serializer.fromJson<DateTime?>(
@@ -1307,6 +1338,7 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
       'langue': serializer.toJson<String>(langue),
       'photo': serializer.toJson<String?>(photo),
       'fichePapierDefaut': serializer.toJson<bool>(fichePapierDefaut),
+      'acces': serializer.toJson<String?>(acces),
       'actif': serializer.toJson<bool>(actif),
       'echecsConnexion': serializer.toJson<int>(echecsConnexion),
       'verrouilleJusqua': serializer.toJson<DateTime?>(verrouilleJusqua),
@@ -1329,6 +1361,7 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
     String? langue,
     Value<String?> photo = const Value.absent(),
     bool? fichePapierDefaut,
+    Value<String?> acces = const Value.absent(),
     bool? actif,
     int? echecsConnexion,
     Value<DateTime?> verrouilleJusqua = const Value.absent(),
@@ -1352,6 +1385,7 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
     langue: langue ?? this.langue,
     photo: photo.present ? photo.value : this.photo,
     fichePapierDefaut: fichePapierDefaut ?? this.fichePapierDefaut,
+    acces: acces.present ? acces.value : this.acces,
     actif: actif ?? this.actif,
     echecsConnexion: echecsConnexion ?? this.echecsConnexion,
     verrouilleJusqua: verrouilleJusqua.present
@@ -1385,6 +1419,7 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
       fichePapierDefaut: data.fichePapierDefaut.present
           ? data.fichePapierDefaut.value
           : this.fichePapierDefaut,
+      acces: data.acces.present ? data.acces.value : this.acces,
       actif: data.actif.present ? data.actif.value : this.actif,
       echecsConnexion: data.echecsConnexion.present
           ? data.echecsConnexion.value
@@ -1415,6 +1450,7 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
           ..write('langue: $langue, ')
           ..write('photo: $photo, ')
           ..write('fichePapierDefaut: $fichePapierDefaut, ')
+          ..write('acces: $acces, ')
           ..write('actif: $actif, ')
           ..write('echecsConnexion: $echecsConnexion, ')
           ..write('verrouilleJusqua: $verrouilleJusqua, ')
@@ -1439,6 +1475,7 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
     langue,
     photo,
     fichePapierDefaut,
+    acces,
     actif,
     echecsConnexion,
     verrouilleJusqua,
@@ -1462,6 +1499,7 @@ class Utilisateur extends DataClass implements Insertable<Utilisateur> {
           other.langue == this.langue &&
           other.photo == this.photo &&
           other.fichePapierDefaut == this.fichePapierDefaut &&
+          other.acces == this.acces &&
           other.actif == this.actif &&
           other.echecsConnexion == this.echecsConnexion &&
           other.verrouilleJusqua == this.verrouilleJusqua &&
@@ -1483,6 +1521,7 @@ class UtilisateursCompanion extends UpdateCompanion<Utilisateur> {
   final Value<String> langue;
   final Value<String?> photo;
   final Value<bool> fichePapierDefaut;
+  final Value<String?> acces;
   final Value<bool> actif;
   final Value<int> echecsConnexion;
   final Value<DateTime?> verrouilleJusqua;
@@ -1503,6 +1542,7 @@ class UtilisateursCompanion extends UpdateCompanion<Utilisateur> {
     this.langue = const Value.absent(),
     this.photo = const Value.absent(),
     this.fichePapierDefaut = const Value.absent(),
+    this.acces = const Value.absent(),
     this.actif = const Value.absent(),
     this.echecsConnexion = const Value.absent(),
     this.verrouilleJusqua = const Value.absent(),
@@ -1524,6 +1564,7 @@ class UtilisateursCompanion extends UpdateCompanion<Utilisateur> {
     this.langue = const Value.absent(),
     this.photo = const Value.absent(),
     this.fichePapierDefaut = const Value.absent(),
+    this.acces = const Value.absent(),
     this.actif = const Value.absent(),
     this.echecsConnexion = const Value.absent(),
     this.verrouilleJusqua = const Value.absent(),
@@ -1545,6 +1586,7 @@ class UtilisateursCompanion extends UpdateCompanion<Utilisateur> {
     Expression<String>? langue,
     Expression<String>? photo,
     Expression<bool>? fichePapierDefaut,
+    Expression<String>? acces,
     Expression<bool>? actif,
     Expression<int>? echecsConnexion,
     Expression<DateTime>? verrouilleJusqua,
@@ -1566,6 +1608,7 @@ class UtilisateursCompanion extends UpdateCompanion<Utilisateur> {
       if (langue != null) 'langue': langue,
       if (photo != null) 'photo': photo,
       if (fichePapierDefaut != null) 'fiche_papier_defaut': fichePapierDefaut,
+      if (acces != null) 'acces': acces,
       if (actif != null) 'actif': actif,
       if (echecsConnexion != null) 'echecs_connexion': echecsConnexion,
       if (verrouilleJusqua != null) 'verrouille_jusqua': verrouilleJusqua,
@@ -1589,6 +1632,7 @@ class UtilisateursCompanion extends UpdateCompanion<Utilisateur> {
     Value<String>? langue,
     Value<String?>? photo,
     Value<bool>? fichePapierDefaut,
+    Value<String?>? acces,
     Value<bool>? actif,
     Value<int>? echecsConnexion,
     Value<DateTime?>? verrouilleJusqua,
@@ -1610,6 +1654,7 @@ class UtilisateursCompanion extends UpdateCompanion<Utilisateur> {
       langue: langue ?? this.langue,
       photo: photo ?? this.photo,
       fichePapierDefaut: fichePapierDefaut ?? this.fichePapierDefaut,
+      acces: acces ?? this.acces,
       actif: actif ?? this.actif,
       echecsConnexion: echecsConnexion ?? this.echecsConnexion,
       verrouilleJusqua: verrouilleJusqua ?? this.verrouilleJusqua,
@@ -1663,6 +1708,9 @@ class UtilisateursCompanion extends UpdateCompanion<Utilisateur> {
     if (fichePapierDefaut.present) {
       map['fiche_papier_defaut'] = Variable<bool>(fichePapierDefaut.value);
     }
+    if (acces.present) {
+      map['acces'] = Variable<String>(acces.value);
+    }
     if (actif.present) {
       map['actif'] = Variable<bool>(actif.value);
     }
@@ -1698,6 +1746,7 @@ class UtilisateursCompanion extends UpdateCompanion<Utilisateur> {
           ..write('langue: $langue, ')
           ..write('photo: $photo, ')
           ..write('fichePapierDefaut: $fichePapierDefaut, ')
+          ..write('acces: $acces, ')
           ..write('actif: $actif, ')
           ..write('echecsConnexion: $echecsConnexion, ')
           ..write('verrouilleJusqua: $verrouilleJusqua, ')

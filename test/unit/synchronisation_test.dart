@@ -333,10 +333,10 @@ void main() {
       );
       expect((await (poste.select(poste.commandes)..where((c) => c.id.equals(cmdId))).getSingle()).numero, isNull);
       await syncP.synchroniser();
-      expect((await (serveur.db.select(serveur.db.commandes)..where((c) => c.id.equals(cmdId))).getSingle()).numero, 'CMD-2026-00001');
+      expect((await (serveur.db.select(serveur.db.commandes)..where((c) => c.id.equals(cmdId))).getSingle()).numero, 'CMD-${DateTime.now().year}-00001');
       await syncP.synchroniser(); // le numéro définitif revient au poste
       final pieceLocale = (await poste.select(poste.pieces).get()).single;
-      expect(pieceLocale.numero, 'CMD-2026-00001-01');
+      expect(pieceLocale.numero, 'CMD-${DateTime.now().year}-00001-01');
 
       // Le Serveur fait avancer la pièce jusqu'en Fabrication et l'affecte à Karim.
       final s = serveur;

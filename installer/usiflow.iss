@@ -41,20 +41,28 @@ RestartApplications=no
 [Languages]
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
+; Traduction arabe officielle d'Inno Setup, copiée ici : absente des anciennes versions du compilateur.
+Name: "ar"; MessagesFile: "Arabic.isl"
 
 [CustomMessages]
 fr.Raccourci=Créer un raccourci sur le Bureau
 en.Raccourci=Create a desktop shortcut
+ar.Raccourci=إنشاء اختصار على سطح المكتب
 fr.Pare=Autoriser les téléphones et postes de l'atelier à joindre ce PC (pare-feu, ports 8742-8743)
 en.Pare=Allow workshop phones and PCs to reach this PC (firewall, ports 8742-8743)
+ar.Pare=السماح لهواتف وحواسيب الورشة بالاتصال بهذا الحاسوب (جدار الحماية، المنفذان 8742-8743)
 fr.Lancer=Lancer UsiFlow
 en.Lancer=Launch UsiFlow
+ar.Lancer=تشغيل UsiFlow
 fr.DossierTitre=Dossier des données de l'atelier
 en.DossierTitre=Workshop data folder
+ar.DossierTitre=مجلد بيانات الورشة
 fr.DossierSous=Où UsiFlow range les fichiers Excel, plans et fichiers CAO de chaque société ?
 en.DossierSous=Where should UsiFlow keep the Excel, drawing and CAD files of each company?
+ar.DossierSous=أين يحفظ UsiFlow ملفات Excel والمخططات وملفات CAO لكل شركة؟
 fr.DossierTexte=Un dossier par société, avec son fichier Excel (commandes, état, livraisons, paiements) et ses plans. Ils restent lisibles même sans UsiFlow. Conseil : un 2e disque (D:) ou un dossier synchronisé. Modifiable ensuite dans Paramètres → Sauvegarde.
 en.DossierTexte=One folder per company, with its Excel file (orders, status, deliveries, payments) and its drawings. They stay readable even without UsiFlow. Tip: a 2nd drive (D:) or a synced folder. Can be changed later in Settings → Backup.
+ar.DossierTexte=مجلد لكل شركة، فيه ملف Excel (الطلبيات، الحالة، التسليم، الدفع) والمخططات. تبقى مقروءة حتى بدون UsiFlow. نصيحة: قرص ثانٍ (D:) أو مجلد متزامن. يمكن تغييره لاحقاً في الإعدادات ← النسخ الاحتياطي.
 
 [Tasks]
 Name: "bureau"; Description: "{cm:Raccourci}"

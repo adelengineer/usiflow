@@ -9,6 +9,7 @@ import '../../data/db/database.dart';
 import '../../domain/services/recuperation_service.dart';
 import '../../l10n/l10n.dart';
 import '../commun/widgets.dart';
+import '../commun/saisie_nombres.dart';
 
 /// « Mot de passe oublié ? » sur le PC Serveur : code dans un fichier, puis nouveau mot de passe.
 Future<String?> ouvrirRecuperation(BuildContext context, RecuperationService service) async {
@@ -158,7 +159,7 @@ class _RecuperationDialogState extends State<_RecuperationDialog> {
                   controller: _code,
                   autofocus: true,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)],
+                  inputFormatters: [const ChiffresLatins(), FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)],
                   onSubmitted: (_) => _verifierCode(),
                   decoration: InputDecoration(labelText: l.codeRecuperation, prefixIcon: const Icon(Icons.pin_outlined)),
                 ),

@@ -10,6 +10,7 @@ import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/disposition.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
 import 'commun_production.dart';
@@ -43,16 +44,29 @@ class _Vue extends Notifier<VueSuivi> {
 
 final vueSuiviProvider = NotifierProvider<_Vue, VueSuivi>(_Vue.new);
 
-class _Filtre extends Notifier<String> {
+class FiltreSuivi extends Notifier<FiltreListe> {
   @override
-  String build() => '';
-  void definir(String v) => state = v;
+  FiltreListe build() => FiltreListe.vide;
+  void definir(FiltreListe v) => state = v;
 }
 
-final _filtreSuiviProvider = NotifierProvider<_Filtre, String>(_Filtre.new);
-final piecesSuiviProvider = StreamProvider<List<PieceSuivi>>(
-  (ref) => ref.watch(suiviRepoProvider).surveiller(filtre: ref.watch(_filtreSuiviProvider)),
-);
+final filtreSuiviProvider = NotifierProvider<FiltreSuivi, FiltreListe>(FiltreSuivi.new);
+
+/// Nombre de pièces chargées au plus (les plus urgentes) ; au-delà, la recherche les trouve.
+const limiteSuivi = 500;
+final piecesSuiviProvider = StreamProvider<List<PieceSuivi>>((ref) {
+  final f = ref.watch(filtreSuiviProvider);
+  return ref
+      .watch(suiviRepoProvider)
+      .surveiller(
+        filtre: f.texte,
+        clientId: f.clientId,
+        enRetard: f.enRetard,
+        limite: limiteSuivi,
+        parClient: ref.watch(voitClientsProvider),
+      );
+});
+final _clientsSuiviProvider = StreamProvider<Map<String, String>>((ref) => ref.watch(suiviRepoProvider).surveillerClients());
 
 class SuiviPage extends ConsumerWidget {
   const SuiviPage({super.key});
@@ -69,6 +83,7 @@ class SuiviPage extends ConsumerWidget {
       return c != null && (permissions?.voit(c) ?? false);
     }).toList();
     final pieces = ref.watch(piecesSuiviProvider);
+    final filtre = ref.watch(filtreSuiviProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -87,12 +102,12 @@ class SuiviPage extends ConsumerWidget {
               MenuColonnes(cle: 'suivi.masquees', colonnes: {for (final e in etapes) e.code: l.libelleEtape(e)})
             else
               MenuColonnes(cle: 'tableau.masquees', colonnes: colonnesTableau(l)),
-            SizedBox(
-              width: 300,
-              child: TextField(
-                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.rechercherPiece, isDense: true),
-                onChanged: ref.read(_filtreSuiviProvider.notifier).definir,
-              ),
+            BarreFiltres(
+              cleChamp: const Key('suivi-recherche'),
+              filtre: filtre,
+              onChange: ref.read(filtreSuiviProvider.notifier).definir,
+              attente: const Duration(milliseconds: 300),
+              clients: ref.watch(_clientsSuiviProvider).value ?? const {},
             ),
           ],
         ),
@@ -104,8 +119,21 @@ class SuiviPage extends ConsumerWidget {
             data: (ps) {
               final codes = etapes.map((e) => e.code).toSet();
               final visibles = ps.where((p) => codes.contains(p.piece.etapeActuelle)).toList();
-              if (visibles.isEmpty) return ListeVide(l.aucunePieceActive, icone: Icons.view_kanban_outlined);
-              return vue == VueSuivi.kanban ? _Kanban(etapes: etapes, pieces: visibles) : _Tableau(pieces: visibles);
+              if (visibles.isEmpty) {
+                return filtre.actif
+                    ? AucunResultat(onEffacer: () => ref.read(filtreSuiviProvider.notifier).definir(FiltreListe.vide))
+                    : ListeVide(l.aucunePieceActive, icone: Icons.view_kanban_outlined);
+              }
+              final contenu = vue == VueSuivi.kanban ? _Kanban(etapes: etapes, pieces: visibles) : _Tableau(pieces: visibles);
+              if (ps.length < limiteSuivi) return contenu;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Bandeau(l.suiviLimite(limiteSuivi)),
+                  const SizedBox(height: 8),
+                  Expanded(child: contenu),
+                ],
+              );
             },
           ),
         ),
@@ -131,7 +159,7 @@ class _Kanban extends ConsumerWidget {
       final j = codes.indexOf(vers);
       final c = EtapeCode.depuisCode(p.piece.etapeActuelle);
       if (i < 0 || c == null || permissions == null || !permissions.confirme(c)) return false;
-      return j == i + 1 || j == i - 1;
+      return j == i + 1 || (j == i - 1 && permissions.peutReculer(c));
     }
 
     Future<void> deposer(PieceSuivi p, String vers) async {
@@ -142,7 +170,7 @@ class _Kanban extends ConsumerWidget {
         await executerAvance(
           context,
           ref,
-          () => flux.avancer(p.piece.id, acteur: acteur),
+          () => flux.avancer(p.piece.id, depuis: p.piece.etapeActuelle, acteur: acteur),
           pieceId: p.piece.id,
           numero: p.numero,
         );
@@ -294,7 +322,10 @@ class _CartePiece extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               Text(p.piece.designation, style: const TextStyle(fontWeight: FontWeight.w600)),
-              Text('${p.societe} · × ${p.piece.quantite}', style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+              Text(
+                '${nomClient(context, p.societe)} · × ${p.piece.quantite}',
+                style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
+              ),
               const SizedBox(height: 4),
               TexteDelai(
                 p.delai,
@@ -357,7 +388,7 @@ class _Tableau extends ConsumerWidget {
                         ),
                       ),
                     if (v('designation')) DataCell(Text(p.piece.designation)),
-                    if (v('societe')) DataCell(Text(p.societe)),
+                    if (v('societe')) DataCell(Text(nomClient(context, p.societe))),
                     if (v('quantite')) DataCell(Text('${p.piece.quantite}')),
                     if (v('etape')) DataCell(EtiquetteEtape(p.piece.etapeActuelle)),
                     if (v('delai'))

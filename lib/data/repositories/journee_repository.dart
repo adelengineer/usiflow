@@ -46,6 +46,7 @@ class ArretJour {
     required this.ouvrierNom,
     required this.machineId,
     required this.machineNom,
+    required this.pieceId,
     required this.pieceNumero,
     required this.designation,
     required this.motif,
@@ -54,6 +55,7 @@ class ArretJour {
     required this.enCours,
   });
   final String ouvrierId;
+  final String? pieceId;
   final String ouvrierNom;
   final String machineId;
   final String machineNom;
@@ -302,6 +304,7 @@ LIMIT 1''',
           ouvrierNom: noms[p.ouvrierId] ?? '?',
           machineId: a?.machineId ?? '',
           machineNom: a == null ? '?' : (machines[a.machineId]?.nom ?? '?'),
+          pieceId: pc?.id,
           pieceNumero: pc?.numero ?? '—',
           designation: pc?.designation ?? '',
           motif: p.motifPauseId == null ? null : motifs[p.motifPauseId],

@@ -73,7 +73,10 @@ abstract final class AppConfig {
 
   // ------------------------------------------------------------- Interface
   /// Durée du bandeau « Annuler » après chaque action (avant Retour arrière).
-  static const Duration dureeAnnuler = Duration(seconds: 5);
+  static const Duration dureeAnnuler = Duration(seconds: 8);
+
+  /// Durée d'un message sans bouton.
+  static const Duration dureeMessage = Duration(seconds: 5);
 
   /// Largeur en dessous de laquelle l'interface bureau passe en mise en page compacte.
   static const double largeurCompacte = 900;
@@ -84,6 +87,13 @@ abstract final class AppConfig {
   // ------------------------------------------------------- Sauvegarde / n°
   /// Nombre de sauvegardes quotidiennes conservées par défaut (modifiable dans Paramètres).
   static const int sauvegardesConservees = 7;
+
+  /// Contrôle de santé : place libre (octets) sous laquelle on prévient, puis on alerte en rouge.
+  static const int espaceDisqueAttention = 2 * 1024 * 1024 * 1024;
+  static const int espaceDisqueDanger = 500 * 1024 * 1024;
+
+  /// Contrôle de santé refait pendant que l'application reste ouverte.
+  static const Duration intervalleControleSante = Duration(hours: 6);
 
   /// Alerte « bientôt en retard » : jours avant le délai (modifiable dans Paramètres → Entreprise).
   static const int alerteDelaiJours = 2;

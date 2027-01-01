@@ -232,6 +232,13 @@ class _AppareilsTabState extends ConsumerState<AppareilsTab> {
                             ? TextButton(
                                 style: TextButton.styleFrom(foregroundColor: AppColors.rouge),
                                 onPressed: () async {
+                                  final oui = await confirmerDanger(
+                                    context,
+                                    titre: l.desactiverAppareilTitre(a.nom),
+                                    texte: l.desactiverAppareilTexte,
+                                    bouton: l.desactiverAppareil,
+                                  );
+                                  if (!oui) return;
                                   await ref.read(appareilsRepoProvider).definirActif(a.id, false, acteur: ref.read(acteurProvider));
                                   if (context.mounted) afficherMessage(context, l.appareilDesactiveOk);
                                 },

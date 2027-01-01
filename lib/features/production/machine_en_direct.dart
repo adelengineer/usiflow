@@ -6,6 +6,7 @@ import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/machines_repository.dart';
 import '../../l10n/l10n.dart';
+import '../commun/widgets.dart';
 import '../../providers.dart';
 
 /// Battement d'une seconde pour les chronos affichés en direct.
@@ -111,8 +112,11 @@ class _ClignotantState extends State<Clignotant> with SingleTickerProviderStateM
 
 /// Ligne d'état en direct : pastille colorée + « En marche · Karim · 12:04 ».
 class EtatMachineEnDirect extends ConsumerWidget {
-  const EtatMachineEnDirect({super.key, required this.f});
+  const EtatMachineEnDirect({super.key, required this.f, this.colonne = false});
   final FileMachine f;
+
+  /// Affichage dans une colonne étroite.
+  final bool colonne;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -121,6 +125,7 @@ class EtatMachineEnDirect extends ConsumerWidget {
     final couleur = couleurEtatMachine(e.etat);
     final motifs = ref.watch(motifsParIdProvider).value ?? const {};
     final t = e.travail;
+    final styleEtat = TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: couleur);
     final libelle = switch (e.etat) {
       EtatMachine.enMarche => l.enMarche,
       EtatMachine.enPause =>
@@ -147,29 +152,29 @@ class EtatMachineEnDirect extends ConsumerWidget {
             ),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(
-                libelle,
-                key: Key('etat-machine-${f.machine.id}'),
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: couleur),
-              ),
+              // Colonne étroite : à la ligne plutôt qu'en tout petit, le chrono en dessous s'il ne tient pas.
+              child: colonne
+                  ? Wrap(
+                      spacing: 6,
+                      children: [
+                        Text(libelle, key: Key('etat-machine-${f.machine.id}'), style: styleEtat),
+                        if (t?.dernierHorodatage != null) Chrono(t!.dernierHorodatage!, style: styleEtat),
+                      ],
+                    )
+                  : TexteAjuste(libelle, key: Key('etat-machine-${f.machine.id}'), style: styleEtat),
             ),
-            if (t?.dernierHorodatage != null) ...[
-              const SizedBox(width: 6),
-              Chrono(
-                t!.dernierHorodatage!,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: couleur),
-              ),
-            ],
+            if (!colonne && t?.dernierHorodatage != null) ...[const SizedBox(width: 6), Chrono(t!.dernierHorodatage!, style: styleEtat)],
           ],
         ),
         // Ligne toujours présente (vide si machine libre) : cartes de même hauteur.
-        Text(
-          t == null ? ' ' : '${t.ouvrierNom ?? '—'} · ${t.numero}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire),
-        ),
+        // Colonne étroite (Affectation) : la pièce seule, l'ouvrier est déjà sous le nom de la machine.
+        for (final texte
+            in t == null
+                ? [' ']
+                : colonne
+                ? [t.numero]
+                : ['${t.ouvrierNom ?? '—'} · ${t.numero}'])
+          TexteAjuste(texte, style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire)),
       ],
     );
   }
@@ -177,13 +182,14 @@ class EtatMachineEnDirect extends ConsumerWidget {
 
 /// Carte machine du tableau de bord : bordure et fond à la couleur de l'état.
 class CarteMachineEnDirect extends StatelessWidget {
-  const CarteMachineEnDirect({super.key, required this.f});
+  const CarteMachineEnDirect({super.key, required this.f, this.onTap});
   final FileMachine f;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final e = etatMachine(f).etat;
-    return AnimatedContainer(
+    final carte = AnimatedContainer(
       key: Key('carte-machine-${f.machine.id}'),
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeOut,
@@ -198,16 +204,23 @@ class CarteMachineEnDirect extends StatelessWidget {
         children: [
           Row(
             children: [
-              // Nom sur une ligne : toutes les cartes d'une rangée ont la même hauteur.
+              // Place pour deux lignes sur chaque carte : même hauteur partout, et un nom long
+              // garde la même taille de texte que les autres.
               Expanded(
                 child: Tooltip(
                   message: f.machine.nom,
                   waitDuration: const Duration(milliseconds: 500),
-                  child: Text(
-                    f.machine.nom,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                  child: SizedBox(
+                    height: MediaQuery.textScalerOf(context).scale(36),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        f.machine.nom,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700, height: 1.25, color: AppColors.bleuNuit),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -237,6 +250,11 @@ class CarteMachineEnDirect extends StatelessWidget {
           EtatMachineEnDirect(f: f),
         ],
       ),
+    );
+    if (onTap == null) return carte;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(onTap: onTap, child: carte),
     );
   }
 }

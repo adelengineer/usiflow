@@ -8,7 +8,10 @@ import '../../core/theme/app_theme.dart';
 import '../../data/repositories/suivi_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
+import 'aller_a.dart';
+import 'commandes_changements.dart' show BoutonDelai;
 import 'commun_production.dart';
 import '../../core/util/delais.dart';
 
@@ -98,37 +101,78 @@ class _BoutonAlertesDelaiState extends ConsumerState<BoutonAlertesDelai> with Si
   }
 }
 
-class _DialogAlertes extends ConsumerWidget {
+class _DialogAlertes extends ConsumerStatefulWidget {
   const _DialogAlertes();
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_DialogAlertes> createState() => _DialogAlertesState();
+}
+
+class _DialogAlertesState extends ConsumerState<_DialogAlertes> {
+  FiltreListe _filtre = FiltreListe.vide;
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    final liste = ref.watch(alertesDelaiProvider).value ?? const <PieceSuivi>[];
+    final toutes = ref.watch(alertesDelaiProvider).value ?? const <PieceSuivi>[];
     final jours = ref.watch(joursAlerteDelaiProvider).value ?? AppConfig.alerteDelaiJours;
     final etapes = ref.watch(etapesParCodeProvider);
+    final liste = [
+      for (final p in toutes)
+        if (_filtre.clientId == null || p.clientId == _filtre.clientId)
+          if (_filtre.contient([
+            p.numero,
+            p.piece.designation,
+            p.piece.reference,
+            nomClient(context, p.societe),
+            nomEtape(l, etapes, p.piece.etapeActuelle),
+          ]))
+            p,
+    ];
     final (retard, bientot) = separerAlertes(liste, ref.watch(horlogeProvider).maintenant());
-    Widget section(String titre, List<PieceSuivi> ps, Color couleur) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 4),
-          child: Text(
-            titre,
-            style: TextStyle(fontWeight: FontWeight.w700, color: couleur),
-          ),
-        ),
-        for (final p in ps) LignePiece(p: p, sousTitre: Text('${p.societe} · ${nomEtape(l, etapes, p.piece.etapeActuelle)}')),
+    Widget titre(String t, Color couleur) => Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 4),
+      child: Text(
+        t,
+        style: TextStyle(fontWeight: FontWeight.w700, color: couleur),
+      ),
+    );
+    Widget ligne(PieceSuivi p) => LignePiece(
+      p: p,
+      sousTitre: EtiquetteEtape(p.piece.etapeActuelle),
+      onTap: () => allerALaPiece(context, ref, p.piece.id),
+      actions: [
+        BoutonDelai(p: p),
+        BoutonFiche(pieceId: p.piece.id),
       ],
     );
+    final lignes = <Widget Function()>[
+      if (retard.isNotEmpty) () => titre(l.enRetardCompte(retard.length), AppColors.rouge),
+      for (final p in retard) () => ligne(p),
+      if (bientot.isNotEmpty) () => titre('${l.bientotTitre(jours)} (${bientot.length})', AppColors.orange),
+      for (final p in bientot) () => ligne(p),
+    ];
     return AlertDialog(
       title: Text(l.alertesDelaiTitre),
       content: SizedBox(
-        width: 620,
-        child: ListView(
-          shrinkWrap: true,
+        width: 760,
+        height: MediaQuery.sizeOf(context).height * 0.66,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (retard.isNotEmpty) section(l.enRetardCompte(retard.length), retard, AppColors.rouge),
-            if (bientot.isNotEmpty) section(l.bientotTitre(jours), bientot, AppColors.orange),
+            BarreFiltres(
+              cleChamp: const Key('alertes-recherche'),
+              filtre: _filtre,
+              onChange: (f) => setState(() => _filtre = f),
+              clients: {for (final p in toutes) p.clientId: p.societe},
+              avecRetard: false,
+            ),
+            const SizedBox(height: 4),
+            Text(l.alertesAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            Expanded(
+              child: lignes.isEmpty && _filtre.actif
+                  ? AucunResultat(onEffacer: () => setState(() => _filtre = FiltreListe.vide))
+                  : ListView.builder(itemCount: lignes.length, itemBuilder: (_, i) => lignes[i]()),
+            ),
           ],
         ),
       ),

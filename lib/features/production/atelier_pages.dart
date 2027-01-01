@@ -6,59 +6,208 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/machines_repository.dart';
+import '../../data/repositories/tableau_de_bord_repository.dart';
+import '../../core/util/delais.dart';
 import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../commun/cible.dart';
 import '../commun/disposition.dart';
+import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../impression/impression.dart';
 import '../settings/machines_tab.dart';
+import '../shell/sections.dart';
+import 'aller_a.dart';
 import 'atelier_actions.dart';
 import 'commun_production.dart';
 import 'machine_en_direct.dart';
 import 'messages_atelier.dart';
 import 'etapes_pages.dart';
+import 'pointage_bureau.dart';
+import '../commun/saisie_nombres.dart';
 
 final aAffecterProvider = StreamProvider<List<PieceAAffecter>>((ref) => ref.watch(atelierRepoProvider).surveillerAAffecter());
 final filesMachinesProvider = StreamProvider<List<FileMachine>>((ref) => ref.watch(atelierRepoProvider).surveillerFiles());
 final fichesEnAttenteProvider = StreamProvider<Set<String>>((ref) => ref.watch(atelierRepoProvider).surveillerFichesEnAttente());
 
+final _compteursBruts = StreamProvider<CompteursAFaire>((ref) => ref.watch(tableauDeBordRepoProvider).surveillerCompteurs());
+
+/// Compteurs de « À faire » et des badges du menu. « À affecter » = exactement le nombre
+/// de lignes de la liste d'Affectation (avant : 12 dans le menu, 97 dans la liste).
+final compteursAFaireProvider = Provider<AsyncValue<CompteursAFaire>>((ref) {
+  final c = ref.watch(_compteursBruts);
+  final liste = ref.watch(aAffecterProvider).value;
+  if (liste == null) return c;
+  return c.whenData((x) => x.avecListe(aAffecter: liste.length, rejetees: liste.where((p) => p.rejetee).length));
+});
+
 // ======================================================================= Affectation
 /// Affectation (maquette) : à gauche les pièces à affecter, à droite la file de chaque machine.
-class AffectationPage extends ConsumerWidget {
+class AffectationPage extends ConsumerStatefulWidget {
   const AffectationPage({super.key, this.rejeteesSeulement = false});
   final bool rejeteesSeulement;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AffectationPage> createState() => _AffectationPageState();
+}
+
+class _AffectationPageState extends ConsumerState<AffectationPage> {
+  /// Parties repliées de la liste.
+  final _pliees = <String>{};
+  FiltreListe? _filtreVu;
+  int? _jetonCible;
+
+  String get _cle => widget.rejeteesSeulement ? 'rejetees' : 'affectation';
+  Section get _section => widget.rejeteesSeulement ? Section.notifications : Section.affectation;
+
+  void _filtrer(FiltreListe f) => ref.read(filtresEtapesProvider.notifier).definir(_cle, f);
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final aAffecter = ref.watch(aAffecterProvider);
-    final files = ref.watch(filesMachinesProvider);
+    final files = widget.rejeteesSeulement ? const <FileMachine>[] : ref.watch(filesMachinesProvider).value;
+    final filtre = ref.watch(filtresEtapesProvider)[_cle] ?? FiltreListe.vide;
+    final cible = ciblePour(ref.watch(cibleProvider), _section);
+    if (cible != null && cible.jeton != _jetonCible) {
+      // « Aller à la pièce » : aucun filtre ne doit la cacher.
+      _jetonCible = cible.jeton;
+      _pliees.clear();
+      if (filtre.actif) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _filtrer(FiltreListe.vide);
+        });
+      }
+    }
+    final maintenant = ref.watch(horlogeProvider).maintenant();
+    final machineChoisie = files?.where((f) => f.machine.id == filtre.machineId).firstOrNull?.machine;
+    bool pieceVisible(PieceAAffecter p) =>
+        (filtre.clientId == null || p.clientId == filtre.clientId) &&
+        (!filtre.enRetard || delaiDepasse(p.delai, maintenant)) &&
+        // Machine choisie : les pièces qui peuvent y aller (même type, ou type pas précisé).
+        (machineChoisie == null || p.typeMachine == null || p.typeMachine == machineChoisie.type) &&
+        filtre.contient([
+          p.piece.numero,
+          p.piece.designation,
+          p.piece.reference,
+          nomClient(context, p.societe),
+          libelleOperation(l, p),
+          p.typeMachine,
+        ]);
+    bool travailVisible(TravailEnFile t) =>
+        (filtre.clientId == null || t.clientId == filtre.clientId) &&
+        (!filtre.enRetard || delaiDepasse(t.delai, maintenant)) &&
+        filtre.contient([
+          t.numero,
+          t.designation,
+          t.reference,
+          nomClient(context, t.societe),
+          nomOperation(l, t.operation),
+          t.machineNom,
+          t.ouvrierNom,
+        ]);
+
+    final tout = aAffecter.value ?? const <PieceAAffecter>[];
+    final barre = Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: BarreFiltres(
+        cleChamp: const Key('affectation-recherche'),
+        filtre: filtre,
+        onChange: _filtrer,
+        aide: l.rechercherTravail,
+        clients: {
+          for (final p in tout)
+            if (!widget.rejeteesSeulement || p.rejetee) p.clientId: p.societe,
+          for (final f in files ?? const <FileMachine>[])
+            for (final t in f.travaux) t.clientId: t.societe,
+        },
+        machines: {for (final f in files ?? const <FileMachine>[]) f.machine.id: f.machine.nom},
+      ),
+    );
     final gauche = Card(
       child: aAffecter.when(
         skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
         data: (tout) {
-          final pieces = rejeteesSeulement ? tout.where((p) => p.rejetee).toList() : tout;
+          final base = widget.rejeteesSeulement ? tout.where((p) => p.rejetee).toList() : tout;
+          final visibles = filtre.actif ? base.where(pieceVisible).toList() : base;
+          // Deux parties : ce qui n'a pas encore de machine, puis l'opération suivante de pièces
+          // déjà commencées (avant, on les croyait oubliées dans « À affecter »).
+          final debut = widget.rejeteesSeulement ? visibles : visibles.where((p) => !operationSuivante(p)).toList();
+          final suite = widget.rejeteesSeulement ? const <PieceAAffecter>[] : visibles.where(operationSuivante).toList();
+          final pieces = [...debut, ...suite];
+          // La pièce cherchée vient d'être affectée : on rend la liste entière.
+          if (pieces.isNotEmpty) {
+            _filtreVu = filtre;
+          } else if (filtre.actif && identical(filtre, _filtreVu)) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _filtrer(FiltreListe.vide);
+            });
+          }
+          // Une seule partie : pas de titre en plus. Un clic sur un titre replie sa partie.
+          final lignes = <(PieceAAffecter?, String?, String?)>[
+            for (final (cle, texte, liste) in [
+              ('section-a-affecter', l.sectionAAffecter, debut),
+              ('section-suivantes', l.sectionOperationsSuivantes, suite),
+            ])
+              if (liste.isNotEmpty) ...[
+                if (suite.isNotEmpty) (null, cle, '$texte (${liste.length})'),
+                if (suite.isEmpty || !_pliees.contains(cle))
+                  for (final p in liste) (p, null, null),
+              ],
+          ];
+          final titre = widget.rejeteesSeulement ? l.piecesRejetees(base.length) : l.aAffecterTitre(base.length);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
                 child: Text(
-                  rejeteesSeulement ? l.piecesRejetees(pieces.length) : l.aAffecterTitre(pieces.length),
+                  filtre.actif ? '$titre · ${l.trouvees(pieces.length)}' : titre,
                   style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                 ),
               ),
               const Divider(),
               Expanded(
                 child: pieces.isEmpty
-                    ? ListeVide(rejeteesSeulement ? l.aucuneRejetee : l.rienAAffecter)
-                    : ListView.separated(
-                        itemCount: pieces.length,
-                        separatorBuilder: (_, _) => const Divider(),
-                        itemBuilder: (context, i) => _CarteAAffecter(p: pieces[i]),
+                    ? (filtre.actif && base.isNotEmpty
+                          ? AucunResultat(onEffacer: () => _filtrer(FiltreListe.vide))
+                          : ListeVide(widget.rejeteesSeulement ? l.aucuneRejetee : l.rienAAffecter))
+                    : ListeCiblable(
+                        section: _section,
+                        ids: [for (final e in lignes) e.$1?.piece.id ?? e.$2!],
+                        itemBuilder: (context, i) {
+                          final e = lignes[i];
+                          return switch (e) {
+                            (final PieceAAffecter p, _, _) => _CarteAAffecter(p: p),
+                            (_, final String cle, final String texte) => InkWell(
+                              key: Key(cle),
+                              onTap: () => setState(() => _pliees.contains(cle) ? _pliees.remove(cle) : _pliees.add(cle)),
+                              child: Container(
+                                color: AppColors.neutreFond,
+                                padding: const EdgeInsetsDirectional.only(start: 16, end: 12, top: 8, bottom: 8),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        texte,
+                                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.bleuNuit),
+                                      ),
+                                    ),
+                                    Icon(
+                                      _pliees.contains(cle) ? Icons.expand_more : Icons.expand_less,
+                                      size: 20,
+                                      color: AppColors.bleuAcier,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            _ => const SizedBox.shrink(),
+                          };
+                        },
                       ),
               ),
             ],
@@ -66,32 +215,89 @@ class AffectationPage extends ConsumerWidget {
         },
       ),
     );
-    if (rejeteesSeulement) return gauche;
-    return PanneauxRedimensionnables(
-      cle: 'affectation.liste',
-      premier: gauche,
-      second: files.when(
-        skipLoadingOnReload: true,
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
-        data: (fs) => fs.isEmpty
-            ? ListeVide(l.aucuneMachine, icone: Icons.precision_manufacturing_outlined)
-            : DefilementHorizontal(
-                children: [
-                  for (final f in fs)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+    if (widget.rejeteesSeulement) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          barre,
+          Expanded(child: gauche),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        barre,
+        Expanded(
+          child: PanneauxRedimensionnables(
+            cle: 'affectation.liste',
+            premier: gauche,
+            second: ref
+                .watch(filesMachinesProvider)
+                .when(
+                  skipLoadingOnReload: true,
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (e, _) => Bandeau.erreur(l.erreurInattendue('$e')),
+                  data: (toutes) {
+                    if (toutes.isEmpty) return ListeVide(l.aucuneMachine, icone: Icons.precision_manufacturing_outlined);
+                    // Recherche : les machines où la pièce se trouve d'abord ; les autres
+                    // restent là (on peut toujours y glisser une pièce de la liste).
+                    final visibles = {
+                      for (final f in toutes)
+                        f.machine.id: filtre.actif ? {for (final t in f.travaux.where(travailVisible)) t.affectation.id} : null,
+                    };
+                    final fs = machineChoisie != null
+                        ? [toutes.firstWhere((f) => f.machine.id == machineChoisie.id)]
+                        : !filtre.actif
+                        ? toutes
+                        : [
+                            ...toutes.where((f) => visibles[f.machine.id]!.isNotEmpty),
+                            ...toutes.where((f) => visibles[f.machine.id]!.isEmpty),
+                          ];
+                    return DefilementHorizontal(
+                      jeton: cible?.jeton,
+                      montrer: cible == null ? null : fs.indexWhere((f) => f.machine.id == cible.machineId || f.machine.id == cible.id),
                       children: [
-                        _ColonneMachine(f: f),
-                        const PoigneeLargeur(cle: 'affectation.colonne', defaut: 300, min: 220, max: 520, epaisseur: 10, visible: false),
+                        for (final f in fs)
+                          Row(
+                            key: ValueKey('colonne-${f.machine.id}'),
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              LigneCiblable(
+                                section: _section,
+                                ids: [f.machine.id],
+                                child: _ColonneMachine(f: f, visibles: visibles[f.machine.id]),
+                              ),
+                              const PoigneeLargeur(
+                                cle: 'affectation.colonne',
+                                defaut: 300,
+                                min: 220,
+                                max: 520,
+                                epaisseur: 10,
+                                visible: false,
+                              ),
+                            ],
+                          ),
                       ],
-                    ),
-                ],
-              ),
-      ),
+                    );
+                  },
+                ),
+          ),
+        ),
+      ],
     );
   }
+}
+
+/// L'opération suivante (Op. 2, 3…) d'une pièce déjà commencée.
+bool operationSuivante(PieceAAffecter p) => p.rang > 1 && !p.rejetee;
+
+/// Ce que fait vraiment le bouton : « Affecter », « Affecter Op. 2 », « Affecter le reste (15) ».
+String libelleAffecter(AppLocalizations l, PieceAAffecter p) {
+  final op = operationSuivante(p);
+  if (p.partielle) return op ? l.affecterOpReste('${p.rang}', p.reste) : l.affecterReste(p.reste);
+  return op ? l.affecterOp(p.rang) : l.affecter;
 }
 
 class _CarteAAffecter extends ConsumerWidget {
@@ -106,11 +312,13 @@ class _CarteAAffecter extends ConsumerWidget {
     final suffixe = p.premiere ? p.piece.id : '${p.piece.id}-${p.operationId}';
     final tuile = ListTile(
       key: Key('a-affecter-$suffixe'),
+      onTap: () => ouvrirFicheParId(context, ref, p.piece.id),
       title: Wrap(
         spacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(
+          // Jamais coupé en deux lignes (« …03610-0 / 1 »).
+          TexteAjuste(
             numero,
             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
           ),
@@ -133,6 +341,7 @@ class _CarteAAffecter extends ConsumerWidget {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            Text(nomClient(context, p.societe), style: const TextStyle(fontSize: 12)),
             if (p.rejetee) Etiquette(l.rejetee, fond: AppColors.statutRejeteFond, couleur: AppColors.statutRejete),
             if (p.enFlux)
               Etiquette(
@@ -141,7 +350,8 @@ class _CarteAAffecter extends ConsumerWidget {
                 fond: AppColors.succesFond,
                 couleur: AppColors.vert,
               ),
-            if (p.partielle) Etiquette(l.dejaSurMachines(p.affectationsActives), icone: Icons.call_split, couleur: AppColors.bleuAcier),
+            if (p.partielle && p.affectationsActives > 0)
+              Etiquette(l.dejaSurMachines(p.affectationsActives), icone: Icons.call_split, couleur: AppColors.bleuAcier),
             if (p.piece.quantiteLancee != null && !p.rejetee)
               Etiquette(
                 l.lanceePartiellement(p.piece.quantiteLancee!, p.piece.quantite),
@@ -158,7 +368,9 @@ class _CarteAAffecter extends ConsumerWidget {
                 children: [
                   const Icon(Icons.precision_manufacturing_outlined, size: 14, color: AppColors.texteSecondaire),
                   const SizedBox(width: 3),
-                  Text(p.typeMachine!, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                  Flexible(
+                    child: Text(p.typeMachine!, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                  ),
                 ],
               ),
             TexteDelai(p.delai),
@@ -171,7 +383,7 @@ class _CarteAAffecter extends ConsumerWidget {
           context: context,
           builder: (_) => AffecterDialog(p: p),
         ),
-        child: Text(l.affecter),
+        child: Text(libelleAffecter(l, p)),
       ),
     );
     // Glisser la pièce sur la file d'une machine = affecter à cette machine.
@@ -258,7 +470,7 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
 
   /// Ajoute la machine en cours de choix au partage ; le champ quantité propose le reste.
   void _ajouterLigne(MachineDetail m) {
-    final q = int.tryParse(_qte.text) ?? 0;
+    final q = lireEntier(_qte.text) ?? 0;
     setState(() {
       _lignes.add(_LignePartage(m, _ouvrier!, q));
       _machine = null;
@@ -299,7 +511,7 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
     final duType = type == null ? machines : machines.where((m) => m.machine.type == type).toList();
     final autres = type == null ? const <MachineDetail>[] : machines.where((m) => m.machine.type != type).toList();
     final autresOuvertes = duType.isEmpty || autres.any((m) => m.machine.id == _machine);
-    final qteCourante = int.tryParse(_qte.text) ?? 0;
+    final qteCourante = lireEntier(_qte.text) ?? 0;
     final courantComplet = _machine != null && _ouvrier != null && qteCourante > 0;
     final total = _dejaPartage + (courantComplet ? qteCourante : 0);
     final depasse = total > _reste;
@@ -313,12 +525,18 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
         for (final m in liste)
           ChoiceChip(
             key: Key('choix-machine-${m.machine.id}'),
-            avatar: Icon(
-              m.enPanne ? Icons.build_circle : Icons.precision_manufacturing_outlined,
-              size: 18,
-              color: m.enPanne ? AppColors.rouge : (m.machine.type == type ? AppColors.vert : null),
+            showCheckmark: false, // la coche se dessinait par-dessus l'icône
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
+            // Même largeur pour toutes : deux colonnes alignées.
+            label: SizedBox(
+              width: 236,
+              child: MachineEtOuvriers(
+                machine: m.machine.nom,
+                ouvriers: [for (final u in m.ouvriers) u.nom],
+                icone: m.enPanne ? Icons.build_circle : Icons.precision_manufacturing_outlined,
+                couleurIcone: m.enPanne ? AppColors.rouge : (m.machine.type == type ? AppColors.vert : AppColors.bleuNuit),
+              ),
             ),
-            label: Text(m.machine.nom),
             selected: _machine == m.machine.id,
             onSelected: m.enPanne || dejaChoisies.contains(m.machine.id)
                 ? null
@@ -363,7 +581,10 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Bandeau(
-                        '${l.dejaSurMachines(widget.p.affectationsActives)} · ${l.resteAAffecter(widget.p.reste, widget.p.quantiteVisee)}',
+                        [
+                          if (widget.p.affectationsActives > 0) l.dejaSurMachines(widget.p.affectationsActives),
+                          l.resteAAffecter(widget.p.reste, widget.p.quantiteVisee),
+                        ].join(' · '),
                       ),
                     ),
                   if (_lignes.isNotEmpty) ...[
@@ -373,12 +594,10 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Row(
                           children: [
-                            const Icon(Icons.precision_manufacturing, size: 18, color: AppColors.bleuAcier),
-                            const SizedBox(width: 8),
                             Expanded(
-                              child: Text(
-                                '${x.machine.machine.nom} · ${x.machine.ouvriers.where((u) => u.id == x.ouvrier).firstOrNull?.nom ?? '—'}',
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              child: MachineEtOuvriers(
+                                machine: x.machine.machine.nom,
+                                ouvriers: [for (final u in x.machine.ouvriers.where((u) => u.id == x.ouvrier)) u.nom],
                               ),
                             ),
                             Text(
@@ -422,7 +641,14 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                       ),
                     ),
                   const SizedBox(height: 14),
-                  Text(l.ouvrier, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                  // Bouton encore éteint : dire ce qui manque.
+                  if (choisie != null && _ouvrier == null && ouvriers.isNotEmpty)
+                    Text(
+                      l.telChoisirOuvrier,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.orange),
+                    )
+                  else
+                    Text(l.ouvrier, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
                   const SizedBox(height: 6),
                   if (choisie == null)
                     Text(
@@ -437,9 +663,12 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                       for (final u in ouvriers)
                         ChoiceChip(
                           key: Key('choix-ouvrier-${u.id}'),
+                          showCheckmark: false, // la coche se dessinait par-dessus l'icône
+                          avatar: const Icon(Icons.person, size: 18, color: AppColors.ouvrier),
                           label: Text(u.nom),
                           selected: _ouvrier == u.id,
-                          onSelected: (v) => setState(() => _ouvrier = v ? u.id : null),
+                          // Toucher l'ouvrier déjà choisi ne l'enlève pas : il en faut toujours un.
+                          onSelected: (_) => setState(() => _ouvrier = u.id),
                         ),
                     ],
                   ),
@@ -451,9 +680,13 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                         child: TextField(
                           key: const Key('affecter-quantite'),
                           controller: _qte,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          inputFormatters: saisieEntier,
                           onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(labelText: l.quantite, helperText: l.resteAAffecter(_reste - _dejaPartage, _reste)),
+                          decoration: InputDecoration(
+                            labelText: l.quantite,
+                            helperMaxLines: 2,
+                            helperText: l.resteAAffecter(_reste - _dejaPartage, _reste),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -578,15 +811,46 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
   }
 }
 
-class _ColonneMachine extends ConsumerWidget {
-  const _ColonneMachine({required this.f});
+class _ColonneMachine extends ConsumerStatefulWidget {
+  const _ColonneMachine({required this.f, this.visibles});
   final FileMachine f;
 
+  /// Travaux (affectations) retenus par la recherche ; null : tous.
+  final Set<String>? visibles;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ColonneMachine> createState() => _ColonneMachineState();
+}
+
+class _ColonneMachineState extends ConsumerState<_ColonneMachine> {
+  final _guide = GuideListe();
+
+  @override
+  void dispose() {
+    _guide.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
+    final f = widget.f;
+    // Position réelle dans la file gardée même quand la recherche cache des lignes.
+    final lignes = [
+      for (final (i, t) in f.travaux.indexed)
+        if (widget.visibles?.contains(t.affectation.id) ?? true) (rang: i + 1, t: t),
+    ];
+    final cible = ciblePour(ref.watch(cibleProvider), Section.affectation);
+    final vise = cible == null ? -1 : lignes.indexWhere((x) => x.t.pieceId == cible.id);
+    _guide.guider(cible, vise, lignes.length);
     final panne = f.machine.statut == MachinesRepository.statutEnPanne;
-    final etat = etatMachine(f).etat;
+    final (:etat, :travail) = etatMachine(f);
+    final habilites =
+        (ref.watch(machinesActivesProvider).value ?? const <MachineDetail>[])
+            .where((m) => m.machine.id == f.machine.id)
+            .firstOrNull
+            ?.ouvriers ??
+        const [];
     final repo = ref.read(atelierRepoProvider);
     final acteur = ref.read(acteurProvider);
     return DragTarget<PieceAAffecter>(
@@ -632,8 +896,12 @@ class _ColonneMachine extends ConsumerWidget {
                               style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                             ),
                             Text(f.machine.type, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                            const SizedBox(height: 2),
+                            NomsOuvriers(key: Key('ouvriers-${f.machine.id}'), [
+                              for (final u in habilites) u.nom,
+                            ], actif: travail?.ouvrierNom),
                             const SizedBox(height: 4),
-                            EtatMachineEnDirect(f: f),
+                            EtatMachineEnDirect(f: f, colonne: true),
                           ],
                         ),
                       ),
@@ -659,16 +927,22 @@ class _ColonneMachine extends ConsumerWidget {
                 Expanded(
                   child: f.travaux.isEmpty
                       ? ListeVide(l.fileVide, icone: Icons.hourglass_empty)
+                      : lignes.isEmpty
+                      ? ListeVide(l.aucunDansCetteFile, icone: Icons.search_off)
                       : ReorderableListView.builder(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          scrollController: _guide.controleur,
+                          padding: const EdgeInsets.only(top: 4, bottom: 76),
                           buildDefaultDragHandles: false,
-                          itemCount: f.travaux.length,
+                          itemCount: lignes.length,
                           onReorderItem: (ancien, nouveau) {
                             if (nouveau == ancien) return;
-                            executer(context, () => repo.deplacer(f.travaux[ancien].affectation.id, nouveau - ancien, acteur: acteur));
+                            // Avec une recherche, on se place par rapport à la ligne visible visée.
+                            final pas = lignes[nouveau].rang - lignes[ancien].rang;
+                            executer(context, () => repo.deplacer(lignes[ancien].t.affectation.id, pas, acteur: acteur));
                           },
                           itemBuilder: (context, i) {
-                            final t = f.travaux[i];
+                            _guide.note(i);
+                            final t = lignes[i].t;
                             final (etat, couleur) = t.enCours
                                 ? (l.enCours, AppColors.vert)
                                 : t.enPause
@@ -677,76 +951,108 @@ class _ColonneMachine extends ConsumerWidget {
                             return ReorderableDragStartListener(
                               key: Key('travail-${t.affectation.id}'),
                               index: i,
-                              child: ListTile(
-                                dense: true,
-                                mouseCursor: SystemMouseCursors.grab,
-                                leading: CircleAvatar(
-                                  radius: 13,
-                                  backgroundColor: couleur.withValues(alpha: 0.15),
-                                  child: Text(
-                                    '${i + 1}',
-                                    style: TextStyle(fontSize: 12, color: couleur, fontWeight: FontWeight.w700),
-                                  ),
-                                ),
-                                // Numéro puis désignation sur sa propre ligne (pas de « · » orphelin en début de ligne).
-                                title: Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: t.numero,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.bleuNuit,
-                                          fontFamily: AppFonts.latin,
+                              child: LigneCiblable(
+                                key: i == vise ? _guide.cle : null,
+                                section: Section.affectation,
+                                ids: [t.pieceId],
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    ListTile(
+                                      dense: true,
+                                      onTap: () => ouvrirFicheParId(context, ref, t.pieceId),
+                                      mouseCursor: SystemMouseCursors.grab,
+                                      leading: CircleAvatar(
+                                        radius: 13,
+                                        backgroundColor: couleur.withValues(alpha: 0.15),
+                                        child: Text(
+                                          '${lignes[i].rang}',
+                                          style: TextStyle(fontSize: 12, color: couleur, fontWeight: FontWeight.w700),
                                         ),
                                       ),
-                                      TextSpan(text: '\n${t.designation}'),
-                                    ],
-                                  ),
-                                  style: const TextStyle(fontWeight: FontWeight.w600),
-                                ),
-                                subtitle: Text(
-                                  '${t.operation} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}'
-                                  '${!t.affectation.retouche && t.affectation.quantite < t.quantiteCommande ? ' / ${t.quantiteCommande}' : ''}\n$etat'
-                                  '${t.pretesPrecedente != null ? ' · ${l.enFluxPretes(t.pretesPrecedente!, t.quantiteCommande, t.operationPrecedente ?? '')}' : ''}'
-                                  '${t.pretesSignalees != null ? ' · ${l.pretesSignalees(t.pretesSignalees!)}' : ''}'
-                                  '${t.affectation.retouche ? ' · ${l.retouche}' : ''}',
-                                  style: TextStyle(fontSize: 12, color: couleur == AppColors.texteSecondaire ? null : couleur),
-                                ),
-                                isThreeLine: true,
-                                trailing: PopupMenuButton<String>(
-                                  key: Key('menu-travail-${t.affectation.id}'),
-                                  onSelected: (a) => executer(context, () async {
-                                    switch (a) {
-                                      case 'premier':
-                                        await repo.mettreEnPremier(t.affectation.id, acteur: acteur);
-                                      case 'monter':
-                                        await repo.deplacer(t.affectation.id, -1, acteur: acteur);
-                                      case 'descendre':
-                                        await repo.deplacer(t.affectation.id, 1, acteur: acteur);
-                                      case 'retirer':
-                                        await repo.retirer(t.affectation.id, acteur: acteur);
-                                      case 'imprimer':
-                                        if (context.mounted) await imprimerFiches(context, ref, [t]);
-                                      case 'interrompre':
-                                        if (context.mounted) await interrompreTravail(context, ref, t);
-                                      case 'transferer':
-                                        if (context.mounted) await transfererTravail(context, t);
-                                      case 'pretes':
-                                        final q = await demanderPretes(context, t);
-                                        if (q != null) await repo.signalerPretes(t.affectation.id, quantite: q, acteur: acteur);
-                                    }
-                                  }),
-                                  itemBuilder: (_) => [
-                                    PopupMenuItem(value: 'imprimer', child: Text(l.imprimerFiche)),
-                                    PopupMenuItem(value: 'premier', child: Text(l.enPremier)),
-                                    PopupMenuItem(value: 'monter', child: Text(l.monter)),
-                                    PopupMenuItem(value: 'descendre', child: Text(l.descendre)),
-                                    PopupMenuItem(value: 'transferer', child: Text(l.transferer)),
-                                    if (t.dernierPointage != null) PopupMenuItem(value: 'interrompre', child: Text(l.interrompreUrgence)),
-                                    if (!t.enCours) PopupMenuItem(value: 'retirer', child: Text(l.retirerDeLaFile)),
-                                    if (t.affectation.statut == 'en_cours' && t.aSuivante)
-                                      PopupMenuItem(value: 'pretes', child: Text(l.pretesSuivanteBouton)),
+                                      // Numéro puis désignation sur sa propre ligne (pas de « · » orphelin en début de ligne).
+                                      title: Text.rich(
+                                        TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: t.numero,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.bleuNuit,
+                                                fontFamily: AppFonts.latin,
+                                              ),
+                                            ),
+                                            TextSpan(text: '\n${t.designation}'),
+                                          ],
+                                        ),
+                                        style: const TextStyle(fontWeight: FontWeight.w600),
+                                      ),
+                                      subtitle: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(nomClient(context, t.societe), style: const TextStyle(fontSize: 12)),
+                                          if (t.ouvrierNom != null) NomsOuvriers([t.ouvrierNom!]),
+                                          Text(
+                                            '${nomOperation(l, t.operation)} · × ${t.affectation.quantite}'
+                                            '${!t.affectation.retouche && t.affectation.quantite < t.quantiteCommande ? ' / ${t.quantiteCommande}' : ''}\n$etat'
+                                            '${t.pretesPrecedente != null ? ' · ${l.enFluxPretes(t.pretesPrecedente!, t.quantiteCommande, t.operationPrecedente ?? '')}' : ''}'
+                                            '${t.pretesSignalees != null ? ' · ${l.pretesSignalees(t.pretesSignalees!)}' : ''}'
+                                            '${t.affectation.retouche ? ' · ${l.retouche}' : ''}',
+                                            style: TextStyle(fontSize: 12, color: couleur == AppColors.texteSecondaire ? null : couleur),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          TexteDelai(t.delai),
+                                        ],
+                                      ),
+                                      isThreeLine: true,
+                                      trailing: PopupMenuButton<String>(
+                                        key: Key('menu-travail-${t.affectation.id}'),
+                                        onSelected: (a) => executer(context, () async {
+                                          switch (a) {
+                                            case 'fiche':
+                                              if (context.mounted) await ouvrirFicheParId(context, ref, t.pieceId);
+                                            case 'premiere':
+                                              await repo.premierePrete(t.affectation.id, acteur: acteur);
+                                            case 'premier':
+                                              await repo.mettreEnPremier(t.affectation.id, acteur: acteur);
+                                            case 'monter':
+                                              await repo.deplacer(t.affectation.id, -1, acteur: acteur);
+                                            case 'descendre':
+                                              await repo.deplacer(t.affectation.id, 1, acteur: acteur);
+                                            case 'retirer':
+                                              await repo.retirer(t.affectation.id, acteur: acteur);
+                                            case 'imprimer':
+                                              if (context.mounted) await imprimerFiches(context, ref, [t]);
+                                            case 'interrompre':
+                                              if (context.mounted) await interrompreTravail(context, ref, t);
+                                            case 'transferer':
+                                              if (context.mounted) await transfererTravail(context, t);
+                                            case 'pretes':
+                                              final q = await demanderPretes(context, t);
+                                              if (q != null) await repo.signalerPretes(t.affectation.id, quantite: q, acteur: acteur);
+                                          }
+                                        }),
+                                        itemBuilder: (_) => [
+                                          PopupMenuItem(value: 'fiche', child: Text(l.fichePieceTitre)),
+                                          if (t.premiereAFaire && t.enCours)
+                                            PopupMenuItem(value: 'premiere', child: Text(l.premierePreteBouton)),
+                                          PopupMenuItem(value: 'imprimer', child: Text(l.imprimerFiche)),
+                                          PopupMenuItem(value: 'premier', child: Text(l.enPremier)),
+                                          PopupMenuItem(value: 'monter', child: Text(l.monter)),
+                                          PopupMenuItem(value: 'descendre', child: Text(l.descendre)),
+                                          PopupMenuItem(value: 'transferer', child: Text(l.transferer)),
+                                          if (t.dernierPointage != null)
+                                            PopupMenuItem(value: 'interrompre', child: Text(l.interrompreUrgence)),
+                                          if (!t.enCours) PopupMenuItem(value: 'retirer', child: Text(l.retirerDeLaFile)),
+                                          if (t.affectation.statut == 'en_cours' && t.aSuivante)
+                                            PopupMenuItem(value: 'pretes', child: Text(l.pretesSuivanteBouton)),
+                                        ],
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                                      child: BoutonsPointage(t: t),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -778,7 +1084,7 @@ Future<int?> demanderPretes(BuildContext context, TravailEnFile t) {
             key: const Key('pretes-quantite'),
             controller: c,
             autofocus: true,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: saisieEntier,
             decoration: InputDecoration(labelText: l.combienPretes, helperText: '≤ ${t.affectation.quantite}', helperMaxLines: 2),
           ),
         ),
@@ -786,7 +1092,7 @@ Future<int?> demanderPretes(BuildContext context, TravailEnFile t) {
           TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionAnnuler)),
           FilledButton(
             key: const Key('pretes-valider'),
-            onPressed: () => Navigator.of(context).pop(int.tryParse(c.text)),
+            onPressed: () => Navigator.of(context).pop(lireEntier(c.text)),
             child: Text(l.actionConfirmer),
           ),
         ],
@@ -848,133 +1154,211 @@ class SaisiePage extends ConsumerStatefulWidget {
 }
 
 class _SaisiePageState extends ConsumerState<SaisiePage> {
-  String _filtre = '';
+  FiltreListe _filtre = FiltreListe.vide;
+
+  /// Dernier filtre qui montrait au moins une ligne.
+  FiltreListe? _filtreVu;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final files = ref.watch(filesMachinesProvider).value ?? const <FileMachine>[];
-    // Recherche : n°, pièce, opération, machine ou ouvrier (des centaines de travaux en file).
+    final maintenant = ref.watch(horlogeProvider).maintenant();
+    // Recherche : n°, pièce, client, opération, machine ou ouvrier (des centaines de travaux en file).
+    final tous = [for (final f in files) ...f.travaux];
     final travaux = [
-      for (final f in files)
-        for (final t in f.travaux)
-          if (_filtre.isEmpty ||
-              '${t.numero} ${t.designation} ${t.operation} ${t.machineNom} ${t.ouvrierNom ?? ''}'.toLowerCase().contains(_filtre))
-            t,
+      for (final t in tous)
+        if ((_filtre.clientId == null || t.clientId == _filtre.clientId) &&
+            (_filtre.machineId == null || t.affectation.machineId == _filtre.machineId) &&
+            (!_filtre.enRetard || delaiDepasse(t.delai, maintenant)) &&
+            _filtre.contient([
+              t.numero,
+              t.designation,
+              t.reference,
+              nomClient(context, t.societe),
+              t.operation,
+              t.machineNom,
+              t.ouvrierNom,
+            ]))
+          t,
     ];
-    final fabrication = ref.watch(piecesEtapeProvider(EtapeCode.fabrication.name)).value ?? const [];
+    final enFabrication = ref.watch(piecesEtapeProvider(EtapeCode.fabrication.name)).value ?? const [];
+    final fabrication = [
+      for (final p in enFabrication)
+        if ((_filtre.clientId == null || p.clientId == _filtre.clientId) &&
+            (!_filtre.enRetard || delaiDepasse(p.delai, maintenant)) &&
+            _filtre.contient([p.numero, p.piece.designation, p.piece.reference, nomClient(context, p.societe)]))
+          p,
+    ];
+    if (travaux.isNotEmpty || fabrication.isNotEmpty) {
+      _filtreVu = _filtre;
+    } else if (_filtre.actif && identical(_filtre, _filtreVu)) {
+      // Le travail cherché vient de se terminer : la liste entière revient (comme aux autres étapes).
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _filtre = FiltreListe.vide);
+      });
+    }
     final imprimees = ref.watch(fichesEnAttenteProvider).value ?? const <String>{};
-    return ListView(
-      children: [
-        Text(l.aideSaisie, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-        const SizedBox(height: 12),
-        Row(
+    // Des centaines de lignes après un an : seules celles à l'écran sont construites.
+    return CustomScrollView(
+      slivers: [
+        SliverList.list(
           children: [
-            Expanded(
-              child: Text(
-                l.fichesASaisir(travaux.length),
-                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
-              ),
+            Text(l.aideSaisie, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 12),
+            BarreFiltres(
+              cleChamp: const Key('saisie-recherche'),
+              filtre: _filtre,
+              onChange: (f) => setState(() => _filtre = f),
+              aide: l.rechercherTravail,
+              clients: {for (final t in tous) t.clientId: t.societe},
+              machines: {for (final f in files) f.machine.id: f.machine.nom},
             ),
-            SizedBox(
-              width: 300,
-              child: TextField(
-                key: const Key('saisie-recherche'),
-                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.rechercherFiche, isDense: true),
-                onChanged: (v) => setState(() => _filtre = v.trim().toLowerCase()),
-              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l.fichesASaisir(travaux.length),
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                  ),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('imprimer-toutes'),
+                  onPressed: travaux.isEmpty
+                      ? null
+                      : () => imprimerFiches(context, ref, [
+                          for (final t in travaux)
+                            if (!t.enCours && !t.enPause) t,
+                        ]),
+                  icon: const Icon(Icons.print_outlined),
+                  label: Text(l.imprimerToutes),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            OutlinedButton.icon(
-              key: const Key('imprimer-toutes'),
-              onPressed: travaux.isEmpty
-                  ? null
-                  : () => imprimerFiches(context, ref, [
-                      for (final t in travaux)
-                        if (!t.enCours && !t.enPause) t,
-                    ]),
-              icon: const Icon(Icons.print_outlined),
-              label: Text(l.imprimerToutes),
-            ),
+            const SizedBox(height: 6),
           ],
         ),
-        const SizedBox(height: 6),
-        Card(
-          child: travaux.isEmpty
-              ? Padding(padding: const EdgeInsets.all(24), child: ListeVide(l.aucuneFiche))
-              : Column(
+        if (travaux.isEmpty)
+          SliverToBoxAdapter(
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: _filtre.actif && tous.isNotEmpty
+                    ? AucunResultat(onEffacer: () => setState(() => _filtre = FiltreListe.vide))
+                    : ListeVide(l.aucuneFiche),
+              ),
+            ),
+          )
+        else
+          _CarteLignes(
+            nombre: travaux.length,
+            ligne: (context, i) {
+              final t = travaux[i];
+              return ListTile(
+                key: Key('saisie-${t.affectation.id}'),
+                onTap: () => ouvrirFicheParId(context, ref, t.pieceId),
+                title: Text('${t.numero} · ${t.designation} · ${t.operation}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    for (final t in travaux)
-                      ListTile(
-                        key: Key('saisie-${t.affectation.id}'),
-                        title: Text('${t.numero} · ${t.designation} · ${t.operation}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Wrap(
-                          spacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text('${t.machineNom} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}'),
-                            if (imprimees.contains(t.affectation.id))
-                              Etiquette(l.ficheImprimee, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
-                          ],
-                        ),
-                        trailing: FilledButton.tonalIcon(
-                          key: Key('saisir-${t.affectation.id}'),
-                          onPressed: t.enCours || t.enPause
-                              ? null
-                              : () => showDialog<void>(
-                                  context: context,
-                                  builder: (_) => SaisieFicheDialog(t: t),
-                                ),
-                          icon: const Icon(Icons.edit_note),
-                          label: Text(t.enCours || t.enPause ? l.pointeSurTelephone : l.saisirFiche),
-                        ),
-                      ),
+                    Text('${nomClient(context, t.societe)} · ${t.machineNom} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}'),
+                    TexteDelai(t.delai),
+                    if (t.enCours) Etiquette(l.enCours, fond: AppColors.succesFond, couleur: AppColors.vert),
+                    if (t.enPause) Etiquette(l.enPause, fond: AppColors.alerteFond, couleur: AppColors.orange),
+                    if (imprimees.contains(t.affectation.id))
+                      Etiquette(l.ficheImprimee, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
                   ],
                 ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          l.passerSansTemps,
-          style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
-        ),
-        const SizedBox(height: 4),
-        Text(l.passerSansTempsAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-        const SizedBox(height: 6),
-        Card(
-          child: fabrication.isEmpty
-              ? Padding(padding: const EdgeInsets.all(24), child: ListeVide(l.aucunePieceEtape))
-              : Column(
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    for (final p in fabrication)
-                      LignePiece(
-                        p: p,
-                        actions: [
-                          TextButton.icon(
-                            key: Key('sans-temps-${p.piece.id}'),
-                            style: TextButton.styleFrom(foregroundColor: AppColors.orange),
-                            onPressed: () async {
-                              final ok = await _confirmerSansTemps(context);
-                              if (!ok || !context.mounted) return;
-                              await executerAvance(
-                                context,
-                                ref,
-                                () => ref.read(fluxRepoProvider).avancer(p.piece.id, sansTemps: true, acteur: ref.read(acteurProvider)),
-                                pieceId: p.piece.id,
-                                numero: p.numero,
-                              );
-                            },
-                            icon: const Icon(Icons.fast_forward),
-                            label: Text(l.passerSansTemps),
-                          ),
-                        ],
-                      ),
+                    BoutonsPointage(t: t, compact: false),
+                    BoutonAllerA(pieceId: t.pieceId),
                   ],
                 ),
+              );
+            },
+          ),
+        SliverList.list(
+          children: [
+            const SizedBox(height: 20),
+            Text(
+              l.passerSansTemps,
+              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+            ),
+            const SizedBox(height: 4),
+            Text(l.passerSansTempsAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 6),
+          ],
         ),
-        const SizedBox(height: 24),
+        if (fabrication.isEmpty)
+          SliverToBoxAdapter(
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: _filtre.actif && enFabrication.isNotEmpty
+                    ? AucunResultat(onEffacer: () => setState(() => _filtre = FiltreListe.vide))
+                    : ListeVide(l.aucunePieceEtape),
+              ),
+            ),
+          )
+        else
+          _CarteLignes(
+            nombre: fabrication.length,
+            ligne: (context, i) {
+              final p = fabrication[i];
+              return LignePiece(
+                p: p,
+                actions: [
+                  TextButton.icon(
+                    key: Key('sans-temps-${p.piece.id}'),
+                    style: TextButton.styleFrom(foregroundColor: AppColors.orange),
+                    onPressed: () async {
+                      final ok = await _confirmerSansTemps(context);
+                      if (!ok || !context.mounted) return;
+                      await executerAvance(
+                        context,
+                        ref,
+                        () => ref
+                            .read(fluxRepoProvider)
+                            .avancer(p.piece.id, depuis: p.piece.etapeActuelle, sansTemps: true, acteur: ref.read(acteurProvider)),
+                        pieceId: p.piece.id,
+                        numero: p.numero,
+                      );
+                    },
+                    icon: const Icon(Icons.fast_forward),
+                    label: Text(l.passerSansTemps),
+                  ),
+                ],
+              );
+            },
+          ),
+        const SliverToBoxAdapter(child: SizedBox(height: 100)),
       ],
     );
   }
+}
+
+/// Carte dont les lignes ne sont construites qu'à l'écran.
+class _CarteLignes extends StatelessWidget {
+  const _CarteLignes({required this.nombre, required this.ligne});
+  final int nombre;
+  final Widget Function(BuildContext context, int i) ligne;
+
+  @override
+  Widget build(BuildContext context) => DecoratedSliver(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      border: Border.all(color: AppColors.bordure),
+      borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
+    ),
+    sliver: SliverList.builder(
+      itemCount: nombre,
+      itemBuilder: (context, i) => Material(type: MaterialType.transparency, child: ligne(context, i)),
+    ),
+  );
 }
 
 Future<bool> _confirmerSansTemps(BuildContext context) async {
@@ -1044,7 +1428,10 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
     super.dispose();
   }
 
-  DateTime _a(TimeOfDay t) => DateTime(_jour.year, _jour.month, _jour.day, t.hour, t.minute).toUtc();
+  DateTime _a(TimeOfDay t, {int jours = 0}) => DateTime(_jour.year, _jour.month, _jour.day + jours, t.hour, t.minute).toUtc();
+
+  /// Équipe de nuit : une fin avant (ou à) l'heure de début est le lendemain.
+  bool get _finLeLendemain => _debut != null && _fin != null && _fin!.hour * 60 + _fin!.minute < _debut!.hour * 60 + _debut!.minute;
 
   @override
   Widget build(BuildContext context) {
@@ -1087,19 +1474,21 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
               children: [
                 Expanded(child: heure(l.debut, _debut, (t) => _debut = t, const Key('fiche-debut'))),
                 const SizedBox(width: 10),
-                Expanded(child: heure(l.fin, _fin, (t) => _fin = t, const Key('fiche-fin'))),
+                Expanded(
+                  child: heure(_finLeLendemain ? '${l.fin} (${l.finLeLendemain})' : l.fin, _fin, (t) => _fin = t, const Key('fiche-fin')),
+                ),
               ],
             ),
             const SizedBox(height: 12),
             TextField(
               key: const Key('fiche-quantite'),
               controller: _qte,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: saisieEntier,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l.quantiteFaite,
                 helperText: '≤ ${widget.t.affectation.quantite}',
-                errorText: (int.tryParse(_qte.text) ?? 0) > widget.t.affectation.quantite
+                errorText: (lireEntier(_qte.text) ?? 0) > widget.t.affectation.quantite
                     ? l.erreurQuantiteFaite(widget.t.affectation.quantite)
                     : null,
               ),
@@ -1112,13 +1501,13 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
                   child: TextField(
                     key: const Key('fiche-rebut'),
                     controller: _rebut,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    inputFormatters: saisieEntier,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(labelText: l.piecesRatees, isDense: true),
                   ),
                 ),
                 const SizedBox(width: 10),
-                if ((int.tryParse(_rebut.text) ?? 0) > 0)
+                if ((lireEntier(_rebut.text) ?? 0) > 0)
                   Expanded(
                     child: TextField(
                       key: const Key('fiche-motif-rebut'),
@@ -1155,9 +1544,9 @@ class _SaisieFicheDialogState extends ConsumerState<SaisieFicheDialog> {
                           forcer: forcer,
                           widget.t.affectation.id,
                           debut: _a(_debut!),
-                          fin: _a(_fin!),
-                          quantite: int.tryParse(_qte.text) ?? 0,
-                          rebut: int.tryParse(_rebut.text) ?? 0,
+                          fin: _a(_fin!, jours: _finLeLendemain ? 1 : 0),
+                          quantite: lireEntier(_qte.text) ?? 0,
+                          rebut: lireEntier(_rebut.text) ?? 0,
                           motifRebut: _motifRebut.text.trim().isEmpty ? null : _motifRebut.text.trim(),
                           fichePerdue: _perdue,
                           acteur: ref.read(acteurProvider),

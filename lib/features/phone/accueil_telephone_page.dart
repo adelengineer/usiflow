@@ -1,16 +1,21 @@
 import 'dart:async';
 
-import 'package:intl/intl.dart' show DateFormat;
+import 'package:drift/drift.dart' show OrderingTerm, innerJoin, BooleanExpressionOperators;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/diagnostic/journal_erreurs.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/atelier_repository.dart';
 import '../../data/repositories/listes_repository.dart';
+import '../../domain/acces.dart';
 import '../../l10n/l10n.dart';
+import '../../network/client_serveur.dart';
+import '../../network/synchronisation.dart';
 import '../../providers.dart';
 import '../commun/bandeau_reseau.dart';
 import '../commun/widgets.dart';
@@ -18,77 +23,299 @@ import '../production/commun_production.dart';
 import '../production/messages_atelier.dart';
 import '../production/plan_widgets.dart';
 import '../setup/scanner_qr_page.dart';
+import 'ecrans_bureau.dart';
 import '../../core/util/delais.dart';
+import '../commun/saisie_nombres.dart';
 
-/// Accueil du téléphone : « Pièce suivante » en grande carte (§ 5).
-/// Gros boutons DÉBUT / PAUSE / REPRISE / FIN, utilisables avec des gants.
+part 'accueil_telephone_suite.dart';
+
+/// Page ouverte sur le téléphone. [accueil] et [tous] n'existent que pour qui a beaucoup d'écrans.
+enum OngletTelephone { accueil, travail, ecran, tous }
+
+typedef EcranChoisi = ({OngletTelephone onglet, EcranTelephone? ecran, OngletTelephone depuis, bool chercher, String mot});
+
+class _EcranChoisi extends Notifier<EcranChoisi?> {
+  @override
+  EcranChoisi? build() {
+    ref.watch(sessionProvider.select((s) => s?.id)); // une autre personne : son premier écran
+    return null;
+  }
+
+  /// null = « Mon travail » (machines). [chercher] : ouvrir le clavier de recherche en arrivant ;
+  /// [mot] : chercher tout de suite (numéro lu sur une fiche).
+  void choisir(EcranTelephone? e, {bool chercher = false, String mot = ''}) => state = (
+    onglet: e == null ? OngletTelephone.travail : OngletTelephone.ecran,
+    ecran: e,
+    depuis: state?.onglet == OngletTelephone.tous ? OngletTelephone.tous : OngletTelephone.accueil,
+    chercher: chercher,
+    mot: mot,
+  );
+
+  void aller(OngletTelephone o) => state = (onglet: o, ecran: null, depuis: OngletTelephone.accueil, chercher: false, mot: '');
+}
+
+final ecranTelephoneChoisiProvider = NotifierProvider<_EcranChoisi, EcranChoisi?>(_EcranChoisi.new);
+
+/// Menu du téléphone, dans l'ordre (null = « Mon travail ») : chacun commence par SON métier.
+/// « Mon travail » (pièce suivante, DÉBUT / FIN) : pour qui a une machine ou un travail en file ;
+/// le rôle Ouvrier seul suffit quand la personne n'a aucun autre écran. En tête pour un ouvrier,
+/// après le reste pour qui dirige l'atelier ou n'est pas ouvrier (remarque d'Adel, 01/01/2027).
+List<EcranTelephone?> menuTelephone({
+  required Map<EcranTelephone, Niveau> ecrans,
+  required bool machine,
+  required bool roleOuvrier,
+  required bool aDuTravail,
+}) {
+  final travaille = machine || aDuTravail || (roleOuvrier && ecrans.isEmpty);
+  if (!travaille) return [...ecrans.keys];
+  final premier = ecrans.isEmpty || (roleOuvrier && ecrans[EcranTelephone.affectation] != Niveau.modifier);
+  // Jamais caché sous « Plus » : en première ou en deuxième place.
+  return premier ? [null, ...ecrans.keys] : [ecrans.keys.first, null, ...ecrans.keys.skip(1)];
+}
+
+/// Combien d'écrans tiennent dans le menu du bas sans couper un nom (petit téléphone, grand texte).
+int placesMenu(BuildContext context) =>
+    (MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3).scale(86)).floor().clamp(2, 5);
+
+/// Application du téléphone. Peu d'écrans : tous dans le menu du bas, le premier ouvert tout de
+/// suite. Beaucoup d'écrans : un accueil (« À faire maintenant ») et la page « Mes écrans ».
 class AccueilTelephonePage extends ConsumerWidget {
   const AccueilTelephonePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
     final session = ref.watch(sessionProvider);
     if (session == null) return const SizedBox.shrink();
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            const BandeauReseau(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    backgroundColor: AppColors.bleuAcier,
-                    child: Text(
-                      initiales(session.utilisateur.nom),
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-                    ),
+    final ecrans = ref.watch(ecransTelephoneProvider).value;
+    final poste = ref.watch(posteOuvrierProvider).value;
+    final pret = ecrans != null && poste != null;
+    final aDuTravail = (ref.watch(mesTravauxProvider(session.id)).value ?? const []).isNotEmpty;
+    final choix = menuTelephone(
+      ecrans: ecrans ?? const {},
+      machine: poste?.machine ?? false,
+      roleOuvrier: poste?.role ?? false,
+      aDuTravail: aDuTravail,
+    );
+    final travail = choix.contains(null);
+    final beaucoup = choix.length + (travail ? 1 : 0) > placesMenu(context);
+    final premier = (
+      onglet: !beaucoup || choix.first == null
+          ? (choix.firstOrNull == null ? OngletTelephone.travail : OngletTelephone.ecran)
+          : OngletTelephone.accueil,
+      ecran: beaucoup ? null : choix.firstOrNull,
+      depuis: OngletTelephone.accueil,
+      chercher: false,
+      mot: '',
+    );
+    final voulu = ref.watch(ecranTelephoneChoisiProvider);
+    final valable = switch (voulu?.onglet) {
+      null => false,
+      OngletTelephone.accueil || OngletTelephone.tous => beaucoup,
+      OngletTelephone.travail => travail,
+      OngletTelephone.ecran => choix.contains(voulu!.ecran),
+    };
+    final actuel = valable ? voulu! : premier;
+    final navigation = ref.read(ecranTelephoneChoisiProvider.notifier);
+    // Journée commencée avant de perdre « Mon travail » : il faut pouvoir la finir.
+    final journeeOuverte = pret && !travail && ref.watch(maJourneeProvider(session.id)).value != null;
+    final suivi = ecrans?.containsKey(EcranTelephone.suivi) ?? false;
+    final auDepart = actuel.onglet == premier.onglet && actuel.ecran == premier.ecran;
+    void revenir() {
+      if (actuel.onglet == OngletTelephone.ecran && beaucoup) {
+        navigation.aller(actuel.depuis);
+      } else if (premier.onglet == OngletTelephone.accueil || premier.onglet == OngletTelephone.tous) {
+        navigation.aller(premier.onglet);
+      } else {
+        navigation.choisir(premier.ecran);
+      }
+    }
+
+    // Le bouton retour du téléphone revient à la page d'avant au lieu de fermer l'application.
+    return PopScope(
+      canPop: auDepart,
+      onPopInvokedWithResult: (fait, _) {
+        if (!fait) revenir();
+      },
+      child: Theme(
+        data: _theme(context),
+        child: Scaffold(
+          bottomNavigationBar: !pret || choix.isEmpty || (choix.length == 1 && !travail)
+              ? null
+              : _MenuTelephone(choix: choix, beaucoup: beaucoup, suivi: suivi, actuel: actuel),
+          body: Column(
+            children: [
+              _EnTete(onglet: actuel.onglet),
+              const BandeauReseau(alertesSeules: true),
+              Expanded(
+                child: SafeArea(
+                  top: false,
+                  child: Column(
+                    children: [
+                      if (journeeOuverte) const _CarteJournee(),
+                      if (!pret)
+                        const Expanded(child: Center(child: CircularProgressIndicator()))
+                      else if (choix.isEmpty)
+                        const Expanded(child: _SansEcran())
+                      else
+                        ...switch (actuel.onglet) {
+                          OngletTelephone.travail => const [_CarteJournee(), Expanded(child: _MonTravail())],
+                          OngletTelephone.accueil => [
+                            Expanded(
+                              child: _Accueil(
+                                ecrans: ecrans,
+                                onOuvrir: navigation.choisir,
+                                onChercher: () => navigation.choisir(EcranTelephone.suivi, chercher: true),
+                              ),
+                            ),
+                          ],
+                          OngletTelephone.tous => [
+                            Expanded(
+                              child: _TousLesEcrans(
+                                ecrans: ecrans,
+                                enBas: suivi && !travail ? EcranTelephone.suivi : null,
+                                onOuvrir: navigation.choisir,
+                              ),
+                            ),
+                          ],
+                          OngletTelephone.ecran => [
+                            Expanded(
+                              child: EcranBureau(
+                                key: ValueKey('bureau-${actuel.ecran!.name}-${actuel.mot}'),
+                                ecran: actuel.ecran!,
+                                niveau: ecrans[actuel.ecran]!,
+                                chercher: actuel.chercher,
+                                mot: actuel.mot,
+                                onRetour: beaucoup ? revenir : null,
+                              ),
+                            ),
+                          ],
+                        },
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      session.utilisateur.nom,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  // Scan du QR de la fiche suiveuse imprimée → ouvre ce travail.
-                  IconButton.filledTonal(
-                    key: const Key('scanner-fiche'),
-                    tooltip: l.scannerFiche,
-                    iconSize: 30,
-                    onPressed: () => ouvrirFicheScannee(context, ref),
-                    icon: const Icon(Icons.qr_code_scanner),
-                  ),
-                  const SizedBox(width: 4),
-                  SelecteurLangue(
-                    actuelle: session.utilisateur.langue,
-                    onChoisir: (c) => ref.read(sessionProvider.notifier).changerLangue(c),
-                  ),
-                ],
-              ),
-            ),
-            const _CarteJournee(),
-            const Expanded(child: _MonTravail()),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: FilledButton.icon(
-                  key: const Key('changer-utilisateur'),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.bleuNuit),
-                  onPressed: () => ref.read(sessionProvider.notifier).fermer(),
-                  icon: const Icon(Icons.switch_account_outlined),
-                  label: Text(l.changerUtilisateur, style: const TextStyle(fontSize: 18)),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  /// Cartes plus douces que sur le PC, menu du bas blanc.
+  static ThemeData _theme(BuildContext context) {
+    final t = Theme.of(context);
+    return t.copyWith(
+      cardTheme: t.cardTheme.copyWith(
+        elevation: 1,
+        shadowColor: Colors.black38,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.separateur),
+        ),
+      ),
+      navigationBarTheme: t.navigationBarTheme.copyWith(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: Colors.black26,
+      ),
+    );
+  }
+}
+
+/// Compte sans machine ni écran : dire quoi faire, au lieu d'une page vide.
+class _SansEcran extends StatelessWidget {
+  const _SansEcran();
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        key: const Key('sans-ecran'),
+        children: [
+          const Icon(Icons.lock_outline, size: 56, color: AppColors.bordureChamp),
+          const SizedBox(height: 12),
+          Text(
+            context.l10n.telSansEcran,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.telSansEcranAide,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.texteSecondaire),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Menu du bas. Peu d'écrans : chacun a sa place. Beaucoup : Accueil, Mon travail (ou Suivi),
+/// Scanner, Mes écrans.
+class _MenuTelephone extends ConsumerWidget {
+  const _MenuTelephone({required this.choix, required this.beaucoup, required this.suivi, required this.actuel});
+  final List<EcranTelephone?> choix;
+  final bool beaucoup, suivi;
+  final EcranChoisi actuel;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final nav = ref.read(ecranTelephoneChoisiProvider.notifier);
+    final travail = choix.contains(null);
+    NavigationDestination ecran(EcranTelephone? e) => NavigationDestination(
+      key: Key('menu-tel-${e?.name ?? 'travail'}'),
+      icon: Icon(e == null ? Icons.precision_manufacturing_outlined : iconeEcran(e)),
+      label: e == null ? l.telMonTravail : nomEcran(l, e),
+    );
+    bool ouvert(EcranTelephone? e) =>
+        e == null ? actuel.onglet == OngletTelephone.travail : actuel.onglet == OngletTelephone.ecran && actuel.ecran == e;
+    final scanner = (
+      NavigationDestination(key: const Key('scanner-fiche'), icon: const Icon(Icons.qr_code_scanner), label: l.telScanner),
+      false,
+      () => unawaited(ouvrirFicheScannee(context, ref)),
+    );
+    final entrees = <(NavigationDestination, bool, VoidCallback)>[
+      if (!beaucoup) ...[
+        for (final e in choix) (ecran(e), ouvert(e), () => nav.choisir(e)),
+        if (travail || suivi) scanner,
+      ] else ...[
+        (
+          NavigationDestination(
+            key: const Key('menu-tel-accueil'),
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: l.telAccueil,
+          ),
+          actuel.onglet == OngletTelephone.accueil,
+          () => nav.aller(OngletTelephone.accueil),
+        ),
+        if (travail)
+          (ecran(null), ouvert(null), () => nav.choisir(null))
+        else if (suivi)
+          (ecran(EcranTelephone.suivi), ouvert(EcranTelephone.suivi), () => nav.choisir(EcranTelephone.suivi)),
+        if (travail || suivi) scanner,
+        (
+          NavigationDestination(
+            key: const Key('menu-tel-plus'),
+            icon: const Icon(Icons.grid_view_outlined),
+            selectedIcon: const Icon(Icons.grid_view_rounded),
+            label: l.telMesEcrans,
+          ),
+          false,
+          () => nav.aller(OngletTelephone.tous),
+        ),
+      ],
+    ];
+    final i = entrees.indexWhere((e) => e.$2);
+    return NavigationBar(
+      // Un écran ouvert depuis « Mes écrans » : c'est cette page qui reste allumée.
+      selectedIndex: i < 0 ? entrees.length - 1 : i,
+      onDestinationSelected: (n) => entrees[n].$3(),
+      destinations: [for (final e in entrees) e.$1],
     );
   }
 }
@@ -130,7 +357,6 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
     final p = journee.value;
     final repo = ref.read(journeeRepoProvider);
     final acteur = ref.read(acteurProvider);
-    final h = DateFormat.Hm(Localizations.localeOf(context).languageCode);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: AnimatedSwitcher(
@@ -168,11 +394,11 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            l.presentDepuis(h.format(p.debut.toLocal())),
+                            l.presentDepuis(depuisQuand(p.debut)),
                             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.vert),
                           ),
                           Text(
-                            _duree(DateTime.now().toUtc().difference(p.debut)),
+                            _duree(_depuis(ref.read(horlogeProvider).maintenant(), p.debut)),
                             style: const TextStyle(fontSize: 13, color: AppColors.vert),
                           ),
                         ],
@@ -208,6 +434,12 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
               ),
       ),
     );
+  }
+
+  /// Même horloge que le pointage ; jamais négatif si l'heure du téléphone a été reculée.
+  static Duration _depuis(DateTime maintenant, DateTime debut) {
+    final d = maintenant.difference(debut);
+    return d.isNegative ? Duration.zero : d;
   }
 
   // Isolé en LTR : sinon « 9 h 04 » devient « h 04 9 » en arabe.
@@ -284,7 +516,7 @@ class _MonTravail extends ConsumerWidget {
           ),
         Text(
           l.pieceSuivante,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1),
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
         ),
         const SizedBox(height: 8),
         if (travaux.isEmpty)
@@ -324,23 +556,50 @@ class _MonTravail extends ConsumerWidget {
               succes: l.finAnnulee,
             ),
             icon: const Icon(Icons.undo),
-            label: Text('${l.finParErreur} · ${dernier.numero} (${nomOperation(l, dernier.operation)})', overflow: TextOverflow.ellipsis),
+            label: Text('${l.finParErreur} · ${dernier.numero} (${nomOperation(l, dernier.operation)})'),
           ),
         ],
         if (travaux.length > 1) ...[
           const SizedBox(height: 20),
           Text(
             l.ensuite(travaux.length - 1),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
           ),
           const SizedBox(height: 8),
           for (final t in travaux.skip(1))
             Card(
               margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                title: Text('${t.numero} · ${t.designation}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('${nomOperation(l, t.operation)} · ${t.machineNom}'),
-                trailing: t.enPause ? Etiquette(l.enPause, fond: AppColors.statutPauseFond, couleur: AppColors.statutPause) : null,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    const _Vignette(Icons.inventory_2_outlined, AppColors.etapeArchive),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t.designation, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                          Text(
+                            [l.telNbPieces(t.affectation.quantite), nomOperation(l, t.operation), t.machineNom].join(' · '),
+                            style: const TextStyle(fontSize: 14, color: AppColors.texteSecondaire),
+                          ),
+                          const SizedBox(height: 5),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              PastilleDelai(t.delai),
+                              if (t.enPause) Etiquette(l.enPause, fond: AppColors.statutPauseFond, couleur: AppColors.statutPause),
+                              Text(ltr(t.numero), style: const TextStyle(fontSize: 13, color: AppColors.texteSecondaire)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],
@@ -349,7 +608,7 @@ class _MonTravail extends ConsumerWidget {
           const SizedBox(height: 20),
           Text(
             l.releveTitre,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.texteSecondaire, letterSpacing: 1),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
           ),
           const SizedBox(height: 8),
           for (final t in releves)
@@ -377,6 +636,42 @@ class _MonTravail extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// « 5 min », « 1,5 min », « 90 s » pour un temps très court.
+String _minutes(BuildContext context, double m) => m < 1
+    ? '${(m * 60).round()} s'
+    : context.l10n.telMinutesTexte(
+        NumberFormat.decimalPatternDigits(locale: 'fr', decimalDigits: m == m.roundToDouble() ? 0 : 1).format(m),
+      );
+
+/// Case grise de la carte de travail : une valeur et ce que c'est.
+class _Case extends StatelessWidget {
+  const _Case(this.valeur, this.nom, {this.cle});
+  final String valeur, nom;
+  final Key? cle;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: cle,
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+    decoration: BoxDecoration(color: AppColors.fond, borderRadius: BorderRadius.circular(12)),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          valeur,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: valeur.length > 9 ? 15 : 18, fontWeight: FontWeight.w700),
+        ),
+        Text(
+          nom,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 13, color: AppColors.texteSecondaire),
+        ),
+      ],
+    ),
+  );
 }
 
 class _CarteTravail extends ConsumerWidget {
@@ -424,22 +719,43 @@ class _CarteTravail extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    t.numero,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.bleuNuit),
-                  ),
+                  child: Text(ltr(t.numero), style: const TextStyle(fontSize: 15, color: AppColors.texteSecondaire)),
                 ),
-                if (t.priorite != 'normale') EtiquettePriorite(t.priorite),
+                if (t.priorite != 'normale') ...[EtiquettePriorite(t.priorite), const SizedBox(width: 6)],
+                PastilleDelai(t.delai),
               ],
             ),
             const SizedBox(height: 6),
-            Text(t.designation, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            Text(t.designation, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
-            Text('${nomOperation(l, t.operation)} · ${t.machineNom}', style: const TextStyle(fontSize: 16)),
-            Text(
-              '${l.quantite} : ${t.affectation.quantite}'
-              '${t.brut == null ? '' : ' · ${l.brut} : ${ltr(t.brut!)}'}',
-              style: const TextStyle(fontSize: 16),
+            Row(
+              children: [
+                const Icon(Icons.precision_manufacturing_outlined, size: 20, color: AppColors.texteSecondaire),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${nomOperation(l, t.operation)} · ${t.machineNom}',
+                    style: const TextStyle(fontSize: 16, color: AppColors.texteSecondaire),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _Case('${t.affectation.quantite}', l.telPiecesMot, cle: const Key('case-quantite'))),
+                  if (t.minutesEstimees case final double min when min > 0) ...[
+                    const SizedBox(width: 8),
+                    Expanded(child: _Case(_minutes(context, min), l.telParPiece)),
+                  ],
+                  if ((t.brut ?? '').trim().isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    Expanded(flex: t.minutesEstimees == null ? 2 : 1, child: _Case(ltr(t.brut!.trim()), l.brut)),
+                  ],
+                ],
+              ),
             ),
             if (t.affectation.retouche) ...[
               const SizedBox(height: 6),
@@ -506,9 +822,16 @@ class _CarteTravail extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 12),
-            BoutonPlan(pieceId: t.pieceId, grand: true),
-            const SizedBox(height: 12),
+            // Les gros boutons d'abord : toujours à l'écran sans défiler, jamais sous un message.
             if (!t.enCours && !t.enPause) ...[
+              gros(
+                l.debutBouton,
+                Icons.play_arrow_rounded,
+                AppColors.vert,
+                const Key('bouton-debut'),
+                () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur), succes: l.travailCommence),
+              ),
+              const SizedBox(height: 12),
               // Réglage (montage, outils, programme) : temps compté à part, avant la série.
               SizedBox(
                 height: 56,
@@ -524,14 +847,6 @@ class _CarteTravail extends ConsumerWidget {
                   icon: const Icon(Icons.build_outlined),
                   label: Text(l.reglageBouton),
                 ),
-              ),
-              const SizedBox(height: 12),
-              gros(
-                l.debutBouton,
-                Icons.play_arrow_rounded,
-                AppColors.vert,
-                const Key('bouton-debut'),
-                () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur), succes: l.travailCommence),
               ),
               TextButton.icon(
                 key: const Key('oublie-debut'),
@@ -632,6 +947,8 @@ class _CarteTravail extends ConsumerWidget {
                 }
               }),
             ],
+            const SizedBox(height: 12),
+            BoutonPlan(pieceId: t.pieceId, grand: true),
             // Plan faux, cote impossible, matière différente… : le bureau est prévenu.
             const SizedBox(height: 8),
             TextButton.icon(
@@ -744,11 +1061,11 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
     super.dispose();
   }
 
-  int get _nbRebut => int.tryParse(_rebut.text) ?? 0;
+  int get _nbRebut => lireEntier(_rebut.text) ?? 0;
 
   // Quantité affectée = maximum (une faute de frappe ne doit pas donner 22423 pièces).
-  void _changer(int d) => setState(() => _c.text = '${((int.tryParse(_c.text) ?? 0) + d).clamp(0, widget.defaut)}');
-  bool get _tropGrand => (int.tryParse(_c.text) ?? 0) + _nbRebut > widget.defaut;
+  void _changer(int d) => setState(() => _c.text = '${((lireEntier(_c.text) ?? 0) + d).clamp(0, widget.defaut)}');
+  bool get _tropGrand => (lireEntier(_c.text) ?? 0) + _nbRebut > widget.defaut;
 
   @override
   Widget build(BuildContext context) {
@@ -765,7 +1082,7 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
             controller: _c,
             textAlign: TextAlign.center,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: saisieEntier,
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(errorText: _tropGrand ? '≤ ${widget.defaut}' : null),
@@ -799,7 +1116,7 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
                       controller: _rebut,
                       textAlign: TextAlign.center,
                       keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      inputFormatters: saisieEntier,
                       style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.rouge),
                       onChanged: (_) => setState(() {}),
                     ),
@@ -825,7 +1142,7 @@ class _DialogQuantiteState extends State<_DialogQuantite> {
           onPressed: _tropGrand
               ? null
               : () => Navigator.of(context).pop<_ResultatFin>((
-                  bonnes: int.tryParse(_c.text) ?? 0,
+                  bonnes: lireEntier(_c.text) ?? 0,
                   rebut: widget.avecRebut ? _nbRebut : 0,
                   motif: _motif.text.trim().isEmpty ? null : _motif.text.trim(),
                 )),
@@ -874,6 +1191,17 @@ Future<void> ouvrirFicheScannee(BuildContext context, WidgetRef ref, {String? te
   }
   final db = ref.read(databaseProvider);
   final moi = ref.read(sessionProvider)!.id;
+  // La fiche d'un autre (ou déjà finie) : qui voit le Suivi y retrouve la pièce.
+  final suivi = ref.read(ecransTelephoneProvider).value?.containsKey(EcranTelephone.suivi) ?? false;
+  Future<bool> dansLeSuivi(Affectation a) async {
+    if (!suivi) return false;
+    final o = await (db.select(db.operations)..where((x) => x.id.equals(a.operationId))).getSingleOrNull();
+    final p = o == null ? null : await (db.select(db.pieces)..where((x) => x.id.equals(o.pieceId))).getSingleOrNull();
+    if (p?.numero == null || !context.mounted) return false;
+    ref.read(ecranTelephoneChoisiProvider.notifier).choisir(EcranTelephone.suivi, mot: p!.numero!);
+    return true;
+  }
+
   final a = await (db.select(db.affectations)..where((x) => x.id.equals(id))).getSingleOrNull();
   if (!context.mounted) return;
   if (a == null || a.supprime) {
@@ -881,10 +1209,12 @@ Future<void> ouvrirFicheScannee(BuildContext context, WidgetRef ref, {String? te
     return;
   }
   if (a.statut == 'terminee' || a.statut == 'retiree') {
+    if (await dansLeSuivi(a) || !context.mounted) return;
     afficherMessage(context, l.ficheTerminee, erreur: true);
     return;
   }
   if (a.ouvrierId != null && a.ouvrierId != moi) {
+    if (await dansLeSuivi(a)) return;
     final u = await (db.select(db.utilisateurs)..where((x) => x.id.equals(a.ouvrierId!))).getSingleOrNull();
     if (context.mounted) afficherMessage(context, l.ficheAutreOuvrier(u?.nom ?? '—'), erreur: true);
     return;

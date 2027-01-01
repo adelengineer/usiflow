@@ -87,6 +87,134 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get santeOnglet => 'سلامة البرنامج والمساعدة';
+
+  @override
+  String get santeTitre => 'فحص سلامة البرنامج';
+
+  @override
+  String get santeAide =>
+      'يتم عند كل تشغيل. ينبّهك UsiFlow هنا وفي أعلى الشاشة قبل أن توقف المشكلة عملك.';
+
+  @override
+  String get santeRefaire => 'افحص الآن';
+
+  @override
+  String get santeEnCours => 'الفحص جارٍ…';
+
+  @override
+  String get santeBase => 'قاعدة البيانات';
+
+  @override
+  String get santeBaseOk => 'سليمة';
+
+  @override
+  String get santeBaseInconnue => 'لم يتم فحصها بعد. أعد المحاولة بعد قليل.';
+
+  @override
+  String get santeBaseKo =>
+      'قاعدة البيانات متضررة. أوقف الإدخال، ثم استرجع آخر نسخة احتياطية من الإعدادات ← النسخ الاحتياطي على حاسوب الخادم.';
+
+  @override
+  String get santeBaseKoClient =>
+      'بيانات هذا الجهاز متضررة. أوقف الإدخال على هذا الجهاز وأخبر المسؤول. حاسوب الخادم غير معني.';
+
+  @override
+  String get santeBaseKoCourt => 'قاعدة البيانات متضررة';
+
+  @override
+  String get santeEspace => 'المساحة المتبقية في القرص';
+
+  @override
+  String santeEspaceLibre(String taille) {
+    return '$taille متبقية';
+  }
+
+  @override
+  String get santeEspaceInconnu => 'الحجم غير معروف على هذا الجهاز';
+
+  @override
+  String santeEspaceFaible(String taille) {
+    return 'لم يبقَ في القرص سوى $taille. احذف ملفات لا تحتاجها: بلا مساحة لا يستطيع UsiFlow التسجيل ولا النسخ الاحتياطي.';
+  }
+
+  @override
+  String get santeEspaceCourt => 'القرص شبه ممتلئ';
+
+  @override
+  String get santeSauvegarde => 'آخر نسخة احتياطية';
+
+  @override
+  String get santeSauvegardeAucune =>
+      'لا توجد بعد. تتم الأولى تلقائياً بعد دقيقة من التشغيل.';
+
+  @override
+  String get rapportTitre => 'تقرير خطأ';
+
+  @override
+  String get rapportBouton => 'إرسال تقرير خطأ';
+
+  @override
+  String get rapportCarteAide =>
+      'هل واجهت مشكلة في UsiFlow؟ يجمع هذا الزر التفاصيل التقنية في ملف واحد ترسله إلى الدعم.';
+
+  @override
+  String get rapportDescription => 'ماذا حدث؟';
+
+  @override
+  String get rapportConfidentialite =>
+      'لا يحتوي الملف على أسماء الزبائن ولا الأسعار ولا المخططات ولا مفتاح الرخصة ولا كلمات المرور. يحتوي على النص الذي تكتبه أعلاه. لا يُرسل أي شيء دون علمك.';
+
+  @override
+  String get rapportVoir => 'عرض المحتوى';
+
+  @override
+  String get rapportCreer => 'إنشاء الملف';
+
+  @override
+  String get rapportPartager => 'مشاركة الملف';
+
+  @override
+  String rapportPret(String nom) {
+    return 'الملف جاهز: $nom. أرفقه برسالتك إلى الدعم (واتساب أو البريد الإلكتروني).';
+  }
+
+  @override
+  String get rapportOuvrirDossier => 'فتح المجلد';
+
+  @override
+  String rapportEchec(String detail) {
+    return 'تعذّر إنشاء الملف: $detail';
+  }
+
+  @override
+  String get secoursTitre => 'لا يستطيع UsiFlow فتح بياناته';
+
+  @override
+  String get secoursEndommagee =>
+      'قاعدة البيانات متضررة (انقطاع الكهرباء، قرص يتلف…). نسخك الاحتياطية محفوظة على حدة: اختر الأحدث.';
+
+  @override
+  String get secoursEndommageeClient =>
+      'بيانات هذا الجهاز متضررة. العمل الذي أُرسل إلى حاسوب الخادم لم يضع. أنشئ تقريراً واتصل بالدعم.';
+
+  @override
+  String get secoursAutre =>
+      'أغلق UsiFlow ثم افتحه من جديد. إذا عادت الرسالة، أنشئ تقريراً واتصل بالدعم. لا تحذف أي شيء.';
+
+  @override
+  String secoursAucuneCopie(String dossier) {
+    return 'لم يتم العثور على نسخ احتياطية في: $dossier';
+  }
+
+  @override
+  String get secoursAutreDossier => 'البحث في مجلد آخر';
+
+  @override
+  String get secoursPerte =>
+      'ما أُدخل بعد هذه النسخة يجب إعادته، إلا ما تستطيع الهواتف والحواسيب الأخرى إرجاعه. وتبقى القاعدة الحالية محفوظة جانباً.';
+
+  @override
   String get chargement => 'جارٍ التحميل…';
 
   @override
@@ -194,7 +322,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get erreurAucunAcces =>
-      'يلزم وسيلة دخول واحدة على الأقل: كلمة سر (حاسوب) أو PIN (هاتف).';
+      'يلزم كلمة سر (حاسوب) أو PIN (هاتف). وحده العامل بلا هاتف لا يحتاجهما.';
 
   @override
   String get erreurMotDePasseSansIdentifiant =>
@@ -315,14 +443,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deconnexion => 'تسجيل الخروج';
 
   @override
-  String get rechercher => 'بحث: رقم الطلبية، القطعة، الـ BL، الشركة…';
+  String get rechercher => 'بحث: الرقم، القطعة، BL، الشركة…';
 
   @override
   String get rechercheAucun => 'لا توجد نتائج.';
 
   @override
   String get rechercheAide =>
-      'النتائج تظهر أثناء الكتابة · Entrée يفتح البطاقة';
+      'Enter أو نقرة: الذهاب إلى القطعة · ⓘ: فتح بطاقتها';
 
   @override
   String get nouvelleCommande => 'طلبية جديدة';
@@ -387,7 +515,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navSaisie => 'إدخال ورقة المتابعة';
 
   @override
-  String get sousTitreSaisie => 'ورقة تُملأ عند الآلة ثم تُدخل هنا';
+  String get sousTitreSaisie => 'بدء أو إيقاف أو إدخال وقت عامل بدون هاتف';
 
   @override
   String get navAchats => 'المشتريات (Achats)';
@@ -709,7 +837,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'الأدوار السبعة نماذج جاهزة قابلة للتعديل. الوظيفة نص حر، والصلاحيات تأتي من الدور.';
 
   @override
-  String get nouveauRole => 'دور جديد (اسم حر)';
+  String get nouveauRole => 'دور جديد';
 
   @override
   String get creerRole => '+ إنشاء الدور';
@@ -805,7 +933,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aucunePieceAide =>
-      'المسؤول يعيّن القطع من الحاسوب، وتظهر هنا في المزامنة القادمة.';
+      'المسؤول يكلّف القطع. ستظهر هنا عند المزامنة القادمة.';
 
   @override
   String get scannerFiche => 'مسح رمز البطاقة';
@@ -1259,11 +1387,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prioriteLibelle => 'الأولوية';
 
   @override
-  String get rechercherPiece => 'الرقم، القطعة، الزبون، المرجع…';
+  String get rechercherPiece => 'الرقم، القطعة، الزبون…';
 
   @override
   String pieceAvancee(String numero) {
-    return '$numero → المرحلة التالية';
+    return '$numero ← المرحلة التالية';
   }
 
   @override
@@ -1309,7 +1437,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionLivraison => 'سُلّمت (BL)';
 
   @override
-  String get rechercherCommande => 'الرقم، الزبون…';
+  String get rechercherCommande => 'رقم، زبون، سند الطلب، قطعة…';
 
   @override
   String get aucuneCommande => 'لا توجد طلبيات. اضغط « Nouvelle commande ».';
@@ -1397,7 +1525,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get operationsAide => 'سطر لكل عملية. فارغ = عملية واحدة « Usinage ».';
 
   @override
-  String get operationExemple => 'مثال: Tournage ébauche + finition';
+  String get operationExemple => 'مثال: Tournage ébauche';
 
   @override
   String get ajouterOperation => 'إضافة عملية';
@@ -1493,7 +1621,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fixerPrix => 'تحديد السعر';
 
   @override
-  String get prixUnitaire => 'سعر الوحدة';
+  String get prixUnitaire => 'سعر الوحدة بدون رسم (دج)';
 
   @override
   String get prixUnitaireDa => 'السعر للقطعة (دج)';
@@ -1509,7 +1637,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aAffecterTitre(int n) {
-    return 'للتكليف ($n)';
+    return 'للتوزيع ($n)';
   }
 
   @override
@@ -1564,11 +1692,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aideSaisie =>
-      'انسخ هنا البطاقات الورقية (البداية، النهاية، الكمية التي كتبها العامل). يُحسب الوقت للعامل صاحب البطاقة.';
+      'لعامل بدون هاتف (أو هاتفه مغلق): ابدأ عمله أو أوقفه أو أنهه من هنا، أو انسخ بطاقته الورقية بزر «البداية والنهاية». يُحسب الوقت للعامل.';
 
   @override
   String fichesASaisir(int n) {
-    return 'أعمال في الطابور ($n)';
+    return 'الأعمال على الآلات ($n)';
   }
 
   @override
@@ -1649,7 +1777,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String marqueePayee(String numero) {
-    return '$numero مدفوعة → مؤرشفة';
+    return '$numero مدفوعة ← مؤرشفة';
   }
 
   @override
@@ -1722,7 +1850,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dernierNumeroUtilise => 'آخر رقم مستعمل هذه السنة';
 
   @override
-  String get dernierNumeroAide => 'مثال: 154 → التالية 155';
+  String get dernierNumeroAide => 'مثال: 154 ← التالية 155';
 
   @override
   String get aideMatieres =>
@@ -2397,8 +2525,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'يحمّل ورشة وهمية (زبائن، آلات، عمال، قطع في كل المراحل، تسجيلات وقت) لتجربة كل شيء دون إدخال. الأرقام DEMO-… : ترقيمك الحقيقي لا يتأثر.';
 
   @override
-  String demoChargeeAide(String pin) {
-    return 'بيانات التجربة موجودة. عمال التجربة على الهاتف: PIN $pin. احذفها قبل العمل الحقيقي.';
+  String demoChargeeAide(String comptes, String pin) {
+    return 'بيانات الديمو موجودة. كل الحسابات: كلمة السر demo1234 على الحاسوب، و PIN $pin على الهاتف. حسابات المكتب: $comptes. احذف الديمو قبل العمل الحقيقي.';
   }
 
   @override
@@ -2462,11 +2590,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get visiteAffectation =>
-      'اسحب قطعة من « À affecter » إلى قائمة آلة لتعيينها.\nداخل القائمة، اسحب الأسطر لتغيير الترتيب؛ « En premier » للمستعجل.\nرأس كل آلة يعرض حالتها والعدّاد مباشرة.';
+      'في الأعلى: البحث والفلاتر (الزبون، الآلة، المتأخرة) في القائمة وفي كل طوابير الآلات.\nاسحب قطعة من « À affecter » إلى قائمة آلة؛ واسحب الأسطر لتغيير الترتيب.\nعامل بدون هاتف أو هاتفه منطفئ: بدء وإيقاف مؤقت وإنهاء على كل سطر؛ « إنهاء » يمرّر القطعة إلى المرحلة التالية.';
 
   @override
   String get visiteSaisie =>
-      'هنا تُدخل البطاقات الورقية التي يعيدها العمال بدون هاتف.\nأدخل التاريخ وساعة البداية والنهاية والكمية المنجزة.\nالبطاقة غير المُدخلة تُبقي القطعة في التصنيع (إلا « passer sans temps »).';
+      'هنا يُدخل وقت العمال بدون هاتف: مباشرة (بدء، إيقاف، إنهاء) أو حسب البطاقة الورقية (البداية والنهاية).\nأدخل التاريخ وساعة البداية والنهاية والكمية المنجزة.\nالعمل غير المنتهي يُبقي القطعة في التصنيع (إلا « passer sans temps »).';
 
   @override
   String get visiteJournee =>
@@ -2482,11 +2610,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get visiteTarification =>
-      'السعر المقترح يأتي من الأوقات الحقيقية المسجلة (الطريقة قابلة للضبط في الإعدادات).\nيمكنك تعديله: يُحفظ السعر النهائي مع طريقته.\nهامش الزبون يتقدم على الهامش العام.';
+      'السعر المقترح يأتي من الأوقات الحقيقية المسجلة (الطريقة قابلة للضبط في الإعدادات).\nيمكنك تعديله: اكتب سعر القطعة الواحدة أو سعر الكمية كاملة، ويُحسب الآخر.\nهامش الزبون يتقدم على الهامش العام.';
 
   @override
   String get visiteLivraison =>
-      'القطع الجاهزة مجمعة حسب الزبون: التسليم الجزئي ممكن، وBL يرقّمه الخادم.\n« Prévenir le client » يفتح WhatsApp والرسالة جاهزة.\nتبويب « À encaisser »: سجّل الدفعات ولو جزئية.';
+      'القطع الجاهزة مجمعة حسب الزبون: التسليم الجزئي ممكن، وBL يرقّمه الخادم.\nالبحث وفلتر الزبون يعملان في التبويبات الأربعة.\nتبويب « BL »: كل وصل يبيّن هل دُفع؛ و« À encaisser »: سجّل الدفعات ولو جزئية.';
 
   @override
   String get visiteArchive =>
@@ -2847,8 +2975,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get demoGrandeChargee =>
-      'تم تحميل العرض الكبير. المكتب: المعرّف demo.chef وكلمة المرور demo1234. العمال: PIN 1111.';
+  String demoGrandeChargee(String comptes) {
+    return 'تم تحميل الديمو الكبيرة. كل الحسابات: كلمة السر demo1234 على الحاسوب، و PIN 1111 على الهاتف. حسابات المكتب: $comptes.';
+  }
 
   @override
   String get factureTitre => 'فاتورة';
@@ -3561,7 +3690,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mettreResteEnStock => 'البقايا → المخزن';
+  String get mettreResteEnStock => 'البقايا ← المخزن';
 
   @override
   String resteDeLaPiece(String numero) {
@@ -3622,6 +3751,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'المراقبة قررت بالفعل: اطلب من المسؤول (تراجع).';
 
   @override
+  String get erreurControleNonTermine => 'راقب القطعة أولاً (صفحة المراقبة).';
+
+  @override
+  String get erreurLivraisonNonTerminee =>
+      'سلّم القطعة أولاً: أنشئ وصل التسليم BL (صفحة التسليم والدفع).';
+
+  @override
+  String get erreurPaiementNonTermine =>
+      'سجّل دفع الـ BL أولاً (صفحة التسليم والدفع).';
+
+  @override
   String get erreurMachineIdentique => 'اختر آلة أخرى أو عاملاً آخر.';
 
   @override
@@ -3668,7 +3808,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get piecesBonnes => 'القطع الجيدة';
 
   @override
-  String get piecesRatees => 'القطع الفاسدة (rebut)';
+  String get piecesRatees => 'القطع الفاسدة';
 
   @override
   String get motifRebutLabel => 'لماذا؟ (أداة مكسورة، خطأ في الضبط…)';
@@ -4035,8 +4175,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pointagesAVerifier => 'تسجيلات للتحقق';
 
   @override
-  String get pointagesAVerifierAide =>
-      'زمن خارج أوقات العمل (FIN منسية، ليل، يوم راحة) أو وقت مُعطى من الذاكرة.';
+  String get pointagesAVerifierAide => 'خارج أوقات العمل، أو وقت من الذاكرة';
 
   @override
   String get aucunPointageAVerifier => 'لا توجد تسجيلات للتحقق.';
@@ -4519,8 +4658,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get histLancementComplet => 'كل المادة موجودة: انطلقت كل القطع';
 
   @override
-  String get tuileAideAchatsRetard =>
-      'استلامات موردين متأخرة وآلات متوقفة بسبب نقص المادة';
+  String get tuileAideAchatsRetard => 'تسليمات متأخرة، آلات بلا مادة';
 
   @override
   String get reparation => 'إصلاح';
@@ -4547,7 +4685,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'القطعة متقدمة جدا لهذا التغيير (مراقَبة، مسلَّمة أو ملغاة).';
 
   @override
-  String get prixConvenu => 'السعر المتفق عليه (للقطعة)';
+  String get prixConvenu => 'السعر المتفق عليه للقطعة';
 
   @override
   String prixConvenuGain(String cout, String ecart) {
@@ -4602,7 +4740,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get annulerCommandeAide =>
-      'القطع التي لم تبدأ تُلغى؛ المادة المأخوذة من المخزن ترجع إليه والمشتريات المنتظرة تُلغى. للقطع المنجزة اختر:';
+      'القطع التي لم تبدأ تُلغى؛ المادة المأخوذة من المخزن ترجع إليه والمشتريات المنتظرة تُلغى.';
+
+  @override
+  String get annulerCommandeFaites => 'للقطع المنجزة اختر:';
 
   @override
   String piecesFinies(int n) {
@@ -5027,8 +5168,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chequesAEncaisser => 'شيكات للتحصيل';
 
   @override
-  String get tuileAideChequesEchus =>
-      'شيكات حلّ أجلها: أودعها في البنك ثم « تم التحصيل » أو « مرفوض ».';
+  String get tuileAideChequesEchus => 'شيكات حلّ أجلها، تُودَع في البنك';
 
   @override
   String get histBlAnnule => 'إلغاء وصل التسليم';
@@ -5042,5 +5182,1180 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String afficherPlus(int n) {
     return 'عرض المزيد ($n معروضة)';
+  }
+
+  @override
+  String get devisSupprimerBrouillon => 'حذف المسودة';
+
+  @override
+  String devisSupprimerTitre(String numero) {
+    return 'حذف عرض السعر $numero؟';
+  }
+
+  @override
+  String get devisSupprimerTexte =>
+      'يُحذف عرض السعر من القائمة. إن كان يحلّ محل نسخة سابقة، تعود تلك النسخة مسودة قابلة للتعديل.';
+
+  @override
+  String get devisSupprime => 'حُذفت المسودة';
+
+  @override
+  String get effacerRecherche => 'مسح البحث';
+
+  @override
+  String get effacerFiltre => 'إزالة هذا الفلتر';
+
+  @override
+  String get effacerFiltres => 'مسح الفلاتر';
+
+  @override
+  String get rechercherDansListe => 'ابحث في القائمة…';
+
+  @override
+  String get filtreTous => 'الكل';
+
+  @override
+  String get filtreEnRetard => 'متأخرة';
+
+  @override
+  String get aucunResultatFiltre => 'لا توجد نتائج بهذا البحث أو هذه الفلاتر';
+
+  @override
+  String get allerALaPiece => 'اذهب إلى القطعة';
+
+  @override
+  String get fichePieceTitre => 'بطاقة القطعة';
+
+  @override
+  String get alertesAide =>
+      'انقر على قطعة للذهاب إلى مكانها في البرنامج. أيقونة التقويم تغيّر موعد تسليمها.';
+
+  @override
+  String get changerDelai => 'تغيير موعد التسليم';
+
+  @override
+  String delaiActuel(String date) {
+    return 'الموعد الحالي: $date';
+  }
+
+  @override
+  String nouveauDelai(String date) {
+    return 'الموعد الجديد: $date';
+  }
+
+  @override
+  String get choisirNouvelleDate => 'اختر التاريخ الجديد';
+
+  @override
+  String get delaiCettePiece => 'هذه القطعة فقط';
+
+  @override
+  String delaiTouteCommande(int n) {
+    return 'كامل الطلبية ($n قطع)';
+  }
+
+  @override
+  String delaiAussiPropres(int n) {
+    return 'أيضا للأسطر التي لها موعد خاص بها ($n)';
+  }
+
+  @override
+  String get pourquoi => 'لماذا؟';
+
+  @override
+  String get raisonDelaiClient => 'طلب الزبون';
+
+  @override
+  String get raisonDelaiMatiere => 'تأخر المادة';
+
+  @override
+  String get raisonDelaiAtelier => 'تأخر الورشة';
+
+  @override
+  String delaiChange(String numero, String date) {
+    return '$numero: موعد التسليم الجديد $date';
+  }
+
+  @override
+  String get notifBureauPause => 'المكتب أوقف هذا العمل مؤقتا';
+
+  @override
+  String get notifBureauFin => 'المكتب أنهى هذا العمل';
+
+  @override
+  String get premiereAuControle => 'القطعة الأولى عند المراقبة: انتظر الجواب';
+
+  @override
+  String get pcDemarrer => 'بدء';
+
+  @override
+  String get pcReprendre => 'استئناف';
+
+  @override
+  String get pcPause => 'توقيف مؤقت';
+
+  @override
+  String get pcTerminer => 'إنهاء';
+
+  @override
+  String get pcDebutEtFin => 'البداية والنهاية';
+
+  @override
+  String get pcDemarrerTitre => 'بدء العمل';
+
+  @override
+  String get pcReprendreTitre => 'استئناف العمل';
+
+  @override
+  String get pcPauseTitre => 'توقيف مؤقت';
+
+  @override
+  String get pcTerminerTitre => 'إنهاء العمل';
+
+  @override
+  String pcFaitDemarrer(String numero) {
+    return '$numero: الوقت يُحسب الآن';
+  }
+
+  @override
+  String pcFaitPause(String numero) {
+    return '$numero: متوقف مؤقتا';
+  }
+
+  @override
+  String pcFaitTerminer(String numero) {
+    return '$numero: انتهى العمل';
+  }
+
+  @override
+  String pcEnPauseDepuis(String heure) {
+    return 'متوقف مؤقتا منذ $heure';
+  }
+
+  @override
+  String pcEnMarcheDepuis(String heure) {
+    return 'يعمل منذ $heure';
+  }
+
+  @override
+  String get pcQuand => 'في أي ساعة؟';
+
+  @override
+  String get pcMaintenant => 'الآن';
+
+  @override
+  String get pcAutreHeure => 'ساعة أخرى';
+
+  @override
+  String get pcHeureFuture => 'هذه الساعة لم تأت بعد.';
+
+  @override
+  String pcHeureAvant(String heure) {
+    return 'اختر ساعة بعد $heure (آخر تسجيل).';
+  }
+
+  @override
+  String get pcQuantiteBonne => 'القطع الجيدة المنجزة';
+
+  @override
+  String pcResteRevient(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n قطعة لم تُنجز: تعود إلى « للتوزيع ».',
+      few: '$n قطع لم تُنجز: تعود إلى « للتوزيع ».',
+      two: 'قطعتان لم تُنجزا: تعودان إلى « للتوزيع ».',
+      one: 'قطعة واحدة لم تُنجز: تعود إلى « للتوزيع ».',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pcTerminerAide =>
+      'يتوقف الوقت. إذا كانت آخر عملية، تنتقل القطعة إلى المرحلة التالية.';
+
+  @override
+  String get finLeLendemain => 'في اليوم الموالي';
+
+  @override
+  String get rechercherTravail => 'رقم، قطعة، زبون، عامل…';
+
+  @override
+  String trouvees(int n) {
+    return '$n نتيجة';
+  }
+
+  @override
+  String get aucunDansCetteFile => 'لا شيء هنا بهذا البحث';
+
+  @override
+  String suiviLimite(int n) {
+    return 'تُعرض $n قطعة الأكثر استعجالا. استعمل البحث أو الفلاتر لإيجاد الباقي.';
+  }
+
+  @override
+  String get etatNonPaye => 'غير مدفوع';
+
+  @override
+  String get etatPartiel => 'مدفوع جزئيا';
+
+  @override
+  String get etatPaye => 'مدفوع';
+
+  @override
+  String get etatPerte => 'خسارة';
+
+  @override
+  String get etatChequeAttente => 'صك في الانتظار';
+
+  @override
+  String resteAPayer(String montant) {
+    return 'الباقي $montant';
+  }
+
+  @override
+  String get rechercherLivraison => 'رقم، BL، زبون، تسمية…';
+
+  @override
+  String get toutLivrer => 'الكل';
+
+  @override
+  String get rienLivrer => 'لا شيء';
+
+  @override
+  String get allerEncaisser => 'الذهاب إلى الدفع';
+
+  @override
+  String get prixParPiece => 'سعر القطعة الواحدة';
+
+  @override
+  String prixQuantiteTotale(int n) {
+    return 'سعر $n قطعة معًا';
+  }
+
+  @override
+  String get prixTotalHt => 'السعر الإجمالي HT (دج)';
+
+  @override
+  String prixSoitTotal(String montant, int n) {
+    return 'أي $montant HT لـ $n قطعة';
+  }
+
+  @override
+  String prixSoitUnitaire(String montant, int n) {
+    return 'أي $montant HT للقطعة (× $n)';
+  }
+
+  @override
+  String get rechercherAchat => 'مادة، مورّد، قطعة، BCF…';
+
+  @override
+  String get rechercherSousTraitance => 'رقم، زبون، مناول…';
+
+  @override
+  String get rechercherDevis => 'رقم، زبون، تسمية…';
+
+  @override
+  String get actionPointageBureau => 'وقت أُدخل من المكتب (PC)';
+
+  @override
+  String get tempsNonSaisiListe =>
+      'قطع مُرّرت « بدون وقت »: تكلفتها الحقيقية ناقصة. تحقّق من سعرها في Tarification.';
+
+  @override
+  String get rechercheParametres => 'اسم، دور، آلة…';
+
+  @override
+  String get historiqueVide => 'لا توجد حركة بعد.';
+
+  @override
+  String retirerTitre(String nom) {
+    return 'هل تريد حذف « $nom »؟';
+  }
+
+  @override
+  String get retirerArchive =>
+      'تم استعماله من قبل: سيُؤرشف. يبقى سجله ويمكنك إعادة تفعيله من «عرض المؤرشفين».';
+
+  @override
+  String get retirerSupprime =>
+      'لم يُستعمل أبدًا: سيُحذف. لديك بضع ثوانٍ للتراجع.';
+
+  @override
+  String desactiverAppareilTitre(String nom) {
+    return 'هل تريد تعطيل « $nom »؟';
+  }
+
+  @override
+  String get desactiverAppareilTexte =>
+      'لن يتمكن هذا الجهاز من الاتصال حتى تعيد تفعيله من هنا.';
+
+  @override
+  String get pausePremiere => 'الاستراحة: البداية';
+
+  @override
+  String get pauseDerniere => 'الاستراحة: النهاية';
+
+  @override
+  String get rechercherCourt => 'بحث…';
+
+  @override
+  String get alertesAppareil => 'تنبيهات هذا الحاسوب';
+
+  @override
+  String get deconnexionCourt => 'خروج';
+
+  @override
+  String get formeRond => 'دائري';
+
+  @override
+  String get formeCarre => 'مربع';
+
+  @override
+  String get formeHexagone => 'سداسي';
+
+  @override
+  String get formePlat => 'مسطح';
+
+  @override
+  String get formeTube => 'أنبوب';
+
+  @override
+  String get formeTole => 'صفيحة';
+
+  @override
+  String get formeAutre => 'أخرى';
+
+  @override
+  String get coteDiametre => 'القطر Ø (مم)';
+
+  @override
+  String get coteDiametreExt => 'القطر الخارجي Ø (مم)';
+
+  @override
+  String get coteCote => 'الضلع (مم)';
+
+  @override
+  String get coteEntrePlats => 'بين المسطحين (مم)';
+
+  @override
+  String get coteLargeur => 'العرض (مم)';
+
+  @override
+  String get coteEpaisseur => 'السُّمك (مم)';
+
+  @override
+  String get dimensionLibre => 'وصف القياس';
+
+  @override
+  String get dimensionLibreAide => 'مثال: زاوية 40×40×4، خام سباكة';
+
+  @override
+  String nombreDimensions(int n) {
+    return '$n قياسات';
+  }
+
+  @override
+  String get sansMatiere => 'مادة غير محددة';
+
+  @override
+  String get stockVide => 'فارغ';
+
+  @override
+  String get toutesLesFormes => 'كل الأشكال';
+
+  @override
+  String get formeStock => 'الشكل';
+
+  @override
+  String get rechercherMatiere => 'المادة، الشكل…';
+
+  @override
+  String get rechercherMachine => 'اسم الآلة، النوع، العامل…';
+
+  @override
+  String get anneePrecedente => 'السنة السابقة';
+
+  @override
+  String get anneeSuivante => 'السنة التالية';
+
+  @override
+  String touteLAnnee(String an) {
+    return 'كل سنة $an';
+  }
+
+  @override
+  String get entreDeuxDates => 'من … إلى …';
+
+  @override
+  String get dateDeCommande => 'تاريخ الطلبية';
+
+  @override
+  String get dateDuDevis => 'تاريخ عرض السعر';
+
+  @override
+  String get dateDuBl => 'تاريخ سند التسليم';
+
+  @override
+  String livreeLe(String date) {
+    return 'سُلّمت في $date';
+  }
+
+  @override
+  String archiveeLe(String date) {
+    return 'أُرشفت في $date';
+  }
+
+  @override
+  String commandeeLe(String date) {
+    return 'طُلبت في $date';
+  }
+
+  @override
+  String get commandesEnCours => 'الجارية';
+
+  @override
+  String get commandesTerminees => 'المنتهية';
+
+  @override
+  String get commandesToutes => 'الكل';
+
+  @override
+  String get chercherPartout => 'البحث في كل الطلبيات';
+
+  @override
+  String get delaiPropre => 'أجل خاص';
+
+  @override
+  String delaiPropreLe(String date) {
+    return 'الأجل: $date';
+  }
+
+  @override
+  String get enTranches => 'تكرار على دفعات';
+
+  @override
+  String get reparationCourt => 'تصليح';
+
+  @override
+  String get sectionAAffecter => 'العملية الأولى';
+
+  @override
+  String get sectionOperationsSuivantes => 'العمليات التالية';
+
+  @override
+  String affecterOp(int n) {
+    return 'تكليف العملية $n';
+  }
+
+  @override
+  String affecterReste(int n) {
+    return 'تكليف الباقي ($n)';
+  }
+
+  @override
+  String affecterOpReste(String op, int n) {
+    return 'العملية $op: الباقي ($n)';
+  }
+
+  @override
+  String get autresActions => 'إجراءات أخرى';
+
+  @override
+  String get bienDemarrerTitre => 'ابدأ من هنا';
+
+  @override
+  String get bienDemarrerAide =>
+      'اتبع هذه الخطوات مرة واحدة. تختفي البطاقة عند الانتهاء.';
+
+  @override
+  String get bienDemarrerEntreprise => 'المؤسسة: الاسم والعنوان والهاتف';
+
+  @override
+  String get bienDemarrerMachines => 'أضف آلاتك';
+
+  @override
+  String get bienDemarrerUtilisateurs => 'أضف المستخدمين وأدوارهم';
+
+  @override
+  String get bienDemarrerTelephone => 'اربط هاتفاً (QR)';
+
+  @override
+  String get bienDemarrerCommande => 'أنشئ أول طلبية';
+
+  @override
+  String get bienDemarrerDemo => 'جرّب أولاً بالديمو';
+
+  @override
+  String get bienDemarrerMasquer => 'إخفاء';
+
+  @override
+  String bienDemarrerFaites(int n) {
+    return '$n من 5';
+  }
+
+  @override
+  String get telSuivi => 'المتابعة';
+
+  @override
+  String get telMonTravail => 'عملي';
+
+  @override
+  String get telPlus => 'المزيد';
+
+  @override
+  String get telLectureSeule =>
+      'للعرض فقط: اطلب من المسؤول حق « تعديل » لهذه الشاشة.';
+
+  @override
+  String get telSansEcran => 'حسابك ليس له شاشة في الهاتف بعد.';
+
+  @override
+  String get telSansEcranAide =>
+      'يفتحها المسؤول من الحاسوب: الإعدادات ← المستخدمون ← الصلاحيات.';
+
+  @override
+  String telHorsLigne(String h) {
+    return 'تعذر الاتصال بالحاسوب. هذه قائمة الساعة $h.';
+  }
+
+  @override
+  String get telHorsLigneVide =>
+      'تعذر الاتصال بالحاسوب. هذه الشاشة تحتاج إلى Wi-Fi الورشة.';
+
+  @override
+  String get telReponsePerdue =>
+      'لم يصل رد من الحاسوب. اضغط مرة أخرى: لن تتكرر العملية مرتين.';
+
+  @override
+  String get telDroitRefuse => 'لم يعد لديك هذا الحق. اسأل المسؤول.';
+
+  @override
+  String get telDejaFait => 'القطعة تقدمت من قبل (من الحاسوب أو من هاتف آخر).';
+
+  @override
+  String get telMiseAJourPc => 'حدّث UsiFlow على الحاسوب لاستعمال هذه الشاشة.';
+
+  @override
+  String telEnRetard(int n) {
+    return 'القطع المتأخرة ($n)';
+  }
+
+  @override
+  String get telAucunRetard => 'لا توجد قطعة متأخرة.';
+
+  @override
+  String get telMachineLibre => 'فارغة';
+
+  @override
+  String get telRien => 'لا يوجد عمل هنا الآن.';
+
+  @override
+  String get telAffecterA => 'توجيه إلى';
+
+  @override
+  String telReste(int n) {
+    return 'بقي $n';
+  }
+
+  @override
+  String telAffectee(String numero, String ouvrier) {
+    return 'تم توجيه $numero إلى $ouvrier';
+  }
+
+  @override
+  String get telAucuneMachine => 'لا توجد آلة متوفرة مع عامل.';
+
+  @override
+  String get telCommentaire => 'تعليق';
+
+  @override
+  String get telCommentaires => 'التعليقات';
+
+  @override
+  String get telCommentaireAjoute => 'تمت إضافة التعليق';
+
+  @override
+  String get telPhoto => 'صورة';
+
+  @override
+  String get telPrendrePhoto => 'التقاط صورة';
+
+  @override
+  String get telChoisirPhoto => 'اختيار من المعرض';
+
+  @override
+  String get telPhotoAjoutee => 'أُرفقت الصورة بالقطعة';
+
+  @override
+  String get telPhotoDefaut => 'صورة العيب';
+
+  @override
+  String get telPhotoPrete => 'الصورة جاهزة';
+
+  @override
+  String get telPhotoImpossible =>
+      'تعذر أخذ الصورة. اسمح بالكاميرا من إعدادات الهاتف.';
+
+  @override
+  String get telControler => 'مراقبة';
+
+  @override
+  String telAControler(int n) {
+    return 'للمراقبة: $n';
+  }
+
+  @override
+  String telPretes(int n) {
+    return 'جاهزة: $n';
+  }
+
+  @override
+  String get telLivrer => 'تسليم';
+
+  @override
+  String get telLivrerTitre => 'تسجيل التسليم';
+
+  @override
+  String get telClientMasque => 'زبون (الاسم مخفي)';
+
+  @override
+  String accesTitre(String nom) {
+    return 'صلاحيات $nom';
+  }
+
+  @override
+  String get accesBouton => 'الصلاحيات (الحاسوب والهاتف)';
+
+  @override
+  String get accesAide =>
+      'الدور يعطي البداية. هنا تضبط هذا الشخص فقط. كل تغيير يُسجَّل في السجل.';
+
+  @override
+  String get accesPc => 'على الحاسوب';
+
+  @override
+  String get accesDroits => 'حقوق خاصة';
+
+  @override
+  String get accesTelephone => 'على الهاتف';
+
+  @override
+  String get accesTelephoneAide =>
+      'شاشات Tarification وPaiement وDevis تعرض الأسعار: مخفية عن الجميع حتى تفتحها هنا. يلزم أيضا رمز PIN.';
+
+  @override
+  String get accesResponsable => 'المسؤول يحتفظ بكل الحقوق على الحاسوب.';
+
+  @override
+  String get niveauCache => 'مخفي';
+
+  @override
+  String get niveauVoir => 'عرض';
+
+  @override
+  String get niveauModifier => 'تعديل';
+
+  @override
+  String get accesCommeRole => 'العودة إلى الدور';
+
+  @override
+  String accesEnregistre(String nom) {
+    return 'حُفظت صلاحيات $nom';
+  }
+
+  @override
+  String get accesRegle => 'صلاحيات خاصة';
+
+  @override
+  String get actionCommentaire => 'تعليق';
+
+  @override
+  String get actionPhotoAjoutee => 'أُضيفت صورة';
+
+  @override
+  String get telReconnecter =>
+      'تغيّر رمز PIN أو انتهى الاتصال. اضغط « تغيير المستخدم » ثم أدخل رمزك.';
+
+  @override
+  String get telPinAbsent =>
+      'هذا الحساب بلا رمز PIN. يضيفه المسؤول من الحاسوب: الإعدادات ← المستخدمون.';
+
+  @override
+  String get telConnexionPc =>
+      'هذا الحساب يتصل عبر الحاسوب: تحقق من Wi-Fi الورشة.';
+
+  @override
+  String get demoGrandePrete =>
+      'تم تحميل الديمو الكبيرة. لتغيير الحساب: اخرج ثم اضغط على حساب.';
+
+  @override
+  String get demoAncienne =>
+      'هذه الديمو من نسخة قديمة: تنقصها حسابات المكتب أو شاشاتها على الهاتف. أعد تحميلها (بياناتك الحقيقية تبقى).';
+
+  @override
+  String get demoRecharger => 'إعادة تحميل الديمو';
+
+  @override
+  String get telPreparer => 'تحضير الـ Gamme';
+
+  @override
+  String get telModifierGamme => 'تعديل الـ Gamme';
+
+  @override
+  String get telEnvoyerSuite => 'إرسال إلى المرحلة التالية';
+
+  @override
+  String telEnvoyee(String numero) {
+    return 'أُرسلت $numero إلى المرحلة التالية';
+  }
+
+  @override
+  String get telSansGamme =>
+      'لا توجد أي عملية: الورشة لن تعرف ماذا تفعل. هل ترسلها رغم ذلك؟';
+
+  @override
+  String get telPhotoPlan => 'صورة الرسم';
+
+  @override
+  String get telPhotoPiece => 'صورة القطعة';
+
+  @override
+  String get telPlanAjoute => 'أُضيف الرسم إلى القطعة';
+
+  @override
+  String get telModifiee =>
+      'عُدّلت القطعة على الحاسوب أو من زميل أثناء كتابتك.';
+
+  @override
+  String telOperationN(int n) {
+    return 'العملية $n';
+  }
+
+  @override
+  String get telMatierePrete => 'المادة جاهزة';
+
+  @override
+  String get telMotifRetour => 'لماذا تُرجعها؟';
+
+  @override
+  String get telPlusOptions => 'إعدادات أكثر';
+
+  @override
+  String get telQueFaire => 'ماذا نفعل؟';
+
+  @override
+  String get loginChoisirNom => 'اختيار اسمي من القائمة';
+
+  @override
+  String get loginChercherNom => 'ابحث عن اسم…';
+
+  @override
+  String get demoIncomplete =>
+      'توقف تحميل البيانات التجريبية قبل النهاية: هي فارغة أو ناقصة. أعد تحميلها بنقرة واحدة.';
+
+  @override
+  String demoEchec(String erreur) {
+    return 'تعذّر تحميل البيانات التجريبية أو إزالتها: $erreur';
+  }
+
+  @override
+  String get demoAvecTravail =>
+      'توجد طلبيات حقيقية: أزل البيانات التجريبية حتى لا تختلط بعملك. طلبياتك لن تُمسّ.';
+
+  @override
+  String get telPersonnes => 'الأشخاص';
+
+  @override
+  String get telClientsMasques => 'أسماء الزبائن مخفية لهذا الحساب.';
+
+  @override
+  String get telLicenceExpiree =>
+      'انتهت الرخصة: لا يمكن إنشاء Commande أو Devis جديد.';
+
+  @override
+  String get telChoisirClient => 'اختر الزبون';
+
+  @override
+  String get telDateLivraison => 'تاريخ التسليم';
+
+  @override
+  String get telPourquoiDelai => 'لماذا يتغير الأجل؟';
+
+  @override
+  String get telChangerDelai => 'تغيير الأجل';
+
+  @override
+  String get telEnregistrerEnvoyer => 'حفظ وإرسال';
+
+  @override
+  String get telEnregistrerSeul => 'حفظ دون إرسال';
+
+  @override
+  String telCommandeCreee(String numero) {
+    return 'تم إنشاء الطلبية $numero';
+  }
+
+  @override
+  String telPieceN(int n) {
+    return 'القطعة $n';
+  }
+
+  @override
+  String get telReparation => 'إصلاح قطعة للزبون';
+
+  @override
+  String telStockEnregistre(String q) {
+    return 'تم تسجيل المخزون: $q';
+  }
+
+  @override
+  String get telQuantiteDepart => 'الكمية الأولية';
+
+  @override
+  String get telAvecSousTraitant => 'عند المناولين';
+
+  @override
+  String telPrixFixe(String numero) {
+    return 'تم تحديد سعر $numero';
+  }
+
+  @override
+  String get telAucunPaiement => 'كل شيء مدفوع.';
+
+  @override
+  String telResteTotal(String montant) {
+    return 'الباقي للتحصيل: $montant';
+  }
+
+  @override
+  String telPayeSur(String paye, String montant) {
+    return 'المدفوع: $paye من $montant';
+  }
+
+  @override
+  String get telEcheanceCheque => 'تاريخ الشيك';
+
+  @override
+  String get telCalculerPrix => 'اقتراح السعر';
+
+  @override
+  String telDevisCree(String numero) {
+    return 'تم إنشاء العرض $numero';
+  }
+
+  @override
+  String get telAPreparer => 'جاهز للإرسال';
+
+  @override
+  String get telPiecesDuClient => 'صُنعت سابقا لهذا الزبون';
+
+  @override
+  String get telSansPin => 'بدون رمز PIN: لا يمكنه الدخول من الهاتف بعد.';
+
+  @override
+  String get telReglerAcces => 'ضبط الصلاحيات';
+
+  @override
+  String get accesMontrePrix => 'يعرض الأسعار';
+
+  @override
+  String pcAMettreAJour(String pc, String ici) {
+    return 'الحاسوب ما زال على النسخة $pc: ثبّت النسخة $ici عليه أيضا.';
+  }
+
+  @override
+  String appareilAMettreAJour(String pc, String ici) {
+    return 'الحاسوب على النسخة $pc: حدّث هذا الجهاز (نسخته $ici).';
+  }
+
+  @override
+  String tuileAAffecterDetail(int n, int total) {
+    return '$n بدون آلة · $total عمليات تالية';
+  }
+
+  @override
+  String compteBl(int n) {
+    return '$n BL';
+  }
+
+  @override
+  String ratees(int n) {
+    return '$n قطعة';
+  }
+
+  @override
+  String erreurQuantiteMax(String piece, int n) {
+    return '$piece: $n على الأكثر';
+  }
+
+  @override
+  String prixRebutDeduit(int n, int total) {
+    return '$n قطعة تالفة لن تُسلَّم: السعر للقطع الصالحة ($total).';
+  }
+
+  @override
+  String get telChoisirOuvrier => 'اختر العامل';
+
+  @override
+  String get telAucunOuvrierAide =>
+      'لا يوجد عامل مؤهَّل لهذه الآلة. اختر آلة أخرى، أو أضفها إلى عامل من الإعدادات على الحاسوب.';
+
+  @override
+  String telBonjour(String nom) {
+    return 'مرحبا $nom';
+  }
+
+  @override
+  String telAutresRoles(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n دورا آخر',
+      few: '$n أدوار أخرى',
+      two: 'دوران آخران',
+      one: 'دور آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telAccueil => 'الرئيسية';
+
+  @override
+  String get telMesEcrans => 'شاشاتي';
+
+  @override
+  String get telMesEcransAide => 'فقط ما فتحه لك المسؤول';
+
+  @override
+  String get telScanner => 'مسح QR';
+
+  @override
+  String get telConnecte => 'متصل';
+
+  @override
+  String telAEnvoyer(int n) {
+    return '$n للإرسال';
+  }
+
+  @override
+  String get telChercherPiece => 'ابحث عن قطعة أو عميل…';
+
+  @override
+  String get telChercherPieceSeule => 'ابحث عن قطعة…';
+
+  @override
+  String get telAFaire => 'للإنجاز الآن';
+
+  @override
+  String get telToutFait => 'لا شيء ينتظر، كل شيء منجز.';
+
+  @override
+  String get telRetards => 'متأخرة';
+
+  @override
+  String telPlusAncienne(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'الأقدم: $n يوما',
+      few: 'الأقدم: $n أيام',
+      two: 'الأقدم: يومان',
+      one: 'الأقدم: يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telTitreAffectation => 'للتوزيع';
+
+  @override
+  String get telAideAffectation => 'جاهزة وبلا آلة';
+
+  @override
+  String get telTitrePreparation => 'للتحضير';
+
+  @override
+  String get telAidePreparation => 'المخطط والـ gamme والخام';
+
+  @override
+  String get telTitreAchats => 'للشراء';
+
+  @override
+  String get telAideAchats => 'مادة ناقصة';
+
+  @override
+  String get telTitreControle => 'للمراقبة';
+
+  @override
+  String get telAideControle => 'أنهاها العمال';
+
+  @override
+  String get telTitreLivraison => 'للتسليم';
+
+  @override
+  String get telAideLivraison => 'مراقَبة وجاهزة';
+
+  @override
+  String get telTitreCommandes => 'طلبات للتأكيد';
+
+  @override
+  String get telAideCommandes => 'لم تُرسل بعد إلى الورشة';
+
+  @override
+  String get telTitreSousTraitance => 'المناولة';
+
+  @override
+  String get telAideSousTraitance => 'للإرسال، أو عودة متأخرة';
+
+  @override
+  String get telTitreTarification => 'أسعار للتحديد';
+
+  @override
+  String get telAideTarification => 'مراقَبة وبلا سعر';
+
+  @override
+  String get telTitrePaiement => 'للتحصيل';
+
+  @override
+  String get telAidePaiement => 'وصولات تسليم غير مدفوعة';
+
+  @override
+  String get telAtelierMaintenant => 'الورشة الآن';
+
+  @override
+  String get telEnMarche => 'تعمل';
+
+  @override
+  String get telEnPauseMin => 'متوقفة مؤقتا';
+
+  @override
+  String get telLibres => 'حرة';
+
+  @override
+  String get telEnPanne => 'معطلة';
+
+  @override
+  String get telGroupeAtelier => 'الورشة';
+
+  @override
+  String get telGroupeCommandes => 'الطلبات والمادة';
+
+  @override
+  String get telGroupeArgent => 'المال';
+
+  @override
+  String get telGroupeReglages => 'الإعدادات';
+
+  @override
+  String telRetardJours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'متأخرة بـ $n يوما',
+      few: 'متأخرة بـ $n أيام',
+      two: 'متأخرة بيومين',
+      one: 'متأخرة بيوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telAujourdhui => 'اليوم';
+
+  @override
+  String telDansJours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'بعد $n يوما',
+      few: 'بعد $n أيام',
+      two: 'بعد يومين',
+      one: 'بعد يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String telNbPieces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n قطعة',
+      few: '$n قطع',
+      two: 'قطعتان',
+      one: 'قطعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get telPlanJoint => 'المخطط مرفق';
+
+  @override
+  String get telPiecesMot => 'قطع';
+
+  @override
+  String telMinutes(int n) {
+    return '$n د';
+  }
+
+  @override
+  String get telParPiece => 'للقطعة';
+
+  @override
+  String get telEnsuite => 'بعدها';
+
+  @override
+  String telMinutesTexte(String m) {
+    return '$m د';
+  }
+
+  @override
+  String demoMasqueeTravail(int n) {
+    return 'مخفي: $n commande جارية. يعود وضع الديمو عندما تنتهي أو تُلغى، حتى لا يختلط بعملك.';
+  }
+
+  @override
+  String get pinSansTelephone => 'فارغ: بلا هاتف، fiche ورقية';
+
+  @override
+  String get receptionFournisseurTitre => 'استلام المادة';
+
+  @override
+  String auMaximum(int n) {
+    return '$n على الأكثر';
+  }
+
+  @override
+  String tropRecues(int recues, int envoyees) {
+    return 'أدخلت $recues بينما أُرسلت $envoyees فقط';
+  }
+
+  @override
+  String get remiseTropGrande => 'الخصم أكبر من مجموع الـ BL';
+
+  @override
+  String controleReste(int n, int m) {
+    return 'قُبلت $n، وبقيت $m للمراقبة';
+  }
+
+  @override
+  String photoDu(String date) {
+    return 'صورة $date';
+  }
+
+  @override
+  String voirPhotos(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'عرض $n صورة',
+      few: 'عرض $n صور',
+      two: 'عرض الصورتين',
+      one: 'عرض الصورة',
+    );
+    return '$_temp0';
   }
 }

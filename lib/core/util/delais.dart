@@ -17,3 +17,9 @@ DateTime delaiDuJour(DateTime jour) => DateTime(jour.year, jour.month, jour.day,
 /// Le délai ne compte que tant que la pièce n'est pas fabriquée et livrée.
 bool delaiSuivi({required String statut, required String etape}) =>
     statut == 'active' && !const {'livraison', 'paiement', 'archive'}.contains(etape);
+
+/// Jours de calendrier entre aujourd'hui et le délai (heure locale) : 0 = aujourd'hui, -3 = trois jours de retard.
+int joursAvant(DateTime delai, DateTime maintenant) {
+  final d = delai.toLocal(), n = maintenant.toLocal();
+  return DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(n.year, n.month, n.day)).inDays;
+}

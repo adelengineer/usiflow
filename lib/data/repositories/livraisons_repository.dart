@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
+import '../../core/util/periode.dart';
+import '../../core/util/recherche_sql.dart';
 import '../../domain/etapes.dart';
 import '../db/database.dart';
 import 'commandes_repository.dart';
@@ -10,14 +12,24 @@ import 'historique_repository.dart';
 
 /// Pièce prête à livrer (acceptée au contrôle, pas encore toute livrée).
 class PieceALivrer {
-  const PieceALivrer({required this.piece, required this.clientId, required this.societe, required this.commandeNumero});
+  const PieceALivrer({
+    required this.piece,
+    required this.clientId,
+    required this.societe,
+    required this.commandeNumero,
+    required this.delai,
+  });
   final Piece piece;
   final String clientId;
   final String societe;
   final String commandeNumero;
+  final DateTime delai;
 
   int get disponible => piece.quantiteAcceptee - piece.quantiteLivree;
 }
+
+/// Où en est le paiement d'un BL. [sansObjet] : annulé, sans prix, ou rien à payer.
+enum EtatPaiementBl { sansObjet, nonPaye, partiel, paye, perte }
 
 class BonLivraison {
   const BonLivraison({
@@ -27,8 +39,31 @@ class BonLivraison {
     this.derogations = const {},
     this.tracabilite = const {},
     this.bcClients = const [],
+    this.paye = 0,
+    this.aPayer,
+    this.enPerte = false,
+    this.chequeEnAttente = false,
   });
   final Livraison livraison;
+
+  /// Déjà payé (DA) et total dû (TTC si une facture avec TVA existe).
+  final double paye;
+  final double? aPayer;
+
+  /// Une partie a été passée en perte / un chèque reçu n'est pas encore encaissé.
+  final bool enPerte, chequeEnAttente;
+
+  double get reste {
+    final r = (aPayer ?? montant) - paye;
+    return r < 0.5 ? 0 : r;
+  }
+
+  EtatPaiementBl get etatPaiement {
+    if (annule || (aPayer ?? montant) < 0.5) return EtatPaiementBl.sansObjet;
+    if (reste == 0) return enPerte ? EtatPaiementBl.perte : EtatPaiementBl.paye;
+    return paye >= 0.5 ? EtatPaiementBl.partiel : EtatPaiementBl.nonPaye;
+  }
+
   final String societe;
   final List<({String pieceId, String numero, String designation, int quantite, double? prixUnitaire})> lignes;
 
@@ -74,7 +109,8 @@ class LivraisonsRepository {
   Stream<List<PieceALivrer>> surveillerALivrer() => db
       .customSelect(
         '''
-SELECT p.*, c.client_id AS client_id, cl.societe AS societe, IFNULL(c.numero, c.numero_provisoire) AS cmd
+SELECT p.*, c.client_id AS client_id, cl.societe AS societe, IFNULL(c.numero, c.numero_provisoire) AS cmd,
+  IFNULL(p.delai, c.delai) AS delai_eff
 FROM piece p JOIN commande c ON c.id = p.commande_id JOIN client cl ON cl.id = c.client_id
 WHERE p.supprime = 0 AND p.statut = 'active' AND p.quantite_acceptee > p.quantite_livree
   -- Livraison partielle des pièces déjà acceptées, même si le reste est en retouche.
@@ -91,76 +127,130 @@ ORDER BY cl.societe, p.numero''',
               clientId: r.read<String>('client_id'),
               societe: r.read<String>('societe'),
               commandeNumero: r.readNullable<String>('cmd') ?? '—',
+              delai: DateTime.parse(r.read<String>('delai_eff')),
             ),
         ],
       );
 
   /// Derniers BL ; [livraisonId] : ce seul BL (facture d'un BL ancien sans tout charger).
-  Stream<List<BonLivraison>> surveillerBons({int limite = 100, String? livraisonId}) => db
-      .customSelect(
-        '''
+  /// [filtre] : cherche dans TOUS les BL (n°, client, réceptionnaire, pièces livrées), pas
+  /// seulement dans les [limite] derniers.
+  Stream<List<BonLivraison>> surveillerBons({
+    int limite = 100,
+    String? livraisonId,
+    String filtre = '',
+    String? clientId,
+    Periode? periode,
+    bool parClient = true,
+  }) {
+    final f = conditionRecherche(filtre, [
+      'l.numero_bl',
+      if (parClient) 'cl.societe',
+      'l.recu_par',
+      "(SELECT group_concat(IFNULL(p.numero, '') || ' ' || p.designation || ' ' || IFNULL(p.reference, ''), ' ') FROM livraison_ligne ll "
+          'JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id = l.id AND ll.supprime = 0)',
+      "(SELECT group_concat(f.numero, ' ') FROM facture f WHERE f.livraison_id = l.id AND f.supprime = 0)",
+    ], premiere: 6);
+    return db
+        .customSelect(
+          '''
 SELECT l.*, cl.societe AS societe FROM livraison l JOIN client cl ON cl.id = l.client_id
-WHERE l.supprime = 0 AND (?2 IS NULL OR l.id = ?2) ORDER BY l.date DESC LIMIT ?1''',
-        variables: [Variable.withInt(limite), Variable<String>(livraisonId)],
-        readsFrom: {db.livraisons, db.clients, db.livraisonLignes, db.achats, db.commandes},
-      )
-      .watch()
-      .asyncMap((rows) async {
-        final bons = <BonLivraison>[];
-        for (final r in rows) {
-          final l = db.livraisons.map(r.data);
-          final lignes = await db
-              .customSelect(
-                '''
+WHERE l.supprime = 0 AND (?2 IS NULL OR l.id = ?2) AND (?3 IS NULL OR l.client_id = ?3)
+  AND (?4 IS NULL OR l.date >= ?4) AND (?5 IS NULL OR l.date < ?5) AND (${f.sql})
+ORDER BY l.date DESC, l.numero_bl DESC LIMIT ?1''',
+          variables: [
+            Variable.withInt(limite),
+            Variable<String>(livraisonId),
+            Variable<String>(clientId),
+            Variable<String>(periode?.sqlDebut),
+            Variable<String>(periode?.sqlFin),
+            ...f.variables,
+          ],
+          readsFrom: {db.livraisons, db.clients, db.livraisonLignes, db.achats, db.commandes, db.paiements, db.factures},
+        )
+        .watch()
+        .asyncMap((rows) async {
+          final bons = <BonLivraison>[];
+          for (final r in rows) {
+            final l = db.livraisons.map(r.data);
+            final lignes = await db
+                .customSelect(
+                  '''
 SELECT ll.piece_id AS pid, IFNULL(p.numero, '—') AS numero, p.designation, ll.quantite, ll.prix_unitaire,
   (SELECT SUM(c.quantite_rejetee) FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 AND c.resultat = 'derogation') AS derog,
   (SELECT group_concat(DISTINCT c.derogation_accord) FROM controle c WHERE c.piece_id = p.id AND c.supprime = 0 AND c.resultat = 'derogation') AS derog_qui,
   (SELECT group_concat(DISTINCT a.numero_coulee) FROM achat a WHERE a.piece_id = p.id AND a.supprime = 0 AND a.statut <> 'annule' AND a.numero_coulee IS NOT NULL) AS coulees,
   (SELECT group_concat(DISTINCT a.numero_certificat) FROM achat a WHERE a.piece_id = p.id AND a.supprime = 0 AND a.statut <> 'annule' AND a.numero_certificat IS NOT NULL) AS certificats
 FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id = ?1 AND ll.supprime = 0''',
-                variables: [Variable.withString(l.id)],
-              )
-              .get();
-          final bc = await db
-              .customSelect(
-                'SELECT DISTINCT c.bc_client AS bc FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id JOIN commande c ON c.id = p.commande_id '
-                'WHERE ll.livraison_id = ?1 AND ll.supprime = 0 AND c.bc_client IS NOT NULL ORDER BY c.bc_client',
-                variables: [Variable.withString(l.id)],
-              )
-              .get();
-          bons.add(
-            BonLivraison(
-              livraison: l,
-              societe: r.read<String>('societe'),
-              bcClients: [for (final x in bc) x.read<String>('bc')],
-              derogations: {
-                for (final x in lignes)
-                  if ((x.readNullable<int>('derog') ?? 0) > 0)
-                    x.read<String>('numero'): (n: x.read<int>('derog'), qui: x.readNullable<String>('derog_qui') ?? ''),
-              },
-              tracabilite: {
-                for (final x in lignes)
-                  if (x.readNullable<String>('coulees') != null || x.readNullable<String>('certificats') != null)
-                    x.read<String>('numero'): (
-                      coulees: x.readNullable<String>('coulees')?.replaceAll(',', ', '),
-                      certificats: x.readNullable<String>('certificats')?.replaceAll(',', ', '),
+                  variables: [Variable.withString(l.id)],
+                )
+                .get();
+            final bc = await db
+                .customSelect(
+                  'SELECT DISTINCT c.bc_client AS bc FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id JOIN commande c ON c.id = p.commande_id '
+                  'WHERE ll.livraison_id = ?1 AND ll.supprime = 0 AND c.bc_client IS NOT NULL ORDER BY c.bc_client',
+                  variables: [Variable.withString(l.id)],
+                )
+                .get();
+            final paiement = await encaissements.detail(l.id);
+            bons.add(
+              BonLivraison(
+                livraison: l,
+                paye: paiement.paye,
+                aPayer: paiement.aPayer,
+                enPerte: paiement.paiements.any((x) => x.mode == 'perte'),
+                chequeEnAttente: paiement.paiements.any((x) => x.mode == 'cheque' && x.chequeStatut == 'recu'),
+                societe: r.read<String>('societe'),
+                bcClients: [for (final x in bc) x.read<String>('bc')],
+                derogations: {
+                  for (final x in lignes)
+                    if ((x.readNullable<int>('derog') ?? 0) > 0)
+                      x.read<String>('numero'): (n: x.read<int>('derog'), qui: x.readNullable<String>('derog_qui') ?? ''),
+                },
+                tracabilite: {
+                  for (final x in lignes)
+                    if (x.readNullable<String>('coulees') != null || x.readNullable<String>('certificats') != null)
+                      x.read<String>('numero'): (
+                        coulees: x.readNullable<String>('coulees')?.replaceAll(',', ', '),
+                        certificats: x.readNullable<String>('certificats')?.replaceAll(',', ', '),
+                      ),
+                },
+                lignes: [
+                  for (final x in lignes)
+                    (
+                      pieceId: x.read<String>('pid'),
+                      numero: x.read<String>('numero'),
+                      designation: x.read<String>('designation'),
+                      quantite: x.read<int>('quantite'),
+                      prixUnitaire: x.readNullable<double>('prix_unitaire'),
                     ),
-              },
-              lignes: [
-                for (final x in lignes)
-                  (
-                    pieceId: x.read<String>('pid'),
-                    numero: x.read<String>('numero'),
-                    designation: x.read<String>('designation'),
-                    quantite: x.read<int>('quantite'),
-                    prixUnitaire: x.readNullable<double>('prix_unitaire'),
-                  ),
-              ],
-            ),
-          );
-        }
-        return bons;
-      });
+                ],
+              ),
+            );
+          }
+          return bons;
+        });
+  }
+
+  /// Clients ayant au moins un BL (filtre « Client »).
+  Stream<Map<String, String>> surveillerClientsBons() => db
+      .customSelect(
+        'SELECT cl.id AS id, cl.societe AS societe FROM client cl WHERE cl.id IN (SELECT l.client_id FROM livraison l WHERE l.supprime = 0) ORDER BY cl.societe',
+        readsFrom: {db.livraisons, db.clients},
+      )
+      .watch()
+      .map((rows) => {for (final r in rows) r.read<String>('id'): r.read<String>('societe')});
+
+  /// Dernier BL valide d'une pièce (« Aller à la pièce » à l'étape Paiement).
+  Future<String?> dernierBonDeLaPiece(String pieceId) async =>
+      (await db
+              .customSelect(
+                "SELECT l.id AS id FROM livraison_ligne ll JOIN livraison l ON l.id = ll.livraison_id "
+                "WHERE ll.piece_id = ?1 AND ll.supprime = 0 AND l.supprime = 0 AND l.statut = 'valide' ORDER BY l.date DESC LIMIT 1",
+                variables: [Variable.withString(pieceId)],
+              )
+              .getSingleOrNull())
+          ?.read<String>('id');
 
   /// Crée un BL pour un client. Seul le Serveur numérote (pas de BL provisoire, § 7).
   Future<String> creerBl({
@@ -190,7 +280,7 @@ FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id
       }
       pieces.add(p);
     }
-    final numero = await numerotation.prochainBl();
+    final numero = await numerotation.prochainBl(demo: await numerotation.toutDemo(lignes.keys));
     final id =
         (await db
                 .into(db.livraisons)
@@ -242,7 +332,9 @@ FROM livraison_ligne ll JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id
         action: 'livraison',
         details: {'bl': numero, 'quantite': q},
       );
-      if (livree >= p.quantite - await flux.quantiteRebut(p.id) && p.etapeActuelle == EtapeCode.livraison.name) {
+      if (livree >= p.quantiteAcceptee &&
+          livree >= p.quantite - await flux.quantiteRebut(p.id) &&
+          p.etapeActuelle == EtapeCode.livraison.name) {
         await flux.avancer(p.id, acteur: acteur, details: {'bl': numero});
       }
     }

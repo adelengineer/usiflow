@@ -72,7 +72,7 @@ class _LigneOp {
   bool externe;
   final TextEditingController fournisseur;
 
-  double? get minutesValeur => double.tryParse(minutes.text.trim().replaceAll(',', '.'));
+  double? get minutesValeur => lireNombre(minutes.text);
   void dispose() {
     description.dispose();
     minutes.dispose();
@@ -235,7 +235,7 @@ class _GammeDialogState extends ConsumerState<GammeDialog> {
                                     key: Key('gamme-min-$i'),
                                     controller: _ops[i].minutes,
                                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                                    inputFormatters: saisieNombre,
                                     decoration: InputDecoration(labelText: l.minParPiece, isDense: true),
                                   ),
                                 ),

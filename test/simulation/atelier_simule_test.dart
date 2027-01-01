@@ -29,6 +29,8 @@ import '../helpers.dart';
 /// Un appareil de l'atelier (poste client ou téléphone) avec SA base et SON horloge.
 class Appareil {
   Appareil(this.id, this.type, this.db, this.horloge, this.sync) {
+    // Comme dans l'application : les dépôts travaillent à l'heure du Serveur.
+    final horloge = sync.horloge;
     historique = HistoriqueRepository(db, horloge: horloge);
     flux = FluxRepository(db, historique, horloge: horloge);
     atelier = AtelierRepository(db, historique, flux, horloge: horloge);
@@ -66,8 +68,8 @@ class Atelier {
   final machines = <String, String>{};
   final appareils = <Appareil>[];
 
-  Future<void> demarrer() async {
-    s = await Contexte.creer();
+  Future<void> demarrer({AppDatabase? base}) async {
+    s = base == null ? await Contexte.creer() : Contexte(base);
     resp = Acteur(utilisateurId: await s.creerAdmin(), appareilId: 'srv');
     for (final n in ['Karim', 'Yacine', 'Sofiane', 'Amine']) {
       ouvriers[n] = await s.creerOuvrier(n, pin: '1111');
@@ -104,7 +106,7 @@ class Atelier {
     await http.demarrer(port: 0, adresse: InternetAddress.loopbackIPv4);
   }
 
-  Future<Appareil> appareil(String id, String type, {Duration decalage = Duration.zero}) async {
+  Future<Appareil> appareil(String id, String type, {Duration decalage = Duration.zero, int? port}) async {
     final db = await baseDeTest(serveur: false);
     final client = ClientServeur(hote: '127.0.0.1', port: http.port!);
     final jeton = await client.appairer(
@@ -116,7 +118,8 @@ class Atelier {
       versionApp: '0.3.30',
     );
     final h = HorlogeFixe(s.horloge.maintenant().add(decalage));
-    final sync = ServiceSynchronisation(db: db, client: client, appareilId: id, jeton: jeton, versionApp: '0.3.30', horloge: h);
+    final reseau = port == null ? client : ClientServeur(hote: '127.0.0.1', port: port); // à travers un mauvais réseau
+    final sync = ServiceSynchronisation(db: db, client: reseau, appareilId: id, jeton: jeton, versionApp: '0.3.30', horloge: HorlogePartagee(h));
     final a = Appareil(id, type, db, h, sync);
     await a.synchro();
     appareils.add(a);
@@ -284,14 +287,62 @@ void main() {
     expect(piece.etapeActuelle, 'controle');
   });
 
+  // ----------------------------------------------------------------- H : horloges fausses
+  for (final decalage in const [Duration(minutes: -20), Duration(hours: -26), Duration(hours: 5)]) {
+    test('H1 DÉBUT au PC, FIN sur un téléphone décalé de ${decalage.inMinutes} min : terminé, 10 min comptées', () async {
+      final p = await w.pieceEnFabrication(quantite: 2);
+      final a = await w.atelier.affecter(pieceId: p, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, acteur: w.resp);
+      final t = await w.appareil('tel-karim', 'telephone', decalage: decalage);
+      await w.atelier.demarrerBureau(a, heure: w.s.horloge.maintenant(), acteur: w.resp);
+      await t.synchro();
+      w.avancer(const Duration(minutes: 10));
+      await t.atelier.fin(a, quantite: 2, acteur: ouv(w, 'Karim', t));
+      await w.toutSynchroniser();
+      final af = await (w.s.db.select(w.s.db.affectations)..where((x) => x.id.equals(a))).getSingle();
+      expect(af.statut, 'terminee');
+      expect((await w.flux.piece(p)).etapeActuelle, 'controle');
+      final pts = await (w.s.db.select(w.s.db.pointages)..orderBy([(x) => OrderingTerm.asc(x.horodatage)])).get();
+      expect(pts.map((x) => x.type), ['debut', 'fin']);
+      expect(pts.last.horodatage.difference(pts.first.horodatage), const Duration(minutes: 10));
+    });
+  }
+
+  test('H2 poste client en retard de 20 min : sa modification faite APRÈS celle du PC est gardée', () async {
+    final poste = await w.appareil('poste-1', 'poste_client', decalage: const Duration(minutes: -20));
+    final clients = ClientsRepository(w.s.db, w.s.historique, horloge: w.s.horloge);
+    await clients.modifier(w.clientId, const SaisieClient(societe: 'Sonatrach Blida'), acteur: w.resp);
+    await poste.synchro();
+    w.avancer(const Duration(minutes: 5));
+    await poste.clients.modifier(w.clientId, const SaisieClient(societe: 'Sonatrach Alger'), acteur: Acteur(appareilId: poste.id));
+    await poste.synchro();
+    final c = await (w.s.db.select(w.s.db.clients)..where((x) => x.id.equals(w.clientId))).getSingle();
+    expect(c.societe, 'Sonatrach Alger');
+  });
+
+  test('H3 téléphone dont l’heure est réparée hors ligne entre DÉBUT et FIN : la FIN reste après le DÉBUT, à vérifier', () async {
+    final p = await w.pieceEnFabrication(quantite: 2);
+    final a = await w.atelier.affecter(pieceId: p, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, acteur: w.resp);
+    final t = await w.appareil('tel-karim', 'telephone');
+    t.horloge.avancer(const Duration(hours: 2)); // heure changée à la main, hors ligne
+    await t.atelier.debut(a, acteur: ouv(w, 'Karim', t));
+    t.horloge.avancer(const Duration(hours: -2)); // puis remise
+    w.avancer(const Duration(minutes: 30));
+    await t.atelier.fin(a, quantite: 2, acteur: ouv(w, 'Karim', t));
+    await w.toutSynchroniser();
+    final af = await (w.s.db.select(w.s.db.affectations)..where((x) => x.id.equals(a))).getSingle();
+    expect(af.statut, 'terminee');
+    final fin = await (w.s.db.select(w.s.db.pointages)..where((x) => x.type.equals('fin'))).getSingle();
+    expect(fin.aVerifier, isTrue);
+  });
+
   // ----------------------------------------------------------------- B5
   test('B5 deux postes clients hors ligne encaissent le même BL → paiement en double ?', () async {
     final p = await w.pieceEnFabrication(quantite: 2);
     final a = await w.atelier.affecter(pieceId: p, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, acteur: w.resp);
     await w.atelier.saisirFiche(
       a,
-      debut: w.s.horloge.maintenant(),
-      fin: w.s.horloge.maintenant().add(const Duration(hours: 1)),
+      debut: w.s.horloge.maintenant().subtract(const Duration(hours: 1)),
+      fin: w.s.horloge.maintenant(),
       quantite: 2,
       acteur: w.resp,
     );
@@ -329,6 +380,45 @@ void main() {
     expect(alertes.map((a) => a.type), contains('conflit_synchro'), reason: 'le bureau est prévenu');
     final total = (await w.s.db.select(w.s.db.paiements).get()).fold<double>(0, (a, p) => a + p.montant);
     expect(total, 20000, reason: 'aucun argent perdu');
+  });
+
+  test('BL encaissé hors ligne mais annulé entre-temps sur le PC Serveur → la pièce reste à livrer, l’argent en crédit', () async {
+    final p = await w.pieceEnFabrication(quantite: 2);
+    final a = await w.atelier.affecter(pieceId: p, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, acteur: w.resp);
+    await w.atelier.saisirFiche(
+      a,
+      debut: w.s.horloge.maintenant().subtract(const Duration(hours: 1)),
+      fin: w.s.horloge.maintenant(),
+      quantite: 2,
+      acteur: w.resp,
+    );
+    await w.flux.enregistrerControle(p, quantiteControlee: 2, acteur: w.resp);
+    while ((await w.flux.piece(p)).etapeActuelle == 'controle') {
+      await w.flux.avancer(p, acteur: w.resp);
+    }
+    await w.flux.fixerPrix(p, prixUnitaire: 5000, acteur: w.resp);
+    while ((await w.flux.piece(p)).etapeActuelle != 'livraison') {
+      await w.flux.avancer(p, acteur: w.resp);
+    }
+    await w.livraisons.creerBl(clientId: w.clientId, quantites: {p: 2}, surServeur: true, acteur: w.resp);
+    final bl = (await w.s.db.select(w.s.db.livraisons).get()).single.id;
+    final caisse = await w.appareil('poste-caisse', 'poste_client');
+    await caisse.encaissements.enregistrer(
+      livraisonId: bl,
+      montant: 10000,
+      mode: 'especes',
+      acteur: const Acteur(appareilId: 'poste-caisse'),
+    );
+    await w.livraisons.annulerBl(bl, motif: 'erreur', acteur: w.resp);
+    w.avancer(const Duration(minutes: 5));
+    await w.toutSynchroniser();
+    final x = await w.flux.piece(p);
+    expect((x.etapeActuelle, x.quantiteAcceptee, x.quantiteLivree), ('livraison', 2, 0));
+    expect((await caisse.flux.piece(p)).etapeActuelle, 'livraison', reason: 'le poste voit la même chose');
+    expect(await w.encaissements.creditClient(w.clientId), 10000, reason: 'aucun argent perdu');
+    await w.livraisons.creerBl(clientId: w.clientId, quantites: {p: 2}, surServeur: true, acteur: w.resp);
+    expect((await w.flux.piece(p)).etapeActuelle, 'archive', reason: 'le crédit paie le nouveau BL tout seul');
+    expect(await w.encaissements.creditClient(w.clientId), 0);
   });
 
   // ----------------------------------------------------------------- B6

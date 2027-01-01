@@ -12,6 +12,7 @@ import '../../providers.dart';
 import '../commun/erreurs.dart';
 import '../commun/widgets.dart';
 import 'machines_tab.dart';
+import '../commun/saisie_nombres.dart';
 
 final rolesActifsProvider = FutureProvider<List<Role>>((ref) => ref.watch(rolesRepoProvider).rolesActifs());
 
@@ -98,6 +99,7 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
     final l = context.l10n;
     final roles = ref.watch(rolesActifsProvider).value ?? const [];
     final machines = ref.watch(machinesActivesProvider).value ?? const [];
+    final ouvrier = _roles.isNotEmpty && roles.where((r) => _roles.contains(r.id)).every((r) => r.modele == 'ouvrier');
     final conserver = _edition ? l.motDePasseConserver : null;
     return AlertDialog(
       title: Text(_edition ? l.modifierUtilisateur : l.nouvelUtilisateur),
@@ -105,6 +107,8 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
         width: 560,
         child: Form(
           key: _form,
+          // Une erreur affichée s'efface dès que la valeur est corrigée.
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -153,6 +157,7 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
                     for (final d in machines)
                       FilterChip(
                         key: Key('u-machine-${d.machine.id}'),
+                        showCheckmark: false,
                         avatar: const Icon(Icons.precision_manufacturing_outlined, size: 16),
                         label: Text(d.machine.nom),
                         selected: _machines.contains(d.machine.id),
@@ -195,8 +200,15 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
                         controller: _pin,
                         obscureText: true,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(AppConfig.longueurPin)],
-                        decoration: InputDecoration(labelText: l.pin(AppConfig.longueurPin), helperText: conserver),
+                        inputFormatters: [
+                          const ChiffresLatins(),
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(AppConfig.longueurPin),
+                        ],
+                        decoration: InputDecoration(
+                          labelText: l.pin(AppConfig.longueurPin),
+                          helperText: conserver ?? (ouvrier ? l.pinSansTelephone : null),
+                        ),
                         validator: (v) =>
                             (v == null || v.isEmpty || ReglesSecrets.pinValide(v)) ? null : l.erreurPin(AppConfig.longueurPin),
                       ),

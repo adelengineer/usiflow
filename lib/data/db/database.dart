@@ -115,17 +115,19 @@ class AppDatabase extends _$AppDatabase {
   /// [migration] (jamais de modification silencieuse). Une sauvegarde est
   /// faite avant chaque migration (voir README).
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) async {
+    // Une seule transaction : une écriture sur le disque au lieu d'une par table (premier
+    // démarrage lent sur un vieux disque), et rien à moitié créé si le courant est coupé.
+    onCreate: (m) => transaction(() async {
       await m.createAll();
       await installerDeclencheursRevision();
       await ecrireEtat('rev_courante', '0');
       // Pas de données initiales ici : seul le Serveur les crée (activerModeServeur).
       // Un appareil client reçoit celles du Serveur, avec les mêmes identifiants.
-    },
+    }),
     onUpgrade: (m, from, to) async {
       // v2 : déclencheurs de la file d'envoi (synchro montante) — aucune table modifiée.
       // v3 : fichiers joints à une pièce (plans, photos, CAO).
@@ -298,8 +300,16 @@ class AppDatabase extends _$AppDatabase {
         final cols = await customSelect('PRAGMA table_info(pointage)').get();
         if (!cols.any((x) => x.read<String>('name') == 'ecart_flux')) await m.addColumn(pointages, pointages.ecartFlux);
       }
+      if (from < 17) {
+        final cols = await customSelect('PRAGMA table_info(utilisateur)').get();
+        if (!cols.any((x) => x.read<String>('name') == 'acces')) await m.addColumn(utilisateurs, utilisateurs.acces);
+      }
       // Toujours : déclencheurs recréés avec les nouvelles colonnes.
       await installerDeclencheursRevision();
+      // v17 — le bureau aussi se connecte au téléphone : les comptes repartent vers les téléphones.
+      if (from < 17 && (await customSelect("SELECT valeur FROM sync_etat WHERE cle = 'est_serveur'").getSingleOrNull())?.read<String>('valeur') == '1') {
+        await customStatement('UPDATE utilisateur SET actif = actif');
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ${clesEtrangeres ? 'ON' : 'OFF'}');
@@ -314,8 +324,32 @@ class AppDatabase extends _$AppDatabase {
       for (final t in tablesSynchronisees) {
         await customStatement('CREATE INDEX IF NOT EXISTS idx_${t}_rev_sync ON $t (rev)');
       }
+      await reparerClientsCaches();
     },
   );
+
+  /// v0.3.36 — « Retirer la démo » (≤ v0.3.35) supprimait aussi un client de démo sur
+  /// lequel l'utilisateur avait créé de vraies commandes : la commande gardait un client
+  /// caché, absent de la liste Clients. Le retrait normal d'un client qui a des commandes
+  /// l'archive (jamais supprime = 1) : un client supprimé encore utilisé ne peut venir que
+  /// de là. Il est remis. Serveur seulement (les appareils le reçoivent par la synchro).
+  Future<int> reparerClientsCaches() async {
+    final serveur = await customSelect("SELECT valeur FROM sync_etat WHERE cle = 'est_serveur'").getSingleOrNull();
+    if (serveur?.read<String>('valeur') != '1') return 0;
+    final usages = <String>[];
+    for (final t in tablesSynchronisees) {
+      if (t == 'client' || t == 'client_contact') continue;
+      for (final fk in await customSelect('PRAGMA foreign_key_list("$t")').get()) {
+        if (fk.read<String>('table') == 'client') usages.add('SELECT "${fk.read<String>('from')}" FROM "$t" WHERE supprime = 0');
+      }
+    }
+    if (usages.isEmpty) return 0;
+    return customUpdate(
+      'UPDATE client SET supprime = 0 WHERE supprime = 1 AND fusionne_dans IS NULL AND id IN (${usages.join(' UNION ')})',
+      updates: {clients},
+      updateKind: UpdateKind.update,
+    );
+  }
 
   /// Index de performance créés à l'ouverture (IF NOT EXISTS : rien à migrer).
   static const indexPerformance = [

@@ -347,6 +347,15 @@ class RecepteurEnvois {
     var permises = limitees;
     if (t == 'historique' && ReglesEnvoi.historiqueIgnore(l.donnees, typeAppareil)) return null;
     final donneesRecues = {...l.donnees};
+    // Appareil en avance : une ligne datée du futur bloquerait les modifications suivantes.
+    final limite = reconciliation.horloge.maintenant().add(const Duration(minutes: 1));
+    bool future(Object? v) => v is String && (DateTime.tryParse(v)?.isAfter(limite) ?? false);
+    if (future(donneesRecues['updated_at'])) donneesRecues['updated_at'] = reconciliation.horloge.maintenant().toIso8601String();
+    if (t == 'pointage') {
+      if (existante == null && future(donneesRecues['horodatage'])) donneesRecues['a_verifier'] = 1;
+      // Envoi répété (réponse perdue) : seul le bureau lève un « à vérifier ».
+      if (typeAppareil == 'telephone' && existante?.data['a_verifier'] == 1) donneesRecues.remove('a_verifier');
+    }
     if (existante != null && t == 'affectation' && (existante.data['statut'] == 'retiree' || existante.data['supprime'] == 1)) {
       // Retirée par le bureau : reste retirée (le travail fait est signalé, pas effacé).
       donneesRecues

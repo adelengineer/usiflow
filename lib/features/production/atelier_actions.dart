@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +8,7 @@ import '../../providers.dart';
 import '../commun/widgets.dart';
 import '../settings/machines_tab.dart' show machinesActivesProvider;
 import 'commun_production.dart';
+import '../commun/saisie_nombres.dart';
 
 /// Actions du répartiteur sur un travail ou une file : interrompre pour une urgence,
 /// transférer à un autre ouvrier / une autre machine, déplacer toute une file.
@@ -56,7 +56,7 @@ Future<int?> _demanderEntier(
     builder: (context) => StatefulBuilder(
       builder: (context, setState) {
         final l = context.l10n;
-        final n = int.tryParse(c.text) ?? 0;
+        final n = lireEntier(c.text) ?? 0;
         final ok = n >= 0 && n <= max;
         return AlertDialog(
           title: Text(titre),
@@ -66,7 +66,7 @@ Future<int?> _demanderEntier(
               key: Key(cle),
               controller: c,
               autofocus: true,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: saisieEntier,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: libelle,
@@ -116,7 +116,7 @@ class _TransfertDialogState extends ConsumerState<_TransfertDialog> {
     final machines = (ref.watch(machinesActivesProvider).value ?? const <MachineDetail>[]).where((m) => !m.enPanne).toList();
     final m = machines.where((x) => x.machine.id == _machine).firstOrNull;
     final ouvriers = m?.ouvriers ?? const [];
-    final faite = int.tryParse(_faite.text) ?? 0;
+    final faite = lireEntier(_faite.text) ?? 0;
     final valide =
         _ouvrier != null &&
         ouvriers.any((o) => o.id == _ouvrier) &&
@@ -136,7 +136,16 @@ class _TransfertDialogState extends ConsumerState<_TransfertDialog> {
               key: const Key('transfert-machine'),
               initialValue: _machine,
               decoration: InputDecoration(labelText: l.versMachine),
-              items: [for (final x in machines) DropdownMenuItem(value: x.machine.id, child: Text(x.machine.nom))],
+              itemHeight: null,
+              selectedItemBuilder: (_) => [for (final x in machines) Text(x.machine.nom, overflow: TextOverflow.ellipsis)],
+              isExpanded: true,
+              items: [
+                for (final x in machines)
+                  DropdownMenuItem(
+                    value: x.machine.id,
+                    child: MachineEtOuvriers(machine: x.machine.nom, ouvriers: [for (final o in x.ouvriers) o.nom]),
+                  ),
+              ],
               onChanged: (v) => setState(() {
                 _machine = v ?? _machine;
                 _ouvrier = null;
@@ -155,7 +164,7 @@ class _TransfertDialogState extends ConsumerState<_TransfertDialog> {
               TextField(
                 key: const Key('transfert-faite'),
                 controller: _faite,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: saisieEntier,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: l.dejaFaites,
@@ -237,7 +246,21 @@ class _DeplacerFileDialogState extends ConsumerState<_DeplacerFileDialog> {
               key: const Key('deplacer-machine'),
               initialValue: _machine,
               decoration: InputDecoration(labelText: l.versMachine),
-              items: [for (final x in machines) DropdownMenuItem(value: x.machine.id, child: Text('${x.machine.nom} · ${x.machine.type}'))],
+              itemHeight: null,
+              selectedItemBuilder: (_) => [
+                for (final x in machines) Text('${x.machine.nom} · ${x.machine.type}', overflow: TextOverflow.ellipsis),
+              ],
+              isExpanded: true,
+              items: [
+                for (final x in machines)
+                  DropdownMenuItem(
+                    value: x.machine.id,
+                    child: MachineEtOuvriers(
+                      machine: '${x.machine.nom} · ${x.machine.type}',
+                      ouvriers: [for (final o in x.ouvriers) o.nom],
+                    ),
+                  ),
+              ],
               onChanged: (v) => setState(() {
                 _machine = v;
                 _ouvrier = null;

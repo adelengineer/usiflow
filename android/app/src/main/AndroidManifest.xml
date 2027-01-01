@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Réseau local de l'atelier (HTTP vers le Serveur, sans internet). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Appareil photo : QR d'appairage et photos jointes aux pièces. Pas obligatoire. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:label="UsiFlow"
         android:usesCleartextTraffic="true"

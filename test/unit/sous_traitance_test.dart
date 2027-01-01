@@ -118,6 +118,9 @@ void main() {
     // 6 partent, puis 4.
     final e1 = await atelier.envoyerSousTraitance(pieceId: p, operationId: ops[1].id, fournisseur: 'Thermo DZ', quantite: 6, acteur: resp);
     expect((await atelier.surveillerAEnvoyer().first).single.envoyables, 4);
+    // Il en reste 4 à envoyer : le compteur du menu ne disparaît pas.
+    expect((await TableauDeBordRepository(c.db, horloge: c.horloge).surveillerCompteurs().first).sousTraitance, 1);
+    expect(await atelier.dernierSousTraitant(ops[1].id), 'Thermo DZ');
     await expectLater(
       atelier.envoyerSousTraitance(pieceId: p, operationId: ops[1].id, fournisseur: 'Thermo DZ', quantite: 5, acteur: resp),
       throwsA(isA<FluxException>()),
@@ -145,8 +148,8 @@ void main() {
     expect((await flux.operations(p))[1].statut, 'en_cours');
     // La refusée est à renvoyer.
     expect((await atelier.surveillerAEnvoyer().first).single.envoyables, 1);
-    // La rectification attend que tout soit reparti (même règle que les machines).
-    expect(await atelier.surveillerAAffecter().first, isEmpty);
+    // Les 4 revenues bonnes n'attendent pas la refusée : la rectification reste ouverte.
+    expect((await atelier.surveillerAAffecter().first).single.pretesPrecedente, 4);
 
     // Renvoi de la refusée : la rectification peut commencer sur les 4 revenues.
     final e3 = await atelier.envoyerSousTraitance(pieceId: p, operationId: ops[1].id, fournisseur: 'Thermo DZ', quantite: 1, acteur: resp);
@@ -162,6 +165,25 @@ void main() {
     await faire(p, tour, 10, operationId: ops[2].id);
     expect((await flux.piece(p)).etapeActuelle, 'controle');
     expect((await flux.piece(p)).quantiteFaite, 10);
+  });
+
+  test('opération précédente pas finie : les pièces déjà prêtes à partir comptent dans le menu', () async {
+    final p = await piece();
+    Future<int> compteur() async => (await TableauDeBordRepository(c.db, horloge: c.horloge).surveillerCompteurs().first).sousTraitance;
+    expect(await compteur(), 0);
+    await faire(p, tour, 6);
+    expect((await flux.operations(p)).first.statut, isNot('terminee'));
+    final aEnvoyer = (await atelier.surveillerAEnvoyer().first).single;
+    expect(aEnvoyer.envoyables, 6);
+    expect(await compteur(), 1);
+    await atelier.envoyerSousTraitance(
+      pieceId: p,
+      operationId: aEnvoyer.operationId!,
+      fournisseur: 'Thermo DZ',
+      quantite: 6,
+      acteur: resp,
+    );
+    expect(await compteur(), 0);
   });
 
   test('dernière opération dehors : la réception envoie la pièce au Contrôle ; refus sans motif interdit ; annulation', () async {

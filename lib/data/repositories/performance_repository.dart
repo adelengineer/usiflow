@@ -55,7 +55,8 @@ class TrsMachine {
     return t.inSeconds == 0 ? null : marche.inSeconds / t.inSeconds;
   }
 
-  double? get performance => marcheEstimable.inSeconds == 0 ? null : minutesEstimeesProduites * 60 / marcheEstimable.inSeconds;
+  /// Moins d'une minute de marche (Début et FIN pointés d'un coup) : pas de mesure, sinon « 120000 % ».
+  double? get performance => marcheEstimable.inSeconds < 60 ? null : minutesEstimeesProduites * 60 / marcheEstimable.inSeconds;
 
   double? get qualite => quantiteControlee == 0 ? null : (quantiteControlee - quantiteRejetee) / quantiteControlee;
 

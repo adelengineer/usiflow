@@ -4,7 +4,9 @@ import 'dart:math' show min;
 import 'package:drift/drift.dart';
 
 import '../../core/util/horloge.dart';
+import '../../core/util/periode.dart';
 import '../../core/util/ids.dart';
+import '../../core/util/recherche_sql.dart';
 import '../../domain/etapes.dart';
 import '../db/database.dart';
 import 'commandes_repository.dart';
@@ -181,20 +183,42 @@ class EncaissementsRepository {
     );
   }
 
-  Selectable<QueryRow> _requeteAEncaisser(int limite, String? clientId) => db.customSelect(
-    '''
+  Selectable<QueryRow> _requeteAEncaisser(int limite, String? clientId, [String filtre = '', Periode? periode]) {
+    final f = conditionRecherche(filtre, const [
+      'l.numero_bl',
+      '(SELECT cl.societe FROM client cl WHERE cl.id = l.client_id)',
+      "(SELECT group_concat(IFNULL(p.numero, '') || ' ' || p.designation, ' ') FROM livraison_ligne ll "
+          'JOIN piece p ON p.id = ll.piece_id WHERE ll.livraison_id = l.id AND ll.supprime = 0)',
+      "(SELECT group_concat(f.numero, ' ') FROM facture f WHERE f.livraison_id = l.id AND f.supprime = 0)",
+    ], premiere: 5);
+    return db.customSelect(
+      '''
 SELECT l.id FROM livraison l
 WHERE l.supprime = 0 AND l.statut = 'valide' AND (?2 IS NULL OR l.client_id = ?2)
+  AND (?3 IS NULL OR l.date >= ?3) AND (?4 IS NULL OR l.date < ?4) AND (${f.sql})
   AND IFNULL((SELECT f.montant_ttc FROM facture f WHERE f.livraison_id = l.id AND f.supprime = 0 AND f.statut = 'valide' LIMIT 1), $sqlMontant)
     - (SELECT IFNULL(SUM(pa.montant), 0) FROM paiement pa WHERE pa.livraison_id = l.id AND pa.supprime = 0 AND pa.statut = 'valide') >= 0.5
 ORDER BY l.date, l.numero_bl LIMIT ?1''',
-    variables: [Variable.withInt(limite), Variable<String>(clientId)],
-    readsFrom: {db.livraisons, db.livraisonLignes, db.paiements, db.factures, db.clients},
-  );
+      variables: [
+        Variable.withInt(limite),
+        Variable<String>(clientId),
+        Variable<String>(periode?.sqlDebut),
+        Variable<String>(periode?.sqlFin),
+        ...f.variables,
+      ],
+      readsFrom: {db.livraisons, db.livraisonLignes, db.paiements, db.factures, db.clients},
+    );
+  }
 
   /// BL valides pas encore soldés (les plus anciens d'abord). [clientId] : un seul client.
-  Stream<List<BlAEncaisser>> surveillerAEncaisser({int limite = 300, String? clientId}) =>
-      _requeteAEncaisser(limite, clientId).watch().asyncMap((rows) async => [for (final r in rows) await detail(r.read<String>('id'))]);
+  /// [filtre] : n° de BL ou de facture, client, pièces livrées.
+  Stream<List<BlAEncaisser>> surveillerAEncaisser({int limite = 300, String? clientId, String filtre = '', Periode? periode}) =>
+      _requeteAEncaisser(
+        limite,
+        clientId,
+        filtre,
+        periode,
+      ).watch().asyncMap((rows) async => [for (final r in rows) await detail(r.read<String>('id'))]);
 
   Future<List<BlAEncaisser>> aEncaisser({int limite = 100000, String? clientId}) async => [
     for (final r in await _requeteAEncaisser(limite, clientId).get()) await detail(r.read<String>('id')),
@@ -508,6 +532,8 @@ FROM paiement WHERE client_id = ?1 AND supprime = 0 AND statut = 'valide' ''';
         if (montant <= 0 || montant.isNaN) throw const EncaissementException(ErreurEncaissement.montantInvalide);
         if (motif.trim().isEmpty) throw const EncaissementException(ErreurEncaissement.motifObligatoire);
         final d = await detail(livraisonId);
+        // Jamais plus que le BL entier : le surplus deviendrait du crédit pour le client.
+        if (montant > d.aPayer + 0.5) throw const EncaissementException(ErreurEncaissement.montantInvalide);
         final surBl = min(montant, d.reste);
         if (surBl >= 0.5) {
           await enregistrer(livraisonId: livraisonId, montant: surBl, mode: 'avoir', note: motif, acteur: acteur);
@@ -795,11 +821,13 @@ WHERE pa.client_id = ?1 AND pa.supprime = 0 AND pa.statut = 'valide' AND pa.mode
     final tva = await tauxTva();
     final ttc = double.parse((ht * (1 + (tva ?? 0) / 100)).toStringAsFixed(2));
     final now = horloge.maintenant();
+    final pieces = await (db.select(db.livraisonLignes)..where((x) => x.livraisonId.equals(livraisonId) & x.supprime.equals(false))).get();
+    final demo = await numerotation.toutDemo([for (final x in pieces) x.pieceId]);
     final f = await db
         .into(db.factures)
         .insertReturning(
           FacturesCompanion.insert(
-            numero: await numerotation.prochaineFacture(),
+            numero: await numerotation.prochaineFacture(demo: demo),
             clientId: l.clientId,
             livraisonId: Value(livraisonId),
             date: now,

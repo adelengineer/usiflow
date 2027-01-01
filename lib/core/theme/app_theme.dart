@@ -32,6 +32,7 @@ abstract final class AppColors {
   static const Color succesFond = Color(0xFFE8F5EC);
   static const Color neutreFond = Color(0xFFEEF1F4);
   static const Color neutreTexte = Color(0xFF4A5866);
+  static const Color ouvrier = Color(0xFF6D28D9); // noms d'ouvriers, toujours avec l'icône personne
   static const Color enLigne = Color(0xFF4ADE80); // point « serveur actif » sur fond bleu nuit
 
   // Palette validée par Adel (2026-12-12) : une couleur par ÉTAPE…
@@ -93,6 +94,9 @@ abstract final class AppSizes {
   static const double hauteurBoutonAtelier = 96; // boutons « gants » sur téléphone
   static const double touchePin = 76; // touches du clavier PIN
   static const double espace = 16;
+
+  /// Place sous la dernière ligne d'une liste : ses boutons passent au-dessus d'un message.
+  static const EdgeInsets basDeListe = EdgeInsets.only(bottom: 76);
 }
 
 /// Construit le ThemeData d'UsiFlow pour une langue donnée.
@@ -183,6 +187,10 @@ ThemeData buildAppTheme(Locale locale) {
     dialogTheme: DialogThemeData(
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
+    ),
+    datePickerTheme: DatePickerThemeData(
+      headerHelpStyle: TextStyle(fontFamily: font, fontFamilyFallback: fallback, fontSize: 11),
+      headerHeadlineStyle: TextStyle(fontFamily: font, fontFamilyFallback: fallback, fontSize: 20, fontWeight: FontWeight.w600),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,

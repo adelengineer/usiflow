@@ -13,6 +13,7 @@ import '../../network/synchronisation.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import 'scanner_qr_page.dart';
+import '../commun/saisie_nombres.dart';
 
 /// Appareil client : adresse du Serveur + code d'appairage, puis 1re synchronisation.
 class ConnexionServeurPage extends ConsumerStatefulWidget {
@@ -106,7 +107,7 @@ class _ConnexionServeurPageState extends ConsumerState<ConnexionServeurPage> {
     super.dispose();
   }
 
-  ClientServeur _client() => ClientServeur(hote: _hote.text.trim(), port: int.tryParse(_port.text) ?? AppConfig.portServeur);
+  ClientServeur _client() => ClientServeur(hote: _hote.text.trim(), port: lireEntier(_port.text) ?? AppConfig.portServeur);
 
   String _texteErreur(ReseauException e, {InfoServeur? info}) {
     final l = context.l10n;
@@ -176,14 +177,21 @@ class _ConnexionServeurPageState extends ConsumerState<ConnexionServeurPage> {
       );
       setState(() => _message = l.synchronisationEnCours);
       // Première synchronisation avant d'ouvrir l'écran de connexion (utilisateurs, rôles…).
-      final sync = ServiceSynchronisation(db: db, client: c, appareilId: config.appareilId, jeton: jeton, versionApp: versionApplication);
+      final sync = ServiceSynchronisation(
+        db: db,
+        client: c,
+        appareilId: config.appareilId,
+        jeton: jeton,
+        versionApp: versionApplication,
+        horloge: ref.read(horlogeProvider),
+      );
       await sync.synchroniser();
       await sync.arreter();
       await ref
           .read(configAppareilProvider.notifier)
           .enregistrerAppairage(
             hote: _hote.text.trim(),
-            port: int.tryParse(_port.text) ?? AppConfig.portServeur,
+            port: lireEntier(_port.text) ?? AppConfig.portServeur,
             jeton: jeton,
             nom: _nom.text.trim(),
           );
@@ -261,7 +269,7 @@ class _ConnexionServeurPageState extends ConsumerState<ConnexionServeurPage> {
                         child: TextField(
                           controller: _port,
                           keyboardType: TextInputType.number,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          inputFormatters: saisieEntier,
                           decoration: InputDecoration(labelText: l.port),
                         ),
                       ),
@@ -284,7 +292,7 @@ class _ConnexionServeurPageState extends ConsumerState<ConnexionServeurPage> {
                     key: const Key('serveur-code'),
                     controller: _code,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+                    inputFormatters: [const ChiffresLatins(), FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
                     style: const TextStyle(fontSize: 22, letterSpacing: 6, fontWeight: FontWeight.w700),
                     decoration: InputDecoration(labelText: '${l.codeAppairage} *', helperText: l.codeAppairageAide, helperMaxLines: 2),
                   ),

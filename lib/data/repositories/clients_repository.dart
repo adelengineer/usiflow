@@ -267,9 +267,15 @@ SELECT EXISTS(SELECT 1 FROM commande WHERE client_id = ?1)
     return garde ? ResultatRetraitClient.archive : ResultatRetraitClient.supprime;
   });
 
+  /// Réactive un client archivé, ou annule une suppression qui vient d'être faite.
   Future<void> reactiver(String id, {required Acteur acteur}) => db.transaction(() async {
     await (db.update(db.clients)..where((c) => c.id.equals(id))).write(
-      ClientsCompanion(actif: const Value(true), updatedAt: Value(horloge.maintenant()), appareilOrigine: Value(acteur.appareilId)),
+      ClientsCompanion(
+        actif: const Value(true),
+        supprime: const Value(false),
+        updatedAt: Value(horloge.maintenant()),
+        appareilOrigine: Value(acteur.appareilId),
+      ),
     );
     await historique.journaliser(acteur: acteur, entite: 'client', entiteId: id, action: 'reactivation');
   });

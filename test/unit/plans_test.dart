@@ -95,6 +95,19 @@ void main() {
     expect((await plans.surveillerPourPiece(p2).first)?.id, plan.id);
   });
 
+  test('une photo jointe (défaut, montage) ne devient jamais le plan de la commande suivante', () async {
+    final p1 = await nouvellePiece();
+    final photo = await plans.ajouter(pieceId: p1, nomFichier: 'defaut.jpg', contenu: png, joint: true, acteur: resp);
+    expect(PlansRepository.estPhotoJointe(photo), isTrue);
+    expect(await plans.surveillerPourPiece(await nouvellePiece()).first, isNull);
+
+    final plan = await plans.ajouter(pieceId: p1, nomFichier: 'plan.pdf', contenu: pdf, acteur: resp);
+    c.horloge.avancer(const Duration(minutes: 1));
+    await plans.ajouter(pieceId: p1, nomFichier: 'defaut2.jpg', contenu: png, joint: true, acteur: resp);
+    expect((await plans.surveillerPourPiece(await nouvellePiece()).first)?.id, plan.id);
+    expect((await plans.dernierPourArticle(plan.articleClientId!))?.id, plan.id);
+  });
+
   test('téléphone : reçoit la ligne du plan puis télécharge le fichier (jeton obligatoire)', () async {
     final pieceId = await nouvellePiece();
     final plan = await plans.ajouter(pieceId: pieceId, nomFichier: 'axe.pdf', contenu: pdf, acteur: resp);
