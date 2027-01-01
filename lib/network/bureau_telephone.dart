@@ -7,9 +7,17 @@ import 'package:drift/drift.dart';
 import '../core/util/delais.dart';
 import '../core/util/horloge.dart';
 import '../core/util/texte.dart';
+import '../core/licence/licence_service.dart';
 import '../data/db/database.dart';
 import '../data/repositories/achats_repository.dart';
 import '../data/repositories/atelier_repository.dart';
+import '../data/repositories/changements_commande_repository.dart';
+import '../data/repositories/clients_repository.dart';
+import '../data/repositories/commandes_repository.dart';
+import '../data/repositories/devis_repository.dart';
+import '../data/repositories/encaissements_repository.dart';
+import '../data/repositories/journee_repository.dart';
+import '../data/repositories/tarification_repository.dart';
 import '../data/repositories/flux_repository.dart';
 import '../data/repositories/historique_repository.dart';
 import '../data/repositories/listes_repository.dart';
@@ -28,6 +36,8 @@ import '../domain/etapes.dart';
 import '../domain/natures_operation.dart';
 import '../domain/permissions.dart';
 
+part 'bureau_telephone_suite.dart';
+
 /// Refus d'une demande faite depuis un téléphone (droit absent, demande mal formée).
 class BureauException implements Exception {
   const BureauException(this.code);
@@ -42,8 +52,9 @@ class BureauException implements Exception {
 ///
 /// Rien de tout cela n'est copié sur le téléphone : il demande, le Serveur regarde les
 /// droits de la PERSONNE à chaque demande et ne répond que ce qu'elle peut voir. Un nom de
-/// client masqué ne quitte pas le PC, un prix n'est jamais envoyé, un téléphone perdu ne
-/// contient rien de plus. Les actions passent par les mêmes règles que sur le PC.
+/// client masqué ne quitte pas le PC ; un prix ne part que sur les écrans avec prix, à qui le
+/// responsable les a ouverts ; un téléphone perdu ne contient rien de plus. Les actions passent
+/// par les mêmes règles que sur le PC.
 class BureauTelephone {
   BureauTelephone(this.db, {required this.dossierPlans, Horloge? horloge}) : horloge = horloge ?? const HorlogeSysteme();
 
@@ -91,17 +102,29 @@ class BureauTelephone {
         EcranTelephone.achats => await _achats(recherche, clients),
         EcranTelephone.controle => await _controle(recherche, clients),
         EcranTelephone.livraison => await _livraison(recherche, clients),
+        EcranTelephone.commandes => await _vueCommandes(recherche, clients, modifier: niveau == Niveau.modifier),
+        EcranTelephone.clients => await _vueClients(recherche, clients),
+        EcranTelephone.stock => await _vueStock(recherche),
+        EcranTelephone.sousTraitance => await _vueSousTraitance(recherche, clients),
+        EcranTelephone.tarification => await _vueTarification(recherche, clients),
+        EcranTelephone.paiement => await _vuePaiement(recherche, clients),
+        EcranTelephone.devis => await _vueDevis(recherche, clients, modifier: niveau == Niveau.modifier),
+        EcranTelephone.journee => await _vueJournee(recherche),
+        EcranTelephone.archive => await _vueArchive(recherche, clients),
+        EcranTelephone.utilisateurs => await _vueUtilisateurs(recherche),
       },
     };
   }
 
+  /// Étape dont les pièces sont sur cet écran (« Retour arrière ») ; null : aucune.
   static EtapeCode? _etapeDe(EcranTelephone e) => switch (e) {
-    EcranTelephone.suivi => null,
     EcranTelephone.affectation => EtapeCode.fabrication,
     EcranTelephone.preparation => EtapeCode.ingenieur,
     EcranTelephone.achats => EtapeCode.achats,
     EcranTelephone.controle => EtapeCode.controle,
     EcranTelephone.livraison => EtapeCode.livraison,
+    EcranTelephone.tarification => EtapeCode.tarification,
+    _ => null,
   };
 
   Map<String, Object?> _piece(Piece p, {required String numero, required DateTime delai, String? societe}) => {
@@ -245,10 +268,7 @@ class BureauTelephone {
           },
       ],
       'types': {for (final m in machines) m.machine.type}.toList()..sort(),
-      'matieres': [
-        for (final m in await (db.select(db.matieres)..where((m) => m.supprime.equals(false) & m.actif.equals(true))).get())
-          {'id': m.id, 'nom': m.nom},
-      ],
+      'matieres': await _matieres(),
       'natures': NaturesOperation.versJson(natures),
     };
   }
@@ -370,6 +390,18 @@ class BureauTelephone {
     required String utilisateurId,
     required String appareilId,
   }) async {
+    final suite = BureauTelephoneSuite._ecranDe(action, d);
+    if (suite != null) {
+      final (e, voirSuffit) = suite;
+      final n = await _niveau(utilisateurId, e);
+      if (n == Niveau.cache || (!voirSuffit && n != Niveau.modifier)) throw BureauException.droit;
+      return _agirSuite(
+        action,
+        d,
+        droits: await roles.permissionsDe(utilisateurId),
+        acteur: Acteur(utilisateurId: utilisateurId, appareilId: appareilId),
+      );
+    }
     final ecran = switch (action) {
       'affecter' => EcranTelephone.affectation,
       'commenter' || 'preparer' || 'avancer' || 'besoin' => EcranTelephone.preparation,

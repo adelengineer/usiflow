@@ -21,6 +21,7 @@ import 'appairage.dart';
 import '../domain/services/auth_service.dart';
 import 'bureau_telephone.dart';
 import 'envoi.dart';
+import 'erreurs_metier.dart';
 import 'protocole.dart';
 
 /// Serveur HTTP local du PC « Serveur » (réseau de l'atelier, sans internet).
@@ -308,6 +309,10 @@ class ServeurLocal {
       return _erreur(409, '${Protocole.prefixeFlux}${e.erreur.name}');
     } on PlanException catch (e) {
       return _erreur(409, '${Protocole.prefixePlan}${e.erreur.name}');
+    } on Exception catch (e) {
+      final code = codeErreurMetier(e);
+      if (code == null) rethrow;
+      return _erreur(409, code);
     }
   }
 

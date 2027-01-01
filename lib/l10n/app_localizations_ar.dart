@@ -5820,7 +5820,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accesTelephoneAide =>
-      'الأسعار لا تظهر أبدا على الهاتف. يلزم أيضا رمز PIN.';
+      'شاشات Tarification وPaiement وDevis تعرض الأسعار: مخفية عن الجميع حتى تفتحها هنا. يلزم أيضا رمز PIN.';
 
   @override
   String get accesResponsable => 'المسؤول يحتفظ بكل الحقوق على الحاسوب.';
@@ -5940,4 +5940,100 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get demoAvecTravail =>
       'توجد طلبيات حقيقية: أزل البيانات التجريبية حتى لا تختلط بعملك. طلبياتك لن تُمسّ.';
+
+  @override
+  String get telPersonnes => 'الأشخاص';
+
+  @override
+  String get telClientsMasques => 'أسماء الزبائن مخفية لهذا الحساب.';
+
+  @override
+  String get telLicenceExpiree =>
+      'انتهت الرخصة: لا يمكن إنشاء Commande أو Devis جديد.';
+
+  @override
+  String get telChoisirClient => 'اختر الزبون';
+
+  @override
+  String get telDateLivraison => 'تاريخ التسليم';
+
+  @override
+  String get telPourquoiDelai => 'لماذا يتغير الأجل؟';
+
+  @override
+  String get telChangerDelai => 'تغيير الأجل';
+
+  @override
+  String get telEnregistrerEnvoyer => 'حفظ وإرسال';
+
+  @override
+  String get telEnregistrerSeul => 'حفظ دون إرسال';
+
+  @override
+  String telCommandeCreee(String numero) {
+    return 'تم إنشاء الطلبية $numero';
+  }
+
+  @override
+  String telPieceN(int n) {
+    return 'القطعة $n';
+  }
+
+  @override
+  String get telReparation => 'إصلاح قطعة للزبون';
+
+  @override
+  String telStockEnregistre(String q) {
+    return 'تم تسجيل المخزون: $q';
+  }
+
+  @override
+  String get telQuantiteDepart => 'الكمية الأولية';
+
+  @override
+  String get telAvecSousTraitant => 'عند المناولين';
+
+  @override
+  String telPrixFixe(String numero) {
+    return 'تم تحديد سعر $numero';
+  }
+
+  @override
+  String get telAucunPaiement => 'كل شيء مدفوع.';
+
+  @override
+  String telResteTotal(String montant) {
+    return 'الباقي للتحصيل: $montant';
+  }
+
+  @override
+  String telPayeSur(String paye, String montant) {
+    return 'المدفوع: $paye من $montant';
+  }
+
+  @override
+  String get telEcheanceCheque => 'تاريخ الشيك';
+
+  @override
+  String get telCalculerPrix => 'اقتراح السعر';
+
+  @override
+  String telDevisCree(String numero) {
+    return 'تم إنشاء العرض $numero';
+  }
+
+  @override
+  String get telAPreparer => 'جاهز للإرسال';
+
+  @override
+  String get telPiecesDuClient => 'صُنعت سابقا لهذا الزبون';
+
+  @override
+  String get telSansPin => 'بدون رمز PIN: لا يمكنه الدخول من الهاتف بعد.';
+
+  @override
+  String get telReglerAcces => 'ضبط الصلاحيات';
+
+  @override
+  String get accesMontrePrix => 'يعرض الأسعار';
 }

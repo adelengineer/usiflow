@@ -9,7 +9,12 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/diagnostic/journal_erreurs.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/repositories/clients_repository.dart' show ClientException;
+import '../../data/repositories/devis_repository.dart' show DevisRepository;
+import '../../data/repositories/encaissements_repository.dart' show modesPaiement;
 import '../../domain/acces.dart';
+import '../../domain/dimension_matiere.dart';
+import '../../domain/permissions.dart';
 import '../../domain/achat_propose.dart';
 import '../../domain/etapes.dart';
 import '../../domain/natures_operation.dart';
@@ -19,9 +24,16 @@ import '../../providers.dart';
 import '../commun/filtres.dart';
 import '../commun/widgets.dart';
 import '../production/commun_production.dart';
+import '../production/devis_page.dart' show libelleMotifRefus;
 import '../production/etapes_pages.dart' show formaterQuantiteAchat;
+import '../production/journee_page.dart' show formatDuree;
+import '../production/livraison_actions.dart' show libelleModePaiement;
 import '../production/plan_widgets.dart';
-import '../production/stock_page.dart' show libelleUnite, quantiteStock;
+import '../production/stock_page.dart' show libelleForme, libelleOrigine, libelleUnite, libellesCotes, quantiteStock;
+import '../settings/acces_dialog.dart';
+import '../settings/clients_tab.dart' show messageErreurClient;
+
+part 'ecrans_bureau_suite.dart';
 
 typedef Donnees = Map<String, dynamic>;
 
@@ -32,6 +44,16 @@ IconData iconeEcran(EcranTelephone e) => switch (e) {
   EcranTelephone.achats => Icons.shopping_cart_outlined,
   EcranTelephone.controle => Icons.fact_check_outlined,
   EcranTelephone.livraison => Icons.local_shipping_outlined,
+  EcranTelephone.commandes => Icons.receipt_long_outlined,
+  EcranTelephone.clients => Icons.business_outlined,
+  EcranTelephone.stock => Icons.inventory_2_outlined,
+  EcranTelephone.sousTraitance => Icons.outbound_outlined,
+  EcranTelephone.tarification => Icons.sell_outlined,
+  EcranTelephone.paiement => Icons.payments_outlined,
+  EcranTelephone.devis => Icons.request_quote_outlined,
+  EcranTelephone.journee => Icons.today_outlined,
+  EcranTelephone.archive => Icons.archive_outlined,
+  EcranTelephone.utilisateurs => Icons.admin_panel_settings_outlined,
 };
 
 String nomEcran(AppLocalizations l, EcranTelephone e) => switch (e) {
@@ -41,6 +63,16 @@ String nomEcran(AppLocalizations l, EcranTelephone e) => switch (e) {
   EcranTelephone.achats => l.etape(EtapeCode.achats),
   EcranTelephone.controle => l.etape(EtapeCode.controle),
   EcranTelephone.livraison => l.etape(EtapeCode.livraison),
+  EcranTelephone.commandes => l.navCommandes,
+  EcranTelephone.clients => l.ongletClients,
+  EcranTelephone.stock => l.navStock,
+  EcranTelephone.sousTraitance => l.navSousTraitance,
+  EcranTelephone.tarification => l.etape(EtapeCode.tarification),
+  EcranTelephone.paiement => l.etape(EtapeCode.paiement),
+  EcranTelephone.devis => l.navDevis,
+  EcranTelephone.journee => l.navJournee,
+  EcranTelephone.archive => l.navArchive,
+  EcranTelephone.utilisateurs => l.telPersonnes,
 };
 
 /// Dernière liste reçue de chaque écran, pour la personne connectée : visible tout de suite
@@ -63,6 +95,7 @@ String _messageReseau(AppLocalizations l, ReseauException e, {bool action = fals
   'deja_fait' => l.telDejaFait,
   'modifiee' => l.telModifiee,
   'session_expiree' => l.telReconnecter,
+  'licence_expiree' => l.telLicenceExpiree,
   'erreur_serveur' || 'requete_invalide' => l.erreurInattendue('PC'),
   _ when e.erreur == ErreurReseau.injoignable => action ? l.telReponsePerdue : l.telHorsLigneVide,
   _ when e.erreur == ErreurReseau.nonAutorise => l.appareilDesactive,
@@ -148,6 +181,14 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
           child: ChampRechercheListe(
             cleChamp: const Key('recherche-tel'),
             valeur: _recherche,
+            aide: switch (widget.ecran) {
+              EcranTelephone.clients => l.rechercherClient,
+              EcranTelephone.stock => l.rechercherStock,
+              EcranTelephone.sousTraitance => l.rechercherSousTraitance,
+              EcranTelephone.devis => l.rechercherDevis,
+              EcranTelephone.journee || EcranTelephone.utilisateurs => l.nom,
+              _ => null,
+            },
             largeur: null,
             attente: const Duration(milliseconds: 350),
             onChange: (t) {
@@ -332,6 +373,7 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
             ),
           ),
       ],
+      _ => _suite(context, d, modifier, retour),
     };
   }
 
@@ -358,20 +400,24 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
   /// Ouvre une fenêtre d'action, puis relit la liste.
   /// [longue] : une saisie longue ne se perd pas en touchant à côté ou en glissant.
   Future<void> _ouvrir(Widget feuille, {bool longue = false}) async {
-    await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: !longue,
-      isDismissible: !longue,
-      enableDrag: !longue,
-      builder: (c) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(c).bottom),
-        child: SingleChildScrollView(child: feuille),
-      ),
-    );
+    await _montrerFeuille(context, feuille, longue: longue);
     if (mounted) await _charger();
   }
+}
+
+Future<void> _montrerFeuille(BuildContext context, Widget feuille, {bool longue = false}) async {
+  await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: !longue,
+    isDismissible: !longue,
+    enableDrag: !longue,
+    builder: (c) => Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(c).bottom),
+      child: SingleChildScrollView(child: feuille),
+    ),
+  );
 }
 
 /// Texte des gros boutons : celui du thème agrandi (une TextStyle seule perdrait la police).
@@ -677,6 +723,9 @@ Future<bool> _agir(BuildContext context, Future<void> Function() f, {String? suc
   final l = context.l10n;
   try {
     return await executer(context, f, succes: succes);
+  } on ClientException catch (e) {
+    if (context.mounted) afficherMessage(context, messageErreurClient(l, e.erreur), erreur: true);
+    return false;
   } on ReseauException catch (e) {
     refus?.call(e.detail);
     if (context.mounted) afficherMessage(context, _messageReseau(l, e, action: true), erreur: true);
@@ -1337,7 +1386,7 @@ class _FeuilleRetourState extends ConsumerState<_FeuilleRetour> with _Feuille {
     Widget choix(String cle, String texte, bool actif, VoidCallback f) => ChoiceChip(
       key: Key(cle),
       materialTapTargetSize: MaterialTapTargetSize.padded,
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(12),
       label: Text(texte, style: const TextStyle(fontSize: 15)),
       selected: actif,
       onSelected: (_) => setState(f),

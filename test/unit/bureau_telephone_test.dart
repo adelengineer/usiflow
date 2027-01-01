@@ -10,10 +10,13 @@ import 'package:usiflow/data/repositories/appareils_repository.dart';
 import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
 import 'package:usiflow/data/repositories/commandes_repository.dart';
+import 'package:usiflow/data/repositories/devis_repository.dart';
+import 'package:usiflow/data/repositories/encaissements_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/machines_repository.dart';
 import 'package:usiflow/data/repositories/parametres_repository.dart';
+import 'package:usiflow/data/repositories/stock_repository.dart';
 import 'package:usiflow/data/repositories/utilisateurs_repository.dart';
 import 'package:usiflow/device/config_appareil.dart';
 import 'package:usiflow/domain/acces.dart';
@@ -59,15 +62,24 @@ void main() {
       expect(a.appliquer(Permissions.tout).a(Droit.voirPrix), isTrue);
     });
 
-    test('téléphone : départ minimal, en lecture seule', () {
+    test('téléphone : tout son travail, jamais les prix d’office', () {
       expect(AccesPersonne.vide.ecransTelephone(ing), {
         EcranTelephone.preparation: Niveau.modifier,
         EcranTelephone.achats: Niveau.modifier,
+        EcranTelephone.stock: Niveau.modifier,
       });
+      // Le responsable a tout, sauf les prix : il les ouvre lui-même, à lui ou à un autre.
       expect(AccesPersonne.vide.ecransTelephone(Permissions.tout), {
-        EcranTelephone.suivi: Niveau.voir,
-        EcranTelephone.affectation: Niveau.modifier,
+        for (final e in EcranTelephone.values)
+          if (!e.avecPrix) e: e.lectureSeule ? Niveau.voir : Niveau.modifier,
       });
+      expect(
+        AccesPersonne.vide.ecransTelephone(Permissions.tout.copyWith(droits: {Droit.voirPrix})).keys.where((e) => e.avecPrix),
+        isEmpty,
+      );
+      // Régler les accès ne s'ouvre à personne d'autre, même écrit dans ses réglages.
+      const force = AccesPersonne(telephone: {EcranTelephone.utilisateurs: Niveau.modifier, EcranTelephone.devis: Niveau.voir});
+      expect(force.ecransTelephone(Permissions.vide), {EcranTelephone.devis: Niveau.voir});
       expect(AccesPersonne.vide.ecransTelephone(Permissions.vide), isEmpty);
     });
 
@@ -259,7 +271,7 @@ void main() {
       await expectLater(client.bureauOuvrir(appareilId: 'pc2', jeton: j, utilisateurId: ing, pin: '2222'), refuse('droits_refuses'));
     });
 
-    test('chacun ne voit que ses écrans ; aucun prix nulle part', () async {
+    test('chacun ne voit que ses écrans ; aucun prix hors des écrans avec prix', () async {
       final a = await entrer(ing);
       final v = await client.bureauVue(EcranTelephone.preparation, a);
       expect(pieces(v).map((p) => p['designation']), ['Axe']);
@@ -269,8 +281,9 @@ void main() {
 
       await regler(admin, {for (final e in EcranTelephone.values) e: Niveau.voir});
       final r = await entrer(admin, pin: '1234');
-      for (final e in EcranTelephone.values) {
-        final texte = jsonEncode(await client.bureauVue(e, r)).toLowerCase();
+      for (final e in EcranTelephone.values.where((e) => !e.avecPrix)) {
+        // Le nom du DROIT « voirPrix » n'est pas un prix (écran Personnes).
+        final texte = jsonEncode(await client.bureauVue(e, r)).toLowerCase().replaceAll('voirprix', '').replaceAll('livrersansprix', '');
         expect(texte, isNot(contains('prix')));
         expect(texte, isNot(contains('taux')));
         expect(texte, isNot(contains('2500')));
@@ -570,6 +583,239 @@ void main() {
       final r = await client.bureauAction('livrer', livrer, b);
       expect(r['numero'], startsWith('BL'));
       expect((await flux.piece(piece['Vis']!)).quantiteLivree, 5);
+    });
+
+    // ------------------------------------------------------------ 0.3.44 : le téléphone comme le PC
+    final demain = DateTime.now().add(const Duration(days: 3)).toIso8601String().substring(0, 10);
+    Map<String, Object?> commande(String cl, {bool valider = true, String nom = 'Palier', int q = 4}) => {
+      'client': cl,
+      'delai': demain,
+      'bc': '',
+      'matiereClient': false,
+      'valider': valider,
+      'lignes': [
+        {'designation': nom, 'quantite': q, 'reference': null, 'urgente': true, 'reparation': false},
+      ],
+    };
+
+    test('commande créée depuis le téléphone : numéro, envoi, délai ; renvoyée deux fois = une seule', () async {
+      final r = await entrer(admin, pin: '1234');
+      final cl = await client.bureauAction('creerClient', {
+        'ecran': 'commandes',
+        'societe': 'Atelier Nord',
+        'telephone': '',
+        'adresse': '',
+        'contact': '',
+      }, r);
+      await expectLater(
+        client.bureauAction('creerClient', {
+          'ecran': 'commandes',
+          'societe': 'atelier  NORD',
+          'telephone': '',
+          'adresse': '',
+          'contact': '',
+        }, r),
+        throwsA(isA<ClientException>().having((e) => e.erreur, 'erreur', ErreurClient.doublon)),
+      );
+      final d = {...commande(cl['id'] as String), 'demande': 'x1'};
+      final a = await client.bureauAction('creerCommande', d, r);
+      expect(a['numero'], startsWith('CMD-'));
+      expect(await client.bureauAction('creerCommande', d, r), a);
+      final palier = await (c.db.select(c.db.pieces)..where((p) => p.designation.equals('Palier'))).getSingle();
+      expect((palier.etapeActuelle, palier.priorite), ('ingenieur', 'urgente'));
+
+      await client.bureauAction('creerCommande', commande(cl['id'] as String, valider: false, nom: 'Coude'), r);
+      var v = await client.bureauVue(EcranTelephone.commandes, r, recherche: 'coude');
+      final x = (v['commandes'] as List).single as Map<String, dynamic>;
+      expect((x['client'], x['aValider']), ('Atelier Nord', 1));
+      await client.bureauAction('validerCommande', {'commande': x['id']}, r);
+      await expectLater(client.bureauAction('validerCommande', {'commande': x['id']}, r), refuse('deja_fait'));
+      await client.bureauAction('delaiCommande', {'commande': x['id'], 'delai': '2030-05-06', 'motif': 'demande du client'}, r);
+      v = await client.bureauVue(EcranTelephone.commandes, r, recherche: 'coude');
+      expect(DateTime.parse(((v['commandes'] as List).single as Map)['delai'] as String).toLocal().day, 6);
+      await expectLater(
+        client.bureauAction('creerCommande', {...commande(cl['id'] as String), 'delai': '2020-01-01'}, r),
+        throwsA(isA<CommandeException>()),
+      );
+      // Un ingénieur n'a pas cet écran ; ouvert sans voir les clients, il ne crée rien et ne voit aucun nom.
+      final i = await entrer(ing);
+      await expectLater(client.bureauAction('creerCommande', commande(clientId), i), refuse('droits_refuses'));
+      await regler(ing, {EcranTelephone.commandes: Niveau.modifier}, droits: {Droit.voirClients: false});
+      await expectLater(client.bureauAction('creerCommande', commande(clientId), i), refuse('droits_refuses'));
+      expect(jsonEncode(await client.bureauVue(EcranTelephone.commandes, i)), isNot(contains('Sonatrach')));
+      expect(((await client.bureauVue(EcranTelephone.commandes, i, recherche: 'sonatrach'))['commandes'] as List), isEmpty);
+    });
+
+    test('licence expirée : ni commande ni devis, le reste continue', () async {
+      await ParametresRepository(c.db).ecrire('licence_etat', {'statut': 'expiree', 'jours': -40});
+      await regler(admin, {EcranTelephone.devis: Niveau.modifier});
+      final r = await entrer(admin, pin: '1234');
+      await expectLater(client.bureauAction('creerCommande', commande(clientId), r), refuse('licence_expiree'));
+      expect((await client.bureauVue(EcranTelephone.commandes, r))['expiree'], isTrue);
+      await client.bureauAction('creerArticle', {'matiere': null, 'dimension': 'Ø50', 'unite': 'm', 'emplacement': null, 'quantite': 3}, r);
+    });
+
+    test('stock : entrée, sortie, inventaire ; jamais sous zéro ; « Voir » lit les mouvements seulement', () async {
+      final a = await entrer(ach);
+      await client.bureauAction('creerArticle', {'matiere': null, 'dimension': 'Ø50', 'unite': 'm', 'emplacement': 'R2', 'quantite': 3}, a);
+      final art = ((await client.bureauVue(EcranTelephone.stock, a))['articles'] as List).single as Map<String, dynamic>;
+      expect((art['disponible'] as num).toDouble(), 3);
+      Future<num> bouger(String type, num q) async =>
+          (await client.bureauAction('stock', {'article': art['id'], 'type': type, 'quantite': q, 'note': null}, a))['disponible'] as num;
+      expect(await bouger('entree', 2.5), 5.5);
+      expect(await bouger('sortie', 1), 4.5);
+      await expectLater(bouger('sortie', 10), throwsA(isA<StockException>().having((e) => e.erreur, 'erreur', ErreurStock.insuffisant)));
+      expect(await bouger('inventaire', 4), 4);
+      await regler(ach, {EcranTelephone.stock: Niveau.voir});
+      expect((await client.bureauAction('mouvements', {'article': art['id']}, a))['mouvements'], hasLength(4));
+      await expectLater(bouger('entree', 1), refuse('droits_refuses'));
+    });
+
+    test('prix : fermés même au responsable, puis ouverts à une personne ; prix, BL encaissé, archive', () async {
+      final r = await entrer(admin, pin: '1234');
+      for (final e in EcranTelephone.values.where((e) => e.avecPrix)) {
+        await expectLater(client.bureauVue(e, r), refuse('droits_refuses'));
+      }
+      await expectLater(client.bureauAction('proposerPrix', {'piece': piece['Vis']}, r), refuse('droits_refuses'));
+      final flux = FluxRepository(c.db, c.historique, horloge: c.horloge);
+      final resp = Acteur(utilisateurId: admin, appareilId: 'srv');
+      await flux.enregistrerControle(piece['Vis']!, quantiteControlee: 10, quantiteRejetee: 0, mode: '100', acteur: resp);
+      expect((await flux.piece(piece['Vis']!)).etapeActuelle, 'tarification');
+
+      // L'acheteur reçoit les prix : le responsable l'a décidé, et seulement ces écrans.
+      await regler(liv, {EcranTelephone.tarification: Niveau.modifier, EcranTelephone.paiement: Niveau.modifier});
+      final b = await entrer(liv);
+      expect(pieces(await client.bureauVue(EcranTelephone.tarification, b)).single['designation'], 'Vis');
+      expect((await client.bureauAction('proposerPrix', {'piece': piece['Vis']}, b))['minutes'], isNotNull);
+      await client.bureauAction('fixerPrix', {'piece': piece['Vis'], 'prix': 1200.5}, b);
+      expect((await flux.piece(piece['Vis']!)).prixFinal, 1200.5);
+      await expectLater(client.bureauAction('fixerPrix', {'piece': piece['Vis'], 'prix': 1}, b), refuse('deja_fait'));
+      await client.bureauAction('livrer', {
+        'client': clientId,
+        'quantites': {piece['Vis']!: 10},
+        'recuPar': null,
+      }, b);
+      // Le prix fixé ne sort pas des écrans avec prix.
+      await regler(admin, {
+        for (final e in EcranTelephone.values)
+          if (!e.avecPrix) e: Niveau.voir,
+      });
+      for (final e in EcranTelephone.values.where((e) => !e.avecPrix)) {
+        final t = jsonEncode(await client.bureauVue(e, r));
+        expect(t, isNot(contains('1200')), reason: e.name);
+        expect(t, isNot(contains('12005')), reason: e.name);
+      }
+
+      final bl = ((await client.bureauVue(EcranTelephone.paiement, b))['bls'] as List).single as Map<String, dynamic>;
+      expect(((bl['reste'] as num).toDouble(), bl['client']), (12005.0, 'Sonatrach'));
+      Future<void> payer(num m) =>
+          client.bureauAction('encaisser', {'bl': bl['id'], 'montant': m, 'mode': 'especes', 'note': null, 'echeance': null}, b);
+      await expectLater(payer(20000), throwsA(isA<EncaissementException>()));
+      await payer(5);
+      await payer(12000);
+      expect((await client.bureauVue(EcranTelephone.paiement, b))['bls'], isEmpty);
+      expect((await flux.piece(piece['Vis']!)).etapeActuelle, 'archive');
+      expect(pieces(await client.bureauVue(EcranTelephone.archive, b)).single['designation'], 'Vis');
+      // Client caché : ni son nom, ni une recherche qui le révèle.
+      await regler(liv, {EcranTelephone.paiement: Niveau.voir}, droits: {Droit.voirClients: false});
+      expect((await client.bureauVue(EcranTelephone.paiement, b, recherche: 'sonatrach'))['bls'], isEmpty);
+      await expectLater(payer(1), refuse('droits_refuses'));
+    });
+
+    test('sous-traitance : envoyée puis reçue en partie depuis le téléphone', () async {
+      final flux = FluxRepository(c.db, c.historique, horloge: c.horloge);
+      await flux.definirPreparation(
+        piece['Axe']!,
+        operations: [(description: 'Trempe', typeMachine: null)],
+        options: const [OptionsOperation(externe: true, fournisseur: 'Trempe Blida')],
+        acteur: Acteur(utilisateurId: admin),
+      );
+      await (c.db.update(
+        c.db.pieces,
+      )..where((p) => p.id.equals(piece['Axe']!))).write(const PiecesCompanion(etapeActuelle: Value('fabrication')));
+      final r = await entrer(admin, pin: '1234');
+      final a = ((await client.bureauVue(EcranTelephone.sousTraitance, r))['aEnvoyer'] as List).single as Map<String, dynamic>;
+      expect((a['envoyables'], a['fournisseur']), (10, 'Trempe Blida'));
+      Map<String, Object?> envoi(int q) => {
+        'piece': a['id'],
+        'operation': a['operationId'],
+        'fournisseur': 'Trempe Blida',
+        'quantite': q,
+        'retour': demain,
+        'bon': 'B12',
+      };
+      await expectLater(client.bureauAction('envoyerSousTraitance', envoi(11), r), throwsA(isA<FluxException>()));
+      await client.bureauAction('envoyerSousTraitance', envoi(10), r);
+      List<dynamic> envois(Map<String, dynamic> v) => v['envois'] as List;
+      final e = envois(await client.bureauVue(EcranTelephone.sousTraitance, r)).single as Map<String, dynamic>;
+      await client.bureauAction('recevoirSousTraitance', {'envoi': e['id'], 'bonnes': 7, 'refusees': 0, 'motif': null}, r);
+      final v = await client.bureauVue(EcranTelephone.sousTraitance, r);
+      expect((envois(v).single as Map)['quantite'], 3);
+    });
+
+    test('devis : créé, envoyé, devenu commande ; refusé avec un motif', () async {
+      await regler(admin, {EcranTelephone.devis: Niveau.modifier});
+      final r = await entrer(admin, pin: '1234');
+      Map<String, Object?> devis() => {
+        'client': clientId,
+        'validite': 30,
+        'note': null,
+        'lignes': [
+          {'designation': 'Carter', 'quantite': 3, 'prix': 900, 'calcule': false},
+        ],
+      };
+      await client.bureauAction('creerDevis', devis(), r);
+      await client.bureauAction('creerDevis', devis(), r);
+      final l = ((await client.bureauVue(EcranTelephone.devis, r))['devis'] as List).cast<Map<String, dynamic>>();
+      expect((l.first['total'] as num).toDouble(), 2700);
+      await client.bureauAction('statutDevis', {'devis': l[0]['id'], 'statut': 'envoye'}, r);
+      final n = await client.bureauAction('convertirDevis', {'devis': l[0]['id'], 'delai': demain}, r);
+      expect(n['numero'], startsWith('CMD-'));
+      await expectLater(client.bureauAction('convertirDevis', {'devis': l[0]['id'], 'delai': demain}, r), refuse('deja_fait'));
+      await expectLater(
+        client.bureauAction('refuserDevis', {'devis': l[1]['id'], 'motif': 'autre', 'texte': ''}, r),
+        throwsA(isA<DevisException>()),
+      );
+      await client.bureauAction('refuserDevis', {'devis': l[1]['id'], 'motif': 'prix', 'texte': null}, r);
+      expect((await client.bureauAction('calculerDevis', {'client': clientId, 'designation': 'Inconnue'}, r))['prix'], isNull);
+    });
+
+    test('accès réglés depuis le téléphone : le responsable seul, effet immédiat, pas d’écrasement', () async {
+      final i = await entrer(ing);
+      await expectLater(client.bureauVue(EcranTelephone.utilisateurs, i), refuse('droits_refuses'));
+      final r = await entrer(admin, pin: '1234');
+      Map<String, dynamic> nadia(Map<String, dynamic> v) =>
+          (v['personnes'] as List).cast<Map<String, dynamic>>().singleWhere((u) => u['nom'] == 'Nadia');
+      final u = nadia(await client.bureauVue(EcranTelephone.utilisateurs, r));
+      expect(jsonEncode(u), isNot(contains('hash')));
+      final acces = const AccesPersonne(telephone: {EcranTelephone.controle: Niveau.voir, EcranTelephone.utilisateurs: Niveau.modifier})
+          .toJson();
+      final d = {'personne': u['id'], 'avant': u['acces'], 'acces': acces};
+      await expectLater(client.bureauAction('acces', d, i), refuse('droits_refuses'));
+      await client.bureauAction('acces', d, r);
+      expect((await client.bureauVue(EcranTelephone.controle, i))['niveau'], 'voir');
+      await expectLater(client.bureauVue(EcranTelephone.utilisateurs, i), refuse('droits_refuses'));
+      await expectLater(client.bureauAction('acces', d, r), refuse('modifiee'));
+    });
+
+    test('demande mal formée : refusée sans rien écrire', () async {
+      final r = await entrer(admin, pin: '1234');
+      for (final (a, d) in <(String, Map<String, Object?>)>[
+        ('creerCommande', {'client': clientId}),
+        (
+          'creerCommande',
+          {
+            ...commande(clientId),
+            'lignes': ['x'],
+          },
+        ),
+        ('creerClient', {'ecran': 'suivi', 'societe': 'X'}),
+        ('stock', {'article': 'x', 'type': 'vol', 'quantite': 1, 'note': null}),
+        ('inventee', {}),
+      ]) {
+        await expectLater(client.bureauAction(a, d, r), throwsA(isA<ReseauException>()), reason: a);
+      }
+      expect(await c.db.select(c.db.commandes).get(), hasLength(4));
     });
   });
 }

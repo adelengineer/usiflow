@@ -190,20 +190,24 @@ class _MenuTelephone extends StatelessWidget {
         final e = await showModalBottomSheet<EcranTelephone>(
           context: context,
           showDragHandle: true,
+          isScrollControlled: true,
+          useSafeArea: true,
           builder: (c) => SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final e in reste)
-                  ListTile(
-                    key: Key('menu-tel-${e!.name}'),
-                    minTileHeight: 56,
-                    selected: e == actuel,
-                    leading: Icon(iconeEcran(e)),
-                    title: Text(nomEcran(l, e), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                    onTap: () => Navigator.of(c).pop(e),
-                  ),
-              ],
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final e in reste)
+                    ListTile(
+                      key: Key('menu-tel-${e!.name}'),
+                      minTileHeight: 52,
+                      selected: e == actuel,
+                      leading: Icon(iconeEcran(e)),
+                      title: Text(nomEcran(l, e), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                      onTap: () => Navigator.of(c).pop(e),
+                    ),
+                ],
+              ),
             ),
           ),
         );

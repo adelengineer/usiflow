@@ -17,15 +17,26 @@ enum Niveau {
   }
 }
 
-/// Écrans du bureau sur téléphone. Devis, Tarification, Paiement et Paramètres restent sur PC ;
-/// aucun prix n'est montré sur un téléphone, même au responsable.
+/// Écrans du bureau sur téléphone : presque tout le PC (demande d'Adel, 01/01/2027).
+/// Les prix ne sont montrés que sur les écrans [avecPrix], fermés pour tout le monde tant que
+/// le responsable ne les ouvre pas à une personne.
 enum EcranTelephone {
   suivi,
   affectation,
+  commandes,
+  clients,
   preparation,
   achats,
+  stock,
+  sousTraitance,
   controle,
-  livraison;
+  livraison,
+  tarification,
+  paiement,
+  devis,
+  journee,
+  archive,
+  utilisateurs;
 
   static EcranTelephone? depuisCode(Object? c) {
     for (final e in values) {
@@ -35,7 +46,13 @@ enum EcranTelephone {
   }
 
   /// Un écran qui ne sert qu'à regarder.
-  bool get lectureSeule => this == suivi;
+  bool get lectureSeule => this == suivi || this == journee || this == archive;
+
+  /// Montre des prix : jamais ouvert d'office, même au responsable.
+  bool get avecPrix => this == tarification || this == paiement || this == devis;
+
+  /// Régler les accès des autres : le responsable seulement, rien ne peut l'ouvrir à un autre.
+  bool get responsableSeul => this == utilisateurs;
 }
 
 /// Réglages d'une PERSONNE, en plus de ses rôles (remarque d'Adel : personne n'a d'office tout
@@ -71,7 +88,8 @@ class AccesPersonne {
     return Permissions(etapesVisibles: voir, etapesConfirmables: modifier, droits: d);
   }
 
-  Niveau niveauTelephone(EcranTelephone e, Permissions role) => telephone[e] ?? parDefaut(e, role);
+  Niveau niveauTelephone(EcranTelephone e, Permissions role) =>
+      e.responsableSeul && !role.estAdmin ? Niveau.cache : telephone[e] ?? parDefaut(e, role);
 
   Map<EcranTelephone, Niveau> ecransTelephone(Permissions role) => {
     for (final e in EcranTelephone.values)
@@ -82,11 +100,18 @@ class AccesPersonne {
   /// les écrans des autres restent cachés. Le responsable réduit ou ouvre par personne.
   static Niveau parDefaut(EcranTelephone e, Permissions role) {
     final sien = switch (e) {
-      EcranTelephone.suivi || EcranTelephone.affectation => role.a(Droit.affecter),
-      EcranTelephone.preparation => !role.estAdmin && role.confirme(EtapeCode.ingenieur),
-      EcranTelephone.achats => !role.estAdmin && role.confirme(EtapeCode.achats),
-      EcranTelephone.controle => !role.estAdmin && role.confirme(EtapeCode.controle),
-      EcranTelephone.livraison => !role.estAdmin && role.confirme(EtapeCode.livraison),
+      EcranTelephone.suivi ||
+      EcranTelephone.affectation ||
+      EcranTelephone.sousTraitance ||
+      EcranTelephone.journee => role.a(Droit.affecter),
+      EcranTelephone.commandes || EcranTelephone.clients => role.confirme(EtapeCode.commande),
+      EcranTelephone.preparation => role.confirme(EtapeCode.ingenieur),
+      EcranTelephone.achats || EcranTelephone.stock => role.confirme(EtapeCode.achats),
+      EcranTelephone.controle => role.confirme(EtapeCode.controle),
+      EcranTelephone.livraison => role.confirme(EtapeCode.livraison),
+      EcranTelephone.archive => role.voit(EtapeCode.archive),
+      EcranTelephone.tarification || EcranTelephone.paiement || EcranTelephone.devis => false,
+      EcranTelephone.utilisateurs => role.estAdmin,
     };
     if (!sien) return Niveau.cache;
     return e.lectureSeule ? Niveau.voir : Niveau.modifier;

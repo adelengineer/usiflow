@@ -14,9 +14,22 @@ import '../phone/ecrans_bureau.dart' show iconeEcran, nomEcran;
 /// Accès d'UNE personne : chaque étape du PC et chaque écran du téléphone, Caché / Voir /
 /// Modifier, et les droits particuliers. Départ : ce que donne son rôle ; seul ce qui diffère
 /// du rôle est enregistré, le reste continue de suivre le rôle.
-class AccesDialog extends ConsumerStatefulWidget {
-  const AccesDialog({super.key, required this.utilisateur, required this.role, required this.acces});
-  final UtilisateurDetail utilisateur;
+class AccesDialog extends StatefulWidget {
+  const AccesDialog({
+    super.key,
+    required this.nom,
+    required this.role,
+    required this.acces,
+    required this.enregistrer,
+    this.sansPin = false,
+  });
+  final String nom;
+
+  /// Enregistre (base du PC, ou demande au Serveur depuis le téléphone) ; faux : refusé.
+  final Future<bool> Function(AccesPersonne a) enregistrer;
+
+  /// Sans code PIN, rien de ce qui est ouvert ici ne sert encore sur le téléphone.
+  final bool sansPin;
 
   /// Permissions données par les rôles, sans les réglages de la personne.
   final Permissions role;
@@ -30,16 +43,25 @@ class AccesDialog extends ConsumerStatefulWidget {
     if (!context.mounted) return false;
     return await showDialog<bool>(
           context: context,
-          builder: (_) => AccesDialog(utilisateur: d, role: role, acces: acces),
+          builder: (_) => AccesDialog(
+            nom: d.utilisateur.nom,
+            role: role,
+            acces: acces,
+            sansPin: !d.aPin,
+            enregistrer: (a) async {
+              await ref.read(utilisateursRepoProvider).definirAcces(d.utilisateur.id, a, acteur: ref.read(acteurProvider));
+              return true;
+            },
+          ),
         ) ??
         false;
   }
 
   @override
-  ConsumerState<AccesDialog> createState() => _AccesDialogState();
+  State<AccesDialog> createState() => _AccesDialogState();
 }
 
-class _AccesDialogState extends ConsumerState<AccesDialog> {
+class _AccesDialogState extends State<AccesDialog> {
   late final _pc = {...widget.acces.pc};
   late final _droits = {...widget.acces.droits};
   late final _tel = {...widget.acces.telephone};
@@ -68,10 +90,10 @@ class _AccesDialogState extends ConsumerState<AccesDialog> {
 
   Future<void> _enregistrer() async {
     setState(() => _enCours = true);
-    final u = widget.utilisateur.utilisateur;
-    await ref.read(utilisateursRepoProvider).definirAcces(u.id, _saisie, acteur: ref.read(acteurProvider));
+    final ok = await widget.enregistrer(_saisie);
     if (!mounted) return;
-    afficherMessage(context, context.l10n.accesEnregistre(u.nom));
+    if (!ok) return setState(() => _enCours = false);
+    afficherMessage(context, context.l10n.accesEnregistre(widget.nom));
     Navigator.of(context).pop(true);
   }
 
@@ -86,8 +108,23 @@ class _AccesDialogState extends ConsumerState<AccesDialog> {
         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
       ),
     );
+    // Téléphone : le nom au-dessus des trois choix, et toute la largeur.
+    final etroit = MediaQuery.sizeOf(context).width < 600;
+    final commeRole = TextButton(
+      key: const Key('acces-role'),
+      onPressed: _saisie.estVide
+          ? null
+          : () => setState(() {
+              _pc.clear();
+              _droits.clear();
+              _tel.clear();
+            }),
+      child: Text(l.accesCommeRole),
+    );
     return AlertDialog(
-      title: Text(l.accesTitre(widget.utilisateur.utilisateur.nom)),
+      insetPadding: etroit ? const EdgeInsets.symmetric(horizontal: 8, vertical: 16) : null,
+      contentPadding: etroit ? const EdgeInsets.fromLTRB(16, 8, 16, 8) : null,
+      title: Text(l.accesTitre(widget.nom)),
       content: SizedBox(
         width: 640,
         child: SingleChildScrollView(
@@ -96,24 +133,29 @@ class _AccesDialogState extends ConsumerState<AccesDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(l.accesAide, style: const TextStyle(color: AppColors.texteSecondaire)),
+              if (etroit) Align(alignment: AlignmentDirectional.centerStart, child: commeRole),
               titre(l.accesTelephone),
               Text(l.accesTelephoneAide, style: const TextStyle(fontSize: 13, color: AppColors.texteSecondaire)),
+              if (widget.sansPin) ...[const SizedBox(height: 6), Bandeau.alerte(l.telSansPin)],
               const SizedBox(height: 4),
               for (final e in EcranTelephone.values)
-                _LigneNiveau(
-                  cle: 'tel-${e.name}',
-                  icone: iconeEcran(e),
-                  libelle: nomEcran(l, e),
-                  valeur: _tel[e] ?? AccesPersonne.parDefaut(e, widget.role),
-                  choix: [Niveau.cache, Niveau.voir, if (!e.lectureSeule) Niveau.modifier],
-                  onChange: (n) => setState(() => _tel[e] = n),
-                ),
+                if (!e.responsableSeul || admin)
+                  _LigneNiveau(
+                    etroit: etroit,
+                    cle: 'tel-${e.name}',
+                    icone: iconeEcran(e),
+                    libelle: e.avecPrix ? '${nomEcran(l, e)} (${l.accesMontrePrix})' : nomEcran(l, e),
+                    valeur: _tel[e] ?? AccesPersonne.parDefaut(e, widget.role),
+                    choix: [Niveau.cache, Niveau.voir, if (!e.lectureSeule) Niveau.modifier],
+                    onChange: (n) => setState(() => _tel[e] = n),
+                  ),
               titre(l.accesPc),
               if (admin)
                 Bandeau(l.accesResponsable)
               else ...[
                 for (final e in EtapeCode.values)
                   _LigneNiveau(
+                    etroit: etroit,
                     cle: 'pc-${e.name}',
                     libelle: l.etape(e),
                     valeur: _pc[e] ?? _roleSurPc(e),
@@ -137,17 +179,7 @@ class _AccesDialogState extends ConsumerState<AccesDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          key: const Key('acces-role'),
-          onPressed: _saisie.estVide
-              ? null
-              : () => setState(() {
-                  _pc.clear();
-                  _droits.clear();
-                  _tel.clear();
-                }),
-          child: Text(l.accesCommeRole),
-        ),
+        if (!etroit) commeRole,
         TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.actionAnnuler)),
         FilledButton(key: const Key('acces-enregistrer'), onPressed: _enCours ? null : _enregistrer, child: Text(l.actionEnregistrer)),
       ],
@@ -162,10 +194,12 @@ class _LigneNiveau extends StatelessWidget {
     required this.valeur,
     required this.choix,
     required this.onChange,
+    required this.etroit,
     this.icone,
   });
   final String cle, libelle;
   final IconData? icone;
+  final bool etroit;
   final Niveau valeur;
   final List<Niveau> choix;
   final ValueChanged<Niveau> onChange;
@@ -173,32 +207,42 @@ class _LigneNiveau extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          if (icone != null) ...[Icon(icone, size: 20, color: AppColors.bleuAcier), const SizedBox(width: 8)],
-          Expanded(child: Text(libelle, style: const TextStyle(fontSize: 15))),
-          const SizedBox(width: 8),
-          SegmentedButton<Niveau>(
-            key: Key('acces-$cle'),
-            showSelectedIcon: false,
-            segments: [
-              for (final n in choix)
-                ButtonSegment(
-                  value: n,
-                  label: Text(switch (n) {
-                    Niveau.cache => l.niveauCache,
-                    Niveau.voir => l.niveauVoir,
-                    Niveau.modifier => l.niveauModifier,
-                  }),
-                ),
-            ],
-            selected: {valeur},
-            onSelectionChanged: (s) => onChange(s.first),
+    final nom = Row(
+      children: [
+        if (icone != null) ...[Icon(icone, size: 20, color: AppColors.bleuAcier), const SizedBox(width: 8)],
+        Expanded(
+          child: Text(libelle, style: TextStyle(fontSize: 15, fontWeight: etroit ? FontWeight.w600 : null)),
+        ),
+      ],
+    );
+    final boutons = SegmentedButton<Niveau>(
+      key: Key('acces-$cle'),
+      showSelectedIcon: false,
+      segments: [
+        for (final n in choix)
+          ButtonSegment(
+            value: n,
+            label: Text(switch (n) {
+              Niveau.cache => l.niveauCache,
+              Niveau.voir => l.niveauVoir,
+              Niveau.modifier => l.niveauModifier,
+            }),
           ),
-        ],
-      ),
+      ],
+      selected: {valeur},
+      onSelectionChanged: (s) => onChange(s.first),
+    );
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: etroit ? 8 : 4),
+      child: etroit
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [nom, const SizedBox(height: 4), boutons])
+          : Row(
+              children: [
+                Expanded(child: nom),
+                const SizedBox(width: 8),
+                boutons,
+              ],
+            ),
     );
   }
 }

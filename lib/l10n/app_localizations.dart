@@ -10318,7 +10318,7 @@ abstract class AppLocalizations {
   /// No description provided for @accesTelephoneAide.
   ///
   /// In fr, this message translates to:
-  /// **'Les prix ne sont jamais visibles sur téléphone. Il faut aussi un code PIN.'**
+  /// **'Tarification, Paiement et Devis montrent les prix : cachés pour tous tant que vous ne les ouvrez pas ici. Il faut aussi un code PIN.'**
   String get accesTelephoneAide;
 
   /// No description provided for @accesResponsable.
@@ -10524,6 +10524,168 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'De vraies commandes existent : retirez la démo pour ne pas la mélanger à votre travail. Vos commandes ne seront pas touchées.'**
   String get demoAvecTravail;
+
+  /// No description provided for @telPersonnes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes'**
+  String get telPersonnes;
+
+  /// No description provided for @telClientsMasques.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom des clients est caché pour ce compte.'**
+  String get telClientsMasques;
+
+  /// No description provided for @telLicenceExpiree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licence expirée : plus de nouvelle commande ni de devis.'**
+  String get telLicenceExpiree;
+
+  /// No description provided for @telChoisirClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le client'**
+  String get telChoisirClient;
+
+  /// No description provided for @telDateLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de livraison'**
+  String get telDateLivraison;
+
+  /// No description provided for @telPourquoiDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi le délai change ?'**
+  String get telPourquoiDelai;
+
+  /// No description provided for @telChangerDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le délai'**
+  String get telChangerDelai;
+
+  /// No description provided for @telEnregistrerEnvoyer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer et envoyer'**
+  String get telEnregistrerEnvoyer;
+
+  /// No description provided for @telEnregistrerSeul.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer sans envoyer'**
+  String get telEnregistrerSeul;
+
+  /// No description provided for @telCommandeCreee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande {numero} créée'**
+  String telCommandeCreee(String numero);
+
+  /// No description provided for @telPieceN.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce {n}'**
+  String telPieceN(int n);
+
+  /// No description provided for @telReparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réparation d’une pièce du client'**
+  String get telReparation;
+
+  /// No description provided for @telStockEnregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock enregistré : {q}'**
+  String telStockEnregistre(String q);
+
+  /// No description provided for @telQuantiteDepart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité de départ'**
+  String get telQuantiteDepart;
+
+  /// No description provided for @telAvecSousTraitant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez les sous-traitants'**
+  String get telAvecSousTraitant;
+
+  /// No description provided for @telPrixFixe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix fixé pour {numero}'**
+  String telPrixFixe(String numero);
+
+  /// No description provided for @telAucunPaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est payé.'**
+  String get telAucunPaiement;
+
+  /// No description provided for @telResteTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste à encaisser : {montant}'**
+  String telResteTotal(String montant);
+
+  /// No description provided for @telPayeSur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé : {paye} sur {montant}'**
+  String telPayeSur(String paye, String montant);
+
+  /// No description provided for @telEcheanceCheque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date du chèque'**
+  String get telEcheanceCheque;
+
+  /// No description provided for @telCalculerPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer le prix'**
+  String get telCalculerPrix;
+
+  /// No description provided for @telDevisCree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devis {numero} créé'**
+  String telDevisCree(String numero);
+
+  /// No description provided for @telAPreparer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt à partir'**
+  String get telAPreparer;
+
+  /// No description provided for @telPiecesDuClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà faites pour ce client'**
+  String get telPiecesDuClient;
+
+  /// No description provided for @telSansPin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de code PIN : ne peut pas encore entrer sur le téléphone.'**
+  String get telSansPin;
+
+  /// No description provided for @telReglerAcces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Régler les accès'**
+  String get telReglerAcces;
+
+  /// No description provided for @accesMontrePrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'montre les prix'**
+  String get accesMontrePrix;
 }
 
 class _AppLocalizationsDelegate

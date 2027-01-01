@@ -61,7 +61,12 @@ class DemoService {
   /// Démo : chacun ouvre son écran sur téléphone et peut y agir (le reste, comme son rôle).
   static AccesPersonne accesTelephone(String role) => AccesPersonne(
     telephone: switch (role) {
-      'responsable' => const {EcranTelephone.affectation: Niveau.modifier},
+      // Les écrans avec prix : ouverts ici pour les essayer, fermés d'office dans un vrai atelier.
+      'responsable' || 'facturation' => const {
+        EcranTelephone.tarification: Niveau.modifier,
+        EcranTelephone.paiement: Niveau.modifier,
+        EcranTelephone.devis: Niveau.modifier,
+      },
       'ingenieur' => const {EcranTelephone.preparation: Niveau.modifier},
       'achats' => const {EcranTelephone.achats: Niveau.modifier},
       'controle' => const {EcranTelephone.controle: Niveau.modifier},

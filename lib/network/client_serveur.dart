@@ -7,6 +7,7 @@ import '../core/config/app_config.dart';
 import '../data/repositories/flux_repository.dart' show ErreurFlux, FluxException;
 import '../domain/acces.dart';
 import 'envoi.dart';
+import 'erreurs_metier.dart';
 import 'protocole.dart';
 import 'serveur_local.dart';
 
@@ -233,6 +234,7 @@ class ClientServeur {
           if (x.name == code) throw FluxException(x);
         }
       }
+      if (erreurMetierDepuis(d) case final Exception metier) throw metier;
       rethrow;
     }
   }

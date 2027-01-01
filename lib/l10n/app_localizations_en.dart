@@ -5864,7 +5864,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accesTelephoneAide =>
-      'Prices are never shown on phones. A PIN code is also needed.';
+      'Pricing, Payment and Quotes show prices: hidden from everyone until you open them here. A PIN code is also needed.';
 
   @override
   String get accesResponsable => 'The manager keeps every right on the PC.';
@@ -5984,4 +5984,99 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get demoAvecTravail =>
       'Real orders exist: remove the demo so it does not mix with your work. Your orders will not be touched.';
+
+  @override
+  String get telPersonnes => 'People';
+
+  @override
+  String get telClientsMasques => 'Client names are hidden for this account.';
+
+  @override
+  String get telLicenceExpiree => 'Licence expired: no new orders or quotes.';
+
+  @override
+  String get telChoisirClient => 'Choose the client';
+
+  @override
+  String get telDateLivraison => 'Delivery date';
+
+  @override
+  String get telPourquoiDelai => 'Why does the due date change?';
+
+  @override
+  String get telChangerDelai => 'Change the due date';
+
+  @override
+  String get telEnregistrerEnvoyer => 'Save and send';
+
+  @override
+  String get telEnregistrerSeul => 'Save without sending';
+
+  @override
+  String telCommandeCreee(String numero) {
+    return 'Order $numero created';
+  }
+
+  @override
+  String telPieceN(int n) {
+    return 'Part $n';
+  }
+
+  @override
+  String get telReparation => 'Repair of a client part';
+
+  @override
+  String telStockEnregistre(String q) {
+    return 'Stock saved: $q';
+  }
+
+  @override
+  String get telQuantiteDepart => 'Starting quantity';
+
+  @override
+  String get telAvecSousTraitant => 'At subcontractors';
+
+  @override
+  String telPrixFixe(String numero) {
+    return 'Price set for $numero';
+  }
+
+  @override
+  String get telAucunPaiement => 'Everything is paid.';
+
+  @override
+  String telResteTotal(String montant) {
+    return 'Left to collect: $montant';
+  }
+
+  @override
+  String telPayeSur(String paye, String montant) {
+    return 'Paid: $paye of $montant';
+  }
+
+  @override
+  String get telEcheanceCheque => 'Cheque date';
+
+  @override
+  String get telCalculerPrix => 'Suggest the price';
+
+  @override
+  String telDevisCree(String numero) {
+    return 'Quote $numero created';
+  }
+
+  @override
+  String get telAPreparer => 'Ready to go';
+
+  @override
+  String get telPiecesDuClient => 'Already made for this client';
+
+  @override
+  String get telSansPin => 'No PIN code: cannot sign in on the phone yet.';
+
+  @override
+  String get telReglerAcces => 'Set access';
+
+  @override
+  String get accesMontrePrix => 'shows prices';
 }

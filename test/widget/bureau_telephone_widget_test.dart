@@ -9,7 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:usiflow/core/security/hachage.dart';
 import 'package:usiflow/data/db/database.dart';
+import 'package:usiflow/data/repositories/atelier_repository.dart';
+import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
+import 'package:usiflow/data/repositories/livraisons_repository.dart';
+import 'package:usiflow/data/repositories/stock_repository.dart';
 import 'package:usiflow/data/repositories/utilisateurs_repository.dart';
 import 'package:usiflow/device/config_appareil.dart';
 import 'package:usiflow/domain/acces.dart';
@@ -155,6 +159,127 @@ void main() {
     });
   }
 
+  // Menu du bas, ou « Plus ».
+  Future<void> ecran(WidgetTester tester, EcranTelephone e) async {
+    final f = find.byKey(Key('menu-tel-${e.name}'));
+    if (f.evaluate().isEmpty) await toucher(tester, find.byKey(const Key('menu-tel-plus')));
+    await toucher(tester, f);
+  }
+
+  for (final langue in ['fr', 'ar', 'en']) {
+    testWidgets('responsable : tous les écrans du PC et leurs fenêtres ($langue, petit écran)', (tester) async {
+      final c = await demoSurTelephone(tester);
+      await tester.runAsync(() => c.db.customStatement("UPDATE utilisateur SET langue = '$langue'"));
+      // Ce que la petite démo n'a pas : un article en stock, un BL pas encore payé.
+      await tester.runAsync(() async {
+        await StockRepository(c.db, c.historique).enregistrer(dimension: 'Ø50', acteur: Acteur.systeme);
+        final livraisons = LivraisonsRepository(c.db, c.historique, FluxRepository(c.db, c.historique));
+        final p = (await livraisons.surveillerALivrer().first).first;
+        await c.db.customUpdate("UPDATE piece SET prix_final = 1500 WHERE id = '${p.piece.id}'", updates: {c.db.pieces});
+        await livraisons.creerBl(
+          clientId: p.clientId,
+          quantites: {p.piece.id: p.piece.quantiteAcceptee - p.piece.quantiteLivree},
+          surServeur: true,
+          acteur: Acteur.systeme,
+        );
+        // Et deux opérations faites dehors : une à envoyer, une déjà partie.
+        final atelier = AtelierRepository(c.db, c.historique, FluxRepository(c.db, c.historique));
+        final ops = (await atelier.surveillerAAffecter().first).take(2).toList();
+        for (final o in ops) {
+          await c.db.customUpdate("UPDATE operation SET externe = 1 WHERE id = '${o.operationId}'", updates: {c.db.operations});
+        }
+        await atelier.envoyerSousTraitance(
+          pieceId: ops.last.piece.id,
+          operationId: ops.last.operationId!,
+          fournisseur: 'Traitement Blida',
+          quantite: 1,
+          acteur: Acteur.systeme,
+        );
+      });
+      tester.platformDispatcher.textScaleFactorTestValue = 1.2;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await lancer(tester, c.db, config: telephone, taille: const Size(360, 640), extra: bureauDirect(c.db));
+      await entrer(tester, c, 'demo.chef');
+      for (final (e, fenetres) in <(EcranTelephone, List<String>)>[
+        (EcranTelephone.commandes, ['tel-nouvelle-commande', 'delai-']),
+        (EcranTelephone.clients, ['tel-nouveau-client', 'client-tel-']),
+        (EcranTelephone.stock, ['tel-nouvel-article', 'article-tel-']),
+        (EcranTelephone.sousTraitance, ['envoyer-st-', 'recevoir-']),
+        (EcranTelephone.tarification, ['prix-']),
+        (EcranTelephone.paiement, ['encaisser-']),
+        (EcranTelephone.devis, ['tel-nouveau-devis']),
+        (EcranTelephone.journee, []),
+        (EcranTelephone.archive, []),
+        (EcranTelephone.utilisateurs, ['personne-tel-']),
+      ]) {
+        await ecran(tester, e);
+        await attendre(tester, find.byKey(const Key('recherche-tel')));
+        expect(find.byKey(const Key('erreur-bureau')), findsNothing, reason: e.name);
+        for (final f in fenetres) {
+          for (var i = 0; i < 12 && cle(f).evaluate().isEmpty; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+            await stabiliser(tester);
+            if (cle(f).evaluate().isEmpty && i > 2) await tester.drag(find.byType(ListView).last, const Offset(0, -250));
+          }
+          expect(cle(f), findsWidgets, reason: '${e.name} $f');
+          await toucher(tester, cle(f));
+          await stabiliser(tester);
+          final bouton = e == EcranTelephone.utilisateurs ? 'acces-enregistrer' : 'feuille-valider';
+          expect(find.byKey(Key(bouton)), findsOneWidget, reason: '${e.name} $f');
+          expect(tester.takeException(), isNull, reason: '${e.name} $f');
+          if (e == EcranTelephone.utilisateurs) {
+            expect(find.byKey(const Key('acces-tel-devis')), findsOneWidget);
+            await toucher(tester, find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextButton)).last);
+          } else {
+            await toucher(tester, find.byKey(const Key('tel-fermer')));
+          }
+          expect(find.byKey(Key(bouton)), findsNothing, reason: '${e.name} $f fermée');
+        }
+      }
+      await fermerDemo(tester, c);
+    });
+  }
+
+  testWidgets('téléphone : nouvelle commande avec un nouveau client, puis ouvrir les prix à une personne', (tester) async {
+    final c = await demoSurTelephone(tester);
+    await lancer(tester, c.db, config: telephone, taille: const Size(360, 740), extra: bureauDirect(c.db));
+    await entrer(tester, c, 'demo.chef');
+    await ecran(tester, EcranTelephone.commandes);
+    await attendre(tester, find.byKey(const Key('tel-nouvelle-commande')));
+    await toucher(tester, find.byKey(const Key('tel-nouvelle-commande')));
+    FilledButton valider() => tester.widget(find.byKey(const Key('feuille-valider')));
+    expect(valider().onPressed, isNull);
+    await toucher(tester, find.byKey(const Key('tel-choisir-client')));
+    await toucher(tester, find.byKey(const Key('tel-client-nouveau')));
+    await tester.enterText(find.byKey(const Key('tel-client-nom')), 'Meca Sud');
+    await tester.pump();
+    await toucher(tester, find.byKey(const Key('feuille-valider')).last);
+    await attendre(tester, find.text('Meca Sud'));
+    await toucher(tester, find.byKey(const Key('tel-cmd-delai')));
+    await toucher(tester, find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextButton)).last);
+    await tester.enterText(find.byKey(const Key('tel-ligne-0')), 'Flasque');
+    await tester.pump();
+    await toucher(tester, find.byKey(const Key('feuille-valider')));
+    await attendre(tester, find.textContaining('Flasque'));
+    final p = (await tester.runAsync(() => (c.db.select(c.db.pieces)..where((x) => x.designation.equals('Flasque'))).getSingle()))!;
+    expect(p.etapeActuelle, 'ingenieur');
+
+    final u = await compte(tester, c, 'demo.methodes');
+    await ecran(tester, EcranTelephone.utilisateurs);
+    await attendre(tester, find.byKey(Key('personne-tel-${u.id}')));
+    await toucher(tester, find.byKey(Key('personne-tel-${u.id}')));
+    await toucher(tester, find.descendant(of: find.byKey(const Key('acces-tel-tarification')), matching: find.text('Modifier')));
+    await toucher(tester, find.byKey(const Key('acces-enregistrer')));
+    await attendre(tester, find.byKey(Key('personne-tel-${u.id}')));
+    expect(find.byKey(const Key('acces-enregistrer')), findsNothing);
+    expect(
+      AccesPersonne.fromJson((await compte(tester, c, 'demo.methodes')).acces).telephone[EcranTelephone.tarification],
+      Niveau.modifier,
+    );
+    expect(tester.takeException(), isNull);
+    await fermerDemo(tester, c);
+  });
+
   testWidgets('Achats : confirmer, la pièce quitte la liste ; PC coupé : liste gardée, message clair', (tester) async {
     final c = await demoSurTelephone(tester);
     await lancer(tester, c.db, config: telephone, taille: const Size(390, 844), extra: bureauDirect(c.db));
@@ -193,6 +318,7 @@ void main() {
         SaisieUtilisateur(nom: 'Omar', pin: '2468', roleIds: {await c.roleId('facturation')}),
         acteur: Acteur.systeme,
       );
+      await c.utilisateurs.definirAcces(u, const AccesPersonne(telephone: {EcranTelephone.archive: Niveau.cache}), acteur: Acteur.systeme);
       final n = await c.creerAdmin();
       await c.db.customStatement("UPDATE utilisateur SET pin_hash = NULL WHERE id = '$n'");
       return (u, n);
