@@ -764,6 +764,17 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
     if (derogation && derogationAccord.trim().isEmpty) throw const FluxException(ErreurFlux.accordObligatoire);
     final op = await (db.select(db.operations)..where((o) => o.id.equals(operationId))).getSingle();
     final now = horloge.maintenant();
+    // Jamais daté avant la dernière FIN contrôlée (heure du PC reculée entre-temps) :
+    // l'opération suivante ne s'ouvrirait plus.
+    final r = await db
+        .customSelect(
+          'SELECT pt.horodatage FROM pointage pt JOIN affectation af ON af.id = pt.affectation_id '
+          'WHERE af.operation_id = ?1 AND pt.supprime = 0 ORDER BY julianday(pt.horodatage) DESC LIMIT 1',
+          variables: [Variable.withString(op.id)],
+        )
+        .getSingleOrNull();
+    final dernierPointage = r == null ? null : DateTime.parse(r.read<String>('horodatage'));
+    final date = dernierPointage != null && dernierPointage.isAfter(now) ? dernierPointage : now;
     final resultat = quantiteRejetee == 0 ? 'conforme' : (derogation ? 'derogation' : (rebut ? 'rebut' : 'non_conforme'));
     await db
         .into(db.controles)
@@ -777,7 +788,7 @@ SELECT COUNT(*) AS n FROM operation WHERE piece_id = ?1 AND supprime = 0 AND sta
             quantiteControlee: quantiteControlee,
             quantiteRejetee: Value(quantiteRejetee),
             mode: '100',
-            date: now,
+            date: date,
             type: const Value('intermediaire'),
             operationId: Value(op.id),
             refaire: Value(rebut),

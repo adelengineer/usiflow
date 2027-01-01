@@ -1582,7 +1582,7 @@
   "@pcResteRevient": {"placeholders": {"n": {"type": "int"}}},
   "pcTerminerAide": "Time stops. If it was the last operation, the part moves to the next stage.",
   "finLeLendemain": "the next day",
-  "rechercherTravail": "No., part, customer, worker…",
+  "rechercherTravail": "No., part, client, worker…",
   "trouvees": "{n} found",
   "@trouvees": {"placeholders": {"n": {"type": "int"}}},
   "aucunDansCetteFile": "Nothing here for this search",

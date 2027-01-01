@@ -1067,7 +1067,7 @@ class _FeuilleAffecterState extends ConsumerState<_FeuilleAffecter> with _Feuill
             initialValue: _machine,
             isExpanded: true,
             itemHeight: null, // la machine, et ses ouvriers dessous
-            selectedItemBuilder: (_) => [for (final m in _machines) Text('${m['nom']} · ${m['type']}', overflow: TextOverflow.ellipsis)],
+            selectedItemBuilder: (_) => [for (final m in _machines) Text('${m['nom']}', overflow: TextOverflow.ellipsis)],
             decoration: InputDecoration(labelText: l.machine),
             items: [
               for (final m in _machines)

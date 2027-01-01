@@ -862,7 +862,7 @@ abstract class AppLocalizations {
   /// No description provided for @rechercher.
   ///
   /// In fr, this message translates to:
-  /// **'Rechercher : n°, pièce, BL, société…'**
+  /// **'N°, pièce, BL, société…'**
   String get rechercher;
 
   /// No description provided for @rechercheAucun.

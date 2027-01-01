@@ -446,7 +446,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deconnexion => 'Se déconnecter';
 
   @override
-  String get rechercher => 'Rechercher : n°, pièce, BL, société…';
+  String get rechercher => 'N°, pièce, BL, société…';
 
   @override
   String get rechercheAucun => 'Aucun résultat.';

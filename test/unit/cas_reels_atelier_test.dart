@@ -281,6 +281,22 @@ void main() {
     expect(await etape(p), 'controle');
   });
 
+  test('Q5 bis heure du PC reculée entre la FIN et le contrôle : Op.20 s’ouvre quand même', () async {
+    final p = await piece(
+      ops: const [(description: 'Tournage', typeMachine: 'Tour CN'), (description: 'Fraisage', typeMachine: 'Fraiseuse')],
+      options: const [OptionsOperation(controleApres: true), OptionsOperation()],
+    );
+    final a1 = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);
+    await atelier.debut(a1, acteur: ouvrier);
+    c.horloge.avancer(const Duration(hours: 1));
+    await atelier.fin(a1, quantite: 10, acteur: ouvrier);
+    c.horloge.avancer(const Duration(hours: -2));
+    final op = (await flux.surveillerControlesIntermediaires().first).single.operation;
+    await flux.enregistrerControleIntermediaire(op.id, quantiteControlee: 10, acteur: resp);
+    expect(await flux.surveillerControlesIntermediaires().first, isEmpty);
+    expect((await atelier.surveillerAAffecter().first).single.operation, 'Fraisage');
+  });
+
   test('Q2 rebut à refaire : la fabrication repart pour les pièces perdues ; Q3 dérogation acceptée', () async {
     final p = await piece(quantite: 10);
     final a = await atelier.affecter(pieceId: p, machineId: tour, ouvrierId: karim, acteur: resp);

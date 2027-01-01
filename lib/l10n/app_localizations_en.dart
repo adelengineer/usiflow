@@ -5407,7 +5407,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finLeLendemain => 'the next day';
 
   @override
-  String get rechercherTravail => 'No., part, customer, worker…';
+  String get rechercherTravail => 'No., part, client, worker…';
 
   @override
   String trouvees(int n) {

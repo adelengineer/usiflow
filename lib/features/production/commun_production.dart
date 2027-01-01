@@ -963,6 +963,7 @@ class MachineEtOuvriers extends StatelessWidget {
           children: [
             Text(
               machine,
+              maxLines: 2, // « Centre 3 - DMG DMU 50 (5 axes) » en entier
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
             ),
