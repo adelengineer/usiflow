@@ -106,7 +106,7 @@ class Atelier {
     await http.demarrer(port: 0, adresse: InternetAddress.loopbackIPv4);
   }
 
-  Future<Appareil> appareil(String id, String type, {Duration decalage = Duration.zero}) async {
+  Future<Appareil> appareil(String id, String type, {Duration decalage = Duration.zero, int? port}) async {
     final db = await baseDeTest(serveur: false);
     final client = ClientServeur(hote: '127.0.0.1', port: http.port!);
     final jeton = await client.appairer(
@@ -118,7 +118,8 @@ class Atelier {
       versionApp: '0.3.30',
     );
     final h = HorlogeFixe(s.horloge.maintenant().add(decalage));
-    final sync = ServiceSynchronisation(db: db, client: client, appareilId: id, jeton: jeton, versionApp: '0.3.30', horloge: HorlogePartagee(h));
+    final reseau = port == null ? client : ClientServeur(hote: '127.0.0.1', port: port); // à travers un mauvais réseau
+    final sync = ServiceSynchronisation(db: db, client: reseau, appareilId: id, jeton: jeton, versionApp: '0.3.30', horloge: HorlogePartagee(h));
     final a = Appareil(id, type, db, h, sync);
     await a.synchro();
     appareils.add(a);
