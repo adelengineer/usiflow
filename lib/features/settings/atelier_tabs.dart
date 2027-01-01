@@ -833,6 +833,7 @@ class _MatieresTabState extends ConsumerState<MatieresTab> {
   }
 }
 
+/// Rend l'id de la matière enregistrée.
 class MatiereDialog extends ConsumerStatefulWidget {
   const MatiereDialog({super.key, this.matiere});
   final Matiere? matiere;
@@ -921,7 +922,7 @@ class _MatiereDialogState extends ConsumerState<MatiereDialog> {
               return;
             }
             try {
-              await ref
+              final id = await ref
                   .read(matieresRepoProvider)
                   .enregistrer(
                     id: widget.matiere?.id,
@@ -931,7 +932,7 @@ class _MatiereDialogState extends ConsumerState<MatiereDialog> {
                     unite: _unite,
                     acteur: ref.read(acteurProvider),
                   );
-              if (context.mounted) Navigator.of(context).pop();
+              if (context.mounted) Navigator.of(context).pop(id);
             } on MatiereException catch (e) {
               setState(
                 () => _erreur = switch (e.erreur) {

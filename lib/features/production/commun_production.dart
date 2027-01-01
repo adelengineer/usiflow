@@ -22,6 +22,7 @@ import '../../domain/etapes.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/double_clic.dart';
+import 'etapes_pages.dart' show peutReculer;
 import '../commun/filtres.dart' show nomClient;
 import '../commun/widgets.dart';
 import '../settings/etapes_motifs_tabs.dart';
@@ -476,22 +477,25 @@ class _DialogMotifState extends ConsumerState<_DialogMotif> {
 
 /// Bouton « ↩ Retour arrière » (toutes les étapes, motif obligatoire).
 class BoutonRetour extends ConsumerWidget {
-  const BoutonRetour({super.key, required this.pieceId});
+  const BoutonRetour({super.key, required this.pieceId, this.texte = false});
   final String pieceId;
+
+  /// Avec son nom (fiche de la pièce), au lieu de la flèche seule.
+  final bool texte;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return IconButton(
-      key: Key('retour-$pieceId'),
-      tooltip: l.retourArriere,
-      icon: const Icon(Icons.undo, color: AppColors.orange),
-      onPressed: () async {
-        final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.retourArriere);
-        if (m == null || !context.mounted) return;
-        await reculerPiece(context, ref, pieceId, m);
-      },
-    );
+    const icone = Icon(Icons.undo, color: AppColors.orange);
+    Future<void> reculer() async {
+      final m = await choisirMotif(context, type: TypeMotif.retour, titre: l.retourArriere);
+      if (m == null || !context.mounted) return;
+      await reculerPiece(context, ref, pieceId, m);
+    }
+
+    return texte
+        ? TextButton.icon(key: Key('fiche-retour-$pieceId'), onPressed: reculer, icon: icone, label: Text(l.retourArriere))
+        : IconButton(key: Key('retour-$pieceId'), tooltip: l.retourArriere, icon: icone, onPressed: reculer);
   }
 }
 
@@ -598,6 +602,18 @@ final _tempsProvider = FutureProvider.family<EstimeReel, String>((ref, id) => re
 
 class FichePiece extends ConsumerWidget {
   const FichePiece({super.key, required PieceSuivi p}) : _ouverte = p;
+
+  static final _reculables = {
+    for (final e in [
+      EtapeCode.ingenieur,
+      EtapeCode.achats,
+      EtapeCode.fabrication,
+      EtapeCode.controle,
+      EtapeCode.tarification,
+      EtapeCode.livraison,
+    ])
+      e.name,
+  };
 
   /// Pièce telle qu'elle était à l'ouverture ; la fiche suit ensuite les changements.
   final PieceSuivi _ouverte;
@@ -720,6 +736,9 @@ class FichePiece extends ConsumerWidget {
         ),
       ),
       actions: [
+        // En Fabrication, aucune liste n'a la flèche ↩ : elle est ici, comme à toutes les étapes.
+        if (p.piece.statut == 'active' && _reculables.contains(p.piece.etapeActuelle) && peutReculer(ref, p.piece.etapeActuelle))
+          BoutonRetour(pieceId: p.piece.id, texte: true),
         BoutonDelai(p: p, texte: true),
         BoutonAllerA(pieceId: p.piece.id, texte: true),
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionFermer)),

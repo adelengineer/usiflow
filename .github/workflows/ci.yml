@@ -117,6 +117,22 @@ jobs:
           }
           & $iscc "/DVersion=$version" installer\usiflow.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # Comme chez un client : première installation (en arabe), démarrage, mise à jour par-dessus
+      # la version en ligne pendant qu'elle tourne, désinstallation. Avant toute publication.
+      - name: Essai d'installation
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download apk-test -p UsiFlow-Setup-test.exe -D "$env:RUNNER_TEMP\ancienne"
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Version en ligne introuvable : mise à jour essayée avec la même version." }
+          tool\essai_installation.ps1 -Setup (Get-Item installer\Output\*.exe).FullName -Ancien "$env:RUNNER_TEMP\ancienne\UsiFlow-Setup-test.exe" -Images "$env:RUNNER_TEMP\images"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Essai-installation
+          path: ${{ runner.temp }}/images
+          if-no-files-found: ignore
       # Générateur de licences de l'ÉDITEUR (inutile sans la clé privée usiflow-editeur.key,
       # qui n'est jamais dans le dépôt). Pas dans l'installateur des clients.
       - name: Générateur de licences (éditeur)

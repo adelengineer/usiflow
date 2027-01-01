@@ -1,14 +1,13 @@
-const _avecAccents = 'àâäáãéèêëíìîïóòôöõúùûüçñ';
-const _sansAccents = 'aaaaaeeeeiiiiooooouuuucn';
+/// Lettres (minuscules) ramenées à leur lettre simple. Le signe de diamètre compte comme un « o » :
+/// « Ø20 », « ø20 », « ⌀20 » et « o20 » trouvent la même pièce.
+const lettresAccentuees = {'a': 'àâäáãå', 'e': 'éèêë', 'i': 'íìîï', 'o': 'óòôöõø⌀', 'u': 'úùûü', 'c': 'ç', 'n': 'ñ'};
 
-String normaliser(String s) {
-  final b = StringBuffer();
-  for (final c in s.toLowerCase().split('')) {
-    final i = _avecAccents.indexOf(c);
-    b.write(i < 0 ? c : _sansAccents[i]);
-  }
-  return b.toString();
-}
+final _simple = {
+  for (final e in lettresAccentuees.entries)
+    for (final c in e.value.split('')) c: e.key,
+};
+
+String normaliser(String s) => s.toLowerCase().split('').map((c) => _simple[c] ?? c).join();
 
 /// Recherche en mémoire : chaque mot de [texte] est présent dans l'un des [champs].
 bool correspond(String texte, List<String?> champs) {

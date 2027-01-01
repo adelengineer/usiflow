@@ -84,7 +84,7 @@ class Essai {
     await stabiliser(t);
   }
 
-  Future<void> _ouvrir(ConfigAppareil c, Size taille, {bool adminExiste = true}) async {
+  Future<void> ouvrir(ConfigAppareil c, Size taille, {bool adminExiste = true}) async {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 1));
     await lancer(
@@ -98,7 +98,7 @@ class Essai {
   }
 
   Future<void> pc(String identifiant, [String mdp = 'atelier2027']) async {
-    await _ouvrir(const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), const Size(1456, 819));
+    await ouvrir(const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur), const Size(1456, 819));
     surTel = false;
     await saisir('login-identifiant', identifiant);
     await saisir('login-mdp', mdp);
@@ -107,7 +107,7 @@ class Essai {
 
   Future<void> tel(String nom, [String pin = '1111']) async {
     final u = await id('utilisateur', 'nom', nom);
-    await _ouvrir(telephone, const Size(390, 844));
+    await ouvrir(telephone, const Size(390, 844));
     surTel = true;
     await t.scrollUntilVisible(k('carte-$u'), 150, scrollable: find.byType(Scrollable).first);
     await toucher(k('carte-$u'));
@@ -378,7 +378,7 @@ class Essai {
 /// Programme vide : assistant, machines, comptes, clients.
 Future<void> monter(Essai e) async {
   // ------------------------------------------------------------------ 1. Programme vide
-  await e._ouvrir(const ConfigAppareil(appareilId: 'pc-1'), const Size(1456, 819), adminExiste: false);
+  await e.ouvrir(const ConfigAppareil(appareilId: 'pc-1'), const Size(1456, 819), adminExiste: false);
   await e.bouton('mode-serveur');
   await e.bouton('mode-continuer');
   for (final (c, v) in [('atelier', 'Atelier Blida'), ('nom', 'Adel M.'), ('identifiant', 'adel'), ('mdp', 'atelier2027'), ('mdp2', 'atelier2027')]) {
@@ -413,17 +413,19 @@ Future<void> monter(Essai e) async {
   }
 }
 
-void main() {
-  // Les vraies polices : celle des tests, plus large, ferait déborder à tort.
-  setUpAll(() async {
-    for (final famille in ['IBMPlexSans', 'IBMPlexSansArabic']) {
-      final p = FontLoader(famille);
-      for (final g in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-        p.addFont(Future.value(ByteData.sublistView(File('assets/fonts/$famille-$g.ttf').readAsBytesSync())));
-      }
-      await p.load();
+/// Les vraies polices : celle des tests, plus large, ferait déborder à tort.
+Future<void> polices() async {
+  for (final famille in ['IBMPlexSans', 'IBMPlexSansArabic']) {
+    final p = FontLoader(famille);
+    for (final g in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      p.addFont(Future.value(ByteData.sublistView(File('assets/fonts/$famille-$g.ttf').readAsBytesSync())));
     }
-  });
+    await p.load();
+  }
+}
+
+void main() {
+  setUpAll(polices);
 
   testWidgets('grand essai : du programme vide à l’archive, chacun avec son compte', (t) async {
     final db = (await t.runAsync(() => baseDeTest(serveur: false)))!;

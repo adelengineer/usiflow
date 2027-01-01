@@ -7,6 +7,7 @@ import '../../data/db/database.dart';
 import '../../data/repositories/stock_repository.dart';
 import '../../domain/dimension_matiere.dart';
 import '../../domain/etapes.dart';
+import '../../domain/permissions.dart' show Droit;
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../commun/filtres.dart';
@@ -15,6 +16,7 @@ import 'commandes_page.dart' show peutConfirmer;
 import 'commun_production.dart';
 import 'etapes_pages.dart' show matieresActivesProvider, formaterQuantiteAchat;
 import '../commun/saisie_nombres.dart';
+import '../settings/atelier_tabs.dart' show MatiereDialog;
 
 final articlesStockProvider = StreamProvider.family<List<ArticleStockDetail>, bool>(
   (ref, inactifs) => ref.watch(stockRepoProvider).surveiller(inclureInactifs: inactifs),
@@ -311,6 +313,9 @@ class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
   ];
   bool _incomplete = false;
 
+  /// Matière ajoutée depuis cette fenêtre.
+  String? _creee;
+
   DimensionMatiere get _dimension =>
       DimensionMatiere(_forme, texte: _libre.text, cotes: [for (var i = 0; i < _forme.nombreCotes; i++) lireNombre(_cotes[i].text) ?? 0]);
   late final _emplacement = TextEditingController(text: widget.article?.emplacement ?? '');
@@ -341,16 +346,41 @@ class _ArticleStockDialogState extends ConsumerState<ArticleStockDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              DropdownButtonFormField<String?>(
-                key: const Key('article-matiere'),
-                initialValue: matieres.any((m) => m.id == _matiere) ? _matiere : null,
-                decoration: InputDecoration(labelText: l.matiere),
-                items: [
-                  const DropdownMenuItem<String?>(value: null, child: Text('—')),
-                  for (final m in matieres)
-                    DropdownMenuItem<String?>(value: m.id, child: Text(m.forme == null ? m.nom : '${m.nom} (${m.forme})')),
+              Row(
+                children: [
+                  Expanded(
+                    child: KeyedSubtree(
+                      // Le champ ne lit sa valeur qu'à la création : recréé quand la matière ajoutée arrive.
+                      key: ValueKey(matieres.any((m) => m.id == _creee) ? _creee : null),
+                      child: DropdownButtonFormField<String?>(
+                        key: const Key('article-matiere'),
+                        initialValue: matieres.any((m) => m.id == _matiere) ? _matiere : null,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: l.matiere),
+                        items: [
+                          const DropdownMenuItem<String?>(value: null, child: Text('—')),
+                          for (final m in matieres)
+                            DropdownMenuItem<String?>(value: m.id, child: Text(m.forme == null ? m.nom : '${m.nom} (${m.forme})')),
+                        ],
+                        onChanged: (v) => setState(() => _matiere = v),
+                      ),
+                    ),
+                  ),
+                  // Atelier neuf : aucune matière à choisir, on l'ajoute sans quitter le Stock.
+                  if (ref.watch(peutModifierReferentielProvider) &&
+                      (ref.watch(sessionProvider)?.permissions.a(Droit.parametres) ?? false)) ...[
+                    const SizedBox(width: 8),
+                    TextButton.icon(
+                      key: const Key('article-nouvelle-matiere'),
+                      onPressed: () async {
+                        final id = await showDialog<String>(context: context, builder: (_) => const MatiereDialog());
+                        if (id != null && mounted) setState(() => _matiere = _creee = id);
+                      },
+                      icon: const Icon(Icons.add, size: 18),
+                      label: Text(l.nouvelleMatiere),
+                    ),
+                  ],
                 ],
-                onChanged: (v) => setState(() => _matiere = v),
               ),
               const SizedBox(height: 12),
               // La forme d'abord, puis seulement les cotes de cette forme.

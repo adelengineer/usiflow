@@ -1316,12 +1316,14 @@ class _FeuillePrixState extends ConsumerState<_FeuillePrix> with _Feuille {
   bool _total = false, _lu = false;
   Donnees? _pr;
   double _minutes = 0;
+  String? _departTexte;
 
   @override
   void initState() {
     super.initState();
-    final convenu = widget.p['convenu'] as num?;
-    if (convenu != null) _prix.text = convenu.toStringAsFixed(2);
+    // Déjà tarifée (pièce rendue par le client, retour arrière) : son prix est repris.
+    final depart = (widget.p['fixe'] ?? widget.p['convenu']) as num?;
+    if (depart != null) _prix.text = _departTexte = depart.toStringAsFixed(2);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _agir(context, () async {
         final r = await ref.read(accesBureauProvider)!.agir('proposerPrix', {'piece': widget.p['id']});
@@ -1348,7 +1350,9 @@ class _FeuillePrixState extends ConsumerState<_FeuillePrix> with _Feuille {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final v = _nombre(_prix);
-    final unitaire = v == null ? null : (_total ? v / _q : v);
+    // Prix repris et pas retapé : sa valeur exacte (un prix venu d'un total a plus de 2 décimales).
+    final repris = !_total && _prix.text == _departTexte ? (widget.p['fixe'] as num?)?.toDouble() : null;
+    final unitaire = repris ?? (v == null ? null : (_total ? v / _q : v));
     String da(Object? x) => montantDa(context, (x as num).toDouble());
     Widget ligne(String a, String b, {bool gras = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),

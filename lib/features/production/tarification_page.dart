@@ -135,8 +135,13 @@ class _PrixDialogState extends ConsumerState<PrixDialog> {
     final rebut = ref.watch(_rebutProvider(widget.p.piece.id));
     if (!_prerempli && prop.hasValue && (rebut.hasValue || rebut.hasError)) {
       _prerempli = true;
-      // D4 / R3 : le prix convenu (devis accepté, prix fixe) passe avant le calcul.
-      if (convenu != null) {
+      // Déjà tarifée (pièce rendue par le client, retour arrière) : son prix est repris.
+      // D4 / R3 : sinon le prix convenu (devis accepté, prix fixe) passe avant le calcul.
+      final fixe = widget.p.piece.prixFinal;
+      if (fixe != null) {
+        _unitaire = fixe; // exact : un prix venu d'un total a plus de 2 décimales
+        _prix.text = fixe.toStringAsFixed(2);
+      } else if (convenu != null) {
         _proposer(convenu);
       } else if (pr != null && pr.cout + pr.totalFraisDivers > 0) {
         _proposer(pr.unitaire);
