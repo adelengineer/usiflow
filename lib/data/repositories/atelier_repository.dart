@@ -683,10 +683,25 @@ ORDER BY CASE a.statut WHEN 'en_cours' THEN 0 ELSE 1 END, o.ordre, a.rang_file L
     int? ecartFlux,
   }) async {
     final now = horloge.maintenant();
-    final h = horodatage ?? now;
+    var h = horodatage ?? now;
+    var verifier = aVerifier;
+    if (horodatage == null) {
+      // Heure de l'appareil changée entre-temps : un pointage ne passe jamais avant le
+      // précédent (une FIN rangée avant son DÉBUT laisserait le travail « en cours »).
+      final r = await db
+          .customSelect(
+            'SELECT horodatage FROM pointage WHERE affectation_id = ?1 AND supprime = 0 ORDER BY horodatage DESC LIMIT 1',
+            variables: [Variable.withString(a.id)],
+          )
+          .getSingleOrNull();
+      final precedent = r == null ? null : DateTime.parse(r.read<String>('horodatage'));
+      if (precedent != null && !h.isAfter(precedent)) {
+        if (precedent.difference(h) > const Duration(minutes: 1)) verifier = true;
+        h = precedent.add(const Duration(milliseconds: 1));
+      }
+    }
     // Fermeture d'un temps (PAUSE / FIN) : hors des horaires → « à vérifier » (oubli probable).
     // Heure choisie par le bureau : elle est déjà vérifiée.
-    var verifier = aVerifier;
     if (!verifier && source != PointageBureau.sourcePc && (type == 'pause' || type == 'fin')) {
       final ouvert = await db
           .customSelect(

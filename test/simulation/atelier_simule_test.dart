@@ -29,6 +29,8 @@ import '../helpers.dart';
 /// Un appareil de l'atelier (poste client ou téléphone) avec SA base et SON horloge.
 class Appareil {
   Appareil(this.id, this.type, this.db, this.horloge, this.sync) {
+    // Comme dans l'application : les dépôts travaillent à l'heure du Serveur.
+    final horloge = sync.horloge;
     historique = HistoriqueRepository(db, horloge: horloge);
     flux = FluxRepository(db, historique, horloge: horloge);
     atelier = AtelierRepository(db, historique, flux, horloge: horloge);
@@ -116,7 +118,7 @@ class Atelier {
       versionApp: '0.3.30',
     );
     final h = HorlogeFixe(s.horloge.maintenant().add(decalage));
-    final sync = ServiceSynchronisation(db: db, client: client, appareilId: id, jeton: jeton, versionApp: '0.3.30', horloge: h);
+    final sync = ServiceSynchronisation(db: db, client: client, appareilId: id, jeton: jeton, versionApp: '0.3.30', horloge: HorlogePartagee(h));
     final a = Appareil(id, type, db, h, sync);
     await a.synchro();
     appareils.add(a);
@@ -282,6 +284,54 @@ void main() {
     printOnFailure('Serveur: affectation=${af.statut} étape=${piece.etapeActuelle}');
     expect(af.statut, 'terminee', reason: 'la FIN réelle doit gagner sur un simple changement de rang');
     expect(piece.etapeActuelle, 'controle');
+  });
+
+  // ----------------------------------------------------------------- H : horloges fausses
+  for (final decalage in const [Duration(minutes: -20), Duration(hours: -26), Duration(hours: 5)]) {
+    test('H1 DÉBUT au PC, FIN sur un téléphone décalé de ${decalage.inMinutes} min : terminé, 10 min comptées', () async {
+      final p = await w.pieceEnFabrication(quantite: 2);
+      final a = await w.atelier.affecter(pieceId: p, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, acteur: w.resp);
+      final t = await w.appareil('tel-karim', 'telephone', decalage: decalage);
+      await w.atelier.demarrerBureau(a, heure: w.s.horloge.maintenant(), acteur: w.resp);
+      await t.synchro();
+      w.avancer(const Duration(minutes: 10));
+      await t.atelier.fin(a, quantite: 2, acteur: ouv(w, 'Karim', t));
+      await w.toutSynchroniser();
+      final af = await (w.s.db.select(w.s.db.affectations)..where((x) => x.id.equals(a))).getSingle();
+      expect(af.statut, 'terminee');
+      expect((await w.flux.piece(p)).etapeActuelle, 'controle');
+      final pts = await (w.s.db.select(w.s.db.pointages)..orderBy([(x) => OrderingTerm.asc(x.horodatage)])).get();
+      expect(pts.map((x) => x.type), ['debut', 'fin']);
+      expect(pts.last.horodatage.difference(pts.first.horodatage), const Duration(minutes: 10));
+    });
+  }
+
+  test('H2 poste client en retard de 20 min : sa modification faite APRÈS celle du PC est gardée', () async {
+    final poste = await w.appareil('poste-1', 'poste_client', decalage: const Duration(minutes: -20));
+    final clients = ClientsRepository(w.s.db, w.s.historique, horloge: w.s.horloge);
+    await clients.modifier(w.clientId, const SaisieClient(societe: 'Sonatrach Blida'), acteur: w.resp);
+    await poste.synchro();
+    w.avancer(const Duration(minutes: 5));
+    await poste.clients.modifier(w.clientId, const SaisieClient(societe: 'Sonatrach Alger'), acteur: Acteur(appareilId: poste.id));
+    await poste.synchro();
+    final c = await (w.s.db.select(w.s.db.clients)..where((x) => x.id.equals(w.clientId))).getSingle();
+    expect(c.societe, 'Sonatrach Alger');
+  });
+
+  test('H3 téléphone dont l’heure est réparée hors ligne entre DÉBUT et FIN : la FIN reste après le DÉBUT, à vérifier', () async {
+    final p = await w.pieceEnFabrication(quantite: 2);
+    final a = await w.atelier.affecter(pieceId: p, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, acteur: w.resp);
+    final t = await w.appareil('tel-karim', 'telephone');
+    t.horloge.avancer(const Duration(hours: 2)); // heure changée à la main, hors ligne
+    await t.atelier.debut(a, acteur: ouv(w, 'Karim', t));
+    t.horloge.avancer(const Duration(hours: -2)); // puis remise
+    w.avancer(const Duration(minutes: 30));
+    await t.atelier.fin(a, quantite: 2, acteur: ouv(w, 'Karim', t));
+    await w.toutSynchroniser();
+    final af = await (w.s.db.select(w.s.db.affectations)..where((x) => x.id.equals(a))).getSingle();
+    expect(af.statut, 'terminee');
+    final fin = await (w.s.db.select(w.s.db.pointages)..where((x) => x.type.equals('fin'))).getSingle();
+    expect(fin.aVerifier, isTrue);
   });
 
   // ----------------------------------------------------------------- B5

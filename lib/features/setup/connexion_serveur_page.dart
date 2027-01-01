@@ -176,7 +176,14 @@ class _ConnexionServeurPageState extends ConsumerState<ConnexionServeurPage> {
       );
       setState(() => _message = l.synchronisationEnCours);
       // Première synchronisation avant d'ouvrir l'écran de connexion (utilisateurs, rôles…).
-      final sync = ServiceSynchronisation(db: db, client: c, appareilId: config.appareilId, jeton: jeton, versionApp: versionApplication);
+      final sync = ServiceSynchronisation(
+        db: db,
+        client: c,
+        appareilId: config.appareilId,
+        jeton: jeton,
+        versionApp: versionApplication,
+        horloge: ref.read(horlogeProvider),
+      );
       await sync.synchroniser();
       await sync.arreter();
       await ref

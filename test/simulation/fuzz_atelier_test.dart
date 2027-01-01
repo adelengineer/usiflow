@@ -21,6 +21,7 @@ import 'package:usiflow/network/envoi.dart';
 import 'atelier_simule_test.dart' show Atelier, Appareil;
 
 final elargi = Platform.environment['FUZZ_ELARGI'] != '0';
+final _ecart = int.parse(Platform.environment['FUZZ_ECART'] ?? '0');
 final _tous = int.parse(Platform.environment['FUZZ_TOUS'] ?? '5');
 const _refusMetier = <Type>[FluxException, EncaissementException, CommandeException, ClientException];
 
@@ -81,7 +82,12 @@ class Fuzz {
 
   Future<void> demarrer() async {
     // Horloges : tel-2 retarde de 20 min, tel-3 avance de 7 min (B4).
-    const decalages = [Duration.zero, Duration(minutes: -20), Duration(minutes: 7)];
+    // FUZZ_ECART=minutes : écarts tirés au hasard jusqu'à ± cette valeur.
+    final ecart = _ecart;
+    final decalages = ecart == 0
+        ? const [Duration.zero, Duration(minutes: -20), Duration(minutes: 7)]
+        : [for (var i = 0; i < 3; i++) Duration(minutes: r.nextInt(2 * ecart + 1) - ecart)];
+    journal.add('écarts ${decalages.map((d) => d.inMinutes)}');
     tels = [for (var i = 1; i <= 3; i++) await w.appareil('tel-$i', 'telephone', decalage: decalages[i - 1])];
     poste = await w.appareil('poste-1', 'poste_client');
     motifPause = (await _q(null, "SELECT id FROM motif WHERE type = 'pause' LIMIT 1")).firstOrNull?['id'] as String?;
@@ -408,6 +414,15 @@ class Fuzz {
       "SELECT c.id, (SELECT IFNULL(SUM(montant),0) FROM paiement p WHERE p.client_id = c.id AND p.livraison_id IS NULL AND p.supprime = 0 AND p.statut = 'valide' AND p.mode <> 'credit') "
           "- (SELECT IFNULL(SUM(montant),0) FROM paiement p WHERE p.client_id = c.id AND p.supprime = 0 AND p.statut = 'valide' AND p.mode = 'credit') AS credit FROM client c WHERE credit < -0.5",
     );
+    await regle(
+      'affectation terminée dont le dernier pointage n’est pas une FIN (ou l’inverse)',
+      "SELECT a.id, a.statut, o.piece_id piece FROM affectation a JOIN operation o ON o.id = a.operation_id WHERE a.supprime = 0 AND a.statut IN ('terminee','en_cours') AND (a.statut = 'terminee') <> IFNULL("
+          "(SELECT p.type = 'fin' FROM pointage p WHERE p.affectation_id = a.id AND p.supprime = 0 ORDER BY p.horodatage DESC, p.created_at DESC, p.rowid DESC LIMIT 1), a.statut = 'terminee')",
+    );
+    await regle(
+      'pointage dans le futur sans « à vérifier »',
+      "SELECT id, type, horodatage, appareil_origine FROM pointage WHERE supprime = 0 AND a_verifier = 0 AND julianday(horodatage) > julianday('${w.s.horloge.maintenant().add(const Duration(minutes: 2)).toIso8601String()}')",
+    );
     await regle('montant négatif ou nul', "SELECT id, montant FROM paiement WHERE montant <= 0 AND supprime = 0");
     await regle('quantité livrée nulle ou négative', "SELECT id, quantite FROM livraison_ligne WHERE quantite < 0 AND supprime = 0");
     final nPay = (await _q(null, 'SELECT COUNT(*) n FROM paiement')).single['n'] as int;
@@ -535,6 +550,13 @@ class Fuzz {
         await _faire('${a.id}:synchro', () async => a.synchro());
       }
       w.avancer(Duration(minutes: r.nextInt(30)));
+      // Quelqu'un change l'heure d'un téléphone en pleine journée (FUZZ_ECART).
+      if (_ecart > 0 && r.nextInt(60) == 0) {
+        final t = _pick(tels);
+        final saut = r.nextInt(2 * _ecart + 1) - _ecart;
+        journal.add('${t.id}:heure changée de $saut min');
+        t.horloge.avancer(Duration(minutes: saut));
+      }
       if (i % _tous == 0) await invariants('pas $i');
     }
     await bilan();

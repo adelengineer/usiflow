@@ -163,8 +163,26 @@ class ServiceSynchronisation {
 
   void demarrer(Duration intervalle) {
     _timer?.cancel();
-    unawaited(synchroniser());
+    unawaited(_reprendreEcart().whenComplete(synchroniser));
     _timer = Timer.periodic(intervalle, (_) => unawaited(synchroniser()));
+  }
+
+  /// Heure brute de l'appareil, sans la correction.
+  DateTime _heureAppareil() => switch (horloge) {
+    final HorlogePartagee h => h.source.maintenant(),
+    final h => h.maintenant(),
+  };
+
+  /// Dernier écart connu : sert tant que le Serveur n'a pas encore répondu (hors ligne).
+  Future<void> _reprendreEcart() async {
+    final h = horloge;
+    if (h is! HorlogePartagee) return;
+    try {
+      final ms = int.tryParse(await db.lireEtat('ecart_horloge_ms') ?? '');
+      if (ms != null) h.regler(Duration(milliseconds: ms));
+    } on Object catch (e, st) {
+      journalErreurs.noter('synchro', e, st);
+    }
   }
 
   /// Un cycle complet (envoi puis réception). Renvoie le nombre de lignes reçues.
@@ -277,7 +295,9 @@ class ServiceSynchronisation {
       await applicateur.appliquer(r.page);
       total += r.page.nombreLignes;
       depuis = r.page.jusqua;
-      final ecart = horloge.maintenant().difference(r.heureServeur);
+      final ecart = _heureAppareil().difference(r.heureServeur);
+      final h = horloge;
+      if (h is HorlogePartagee) h.regler(ecart);
       await db.ecrireEtat('ecart_horloge_ms', '${ecart.inMilliseconds}');
       _ecart = ecart;
       if (r.page.complet) break;

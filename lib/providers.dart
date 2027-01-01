@@ -67,7 +67,7 @@ const versionApplication = '0.3.48';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
-final horlogeProvider = Provider<Horloge>((ref) => const HorlogeSysteme());
+final horlogeProvider = Provider<Horloge>((ref) => HorlogePartagee());
 final hachageProvider = Provider<Hachage>((ref) => const Hachage());
 final stockageConfigProvider = Provider<StockageConfigAppareil>((ref) => StockageConfigPreferences());
 final configInitialeProvider = Provider<ConfigAppareil>((ref) => throw UnimplementedError('Chargée dans main()'));
