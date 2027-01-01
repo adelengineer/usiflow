@@ -177,16 +177,16 @@ class Essai {
   }
 
   Future<void> etat() async {
-    print('@@ ecran : ${[for (final w in find.byType(Text).evaluate()) (w.widget as Text).data].whereType<String>().join(' | ')}');
+    debugPrint('@@ ecran : ${[for (final w in find.byType(Text).evaluate()) (w.widget as Text).data].whereType<String>().join(' | ')}');
     for (final p in await lire(() => db.select(db.pieces).get())) {
-      print('@@ ${p.numero} ${p.designation} ${p.etapeActuelle} ${p.statut} q${p.quantite} f${p.quantiteFaite} a${p.quantiteAcceptee} l${p.quantiteLivree} prix ${p.prixFinal}');
+      debugPrint('@@ ${p.numero} ${p.designation} ${p.etapeActuelle} ${p.statut} q${p.quantite} f${p.quantiteFaite} a${p.quantiteAcceptee} l${p.quantiteLivree} prix ${p.prixFinal}');
     }
   }
 
   String cles() => [for (final w in find.byWidgetPredicate((w) => w.key is ValueKey<String>).evaluate()) (w.widget.key! as ValueKey<String>).value].join(' ');
 
   void menu(String qui) {
-    print('@@ menu $qui : ${[for (final w in kd('nav-').evaluate()) (w.widget.key! as ValueKey<String>).value.substring(4)].join(' ')}');
+    debugPrint('@@ menu $qui : ${[for (final w in kd('nav-').evaluate()) (w.widget.key! as ValueKey<String>).value.substring(4)].join(' ')}');
     expect(k('nav-parametres'), findsNothing, reason: '$qui ne règle pas les comptes');
   }
 
@@ -597,7 +597,6 @@ void main() {
     await e.bouton('retour-refabrication');
     await e.bouton('retour-valider');
     expect(e.k('retour-valider'), findsNothing);
-    print('@@ avoir : ${await champ("SELECT COUNT(*) FROM retour_client")}');
     await e.etat();
 
     // ------------------------------------------------------------------ 10. Devis → commande
@@ -685,7 +684,6 @@ void main() {
     await e.bouton('acces-enregistrer');
 
     await e.tel('Adel M.');
-    print('@@ tel Adel ${e.cles()}');
     await e.ecran('commandes');
     await e.attendre(e.k('tel-nouvelle-commande'));
     await e.bouton('tel-nouvelle-commande');
@@ -697,7 +695,6 @@ void main() {
     await e.validerTel();
     await e.etat();
     await e.tel('Nadia');
-    print('@@ tel Nadia ${e.cles()}');
     await e.actionTel('preparation', 'preparer', 'Bague bronze');
     await e.saisir('tel-brut', 'Ø50 × 30');
     await e.saisir('tel-op-0', 'Tournage');
@@ -707,7 +704,6 @@ void main() {
     await e.validerTel();
     await e.etape('Bague bronze', 'achats');
     await e.tel('Amine');
-    print('@@ tel Amine ${e.cles()}');
     await e.actionTel('achats', 'acheter', 'Bague bronze');
     await e.saisir('tel-quantite-achat', '3');
     await e.validerTel();
@@ -718,16 +714,13 @@ void main() {
     await e.validerTel();
     await e.travailler('Karim', 'Bague bronze', bonnes: 1, minutes: 11);
     await e.tel('Samira');
-    print('@@ tel Samira ${e.cles()}');
     await e.actionTel('controle', 'controler', 'Bague bronze');
     await e.validerTel();
     await e.tel('Farid');
-    print('@@ tel Farid ${e.cles()}');
     await e.actionTel('tarification', 'prix', 'Bague bronze');
     await e.saisir('tel-prix', '3500');
     await e.validerTel();
     await e.tel('Leila');
-    print('@@ tel Leila ${e.cles()}');
     await e.ecran('livraison');
     await e.attendre(e.kd('livrer-'));
     await e.toucher(e.kd('livrer-'));
@@ -921,7 +914,7 @@ void main() {
       await atelier();
       await argent(tout: false);
       await verifier(fin: false);
-      print('@@ tour $tour/$tours : $n pièces, ${await e.nb('livraison')} BL, ${await e.nb('paiement')} paiements, ${DateTime.now().difference(debut).inSeconds} s');
+      debugPrint('@@ tour $tour/$tours : $n pièces, ${await e.nb('livraison')} BL, ${await e.nb('paiement')} paiements, ${DateTime.now().difference(debut).inSeconds} s');
     }
     for (var i = 0; i < 2; i++) {
       await argent(tout: true);

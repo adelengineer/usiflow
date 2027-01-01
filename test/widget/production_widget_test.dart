@@ -91,6 +91,13 @@ Future<void> _dansLApp(WidgetTester tester, Future<void> Function() action) asyn
 Finder _cleCommencantPar(String debut) =>
     find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith(debut));
 
+/// Gros bouton de l'ouvrier : le faire défiler à l'écran puis appuyer.
+Future<void> appuyer(WidgetTester tester, String cle) async {
+  await tester.ensureVisible(find.byKey(Key(cle)));
+  await tester.pump();
+  await tester.tap(find.byKey(Key(cle)));
+}
+
 void main() {
   testWidgets('PC : tout le flux d’une pièce, de la commande à l’archive', (tester) async {
     final c = await tester.runAsync(Contexte.creer);
@@ -617,19 +624,19 @@ void main() {
     expect(find.text('Axe Ø40'), findsOneWidget);
     expect(find.text('Pas commencé'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('bouton-debut')));
+    await appuyer(tester, 'bouton-debut');
     await stabiliser(tester);
     expect(find.text('En cours'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('bouton-pause')));
+    await appuyer(tester, 'bouton-pause');
     await stabiliser(tester);
     await tester.tap(find.text('Panne'));
     await stabiliser(tester);
     expect(find.text('En pause'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('bouton-reprise')));
+    await appuyer(tester, 'bouton-reprise');
     await stabiliser(tester);
-    await tester.tap(find.byKey(const Key('bouton-fin')));
+    await appuyer(tester, 'bouton-fin');
     await stabiliser(tester);
     await tester.enterText(find.byKey(const Key('fin-quantite')), '5');
     await tester.tap(find.byKey(const Key('fin-valider')));
@@ -674,17 +681,17 @@ void main() {
     }
     await stabiliser(tester);
 
-    await tester.tap(find.byKey(const Key('bouton-reglage')));
+    await appuyer(tester, 'bouton-reglage');
     await stabiliser(tester);
     expect(find.text('Réglage en cours'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('bouton-debut-serie')));
+    await appuyer(tester, 'bouton-debut-serie');
     await stabiliser(tester);
     expect(find.byKey(const Key('bandeau-premiere')), findsOneWidget);
 
     // FIN refusée tant que la 1ère pièce n'est pas validée.
     await tester.ensureVisible(find.byKey(const Key('bouton-fin')));
     await stabiliser(tester);
-    await tester.tap(find.byKey(const Key('bouton-fin')));
+    await appuyer(tester, 'bouton-fin');
     await stabiliser(tester);
     await tester.tap(find.byKey(const Key('fin-valider')));
     await stabiliser(tester);
@@ -692,7 +699,7 @@ void main() {
 
     await tester.ensureVisible(find.byKey(const Key('bouton-premiere')));
     await stabiliser(tester);
-    await tester.tap(find.byKey(const Key('bouton-premiere')));
+    await appuyer(tester, 'bouton-premiere');
     await stabiliser(tester);
     expect(find.text('1ère pièce au contrôle : attendez la réponse.'), findsWidgets);
     expect(find.byKey(const Key('bouton-reprise')), findsNothing);
@@ -709,11 +716,11 @@ void main() {
 
     await tester.ensureVisible(find.byKey(const Key('bouton-reprise')));
     await stabiliser(tester);
-    await tester.tap(find.byKey(const Key('bouton-reprise')));
+    await appuyer(tester, 'bouton-reprise');
     await stabiliser(tester);
     await tester.ensureVisible(find.byKey(const Key('bouton-fin')));
     await stabiliser(tester);
-    await tester.tap(find.byKey(const Key('bouton-fin')));
+    await appuyer(tester, 'bouton-fin');
     await stabiliser(tester);
     await tester.enterText(find.byKey(const Key('fin-quantite')), '4');
     await tester.enterText(find.byKey(const Key('fin-rebut')), '1');
@@ -873,7 +880,7 @@ void main() {
     }
     await stabiliser(tester);
     expect(find.byKey(const Key('bouton-pretes')), findsNothing, reason: 'pas encore commencé');
-    await tester.tap(find.byKey(const Key('bouton-debut')));
+    await appuyer(tester, 'bouton-debut');
     await stabiliser(tester);
     await tester.ensureVisible(find.byKey(const Key('bouton-pretes')));
     await stabiliser(tester);

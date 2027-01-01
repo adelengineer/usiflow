@@ -821,9 +821,16 @@ class _CarteTravail extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 12),
-            BoutonPlan(pieceId: t.pieceId, grand: true),
-            const SizedBox(height: 12),
+            // Les gros boutons d'abord : toujours à l'écran sans défiler, jamais sous un message.
             if (!t.enCours && !t.enPause) ...[
+              gros(
+                l.debutBouton,
+                Icons.play_arrow_rounded,
+                AppColors.vert,
+                const Key('bouton-debut'),
+                () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur), succes: l.travailCommence),
+              ),
+              const SizedBox(height: 12),
               // Réglage (montage, outils, programme) : temps compté à part, avant la série.
               SizedBox(
                 height: 56,
@@ -839,14 +846,6 @@ class _CarteTravail extends ConsumerWidget {
                   icon: const Icon(Icons.build_outlined),
                   label: Text(l.reglageBouton),
                 ),
-              ),
-              const SizedBox(height: 12),
-              gros(
-                l.debutBouton,
-                Icons.play_arrow_rounded,
-                AppColors.vert,
-                const Key('bouton-debut'),
-                () => executer(context, () => repo.debut(t.affectation.id, acteur: acteur), succes: l.travailCommence),
               ),
               TextButton.icon(
                 key: const Key('oublie-debut'),
@@ -947,6 +946,8 @@ class _CarteTravail extends ConsumerWidget {
                 }
               }),
             ],
+            const SizedBox(height: 12),
+            BoutonPlan(pieceId: t.pieceId, grand: true),
             // Plan faux, cote impossible, matière différente… : le bureau est prévenu.
             const SizedBox(height: 8),
             TextButton.icon(
