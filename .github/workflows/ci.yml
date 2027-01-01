@@ -123,6 +123,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          PHOTOS_JOURNAL: ${{ contains(github.event.head_commit.message, '[photos]') }}
         run: |
           gh release download apk-test -p UsiFlow-Setup-test.exe -D "$env:RUNNER_TEMP\ancienne"
           if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Version en ligne introuvable : mise à jour essayée avec la même version." }

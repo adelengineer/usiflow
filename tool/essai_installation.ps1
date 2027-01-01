@@ -89,12 +89,12 @@ Verifier 'pare-feu : Recherche' (ReglePareFeu 'UsiFlow Recherche')
 
 # ------------------------------------------------ 2. rien ne manque sur un Windows neuf
 # Les machines de la CI ont déjà le runtime Visual C++ : on regarde donc ce que chaque fichier
-# demande. Tout ce qui n'est pas dans Windows doit être dans le dossier d'UsiFlow.
+# demande (dartjni.dll ne sert que sur Android). Tout ce qui n'est pas dans Windows doit être dans le dossier d'UsiFlow.
 Write-Host '== Fichiers demandés par le programme'
 $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
 $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -Last 1).FullName
-$horsWindows = '^(msvcp|vcruntime|concrt|vccorlib|vcomp|mfc|atl\d)'
-foreach ($f in Get-ChildItem $dossier -File | Where-Object { $_.Extension -in '.exe', '.dll' -and $_.Name -notlike 'unins*' }) {
+$horsWindows = '^(msvcp\d|vcruntime|concrt|vccorlib|vcomp|mfc|atl\d)'
+foreach ($f in Get-ChildItem $dossier -File | Where-Object { $_.Extension -in '.exe', '.dll' -and $_.Name -notlike 'unins*' -and $_.Name -ne 'dartjni.dll' }) {
   $demandes = & $dumpbin /nologo /dependents $f.FullName | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^\S+\.dll$' }
   $manque = $demandes | Where-Object {
     -not (Test-Path "$dossier\$_") -and ($_ -match $horsWindows -or ($_ -notmatch '^(api|ext)-ms-' -and -not (Test-Path "$env:SystemRoot\System32\$_")))
@@ -138,5 +138,17 @@ $p = Demarrer 'apres-mise-a-jour'
 if (-not $p.HasExited) { Stop-Process $p -Force; Start-Sleep 2 }
 Desinstaller
 
+# Les photos dans le journal aussi (pour les voir sans télécharger), si le message de commit le demande.
+if ($env:PHOTOS_JOURNAL -eq 'true') {
+  $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+  $reglage = New-Object System.Drawing.Imaging.EncoderParameters 1
+  $reglage.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 45L
+  foreach ($f in Get-ChildItem $Images -Filter *.png) {
+    $i = [System.Drawing.Image]::FromFile($f.FullName)
+    $m = New-Object System.IO.MemoryStream
+    $i.Save($m, $codec, $reglage); $i.Dispose()
+    Write-Host "PHOTO $($f.BaseName) $([Convert]::ToBase64String($m.ToArray()))"
+  }
+}
 if ($script:echecs.Count) { Write-Host "$($script:echecs.Count) échec(s)"; exit 1 }
 Write-Host 'Essai d''installation réussi.'
