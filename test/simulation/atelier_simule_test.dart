@@ -382,6 +382,45 @@ void main() {
     expect(total, 20000, reason: 'aucun argent perdu');
   });
 
+  test('BL encaissé hors ligne mais annulé entre-temps sur le PC Serveur → la pièce reste à livrer, l’argent en crédit', () async {
+    final p = await w.pieceEnFabrication(quantite: 2);
+    final a = await w.atelier.affecter(pieceId: p, machineId: w.machines['T1']!, ouvrierId: w.ouvriers['Karim']!, acteur: w.resp);
+    await w.atelier.saisirFiche(
+      a,
+      debut: w.s.horloge.maintenant().subtract(const Duration(hours: 1)),
+      fin: w.s.horloge.maintenant(),
+      quantite: 2,
+      acteur: w.resp,
+    );
+    await w.flux.enregistrerControle(p, quantiteControlee: 2, acteur: w.resp);
+    while ((await w.flux.piece(p)).etapeActuelle == 'controle') {
+      await w.flux.avancer(p, acteur: w.resp);
+    }
+    await w.flux.fixerPrix(p, prixUnitaire: 5000, acteur: w.resp);
+    while ((await w.flux.piece(p)).etapeActuelle != 'livraison') {
+      await w.flux.avancer(p, acteur: w.resp);
+    }
+    await w.livraisons.creerBl(clientId: w.clientId, quantites: {p: 2}, surServeur: true, acteur: w.resp);
+    final bl = (await w.s.db.select(w.s.db.livraisons).get()).single.id;
+    final caisse = await w.appareil('poste-caisse', 'poste_client');
+    await caisse.encaissements.enregistrer(
+      livraisonId: bl,
+      montant: 10000,
+      mode: 'especes',
+      acteur: const Acteur(appareilId: 'poste-caisse'),
+    );
+    await w.livraisons.annulerBl(bl, motif: 'erreur', acteur: w.resp);
+    w.avancer(const Duration(minutes: 5));
+    await w.toutSynchroniser();
+    final x = await w.flux.piece(p);
+    expect((x.etapeActuelle, x.quantiteAcceptee, x.quantiteLivree), ('livraison', 2, 0));
+    expect((await caisse.flux.piece(p)).etapeActuelle, 'livraison', reason: 'le poste voit la même chose');
+    expect(await w.encaissements.creditClient(w.clientId), 10000, reason: 'aucun argent perdu');
+    await w.livraisons.creerBl(clientId: w.clientId, quantites: {p: 2}, surServeur: true, acteur: w.resp);
+    expect((await w.flux.piece(p)).etapeActuelle, 'archive', reason: 'le crédit paie le nouveau BL tout seul');
+    expect(await w.encaissements.creditClient(w.clientId), 0);
+  });
+
   // ----------------------------------------------------------------- B6
   test('B6 poste client hors ligne toute la journée (> 500 lignes) : rien ne doit être rejeté', () async {
     final poste = await w.appareil('poste-bureau', 'poste_client');

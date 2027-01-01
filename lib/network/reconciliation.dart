@@ -293,6 +293,7 @@ class ReconciliationServeur {
   /// B1 — la pièce : le Serveur, qui voit TOUTES les machines, termine les opérations
   /// finies, met à jour la quantité faite et passe la pièce au Contrôle.
   Future<void> _piece(String pieceId, String appareilId) async {
+    await _blAnnuleEntreTemps(pieceId, appareilId);
     final p = await flux.piece(pieceId);
     if (p.etapeActuelle != EtapeCode.fabrication.name) {
       // F2 — FIN corrigée hors ligne alors que le reste a été refait ailleurs : la pièce
@@ -325,6 +326,46 @@ class ReconciliationServeur {
     await atelier.reprendreFabrication(pieceId, acteur: acteur);
   }
 
+  /// Un poste hors ligne a encaissé un BL que le Serveur avait annulé entre-temps : sa copie de
+  /// la pièce (« livrée », Archive) écraserait l'annulation, et la pièce ne serait jamais
+  /// relivrée. Les BL ne se font que sur le Serveur : la quantité livrée vient d'eux.
+  Future<void> _blAnnuleEntreTemps(String pieceId, String appareilId) async {
+    final r = await db
+        .customSelect(
+          "SELECT IFNULL(SUM(CASE WHEN b.statut = 'valide' THEN l.quantite END), 0) AS q, "
+          "IFNULL(SUM(CASE WHEN b.statut = 'valide' AND l.prix_unitaire = 0 THEN l.quantite END), 0) AS gratuites, "
+          "IFNULL(SUM(b.statut = 'annule'), 0) AS annules, "
+          '(SELECT IFNULL(SUM(r.quantite), 0) FROM retour_client r JOIN livraison b3 ON b3.id = r.livraison_id '
+          "WHERE r.piece_id = ?1 AND r.supprime = 0 AND b3.statut = 'valide' AND r.decision <> 'avoir') AS revenues, "
+          "(SELECT b2.numero_bl FROM livraison_ligne l2 JOIN livraison b2 ON b2.id = l2.livraison_id WHERE l2.piece_id = ?1 AND b2.statut = 'annule' "
+          'ORDER BY b2.updated_at DESC LIMIT 1) AS bl '
+          'FROM livraison_ligne l JOIN livraison b ON b.id = l.livraison_id WHERE l.piece_id = ?1 AND l.supprime = 0 AND b.supprime = 0',
+          variables: [Variable.withString(pieceId)],
+        )
+        .getSingle();
+    if (r.read<int>('annules') == 0) return;
+    final p = await flux.piece(pieceId);
+    final revenues = r.read<int>('revenues');
+    final livree = (r.read<int>('q') - revenues).clamp(0, p.quantite);
+    if (p.quantiteLivree <= livree) return;
+    await (db.update(db.pieces)..where((x) => x.id.equals(pieceId))).write(
+      PiecesCompanion(
+        quantiteLivree: Value(livree),
+        quantiteSansFacture: Value((revenues - r.read<int>('gratuites')).clamp(0, p.quantite)),
+        updatedAt: Value(horloge.maintenant()),
+      ),
+    );
+    if (const ['paiement', 'archive'].contains(p.etapeActuelle)) {
+      await flux.revenirA(
+        pieceId,
+        EtapeCode.livraison.name,
+        acteur: _acteur(appareilId),
+        motif: 'erreur',
+        details: {'bl_annule': r.readNullable<String>('bl')},
+      );
+    }
+  }
+
   /// B5 — deux appareils hors ligne ont encaissé le même BL : ce qui dépasse devient du
   /// crédit client (rien n'est perdu ni compté deux fois) et le bureau est prévenu.
   Future<void> _tropPercu(String livraisonId, String appareilId) async {
@@ -332,8 +373,10 @@ class ReconciliationServeur {
     if (l == null) return;
     final r = await db
         .customSelect(
-          'SELECT CAST(IFNULL((SELECT SUM(quantite * IFNULL(prix_unitaire, 0)) FROM livraison_ligne WHERE livraison_id = ?1 AND supprime = 0), 0) '
-          '- IFNULL((SELECT remise FROM livraison WHERE id = ?1), 0) AS REAL) AS m, '
+          // BL annulé entre-temps : il ne doit plus rien, tout ce qui a été payé devient du crédit.
+          "SELECT CAST(CASE WHEN (SELECT statut FROM livraison WHERE id = ?1) = 'annule' THEN 0 ELSE "
+          'IFNULL((SELECT SUM(quantite * IFNULL(prix_unitaire, 0)) FROM livraison_ligne WHERE livraison_id = ?1 AND supprime = 0), 0) '
+          '- IFNULL((SELECT remise FROM livraison WHERE id = ?1), 0) END AS REAL) AS m, '
           "CAST(IFNULL((SELECT SUM(montant) FROM paiement WHERE livraison_id = ?1 AND supprime = 0 AND statut = 'valide'), 0) AS REAL) AS paye",
           variables: [Variable.withString(livraisonId)],
         )
