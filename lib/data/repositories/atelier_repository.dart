@@ -261,24 +261,28 @@ ORDER BY CASE x.priorite WHEN 'urgente' THEN 0 WHEN 'normale' THEN 1 ELSE 2 END,
   ];
 
   /// Opérations OUVERTES (atelier et sous-traitance) : la première pas terminée de
-  /// chaque pièce, puis chaque suivante dès que la précédente est toute engagée.
+  /// chaque pièce, puis chaque suivante dès que la précédente est toute engagée, ou a déjà
+  /// des pièces finies : 1 pièce ratée à refaire ne retient plus les 9 bonnes.
   static List<PieceAAffecter> ouvertes(List<PieceAAffecter> lignes) {
     final res = <PieceAAffecter>[];
     String? piece;
-    var ouverte = false;
+    var ouverte = false, attendMachine = false;
     for (final l in lignes) {
       if (l.piece.id != piece) {
         piece = l.piece.id;
+        attendMachine = false;
         ouverte = !l.bloqueControle;
         if (ouverte) res.add(l.copieAvec(premiere: true));
       } else if (ouverte && l.bloqueControle) {
         // Contrôle après l'opération précédente pas encore fait : on attend.
         ouverte = false;
+      } else if (ouverte && attendMachine && (l.rejetee || (l.pretesPrecedente ?? 0) == 0)) {
+        ouverte = false;
       } else if (ouverte) {
         res.add(l.copieAvec(premiere: false));
       }
-      // La suivante ne s'ouvre que si celle-ci n'attend plus de machine.
-      if (l.reste > 0) ouverte = false;
+      // La suivante ne s'ouvre que si celle-ci n'attend plus de machine, ou a déjà des pièces faites.
+      attendMachine = l.reste > 0;
     }
     return res;
   }

@@ -1826,5 +1826,7 @@
   "erreurQuantiteMax": "{piece}: {n} at most",
   "@erreurQuantiteMax": {"placeholders": {"piece": {"type": "String"}, "n": {"type": "int"}}},
   "prixRebutDeduit": "{n} scrapped part(s), not delivered: the price is for the {total} good ones.",
-  "@prixRebutDeduit": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}}
+  "@prixRebutDeduit": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "telChoisirOuvrier": "Choose the operator",
+  "telAucunOuvrierAide": "No operator is qualified for this machine. Choose another machine, or add it to an operator in Settings, on the PC."
 }

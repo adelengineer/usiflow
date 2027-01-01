@@ -3065,5 +3065,7 @@
   "erreurQuantiteMax": "{piece} : {n} au maximum",
   "@erreurQuantiteMax": {"placeholders": {"piece": {"type": "String"}, "n": {"type": "int"}}},
   "prixRebutDeduit": "{n} pièce(s) en rebut, non livrée(s) : le prix est pour les {total} bonnes.",
-  "@prixRebutDeduit": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}}
+  "@prixRebutDeduit": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "telChoisirOuvrier": "Choisissez l’ouvrier",
+  "telAucunOuvrierAide": "Aucun ouvrier ne sait travailler sur cette machine. Choisissez une autre machine, ou ajoutez-la à un ouvrier dans Paramètres, sur le PC."
 }

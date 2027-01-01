@@ -145,8 +145,8 @@ void main() {
     expect((await flux.operations(p))[1].statut, 'en_cours');
     // La refusée est à renvoyer.
     expect((await atelier.surveillerAEnvoyer().first).single.envoyables, 1);
-    // La rectification attend que tout soit reparti (même règle que les machines).
-    expect(await atelier.surveillerAAffecter().first, isEmpty);
+    // Les 4 revenues bonnes n'attendent pas la refusée : la rectification reste ouverte.
+    expect((await atelier.surveillerAAffecter().first).single.pretesPrecedente, 4);
 
     // Renvoi de la refusée : la rectification peut commencer sur les 4 revenues.
     final e3 = await atelier.envoyerSousTraitance(pieceId: p, operationId: ops[1].id, fournisseur: 'Thermo DZ', quantite: 1, acteur: resp);

@@ -124,6 +124,9 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
   ReseauException? _erreur;
   int _demande = 0;
 
+  /// Une action vient d'être faite : la liste affichée date d'avant elle.
+  bool _perimee = false;
+
   /// Résultat d'une recherche (jamais gardé comme « dernière liste »).
   Donnees? _trouve;
 
@@ -230,41 +233,45 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
                   : _messageReseau(l, e, pcAncien: pcAncien),
             ),
           ),
+        SizedBox(height: 3, child: _perimee ? const LinearProgressIndicator() : null),
         Expanded(
-          child: RefreshIndicator(
-            onRefresh: _charger,
-            child: d == null
-                ? ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      if (e != null)
-                        Bandeau.erreur(_messageReseau(l, e, pcAncien: pcAncien), key: const Key('erreur-bureau'))
-                      else
-                        const Padding(
-                          padding: EdgeInsets.only(top: 80),
-                          child: Center(child: CircularProgressIndicator()),
-                        ),
-                      if (e != null) ...[
-                        const SizedBox(height: 12),
-                        FilledButton.icon(
-                          style: _grand(context),
-                          onPressed: _charger,
-                          icon: const Icon(Icons.refresh),
-                          label: Text(l.actionReessayer),
-                        ),
+          child: AbsorbPointer(
+            absorbing: _perimee,
+            child: RefreshIndicator(
+              onRefresh: _charger,
+              child: d == null
+                  ? ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        if (e != null)
+                          Bandeau.erreur(_messageReseau(l, e, pcAncien: pcAncien), key: const Key('erreur-bureau'))
+                        else
+                          const Padding(
+                            padding: EdgeInsets.only(top: 80),
+                            child: Center(child: CircularProgressIndicator()),
+                          ),
+                        if (e != null) ...[
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            style: _grand(context),
+                            onPressed: _charger,
+                            icon: const Icon(Icons.refresh),
+                            label: Text(l.actionReessayer),
+                          ),
+                        ],
                       ],
-                    ],
-                  )
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    children: [
-                      if (!modifier && !widget.ecran.lectureSeule) ...[
-                        Text(l.telLectureSeule, style: const TextStyle(fontSize: 13, color: AppColors.texteSecondaire)),
-                        const SizedBox(height: 10),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                      children: [
+                        if (!modifier && !widget.ecran.lectureSeule) ...[
+                          Text(l.telLectureSeule, style: const TextStyle(fontSize: 13, color: AppColors.texteSecondaire)),
+                          const SizedBox(height: 10),
+                        ],
+                        ..._contenu(context, d, modifier),
                       ],
-                      ..._contenu(context, d, modifier),
-                    ],
-                  ),
+                    ),
+            ),
           ),
         ),
       ],
@@ -423,13 +430,18 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
   /// Ouvre une fenêtre d'action, puis relit la liste.
   /// [longue] : une saisie longue ne se perd pas en touchant à côté ou en glissant.
   Future<void> _ouvrir(Widget feuille, {bool longue = false}) async {
-    await _montrerFeuille(context, feuille, longue: longue);
-    if (mounted) await _charger();
+    final fait = await _montrerFeuille(context, feuille, longue: longue);
+    if (!mounted) return;
+    // L'action est passée : l'ancienne liste ne doit plus être touchée avant la nouvelle.
+    if (fait) setState(() => _perimee = true);
+    await _charger();
+    if (mounted && _perimee) setState(() => _perimee = false);
   }
 }
 
-Future<void> _montrerFeuille(BuildContext context, Widget feuille, {bool longue = false}) async {
-  await showModalBottomSheet<bool>(
+/// Vrai si l'action a été faite (fenêtre fermée par le Serveur, pas par la personne).
+Future<bool> _montrerFeuille(BuildContext context, Widget feuille, {bool longue = false}) async {
+  final fait = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -441,6 +453,7 @@ Future<void> _montrerFeuille(BuildContext context, Widget feuille, {bool longue 
       child: SingleChildScrollView(child: feuille),
     ),
   );
+  return fait ?? false;
 }
 
 /// Texte des gros boutons : celui du thème agrandi (une TextStyle seule perdrait la police).
@@ -926,7 +939,14 @@ class _FeuilleAffecterState extends ConsumerState<_FeuilleAffecter> with _Feuill
             }),
           ),
           const SizedBox(height: 14),
-          Text(l.ouvrier, style: const TextStyle(fontWeight: FontWeight.w700)),
+          // Bouton encore éteint : dire ce qui manque.
+          if (ouvriers.isEmpty)
+            Bandeau.alerte(l.telAucunOuvrierAide)
+          else
+            Text(
+              _ouvrier == null ? l.telChoisirOuvrier : l.ouvrier,
+              style: TextStyle(fontWeight: FontWeight.w700, color: _ouvrier == null ? AppColors.orange : null),
+            ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,

@@ -856,7 +856,7 @@ class _CarteBlAEncaisser extends ConsumerWidget {
                           libelleModePaiement(l, p.mode),
                           montantDa(context, p.montant),
                           if (p.chequeStatut == 'recu') l.chequeNonEncaisse,
-                          if (p.note != null) p.note!,
+                          if (p.note != null && p.mode != 'credit') p.note!,
                         ].join(' · '),
                         style: const TextStyle(fontSize: 12),
                       ),

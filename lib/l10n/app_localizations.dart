@@ -10728,6 +10728,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{n} pièce(s) en rebut, non livrée(s) : le prix est pour les {total} bonnes.'**
   String prixRebutDeduit(int n, int total);
+
+  /// No description provided for @telChoisirOuvrier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez l’ouvrier'**
+  String get telChoisirOuvrier;
+
+  /// No description provided for @telAucunOuvrierAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun ouvrier ne sait travailler sur cette machine. Choisissez une autre machine, ou ajoutez-la à un ouvrier dans Paramètres, sur le PC.'**
+  String get telAucunOuvrierAide;
 }
 
 class _AppLocalizationsDelegate

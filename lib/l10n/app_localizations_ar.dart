@@ -6071,4 +6071,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String prixRebutDeduit(int n, int total) {
     return '$n قطعة تالفة لن تُسلَّم: السعر للقطع الصالحة ($total).';
   }
+
+  @override
+  String get telChoisirOuvrier => 'اختر العامل';
+
+  @override
+  String get telAucunOuvrierAide =>
+      'لا يوجد عامل مؤهَّل لهذه الآلة. اختر آلة أخرى، أو أضفها إلى عامل من الإعدادات على الحاسوب.';
 }

@@ -6152,4 +6152,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String prixRebutDeduit(int n, int total) {
     return '$n pièce(s) en rebut, non livrée(s) : le prix est pour les $total bonnes.';
   }
+
+  @override
+  String get telChoisirOuvrier => 'Choisissez l’ouvrier';
+
+  @override
+  String get telAucunOuvrierAide =>
+      'Aucun ouvrier ne sait travailler sur cette machine. Choisissez une autre machine, ou ajoutez-la à un ouvrier dans Paramètres, sur le PC.';
 }

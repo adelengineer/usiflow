@@ -330,7 +330,7 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
                             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.vert),
                           ),
                           Text(
-                            _duree(DateTime.now().toUtc().difference(p.debut)),
+                            _duree(_depuis(ref.read(horlogeProvider).maintenant(), p.debut)),
                             style: const TextStyle(fontSize: 13, color: AppColors.vert),
                           ),
                         ],
@@ -366,6 +366,12 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
               ),
       ),
     );
+  }
+
+  /// Même horloge que le pointage ; jamais négatif si l'heure du téléphone a été reculée.
+  static Duration _depuis(DateTime maintenant, DateTime debut) {
+    final d = maintenant.difference(debut);
+    return d.isNegative ? Duration.zero : d;
   }
 
   // Isolé en LTR : sinon « 9 h 04 » devient « h 04 9 » en arabe.

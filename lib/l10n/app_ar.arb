@@ -1826,5 +1826,7 @@
   "erreurQuantiteMax": "{piece}: {n} على الأكثر",
   "@erreurQuantiteMax": {"placeholders": {"piece": {"type": "String"}, "n": {"type": "int"}}},
   "prixRebutDeduit": "{n} قطعة تالفة لن تُسلَّم: السعر للقطع الصالحة ({total}).",
-  "@prixRebutDeduit": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}}
+  "@prixRebutDeduit": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "telChoisirOuvrier": "اختر العامل",
+  "telAucunOuvrierAide": "لا يوجد عامل مؤهَّل لهذه الآلة. اختر آلة أخرى، أو أضفها إلى عامل من الإعدادات على الحاسوب."
 }

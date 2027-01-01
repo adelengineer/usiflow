@@ -6114,4 +6114,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String prixRebutDeduit(int n, int total) {
     return '$n scrapped part(s), not delivered: the price is for the $total good ones.';
   }
+
+  @override
+  String get telChoisirOuvrier => 'Choose the operator';
+
+  @override
+  String get telAucunOuvrierAide =>
+      'No operator is qualified for this machine. Choose another machine, or add it to an operator in Settings, on the PC.';
 }
