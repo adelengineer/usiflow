@@ -1812,5 +1812,9 @@
   "telPiecesDuClient": "Already made for this client",
   "telSansPin": "No PIN code: cannot sign in on the phone yet.",
   "telReglerAcces": "Set access",
-  "accesMontrePrix": "shows prices"
+  "accesMontrePrix": "shows prices",
+  "pcAMettreAJour": "The PC still runs version {pc}: install {ici} on the PC too.",
+  "@pcAMettreAJour": {"placeholders": {"pc": {"type": "String"}, "ici": {"type": "String"}}},
+  "appareilAMettreAJour": "The PC runs version {pc}: update this device (version {ici}).",
+  "@appareilAMettreAJour": {"placeholders": {"pc": {"type": "String"}, "ici": {"type": "String"}}}
 }

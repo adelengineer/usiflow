@@ -3051,5 +3051,9 @@
   "telPiecesDuClient": "Déjà faites pour ce client",
   "telSansPin": "Pas de code PIN : ne peut pas encore entrer sur le téléphone.",
   "telReglerAcces": "Régler les accès",
-  "accesMontrePrix": "montre les prix"
+  "accesMontrePrix": "montre les prix",
+  "pcAMettreAJour": "Le PC a encore la version {pc} : installez la {ici} sur le PC aussi.",
+  "@pcAMettreAJour": {"placeholders": {"pc": {"type": "String"}, "ici": {"type": "String"}}},
+  "appareilAMettreAJour": "Le PC a la version {pc} : mettez à jour cet appareil (version {ici}).",
+  "@appareilAMettreAJour": {"placeholders": {"pc": {"type": "String"}, "ici": {"type": "String"}}}
 }

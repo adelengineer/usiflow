@@ -19,6 +19,7 @@ import 'package:usiflow/device/config_appareil.dart';
 import 'package:usiflow/domain/acces.dart';
 import 'package:usiflow/domain/services/demo_service.dart';
 import 'package:usiflow/features/phone/ecrans_bureau.dart';
+import 'package:usiflow/l10n/l10n.dart';
 import 'package:usiflow/network/bureau_telephone.dart';
 import 'package:usiflow/network/client_serveur.dart';
 import 'package:usiflow/providers.dart';
@@ -52,6 +53,14 @@ class ServeurDirect implements AccesBureau {
       _json(() => _b.agir(action, jsonDecode(jsonEncode(d)) as Map<String, dynamic>, utilisateurId: utilisateurId, appareilId: 'tel'));
   @override
   Future<String> photo(EcranTelephone e, String pieceId, String nom, List<int> contenu, {bool plan = false}) async => 'photo-1';
+}
+
+/// Le PC 0.3.43 : refuse au responsable les écrans qu'il ne lui ouvre pas encore.
+class AncienServeur extends ServeurDirect {
+  AncienServeur(AppDatabase db) : super(db, '', null);
+  @override
+  Future<Map<String, dynamic>> vue(EcranTelephone e, {String recherche = ''}) async =>
+      throw const ReseauException(ErreurReseau.reponseInvalide, 'droits_refuses');
 }
 
 List<Override> bureauDirect(AppDatabase db) => [
@@ -345,6 +354,49 @@ void main() {
     expect(find.byKey(const Key('menu-tel-suivi')), findsOneWidget);
     expect(find.byKey(const Key('menu-tel-affectation')), findsOneWidget);
     await fermer(tester, c.db);
+  });
+
+  // Adel, 01/01/2027 : téléphone à jour, PC pas encore ; « Vous n'avez plus ce droit » trompait.
+  testWidgets('PC resté sur l’ancienne version : le téléphone dit de mettre à jour le PC', (tester) async {
+    final c = (await tester.runAsync(Contexte.creer))!;
+    final n = (await tester.runAsync(() async {
+      final n = await c.creerAdmin();
+      await c.db.customStatement("UPDATE utilisateur SET pin_hash = NULL WHERE id = '$n'");
+      return n;
+    }))!;
+    await lancer(
+      tester,
+      c.db,
+      config: telephone,
+      taille: const Size(360, 640),
+      extra: [
+        ...bureauDirect(c.db).skip(1),
+        accesBureauProvider.overrideWith((ref) => ref.watch(sessionProvider) == null ? null : AncienServeur(c.db)),
+        versionServeurProvider.overrideWith((ref) async => '0.3.9'),
+      ],
+    );
+    await toucher(tester, find.byKey(Key('carte-$n')));
+    for (var i = 0; i < 4; i++) {
+      await tester.ensureVisible(find.byKey(const Key('pin-1')));
+      await tester.tap(find.byKey(const Key('pin-1')));
+      await tester.pump();
+    }
+    await stabiliser(tester);
+    expect(find.byKey(const Key('bandeau-version')), findsOneWidget);
+    expect(find.textContaining('0.3.9'), findsOneWidget);
+    await toucher(tester, find.byKey(const Key('menu-tel-plus')));
+    await toucher(tester, find.byKey(const Key('menu-tel-commandes')));
+    final l = tester.element(find.byType(Scaffold).first).l10n;
+    expect(find.text(l.navCommandes), findsWidgets);
+    expect(find.text(l.telMiseAJourPc), findsOneWidget);
+    expect(find.text(l.telDroitRefuse), findsNothing);
+    await fermer(tester, c.db);
+  });
+
+  test('comparer les versions', () {
+    expect(comparerVersions('0.3.9', '0.3.44'), isNegative);
+    expect(comparerVersions('0.3.44', '0.3.44+47'), 0);
+    expect(comparerVersions('0.4', '0.3.44'), isPositive);
   });
 
   testWidgets('PC : régler l’accès d’une personne, puis revenir au rôle', (tester) async {

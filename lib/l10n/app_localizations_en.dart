@@ -6079,4 +6079,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accesMontrePrix => 'shows prices';
+
+  @override
+  String pcAMettreAJour(String pc, String ici) {
+    return 'The PC still runs version $pc: install $ici on the PC too.';
+  }
+
+  @override
+  String appareilAMettreAJour(String pc, String ici) {
+    return 'The PC runs version $pc: update this device (version $ici).';
+  }
 }

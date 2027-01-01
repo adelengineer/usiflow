@@ -10686,6 +10686,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'montre les prix'**
   String get accesMontrePrix;
+
+  /// No description provided for @pcAMettreAJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le PC a encore la version {pc} : installez la {ici} sur le PC aussi.'**
+  String pcAMettreAJour(String pc, String ici);
+
+  /// No description provided for @appareilAMettreAJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le PC a la version {pc} : mettez à jour cet appareil (version {ici}).'**
+  String appareilAMettreAJour(String pc, String ici);
 }
 
 class _AppLocalizationsDelegate

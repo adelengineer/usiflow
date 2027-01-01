@@ -1812,5 +1812,9 @@
   "telPiecesDuClient": "صُنعت سابقا لهذا الزبون",
   "telSansPin": "بدون رمز PIN: لا يمكنه الدخول من الهاتف بعد.",
   "telReglerAcces": "ضبط الصلاحيات",
-  "accesMontrePrix": "يعرض الأسعار"
+  "accesMontrePrix": "يعرض الأسعار",
+  "pcAMettreAJour": "الحاسوب ما زال على النسخة {pc}: ثبّت النسخة {ici} عليه أيضا.",
+  "@pcAMettreAJour": {"placeholders": {"pc": {"type": "String"}, "ici": {"type": "String"}}},
+  "appareilAMettreAJour": "الحاسوب على النسخة {pc}: حدّث هذا الجهاز (نسخته {ici}).",
+  "@appareilAMettreAJour": {"placeholders": {"pc": {"type": "String"}, "ici": {"type": "String"}}}
 }

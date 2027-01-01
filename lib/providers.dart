@@ -431,6 +431,37 @@ final etatSynchroProvider = StreamProvider<EtatSynchro>((ref) {
   return s.etats;
 });
 
+/// Version d'UsiFlow du PC Serveur, relue à chaque reconnexion (le PC redémarre quand on le met à jour).
+/// null : pas encore connue, ou cet appareil est le Serveur.
+final versionServeurProvider = FutureProvider<String?>((ref) async {
+  final connecte = ref.watch(etatSynchroProvider.select((e) => e.value?.connexion == EtatConnexion.connecte));
+  final s = ref.watch(syncServiceProvider);
+  if (!connecte || s == null) return null;
+  try {
+    final v = (await s.client.info()).versionApp;
+    return v.isEmpty ? null : v;
+  } on ReseauException {
+    return null;
+  }
+});
+
+/// Le PC Serveur n'a pas encore la version de cet appareil.
+final pcAncienProvider = Provider<bool>((ref) {
+  final v = ref.watch(versionServeurProvider).value;
+  return v != null && comparerVersions(v, versionApplication) < 0;
+});
+
+/// « 0.3.9 » < « 0.3.44 » : négatif si [a] est plus ancienne que [b].
+int comparerVersions(String a, String b) {
+  List<int> n(String v) => [for (final x in v.split('+').first.split('.')) int.tryParse(x) ?? 0];
+  final x = n(a), y = n(b);
+  for (var i = 0; i < x.length || i < y.length; i++) {
+    final d = (i < x.length ? x[i] : 0) - (i < y.length ? y[i] : 0);
+    if (d != 0) return d;
+  }
+  return 0;
+}
+
 // ------------------------------------------------------------------ Sauvegarde (Serveur)
 /// Dossier des données de l'application (base SQLite) ; fourni par `main()`.
 final dossierDonneesProvider = Provider<Directory?>((ref) => null);

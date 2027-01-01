@@ -31,6 +31,7 @@ class BandeauReseau extends ConsumerWidget {
     final depuis = etat.attenteDepuis;
     final attente = depuis == null || etat.enAttente == 0 ? Duration.zero : ref.read(horlogeProvider).maintenant().difference(depuis);
     final sante = messageSante(l, ref.watch(santeProvider).value, serveur: false);
+    final serveur = ref.watch(versionServeurProvider).value;
     final alertes = [
       if (sante != null) (const Key('bandeau-sante'), Icons.health_and_safety_outlined, sante.$2),
       if (etat.erreurInterne) (const Key('bandeau-erreur-synchro'), Icons.error_outline, l.erreurSynchroInterne),
@@ -38,6 +39,15 @@ class BandeauReseau extends ConsumerWidget {
       if (attente >= AppConfig.alerteNonEnvoye)
         (const Key('bandeau-non-envoye'), Icons.cloud_off, l.travailNonEnvoye(etat.enAttente, attente.inMinutes)),
       if (etat.miseAJourRequise) (const Key('bandeau-mise-a-jour'), Icons.system_update, l.miseAJourRequise),
+      // Un seul des deux appareils a été mis à jour : dire lequel il reste à faire.
+      if (!etat.miseAJourRequise && serveur != null && comparerVersions(serveur, versionApplication) != 0)
+        (
+          const Key('bandeau-version'),
+          Icons.system_update,
+          comparerVersions(serveur, versionApplication) < 0
+              ? l.pcAMettreAJour(serveur, versionApplication)
+              : l.appareilAMettreAJour(serveur, versionApplication),
+        ),
       if (decalage >= 2) (const Key('bandeau-horloge'), Icons.schedule, l.horlogeDecalee(decalage)),
     ];
     return ValueListenableBuilder<bool>(

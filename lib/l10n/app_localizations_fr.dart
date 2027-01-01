@@ -6117,4 +6117,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accesMontrePrix => 'montre les prix';
+
+  @override
+  String pcAMettreAJour(String pc, String ici) {
+    return 'Le PC a encore la version $pc : installez la $ici sur le PC aussi.';
+  }
+
+  @override
+  String appareilAMettreAJour(String pc, String ici) {
+    return 'Le PC a la version $pc : mettez à jour cet appareil (version $ici).';
+  }
 }

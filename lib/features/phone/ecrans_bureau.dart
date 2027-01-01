@@ -90,7 +90,9 @@ class _DernieresVues extends Notifier<Map<EcranTelephone, (Donnees, DateTime)>> 
 
 final _vuesProvider = NotifierProvider<_DernieresVues, Map<EcranTelephone, (Donnees, DateTime)>>(_DernieresVues.new);
 
-String _messageReseau(AppLocalizations l, ReseauException e, {bool action = false}) => switch (e.detail) {
+/// [pcAncien] : le Serveur n'a pas encore la version de ce téléphone ; il refuse ce qu'il ne connaît pas.
+String _messageReseau(AppLocalizations l, ReseauException e, {bool action = false, bool pcAncien = false}) => switch (e.detail) {
+  'droits_refuses' || 'requete_invalide' || 'erreur_serveur' when pcAncien => l.telMiseAJourPc,
   'droits_refuses' => l.telDroitRefuse,
   'deja_fait' => l.telDejaFait,
   'modifiee' => l.telModifiee,
@@ -170,14 +172,32 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
     final gardee = ref.watch(_vuesProvider)[widget.ecran];
     final d = _recherche.isEmpty ? gardee?.$1 : _trouve;
     final e = _erreur;
+    final pcAncien = ref.watch(pcAncienProvider);
     final horsLigne = e != null && gardee != null && _recherche.isEmpty;
     // Le Serveur a le dernier mot sur le niveau (droit retiré depuis la dernière synchro).
     final modifier = d?['niveau'] == Niveau.modifier.name && widget.niveau == Niveau.modifier;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Sous « Plus », le menu ne dit pas quel écran est ouvert.
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+          child: Row(
+            children: [
+              Icon(iconeEcran(widget.ecran), size: 22, color: AppColors.bleuAcier),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  nomEcran(l, widget.ecran),
+                  key: const Key('titre-ecran-tel'),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: ChampRechercheListe(
             cleChamp: const Key('recherche-tel'),
             valeur: _recherche,
@@ -204,7 +224,9 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Bandeau.alerte(
-              e.erreur == ErreurReseau.injoignable ? l.telHorsLigne(ltr(DateFormat.Hm('fr').format(gardee.$2))) : _messageReseau(l, e),
+              e.erreur == ErreurReseau.injoignable
+                  ? l.telHorsLigne(ltr(DateFormat.Hm('fr').format(gardee.$2)))
+                  : _messageReseau(l, e, pcAncien: pcAncien),
             ),
           ),
         Expanded(
@@ -215,7 +237,7 @@ class _EcranBureauState extends ConsumerState<EcranBureau> {
                     padding: const EdgeInsets.all(16),
                     children: [
                       if (e != null)
-                        Bandeau.erreur(_messageReseau(l, e), key: const Key('erreur-bureau'))
+                        Bandeau.erreur(_messageReseau(l, e, pcAncien: pcAncien), key: const Key('erreur-bureau'))
                       else
                         const Padding(
                           padding: EdgeInsets.only(top: 80),
@@ -480,9 +502,7 @@ class _CarteMachine extends StatelessWidget {
       'pause' => (l.enPause, AppColors.orange),
       _ => (l.telMachineLibre, AppColors.texteSecondaire),
     };
-    final depuis = m['depuis'] == null || m['etat'] == 'libre'
-        ? null
-        : depuisQuand(DateTime.parse(m['depuis'] as String));
+    final depuis = m['depuis'] == null || m['etat'] == 'libre' ? null : depuisQuand(DateTime.parse(m['depuis'] as String));
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
@@ -728,7 +748,10 @@ Future<bool> _agir(BuildContext context, Future<void> Function() f, {String? suc
     return false;
   } on ReseauException catch (e) {
     refus?.call(e.detail);
-    if (context.mounted) afficherMessage(context, _messageReseau(l, e, action: true), erreur: true);
+    if (context.mounted) {
+      final pcAncien = ProviderScope.containerOf(context, listen: false).read(pcAncienProvider);
+      afficherMessage(context, _messageReseau(l, e, action: true, pcAncien: pcAncien), erreur: true);
+    }
     return false;
   }
 }

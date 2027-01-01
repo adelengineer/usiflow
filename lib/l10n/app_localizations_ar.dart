@@ -6036,4 +6036,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accesMontrePrix => 'يعرض الأسعار';
+
+  @override
+  String pcAMettreAJour(String pc, String ici) {
+    return 'الحاسوب ما زال على النسخة $pc: ثبّت النسخة $ici عليه أيضا.';
+  }
+
+  @override
+  String appareilAMettreAJour(String pc, String ici) {
+    return 'الحاسوب على النسخة $pc: حدّث هذا الجهاز (نسخته $ici).';
+  }
 }
