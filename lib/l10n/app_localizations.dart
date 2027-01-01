@@ -11112,6 +11112,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{n, plural, =1{{n} acceptée} other{{n} acceptées}}, {m, plural, =1{{m} reste à contrôler} other{{m} restent à contrôler}}'**
   String controleReste(int n, int m);
+
+  /// No description provided for @photoDu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du {date}'**
+  String photoDu(String date);
+
+  /// No description provided for @voirPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{Voir la photo} other{Voir les {n} photos}}'**
+  String voirPhotos(int n);
 }
 
 class _AppLocalizationsDelegate

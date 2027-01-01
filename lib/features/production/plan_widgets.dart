@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:printing/printing.dart';
 
@@ -15,6 +16,7 @@ import '../../network/client_serveur.dart';
 import '../../providers.dart';
 import '../commun/widgets.dart';
 import 'commandes_page.dart' show peutConfirmer;
+import 'commun_production.dart' show ltr;
 
 final planPieceProvider = StreamProvider.family<Plan?, String>((ref, pieceId) => ref.watch(plansRepoProvider).surveillerPourPiece(pieceId));
 
@@ -79,6 +81,63 @@ class BoutonPlan extends ConsumerWidget {
       onPressed: ouvrir,
       icon: Icon(plan.typeFichier == 'pdf' ? Icons.picture_as_pdf_outlined : Icons.image_outlined, size: 18),
       label: Text(l.planIndice(plan.indice)),
+    );
+  }
+}
+
+/// Nom affiché d'un fichier de la pièce : « Photo du … » pour une photo jointe, « Plan · indice A » sinon.
+String titreFichier(BuildContext context, Plan p) => PlansRepository.estPhotoJointe(p)
+    ? context.l10n.photoDu(ltr(DateFormat('dd/MM/yyyy HH:mm').format(p.date.toLocal())))
+    : context.l10n.planIndice(p.indice);
+
+/// Photos jointes à la pièce (téléphone) : rien s'il n'y en a pas, la photo si elle est seule, sinon le choix.
+class BoutonPhotos extends ConsumerWidget {
+  const BoutonPhotos({super.key, required this.pieceId});
+  final String pieceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final photos = (ref.watch(fichiersPieceProvider(pieceId)).value ?? const <Plan>[]).where(PlansRepository.estPhotoJointe).toList();
+    if (photos.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: OutlinedButton.icon(
+        key: Key('voir-photos-$pieceId'),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(54),
+          textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+        ),
+        onPressed: () async {
+          final choix = photos.length == 1
+              ? photos.single
+              : await showModalBottomSheet<Plan>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  showDragHandle: true,
+                  builder: (c) => SafeArea(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final f in photos)
+                            ListTile(
+                              key: Key('photo-jointe-${f.id}'),
+                              minTileHeight: 58,
+                              leading: const Icon(Icons.image_outlined, size: 28),
+                              title: Text(titreFichier(c, f), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                              onTap: () => Navigator.of(c).pop(f),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+          if (choix != null && context.mounted) await ouvrirPlan(context, choix);
+        },
+        icon: const Icon(Icons.photo_library_outlined, size: 26),
+        label: Text(context.l10n.voirPhotos(photos.length)),
+      ),
     );
   }
 }
@@ -213,14 +272,14 @@ class FichiersPiece extends ConsumerWidget {
                 avatar: Icon(
                   switch (f.typeFichier) {
                     'pdf' => Icons.picture_as_pdf_outlined,
-                    'image' => Icons.image_outlined,
+                    'image' => PlansRepository.estPhotoJointe(f) ? Icons.photo_camera_outlined : Icons.image_outlined,
                     _ => Icons.view_in_ar_outlined,
                   },
                   size: 18,
                   color: f.id == actuel?.id ? AppColors.vert : AppColors.bleuAcier,
                 ),
                 label: Text(
-                  f.typeFichier == 'cao' ? (f.nomOriginal ?? f.fichier) : '${l.planIndice(f.indice)}${f.id == actuel?.id ? ' ✓' : ''}',
+                  f.typeFichier == 'cao' ? (f.nomOriginal ?? f.fichier) : '${titreFichier(context, f)}${f.id == actuel?.id ? ' ✓' : ''}',
                 ),
                 onPressed: () => ouvrirPlan(context, f),
               ),
@@ -242,7 +301,7 @@ class PlanPage extends ConsumerWidget {
     final contenu = ref.watch(contenuPlanProvider(plan.id));
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.planIndice(plan.indice)),
+        title: Text(titreFichier(context, plan)),
         actions: [
           if (pieceId != null)
             TextButton.icon(

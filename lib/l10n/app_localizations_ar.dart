@@ -6340,4 +6340,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String controleReste(int n, int m) {
     return 'قُبلت $n، وبقيت $m للمراقبة';
   }
+
+  @override
+  String photoDu(String date) {
+    return 'صورة $date';
+  }
+
+  @override
+  String voirPhotos(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'عرض $n صورة',
+      few: 'عرض $n صور',
+      two: 'عرض الصورتين',
+      one: 'عرض الصورة',
+    );
+    return '$_temp0';
+  }
 }

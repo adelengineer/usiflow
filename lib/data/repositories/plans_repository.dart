@@ -59,6 +59,10 @@ class PlansRepository {
 
   static String _extension(String nomFichier) => nomFichier.substring(nomFichier.lastIndexOf('.') + 1).toLowerCase();
 
+  /// Indice d'un fichier joint (photo, CAO) : ce n'est pas un plan.
+  static const indiceJoint = '-';
+  static bool estPhotoJointe(Plan p) => p.typeFichier == 'image' && p.indice == indiceJoint;
+
   static String indiceSuivant(String? indice) {
     if (indice == null || indice.isEmpty) return 'A';
     final c = indice.codeUnitAt(indice.length - 1);
@@ -87,7 +91,13 @@ class PlansRepository {
   /// Dernier plan de cet article du client (proposé pour une nouvelle commande du même article).
   Future<Plan?> dernierPourArticle(String articleClientId) =>
       (db.select(db.plans)
-            ..where((p) => p.articleClientId.equals(articleClientId) & p.supprime.equals(false) & p.typeFichier.isNotValue('cao'))
+            ..where(
+              (p) =>
+                  p.articleClientId.equals(articleClientId) &
+                  p.supprime.equals(false) &
+                  p.typeFichier.isNotValue('cao') &
+                  p.indice.isNotValue(indiceJoint),
+            )
             ..orderBy([(p) => OrderingTerm.desc(p.date)])
             ..limit(1))
           .getSingleOrNull();
@@ -131,7 +141,7 @@ class PlansRepository {
               nomOriginal: Value(nomFichier),
               fichier: nom,
               typeFichier: type,
-              indice: Value(cao ? '-' : indiceSuivant(ancien?.indice)),
+              indice: Value(cao ? indiceJoint : indiceSuivant(ancien?.indice)),
               date: now,
               createdAt: Value(now),
               updatedAt: Value(now),

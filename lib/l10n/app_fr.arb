@@ -3157,5 +3157,9 @@
   },
   "remiseTropGrande": "La remise dépasse le total du BL",
   "controleReste": "{n, plural, =1{{n} acceptée} other{{n} acceptées}}, {m, plural, =1{{m} reste à contrôler} other{{m} restent à contrôler}}",
-  "@controleReste": {"placeholders": {"n": {"type": "int"}, "m": {"type": "int"}}}
+  "@controleReste": {"placeholders": {"n": {"type": "int"}, "m": {"type": "int"}}},
+  "photoDu": "Photo du {date}",
+  "@photoDu": {"placeholders": {"date": {"type": "String"}}},
+  "voirPhotos": "{n, plural, =1{Voir la photo} other{Voir les {n} photos}}",
+  "@voirPhotos": {"placeholders": {"n": {"type": "int"}}}
 }

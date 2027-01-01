@@ -10,6 +10,7 @@ import '../../core/util/periode.dart';
 import '../../core/util/recherche_sql.dart';
 import '../db/database.dart';
 import 'historique_repository.dart';
+import 'plans_repository.dart';
 import 'sequences_repository.dart';
 
 /// Commandes affichées : en cours (au moins une pièce active), terminées (annulées comprises), toutes.
@@ -266,10 +267,16 @@ class CommandesRepository {
             .id;
     for (final (i, l) in s.lignes.indexed) {
       final articleId = l.articleClientId ?? await _article(s.clientId, l, acteur, now);
-      // Même article déjà commandé : on reprend son dernier plan.
+      // Même article déjà commandé : on reprend son dernier plan (jamais une photo jointe : défaut, montage…).
       final plan =
           await (db.select(db.plans)
-                ..where((p) => p.articleClientId.equals(articleId) & p.supprime.equals(false) & p.typeFichier.isNotValue('cao'))
+                ..where(
+                  (p) =>
+                      p.articleClientId.equals(articleId) &
+                      p.supprime.equals(false) &
+                      p.typeFichier.isNotValue('cao') &
+                      p.indice.isNotValue(PlansRepository.indiceJoint),
+                )
                 ..orderBy([(p) => OrderingTerm.desc(p.date)])
                 ..limit(1))
               .getSingleOrNull();

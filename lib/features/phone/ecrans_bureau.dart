@@ -840,6 +840,7 @@ class _CartePiece extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 10),
                 child: BoutonPlan(pieceId: id, grand: true),
               ),
+            BoutonPhotos(pieceId: id),
             if (action != null) ...[const SizedBox(height: 10), bouton(action!, plein: true)],
             if (action2 != null) ...[const SizedBox(height: 8), bouton(action2!, plein: false)],
           ],

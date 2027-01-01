@@ -1900,5 +1900,9 @@
   "auMaximum": "{n} at most",
   "tropRecues": "{recues} entered, but only {envoyees} were sent",
   "remiseTropGrande": "The discount is more than the delivery note total",
-  "controleReste": "{n} accepted, {m} left to inspect"
+  "controleReste": "{n} accepted, {m} left to inspect",
+  "photoDu": "Photo of {date}",
+  "@photoDu": {"placeholders": {"date": {"type": "String"}}},
+  "voirPhotos": "{n, plural, =1{View photo} other{View {n} photos}}",
+  "@voirPhotos": {"placeholders": {"n": {"type": "int"}}}
 }

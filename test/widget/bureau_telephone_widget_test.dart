@@ -13,6 +13,7 @@ import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/flux_repository.dart';
 import 'package:usiflow/data/repositories/historique_repository.dart';
 import 'package:usiflow/data/repositories/livraisons_repository.dart';
+import 'package:usiflow/data/repositories/plans_repository.dart';
 import 'package:usiflow/data/repositories/roles_repository.dart';
 import 'package:usiflow/data/repositories/stock_repository.dart';
 import 'package:usiflow/data/repositories/utilisateurs_repository.dart';
@@ -524,6 +525,25 @@ void main() {
       expect(find.byKey(Key('$a-$id')), findsOneWidget, reason: a);
     }
     await tester.tapAt(const Offset(180, 8));
+    await stabiliser(tester);
+    // Une photo jointe se revoit sur le téléphone, avec un nom clair ; sans photo, pas de bouton.
+    final photos = find.byKey(Key('voir-photos-$id'));
+    expect(photos, findsNothing);
+    await tester.runAsync(
+      () => PlansRepository(c.db, c.historique, dossier: null).ajouter(
+        pieceId: id,
+        nomFichier: 'photo.jpg',
+        contenu: Uint8List.fromList([1, 2, 3]),
+        joint: true,
+        acteur: const Acteur(appareilId: 'tel'),
+      ),
+    );
+    await attendre(tester, photos);
+    await tester.ensureVisible(photos);
+    await tester.pump();
+    await toucher(tester, photos);
+    expect(find.textContaining('Photo du '), findsOneWidget);
+    await tester.tap(find.byType(CloseButton));
     await stabiliser(tester);
     await toucher(tester, find.byKey(Key('preparer-$id')));
     await tester.enterText(find.byKey(const Key('tel-brut')), 'Ø50 × 120');

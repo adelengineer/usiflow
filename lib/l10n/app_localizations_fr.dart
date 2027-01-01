@@ -6430,4 +6430,20 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0, $_temp1';
   }
+
+  @override
+  String photoDu(String date) {
+    return 'Photo du $date';
+  }
+
+  @override
+  String voirPhotos(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Voir les $n photos',
+      one: 'Voir la photo',
+    );
+    return '$_temp0';
+  }
 }
