@@ -23,6 +23,7 @@ class ReferenceDevis {
     required this.minutes,
     required this.coutTemps,
     required this.matiere,
+    this.exterieur = 0,
     required this.tauxManquant,
   });
   final String pieceId;
@@ -39,12 +40,16 @@ class ReferenceDevis {
   final double coutTemps;
   final double matiere;
 
+  /// Sous-traitance payée pour la pièce (DA) : trempe, zingage…
+  final double exterieur;
+
   /// Une machine utilisée n'a pas de taux horaire : le coût du temps est incomplet.
   final bool tauxManquant;
 
   double get minutesParPiece => minutes / quantite;
   double get coutTempsParPiece => coutTemps / quantite;
   double get matiereParPiece => matiere / quantite;
+  double get exterieurParPiece => exterieur / quantite;
 }
 
 /// Proposition pour une ligne de devis (moyenne des dernières pièces identiques).
@@ -52,7 +57,8 @@ class ReferenceDevis {
 ///   minutes / pièce   = moyenne des (temps réel / quantité faite)
 ///   coût temps / pièce = moyenne des (Σ minutes / 60 × taux machine DA/h) / quantité faite
 ///   matière / pièce   = moyenne des (Σ prix des achats DA) / quantité faite
-///   prix unitaire     = (coût temps + matière) / pièce × (1 + marge / 100)
+///   sous-traitance / pièce = moyenne des (Σ coûts des envois DA) / quantité faite
+///   prix unitaire     = (coût temps + matière + sous-traitance) / pièce × (1 + marge / 100)
 /// La marge : celle du client, sinon celle de la méthode de tarification active, sinon 0.
 class SuggestionDevis {
   const SuggestionDevis({
@@ -60,15 +66,18 @@ class SuggestionDevis {
     required this.minutesParPiece,
     required this.coutTempsParPiece,
     required this.matiereParPiece,
+    this.exterieurParPiece,
     required this.margePct,
   });
   final List<ReferenceDevis> references;
   final double? minutesParPiece;
   final double? coutTempsParPiece;
   final double? matiereParPiece;
+  final double? exterieurParPiece;
   final double margePct;
 
-  double? get prixUnitaire => coutTempsParPiece == null ? null : (coutTempsParPiece! + (matiereParPiece ?? 0)) * (1 + margePct / 100);
+  double? get prixUnitaire =>
+      coutTempsParPiece == null ? null : (coutTempsParPiece! + (matiereParPiece ?? 0) + (exterieurParPiece ?? 0)) * (1 + margePct / 100);
 
   /// Calcul pur (testé) à partir des références.
   static SuggestionDevis depuis(List<ReferenceDevis> refs, {required double margePct}) {
@@ -80,6 +89,7 @@ class SuggestionDevis {
       minutesParPiece: moyenne((r) => r.minutesParPiece),
       coutTempsParPiece: moyenne((r) => r.coutTempsParPiece),
       matiereParPiece: moyenne((r) => r.matiereParPiece),
+      exterieurParPiece: moyenne((r) => r.exterieurParPiece),
       margePct: margePct,
     );
   }
@@ -186,6 +196,10 @@ LIMIT 400''',
       final achats = await (db.select(
         db.achats,
       )..where((a) => a.pieceId.equals(id) & a.statut.equals('valide') & a.supprime.equals(false))).get();
+      // Même règle que la Tarification : sans ce coût, le devis serait trop bas.
+      final envois = await (db.select(
+        db.sousTraitances,
+      )..where((s) => s.pieceId.equals(id) & s.supprime.equals(false) & s.statut.equals('annule').not())).get();
       res.add(
         ReferenceDevis(
           pieceId: id,
@@ -197,6 +211,7 @@ LIMIT 400''',
           minutes: minutes,
           coutTemps: temps.fold<double>(0, (t, x) => t + (x.tauxHoraire == null ? 0 : x.minutes / 60 * x.tauxHoraire!)),
           matiere: achats.fold<double>(0, (t, a) => t + (a.prix ?? 0)),
+          exterieur: envois.fold<double>(0, (t, s) => t + (s.cout ?? 0)),
           tauxManquant: temps.any((x) => x.tauxHoraire == null && x.minutes > 0),
         ),
       );

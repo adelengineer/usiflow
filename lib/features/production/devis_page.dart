@@ -797,6 +797,7 @@ class _DevisDialogState extends ConsumerState<DevisDialog> {
                           '${NumberFormat('#0.0', Localizations.localeOf(context).languageCode).format(s.minutesParPiece)} ${l.minParPiece} · '
                           '${l.devisCoutTemps} ${montantDa(context, s.coutTempsParPiece!)} · '
                           '${l.matiere} ${montantDa(context, s.matiereParPiece ?? 0)} · '
+                          '${(s.exterieurParPiece ?? 0) > 0 ? '${l.navSousTraitance} ${montantDa(context, s.exterieurParPiece!)} · ' : ''}'
                           '${l.marge} ${s.margePct.toStringAsFixed(0)} %'
                           '${s.references.any((r) => r.tauxManquant) ? ' · ${l.devisTauxManquant}' : ''}',
                 style: TextStyle(fontSize: 12, color: s.references.isEmpty ? AppColors.alerteTexte : AppColors.texteSecondaire),

@@ -559,6 +559,23 @@ void main() {
     expect(s.margePct, 25);
     expect(s.prixUnitaire, closeTo((100 + 300) * 1.25, 1e-9));
     expect((await devis.suggerer('Inconnue', clientId: clientId)).prixUnitaire, isNull);
+    // Une trempe payée dehors entre dans le prix proposé (1000 DA / 10 pièces) ; annulée, elle n'y est pas.
+    for (final (statut, cout) in [('recu', 1000.0), ('annule', 9000.0)]) {
+      await c.db
+          .into(c.db.sousTraitances)
+          .insert(
+            SousTraitancesCompanion.insert(
+              pieceId: s.references.single.pieceId,
+              fournisseur: 'Trempe',
+              dateSortie: c.horloge.maintenant(),
+              cout: Value(cout),
+              statut: Value(statut),
+            ),
+          );
+    }
+    final avec = await devis.suggerer('Axe Ø40', clientId: clientId);
+    expect(avec.exterieurParPiece, 100);
+    expect(avec.prixUnitaire, closeTo((100 + 300 + 100) * 1.25, 1e-9));
 
     final id = await devis.creer(
       clientId: clientId,
