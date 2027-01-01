@@ -482,7 +482,7 @@ class _CarteMachine extends StatelessWidget {
     };
     final depuis = m['depuis'] == null || m['etat'] == 'libre'
         ? null
-        : DateFormat.Hm('fr').format(DateTime.parse(m['depuis'] as String).toLocal());
+        : depuisQuand(DateTime.parse(m['depuis'] as String));
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(

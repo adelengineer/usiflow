@@ -120,7 +120,7 @@ extension _ContenuSuite on _EcranBureauState {
             child: ListTile(
               leading: Icon(Icons.person_outline, size: 30, color: p['fin'] == null ? AppColors.vert : AppColors.texteSecondaire),
               title: Text('${p['nom']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text(p['fin'] == null ? l.presentDepuis(_heure(p['debut'])) : ltr('${_heure(p['debut'])} – ${_heure(p['fin'])}')),
+              subtitle: Text(p['fin'] == null ? l.presentDepuis(depuisQuand(DateTime.parse(p['debut'] as String))) : ltr('${_heure(p['debut'])} – ${_heure(p['fin'])}')),
               trailing: Text(formatDuree(Duration(minutes: p['minutes'] as int)), style: const TextStyle(fontSize: 15)),
             ),
           ),

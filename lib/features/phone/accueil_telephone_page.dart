@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,6 +79,7 @@ class AccueilTelephonePage extends ConsumerWidget {
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   // Scan du QR de la fiche suiveuse imprimée → ouvre ce travail.
                   if (choix.contains(null))
                     IconButton.filledTonal(
@@ -263,7 +263,6 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
     final p = journee.value;
     final repo = ref.read(journeeRepoProvider);
     final acteur = ref.read(acteurProvider);
-    final h = DateFormat.Hm(Localizations.localeOf(context).languageCode);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: AnimatedSwitcher(
@@ -301,7 +300,7 @@ class _CarteJourneeState extends ConsumerState<_CarteJournee> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            l.presentDepuis(h.format(p.debut.toLocal())),
+                            l.presentDepuis(depuisQuand(p.debut)),
                             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.vert),
                           ),
                           Text(

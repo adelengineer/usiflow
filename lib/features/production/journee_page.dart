@@ -10,6 +10,7 @@ import '../../data/repositories/journee_repository.dart';
 import '../../data/repositories/performance_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import 'commun_production.dart' show depuisQuand;
 import '../impression/impression.dart';
 import 'aller_a.dart';
 import 'pointages_a_verifier.dart';
@@ -358,9 +359,7 @@ class _CartePresence extends StatelessWidget {
                   leading: Icon(Icons.circle, size: 12, color: p.present ? AppColors.vert : AppColors.bordureChamp),
                   title: Text(p.nom, style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
-                    p.present
-                        ? l.presentDepuis(h.format(p.debut.toLocal()))
-                        : '${h.format(p.debut.toLocal())} → ${h.format(p.fin!.toLocal())}',
+                    p.present ? l.presentDepuis(depuisQuand(p.debut)) : '${h.format(p.debut.toLocal())} → ${h.format(p.fin!.toLocal())}',
                   ),
                   trailing: Text(formatDuree(p.duree), style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),

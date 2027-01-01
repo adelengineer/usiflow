@@ -296,6 +296,13 @@ String ltr(String s) => '\u2066$s\u2069';
 
 String dateCourte(BuildContext context, DateTime d) => DateFormat.yMMMd(Localizations.localeOf(context).languageCode).format(d.toLocal());
 
+/// « 08:15 » aujourd'hui, « 31/12 08:15 » un autre jour (journée ou machine jamais arrêtée).
+String depuisQuand(DateTime d, {DateTime? maintenant}) {
+  final l = d.toLocal(), n = (maintenant ?? DateTime.now()).toLocal();
+  final memeJour = l.year == n.year && l.month == n.month && l.day == n.day;
+  return ltr(DateFormat(memeJour ? 'HH:mm' : 'dd/MM HH:mm', 'fr').format(l));
+}
+
 String montantDa(BuildContext context, double v) =>
     '${NumberFormat.decimalPatternDigits(locale: Localizations.localeOf(context).languageCode, decimalDigits: 2).format(v)} DA';
 
