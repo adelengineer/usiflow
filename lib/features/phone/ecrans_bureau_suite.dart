@@ -322,7 +322,7 @@ class _CarteCommande extends StatelessWidget {
       titre: c['client'] as String? ?? l.telClientMasque,
       lignes: [
         l.commandeeLe(_jour(context, c['date'])!),
-        if (c['bc'] != null) '${l.bcClientCourt} ${ltr('${c['bc']}')}',
+        if (c['bc'] != null) ltr(bcAffiche(l, '${c['bc']}')),
         if (c['matiereClient'] == true) l.matiereClientCourt,
         if (c['annulee'] == true) l.commandeAnnuleeCourt else if (c['terminee'] == true) l.commandeTerminee,
       ],

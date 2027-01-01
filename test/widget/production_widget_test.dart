@@ -459,7 +459,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('bc-numero')), 'BC 117');
     await tester.tap(find.byKey(const Key('bc-valider')));
     await stabiliser(tester);
-    expect(find.text('BC BC 117'), findsOneWidget);
+    expect(find.text('BC 117'), findsOneWidget);
 
     await tester.tap(find.byKey(Key('menu-commande-${a.commande}')));
     await stabiliser(tester);
@@ -502,6 +502,30 @@ void main() {
     await stabiliser(tester);
     expect(find.textContaining('Annulée'), findsOneWidget);
     expect((await tester.runAsync(() => a.flux.piece(a.piece)))!.statut, 'annulee');
+    await fermer(tester, c.db);
+  });
+
+  testWidgets('PC Commandes : une commande terminée ne se modifie plus et ne s’annule plus', (tester) async {
+    final c = await tester.runAsync(Contexte.creer);
+    final a = _Atelier(c!);
+    await tester.runAsync(a.preparer);
+    await tester.runAsync(() => c.db.customStatement("UPDATE piece SET statut = 'archivee' WHERE id = ?", [a.piece]));
+    await lancer(
+      tester,
+      c.db,
+      config: const ConfigAppareil(appareilId: 'pc-1', mode: ModeAppareil.serveur),
+      adminExiste: true,
+    );
+    await _connecterAdmin(tester);
+    await _aller(tester, 'commandes');
+    await tester.tap(find.text('Terminées'));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(Key('menu-commande-${a.commande}')));
+    await stabiliser(tester);
+    MenuItemButton item(String cle) => tester.widget(find.byKey(Key('$cle-${a.commande}')));
+    expect(item('annuler-commande').onPressed, isNull);
+    expect(item('modifier-commande').onPressed, isNull);
+    expect(item('ajouter-tranche').onPressed, isNotNull);
     await fermer(tester, c.db);
   });
 

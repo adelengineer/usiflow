@@ -294,6 +294,12 @@ Future<bool> reculerPiece(BuildContext context, WidgetRef ref, String pieceId, (
 /// sans cela « Plat 130 × 20 » s'affiche dans le désordre en RTL.
 String ltr(String s) => '\u2066$s\u2069';
 
+/// « BC 117 » reste « BC 117 » : le sigle n'est ajouté que si le client ne l'a pas déjà écrit.
+String bcAffiche(AppLocalizations l, String numero) {
+  final n = numero.trim();
+  return RegExp(r'^(bc|po)\b', caseSensitive: false).hasMatch(n) ? n : '${l.bcClientCourt} $n';
+}
+
 String dateCourte(BuildContext context, DateTime d) => DateFormat.yMMMd(Localizations.localeOf(context).languageCode).format(d.toLocal());
 
 /// « 08:15 » aujourd'hui, « 31/12 08:15 » un autre jour (journée ou machine jamais arrêtée).

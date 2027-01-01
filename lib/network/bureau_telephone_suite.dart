@@ -51,11 +51,11 @@ extension BureauTelephoneSuite on BureauTelephone {
             'client': clients ? c.societe : null,
             'date': _iso(c.commande.dateCommande),
             'delai': _iso(c.commande.delai),
-            'retard': c.piecesArchivees < c.nombrePieces && c.commande.statut != 'annulee' && delaiDepasse(c.commande.delai, now),
+            'retard': !c.terminee && c.commande.statut != 'annulee' && delaiDepasse(c.commande.delai, now),
             'bc': c.commande.bcClient,
             'matiereClient': c.commande.matiereClient,
             'annulee': c.commande.statut == 'annulee',
-            'terminee': c.nombrePieces > 0 && c.piecesArchivees == c.nombrePieces,
+            'terminee': c.terminee,
             'aValider': c.commande.statut == 'annulee' ? 0 : c.piecesALaCommande,
             'pieces': [
               for (final p in pieces[c.commande.id] ?? const <Piece>[])

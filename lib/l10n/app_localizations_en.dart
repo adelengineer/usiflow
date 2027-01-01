@@ -4766,7 +4766,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get annulerCommandeAide =>
-      'Parts not started are cancelled; material taken from stock goes back and pending purchases are cancelled. For parts already made, choose:';
+      'Parts not started are cancelled; material taken from stock goes back and pending purchases are cancelled.';
+
+  @override
+  String get annulerCommandeFaites => 'For parts already made, choose:';
 
   @override
   String piecesFinies(int n) {

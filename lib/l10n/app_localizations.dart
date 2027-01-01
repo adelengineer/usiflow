@@ -8404,8 +8404,14 @@ abstract class AppLocalizations {
   /// No description provided for @annulerCommandeAide.
   ///
   /// In fr, this message translates to:
-  /// **'Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés. Pour les pièces déjà faites, choisissez :'**
+  /// **'Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés.'**
   String get annulerCommandeAide;
+
+  /// No description provided for @annulerCommandeFaites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour les pièces déjà faites, choisissez :'**
+  String get annulerCommandeFaites;
 
   /// No description provided for @piecesFinies.
   ///

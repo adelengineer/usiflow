@@ -2524,7 +2524,8 @@
     }
   },
   "annulerCommande": "Annuler la commande",
-  "annulerCommandeAide": "Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés. Pour les pièces déjà faites, choisissez :",
+  "annulerCommandeAide": "Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés.",
+  "annulerCommandeFaites": "Pour les pièces déjà faites, choisissez :",
   "piecesFinies": "{n} finie(s)",
   "@piecesFinies": {
     "placeholders": {

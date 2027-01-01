@@ -4729,7 +4729,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get annulerCommandeAide =>
-      'القطع التي لم تبدأ تُلغى؛ المادة المأخوذة من المخزن ترجع إليه والمشتريات المنتظرة تُلغى. للقطع المنجزة اختر:';
+      'القطع التي لم تبدأ تُلغى؛ المادة المأخوذة من المخزن ترجع إليه والمشتريات المنتظرة تُلغى.';
+
+  @override
+  String get annulerCommandeFaites => 'للقطع المنجزة اختر:';
 
   @override
   String piecesFinies(int n) {

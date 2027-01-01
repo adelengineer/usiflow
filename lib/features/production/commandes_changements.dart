@@ -32,7 +32,7 @@ class MenuCommande extends ConsumerWidget {
         MenuItemButton(
           key: Key('modifier-commande-${c.commande.id}'),
           leadingIcon: const Icon(Icons.edit_outlined),
-          onPressed: annulee
+          onPressed: annulee || c.terminee
               ? null
               : () => showDialog<void>(
                   context: context,
@@ -70,7 +70,7 @@ class MenuCommande extends ConsumerWidget {
         MenuItemButton(
           key: Key('annuler-commande-${c.commande.id}'),
           leadingIcon: const Icon(Icons.cancel_outlined, color: AppColors.rouge),
-          onPressed: annulee
+          onPressed: annulee || c.terminee
               ? null
               : () => showDialog<void>(
                   context: context,
@@ -370,6 +370,11 @@ class _AnnulerCommandeDialogState extends ConsumerState<AnnulerCommandeDialog> {
           children: [
             Text(l.annulerCommandeAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
             if (enCours) Padding(padding: const EdgeInsets.only(top: 8), child: Bandeau.erreur(l.erreurTravailEnCours)),
+            if (faites.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(l.annulerCommandeFaites, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+              ),
             for (final (p, e) in faites) ...[
               const SizedBox(height: 12),
               Text(

@@ -96,6 +96,7 @@ class CommandeResume {
     required this.nombrePieces,
     required this.piecesALaCommande,
     required this.piecesArchivees,
+    required this.piecesActives,
   });
   final Commande commande;
   final String societe;
@@ -104,6 +105,10 @@ class CommandeResume {
   /// Pièces encore à l'étape Commande (à valider).
   final int piecesALaCommande;
   final int piecesArchivees;
+  final int piecesActives;
+
+  /// Plus aucune pièce en cours (archivées, d'autres annulées en route) : rien à modifier ni à annuler.
+  bool get terminee => piecesArchivees > 0 && piecesActives == 0;
 
   String get numeroAffiche => commande.numero ?? commande.numeroProvisoire ?? '—';
 }
@@ -361,7 +366,8 @@ class CommandesRepository {
 SELECT c.*,
   (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0) AS nb,
   (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.etape_actuelle = 'commande' AND +p.statut = 'active') AS a_valider,
-  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'archivee') AS archivees
+  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'archivee') AS archivees,
+  (SELECT COUNT(*) FROM piece p WHERE p.commande_id = c.id AND p.supprime = 0 AND +p.statut = 'active') AS actives
 FROM (
   -- « +colonne » : passer par l'index des pièces DE la commande, pas par celui des statuts.
   -- Les [limite] commandes d'abord, les comptes ensuite : sinon SQLite compte les pièces
@@ -400,6 +406,7 @@ ORDER BY c.created_at DESC, IFNULL(c.numero, c.numero_provisoire) DESC''',
                 nombrePieces: r.read<int>('nb'),
                 piecesALaCommande: r.read<int>('a_valider'),
                 piecesArchivees: r.read<int>('archivees'),
+                piecesActives: r.read<int>('actives'),
               ),
           ],
         );

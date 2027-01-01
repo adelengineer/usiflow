@@ -212,17 +212,17 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
                                   l.commandeeLe(dateCourte(context, c.commande.dateCommande)),
                                   style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire),
                                 ),
-                                TexteDelai(c.commande.delai, actif: c.piecesArchivees < c.nombrePieces),
+                                TexteDelai(c.commande.delai, actif: c.commande.statut != 'annulee' && !c.terminee),
                                 if (c.commande.matiereClient)
                                   Etiquette(l.matiereClientCourt, fond: AppColors.neutreFond, couleur: AppColors.neutreTexte),
                                 if (c.commande.bcClient != null)
                                   Etiquette(
-                                    '${l.bcClientCourt} ${c.commande.bcClient}',
+                                    bcAffiche(l, c.commande.bcClient!),
                                     icone: Icons.description_outlined,
                                     couleur: AppColors.bleuAcier,
                                   )
                                 // Simple rappel, en gris : beaucoup de clients n'envoient jamais de BC.
-                                else if (c.commande.statut != 'annulee' && c.piecesArchivees < c.nombrePieces)
+                                else if (c.commande.statut != 'annulee' && !c.terminee)
                                   Text(l.bcClientManquant, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
                                 if (c.commande.ouverte)
                                   Etiquette(l.commandeOuverte, icone: Icons.view_week_outlined, couleur: AppColors.bleuAcier),
@@ -232,7 +232,7 @@ class _CommandesPageState extends ConsumerState<CommandesPage> {
                                     fond: AppColors.erreurFond,
                                     couleur: AppColors.rouge,
                                   ),
-                                if (c.piecesArchivees == c.nombrePieces && c.nombrePieces > 0)
+                                if (c.terminee && c.commande.statut != 'annulee')
                                   Etiquette(l.commandeTerminee, fond: AppColors.succesFond, couleur: AppColors.vert),
                               ],
                             ),

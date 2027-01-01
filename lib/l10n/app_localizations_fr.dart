@@ -4792,7 +4792,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get annulerCommandeAide =>
-      'Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés. Pour les pièces déjà faites, choisissez :';
+      'Les pièces pas commencées sont annulées ; la matière prise au magasin y revient et les achats en attente sont annulés.';
+
+  @override
+  String get annulerCommandeFaites =>
+      'Pour les pièces déjà faites, choisissez :';
 
   @override
   String piecesFinies(int n) {
