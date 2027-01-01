@@ -454,7 +454,7 @@ class _ReceptionAchatDialogState extends ConsumerState<ReceptionAchatDialog> {
     final valide = c >= 0 && n >= 0 && c + n > 0 && (n == 0 || _motif.text.trim().isNotEmpty);
     final reste = x.resteARecevoir - (c < 0 ? 0 : c);
     return AlertDialog(
-      title: Text('${l.receptionTitre} · ${x.achat.fournisseur ?? ''}'),
+      title: Text('${l.receptionFournisseurTitre} · ${x.achat.fournisseur ?? ''}'),
       scrollable: true,
       content: SizedBox(
         width: 480,

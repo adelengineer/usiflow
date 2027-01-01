@@ -1608,7 +1608,7 @@
   "@prixSoitUnitaire": {"placeholders": {"montant": {"type": "String"}, "n": {"type": "int"}}},
   "rechercherAchat": "Material, supplier, part, PO…",
   "rechercherSousTraitance": "No., customer, supplier…",
-  "rechercherDevis": "No., customer, description…",
+  "rechercherDevis": "No., customer, part…",
   "actionPointageBureau": "Time entered at the office (PC)",
   "tempsNonSaisiListe": "Parts skipped “without time”: their real cost is incomplete. Check their price in Pricing.",
   "rechercheParametres": "Name, role, machine…",
@@ -1784,7 +1784,7 @@
   "telLicenceExpiree": "Licence expired: no new orders or quotes.",
   "telChoisirClient": "Choose the client",
   "telDateLivraison": "Delivery date",
-  "telPourquoiDelai": "Why does the due date change?",
+  "telPourquoiDelai": "Reason for the change",
   "telChangerDelai": "Change the due date",
   "telEnregistrerEnvoyer": "Save and send",
   "telEnregistrerSeul": "Save without sending",
@@ -1891,5 +1891,6 @@
   "@telMinutesTexte": {"placeholders": {"m": {"type": "String"}}},
   "demoMasqueeTravail": "Hidden: {n} order(s) in progress. Demo mode comes back once they are finished or cancelled, so it never mixes with your work.",
   "@demoMasqueeTravail": {"placeholders": {"n": {"type": "int"}}},
-  "pinSansTelephone": "Empty: no phone, paper job sheet"
+  "pinSansTelephone": "Empty: no phone, paper job sheet",
+  "receptionFournisseurTitre": "Receive material"
 }

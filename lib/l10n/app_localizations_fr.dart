@@ -6374,4 +6374,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pinSansTelephone => 'Vide : sans téléphone, fiche papier';
+
+  @override
+  String get receptionFournisseurTitre => 'Réception de la matière';
 }

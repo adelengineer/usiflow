@@ -200,7 +200,10 @@ class _UtilisateurDialogState extends ConsumerState<UtilisateurDialog> {
                         obscureText: true,
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(AppConfig.longueurPin)],
-                        decoration: InputDecoration(labelText: l.pin(AppConfig.longueurPin), helperText: conserver ?? (ouvrier ? l.pinSansTelephone : null)),
+                        decoration: InputDecoration(
+                          labelText: l.pin(AppConfig.longueurPin),
+                          helperText: conserver ?? (ouvrier ? l.pinSansTelephone : null),
+                        ),
                         validator: (v) =>
                             (v == null || v.isEmpty || ReglesSecrets.pinValide(v)) ? null : l.erreurPin(AppConfig.longueurPin),
                       ),

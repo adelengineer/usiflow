@@ -3130,5 +3130,6 @@
   "@telMinutesTexte": {"placeholders": {"m": {"type": "String"}}},
   "demoMasqueeTravail": "Masqué : {n} commande(s) en cours. Le mode démo revient quand elles sont terminées ou annulées, pour ne pas se mélanger à votre travail.",
   "@demoMasqueeTravail": {"placeholders": {"n": {"type": "int"}}},
-  "pinSansTelephone": "Vide : sans téléphone, fiche papier"
+  "pinSansTelephone": "Vide : sans téléphone, fiche papier",
+  "receptionFournisseurTitre": "Réception de la matière"
 }

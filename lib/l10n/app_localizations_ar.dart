@@ -6305,4 +6305,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pinSansTelephone => 'فارغ: بلا هاتف، fiche ورقية';
+
+  @override
+  String get receptionFournisseurTitre => 'استلام المادة';
 }

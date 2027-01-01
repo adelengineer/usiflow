@@ -11058,6 +11058,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vide : sans téléphone, fiche papier'**
   String get pinSansTelephone;
+
+  /// No description provided for @receptionFournisseurTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception de la matière'**
+  String get receptionFournisseurTitre;
 }
 
 class _AppLocalizationsDelegate

@@ -5479,7 +5479,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rechercherSousTraitance => 'No., customer, supplier…';
 
   @override
-  String get rechercherDevis => 'No., customer, description…';
+  String get rechercherDevis => 'No., customer, part…';
 
   @override
   String get actionPointageBureau => 'Time entered at the office (PC)';
@@ -6007,7 +6007,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get telDateLivraison => 'Delivery date';
 
   @override
-  String get telPourquoiDelai => 'Why does the due date change?';
+  String get telPourquoiDelai => 'Reason for the change';
 
   @override
   String get telChangerDelai => 'Change the due date';
@@ -6336,4 +6336,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinSansTelephone => 'Empty: no phone, paper job sheet';
+
+  @override
+  String get receptionFournisseurTitre => 'Receive material';
 }

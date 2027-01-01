@@ -1891,5 +1891,6 @@
   "@telMinutesTexte": {"placeholders": {"m": {"type": "String"}}},
   "demoMasqueeTravail": "مخفي: {n} commande جارية. يعود وضع الديمو عندما تنتهي أو تُلغى، حتى لا يختلط بعملك.",
   "@demoMasqueeTravail": {"placeholders": {"n": {"type": "int"}}},
-  "pinSansTelephone": "فارغ: بلا هاتف، fiche ورقية"
+  "pinSansTelephone": "فارغ: بلا هاتف، fiche ورقية",
+  "receptionFournisseurTitre": "استلام المادة"
 }

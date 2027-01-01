@@ -69,7 +69,7 @@ class _EnTete extends ConsumerWidget {
                     child: Row(
                       children: [
                         CircleAvatar(
-                          radius: 23,
+                          radius: 24,
                           backgroundColor: AppColors.ambre,
                           child: Text(
                             initiales(u.nom),
@@ -82,9 +82,17 @@ class _EnTete extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              TexteAjuste(
+                              // Un nom long passe sur deux lignes : toujours lisible, jamais minuscule.
+                              Text(
                                 titre,
-                                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: titre.length > 16 ? 15 : 19,
+                                  height: 1.2,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
                               ),
                               if (sousTitre.isNotEmpty)
                                 Text(
@@ -175,7 +183,7 @@ class _Connexion extends ConsumerWidget {
         ? l.telAEnvoyer(etat.enAttente)
         : enLigne
         ? l.telConnecte
-        : l.horsLigne;
+        : l.horsLigne.split(' (').first; // place courte : le détail est dans la bulle
     // Petit écran ou grand texte : le nom de la personne passe avant ; le point suffit s'il est vert.
     final place = MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) >= 350;
     final clair = switch (etat.connexion) {
@@ -678,9 +686,21 @@ class _Tuile extends StatelessWidget {
           const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(nomEcran(context.l10n, e), maxLines: 1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            // « المراقبة (Contrôle) » : le terme français passe dessous, même taille pour toutes les tuiles.
+            child: Column(
+              children: [
+                for (final (i, t) in nomEcran(context.l10n, e).split(' (').indexed)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      i == 0 ? t : t.replaceAll(')', ''),
+                      maxLines: 1,
+                      style: i == 0
+                          ? const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)
+                          : const TextStyle(fontSize: 11, color: AppColors.texteSecondaire),
+                    ),
+                  ),
+              ],
             ),
           ),
         ],
