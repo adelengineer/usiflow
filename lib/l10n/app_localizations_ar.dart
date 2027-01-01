@@ -5936,4 +5936,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String demoEchec(String erreur) {
     return 'تعذّر تحميل البيانات التجريبية أو إزالتها: $erreur';
   }
+
+  @override
+  String get demoAvecTravail =>
+      'توجد طلبيات حقيقية: أزل البيانات التجريبية حتى لا تختلط بعملك. طلبياتك لن تُمسّ.';
 }

@@ -413,6 +413,9 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final chargee = ref.watch(_demoChargeeProvider).value ?? false;
+    // Tant qu'on ne sait pas, rien n'est proposé.
+    final reel = ref.watch(travailReelProvider).value ?? true;
+    if (reel && !chargee && !_occupe && _erreur == null) return const SizedBox.shrink();
     final nbDemo = ref.watch(_demoCommandesProvider).value ?? 0;
     final grande = chargee && nbDemo >= DemoService.seuilGrande;
     final demo = ref.read(demoServiceProvider);
@@ -458,14 +461,14 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
                 const SizedBox(width: 12),
                 if (_occupe)
                   const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
-                else if (!chargee)
+                else if (!chargee && !reel)
                   OutlinedButton.icon(
                     key: const Key('demo-charger'),
                     onPressed: () => _agir(() => demo.charger(suffixe: l.demoSuffixe), l.demoChargee),
                     icon: const Icon(Icons.play_circle_outline),
                     label: Text(l.demoCharger),
                   )
-                else
+                else if (chargee)
                   OutlinedButton.icon(
                     key: const Key('demo-retirer'),
                     style: OutlinedButton.styleFrom(foregroundColor: AppColors.rouge),
@@ -494,7 +497,8 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
               ],
             ),
             if (_erreur != null) ...[const SizedBox(height: 10), Bandeau.erreur(_erreur!, key: const Key('demo-erreur'))],
-            if (ancienne) ...[
+            if (reel && chargee && !_occupe) ...[const SizedBox(height: 10), Bandeau.alerte(l.demoAvecTravail)],
+            if (ancienne && !reel) ...[
               const SizedBox(height: 10),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
@@ -506,7 +510,7 @@ class _CarteDemoState extends ConsumerState<_CarteDemo> {
                 ),
               ),
             ],
-            if (!grande && !_occupe) ...[
+            if (!grande && !_occupe && !reel) ...[
               const Divider(height: 24),
               Row(
                 children: [

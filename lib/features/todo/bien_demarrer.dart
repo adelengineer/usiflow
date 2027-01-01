@@ -96,17 +96,17 @@ class CarteBienDemarrer extends ConsumerWidget {
                 trailing: e.$4 ? null : const Icon(Icons.chevron_right),
                 onTap: e.$5,
               ),
-            const SizedBox(height: 6),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: const Key('bien-demarrer-demo'),
-                // La carte « Mode Démo » est en haut de l'onglet Entreprise.
-                onPressed: () => parametres(ongletEntreprise),
-                icon: const Icon(Icons.science_outlined),
-                label: Text(l.bienDemarrerDemo),
+            if (!(ref.watch(travailReelProvider).value ?? true))
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('bien-demarrer-demo'),
+                  // La carte « Mode Démo » est en haut de l'onglet Entreprise.
+                  onPressed: () => parametres(ongletEntreprise),
+                  icon: const Icon(Icons.science_outlined),
+                  label: Text(l.bienDemarrerDemo),
+                ),
               ),
-            ),
           ],
         ),
       ),

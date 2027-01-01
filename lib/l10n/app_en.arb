@@ -1777,5 +1777,6 @@
   "loginChercherNom": "Search a name…",
   "demoIncomplete": "Loading the demo stopped before the end: it is empty or incomplete. Reload it in one click.",
   "demoEchec": "The demo could not be loaded or removed: {erreur}",
-  "@demoEchec": {"placeholders": {"erreur": {"type": "String"}}}
+  "@demoEchec": {"placeholders": {"erreur": {"type": "String"}}},
+  "demoAvecTravail": "Real orders exist: remove the demo so it does not mix with your work. Your orders will not be touched."
 }

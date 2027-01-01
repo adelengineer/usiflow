@@ -250,6 +250,21 @@ class DemoService {
     return v is Map && v.isNotEmpty;
   }
 
+  /// L'atelier travaille pour de vrai : une commande non annulée, hors démo. La démo n'est alors
+  /// plus proposée (elle se mélangerait au travail). Une commande d'essai saisie avec un compte
+  /// de démonstration ne compte pas.
+  Stream<bool> surveillerTravailReel() => db
+      .customSelect(
+        "SELECT EXISTS (SELECT 1 FROM commande c WHERE c.supprime = 0 AND c.statut <> 'annulee' AND IFNULL(c.numero, '') NOT LIKE 'DEMO-%' "
+        "AND NOT EXISTS (SELECT 1 FROM utilisateur u WHERE u.id = c.cree_par_id AND u.appareil_origine = ?1) "
+        "AND NOT EXISTS (SELECT 1 FROM historique h WHERE h.entite = 'utilisateur' AND h.entite_id = c.cree_par_id "
+        "AND h.action = 'creation' AND h.appareil_id = ?1)) AS n",
+        variables: [Variable.withString(appareil)],
+        readsFrom: {db.commandes, db.utilisateurs},
+      )
+      .watchSingle()
+      .map((r) => r.read<int>('n') == 1);
+
   /// Seuil au-delà duquel la démo chargée est la « grande démo ».
   static const seuilGrande = 100;
 

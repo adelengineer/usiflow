@@ -10518,6 +10518,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La démo n\'a pas pu être chargée ou retirée : {erreur}'**
   String demoEchec(String erreur);
+
+  /// No description provided for @demoAvecTravail.
+  ///
+  /// In fr, this message translates to:
+  /// **'De vraies commandes existent : retirez la démo pour ne pas la mélanger à votre travail. Vos commandes ne seront pas touchées.'**
+  String get demoAvecTravail;
 }
 
 class _AppLocalizationsDelegate

@@ -6015,4 +6015,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String demoEchec(String erreur) {
     return 'La démo n\'a pas pu être chargée ou retirée : $erreur';
   }
+
+  @override
+  String get demoAvecTravail =>
+      'De vraies commandes existent : retirez la démo pour ne pas la mélanger à votre travail. Vos commandes ne seront pas touchées.';
 }

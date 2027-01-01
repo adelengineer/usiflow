@@ -3016,5 +3016,6 @@
   "loginChercherNom": "Chercher un nom…",
   "demoIncomplete": "Le chargement de la démo s'est arrêté avant la fin : elle est vide ou incomplète. Rechargez-la d'un clic.",
   "demoEchec": "La démo n'a pas pu être chargée ou retirée : {erreur}",
-  "@demoEchec": {"placeholders": {"erreur": {"type": "String"}}}
+  "@demoEchec": {"placeholders": {"erreur": {"type": "String"}}},
+  "demoAvecTravail": "De vraies commandes existent : retirez la démo pour ne pas la mélanger à votre travail. Vos commandes ne seront pas touchées."
 }

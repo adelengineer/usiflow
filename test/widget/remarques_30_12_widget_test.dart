@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -143,6 +145,36 @@ void main() {
     await toucher(tester, 'nav-a-faire');
     await toucher(tester, 'bien-demarrer-masquer');
     expect(find.byKey(const Key('bien-demarrer')), findsNothing);
+    expect(tester.takeException(), isNull);
+    await fermer(tester, c.db);
+  }, variant: windows);
+
+  testWidgets('une vraie commande existe : la démo n’est plus proposée ; annulée : elle revient', (tester) async {
+    final c = (await tester.runAsync(Contexte.creer))!;
+    await tester.runAsync(() async {
+      await c.creerAdmin();
+      await c.db.into(c.db.clients).insert(ClientsCompanion.insert(id: const Value('cl'), societe: 'Atlas', societeNormalisee: 'atlas'));
+      await c.db
+          .into(c.db.commandes)
+          .insert(
+            CommandesCompanion.insert(
+              id: const Value('A'),
+              numero: const Value('CMD-A'),
+              clientId: 'cl',
+              dateCommande: DateTime.now().toUtc(),
+              delai: DateTime.now().toUtc(),
+            ),
+          );
+    });
+    await lancer(tester, c.db, config: pc, adminExiste: true, taille: ecran);
+    await admin(tester);
+    expect(find.byKey(const Key('bien-demarrer')), findsOneWidget);
+    expect(find.byKey(const Key('bien-demarrer-demo')), findsNothing);
+    await toucher(tester, 'bien-demarrer-entreprise');
+    expect(find.byKey(const Key('carte-demo')), findsNothing);
+    unawaited(c.db.customUpdate("UPDATE commande SET statut = 'annulee'", updates: {c.db.commandes}));
+    await stabiliser(tester);
+    expect(find.byKey(const Key('demo-charger')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await fermer(tester, c.db);
   }, variant: windows);

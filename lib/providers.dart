@@ -63,7 +63,7 @@ import 'network/synchronisation.dart';
 // versions en mémoire avec `ProviderScope(overrides: [...])`.
 
 /// Version affichée de l'application (alignée sur pubspec.yaml).
-const versionApplication = '0.3.43';
+const versionApplication = '0.3.44';
 
 // ---------------------------------------------------------------- socle
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('Base ouverte dans main()'));
@@ -140,6 +140,9 @@ final comptesConnexionProvider = StreamProvider<List<Utilisateur>>((ref) => ref.
 
 /// Comptes de la démo présente.
 final comptesDemoProvider = StreamProvider<List<Utilisateur>>((ref) => ref.watch(demoServiceProvider).surveillerComptes());
+
+/// De vraies commandes existent : la démo n'est plus proposée.
+final travailReelProvider = StreamProvider<bool>((ref) => ref.watch(demoServiceProvider).surveillerTravailReel());
 
 final demoServiceProvider = Provider(
   (ref) => DemoService(

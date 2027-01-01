@@ -1777,5 +1777,6 @@
   "loginChercherNom": "ابحث عن اسم…",
   "demoIncomplete": "توقف تحميل البيانات التجريبية قبل النهاية: هي فارغة أو ناقصة. أعد تحميلها بنقرة واحدة.",
   "demoEchec": "تعذّر تحميل البيانات التجريبية أو إزالتها: {erreur}",
-  "@demoEchec": {"placeholders": {"erreur": {"type": "String"}}}
+  "@demoEchec": {"placeholders": {"erreur": {"type": "String"}}},
+  "demoAvecTravail": "توجد طلبيات حقيقية: أزل البيانات التجريبية حتى لا تختلط بعملك. طلبياتك لن تُمسّ."
 }

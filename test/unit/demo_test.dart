@@ -197,6 +197,7 @@ void main() {
         );
     await demo.chargerGrande();
     expect(await demo.nombreCommandes(), 520);
+    expect(await demo.surveillerTravailReel().first, isFalse);
     expect(await demo.estIncomplete(), isFalse);
     expect(await nb(comptes), DemoService.comptesBureau.length + 1);
     expect(await nb("SELECT COUNT(*) AS n FROM machine WHERE supprime = 0 AND id = '$tour'"), 0);

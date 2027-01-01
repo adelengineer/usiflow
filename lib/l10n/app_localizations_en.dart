@@ -5980,4 +5980,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String demoEchec(String erreur) {
     return 'The demo could not be loaded or removed: $erreur';
   }
+
+  @override
+  String get demoAvecTravail =>
+      'Real orders exist: remove the demo so it does not mix with your work. Your orders will not be touched.';
 }
