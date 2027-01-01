@@ -32,6 +32,7 @@ abstract final class AppColors {
   static const Color succesFond = Color(0xFFE8F5EC);
   static const Color neutreFond = Color(0xFFEEF1F4);
   static const Color neutreTexte = Color(0xFF4A5866);
+  static const Color ouvrier = Color(0xFF6D28D9); // noms d'ouvriers, toujours avec l'icône personne
   static const Color enLigne = Color(0xFF4ADE80); // point « serveur actif » sur fond bleu nuit
 
   // Palette validée par Adel (2026-12-12) : une couleur par ÉTAPE…

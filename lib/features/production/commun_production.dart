@@ -884,3 +884,92 @@ String libelleNature(AppLocalizations l, String code, [List<NatureOperation> nat
 final naturesOperationProvider = StreamProvider<List<NatureOperation>>(
   (ref) => ref.watch(parametresRepoProvider).surveiller<Object?>(NaturesOperation.cle).map(NaturesOperation.depuisJson),
 );
+
+/// Ouvriers d'une machine, reconnaissables d'un coup d'œil : icône personne et couleur à part
+/// (la machine garde son icône et le bleu nuit). [actif] : celui qui travaille, en gras, le premier.
+class NomsOuvriers extends StatelessWidget {
+  const NomsOuvriers(this.noms, {super.key, this.actif, this.max = 3, this.taille = 12, this.lignes = 2});
+  final List<String> noms;
+  final String? actif;
+
+  /// Au-delà : « +2 » (tous les noms dans l'info-bulle).
+  final int max;
+  final double taille;
+  final int lignes;
+
+  @override
+  Widget build(BuildContext context) {
+    final tous = [?actif, ...noms.where((n) => n != actif)];
+    if (tous.isEmpty) {
+      return Text(
+        context.l10n.aucunOuvrierMachine,
+        style: TextStyle(fontSize: taille, color: AppColors.orange),
+      );
+    }
+    final montres = tous.take(max).toList();
+    final ligne = Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.person, size: taille + 4, color: AppColors.ouvrier),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                for (final (i, n) in montres.indexed)
+                  TextSpan(
+                    text: i == 0 ? n : ' · $n',
+                    style: TextStyle(fontWeight: n == actif ? FontWeight.w700 : FontWeight.w500),
+                  ),
+                if (tous.length > max) TextSpan(text: ' ${ltr('+${tous.length - max}')}'),
+              ],
+            ),
+            maxLines: lignes,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: taille, color: AppColors.ouvrier),
+          ),
+        ),
+      ],
+    );
+    return tous.length > max ? Tooltip(message: tous.join('\n'), child: ligne) : ligne;
+  }
+}
+
+/// Une machine avec ses ouvriers dessous (listes de choix).
+class MachineEtOuvriers extends StatelessWidget {
+  const MachineEtOuvriers({
+    super.key,
+    required this.machine,
+    required this.ouvriers,
+    this.icone = Icons.precision_manufacturing_outlined,
+    this.couleurIcone = AppColors.bleuNuit,
+  });
+  final String machine;
+  final List<String> ouvriers;
+  final IconData icone;
+  final Color couleurIcone;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icone, size: 18, color: couleurIcone),
+      const SizedBox(width: 8),
+      Flexible(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              machine,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+            ),
+            NomsOuvriers(ouvriers, max: 2),
+          ],
+        ),
+      ),
+    ],
+  );
+}

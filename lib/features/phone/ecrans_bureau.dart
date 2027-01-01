@@ -1066,12 +1066,17 @@ class _FeuilleAffecterState extends ConsumerState<_FeuilleAffecter> with _Feuill
             key: const Key('tel-machine'),
             initialValue: _machine,
             isExpanded: true,
+            itemHeight: null, // la machine, et ses ouvriers dessous
+            selectedItemBuilder: (_) => [for (final m in _machines) Text('${m['nom']} · ${m['type']}', overflow: TextOverflow.ellipsis)],
             decoration: InputDecoration(labelText: l.machine),
             items: [
               for (final m in _machines)
                 DropdownMenuItem(
                   value: m['id'] as String,
-                  child: Text('${m['nom']} · ${m['type']}', overflow: TextOverflow.ellipsis),
+                  child: MachineEtOuvriers(
+                    machine: '${m['nom']} · ${m['type']}',
+                    ouvriers: [for (final o in _liste(m['ouvriers'])) '${o['nom']}'],
+                  ),
                 ),
             ],
             onChanged: (v) => setState(() {
@@ -1098,6 +1103,8 @@ class _FeuilleAffecterState extends ConsumerState<_FeuilleAffecter> with _Feuill
                   key: Key('tel-ouvrier-${o['id']}'),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                   padding: const EdgeInsets.all(10),
+                  showCheckmark: false,
+                  avatar: const Icon(Icons.person, color: AppColors.ouvrier),
                   label: Text('${o['nom']}', style: const TextStyle(fontSize: 16)),
                   selected: _ouvrier == o['id'],
                   onSelected: (_) => setState(() => _ouvrier = o['id'] as String),

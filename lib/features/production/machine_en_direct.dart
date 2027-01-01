@@ -167,12 +167,12 @@ class EtatMachineEnDirect extends ConsumerWidget {
           ],
         ),
         // Ligne toujours présente (vide si machine libre) : cartes de même hauteur.
-        // Colonne étroite (Affectation) : l'ouvrier et la pièce sur deux lignes.
+        // Colonne étroite (Affectation) : la pièce seule, l'ouvrier est déjà sous le nom de la machine.
         for (final texte
             in t == null
-                ? [' ', if (colonne) ' ']
+                ? [' ']
                 : colonne
-                ? [t.ouvrierNom ?? '—', t.numero]
+                ? [t.numero]
                 : ['${t.ouvrierNom ?? '—'} · ${t.numero}'])
           TexteAjuste(texte, style: const TextStyle(fontSize: 11, color: AppColors.texteSecondaire)),
       ],

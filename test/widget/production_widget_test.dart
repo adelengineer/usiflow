@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:usiflow/features/production/commun_production.dart' show MachineEtOuvriers;
 import 'package:usiflow/data/db/database.dart';
 import 'package:usiflow/data/repositories/atelier_repository.dart';
 import 'package:usiflow/data/repositories/clients_repository.dart';
@@ -153,7 +154,9 @@ void main() {
     await tester.tap(find.byKey(const Key('affecter-valider')));
     await stabiliser(tester);
     expect(find.text('À affecter (0)'), findsOneWidget);
-    expect(find.textContaining('Tournage · Karim B.'), findsOneWidget, reason: 'dans la file de Tour CN 1');
+    // Dans la file de Tour CN 1 : Karim à côté de la machine, et sur son travail.
+    expect(find.descendant(of: find.byKey(Key('ouvriers-${a.tour}')), matching: find.text('Karim B.', findRichText: true)), findsOneWidget);
+    expect(find.descendant(of: find.byKey(Key('file-${a.tour}')), matching: find.text('Karim B.', findRichText: true)), findsNWidgets(2));
 
     // L'ouvrier pointe (téléphone, testé à part) : Début puis Fin avec 5 pièces.
     await _dansLApp(tester, () async {
@@ -823,6 +826,27 @@ void main() {
     final affs = (await tester.runAsync(() => c.db.select(c.db.affectations).get()))!;
     expect({for (final x in affs) x.machineId: x.quantite}, {a.tour: 3, tour2: 2});
     expect(find.textContaining('× 3 / 5'), findsOneWidget, reason: 'file de Tour CN 1');
+    // « Déplacer la file » et « Transférer » : chaque machine proposée montre ses ouvriers.
+    await tester.tap(find.byKey(Key('deplacer-file-${a.tour}')));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('deplacer-machine')));
+    await stabiliser(tester);
+    expect(find.byType(MachineEtOuvriers), findsWidgets);
+    await tester.tap(find.byType(MachineEtOuvriers).last);
+    await stabiliser(tester);
+    await tester.tap(find.text('Annuler').last);
+    await stabiliser(tester);
+    await tester.tap(find.byKey(Key('menu-travail-${affs.firstWhere((x) => x.machineId == a.tour).id}')));
+    await stabiliser(tester);
+    await tester.tap(find.textContaining('Transférer').last);
+    await stabiliser(tester);
+    await tester.tap(find.byKey(const Key('transfert-machine')));
+    await stabiliser(tester);
+    expect(find.byType(MachineEtOuvriers), findsNWidgets(2));
+    await tester.tap(find.byType(MachineEtOuvriers).last);
+    await stabiliser(tester);
+    await tester.tap(find.text('Annuler').last);
+    await stabiliser(tester);
     await fermer(tester, c.db);
   });
 

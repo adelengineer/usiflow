@@ -136,7 +136,16 @@ class _TransfertDialogState extends ConsumerState<_TransfertDialog> {
               key: const Key('transfert-machine'),
               initialValue: _machine,
               decoration: InputDecoration(labelText: l.versMachine),
-              items: [for (final x in machines) DropdownMenuItem(value: x.machine.id, child: Text(x.machine.nom))],
+              itemHeight: null,
+              selectedItemBuilder: (_) => [for (final x in machines) Text(x.machine.nom, overflow: TextOverflow.ellipsis)],
+              isExpanded: true,
+              items: [
+                for (final x in machines)
+                  DropdownMenuItem(
+                    value: x.machine.id,
+                    child: MachineEtOuvriers(machine: x.machine.nom, ouvriers: [for (final o in x.ouvriers) o.nom]),
+                  ),
+              ],
               onChanged: (v) => setState(() {
                 _machine = v ?? _machine;
                 _ouvrier = null;
@@ -237,7 +246,21 @@ class _DeplacerFileDialogState extends ConsumerState<_DeplacerFileDialog> {
               key: const Key('deplacer-machine'),
               initialValue: _machine,
               decoration: InputDecoration(labelText: l.versMachine),
-              items: [for (final x in machines) DropdownMenuItem(value: x.machine.id, child: Text('${x.machine.nom} · ${x.machine.type}'))],
+              itemHeight: null,
+              selectedItemBuilder: (_) => [
+                for (final x in machines) Text('${x.machine.nom} · ${x.machine.type}', overflow: TextOverflow.ellipsis),
+              ],
+              isExpanded: true,
+              items: [
+                for (final x in machines)
+                  DropdownMenuItem(
+                    value: x.machine.id,
+                    child: MachineEtOuvriers(
+                      machine: '${x.machine.nom} · ${x.machine.type}',
+                      ouvriers: [for (final o in x.ouvriers) o.nom],
+                    ),
+                  ),
+              ],
               onChanged: (v) => setState(() {
                 _machine = v;
                 _ouvrier = null;

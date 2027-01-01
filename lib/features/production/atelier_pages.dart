@@ -522,12 +522,17 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
           ChoiceChip(
             key: Key('choix-machine-${m.machine.id}'),
             showCheckmark: false, // la coche se dessinait par-dessus l'icône
-            avatar: Icon(
-              m.enPanne ? Icons.build_circle : Icons.precision_manufacturing_outlined,
-              size: 18,
-              color: m.enPanne ? AppColors.rouge : (m.machine.type == type ? AppColors.vert : null),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.rayonCarte)),
+            // Même largeur pour toutes : deux colonnes alignées.
+            label: SizedBox(
+              width: 236,
+              child: MachineEtOuvriers(
+                machine: m.machine.nom,
+                ouvriers: [for (final u in m.ouvriers) u.nom],
+                icone: m.enPanne ? Icons.build_circle : Icons.precision_manufacturing_outlined,
+                couleurIcone: m.enPanne ? AppColors.rouge : (m.machine.type == type ? AppColors.vert : AppColors.bleuNuit),
+              ),
             ),
-            label: Text(m.machine.nom),
             selected: _machine == m.machine.id,
             onSelected: m.enPanne || dejaChoisies.contains(m.machine.id)
                 ? null
@@ -585,12 +590,10 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Row(
                           children: [
-                            const Icon(Icons.precision_manufacturing, size: 18, color: AppColors.bleuAcier),
-                            const SizedBox(width: 8),
                             Expanded(
-                              child: Text(
-                                '${x.machine.machine.nom} · ${x.machine.ouvriers.where((u) => u.id == x.ouvrier).firstOrNull?.nom ?? '—'}',
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              child: MachineEtOuvriers(
+                                machine: x.machine.machine.nom,
+                                ouvriers: [for (final u in x.machine.ouvriers.where((u) => u.id == x.ouvrier)) u.nom],
                               ),
                             ),
                             Text(
@@ -656,6 +659,8 @@ class _AffecterDialogState extends ConsumerState<AffecterDialog> {
                       for (final u in ouvriers)
                         ChoiceChip(
                           key: Key('choix-ouvrier-${u.id}'),
+                          showCheckmark: false, // la coche se dessinait par-dessus l'icône
+                          avatar: const Icon(Icons.person, size: 18, color: AppColors.ouvrier),
                           label: Text(u.nom),
                           selected: _ouvrier == u.id,
                           // Toucher l'ouvrier déjà choisi ne l'enlève pas : il en faut toujours un.
@@ -835,7 +840,13 @@ class _ColonneMachineState extends ConsumerState<_ColonneMachine> {
     final vise = cible == null ? -1 : lignes.indexWhere((x) => x.t.pieceId == cible.id);
     _guide.guider(cible, vise, lignes.length);
     final panne = f.machine.statut == MachinesRepository.statutEnPanne;
-    final etat = etatMachine(f).etat;
+    final (:etat, :travail) = etatMachine(f);
+    final habilites =
+        (ref.watch(machinesActivesProvider).value ?? const <MachineDetail>[])
+            .where((m) => m.machine.id == f.machine.id)
+            .firstOrNull
+            ?.ouvriers ??
+        const [];
     final repo = ref.read(atelierRepoProvider);
     final acteur = ref.read(acteurProvider);
     return DragTarget<PieceAAffecter>(
@@ -881,6 +892,10 @@ class _ColonneMachineState extends ConsumerState<_ColonneMachine> {
                               style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
                             ),
                             Text(f.machine.type, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                            const SizedBox(height: 2),
+                            NomsOuvriers(key: Key('ouvriers-${f.machine.id}'), [
+                              for (final u in habilites) u.nom,
+                            ], actif: travail?.ouvrierNom),
                             const SizedBox(height: 4),
                             EtatMachineEnDirect(f: f, colonne: true),
                           ],
@@ -972,8 +987,9 @@ class _ColonneMachineState extends ConsumerState<_ColonneMachine> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(nomClient(context, t.societe), style: const TextStyle(fontSize: 12)),
+                                          if (t.ouvrierNom != null) NomsOuvriers([t.ouvrierNom!]),
                                           Text(
-                                            '${nomOperation(l, t.operation)} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}'
+                                            '${nomOperation(l, t.operation)} · × ${t.affectation.quantite}'
                                             '${!t.affectation.retouche && t.affectation.quantite < t.quantiteCommande ? ' / ${t.quantiteCommande}' : ''}\n$etat'
                                             '${t.pretesPrecedente != null ? ' · ${l.enFluxPretes(t.pretesPrecedente!, t.quantiteCommande, t.operationPrecedente ?? '')}' : ''}'
                                             '${t.pretesSignalees != null ? ' · ${l.pretesSignalees(t.pretesSignalees!)}' : ''}'
