@@ -366,7 +366,9 @@ class _CarteAAffecter extends ConsumerWidget {
                 children: [
                   const Icon(Icons.precision_manufacturing_outlined, size: 14, color: AppColors.texteSecondaire),
                   const SizedBox(width: 3),
-                  Text(p.typeMachine!, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                  Flexible(
+                    child: Text(p.typeMachine!, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+                  ),
                 ],
               ),
             TexteDelai(p.delai),
@@ -1184,130 +1186,164 @@ class _SaisiePageState extends ConsumerState<SaisiePage> {
           p,
     ];
     final imprimees = ref.watch(fichesEnAttenteProvider).value ?? const <String>{};
-    return ListView(
-      padding: AppSizes.basDeListe,
-      children: [
-        Text(l.aideSaisie, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-        const SizedBox(height: 12),
-        BarreFiltres(
-          cleChamp: const Key('saisie-recherche'),
-          filtre: _filtre,
-          onChange: (f) => setState(() => _filtre = f),
-          aide: l.rechercherTravail,
-          clients: {for (final t in tous) t.clientId: t.societe},
-          machines: {for (final f in files) f.machine.id: f.machine.nom},
-        ),
-        const SizedBox(height: 12),
-        Row(
+    // Des centaines de lignes après un an : seules celles à l'écran sont construites.
+    return CustomScrollView(
+      slivers: [
+        SliverList.list(
           children: [
-            Expanded(
-              child: Text(
-                l.fichesASaisir(travaux.length),
-                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
-              ),
+            Text(l.aideSaisie, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 12),
+            BarreFiltres(
+              cleChamp: const Key('saisie-recherche'),
+              filtre: _filtre,
+              onChange: (f) => setState(() => _filtre = f),
+              aide: l.rechercherTravail,
+              clients: {for (final t in tous) t.clientId: t.societe},
+              machines: {for (final f in files) f.machine.id: f.machine.nom},
             ),
-            OutlinedButton.icon(
-              key: const Key('imprimer-toutes'),
-              onPressed: travaux.isEmpty
-                  ? null
-                  : () => imprimerFiches(context, ref, [
-                      for (final t in travaux)
-                        if (!t.enCours && !t.enPause) t,
-                    ]),
-              icon: const Icon(Icons.print_outlined),
-              label: Text(l.imprimerToutes),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l.fichesASaisir(travaux.length),
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+                  ),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('imprimer-toutes'),
+                  onPressed: travaux.isEmpty
+                      ? null
+                      : () => imprimerFiches(context, ref, [
+                          for (final t in travaux)
+                            if (!t.enCours && !t.enPause) t,
+                        ]),
+                  icon: const Icon(Icons.print_outlined),
+                  label: Text(l.imprimerToutes),
+                ),
+              ],
             ),
+            const SizedBox(height: 6),
           ],
         ),
-        const SizedBox(height: 6),
-        Card(
-          child: travaux.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: _filtre.actif && tous.isNotEmpty
-                      ? AucunResultat(onEffacer: () => setState(() => _filtre = FiltreListe.vide))
-                      : ListeVide(l.aucuneFiche),
-                )
-              : Column(
+        if (travaux.isEmpty)
+          SliverToBoxAdapter(
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: _filtre.actif && tous.isNotEmpty
+                    ? AucunResultat(onEffacer: () => setState(() => _filtre = FiltreListe.vide))
+                    : ListeVide(l.aucuneFiche),
+              ),
+            ),
+          )
+        else
+          _CarteLignes(
+            nombre: travaux.length,
+            ligne: (context, i) {
+              final t = travaux[i];
+              return ListTile(
+                key: Key('saisie-${t.affectation.id}'),
+                onTap: () => ouvrirFicheParId(context, ref, t.pieceId),
+                title: Text('${t.numero} · ${t.designation} · ${t.operation}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    for (final t in travaux)
-                      ListTile(
-                        key: Key('saisie-${t.affectation.id}'),
-                        onTap: () => ouvrirFicheParId(context, ref, t.pieceId),
-                        title: Text('${t.numero} · ${t.designation} · ${t.operation}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Wrap(
-                          spacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              '${nomClient(context, t.societe)} · ${t.machineNom} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}',
-                            ),
-                            TexteDelai(t.delai),
-                            if (t.enCours) Etiquette(l.enCours, fond: AppColors.succesFond, couleur: AppColors.vert),
-                            if (t.enPause) Etiquette(l.enPause, fond: AppColors.alerteFond, couleur: AppColors.orange),
-                            if (imprimees.contains(t.affectation.id))
-                              Etiquette(l.ficheImprimee, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
-                          ],
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            BoutonsPointage(t: t, compact: false),
-                            BoutonAllerA(pieceId: t.pieceId),
-                          ],
-                        ),
-                      ),
+                    Text('${nomClient(context, t.societe)} · ${t.machineNom} · ${t.ouvrierNom ?? '—'} · × ${t.affectation.quantite}'),
+                    TexteDelai(t.delai),
+                    if (t.enCours) Etiquette(l.enCours, fond: AppColors.succesFond, couleur: AppColors.vert),
+                    if (t.enPause) Etiquette(l.enPause, fond: AppColors.alerteFond, couleur: AppColors.orange),
+                    if (imprimees.contains(t.affectation.id))
+                      Etiquette(l.ficheImprimee, fond: AppColors.alerteFond, couleur: AppColors.alerteTexte),
                   ],
                 ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          l.passerSansTemps,
-          style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
-        ),
-        const SizedBox(height: 4),
-        Text(l.passerSansTempsAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-        const SizedBox(height: 6),
-        Card(
-          child: fabrication.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: _filtre.actif && enFabrication.isNotEmpty
-                      ? AucunResultat(onEffacer: () => setState(() => _filtre = FiltreListe.vide))
-                      : ListeVide(l.aucunePieceEtape),
-                )
-              : Column(
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    for (final p in fabrication)
-                      LignePiece(
-                        p: p,
-                        actions: [
-                          TextButton.icon(
-                            key: Key('sans-temps-${p.piece.id}'),
-                            style: TextButton.styleFrom(foregroundColor: AppColors.orange),
-                            onPressed: () async {
-                              final ok = await _confirmerSansTemps(context);
-                              if (!ok || !context.mounted) return;
-                              await executerAvance(
-                                context,
-                                ref,
-                                () => ref.read(fluxRepoProvider).avancer(p.piece.id, sansTemps: true, acteur: ref.read(acteurProvider)),
-                                pieceId: p.piece.id,
-                                numero: p.numero,
-                              );
-                            },
-                            icon: const Icon(Icons.fast_forward),
-                            label: Text(l.passerSansTemps),
-                          ),
-                        ],
-                      ),
+                    BoutonsPointage(t: t, compact: false),
+                    BoutonAllerA(pieceId: t.pieceId),
                   ],
                 ),
+              );
+            },
+          ),
+        SliverList.list(
+          children: [
+            const SizedBox(height: 20),
+            Text(
+              l.passerSansTemps,
+              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.bleuNuit),
+            ),
+            const SizedBox(height: 4),
+            Text(l.passerSansTempsAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
+            const SizedBox(height: 6),
+          ],
         ),
-        const SizedBox(height: 24),
+        if (fabrication.isEmpty)
+          SliverToBoxAdapter(
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: _filtre.actif && enFabrication.isNotEmpty
+                    ? AucunResultat(onEffacer: () => setState(() => _filtre = FiltreListe.vide))
+                    : ListeVide(l.aucunePieceEtape),
+              ),
+            ),
+          )
+        else
+          _CarteLignes(
+            nombre: fabrication.length,
+            ligne: (context, i) {
+              final p = fabrication[i];
+              return LignePiece(
+                p: p,
+                actions: [
+                  TextButton.icon(
+                    key: Key('sans-temps-${p.piece.id}'),
+                    style: TextButton.styleFrom(foregroundColor: AppColors.orange),
+                    onPressed: () async {
+                      final ok = await _confirmerSansTemps(context);
+                      if (!ok || !context.mounted) return;
+                      await executerAvance(
+                        context,
+                        ref,
+                        () => ref.read(fluxRepoProvider).avancer(p.piece.id, sansTemps: true, acteur: ref.read(acteurProvider)),
+                        pieceId: p.piece.id,
+                        numero: p.numero,
+                      );
+                    },
+                    icon: const Icon(Icons.fast_forward),
+                    label: Text(l.passerSansTemps),
+                  ),
+                ],
+              );
+            },
+          ),
+        const SliverToBoxAdapter(child: SizedBox(height: 100)),
       ],
     );
   }
+}
+
+/// Carte dont les lignes ne sont construites qu'à l'écran.
+class _CarteLignes extends StatelessWidget {
+  const _CarteLignes({required this.nombre, required this.ligne});
+  final int nombre;
+  final Widget Function(BuildContext context, int i) ligne;
+
+  @override
+  Widget build(BuildContext context) => DecoratedSliver(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      border: Border.all(color: AppColors.bordure),
+      borderRadius: BorderRadius.circular(AppSizes.rayonCarte),
+    ),
+    sliver: SliverList.builder(
+      itemCount: nombre,
+      itemBuilder: (context, i) => Material(type: MaterialType.transparency, child: ligne(context, i)),
+    ),
+  );
 }
 
 Future<bool> _confirmerSansTemps(BuildContext context) async {

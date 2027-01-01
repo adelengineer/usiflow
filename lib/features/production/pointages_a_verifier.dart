@@ -40,11 +40,20 @@ String libellePointage(AppLocalizations l, String type) => switch (type) {
 };
 
 /// Écran Journée : pointages hors horaires / déclarés + travaux restés ouverts.
-class CartePointagesAVerifier extends ConsumerWidget {
+class CartePointagesAVerifier extends ConsumerStatefulWidget {
   const CartePointagesAVerifier({super.key});
+  @override
+  ConsumerState<CartePointagesAVerifier> createState() => _CartePointagesAVerifierState();
+}
+
+class _CartePointagesAVerifierState extends ConsumerState<CartePointagesAVerifier> {
+  static const _parPage = 20;
+
+  /// Des centaines de pointages jamais vérifiés : on en montre 20 à la fois.
+  int _limite = _parPage;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final liste = ref.watch(pointagesAVerifierProvider).value ?? const <PointageAVerifier>[];
     final horaires = ref.watch(horairesProvider).value ?? HorairesTravail.defaut;
@@ -120,7 +129,7 @@ class CartePointagesAVerifier extends ConsumerWidget {
                 ],
               ),
               Text(l.pointagesAVerifierAide, style: const TextStyle(fontSize: 12, color: AppColors.texteSecondaire)),
-              for (final p in liste)
+              for (final p in liste.take(_limite))
                 ListTile(
                   key: Key('a-verifier-${p.pointage.id}'),
                   dense: true,
@@ -182,6 +191,15 @@ class CartePointagesAVerifier extends ConsumerWidget {
                         child: Text(l.cEstJuste),
                       ),
                     ],
+                  ),
+                ),
+              if (liste.length > _limite)
+                Center(
+                  child: OutlinedButton.icon(
+                    key: const Key('a-verifier-plus'),
+                    onPressed: () => setState(() => _limite += _parPage),
+                    icon: const Icon(Icons.expand_more),
+                    label: Text(l.afficherPlus(_limite)),
                   ),
                 ),
             ],
